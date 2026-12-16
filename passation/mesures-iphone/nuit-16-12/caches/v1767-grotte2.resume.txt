@@ -1,0 +1,77 @@
+# (pas de résumé du dernier lancement : clé cashcarLancement absente, version d'avant le lot E ?)
+# 75 entrées (cashcarErr + cashcarBanc, la plus ancienne en premier)
+16/12 02:12:03 x2 profil | chargement · classe 1 (famille B) · BASSE → N1 (statique N2) · 30 i/s · DPR 1.5 · 0.74 Mpx · modèle iPhone14,2 |  | v ef241e2
+16/12 02:12:03 x2 profil | ombre : PCF9 |  | v ef241e2
+16/12 02:12:03 x2 profil | pilote : N1 → N2 (menu) · classe 1 (famille B) · BASSE → N2 (statique N2) · 30 i/s · DPR 1.5 · 0.74 Mpx · ombre PCF9 · modèle iPhone14,2 |  | v ef241e2
+16/12 02:12:03 x2 pilote | K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th -1 éco 0 br 0 · menu |  | v ef241e2
+16/12 02:12:03 x2 pilote | chargement · N1 → N2 K0 · iPhone14,2|B0E0T-1 · source table · plafond AUTO |  | v ef241e2
+16/12 02:12:03 x2 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 1 |  | v ef241e2
+16/12 02:12:05 x1 gel | 2.1 s | post figDir bvF touch pal=0 basc=0 | v ef241e2
+16/12 02:12:08 x1 chargement | jeu fichier · origine→DCL 3053 ms · origine→prêt 1097 ms · DCL→prêt -1956 ms · jeu.js : aucune entrée resource |  | v ef241e2
+16/12 02:12:08 x1 gel | 2.4 s | post figDir bvF touch inGarage garMenuH pal=0 basc=0 | v ef241e2
+16/12 02:12:08 x2 son | lancement : autre musique 0 · indice 0 |  | v ef241e2
+16/12 02:12:09 x1 chargement | coup de l'appui pré-rendu en 3472 ms (6.0 s) |  | v ef241e2
+16/12 02:12:11 x2 pilote | retaille · menu · DPR 2,00 |  | v ef241e2
+16/12 02:12:12 x1 son | redevenu actif sans arrière-plan : autre musique 1 · indice 0 |  | v ef241e2
+16/12 02:12:12 x2 gel | 1.2 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v ef241e2
+16/12 02:12:12 x2 pilote | anticipation · B0E0T-1 → B1E0T3 · visé K0 → K10 · départ N1 |  | v ef241e2
+16/12 02:12:12 x2 profil | pilote : N2 → N1 (menu) · classe 1 (famille B) · BASSE → N1 (statique N2) · 30 i/s · DPR 1.25 · 0.51 Mpx · ombre PCF9 · modèle iPhone14,2 |  | v ef241e2
+16/12 02:12:12 x2 pilote | K0→10 (résolution ×0,9) · N1 · dette payée au menu / tic 16,7 · th 3 éco 0 br 1 bat 80 · map nuages · menu |  | v ef241e2
+16/12 02:12:14 x1 serpent | 12.1 s : trou 128 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:12:15 x1 serpent | 12.3 s : trou 278 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:12:15 x1 serpent | 12.7 s : trou 159 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:12:15 x1 serpent | 12.9 s : trou 197 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:12:19 x2 grotte | travailleur | 5377 ms de creusement (plat ×2), attente 6407 ms · le travailleur garde ≈ 5.2 Mo de grille + 1,8 Mo de tampons + ≤ 12 tronçons d'avance | v ef241e2
+16/12 02:12:44 x1 attente | mode 1 · attend « lier » à 41.5 s |  | v ef241e2
+16/12 02:12:53 x1 natif | processus→vue 786 ms · vue→page 70 ms (processus→lancé 626, lancé→web 18, web→prête 79, prête→vue 63) |  | v ef241e2
+16/12 02:12:53 x1 chargement | mode 1 · PLAFOND 30 s, manque « lier » · prêt en 50.7 s : lier 0 ms, chauffe 10 ms, photos 3 restantes, étapes 45 · libérés : etapes 9.9 · programmes 97 · dense 1232 im, 0 pas, 10 tôles, 3425 ms |  | v ef241e2
+16/12 02:12:53 x1 gel | 6.2 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v ef241e2
+16/12 02:12:55 x1 serpent | fin du guet à 53 s : 48 trou(s) > 120 ms, le pire 6150 ms · créations : #renderer 15 ms à 0.4 s · #clear-1er 0 ms à 0.4 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 1 s · son 77 ms à 51.6 s · #paint first-contentful-paint à 0.09 s |  | v ef241e2
+16/12 02:13:01 x1 intro | mode 1 · à la boule prête : 334 images, pire 55 ms, images > 20 ms : 141 (0.8s 26 (rendu d'avant 0) · 0.9s 24 (rendu d'avant 0) · 0.9s 25 (rendu d'avant 0) · 0.9s 25 (rendu d'avant 2) · 0.9s 26 (rendu d'avant 1) · 1.0s 22 (rendu d'avant 0)) |  | v ef241e2
+16/12 02:13:06 x1 intro | mode 1 · à l'ouverture du menu : 533 images, pire 96 ms, images > 20 ms : 267 (0.8s 26 (rendu d'avant 0) · 0.9s 24 (rendu d'avant 0) · 0.9s 25 (rendu d'avant 0) · 0.9s 25 (rendu d'avant 2) · 0.9s 26 (rendu d'avant 1) · 1.0s 22 (rendu d'avan |  | v ef241e2
+16/12 02:13:06 x1 chargement2 | film parti à 51.6 s · restait rien+banque2 · tout prêt 51.6 · boule prête 58.7, toucher 59.7 · images 533 : >20 ms 267 (noir 25), >34 ms 39 (noir 5), pire 96 · éco 0, thermique 3, branché en charge · gab 51.8 · banque2 finie |  | v ef241e2
+16/12 02:13:06 x2 son | téléphone chaud : charge du son au cran 2 |  | v ef241e2
+16/12 02:13:07 x1 gel | 1 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v ef241e2
+16/12 02:13:14 x2 pilote | retaille · menu · DPR 1,60 |  | v ef241e2
+16/12 02:13:31 x3 gel | 1.4 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v ef241e2
+16/12 02:13:33 x1 pilote | retaille · menu · DPR 1,28 |  | v ef241e2
+16/12 02:13:49 x1 pilote | retaille · menu · DPR 1,02 |  | v ef241e2
+16/12 02:15:11 x1 serpent | 0.1 s : trou 889 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:16 x1 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 81 s |  | v ef241e2
+16/12 02:15:19 x1 attente | mode 1 · attend « etapes » à 9.8 s |  | v ef241e2
+16/12 02:15:19 x1 chargement | jeu fichier · origine→DCL 6162 ms · origine→prêt 929 ms · DCL→prêt -5233 ms · jeu.js : aucune entrée resource |  | v ef241e2
+16/12 02:15:20 x1 chargement | coup de l'appui pré-rendu en 4966 ms (6.0 s) |  | v ef241e2
+16/12 02:15:25 x1 attente | mode 1 · attend « etapes » à 15 s |  | v ef241e2
+16/12 02:15:30 x1 attente | mode 1 · attend « etapes » à 20 s |  | v ef241e2
+16/12 02:15:30 x1 gel | 19.7 s | post figDir bvF touch inGarage garMenuH pal=0 basc=0 | v ef241e2
+16/12 02:15:34 x1 son | retour dans l'app après 14 s : autre musique 0 · indice 0 |  | v ef241e2
+16/12 02:15:35 x1 attente | mode 1 · attend « lier » à 25.1 s |  | v ef241e2
+16/12 02:15:35 x1 serpent | 25 s : trou 649 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:35 x1 serpent | 25.7 s : trou 221 ms · JS - · GL - · fil bloqué |  | v ef241e2
+16/12 02:15:36 x1 serpent | 25.9 s : trou 185 ms · JS image loop 52 · GL - · fil libre |  | v ef241e2
+16/12 02:15:36 x1 serpent | 26.1 s : trou 180 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:36 x1 son | veilleur : contexte 0 running mais horloge arrêtée : endormi puis réveillé · états running |  | v ef241e2
+16/12 02:15:36 x1 serpent | 26.3 s : trou 338 ms · JS image loop 88 · GL - · fil bloqué |  | v ef241e2
+16/12 02:15:36 x1 serpent | 26.6 s : trou 309 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:37 x1 serpent | 26.9 s : trou 286 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:37 x1 serpent | 27.2 s : trou 170 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:38 x1 serpent | 27.4 s : trou 1198 ms · JS image loop 951 · GL - · fil bloqué |  | v ef241e2
+16/12 02:15:38 x1 serpent | 28.6 s : trou 242 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:39 x1 serpent | 29 s : trou 419 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:39 x1 serpent | 29.6 s : trou 248 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:40 x1 attente | mode 1 · attend « lier » à 30.2 s |  | v ef241e2
+16/12 02:15:40 x1 serpent | 30.5 s : trou 171 ms · JS image loop 76 · GL - · fil bloqué |  | v ef241e2
+16/12 02:15:42 x1 serpent | 31.8 s : trou 213 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:42 x1 serpent | 32.1 s : trou 125 ms · JS - · GL - · fil libre |  | v ef241e2
+16/12 02:15:42 x1 serpent | 32.3 s : trou 210 ms · JS - · GL - · fil bloqué |  | v ef241e2
+16/12 02:15:42 x1 serpent | 32.6 s : trou 170 ms · JS - · GL - · fil bloqué |  | v ef241e2
+16/12 02:15:43 x1 serpent | 33.1 s : trou 150 ms · JS - · GL - · fil bloqué |  | v ef241e2
+16/12 02:15:48 x1 attente | mode 1 · attend « lier » à 38 s |  | v ef241e2
+16/12 02:15:48 x1 gel | 3 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v ef241e2
+16/12 02:15:53 x1 attente | mode 1 · attend « lier » à 43.1 s |  | v ef241e2
+16/12 02:15:57 x1 natif | processus→vue 189 ms · vue→page 56 ms (processus→lancé 44, lancé→web 23, web→prête 60, prête→vue 62) |  | v ef241e2
+16/12 02:15:57 x1 chargement | mode 1 · PLAFOND 30 s, manque « lier » · prêt en 47.1 s : lier 0 ms, chauffe 3 ms, photos 3 restantes, étapes 48 · libérés : etapes 24.2 · programmes 116 · dense 244 im, 0 pas, 10 tôles, 4129 ms |  | v ef241e2
+16/12 02:15:59 x1 serpent | fin du guet à 49.4 s : 37 trou(s) > 120 ms, le pire 3032 ms · créations : #renderer 7 ms à 0.4 s · #clear-1er 0 ms à 0.4 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 0.9 s · son 59 ms à 47.9 s · #paint first-contentful-paint à 0.09 s |  | v ef241e2
+16/12 02:16:05 x1 intro | mode 1 · à la boule prête : 331 images, pire 84 ms, images > 20 ms : 99 (0.8s 26 (rendu d'avant 0) · 0.9s 22 (rendu d'avant 1) · 0.9s 22 (rendu d'avant 1) · 1.0s 26 (rendu d'avant 0) · 1.0s 42 (rendu d'avant 1) · 1.1s 59 (rendu d'avant 0)) |  | v ef241e2
+16/12 02:16:10 x1 intro | mode 1 · à l'ouverture du menu : 606 images, pire 84 ms, images > 20 ms : 135 (0.8s 26 (rendu d'avant 0) · 0.9s 22 (rendu d'avant 1) · 0.9s 22 (rendu d'avant 1) · 1.0s 26 (rendu d'avant 0) · 1.0s 42 (rendu d'avant 1) · 1.1s 59 (rendu d'avan |  | v ef241e2
+16/12 02:16:10 x1 chargement2 | film parti à 47.9 s · restait rien+banque2 · tout prêt 47.9 · boule prête 55.1, toucher 55.8 · images 606 : >20 ms 135 (noir 16), >34 ms 29 (noir 4), pire 84 · éco 0, thermique 3, branché en charge · gab 48.9 · banque2 finie |  | v ef241e2

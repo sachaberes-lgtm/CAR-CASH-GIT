@@ -1,0 +1,64 @@
+# v1773-chaud3 · v1773 · chaud · 01:43:45 · qs 
+⚡️  [log] - SDEM {"ev":"page","t":22,"eco":0,"app":"iPhone14,2","origine":1797381826190,"url":"?sondedem=1"}
+⚡️  [log] - SDEM {"ev":"phase","de":"","a":"script","t":63,"eco":0}
+⚡️  [log] - SDEM {"ev":"DOMContentLoaded","t":430}
+⚡️  [log] - SDEM {"ev":"ressources","R":[]}
+⚡️  [log] - SDEM {"ev":"phase","de":"script","a":"serpent","t":475,"eco":0}
+⚡️  [log] - SDEM {"ev":"trou","t":63,"d":412,"js":0,"p":"serpent","g":{"2d.drawImage":[31,43],"2d.getImageData":[4,4],"2d.putImageData":[3,8]}}
+⚡️  [log] - SDEM {"ev":"trou","t":475,"d":171,"js":38,"p":"serpent","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":431,"g":"contexte","m":"page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 69 s"}
+⚡️  [log] - SDEM {"ev":"note","t":476,"g":"serpent","m":"0.1 s : trou 412 ms · JS - · GL - · fil libre"}
+⚡️  [log] - SDEM {"ev":"trou","t":646,"d":773,"js":30,"p":"serpent","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":647,"g":"serpent","m":"0.5 s : trou 171 ms · JS - · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"note","t":750,"g":"chargement","m":"jeu fichier · origine→DCL 430 ms · origine→prêt 426 ms · DCL→prêt -4 ms · jeu.js : aucune entrée resource"}
+⚡️  [log] - SDEM {"ev":"trou","t":1419,"d":100,"js":28,"p":"serpent","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":1403,"g":"chargement","m":"coup de l'appui pré-rendu en 695 ms (6.0 s)"}
+⚡️  [log] - SDEM {"ev":"note","t":1420,"g":"serpent","m":"0.6 s : trou 773 ms · JS - · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"trou","t":3250,"d":83,"js":31,"p":"serpent","g":{"liens":[8,4],"texImage2D":[7,17],"bufferData":[3,132]}}
+ERROR MESSAGE:  {"errorMessage":"Request Error: No ad to show.","message":"Request Error: No ad to show.","code":"1"}
+ERROR MESSAGE:  {"errorMessage":"Request Error: No ad to show.","code":"1","message":"Request Error: No ad to show."}
+⚡️  [log] - SDEM {"ev":"phase","de":"serpent","a":"film","t":4065,"eco":0}
+⚡️  [log] - SDEM {"ev":"note","t":3607,"g":"natif","m":"processus→vue 172 ms · vue→page 30 ms (processus→lancé 44, lancé→web 19, web→prête 48, prête→vue 61)"}
+⚡️  [log] - SDEM {"ev":"note","t":3607,"g":"chargement","m":"mode 1 · prêt en 3.6 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 27 · libérés : chauffe-intro 1.4, etapes 2.2, lier 3.6 · programmes 84 · dense 45 im, 0 pas, 21 tôles, 752 ms"}
+⚡️  [log] - SDEM {"ev":"note","t":3607,"g":"programmes","m":"prêt · nés 84 (three 84) · envoyés à la puce 34 · prêts 34 · en file 50 (rang 0 : 0, course : 50, reste : 0) · par demandeur : caché 57, menu 11, passes 10, compile 2, nuages 2, dessin 2"}
+ERROR MESSAGE:  {"errorMessage":"Connexion au serveur impossible.","code":"NSURLErrorDomain","message":"Connexion au serveur impossible."}
+⚡️  [log] - SDEM {"ev":"note","t":5495,"g":"serpent","m":"fin du guet à 5.5 s : 3 trou(s) > 120 ms, le pire 773 ms · créations : #renderer 5 ms à 0.2 s · #clear-1er 0 ms à 0.2 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 0.4 s · son 10 ms à 4.1 s · #paint first-contentful-paint à 0.06 s"}
+⚡️  [log] - SDEM {"ev":"phase","de":"film","a":"boule","t":11211,"th":3,"eco":0}
+⚡️  [log] - SDEM {"ev":"boule prête","t":11256}
+⚡️  [log] - SDEM {"ev":"note","t":11197,"g":"intro","m":"mode 1 · à la boule prête : 428 images, pire 30 ms, images > 20 ms : 2 (1.7s 30 (rendu d'avant 0) · 6.8s 30 (rendu d'avant 1))"}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":15023,"H":{"script":{"n":1,"ms":41,"i":[0,0,1,0,0,0],"pire":41},"serpent":{"n":94,"ms":3981,"i":[38,33,15,5,1,2],"pire":773},"film":{"n":429,"ms":7151,"i":[426,3,0,0,0,0],"pire":30},"boule":{"n":229,"ms":3817,"i":[229,0,0,0,0,0],"pire":18}},"gl":{"2d.drawImage":[154,102334,11],"2d.getImageData":[6,7,2],"2d.putImageData":[7,16,2],"texImage2D":[19,57,5],"liens":[170,34,0],"bufferData":[5,157,1]},"progs":0}
+⚡️  [log] - SDEM {"ev":"cc:revele","t":16162}
+⚡️  [log] - SDEM {"ev":"phase","de":"boule","a":"menu","t":16164,"th":3,"eco":0}
+⚡️  [log] - SDEM {"ev":"note","t":16100,"g":"intro","m":"mode 1 · à l'ouverture du menu : 722 images, pire 30 ms, images > 20 ms : 3 (1.7s 30 (rendu d'avant 0) · 6.8s 30 (rendu d'avant 1) · 11.3s 25 (rendu d'avant 1))"}
+⚡️  [log] - SDEM {"ev":"note","t":16100,"g":"chargement2","m":"film parti à 4.1 s · restait rien+banque2 · tout prêt 4.1 · boule prête 11.2, toucher 11.9 · images 722 : >20 ms 3 (noir 0), >34 ms 0 (noir 0), pire 30 · éco 0, thermique ?, branché ? · tranches 4 ms : 0 pire 0, noir 0, sautées 0 · gab 4.1"}
+⚡️  [log] - SDEM {"ev":"trou","t":16845,"d":121,"js":6,"p":"menu","g":{"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"note","t":16669,"g":"guichet","m":"87 programmes · 2 en vol · 17 ms par programme · questions 90 (non 3, pire 1 ms) · lectures 87 (pire 1 ms, 12 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+⚡️  [log] - SDEM {"ev":"trou","t":17629,"d":85,"js":4,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":17779,"d":96,"js":7,"p":"menu","g":{"liens":[8,4]}}
+⚡️  [log] - SDEM {"ev":"note","t":18186,"g":"guichet","m":"96 programmes · 2 en vol · 47 ms par programme · questions 140 (non 44, pire 1 ms) · lectures 96 (pire 1 ms, 12 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+⚡️  [log] - SDEM {"ev":"trou","t":21296,"d":84,"js":8,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":20630,"g":"guichet","m":"107 programmes · 2 en vol · 106 ms par programme · questions 168 (non 61, pire 1 ms) · lectures 107 (pire 1 ms, 15 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+⚡️  [log] - SDEM {"ev":"note","t":22382,"g":"programmes","m":"course prête · nés 110 (three 110) · envoyés à la puce 110 · prêts 110 · en file 0 (rang 0 : 0, course : 0, reste : 0) · par demandeur : caché 57, compile 25, menu 11, passes 10, fruits 3, nuages 2, dessin 2"}
+⚡️  [log] - SDEM {"ev":"note","t":22382,"g":"paquets","m":"menu 34 programmes liés à 3.6 s · course 110 à 22.4 s (map ?)"}
+⚡️  [log] - SDEM {"ev":"note","t":23286,"g":"guichet","m":"116 programmes · 2 en vol · 153 ms par programme · questions 188 (non 72, pire 1 ms) · lectures 116 (pire 1 ms, 16 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+⚡️  [log] - SDEM {"ev":"trou","t":23312,"d":750,"js":4,"p":"menu","g":{}}
+ERROR MESSAGE:  {"errorMessage":"Request Error: No ad to show.","code":"1","message":"Request Error: No ad to show."}
+ERROR MESSAGE:  {"code":"1","errorMessage":"Request Error: No ad to show.","message":"Request Error: No ad to show."}
+⚡️  [log] - SDEM {"ev":"trou","t":27796,"d":398,"js":8,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":29532,"d":135,"js":8,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":30022,"H":{"script":{"n":1,"ms":41,"i":[0,0,1,0,0,0],"pire":41},"serpent":{"n":94,"ms":3981,"i":[38,33,15,5,1,2],"pire":773},"film":{"n":429,"ms":7151,"i":[426,3,0,0,0,0],"pire":30},"boule":{"n":295,"ms":4917,"i":[294,1,0,0,0,0],"pire":25},"menu":{"n":738,"ms":13901,"i":[684,43,3,4,2,2],"pire":750}},"gl":{"2d.drawImage":[154,106307,11],"2d.getImageData":[10,11,2],"2d.putImageData":[9,28,2],"texImage2D":[73,93,11],"liens":[625,125,0],"getProgramParameter":[15,631,1],"gpp.COMPLETION":[9,256,1],"bufferData":[6,395,1],"dessin":[9,12098,1]},"progs":0}
+⚡️  [log] - SDEM {"ev":"note","t":29492,"g":"guichet","m":"125 programmes · 2 en vol · 349 ms par programme · questions 216 (non 91, pire 1 ms) · lectures 125 (pire 1 ms, 17 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+⚡️  [log] - SDEM {"ev":"bilan","q":"fin","t":31476,"H":{"script":{"n":1,"ms":41,"i":[0,0,1,0,0,0],"pire":41},"serpent":{"n":94,"ms":3981,"i":[38,33,15,5,1,2],"pire":773},"film":{"n":429,"ms":7151,"i":[426,3,0,0,0,0],"pire":30},"boule":{"n":295,"ms":4917,"i":[294,1,0,0,0,0],"pire":25},"menu":{"n":825,"ms":15351,"i":[771,43,3,4,2,2],"pire":750}},"gl":{"2d.drawImage":[154,106307,11],"2d.getImageData":[10,11,2],"2d.putImageData":[9,28,2],"texImage2D":[73,93,11],"liens":[645,129,0],"getProgramParameter":[16,640,1],"gpp.COMPLETION":[9,259,1],"gpp.LINK_STATUS":[5,127,1],"bufferData":[6,403,1],"dessin":[10,13204,1]},"progs":0}
+⚡️  [log] - SDEM {"ev":"trou","t":31930,"d":331,"js":9,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":33463,"d":122,"js":5,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":33348,"g":"guichet","m":"135 programmes · 2 en vol · 118 ms par programme · questions 227 (non 92, pire 1 ms) · lectures 135 (pire 1 ms, 20 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+⚡️  [log] - SDEM {"ev":"trou","t":34397,"d":243,"js":8,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":34640,"d":244,"js":234,"p":"menu","g":{"2d.putImageData":[26,18],"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"note","t":40365,"g":"guichet","m":"144 programmes · 2 en vol · 362 ms par programme · questions 330 (non 186, pire 1 ms) · lectures 144 (pire 1 ms, 24 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+⚡️  [log] - SDEM {"ev":"trou","t":48365,"d":755,"js":733,"p":"menu","g":{"bufferData":[58,2133],"texImage2D":[34,62],"dessin":[22,477],"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"trou","t":49120,"d":91,"js":5,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":49414,"d":111,"js":3,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":55832,"d":94,"js":0,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":58650,"g":"guichet","m":"172 programmes · 2 en vol · 707 ms par programme · questions 404 (non 232, pire 1 ms) · lectures 172 (pire 1 ms, 37 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+ERROR MESSAGE:  {"errorMessage":"Request Error: No ad to show.","message":"Request Error: No ad to show.","code":"1"}
+ERROR MESSAGE:  {"errorMessage":"Request Error: No ad to show.","message":"Request Error: No ad to show.","code":"1"}

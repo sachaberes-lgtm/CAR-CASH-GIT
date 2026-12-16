@@ -1,0 +1,89 @@
+# ===== DERNIER LANCEMENT · v 6f2125e · 16/12 02:24:29 · app · dernier jalon « menu » à 16.9 s =====
+#   paramètres : ?sondedem=1&essai=1&bots=7&sdmulti=1&sdfin=140000&carte=nuages
+# etapes   2.5 s  (a retenu le film)
+# lier     4.1 s  (a retenu le film)
+# prêt     4.1 s  · tout prêt (plafond 30.0 s) · temps vu 4.1 s · 85 programmes
+# film     4.7 s
+# boule    11.8 s
+# menu     16.9 s  · 88 programmes
+# guichet  au prêt : 85 programmes · liés 34 · lus 34 · 2 en vol · 6 ms par programme · questions 34 (pire 1 ms) · pire lecture 1 ms · forcées 0 (pire 0 ms)
+# guichet  au menu : 88 programmes · liés 34 · lus 34 · 2 en vol · 6 ms par programme · questions 34 (pire 1 ms) · pire lecture 1 ms · forcées 0 (pire 0 ms)
+# programmes au prêt : nés 85 (three 85) · envoyés à la puce 34 · prêts 34 · en file 51 (rang 0 : 0, course : 51, reste : 0) · par demandeur : caché 58, menu 11, passes 10, compile 2, nuages 2, dessin 2
+# programmes au menu : nés 88 (three 88) · envoyés à la puce 34 · prêts 34 · en file 54 (rang 0 : 0, course : 54, reste : 0) · par demandeur : caché 58, menu 11, passes 10, fruits 3, compile 2, nuages 2, dessin 2
+# téléphone au départ (relevé à 12.2 s) : thermique 3 (critique) · éco 0 · branché en charge · batterie 80 %
+# trous    5 sous le serpent (> 120 ms), 1.7 s en tout · les 5 pires :
+#   1.   776 ms à 0.7 s · JS - · GL - · fil libre
+#   2.   417 ms à 0.1 s · JS - · GL - · fil libre
+#   3.   179 ms à 0.5 s · JS - · GL - · fil bloqué
+#   4.   157 ms à 1.4 s · JS - · GL - · fil libre
+#   5.   130 ms à 3.6 s · JS - · GL - · fil bloqué
+# précédent : v 6f2125e · 16/12 02:21:21 · etapes 2.8 s · lier 30.0 s · pret 30.0 s · film 30.4 s · boule 37.6 s · menu 42.6 s · pire trou 920 ms · caché 0.0 s
+# =====
+# 67 entrées (cashcarErr + cashcarBanc, la plus ancienne en premier)
+16/12 02:21:24 x2 son | lancement : autre musique 0 · indice 0 |  | v 6f2125e
+16/12 02:21:26 x1 son | veilleur : fondu relevé · états running |  | v 6f2125e
+16/12 02:21:35 x1 serpent | 13.6 s : trou 244 ms · JS - · GL - · fil bloqué |  | v 6f2125e
+16/12 02:21:36 x1 serpent | 14.9 s : trou 186 ms · JS - · GL - · fil bloqué |  | v 6f2125e
+16/12 02:21:36 x1 attente | mode 1 · attend « lier » à 15.1 s |  | v 6f2125e
+16/12 02:21:38 x1 serpent | 16.6 s : trou 463 ms · JS - · GL - · fil bloqué |  | v 6f2125e
+16/12 02:21:40 x1 serpent | 18.9 s : trou 421 ms · JS - · GL - · fil bloqué |  | v 6f2125e
+16/12 02:21:41 x1 attente | mode 1 · attend « lier » à 20.2 s |  | v 6f2125e
+16/12 02:21:42 x1 serpent | 21.3 s : trou 169 ms · JS - · GL - · fil bloqué |  | v 6f2125e
+16/12 02:21:45 x1 serpent | 23.8 s : trou 159 ms · JS - · GL - · fil bloqué |  | v 6f2125e
+16/12 02:21:46 x1 attente | mode 1 · attend « lier » à 25.3 s |  | v 6f2125e
+16/12 02:21:47 x1 serpent | 26.3 s : trou 229 ms · JS - · GL - · fil bloqué |  | v 6f2125e
+16/12 02:21:51 x1 natif | processus→vue 252 ms · vue→page 32 ms (processus→lancé 107, lancé→web 16, web→prête 47, prête→vue 82) |  | v 6f2125e
+16/12 02:21:51 x1 chargement | mode 1 · prêt en 30 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 30 · libérés : chauffe-intro 1.3, etapes 2.8, lier 30 · programmes 88 · dense 1415 im, 0 pas, 21 tôles, 975 ms |  | v 6f2125e
+16/12 02:21:51 x1 programmes | prêt · nés 88 (three 88) · envoyés à la puce 35 · prêts 35 · en file 53 (rang 0 : 0, course : 53, reste : 0) · par demandeur : caché 54, menu 11, passes 10, nuages 6, fruits 3, compile 2, dessin 2 |  | v 6f2125e
+16/12 02:21:53 x1 serpent | fin du guet à 31.9 s : 15 trou(s) > 120 ms, le pire 920 ms · créations : #renderer 11 ms à 0.4 s · #clear-1er 0 ms à 0.4 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 0.6 s · son 15 ms à 30.4 s · #paint first-contentful-paint à 0.07 s |  | v 6f2125e
+16/12 02:21:58 x1 intro | mode 1 · à la boule prête : 427 images, pire 32 ms, images > 20 ms : 1 (1.5s 32 (rendu d'avant 0)) |  | v 6f2125e
+16/12 02:22:03 x1 intro | mode 1 · à l'ouverture du menu : 730 images, pire 32 ms, images > 20 ms : 1 (1.5s 32 (rendu d'avant 0)) |  | v 6f2125e
+16/12 02:22:03 x1 chargement2 | film parti à 30.4 s · restait rien+banque2 · tout prêt 30.4 · boule prête 37.6, toucher 38.5 · images 730 : >20 ms 1 (noir 0), >34 ms 0 (noir 0), pire 32 · éco 0, thermique 3, branché en charge · tranches 4 ms : 0 pire 0, noir 0, sautées 0 |  | v 6f2125e
+16/12 02:22:03 x2 son | téléphone chaud : charge du son au cran 2 |  | v 6f2125e
+16/12 02:22:04 x1 son | redevenu actif sans arrière-plan : autre musique 1 · indice 0 |  | v 6f2125e
+16/12 02:22:04 x1 musique | figée pal-aura-30 |  | v 6f2125e
+16/12 02:22:51 x2 gel | 1.3 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v 6f2125e
+16/12 02:24:30 x1 son | redevenu actif sans arrière-plan : autre musique 0 · indice 0 |  | v 6f2125e
+16/12 02:24:30 x1 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 69 s |  | v 6f2125e
+16/12 02:24:30 x1 serpent | 0.1 s : trou 417 ms · JS - · GL - · fil libre |  | v 6f2125e
+16/12 02:24:30 x1 serpent | 0.5 s : trou 179 ms · JS - · GL - · fil bloqué |  | v 6f2125e
+16/12 02:24:30 x1 chargement | jeu fichier · origine→DCL 435 ms · origine→prêt 430 ms · DCL→prêt -5 ms · jeu.js : aucune entrée resource |  | v 6f2125e
+16/12 02:24:31 x1 chargement | coup de l'appui pré-rendu en 453 ms (6.0 s) |  | v 6f2125e
+16/12 02:24:31 x1 serpent | 0.7 s : trou 776 ms · JS - · GL - · fil libre |  | v 6f2125e
+16/12 02:24:31 x1 serpent | 1.4 s : trou 157 ms · JS - · GL - · fil libre |  | v 6f2125e
+16/12 02:24:33 x1 serpent | 3.6 s : trou 130 ms · JS - · GL - · fil bloqué |  | v 6f2125e
+16/12 02:24:34 x1 natif | processus→vue 166 ms · vue→page 34 ms (processus→lancé 42, lancé→web 19, web→prête 48, prête→vue 57) |  | v 6f2125e
+16/12 02:24:34 x1 chargement | mode 1 · prêt en 4.1 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 30 · libérés : chauffe-intro 1.2, etapes 2.5, lier 4.1 · programmes 85 · dense 41 im, 0 pas, 22 tôles, 1022 ms |  | v 6f2125e
+16/12 02:24:34 x1 programmes | prêt · nés 85 (three 85) · envoyés à la puce 34 · prêts 34 · en file 51 (rang 0 : 0, course : 51, reste : 0) · par demandeur : caché 58, menu 11, passes 10, compile 2, nuages 2, dessin 2 |  | v 6f2125e
+16/12 02:24:36 x1 serpent | fin du guet à 6.1 s : 5 trou(s) > 120 ms, le pire 776 ms · créations : #renderer 5 ms à 0.2 s · #clear-1er 0 ms à 0.2 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 0.4 s · son 24 ms à 4.7 s · #paint first-contentful-paint à 0.07 s |  | v 6f2125e
+16/12 02:24:41 x1 intro | mode 1 · à la boule prête : 428 images, pire 44 ms, images > 20 ms : 4 (0.9s 44 (rendu d'avant 0) · 4.0s 22 (rendu d'avant 1) · 5.2s 23 (rendu d'avant 1) · 5.8s 36 (rendu d'avant 1)) |  | v 6f2125e
+16/12 02:24:46 x1 intro | mode 1 · à l'ouverture du menu : 734 images, pire 44 ms, images > 20 ms : 5 (0.9s 44 (rendu d'avant 0) · 4.0s 22 (rendu d'avant 1) · 5.2s 23 (rendu d'avant 1) · 5.8s 36 (rendu d'avant 1) · 12.1s 32 (rendu d'avant 1)) |  | v 6f2125e
+16/12 02:24:46 x1 chargement2 | film parti à 4.7 s · restait rien+banque2 · tout prêt 4.7 · boule prête 11.8, toucher 12.7 · images 734 : >20 ms 5 (noir 0), >34 ms 2 (noir 0), pire 44 · éco 0, thermique ?, branché ? · tranches 4 ms : 0 pire 6, noir 0, sautées 0 · gab 5.2 |  | v 6f2125e
+16/12 02:24:47 x1 musique | figée bleu-7299 |  | v 6f2125e
+16/12 02:24:53 x1 pilote | départ N1 K10 · clé iPhone14,2|B1E0T3M · source table · N1 (pas N2 : th 3 éco 0 br 1 bat 80) · th 3 éco 0 br 1 bat 80 · plafond AUTO |  | v 6f2125e
+16/12 02:24:55 x1 gel | 3.1 s | post figDir bvF touch play muEnCourse pal=0 basc=0 | v 6f2125e
+16/12 02:24:55 x1 pilote | retaille · pause · DPR 1,00 |  | v 6f2125e
+16/12 02:24:55 x1 profil | juge : course commencée déjà critical : ne compte pas (téléphone chaud d'avance) |  | v 6f2125e
+16/12 02:24:57 x1 gel | 2.2 s | post figDir bvF touch play muEnCourse hudBrule pal=0 basc=0 | v 6f2125e
+16/12 02:25:01 x1 gel | 4 s | post figDir bvF touch play muEnCourse hudBrule pal=0 basc=0 | v 6f2125e
+16/12 02:25:08 x1 multi | chargé en 13003 ms (plafond : des programmes attendent encore) |  | v 6f2125e
+16/12 02:25:15 x1 guichet | 108 programmes · 2 en vol · 1335 ms par programme · questions 418 (non 310, pire 5 ms) · lectures 108 (pire 2 ms, 50 ms) · forcées 0 (pire 0 ms, 0 ms) |  | v 6f2125e
+16/12 02:25:24 x1 pilote | dette · orange · visé K11 · ratés 3,9 % / 50,0 |  | v 6f2125e
+16/12 02:25:34 x1 pilote | gel · 1 trou hors boucle (max 638 ms, boucle 50,0 ms) · K10 inchangé · 1 dans la course · avant : ramasse-miettes ×1 |  | v 6f2125e
+16/12 02:25:34 x1 pilote | dette · rouge, crans [C] épuisés · visé K12 |  | v 6f2125e
+16/12 02:25:35 x1 pilote | effondrement · 10 i/s pendant 2 s à K10 · K10 tout de suite, visé K12 |  | v 6f2125e
+16/12 02:25:35 x1 pilote | urgence armée · effondrement : 10 i/s pendant 2 s |  | v 6f2125e
+16/12 02:25:36 x1 pilote | K10→12 (SURVIE) · N1 · urgence · effondrement : 10 i/s pendant 2 s · nitro · ratés 7,9 % · vrai 30,0 ms / tic 50,0 · th 3 éco 0 br 1 bat 80 · map nuages · urgence |  | v 6f2125e
+16/12 02:25:45 x1 pilote | gel · 13 trous hors boucle (max 638 ms, boucle 17,0 ms) · K12 inchangé · 14 dans la course · avant : rien ×7, ramasse-miettes ×6 |  | v 6f2125e
+16/12 02:25:45 x1 pilote | dette · orange · visé K13 · ratés 14,7 % · vrai 30,0 / 33,3 |  | v 6f2125e
+16/12 02:25:45 x1 grotte | travailleur | 5796 ms de creusement (plat ×2), attente 5863 ms · le travailleur garde ≈ 5.5 Mo de grille + 1,8 Mo de tampons + ≤ 12 tronçons d'avance | v 6f2125e
+16/12 02:25:55 x1 pilote | gel · 2 trous hors boucle (max 638 ms, boucle 26,0 ms) · K12 inchangé · 16 dans la course · avant : géométries neuves ×1, ramasse-miettes ×1 |  | v 6f2125e
+16/12 02:25:58 x1 gel | 1.2 s | post figDir bvF touch play muEnCourse hudBrule ebOn pal=0 basc=0 | v 6f2125e
+16/12 02:26:05 x1 pilote | gel · 5 trous hors boucle (max 1186 ms, boucle 22,0 ms) · K12 inchangé · 21 dans la course · avant : mailles du travailleur ×5, géométries neuves ×2, liaison lancée ×1, programmes neufs ×1, textures neuves ×1 |  | v 6f2125e
+16/12 02:26:16 x1 pilote | gel · 5 trous hors boucle (max 1186 ms, boucle 23,0 ms) · K12 inchangé · 26 dans la course · avant : ramasse-miettes ×2, rien ×2, programmes neufs ×1, textures neuves ×1, géométries neuves ×1 |  | v 6f2125e
+16/12 02:26:24 x1 memoire | fin 114.5 s · post figDir bvF touch play muEnCourse hudBrule muVerdictOn · tas - · textures 52 géométries 457 programmes 112 · partie n°1 · map nuagesMidiCC · DPR 1 |  | v 6f2125e
+16/12 02:26:24 x1 pilote | gel · 7 trous hors boucle (max 1186 ms, boucle 20,0 ms) · K12 inchangé · 33 dans la course · avant : ramasse-miettes ×5, géométries neuves ×2, rien ×2 |  | v 6f2125e
+16/12 02:26:24 x1 pilote | mémoire · B1E0T3M : N1 K12 tenu (60 s de course, 55 s orange/rouge, 36 s rouge, urgence, 47 s de gels) → appris K12 (N1, n 1) |  | v 6f2125e
+16/12 02:26:26 x1 pilote | K12→13 (caisse : loupe retirée) · N1 · dette payée au mort · ROUGE · ratés 9,0 % · vrai 42,0 ms / tic 33,3 · th 3 éco 0 br 1 bat 80 · map nuages · mort |  | v 6f2125e
+16/12 02:26:30 x1 gel | 2 s | post figDir bvF touch dead pal=0 basc=0 | v 6f2125e
+16/12 02:26:44 x1 guichet | 125 programmes · 2 en vol · 1575 ms par programme · questions 614 (non 489, pire 5 ms) · lectures 125 (pire 2 ms, 67 ms) · forcées 0 (pire 0 ms, 0 ms) |  | v 6f2125e

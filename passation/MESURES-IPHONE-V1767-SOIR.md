@@ -54,6 +54,7 @@ Entre 18 h 47 et 20 h 05, la plupart des passages n'ont jamais lancé le film : 
 4. **Après la course du Survivant (nuages), le retour au menu fige jusqu'à 7,8 s** (37,9 s de trous en 36 s). Coupables : `carPhoto` → `photoDev` → `checkFramebufferStatus` (1 165, 828, 460 ms) et `readPixels` (308 ms). Ce sont les photos des bots, repoussées par le lot 6 « jusqu'à l'écran de fin », qui tombent toutes au même moment. Elles devraient passer par le guichet et attendre le repos, une à la fois. Pas vu en ville (326 ms).
 
 ## Ce que le Mac reste à faire
+**Fait la nuit suivante (16/12, 0 h 24 à 2 h 40)** : v1772 et v1773 contre v1767, voir `passation/MESURES-IPHONE-V1772-V1773-NUIT.md`. Restent le téléphone reposé et le contrôle à l'œil.
 - La série v1769 (ou la version finale du lot F) : premier lancement × 2, relancé × 2, Survivant nuages. Même téléphone, en alternance avec v1767. L'app de mesure se refait avec `outils-soir-15-12/fabrique.sh`, la sonde 2D comprise.
 - Si possible, un téléphone reposé (`th 0` ou `1`) : tout ce soir était à thermique 2.
 - Avant chaque série : **personne d'autre sur le téléphone**, et l'écran allumé. Un passage sans « boule prête » est à refaire.
