@@ -112246,6 +112246,14 @@ MULTI.choix=null;
      à l'écran de fin, après la course. Les photos déjà prises (PHOTO.cache, et la base de l'appareil d'un lancement à l'autre) s'affichent tout de suite, comme avant.
      Pas fait : des images toutes faites livrées avec le jeu (une par caisse et par habit) — voir passation/RESULTATS-FABLE.md. `?sans=photorepos` : comme avant. */
   const PH_REPOS=GUI.on&&!/[?&]sans=[^&]*photorepos/.test(location.search);
+  /* ===== PAS DE PHOTO NEUVE À L'ÉCRAN DE FIN, AU TÉLÉPHONE (2026-12-16, dernière session, lot K : « au retour au menu après le Survivant, le jeu gèle 2,4 s ») =====
+     MESURÉ sur l'iPhone 13 Pro (v1773, passation/MESURES-IPHONE-V1772-V1773-NUIT.md ; v1767 constat 4) : les photos des bots repoussées « au plus tard à l'écran de fin »
+     (lot 6, plus haut) y tombent — carPhoto → photoDev → readRenderTargetPixels, dont le checkFramebufferStatus (three) attend que la puce ait fini : 1 261 ms en UN appel
+     (1 165, 828, 460 ms en v1767), pourtant guichet au repos (rien à compiler, readPixels juste après : 30 ms) — vraisemblablement le premier dessin de chaque caisse neuve dans la pellicule
+     (non prouvé : le banc ne simule pas ce coût) ; le préparer plus tôt déplacerait ce gel, ne l'ôterait pas. Au téléphone (ALLEGE), l'écran de fin ne prend donc plus de photo NEUVE : les caisses déjà
+     photographiées (PHOTO.cache, la base de l'appareil) s'affichent comme avant, les autres gardent leur SILHOUETTE ; elles seront prises à un écran d'avant (JOUER, l'entrée,
+     la salle), au repos de la puce, comme le reste. La japonaise de la montée (`force`) est toujours prise. Ordinateur : rien ne change. `?sans=photofin` : comme avant. */
+  const PH_FIN_TEL=PH_REPOS&&ALLEGE&&!/[?&]sans=[^&]*photofin/.test(location.search);
   /* ===== LA PHOTO DANS SON HABIT (2026-12-13, session Ryzen bots-photos-habit, tâche 14 : « sur les photos de la recherche et du classement, les bots sont en
      peinture d'usine ; en course ils portent leur habit ») =====
      Une case photo porte une CLÉ : l'index de la caisse (la photo d'usine, comme avant) ou, pour un bot habillé, 'hb<caisse>_<peinture>_<aile>' (carPhoto, 5e
@@ -112288,7 +112296,7 @@ MULTI.choix=null;
   };
   E.phPermis=function(){
     /* l'écran de fin : une fois la course finie pour de bon et l'entrée jouée (E.finPhT), les caisses du classement qui manquent encore */
-    if(E.ouvert==='muFin'){ try{ if(started&&!gameOver)return false; }catch(e){} return Date.now()>=(E.finPhT||0); }
+    if(E.ouvert==='muFin'){ if(PH_FIN_TEL)return false; /* (lot K) au téléphone : la silhouette, pas de photo neuve ici */ try{ if(started&&!gameOver)return false; }catch(e){} return Date.now()>=(E.finPhT||0); }
     if(MULTI.on)return false;
     try{ if(started&&!gameOver)return false; }catch(e){}
     if(E.ouvert==='muRecherche')return !(E.rech&&E.rech.trouve);
