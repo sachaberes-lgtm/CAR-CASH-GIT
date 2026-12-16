@@ -97,6 +97,26 @@ Confiées à deux sessions Opus (demande de Sacha : « lance des sessions Opus p
 
 *(Synthèse à reporter ici quand elles ont fini.)*
 
+### 4.4 Les pointes au-dessus de la route (outil `outils/multi/pointes-bots-route.cjs`)
+
+L'observation de la PR #7 voyait des bots jusqu'à +60 m, dont certains alors que l'enregistrement disait « au sol ». J'ai séparé,
+dans les relevés en vrai Chrome, la voiture **affichée** (prolongée « au présent ») de la **pose reçue** du serveur, et les relevés
+« au sol » des relevés « en vol » (`mode==='fall'` du pilote enregistré : saut, sortie de route, vol).
+
+Pointes à plus de +10 m quand la pose dit « au sol » (75 s, 7 bots par classe) :
+
+| | E | D | C | B | A | S |
+|---|---|---|---|---|---|---|
+| Nuages, jeu d'avant (route déjà commune) | 0 | 0 | 0 | 0 | 0 | 1 (+10,6 m) |
+| Espace, jeu corrigé | 0 | 0 | 0 | 0 | 0 | 0 |
+| Hauteur affichée au sol, p99 (espace corrigé) | 3,8 m | 3,8 m | 3,3 m | 3,9 m | 5,1 m | 5,2 m |
+| Pose reçue au sol, p99 (espace corrigé) | 0,2 m | 0,2 m | 0,2 m | 0,2 m | 0,3 m | 0,3 m |
+
+Une fois la route commune, **je ne retrouve pas** les pointes « au sol » de +20 à +31 m de l'observation : la plus haute est +10,6 m
+(une seule, classe S, nuages). Ce qu'il reste au sol, c'est le lissage de l'affichage : la pose reçue est à 0,2 m de la route au p99,
+la voiture affichée à 3 à 5 m (la trajectoire prolongée entre deux poses coupe les bosses et les virages).
+Les grandes hauteurs sont **toutes en vol** (§ 6).
+
 ## 5. Mes choix (tous réversibles)
 
 - **Mémoire neuve au départ de la course, puis accumulée de zone en zone** (et non remise à neuf à chaque zone) : c'est ce que fait
@@ -138,10 +158,42 @@ Lu dans les fichiers de courses (sans le jeu), par classe d'enregistrement :
   d'intégration, c'est la conduite du pilote enregistré.
 - Arrêts de 2 s ou plus dans les courses enregistrées : 0 dans toutes les classes.
 
-## 7. Questions pour Sacha
+En vrai Chrome, espace, jeu corrigé (75 s) — les vols des bots, comparés au joueur (pilote automatique du banc) :
+
+| Classe | Part du temps en vol | Durée médiane d'un vol | À plus de +30 m | Sous le niveau de la route | Écart de côté médian |
+|---|---|---|---|---|---|
+| E | 16,8 % | 2,5 s | 13,5 % | 46,5 % | 38 m |
+| D | 14,5 % | 1,8 s | 7,5 % | 46,9 % | 41 m |
+| C | 9,6 % | 2,3 s | 22,4 % | 25 % | 32 m |
+| B | 13,8 % | 3 s | 27,8 % | 19,1 % | 30 m |
+| A | 0 % | — | — | — | — |
+| S | 0 % | — | — | — | — |
+| le joueur | 0 % | — | — | — | — |
+
+Pendant un vol, le bot est le plus souvent **à côté** de la route (30 à 40 m de côté) et une fois sur deux **plus bas** qu'elle :
+ce sont des sorties de route rattrapées, pas des envolées vers le ciel. C'est la physique du jeu, mais conduite par des pilotes
+enregistrés qui sortent bien plus souvent qu'un joueur. Pour que ça « fasse humain », il faut agir sur **quelles courses on rejoue**,
+pas sur l'affichage (aucun garde-fou qui recolle une voiture en vol à la route : ce serait mentir sur sa vraie course).
+
+## 7. Compatibilité avec le travail des autres sessions
+
+- **`maj-bots-serveur`** (mise à jour des bots par le serveur, sans l'App Store) : son paquet ne remplace que le **choix de la voiture
+  et de l'habit** d'un bot (`voitureDeClasse`, `habitBot`) ; ma correction ne touche que la **route** (`poserRoute`, `arreter`, sac des
+  routes uniques, reprise du tirage de l'espace). Pas un fichier en commun hors `sw.js`. Fusion d'essai à blanc (`git merge-tree`) :
+  un seul conflit, la ligne de version de `VERSION PRINCIPALE/sw.js` (les deux branches partent de v1780) ; `index.html` se fusionne seul.
+  La correction ne passe pas par le paquet et n'en a pas besoin : c'est du code du jeu, il arrivera dans l'app par la mise à jour en direct
+  du jeu entier ou par une version de l'app. Rien à changer côté serveur ou paquet.
+- **`observation-bots`** (PR #7) : fusion d'essai, même et seul conflit de `sw.js`. Pas fusionnée ici.
+- **`bots-logiques`** (`C:\Users\sacha\code\CASH-CAR-bots-logiques`) : la branche n'est pas sur GitHub et le dossier est sur le PC,
+  pas sur ce Mac : **je n'ai pas pu lire son journal**. Ma branche ne touche ni le serveur, ni les fichiers de courses, ni `ml/` :
+  elle ne devrait rien casser de son travail, mais je ne l'ai pas vérifié.
+- **Xeon et Ryzen** : rien lancé, rien arrêté là-bas. `modele.js`, `yeux.js`, `doigts.js`, le système de récompense : pas touchés.
+
+## 8. Questions pour Sacha
 
 1. **Fusionner dans main et publier (v1781) ?** Je ne le fais pas sans ton accord. Il n'y a que le jeu à publier, pas le serveur.
-2. **Les petites classes qui s'envolent et meurent en l'air** (E et D surtout) : je n'y ai pas touché. Trois voies possibles, sans nouveau
+2. **Les sorties de route des petites classes** (§ 6 : 10 à 17 % du temps en vol pour E à B, contre 0 % pour le joueur ; les classes E et D meurent surtout « en l'air ») (E et D surtout) : je n'y ai pas touché. Trois voies possibles, sans nouveau
    système de bots : (a) laisser ; (b) un réglage du serveur qui écarte du tirage les courses qui volent trop (rien n'est supprimé,
    les fichiers restent) ; (c) réenregistrer les classes E et D avec des pilotes qui tiennent la route. Laquelle veux-tu ?
 3. **Le format ordinateur** n'est pas mesuré par mon banc. Veux-tu que je le répare pour mesurer aussi sur l'ordi ?
+4. **`bots-logiques`** : peux-tu pousser sa branche (ou me dire où lire son journal) pour que je vérifie qu'on ne se marche pas dessus ?
