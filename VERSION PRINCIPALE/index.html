@@ -17460,8 +17460,21 @@ function guichetForce(x,quoi){ /* un chemin lit un programme pas prêt : il pass
   if(GUI.F.length<24){let st='';try{st=String(new Error().stack).split('\n').slice(3,14).map(function(l){const m=/at (?:async )?(\S+)/.exec(l.trim());return m?m[1]:l.trim().slice(0,30);}).join(' < ');}catch(e){}
     let k=-1;for(let i=0;i<GUI.F.length;i++)if(GUI.F[i][0]===st){k=i;break;}
     if(k<0)GUI.F.push([st,1,Math.round(d),quoi]);else{GUI.F[k][1]++;if(d>GUI.F[k][2])GUI.F[k][2]=Math.round(d);}}}
+/* ===== LE FILET NE FIGE PLUS LE JEU (2026-12-16, retour-iphone-fable, lot I — Sacha : « le filet des 20 s du guichet ne doit plus figer le jeu ») =====
+   Le filet du lot 8 : un programme « pas fini » depuis 20 s est lu DE FORCE (LINK_STATUS, une lecture qui attend la puce), pour que la file derrière lui n'attende pas pour toujours.
+   MESURÉ sur l'iPhone 13 Pro : (15/12) l'app cachée pendant le chargement — les 20 s comptaient le temps caché, la lecture forcée au retour a attendu 15 s et iOS a coupé la 3D ;
+   (16/12, v1772-grottefaim1) rien de caché, la puce chaude s'arrête par à-coups de plusieurs secondes : le filet a joué à 55 s, LINK_STATUS 2 145 ms sous la boule — le programme
+   aurait fini seul deux secondes plus tard. Et la durée apprise (GUI.ms) ne dit rien de ces arrêts : 252 ms par programme ce jour-là.
+   Désormais : le filet compte le TEMPS VU (__ccCacheEntre, page/debut-corps.html : le temps page cachée ne compte pas), il ne joue qu'à FILET_MS (45 s vues : une vraie panne, plus une
+   puce lente), et le guichet ne pose aucune question ni ne lit rien tant que la page est cachée. `?sans=filetvu` : comme avant (20 s d'horloge). Compté : dbgGuichet().forces (« filet 45 s »). */
+const FILET_VU=!/[?&]sans=[^&]*filetvu/.test(location.search),FILET_MS=45000;
+function guichetFilet(x,n2){ /* vrai : ce programme en vol dit « pas fini » depuis trop longtemps */
+  if(!FILET_VU)return n2-x.t0>20000;
+  let c9=0;try{if(window.__ccCacheEntre)c9=window.__ccCacheEntre(x.t0,n2);}catch(e){}
+  return n2-x.t0-c9>FILET_MS;}
 function guichetTic(){ /* (à chaque image de la boucle, et par sa propre veille quand la boucle ne tourne pas) questions, premières lectures, envois */
   if(!GUI.on||guichetRepos())return;
+  if(FILET_VU&&document.hidden)return; /* (lot I) page cachée : la puce est peut-être à l'arrêt, on ne lui demande rien */
   const now=performance.now();
   /* 1. UNE question, sur le plus ancien en vol, pas avant la durée attendue ; tant que la réponse est « fini » et que le suivant a eu son temps, on continue */
   while(GUI.vol.length){const x=GUI.vol[0],n1=performance.now();
@@ -17473,7 +17486,7 @@ function guichetTic(){ /* (à chaque image de la boucle, et par sa propre veille
        « non » (c'est elle qui crée la requête — MESURÉ au banc : 31 « non » sur 37 questions, la durée gonflée à 3 s par programme tant qu'un « non » la faisait monter). */
     /* Elle ne monte jamais de plus de moitié d'un coup : UN programme très long (MESURÉ au banc : un programme absent du cache de Chrome, 2 s) ne ralentit pas les trente suivants. */
     if(d>4){GUI.ms=Math.min(4000,Math.max(GUI.ms,Math.min(GUI.ms*1.5+8,(n2-x.t0)*1.08)));GUI.appris=true;GUI.calme=0;}
-    if(!ok&&n2-x.t0>20000){guichetForce(x,'plafond 20 s');GUI.tQ=n2+16;break;} /* (lot 8, filet) « pas fini » depuis 20 s : on ne laisse pas la file derrière lui attendre pour toujours */
+    if(!ok&&guichetFilet(x,n2)){guichetForce(x,FILET_VU?'filet 45 s':'plafond 20 s');GUI.tQ=n2+16;break;} /* (lot 8, filet) « pas fini » depuis 20 s : on ne laisse pas la file derrière lui attendre pour toujours */
     if(!ok){GUI.non++;x.non=(x.non|0)+1;if(x.non===2){GUI.ms=Math.min(4000,Math.max(GUI.ms,Math.min(GUI.ms*1.5+8,(n2-x.t0)*1.1)));GUI.appris=true;GUI.calme=0;}GUI.tQ=n2+Math.max(16,Math.min(60,GUI.ms*.15));break;} /* pas fini : on repose la question un peu plus tard */
     if(d<=4&&!(x.non>=2)){GUI.calme++;GUI.ms=Math.max(6,GUI.ms*(!GUI.appris?.6:GUI.calme>6?.88:.97));} /* doucement juste après une attente, plus vite quand tout répond depuis un moment */
     GUI.vol.shift();x.e=2;GUI.lies++;GUI.lire.push(x);if(n2-x.t0<GUI.msMin)GUI.msMin=n2-x.t0; /* le programme le plus vite rendu : la puce est « lente » si même lui a pris du temps (voir PREMIER_FONDU, moteur/intro-161.js) */

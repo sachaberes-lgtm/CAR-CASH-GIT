@@ -1,0 +1,1091 @@
+{
+ "i-av-lent": {
+  "q": "sans=filetvu",
+  "cpu": 5,
+  "hz": 60,
+  "pcRef_ms": 162.2,
+  "resume": {
+   "film_s": 20.7,
+   "boule_s": 46.2,
+   "menu_s": 67.5,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 17036,
+   "pireGel": {
+    "serpent": 3910,
+    "film": 17036,
+    "boule": 54,
+    "menu": 1952
+   },
+   "ips": {
+    "serpent": 11.4,
+    "film": 4.9,
+    "boule": 54.5,
+    "menu": 46.6
+   },
+   "filmGelsPlus150": 1,
+   "pireAppel_ms": 15000,
+   "pireAppel": "LINK_STATUS",
+   "appelsBloques": 3,
+   "bloque_s": 18.9,
+   "par": {
+    "LINK_STATUS": 18877
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 2,
+    "avantBoule": 4,
+    "avantMenu": 1,
+    "fin": 2
+   },
+   "vrai": {
+    "etapes_s": 6.2,
+    "lier_s": null,
+    "pret_s": 20,
+    "plafond": "lier",
+    "programmesPret": 95,
+    "etapes": 68,
+    "dense": {
+     "images": 181,
+     "pas": 0,
+     "toles": 40,
+     "ms": 2138
+    },
+    "guetFin_s": 21.1,
+    "trousSerpent": 11,
+    "pireTrouSerpent_ms": 1164,
+    "trous250": 5,
+    "pires": [
+     "1.1 s : 1164 ms · JS tâche longue 906 + tâche longue 161 · GL - · fil libre",
+     "2.2 s : 342 ms · JS tâche longue 65 + tâche longue 63 · GL - · fil bloqué",
+     "0.4 s : 338 ms · JS tâche longue 256 · GL - · fil bloqué",
+     "19.9 s : 307 ms · JS tâche longue 186 + minuteur introPoll 103 · GL - · fil bloqué",
+     "0.7 s : 251 ms · JS - · GL - · fil libre",
+     "6.0 s : 204 ms · JS tâche longue 168 + image loop 117 · GL - · fil bloqué"
+    ],
+    "gels": [
+     [
+      2.2,
+      1.2
+     ],
+     [
+      28,
+      2
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 39,
+    "megapixels": 1.43,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      30,
+      1.4172455000000002
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 15,
+    "putMpx": 0.26,
+    "putMs": 5,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 3,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      4.000000007450581
+     ],
+     "serpent": [
+      12,
+      0.23650800000000005,
+      4.0999999940395355
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": true,
+     "pertes": 1,
+     "depuis": 31564
+    },
+    "cale": false,
+    "notes": [
+     "perdu 46.2 s · post figDir bvF touch inGarage garMenuH titreCiel · tas 281 Mo · textures 21 géométries 0 programmes 87 · partie n°0",
+     "3D revenue après 0 ms (1 essai) : relance",
+     "relance douce après une coupure de la 3D (n° 1) : 1 programme en vol, pas de film"
+    ]
+   },
+   "hz": 60,
+   "pcRef_ms": 162.2
+  },
+  "phases": {
+   "page": {
+    "n": 2,
+    "ms": 0,
+    "i": [
+     2,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pire": 0
+   },
+   "script": {
+    "n": 17,
+    "ms": 1941.3999999985099,
+    "i": [
+     0,
+     2,
+     3,
+     8,
+     2,
+     2
+    ],
+    "pire": 337.5
+   },
+   "serpent": {
+    "n": 448,
+    "ms": 39209.79999999702,
+    "i": [
+     1,
+     27,
+     55,
+     342,
+     16,
+     7
+    ],
+    "pire": 3909.6999999955297
+   },
+   "film": {
+    "n": 126,
+    "ms": 25535.60000000149,
+    "i": [
+     0,
+     0,
+     0,
+     125,
+     0,
+     1
+    ],
+    "pire": 17035.60000000149
+   },
+   "boule": {
+    "n": 37,
+    "ms": 679.3999999985099,
+    "i": [
+     35,
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    "pire": 54.29999999701977
+   },
+   "menu": {
+    "n": 474,
+    "ms": 10180.70000000298,
+    "i": [
+     465,
+     1,
+     0,
+     7,
+     0,
+     1
+    ],
+    "pire": 1952.0999999940395
+   }
+  },
+  "guichet": {
+   "on": true,
+   "K": 1,
+   "ms": 600,
+   "msMin": null,
+   "rangs": [
+    23,
+    72,
+    0
+   ],
+   "enFile": [
+    29,
+    64,
+    0
+   ],
+   "ouvert": true,
+   "file": 93,
+   "vol": 1,
+   "lire": 0,
+   "volMax": 1,
+   "programmes": 95,
+   "lies": 1,
+   "lus": 0,
+   "rates": 0,
+   "questions": 296,
+   "non": 295,
+   "questionPire": 0,
+   "questionsMs": 3,
+   "lecturePire": 0,
+   "lecturesMs": 0,
+   "parQui": {
+    "compile": 9,
+    "passes": 12,
+    "menu": 11,
+    "nuages": 6,
+    "caché": 53,
+    "fruits": 4
+   },
+   "compte": "nés 95 (three 95) · envoyés à la puce 2 · prêts 0 · en file 93 (rang 0 : 29, course : 64, reste : 0) · par demandeur : caché 53, passes 12, menu 11, compile 9, nuages 6, fruits 4",
+   "forcees": 1,
+   "forceePire": 1939,
+   "forceesMs": 1939,
+   "forces": [
+    [
+     "loop < Array.<anonymous> < tic",
+     1,
+     1939,
+     "plafond 20 s"
+    ]
+   ]
+  },
+  "erreurs": [],
+  "introErr": null,
+  "puce": {
+   "lien": 22000,
+   "mode": "hasard",
+   "nb": 3,
+   "ms": 18876.90000000596,
+   "pire": 15000,
+   "pireQuoi": "LINK_STATUS",
+   "par": {
+    "LINK_STATUS": 18877
+   }
+  },
+  "notes": [
+   "2.1 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "20.0 chargement | mode 1 · PLAFOND 20 s, manque « lier » · prêt en 20 s : lier 0 ms, chauffe 14 ms, photos 3 restantes, étapes 68 · libérés : etapes 6.2 · programmes 95 · dense 181 im, 0 pas, 40 tôles, 2138 ms",
+   "20.0 programmes | prêt · nés 95 (three 95) · envoyés à la puce 1 · prêts 0 · en file 94 (rang 0 : 30, course : 64, reste : 0) · par demandeur : caché 53, passes 12, menu 11, compile 9, nuages 6, fruits 4",
+   "20.7 filmtot | film parti à 20 s avant la fin du paquet « menu » (plafond 20 s, 31 programmes attendus) · la boule attend à - · paquet PAS FINI · vraies images sous la boule 0 · attendus au menu 31"
+  ]
+ },
+ "i-ap-lent": {
+  "q": "",
+  "cpu": 5,
+  "hz": 60,
+  "pcRef_ms": 163.2,
+  "resume": {
+   "film_s": 20.8,
+   "boule_s": 54,
+   "menu_s": 58.5,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 4063,
+   "pireGel": {
+    "serpent": 4063,
+    "film": 112,
+    "boule": 69,
+    "menu": 191
+   },
+   "ips": {
+    "serpent": 9.9,
+    "film": 15,
+    "boule": 15.3,
+    "menu": 56.3
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 31,
+   "pireAppel": "uniformes",
+   "appelsBloques": 2,
+   "bloque_s": 0.1,
+   "par": {
+    "uniformes": 62
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 2,
+    "avantBoule": 4,
+    "avantMenu": 4,
+    "fin": 4
+   },
+   "vrai": {
+    "etapes_s": 9.7,
+    "lier_s": null,
+    "pret_s": 20.1,
+    "plafond": "lier",
+    "programmesPret": 88,
+    "etapes": 71,
+    "dense": {
+     "images": 122,
+     "pas": 0,
+     "toles": 44,
+     "ms": 2511
+    },
+    "guetFin_s": 22.2,
+    "trousSerpent": 8,
+    "pireTrouSerpent_ms": 4063,
+    "trous250": 6,
+    "pires": [
+     "1.1 s : 4063 ms · JS - · GL texImage2D 1690 · fil libre",
+     "20.0 s : 424 ms · JS minuteur introPoll 353 + tâche longue 353 · GL - · fil libre",
+     "9.3 s : 390 ms · JS tâche longue 350 + image loop 300 · GL - · fil bloqué",
+     "5.2 s : 378 ms · JS tâche longue 118 + image loop 112 · GL - · fil bloqué",
+     "0.3 s : 354 ms · JS - · GL - · fil bloqué",
+     "0.7 s : 328 ms · JS tâche longue 264 · GL - · fil bloqué"
+    ],
+    "gels": [
+     [
+      5.2,
+      4.1
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 40,
+    "megapixels": 1.56,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      30,
+      1.5482535
+     ],
+     "menu": [
+      1,
+      0.000064
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 15,
+    "putMpx": 0.26,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 3,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      3.0999999940395355
+     ],
+     "serpent": [
+      11,
+      0.17097200000000004,
+      1.9000000059604645
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.6999999955296516
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   },
+   "hz": 60,
+   "pcRef_ms": 163.2
+  },
+  "phases": {
+   "page": {
+    "n": 1,
+    "ms": 0,
+    "i": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pire": 0
+   },
+   "script": {
+    "n": 9,
+    "ms": 1068.2000000029802,
+    "i": [
+     0,
+     2,
+     2,
+     3,
+     0,
+     2
+    ],
+    "pire": 355.69999999552965
+   },
+   "serpent": {
+    "n": 195,
+    "ms": 19682.29999999702,
+    "i": [
+     0,
+     20,
+     25,
+     137,
+     9,
+     4
+    ],
+    "pire": 4062.5999999940395
+   },
+   "film": {
+    "n": 498,
+    "ms": 33214.89999999851,
+    "i": [
+     0,
+     0,
+     1,
+     496,
+     1,
+     0
+    ],
+    "pire": 111.5
+   },
+   "boule": {
+    "n": 69,
+    "ms": 4508.5,
+    "i": [
+     0,
+     0,
+     0,
+     69,
+     0,
+     0
+    ],
+    "pire": 68.70000000298023
+   },
+   "menu": {
+    "n": 613,
+    "ms": 10890.70000000298,
+    "i": [
+     602,
+     0,
+     0,
+     10,
+     1,
+     0
+    ],
+    "pire": 190.69999999552965
+   }
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 868,
+   "msMin": 22013,
+   "rangs": [
+    31,
+    65,
+    0
+   ],
+   "enFile": [
+    27,
+    65,
+    0
+   ],
+   "ouvert": true,
+   "file": 92,
+   "vol": 2,
+   "lire": 0,
+   "volMax": 2,
+   "programmes": 96,
+   "lies": 2,
+   "lus": 2,
+   "rates": 0,
+   "questions": 836,
+   "non": 834,
+   "questionPire": 1,
+   "questionsMs": 14,
+   "lecturePire": 34,
+   "lecturesMs": 66,
+   "parQui": {
+    "compile": 9,
+    "passes": 12,
+    "menu": 11,
+    "nuages": 6,
+    "caché": 55,
+    "fruits": 3
+   },
+   "compte": "nés 96 (three 96) · envoyés à la puce 4 · prêts 2 · en file 92 (rang 0 : 27, course : 65, reste : 0) · par demandeur : caché 55, passes 12, menu 11, compile 9, nuages 6, fruits 3",
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "erreurs": [],
+  "introErr": null,
+  "puce": {
+   "lien": 22000,
+   "mode": "hasard",
+   "nb": 2,
+   "ms": 61.69999999552965,
+   "pire": 31,
+   "pireQuoi": "uniformes",
+   "par": {
+    "uniformes": 62
+   }
+  },
+  "notes": [
+   "5.0 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "20.1 chargement | mode 1 · PLAFOND 20 s, manque « lier » · prêt en 20.1 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 71 · libérés : chauffe-intro 6.4, etapes 9.7 · programmes 88 · dense 122 im, 0 pas, 44 tôles, 2511 ms",
+   "20.1 programmes | prêt · nés 88 (three 88) · envoyés à la puce 2 · prêts 0 · en file 86 (rang 0 : 21, course : 65, reste : 0) · par demandeur : caché 55, passes 12, menu 11, nuages 6, fruits 3, compile 1",
+   "58.5 chargement2 | film parti à 20.9 s · restait rien · tout prêt 20.9 · boule prête 54, toucher 54.3 · images 565 : >20 ms 565 (noir 12), >34 ms 565 (noir 12), pire 112 · éco ?, thermique ?, branché ? · tranches 4 ms : 0 pire 0, noir 0, sautées 0 · gab 20.9",
+   "58.6 filmtot | film parti à 20.1 s avant la fin du paquet « menu » (plafond 20 s, 23 programmes attendus) · la boule attend à 27.9 s · paquet PAS FINI (plafond de la boule à 54 s) · vraies images sous la boule 3 · attendus au menu 21"
+  ]
+ },
+ "i-av-cache": {
+  "q": "sans=filetvu",
+  "cpu": 5,
+  "hz": 60,
+  "pcRef_ms": 204.4,
+  "resume": {
+   "film_s": 48.1,
+   "boule_s": null,
+   "menu_s": 73.6,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 17119,
+   "pireGel": {
+    "serpent": 17119,
+    "film": 28,
+    "menu": 1955
+   },
+   "ips": {
+    "serpent": 9,
+    "film": null,
+    "menu": 47.4
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 15000,
+   "pireAppel": "LINK_STATUS",
+   "appelsBloques": 3,
+   "bloque_s": 18.9,
+   "par": {
+    "LINK_STATUS": 18878
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 4,
+    "avantMenu": 1,
+    "fin": 2
+   },
+   "vrai": {
+    "etapes_s": 7.5,
+    "lier_s": 25.1,
+    "pret_s": 25.1,
+    "plafond": null,
+    "programmesPret": 97,
+    "etapes": 62,
+    "dense": {
+     "images": 224,
+     "pas": 0,
+     "toles": 39,
+     "ms": 2486
+    },
+    "guetFin_s": 26.2,
+    "trousSerpent": 16,
+    "pireTrouSerpent_ms": 1252,
+    "trous250": 3,
+    "pires": [
+     "1.9 s : 1252 ms · JS tâche longue 960 + tâche longue 257 · GL getExtension 9 · fil libre",
+     "3.2 s : 434 ms · JS tâche longue 960 + image loop 68 · GL - · fil bloqué",
+     "1.2 s : 277 ms · JS tâche longue 194 · GL - · fil bloqué",
+     "7.3 s : 246 ms · JS tâche longue 205 + image loop 154 · GL - · fil bloqué",
+     "3.7 s : 236 ms · JS - · GL - · fil bloqué",
+     "25.1 s : 207 ms · JS minuteur introPoll 147 + tâche longue 146 · GL - · fil bloqué"
+    ],
+    "gels": [
+     [
+      3.2,
+      1.3
+     ],
+     [
+      29.3,
+      2
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 40,
+    "megapixels": 1.45,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      31,
+      1.4336295000000001
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 15,
+    "putMpx": 0.26,
+    "putMs": 9,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 1,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      1
+     ],
+     "serpent": [
+      12,
+      0.23650800000000005,
+      9.199999988079071
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": true,
+     "pertes": 1,
+     "depuis": 40307
+    },
+    "cale": false,
+    "notes": [
+     "perdu 44.6 s · post figDir bvF touch inGarage garMenuH titreCiel · tas 266 Mo · textures 22 géométries 2 programmes 94 · partie n°0",
+     "3D revenue après 0 ms (1 essai) : relance",
+     "relance douce après une coupure de la 3D (n° 1) : 1 programme en vol, pas de film"
+    ]
+   },
+   "hz": 60,
+   "pcRef_ms": 204.4
+  },
+  "phases": {
+   "page": {
+    "n": 2,
+    "ms": 0,
+    "i": [
+     2,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pire": 0
+   },
+   "script": {
+    "n": 35,
+    "ms": 1987.6000000014901,
+    "i": [
+     14,
+     9,
+     3,
+     3,
+     5,
+     1
+    ],
+    "pire": 374.3999999985099
+   },
+   "serpent": {
+    "n": 636,
+    "ms": 70936.5,
+    "i": [
+     8,
+     19,
+     51,
+     532,
+     20,
+     6
+    ],
+    "pire": 17118.60000000149
+   },
+   "film": {
+    "n": 11,
+    "ms": 175.39999999850988,
+    "i": [
+     10,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pire": 28.100000001490116
+   },
+   "menu": {
+    "n": 528,
+    "ms": 11146.79999999702,
+    "i": [
+     468,
+     51,
+     1,
+     7,
+     0,
+     1
+    ],
+    "pire": 1955.4000000059605
+   }
+  },
+  "guichet": {
+   "on": true,
+   "K": 1,
+   "ms": 604,
+   "msMin": null,
+   "rangs": [
+    23,
+    74,
+    0
+   ],
+   "enFile": [
+    29,
+    66,
+    0
+   ],
+   "ouvert": true,
+   "file": 95,
+   "vol": 1,
+   "lire": 0,
+   "volMax": 1,
+   "programmes": 97,
+   "lies": 1,
+   "lus": 0,
+   "rates": 0,
+   "questions": 360,
+   "non": 359,
+   "questionPire": 2,
+   "questionsMs": 8,
+   "lecturePire": 0,
+   "lecturesMs": 0,
+   "parQui": {
+    "compile": 9,
+    "passes": 12,
+    "menu": 11,
+    "nuages": 6,
+    "caché": 56,
+    "fruits": 3
+   },
+   "compte": "nés 97 (three 97) · envoyés à la puce 2 · prêts 0 · en file 95 (rang 0 : 29, course : 66, reste : 0) · par demandeur : caché 56, passes 12, menu 11, compile 9, nuages 6, fruits 3",
+   "forcees": 1,
+   "forceePire": 1936,
+   "forceesMs": 1936,
+   "forces": [
+    [
+     "loop < Array.<anonymous> < tic",
+     1,
+     1936,
+     "plafond 20 s"
+    ]
+   ]
+  },
+  "erreurs": [],
+  "introErr": null,
+  "puce": {
+   "lien": 22000,
+   "mode": "hasard",
+   "nb": 3,
+   "ms": 18879.20000000298,
+   "pire": 15000,
+   "pireQuoi": "LINK_STATUS",
+   "par": {
+    "LINK_STATUS": 18878
+   }
+  },
+  "notes": [
+   "3.1 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "25.1 chargement | mode 1 · prêt en 25.1 s : lier 0 ms, chauffe 1 ms, photos 3 restantes, étapes 62 · libérés : etapes 7.5, lier 25.1 · programmes 97 · dense 224 im, 0 pas, 39 tôles, 2486 ms",
+   "25.1 programmes | prêt · nés 97 (three 97) · envoyés à la puce 1 · prêts 0 · en file 96 (rang 0 : 30, course : 66, reste : 0) · par demandeur : caché 56, passes 12, menu 11, compile 9, nuages 6, fruits 3",
+   "25.8 filmtot | film parti à 25.1 s avant la fin du paquet « menu » (plafond 20 s, 31 programmes attendus) · la boule attend à - · paquet PAS FINI · vraies images sous la boule 0 · attendus au menu 31"
+  ]
+ },
+ "i-ap-cache": {
+  "q": "",
+  "cpu": 5,
+  "hz": 60,
+  "pcRef_ms": 163.2,
+  "resume": {
+   "film_s": 45.9,
+   "boule_s": 79.1,
+   "menu_s": 83.7,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 4194,
+   "pireGel": {
+    "serpent": 4194,
+    "film": 113,
+    "boule": 72,
+    "menu": 72
+   },
+   "ips": {
+    "serpent": 12.6,
+    "film": 15,
+    "boule": 15,
+    "menu": 56.2
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 31,
+   "pireAppel": "uniformes",
+   "appelsBloques": 2,
+   "bloque_s": 0.1,
+   "par": {
+    "uniformes": 61
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 2,
+    "avantBoule": 4,
+    "avantMenu": 4,
+    "fin": 4
+   },
+   "vrai": {
+    "etapes_s": 9.7,
+    "lier_s": null,
+    "pret_s": 45.1,
+    "plafond": "lier",
+    "programmesPret": 97,
+    "etapes": 74,
+    "dense": {
+     "images": 490,
+     "pas": 0,
+     "toles": 43,
+     "ms": 3338
+    },
+    "guetFin_s": 47.2,
+    "trousSerpent": 9,
+    "pireTrouSerpent_ms": 4193,
+    "trous250": 6,
+    "pires": [
+     "1.1 s : 4193 ms · JS tâche longue 3945 + tâche longue 144 · GL texImage2D 1711 · fil libre",
+     "45.0 s : 464 ms · JS minuteur introPoll 394 + tâche longue 394 · GL - · fil libre",
+     "5.3 s : 400 ms · JS tâche longue 112 + image loop 106 · GL - · fil bloqué",
+     "0.3 s : 369 ms · JS tâche longue 284 · GL - · fil bloqué",
+     "9.7 s : 292 ms · JS tâche longue 258 + image loop 208 · GL - · fil bloqué",
+     "0.7 s : 271 ms · JS - · GL - · fil libre"
+    ],
+    "gels": [
+     [
+      5.3,
+      4.2
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 40,
+    "megapixels": 1.45,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      31,
+      1.4336295000000001
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 15,
+    "putMpx": 0.26,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 3,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      3.2000000029802322
+     ],
+     "serpent": [
+      12,
+      0.23650800000000005,
+      2.1999999955296516
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   },
+   "hz": 60,
+   "pcRef_ms": 163.2
+  },
+  "phases": {
+   "page": {
+    "n": 1,
+    "ms": 0,
+    "i": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pire": 0
+   },
+   "script": {
+    "n": 9,
+    "ms": 1070.1000000014901,
+    "i": [
+     0,
+     2,
+     1,
+     3,
+     2,
+     1
+    ],
+    "pire": 368.5
+   },
+   "serpent": {
+    "n": 566,
+    "ms": 44750.29999999702,
+    "i": [
+     0,
+     13,
+     27,
+     515,
+     8,
+     3
+    ],
+    "pire": 4193.5999999940395
+   },
+   "film": {
+    "n": 499,
+    "ms": 33167.29999999702,
+    "i": [
+     1,
+     1,
+     0,
+     496,
+     1,
+     0
+    ],
+    "pire": 112.79999999701977
+   },
+   "boule": {
+    "n": 69,
+    "ms": 4595.60000000149,
+    "i": [
+     0,
+     0,
+     0,
+     69,
+     0,
+     0
+    ],
+    "pire": 72.20000000298023
+   },
+   "menu": {
+    "n": 577,
+    "ms": 10266,
+    "i": [
+     513,
+     51,
+     0,
+     13,
+     0,
+     0
+    ],
+    "pire": 71.60000000149012
+   }
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 1372,
+   "msMin": 22020,
+   "rangs": [
+    23,
+    74,
+    0
+   ],
+   "enFile": [
+    27,
+    66,
+    0
+   ],
+   "ouvert": true,
+   "file": 93,
+   "vol": 1,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 97,
+   "lies": 3,
+   "lus": 2,
+   "rates": 0,
+   "questions": 840,
+   "non": 837,
+   "questionPire": 1,
+   "questionsMs": 17,
+   "lecturePire": 35,
+   "lecturesMs": 65,
+   "parQui": {
+    "compile": 9,
+    "passes": 12,
+    "menu": 11,
+    "nuages": 6,
+    "caché": 56,
+    "fruits": 3
+   },
+   "compte": "nés 97 (three 97) · envoyés à la puce 4 · prêts 2 · en file 93 (rang 0 : 27, course : 66, reste : 0) · par demandeur : caché 56, passes 12, menu 11, compile 9, nuages 6, fruits 3",
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "erreurs": [],
+  "introErr": null,
+  "puce": {
+   "lien": 22000,
+   "mode": "hasard",
+   "nb": 2,
+   "ms": 60.600000001490116,
+   "pire": 30.600000001490116,
+   "pireQuoi": "uniformes",
+   "par": {
+    "uniformes": 61
+   }
+  },
+  "notes": [
+   "5.2 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "45.1 chargement | mode 1 · PLAFOND 20 s, manque « lier » · prêt en 45.1 s : lier 0 ms, chauffe 13 ms, photos 3 restantes, étapes 74 · libérés : chauffe-intro 6.9, etapes 9.7 · programmes 97 · dense 490 im, 0 pas, 43 tôles, 3338 ms",
+   "45.1 programmes | prêt · nés 97 (three 97) · envoyés à la puce 2 · prêts 0 · en file 95 (rang 0 : 29, course : 66, reste : 0) · par demandeur : caché 56, passes 12, menu 11, compile 9, nuages 6, fruits 3",
+   "83.6 chargement2 | film parti à 45.9 s · restait rien · tout prêt 45.9 · boule prête 79, toucher 79.3 · images 566 : >20 ms 565 (noir 13), >34 ms 564 (noir 13), pire 113 · éco ?, thermique ?, branché ? · tranches 4 ms : 0 pire 0, noir 0, sautées 0 · gab 46",
+   "83.7 filmtot | film parti à 45.1 s avant la fin du paquet « menu » (plafond 20 s, 31 programmes attendus) · la boule attend à 52.9 s · paquet PAS FINI (plafond de la boule à 79 s) · vraies images sous la boule 3 · attendus au menu 29"
+  ]
+ }
+}
