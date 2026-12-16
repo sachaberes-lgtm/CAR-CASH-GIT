@@ -440,7 +440,7 @@ MULTI.recu=function(m){
         if(!B.length||x[1]>B[B.length-1].ts){ const ts9=x[1]; let e9; if(MUO_ALLOC){ x.copyWithin(0,2); x.length-=2; e9=x; } else e9=x.slice(2); B.push({ts:ts9,e:e9}); /* (13/12, petites pistes multi : allocmulti) la pose reçue est raccourcie sur place, sans copie */ if(B.length>40)B.shift(); MULTI.mes.etats++; }
       }
       return;
-    case 'elimine': { const A=MULTI.autres[m.id]; if(A)A.vivant=false;
+    case 'elimine': { const A=MULTI.autres[m.id]; if(A){ A.vivant=false; A.sortie=m.cause; /* (16/12) la cause de sa sortie, pour la mesure (dbgBotsRoute) */ }
       if(MULTI.moi&&m.id===MULTI.moi.id){ if(MULTI._elimineVu)return; MULTI._elimineVu=true; } /* (13/12, DEBUG MULTI 2) le mien une seule fois (la reprise peut le redire) */
       if(MULTI.course&&m.prochain!=null&&isFinite(+m.prochain))MULTI.course._prochain=+m.prochain; /* (13/12/2026, piste 40) l'heure du prochain couperet, répit compris */
       if(A&&MULTI.spect&&A.vu&&A.aff)MULTI.spect.foc={p:A.aff.slice(),fin:performance.now()+1500}; /* 47 : le spectateur regarde l'explosion */
@@ -887,6 +887,20 @@ window.dbgBotsHabits=function(classe,n){
 /* (14/12/2026, bots-saccades) LE RELEVÉ DES RIVAUX IMAGE PAR IMAGE (banc : outils/multi/banc-bots-saccades.cjs) : dbgBotsTrace(n) arme n images ;
    dbgBotsTrace() rend [[heure rAF de l'image, heure commune, caméra x y z, puis id x y z de chaque rival montré]…] */
 window.dbgBotsTrace=function(n){ if(n>0){ MULTI._rel={n:n,l:[],e:[],x:[]}; return true; } if(n==='e'||n==='x')return MULTI._rel?MULTI._rel[n]:null; return MULTI._rel?MULTI._rel.l:null; };
+/* (16/12/2026, Sacha : « les bots s'envolent, ils n'ont pas la même physique que le joueur ») LES RIVAUX PAR RAPPORT À LA ROUTE : dbgBotsRoute() rend, pour chaque
+   autre caisse, sa place MONTRÉE mesurée sur la dalle la plus proche de MA piste — haut (m au-dessus du bitume, négatif : dessous), cote (m du milieu de la route),
+   loin (m jusqu'à cette dalle) — avec sa dernière pose reçue (zone, distance, vitesse, en vol) et son âge. Une caisse sur la route : haut ≈ 0, cote < la demi-route. */
+window.dbgBotsRoute=function(){
+  const r1=function(x){ return Math.round(x*10)/10; },t=MULTI.heure(),L=[];
+  const sur=function(p){ const i9=p?dalleProche(p[0],p[1],p[2],1,4e6,-1):-1; if(i9<0)return null;
+    const q=pts[i9],n9=Nn[i9],t9=T[i9],dx=p[0]-q.x,dy=p[1]-q.y,dz=p[2]-q.z,h9=dx*n9.x+dy*n9.y+dz*n9.z,g9=dx*t9.x+dy*t9.y+dz*t9.z;
+    return {i:i9,haut:r1(h9),cote:r1(Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-h9*h9-g9*g9))),loin:r1(Math.sqrt(dx*dx+dy*dy+dz*dz))}; };
+  for(const id in MULTI.autres){ const A=MULTI.autres[id],B=A.tampon,n=B.length,e=n?B[n-1].e:null;
+    L.push(Object.assign({id:id,pseudo:A.pseudo,bot:!!A.bot,vivant:A.vivant,vu:!!A.vu,zone:e?e[0]:null,dist:e?r1(e[1]):null,v:e?r1(e[9]):null,vol:e?e[10]:null,age:n?Math.round(t-B[n-1].ts):null,
+      sortie:A.sortie||null,classe:A.classe||null,aff:A.aff?[r1(A.aff[0]),r1(A.aff[1]),r1(A.aff[2])]:null,pose:e?[r1(e[2]),r1(e[3]),r1(e[4])]:null},A.vu?sur(A.aff):null,{posee:e?sur([e[2],e[3],e[4]]):null})); }
+  const p=carGroup.position;
+  return {t:Math.round(t),t0:MULTI.course?MULTI.course.t0:null,zone:runStats.zones|0,demiRoute:ROAD_HALF,NP:NP,moi:Object.assign({mode:mode,s:r1(s),kmh:Math.round(vKmh()),p:[r1(p.x),r1(p.y),r1(p.z)]},sur([p.x,p.y,p.z])),autres:L};
+};
 /* (2026-12-15, saccades) window.dbgFluide(ms) : pendant ms (6000), à chaque image d'écran, chaque autre caisse (à moins de 250 m) dans l'espace de la caméra et à l'écran, son nom et son point ;
    rend le « tremblé » = la 2e différence d'une image à l'autre (cm dans l'espace de la caméra, px à l'écran pour les caisses, les noms et les points), médiane et 95e centile, sur
    ramenée à des images de 16,7 ms (les intervalles d'images varient). Une caisse qui glisse : ~0 ; une qui avance par à-coups : beaucoup.
