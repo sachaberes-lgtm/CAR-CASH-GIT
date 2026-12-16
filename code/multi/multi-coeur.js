@@ -75,7 +75,30 @@ MULTI.poserRoute=function(){
      de la salle (piste-prebati.js, prebPart) : la même route au bit près. PREB.on reste faux (ni départ d'avance du solo, ni le reste). Au téléphone (ALLEGE) ; `?prebmulti=0` = comme avant. */
   SURV.armed=false; /* le « mode Survivant » SOLO du jeu (la meute simulée, interface/menu-logo.js) : désarmé, sinon ses règles (le couperet, « dernier de la meute ») tourneraient en plus de la course à plusieurs */
   SF.force=null; SF.tirage=MULTI.tirage.slice(); SF.der=SF.tirage[0]; SF.prochain=null; SF.neuf=true; SF.pret=true;
+  MULTI.routeVierge(); /* (16/12) la mémoire des routes repart de zéro : la même route chez tous, celle des courses enregistrées */
 };
+/* ===== LA MÊME ROUTE POUR TOUS, POUR DE BON (16/12/2026, Sacha : « les bots se sont tous envolés dans l'espace, ils ne mouraient même pas ») =====
+   LA CAUSE, MESURÉE (passation/RESULTATS-BOTS-ROUTE.md) : la route d'une zone ne dépend pas que de la graine de la salle et du palier. Les générateurs de trois
+   cartes lisent une MÉMOIRE DES ROUTES D'AVANT (moteur/route-memoire.js) : le sac des ROUTES UNIQUES de l'espace et de Jade (gameplay/route-uniques.js, gardé d'une
+   partie à l'autre dans localStorage `cashcarRU`), la pioche et les formes de l'orbite, la personnalité de la grotte d'avant. C'est voulu en solo (« chaque route
+   unique »). En SURVIVANT, chaque appareil tirait donc SA route pour la même graine — un appareil qui avait déjà roulé l'espace (ne serait-ce que la piste du
+   menu) bâtissait une autre route que celle où les bots ont été enregistrés (outils/multi/enregistrer-bot.cjs part d'une mémoire propre) : les 7 bots partaient
+   en ligne droite dans le vide dès le feu (médiane 390 à 670 m du bitume), sans tomber puisque leur course, elle, se passait bien. Deux humains n'avaient pas non
+   plus la même route.
+   LA RÈGLE : au départ d'une course à plusieurs, la mémoire des routes est mise de côté et remplacée par une mémoire VIERGE (celle du chargement, avant toute
+   route) ; elle vit sa vie pendant la course (zone après zone, comme à l'enregistrement) sans rien écrire dans localStorage ; à la sortie, celle du solo est
+   remise telle quelle. Une piste bâtie d'avance pour le solo est annulée AVANT la photo (son annulation remettrait sinon la mémoire du solo en pleine course).
+   `?sans=routevierge` : comme avant. */
+const MUO_RVIERGE=!/[?&]sans=[^&]*routevierge/.test(location.search);
+MULTI._memVierge=(function(){ try{ const S=rmPrend(); for(const e of S)if(e[2]==='RU')e[3]={H:{},P:new Map(),V:{},lu:1,F:undefined}; /* le sac : vide, et jamais relu dans localStorage (lu) */ return S; }catch(e){ return null; } })();
+MULTI._memSolo=null;
+MULTI.routeVierge=function(){
+  if(!MUO_RVIERGE||!MULTI._memVierge)return;
+  try{ if(PREB.W)prebAnnule('multi'); }catch(e){}
+  if(!MULTI._memSolo)MULTI._memSolo=rmPrend(); /* une 2e course sans retour au solo : la photo du solo reste la première */
+  rmRemet(MULTI._memVierge); RU.muet=true;
+};
+MULTI.routeRend=function(){ if(!MULTI._memSolo)return; rmRemet(MULTI._memSolo); MULTI._memSolo=null; RU.muet=false; };
 /* LA ROUTE D'UNE SALLE, SANS SALLE (2026-12-10, l'enregistrement des bots : outils/multi/enregistrer-bot.cjs). Pose exactement la piste et les règles
    qu'auront les joueurs d'une salle de cette graine, sans lien ni retenue, et rend la main : c'est l'appelant qui lance la partie (resetGame) et
    qui lit MULTI.pose() image après image. Rien n'est envoyé (MULTI.image ne tourne pas). */
@@ -113,6 +136,7 @@ MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevien
   MULTI.on=false; MULTI._aCharger=false;
   try{ plqRepeint(); }catch(e){} /* la plaque du solo revient */
   PREB.mu=false; try{ if(PREB.W&&!PREB.dep)prebAnnule('multi'); }catch(e){} /* la piste d'en face bâtie à la graine de la salle ne sert pas au solo */
+  MULTI.routeRend(); /* (16/12) la mémoire des routes du solo revient, intacte (après l'annulation : le pré-bâti du multi remet d'abord la sienne) */
   if(MULTI._prebOn!==null){ PREB.on=MULTI._prebOn; CHANCE.on=MULTI._chanceOn; SURV.armed=!!MULTI._survArme; MULTI._prebOn=null; MULTI._chanceOn=null; }
   MULTI.viderAutres();
 };
@@ -891,15 +915,16 @@ window.dbgBotsTrace=function(n){ if(n>0){ MULTI._rel={n:n,l:[],e:[],x:[]}; retur
    autre caisse, sa place MONTRÉE mesurée sur la dalle la plus proche de MA piste — haut (m au-dessus du bitume, négatif : dessous), cote (m du milieu de la route),
    loin (m jusqu'à cette dalle) — avec sa dernière pose reçue (zone, distance, vitesse, en vol) et son âge. Une caisse sur la route : haut ≈ 0, cote < la demi-route. */
 window.dbgBotsRoute=function(){
-  const r1=function(x){ return Math.round(x*10)/10; },t=MULTI.heure(),L=[];
+  const r1=function(x){ return Math.round(x*10)/10; },t=MULTI.heure(),LA=[];
   const sur=function(p){ const i9=p?dalleProche(p[0],p[1],p[2],1,4e6,-1):-1; if(i9<0)return null;
     const q=pts[i9],n9=Nn[i9],t9=T[i9],dx=p[0]-q.x,dy=p[1]-q.y,dz=p[2]-q.z,h9=dx*n9.x+dy*n9.y+dz*n9.z,g9=dx*t9.x+dy*t9.y+dz*t9.z;
     return {i:i9,haut:r1(h9),cote:r1(Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-h9*h9-g9*g9))),loin:r1(Math.sqrt(dx*dx+dy*dy+dz*dz))}; };
   for(const id in MULTI.autres){ const A=MULTI.autres[id],B=A.tampon,n=B.length,e=n?B[n-1].e:null;
-    L.push(Object.assign({id:id,pseudo:A.pseudo,bot:!!A.bot,vivant:A.vivant,vu:!!A.vu,zone:e?e[0]:null,dist:e?r1(e[1]):null,v:e?r1(e[9]):null,vol:e?e[10]:null,age:n?Math.round(t-B[n-1].ts):null,
+    LA.push(Object.assign({id:id,pseudo:A.pseudo,bot:!!A.bot,vivant:A.vivant,vu:!!A.vu,zone:e?e[0]:null,dist:e?r1(e[1]):null,v:e?r1(e[9]):null,vol:e?e[10]:null,age:n?Math.round(t-B[n-1].ts):null,
       sortie:A.sortie||null,classe:A.classe||null,aff:A.aff?[r1(A.aff[0]),r1(A.aff[1]),r1(A.aff[2])]:null,pose:e?[r1(e[2]),r1(e[3]),r1(e[4])]:null},A.vu?sur(A.aff):null,{posee:e?sur([e[2],e[3],e[4]]):null})); }
   const p=carGroup.position;
-  return {t:Math.round(t),t0:MULTI.course?MULTI.course.t0:null,zone:runStats.zones|0,demiRoute:ROAD_HALF,NP:NP,moi:Object.assign({mode:mode,s:r1(s),kmh:Math.round(vKmh()),p:[r1(p.x),r1(p.y),r1(p.z)]},sur([p.x,p.y,p.z])),autres:L};
+  const e9=[]; for(let q=0;q<=8;q++){ const c=pts[Math.min(NP-1,Math.floor(q*(NP-1)/8))]; if(c)e9.push(Math.round(c.x),Math.round(c.y),Math.round(c.z)); } /* neuf points de la piste, du départ au portail : son empreinte à l'œil */
+  return {t:Math.round(t),t0:MULTI.course?MULTI.course.t0:null,zone:runStats.zones|0,demiRoute:ROAD_HALF,NP:NP,L:Math.round(L),piste:e9,moi:Object.assign({mode:mode,s:r1(s),kmh:Math.round(vKmh()),p:[r1(p.x),r1(p.y),r1(p.z)]},sur([p.x,p.y,p.z])),autres:LA};
 };
 /* (2026-12-15, saccades) window.dbgFluide(ms) : pendant ms (6000), à chaque image d'écran, chaque autre caisse (à moins de 250 m) dans l'espace de la caméra et à l'écran, son nom et son point ;
    rend le « tremblé » = la 2e différence d'une image à l'autre (cm dans l'espace de la caméra, px à l'écran pour les caisses, les noms et les points), médiane et 95e centile, sur

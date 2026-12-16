@@ -25,7 +25,7 @@ function ruPlan(c,graine,fait){const cle=c+':'+graine;let p=RU.P.get(cle);if(p)r
 /* la route gardée : ses modules vieillissent le sac (une fois par graine), ses tirages deviennent « ceux d'avant » */
 function ruMarque(c,graine,noms,der){if(RU.fige)return;const h=ruH(c);if(h.dg===graine)return;h.dg=graine;h.n++;for(const k of noms)h.vu[k]=h.n;if(der)h.der=der;if(!h.sq)h.sq=[];{const e9=ruHache(noms.join('>'));h.sq.push(e9);if(h.sq.length>400)h.sq.splice(0,h.sq.length-400);if(!h.sg)h.sg=[];h.sg.push(String(graine)+'='+e9);if(h.sg.length>48)h.sg.splice(0,h.sg.length-48);}
   if(h.n>4000){for(const k in h.vu)h.vu[k]=Math.max(0,h.vu[k]-3000);h.n-=3000;}
-  try{localStorage.setItem(RU.cle,JSON.stringify(RU.H));}catch(e){}}
+  if(!RU.muet)try{localStorage.setItem(RU.cle,JSON.stringify(RU.H));}catch(e){}} /* (16/12/2026) RU.muet : pendant une course à plusieurs, le sac est celui de la course (vierge au départ, multi/multi-coeur.js : MULTI.routeVierge) — il ne s'écrit pas par-dessus celui du solo */
 function ruSig(p){return p?p.sig:'';}
 /* CHAQUE ROUTE EST UNIQUE (Sacha, 17/11 : « il faut que vraiment chaque route soit unique ») : le sac garde l'empreinte des 400 dernières suites de modules jouées ;
    une route dont la suite a déjà été jouée est refaite sur une variante de son plan (ruRefait : la graine reste, le tirage du plan change), deux fois au plus. */

@@ -22143,7 +22143,7 @@ function ruPlan(c,graine,fait){const cle=c+':'+graine;let p=RU.P.get(cle);if(p)r
 /* la route gardée : ses modules vieillissent le sac (une fois par graine), ses tirages deviennent « ceux d'avant » */
 function ruMarque(c,graine,noms,der){if(RU.fige)return;const h=ruH(c);if(h.dg===graine)return;h.dg=graine;h.n++;for(const k of noms)h.vu[k]=h.n;if(der)h.der=der;if(!h.sq)h.sq=[];{const e9=ruHache(noms.join('>'));h.sq.push(e9);if(h.sq.length>400)h.sq.splice(0,h.sq.length-400);if(!h.sg)h.sg=[];h.sg.push(String(graine)+'='+e9);if(h.sg.length>48)h.sg.splice(0,h.sg.length-48);}
   if(h.n>4000){for(const k in h.vu)h.vu[k]=Math.max(0,h.vu[k]-3000);h.n-=3000;}
-  try{localStorage.setItem(RU.cle,JSON.stringify(RU.H));}catch(e){}}
+  if(!RU.muet)try{localStorage.setItem(RU.cle,JSON.stringify(RU.H));}catch(e){}} /* (16/12/2026) RU.muet : pendant une course à plusieurs, le sac est celui de la course (vierge au départ, multi/multi-coeur.js : MULTI.routeVierge) — il ne s'écrit pas par-dessus celui du solo */
 function ruSig(p){return p?p.sig:'';}
 /* CHAQUE ROUTE EST UNIQUE (Sacha, 17/11 : « il faut que vraiment chaque route soit unique ») : le sac garde l'empreinte des 400 dernières suites de modules jouées ;
    une route dont la suite a déjà été jouée est refaite sur une variante de son plan (ruRefait : la graine reste, le tirage du plan change), deux fois au plus. */
@@ -24088,7 +24088,8 @@ function genCtrl(rnd,startPos,startPhi){
   const c=typeof LVL!=='undefined'&&LVL.cur,park=typeof PARK!=='undefined'&&PARK.on,id=c?(c.id==='espace'?'espace':c.id==='ville'?(c.crypto?'crypto':'ville'):'nuages'):'nuages';
   const n=park||!c?1:RYTHME.N;if(id==='espace'){ORB_PIOCHE.hum=null;ORB_PIOCHE.vo=null;ORB_UG=ORB_RU&&esp5On()?(rnd()*4294967296)>>>0:null;OU.rejet=[];} /* (2026-11-17, LES ROUTES UNIQUES) ORB_UG : la graine du plan de la route (orbUPlan), la même pour les six essais */ /* (v6, L'ORBITE) l'humeur se tire au 1er essai et vaut pour tous (orbite-modules.js) */if(n<=1){let c1=genCtrl1(rnd,startPos,startPhi);if(ORB_UG!=null)for(let t7=0;t7<7&&(ruDeja('espace',orbUNoms(),ORB_UG)||ruDeja('espace-sig',orbUSig(c1),ORB_UG)||(t7<4&&orbUProche(c1,ORB_UG)));t7++){orbURefait(ORB_UG);c1=genCtrl1(rnd,startPos,startPhi);}if(id==='espace'){orbPioche();ORB_PIOCHE.hum=null;if(ORB_UG!=null){orbUMarque(ORB_UG,c1);orbUFormeGarde(c1,ORB_UG);}ORB_UG=null;}return c1;}
   const tire9=function(){const v9=ORB_UG!=null?(RU.V['espace:'+ORB_UG]|0):0;return rythmeMeilleur(ORB_UG!=null?mulberry32((ORB_UG^Math.imul(v9+1,0x2545F491))>>>0):rnd,ORB_UG!=null?Math.min(n,v9?1:ORB_UN):n,id, /* (tour 3) les essais d'une route à plan tirés de (graine, variante) : la même graine régénérée retombe sur la route gardée, même après des reprises */function(r9){return genCtrl1(r9,startPos,startPhi);},{assez:1,fiche:v9?function(){return null;}:undefined /* (tour 4) une reprise n'a qu'un essai : pas de fiche de rythme à calculer (la moitié de son coût) */,malus:(id==='ville'||id==='crypto')?function(c9){return routeRecoupe(c9,MODMARK)+(VILLE_AME&&VILLE_ANCRES&&VILLE_RACC&&GEN_V2?vsCroise(c9,MODMARK)+vsMalusDecor(c9)+vsMalusRac(MODMARK)+vsMalusTenue(c9)+(c&&c.vitre?0:vsMalusBoucle(c9,MODMARK)):0);}:null}).ctrl;};let cM=tire9();
-  const t09=typeof performance!=='undefined'?performance.now():0;if(ORB_UG!=null)for(let t7=0;t7<150&&(t7<3||!t09||performance.now()-t09<50)&&(ruDeja('espace',orbUNoms(),ORB_UG)||ruDeja('espace-sig',orbUSig(cM),ORB_UG)||(t7<6&&orbUProche(cM,ORB_UG)));t7++){orbURefait(ORB_UG);ORB_PIOCHE.hum=null;ORB_PIOCHE.vo=null;cM=tire9();} /* (2026-11-17, LES ROUTES UNIQUES — Sacha : « il faut que vraiment chaque route soit unique ») (tour 4, Sacha : « aucune paire de parties avec la même suite de modules NI un tracé proche ») une route est refaite si sa SUITE DE MODULES (orbUNoms), sa SIGNATURE VÉCUE (orbUSig) ou sa FORME (orbUProche, 4 reprises au plus) a déjà été vue — 150 reprises au plus (une reprise : ~1 ms, un seul essai sans fiche), et plus après 50 ms de reprises (la pire route reste sous ~90 ms ; la même graine régénérée reprend sa variante gardée, sans reprise) sur une variante de son plan, cinq fois au plus pour la forme, huit pour la signature, d'un seul essai chacune (le coût d'un essai : ~12 ms) — ou dont la FORME (orbUProche : les 3 premiers km en plan) est à moins de 110 m d'une des 400 dernières */
+  /* (16/12/2026, LA MÊME ROUTE POUR TOUS : multi/multi-coeur.js) en course à plusieurs, l'horloge ne borne plus les reprises (MULTI.on) : un appareil lent et un rapide doivent garder la même route ; le compte (150) reste */
+  const t09=typeof performance!=='undefined'?performance.now():0;if(ORB_UG!=null)for(let t7=0;t7<150&&(t7<3||!t09||(MULTI&&MULTI.on)||performance.now()-t09<50)&&(ruDeja('espace',orbUNoms(),ORB_UG)||ruDeja('espace-sig',orbUSig(cM),ORB_UG)||(t7<6&&orbUProche(cM,ORB_UG)));t7++){orbURefait(ORB_UG);ORB_PIOCHE.hum=null;ORB_PIOCHE.vo=null;cM=tire9();} /* (2026-11-17, LES ROUTES UNIQUES — Sacha : « il faut que vraiment chaque route soit unique ») (tour 4, Sacha : « aucune paire de parties avec la même suite de modules NI un tracé proche ») une route est refaite si sa SUITE DE MODULES (orbUNoms), sa SIGNATURE VÉCUE (orbUSig) ou sa FORME (orbUProche, 4 reprises au plus) a déjà été vue — 150 reprises au plus (une reprise : ~1 ms, un seul essai sans fiche), et plus après 50 ms de reprises (la pire route reste sous ~90 ms ; la même graine régénérée reprend sa variante gardée, sans reprise) sur une variante de son plan, cinq fois au plus pour la forme, huit pour la signature, d'un seul essai chacune (le coût d'un essai : ~12 ms) — ou dont la FORME (orbUProche : les 3 premiers km en plan) est à moins de 110 m d'une des 400 dernières */
   /* (2026-11-14, correction) la ville VITRÉE passe aussi par ce tri (id 'ville') : le malus de la ville calme la changeait (graine 3, palier 10, mesuré en Chrome) — elle reste celle d'origin/main */if(id==='espace'){orbPioche();ORB_PIOCHE.hum=null;if(ORB_UG!=null){orbUMarque(ORB_UG,cM);orbUFormeGarde(cM,ORB_UG);}ORB_UG=null;}return cM;} /* (v5.4, L'ORBITE) la pioche note les modules de la route gardée */
 function* genCtrlG(rnd,startPos,startPhi){ /* (lot portv) genCtrl en tranches : le meilleur-de-N rend la main à l'échéance (rythmeMeilleurG) — pisteRoute la mène par yield* */
   const c=typeof LVL!=='undefined'&&LVL.cur,park=typeof PARK!=='undefined'&&PARK.on,id=c?(c.id==='espace'?'espace':c.id==='ville'?(c.crypto?'crypto':'ville'):'nuages'):'nuages';
@@ -108084,7 +108085,30 @@ MULTI.poserRoute=function(){
      de la salle (piste-prebati.js, prebPart) : la même route au bit près. PREB.on reste faux (ni départ d'avance du solo, ni le reste). Au téléphone (ALLEGE) ; `?prebmulti=0` = comme avant. */
   SURV.armed=false; /* le « mode Survivant » SOLO du jeu (la meute simulée, interface/menu-logo.js) : désarmé, sinon ses règles (le couperet, « dernier de la meute ») tourneraient en plus de la course à plusieurs */
   SF.force=null; SF.tirage=MULTI.tirage.slice(); SF.der=SF.tirage[0]; SF.prochain=null; SF.neuf=true; SF.pret=true;
+  MULTI.routeVierge(); /* (16/12) la mémoire des routes repart de zéro : la même route chez tous, celle des courses enregistrées */
 };
+/* ===== LA MÊME ROUTE POUR TOUS, POUR DE BON (16/12/2026, Sacha : « les bots se sont tous envolés dans l'espace, ils ne mouraient même pas ») =====
+   LA CAUSE, MESURÉE (passation/RESULTATS-BOTS-ROUTE.md) : la route d'une zone ne dépend pas que de la graine de la salle et du palier. Les générateurs de trois
+   cartes lisent une MÉMOIRE DES ROUTES D'AVANT (moteur/route-memoire.js) : le sac des ROUTES UNIQUES de l'espace et de Jade (gameplay/route-uniques.js, gardé d'une
+   partie à l'autre dans localStorage `cashcarRU`), la pioche et les formes de l'orbite, la personnalité de la grotte d'avant. C'est voulu en solo (« chaque route
+   unique »). En SURVIVANT, chaque appareil tirait donc SA route pour la même graine — un appareil qui avait déjà roulé l'espace (ne serait-ce que la piste du
+   menu) bâtissait une autre route que celle où les bots ont été enregistrés (outils/multi/enregistrer-bot.cjs part d'une mémoire propre) : les 7 bots partaient
+   en ligne droite dans le vide dès le feu (médiane 390 à 670 m du bitume), sans tomber puisque leur course, elle, se passait bien. Deux humains n'avaient pas non
+   plus la même route.
+   LA RÈGLE : au départ d'une course à plusieurs, la mémoire des routes est mise de côté et remplacée par une mémoire VIERGE (celle du chargement, avant toute
+   route) ; elle vit sa vie pendant la course (zone après zone, comme à l'enregistrement) sans rien écrire dans localStorage ; à la sortie, celle du solo est
+   remise telle quelle. Une piste bâtie d'avance pour le solo est annulée AVANT la photo (son annulation remettrait sinon la mémoire du solo en pleine course).
+   `?sans=routevierge` : comme avant. */
+const MUO_RVIERGE=!/[?&]sans=[^&]*routevierge/.test(location.search);
+MULTI._memVierge=(function(){ try{ const S=rmPrend(); for(const e of S)if(e[2]==='RU')e[3]={H:{},P:new Map(),V:{},lu:1,F:undefined}; /* le sac : vide, et jamais relu dans localStorage (lu) */ return S; }catch(e){ return null; } })();
+MULTI._memSolo=null;
+MULTI.routeVierge=function(){
+  if(!MUO_RVIERGE||!MULTI._memVierge)return;
+  try{ if(PREB.W)prebAnnule('multi'); }catch(e){}
+  if(!MULTI._memSolo)MULTI._memSolo=rmPrend(); /* une 2e course sans retour au solo : la photo du solo reste la première */
+  rmRemet(MULTI._memVierge); RU.muet=true;
+};
+MULTI.routeRend=function(){ if(!MULTI._memSolo)return; rmRemet(MULTI._memSolo); MULTI._memSolo=null; RU.muet=false; };
 /* LA ROUTE D'UNE SALLE, SANS SALLE (2026-12-10, l'enregistrement des bots : outils/multi/enregistrer-bot.cjs). Pose exactement la piste et les règles
    qu'auront les joueurs d'une salle de cette graine, sans lien ni retenue, et rend la main : c'est l'appelant qui lance la partie (resetGame) et
    qui lit MULTI.pose() image après image. Rien n'est envoyé (MULTI.image ne tourne pas). */
@@ -108122,6 +108146,7 @@ MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevien
   MULTI.on=false; MULTI._aCharger=false;
   try{ plqRepeint(); }catch(e){} /* la plaque du solo revient */
   PREB.mu=false; try{ if(PREB.W&&!PREB.dep)prebAnnule('multi'); }catch(e){} /* la piste d'en face bâtie à la graine de la salle ne sert pas au solo */
+  MULTI.routeRend(); /* (16/12) la mémoire des routes du solo revient, intacte (après l'annulation : le pré-bâti du multi remet d'abord la sienne) */
   if(MULTI._prebOn!==null){ PREB.on=MULTI._prebOn; CHANCE.on=MULTI._chanceOn; SURV.armed=!!MULTI._survArme; MULTI._prebOn=null; MULTI._chanceOn=null; }
   MULTI.viderAutres();
 };
@@ -108900,15 +108925,16 @@ window.dbgBotsTrace=function(n){ if(n>0){ MULTI._rel={n:n,l:[],e:[],x:[]}; retur
    autre caisse, sa place MONTRÉE mesurée sur la dalle la plus proche de MA piste — haut (m au-dessus du bitume, négatif : dessous), cote (m du milieu de la route),
    loin (m jusqu'à cette dalle) — avec sa dernière pose reçue (zone, distance, vitesse, en vol) et son âge. Une caisse sur la route : haut ≈ 0, cote < la demi-route. */
 window.dbgBotsRoute=function(){
-  const r1=function(x){ return Math.round(x*10)/10; },t=MULTI.heure(),L=[];
+  const r1=function(x){ return Math.round(x*10)/10; },t=MULTI.heure(),LA=[];
   const sur=function(p){ const i9=p?dalleProche(p[0],p[1],p[2],1,4e6,-1):-1; if(i9<0)return null;
     const q=pts[i9],n9=Nn[i9],t9=T[i9],dx=p[0]-q.x,dy=p[1]-q.y,dz=p[2]-q.z,h9=dx*n9.x+dy*n9.y+dz*n9.z,g9=dx*t9.x+dy*t9.y+dz*t9.z;
     return {i:i9,haut:r1(h9),cote:r1(Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-h9*h9-g9*g9))),loin:r1(Math.sqrt(dx*dx+dy*dy+dz*dz))}; };
   for(const id in MULTI.autres){ const A=MULTI.autres[id],B=A.tampon,n=B.length,e=n?B[n-1].e:null;
-    L.push(Object.assign({id:id,pseudo:A.pseudo,bot:!!A.bot,vivant:A.vivant,vu:!!A.vu,zone:e?e[0]:null,dist:e?r1(e[1]):null,v:e?r1(e[9]):null,vol:e?e[10]:null,age:n?Math.round(t-B[n-1].ts):null,
+    LA.push(Object.assign({id:id,pseudo:A.pseudo,bot:!!A.bot,vivant:A.vivant,vu:!!A.vu,zone:e?e[0]:null,dist:e?r1(e[1]):null,v:e?r1(e[9]):null,vol:e?e[10]:null,age:n?Math.round(t-B[n-1].ts):null,
       sortie:A.sortie||null,classe:A.classe||null,aff:A.aff?[r1(A.aff[0]),r1(A.aff[1]),r1(A.aff[2])]:null,pose:e?[r1(e[2]),r1(e[3]),r1(e[4])]:null},A.vu?sur(A.aff):null,{posee:e?sur([e[2],e[3],e[4]]):null})); }
   const p=carGroup.position;
-  return {t:Math.round(t),t0:MULTI.course?MULTI.course.t0:null,zone:runStats.zones|0,demiRoute:ROAD_HALF,NP:NP,moi:Object.assign({mode:mode,s:r1(s),kmh:Math.round(vKmh()),p:[r1(p.x),r1(p.y),r1(p.z)]},sur([p.x,p.y,p.z])),autres:L};
+  const e9=[]; for(let q=0;q<=8;q++){ const c=pts[Math.min(NP-1,Math.floor(q*(NP-1)/8))]; if(c)e9.push(Math.round(c.x),Math.round(c.y),Math.round(c.z)); } /* neuf points de la piste, du départ au portail : son empreinte à l'œil */
+  return {t:Math.round(t),t0:MULTI.course?MULTI.course.t0:null,zone:runStats.zones|0,demiRoute:ROAD_HALF,NP:NP,L:Math.round(L),piste:e9,moi:Object.assign({mode:mode,s:r1(s),kmh:Math.round(vKmh()),p:[r1(p.x),r1(p.y),r1(p.z)]},sur([p.x,p.y,p.z])),autres:LA};
 };
 /* (2026-12-15, saccades) window.dbgFluide(ms) : pendant ms (6000), à chaque image d'écran, chaque autre caisse (à moins de 250 m) dans l'espace de la caméra et à l'écran, son nom et son point ;
    rend le « tremblé » = la 2e différence d'une image à l'autre (cm dans l'espace de la caméra, px à l'écran pour les caisses, les noms et les points), médiane et 95e centile, sur
