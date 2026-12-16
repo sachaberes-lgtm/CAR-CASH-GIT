@@ -86,10 +86,10 @@ document.documentElement.classList.add('misV2');
 
 
 
-const CC_BUILD='5e304d3a3';
+const CC_BUILD='1e3b29575';
 
 
-const CC_PHOTOS='21e09ab75c60637cbbb7f2c5b5868657e1cb220a';
+const CC_PHOTOS='4e78732ee6e9a02d52674f74e00526508e7df61b';
 const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b/.test(location.search)?' · SANS CIEL':'');
 (function(){
   var q=location.search,M=window.matchMedia;
@@ -1394,6 +1394,22 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px}
   body.touch #nitroBar::after{inset:3px;border-radius:9px;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) no-repeat!important;
     background-size:300% 100%!important;animation:nbReflet 3.6s ease-in-out infinite}
   @keyframes nbReflet{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}
+  
+
+
+
+
+
+
+
+  #nitroBar>.hgNb{display:none}
+  html.hudGlisse body.touch #nitroBar::after{animation:none!important;background:none!important}
+  html.hudGlisse body.touch #nitroBar>.hgNb{display:block;position:absolute;inset:3px;overflow:hidden;pointer-events:none;border-radius:0}
+  html.hudGlisse body.touch #nitroBar>.hgNb::before{content:'';position:absolute;left:0;top:0;bottom:0;width:300%;will-change:transform;
+    background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) no-repeat;background-size:100% 100%;
+    animation:hanFlowReflet 3.6s ease-in-out infinite}
+  html[data-palier="0"].hudGlisse body.touch #nitroBar>.hgNb::before,html[data-palier="1"].hudGlisse body.touch #nitroBar>.hgNb::before{animation:none!important}
+  @media (prefers-reduced-motion:reduce){html.hudGlisse body.touch #nitroBar>.hgNb::before{animation:none!important}}
   body.touch #nitroR,body.touch #nitroX{position:relative;transition:width .14s linear!important}
   body.touch #nitroR::after{content:'';position:absolute;right:-2px;top:-3px;bottom:-3px;width:6px;border-radius:3px;background:var(--au0);box-shadow:0 0 10px #ffb35c,0 0 18px var(--nS)}
   body.touch #nitroR[style*="width: 0%"]::after{display:none}
@@ -1958,7 +1974,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px}
 <style id="appStore">
 #setBtn,#settings{display:none!important}
 </style>
-<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.adc915c744.js">');else['vendor/three.min.js','jeu.adc915c744.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
+<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.a3ce49e954.js">');else['vendor/three.min.js','jeu.a3ce49e954.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#07050f;color:#ffd75e;font:14px/1.8 monospace;text-align:center">CASH CAR a besoin de JavaScript pour tourner. Active-le puis recharge la page.<br>CASH CAR needs JavaScript to run. Turn it on and reload the page.</div></noscript>
 <script>
@@ -2052,6 +2068,40 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
 
 
 
+
+
+
+
+
+
+
+
+
+
+  (function(){
+    var Q=location.search,SANS_TV=/[?&]sans=[^&]*tempsvu/.test(Q),SANS_RL=/[?&]sans=[^&]*resumelancement/.test(Q),PF=window.performance,
+        now=function(){return PF&&PF.now?PF.now():0;},C=[],vieux=0,deb=-1,cacheDebut=false; 
+    try{if(document.hidden){deb=now();cacheDebut=true;}}catch(_){}
+    var cache=function(a,b){var s=a<=0?vieux:0,i,x,y;for(i=0;i<C.length;i++){x=Math.max(a,C[i][0]);y=Math.min(b,C[i][1]);if(y>x)s+=y-x;}if(deb>=0){x=Math.max(a,deb);if(b>x)s+=b-x;}return s;};
+    window.__ccCacheEntre=function(a,b){if(SANS_TV)return 0;if(b==null)b=now();return cache(a||0,b);};
+    window.__ccTempsVu=function(t){if(t==null)t=now();return SANS_TV?t:t-cache(0,t);};
+    var CLE='cashcarLancement',R=null,sec=function(t){return Math.round(t/100)/10;};
+    var ecrit=function(){if(!R)return;try{
+      var L=[],tot=0,i,lim=R.tFin||1e15,ajoute=function(a,b,ouvert){if(a>=lim)return;tot+=b-a;if(L.length<8)L.push({de:sec(a),a:ouvert?null:sec(b),s:sec(b-a)});};
+      for(i=0;i<C.length;i++)ajoute(C[i][0],C[i][1],false);if(deb>=0)ajoute(deb,now(),true);
+      R.cache=L;R.cacheS=sec(tot);R.cacheDebut=cacheDebut?1:0;R.maj=sec(now());
+      localStorage.setItem(CLE,JSON.stringify(R));}catch(_){}};
+    document.addEventListener('visibilitychange',function(){var t=now(),h=document.hidden,ouvre=deb;if(!h===(deb<0))return; 
+      if(h)deb=t;else{C.push([deb,t]);deb=-1;if(C.length>100)vieux+=C[0][1]-C.shift()[0];}
+      if(R&&(!R.tFin||(ouvre>=0&&ouvre<R.tFin)))ecrit();}); 
+    if(SANS_RL){;return;}
+    try{var a9=null;try{a9=JSON.parse(localStorage.getItem(CLE)||'null');}catch(_){}
+      if(a9&&typeof a9==='object'&&!Array.isArray(a9))delete a9.avant;else a9=null; 
+      R={f:'cashcar-lancement-1',v:(typeof CC_VER==='string'?CC_VER:'?'),d:Date.now(),app:window.Capacitor?1:0,q:Q.slice(0,120),j:{},cache:[],cacheS:0,dernier:'ouverture',avant:a9};}catch(_){R=null;}
+    window.__ccLanceR=R;window.__ccLanceEcrit=ecrit;
+    ;
+    ecrit();
+  })();
 
 
 
@@ -2197,7 +2247,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
       if(t>60000){fin();return;}
       RAF.call(window,tick);
     };
-    ;window.__ccGuetFin=function(){if(!GUET_MENU)fin();}; 
+    window.dbgSerpent=function(){return RES.slice();};window.__ccGuetFin=function(){if(!GUET_MENU)fin();}; 
     RAF.call(window,tick);
   })();
   addEventListener('error',function(e){
@@ -7703,9 +7753,9 @@ html.hub.hub:not(.c6) body #mHome.acc2 .mAccP>.mMisBarre{grid-column:1/3}
 #spinM .spGain b.bon{font-size:var(--f1);color:var(--neoC);text-shadow:none}
 #spinM .spGain.gros small,#spinM .spGain.lot small{color:var(--au1)}
 #spinM .spGain.gros b{font-size:var(--f9)}
-#spinM .spGain.gros b.bon,#spinM .spGain.lot b.bon,#spinM .spGain.jackpot b.bon{font-size:var(--f1);color:var(--neoC);text-shadow:none} 
-#spinM .spGain.jackpot small{color:var(--au1);font-size:var(--f3)}
-#spinM .spGain.jackpot b{font-size:var(--f7);color:var(--au1);text-shadow:0 3px 0 var(--auE),0 0 18px var(--auG);animation:spJack .5s var(--ease) 3}
+#spinM .spGain.gros b.bon,#spinM .spGain.lot b.bon,#spinM .spGain.sept b.bon{font-size:var(--f1);color:var(--neoC);text-shadow:none} 
+#spinM .spGain.sept small{color:var(--au1);font-size:var(--f3)}
+#spinM .spGain.sept b{font-size:var(--f7);color:var(--au1);text-shadow:0 3px 0 var(--auE),0 0 18px var(--auG);animation:spJack .5s var(--ease) 3}
 @keyframes spJack{40%{transform:scale(1.14)}}
 #spinM .spGain:not(.attente){animation:spMonte var(--t-slow) var(--ease)}
 @keyframes spMonte{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
@@ -9556,7 +9606,7 @@ html.portesHaut:not(.garLeo):not(.poki) body #garage#garage#garage.on.consoleCac
   <div id="cpInfo" class="panel">Prochaine voiture à <span id="cpDist"></span><div id="cpBar"><div id="cpFill"></div></div></div>
   <div id="feverGlow"></div>
   <div id="flash"></div>
-  <div id="nitroWrap"><div id="pwrChip"></div><div id="styleBar"><div id="styleFill"></div></div><div id="nitroLbl">NITRO (ESPACE)</div><div id="nitroBar"><div id="nitroR"></div><div id="nitroX"></div></div></div>
+  <div id="nitroWrap"><div id="pwrChip"></div><div id="styleBar"><div id="styleFill"></div></div><div id="nitroLbl">NITRO (ESPACE)</div><div id="nitroBar"><div id="nitroR"></div><div id="nitroX"></div><i class="hgNb"></i></div></div>
   <div id="msg"></div>
   <div id="trickBox"></div>
   <div id="chainHud"></div>
@@ -12243,7 +12293,8 @@ html.voilesOmbres #pwrFx{box-shadow:inset 0 0 calc(50px / 3) calc(8px / 3) var(-
 
 
 html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas),html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas)::before,html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas)::after,
-html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas) #nitroR,html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas) #nitroX{animation-play-state:paused!important}
+html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas) #nitroR,html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas) #nitroX
+,html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas)>.hgNb::before{animation-play-state:paused!important} 
 </style>
 <style id="etalonnage">
 
@@ -13491,7 +13542,7 @@ body.muEnCourse #plq{display:none!important}
 
 body.muEnCourse #flowHud{display:none!important}
 
-#multi .mdPt{position:absolute;left:0;top:0;width:5px;height:5px;margin-top:-2px;box-shadow:0 0 0 1px #05060f;will-change:transform;pointer-events:none}
+#multi .mdPt{position:absolute;left:0;top:0;width:5px;height:5px;margin-top:-2px;box-shadow:0 0 0 1px #05060f;pointer-events:none}
 #multi .mdPt.mdLoin{width:4px;height:4px} 
 #multi .mdEtiq small{font-size:.7em;opacity:.75;color:#ffd75e} 
 #multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
@@ -13584,12 +13635,15 @@ html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a
 
 body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} 
 body.mdAvant #hud{opacity:0;pointer-events:none}
-body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
 
 
 
 
-html body.mdAvant #touchCtl,html body.mdAvant #pcTouches,html body.mdCine #touchCtl{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+
+
+
+#multi #mdCmd{display:none!important}
+html body.mdCine #touchCtl,html body.mdCine #pcTouches{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 html body.mdSwap #touchCtl{transition:none!important}
 @keyframes mdPop{from{opacity:0;transform:scale(.5)}}
 @keyframes mdGlisse{from{opacity:0;transform:translateX(-40px)}}
@@ -13710,7 +13764,7 @@ html[data-reduced-motion="1"] #voileSerpent.muPFgo .muPFx i::after{animation-nam
 
 html.muLeger #multi #muVign{animation-name:muPoulsO;will-change:opacity}
 @keyframes muPoulsO{50%{opacity:.5}}
-html.muLeger #multi .mdEtiq,html.muLeger #muBulles .muBombeCar{will-change:transform}
+html.muLeger #multi .mdEtiq,html.muLeger #multi .mdPt,html.muLeger #muBulles .muBombeCar{will-change:transform} 
 </style>
 <style id="multi-pouvoirs-css">
 
@@ -14406,6 +14460,12 @@ body.touch #multi .muTouche{display:none}
   #multi #muEntree .muHaut{position:relative}
   #multi #muEntree .muEnLigneE{position:absolute;right:0;bottom:-8px;padding:2px 6px;font-size:var(--f0)}
 }
+
+
+html.muModale #modale{z-index:2147483600}
+html.muModale #modX{white-space:pre-line;text-align:left}
+#multi [data-mid]{cursor:pointer;pointer-events:auto}
+#multi #muRegles{flex:none}
 </style>
 <!--
 
@@ -14442,7 +14502,9 @@ body.touch #multi .muTouche{display:none}
 -->
   <div class="muP muFond" id="muEntree">
     <div class="muHaut"><button class="pbtn pbCarre" id="muEntreeRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
-      <div class="mHead"><h3>SURVIVANT</h3></div><span class="mmS muEnLigne muEnLigneE" hidden></span></div>
+      <div class="mHead"><h3>SURVIVANT</h3></div><span class="mmS muEnLigne muEnLigneE" hidden></span>
+      <!---->
+      <button class="pbtn pbCarre" id="muRegles" aria-label="Règles, signaler, pilotes bloqués"><i class="pxi pxi-verrou" aria-hidden="true"></i></button></div>
     <div class="muGrille">
       <div class="muCarte muPilote" style="--fc:var(--cl)">
         <div class="muTeteC"><span class="muLb"><i class="pxi pxi-volant" aria-hidden="true"></i>TON PILOTE</span><span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></div>
@@ -14631,6 +14693,6 @@ body.touch #multi .muTouche{display:none}
 -->
 <script defer src="sons-banque.js?v=42"></script>
 <script defer src="sfx.js?v=17"></script>
-<script src="jeu.adc915c744.js"></script>
+<script src="jeu.a3ce49e954.js"></script>
 </body>
 </html>
