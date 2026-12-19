@@ -16,6 +16,15 @@ qui affiche le jeu dans une vue web, sans navigateur autour). Le jeu n'est **pas
 | Les images sources de l'icône et de l'écran de lancement | `ressources/` (→ `assets/` → `Assets.xcassets`) |
 | **iOS minimum** | **16.4** (depuis le 2026-11-05, jury IOS-10) |
 
+## Xcode 27 obligatoire en avril 2027 (avertissement ITMS-90725, build 150, 2026-12-19)
+
+- À partir d'avril 2027, App Store Connect n'accepte plus que les envois compilés avec le SDK iOS 27 (Xcode 27, macOS 26.6 minimum).
+- Fait dans le code : le démarrage par scènes (déjà là), `UISceneStoryboardFile` retiré d'`Info.plist` (c'est `SceneDelegate` qui crée la
+  fenêtre ; le storyboard créait un 2e contrôleur inutile), et `SceneDelegate` donné à la seule fenêtre de l'app (pas à un écran externe).
+- ⚠ Pas encore compilé ni essayé : fait depuis le PC. Sur le Mac : compiler avec Xcode 27, puis vérifier sur l'iPhone le lancement, le son,
+  les pubs, la sortie et le retour dans l'app, et la recopie AirPlay (une seule copie du jeu, un seul son).
+- Avant l'envoi : build AU-DESSUS de 150 (le projet dit encore 134) et `MARKETING_VERSION` montée (le natif change, voir IOS-19).
+
 ## Ce qui a changé le 2026-11-05 (audit du jury, branche `jury/opus`) — à vérifier le jour Mac
 
 - **iOS 16.4 minimum** (IOS-10) : `IPHONEOS_DEPLOYMENT_TARGET = 16.4` (les 4 lignes du projet) et `CapApp-SPM/Package.swift`

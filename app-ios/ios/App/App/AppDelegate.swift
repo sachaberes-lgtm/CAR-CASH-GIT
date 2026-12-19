@@ -85,7 +85,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         let config = UISceneConfiguration(name: "Default Configuration",
                                           sessionRole: connectingSceneSession.role)
-        config.delegateClass = SceneDelegate.self
+        // (2026-12-19, Xcode 27 / Capacitor 8.5) seulement la fenêtre de l'app : sans ce tri, un écran externe ou AirPlay lançait une 2e copie du jeu
+        if connectingSceneSession.role == .windowApplication {
+            config.delegateClass = SceneDelegate.self
+        }
         return config
     }
 }
