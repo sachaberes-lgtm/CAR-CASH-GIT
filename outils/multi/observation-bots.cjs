@@ -209,7 +209,7 @@ async function main() {
       const dx = b.aff[0] - a.aff[0], dy = b.aff[1] - a.aff[1], dz = b.aff[2] - a.aff[2];
       const dist = Math.hypot(dx, dy, dz), vit = dist / dt, vz = dy / dt;
       const S = etatBots[b.id] || (etatBots[b.id] = { bas: null, saute: null });
-      if (dist > 40) { pousseDefaut({ type: 'saut de place', pseudo: b.pseudo, t0: +prev.t.toFixed(1), t1: +sample.t.toFixed(1), detail: Math.round(dist) + ' m en ' + dt.toFixed(2) + ' s' }); S.bas = null; continue; }
+      if (vit > 700) { pousseDefaut({ type: 'saut de place', pseudo: b.pseudo, t0: +prev.t.toFixed(1), t1: +sample.t.toFixed(1), detail: Math.round(dist) + ' m en ' + dt.toFixed(2) + ' s' }); S.bas = null; continue; }
       if (b.vivant && sample.t > 7 && vit < 2.2) {
         if (!S.bas) S.bas = { t: prev.t, x: a.aff[0], y: a.aff[1], z: a.aff[2] };
       } else if (S.bas) {
@@ -235,7 +235,7 @@ async function main() {
   note('attente du GO', 'recherche, piste, décompte');
   const tAtt = Date.now();
   let dernier = null, goMs = null, goMur = 0;
-  while (Date.now() < (goMur ? goMur + 330000 : tAtt + 200000)) {
+  while (Date.now() < (goMur ? goMur + 480000 : tAtt + 200000)) {
     let s = null; try { s = await ev(EXPR); } catch (e) { note('eval', String(e.message || e).slice(0, 160)); await dort(500); continue; }
     if (!s) { await dort(400); continue; }
     if (!goMs && s.parti && s.retenue === false) {
@@ -262,7 +262,7 @@ async function main() {
       }
       if (photosDefaut < 16 && defauts.length > photosDefaut) { photosDefaut = defauts.length; await photo('defaut-' + Math.round(row.t) + '-' + (defauts[defauts.length - 1].type || 'x').slice(0, 18)); }
       if (s.ecran === 'muFin' || (s.fini && s.phase === 'fin')) { note('fin écran', s.ecran + ' t=' + row.t.toFixed(1)); await dort(1500); await photo('fin'); break; }
-      if (row.t > 300) { note('plafond', '5 min de course'); await photo('plafond'); break; }
+      if (row.t > 450) { note('plafond', '7 min 30 de course'); await photo('plafond'); break; }
       if (Math.round(row.t) % 20 === 0 && Math.abs(row.t - Math.round(row.t)) < 0.3) {
         const viv = s.bots.filter(b => b.vivant).map(b => b.pseudo + (b.vu ? '' : '?')).join(', ');
         note('course', row.t.toFixed(0) + ' s · ' + (s.nom || s.ecran) + ' · ' + viv);

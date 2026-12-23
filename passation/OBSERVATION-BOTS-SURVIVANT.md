@@ -1,9 +1,10 @@
-# Observation des bots — Survivant (classe E)
+# Observation des bots — Survivant (classes E à S)
 
-16/12/2026. On a regardé. La conduite, les modèles et les récompenses n'ont pas changé.
+16/12 et 23/12/2026. On a regardé. La conduite, les modèles et les récompenses n'ont pas changé.
 Instrumentation seule : `window.dbgHautRoute()` — hauteur signée le long de la normale de la dalle la plus proche (`dalleProche`, la même que l'atterrissage). 0 m = sur le bitume.
+Les hauteurs des classes D à S ne comptent que les images où la caisse est vue : hors de la piste bâtie, la dalle la plus proche n'est plus la sienne, et l'écart ne veut plus rien dire.
 
-Classes du jeu : E, D, C, B, A, S. Ici, seulement **E**. Le chemin de code ci-dessous est le même pour les autres classes.
+Classes du jeu : E, D, C, B, A, S. Une course filmée par classe. Aucune n'est pilotée en direct par un modèle de l'écurie : le serveur rejoue des traces. La classe S n'a aucune trace à elle (`expert-robot` est dans `classes-bots.json`, absent de `serveur-multi/bots/`) : `deClasse` prend alors la classe la plus proche, donc les traces **expert** de la classe A.
 
 ## Ils ne passent pas par la physique du joueur
 
@@ -57,4 +58,103 @@ Le cerveau enregistré quitte déjà la route. Le serveur rejoue cette chute et 
 | Arrêt sans raison | pas mesuré sur cette course (le relevé est à ~1 s) | — | Les fichiers n'ont aucun arrêt ≥ 2 s hors départ. Les 3 s de portail sont ajoutés à la lecture (`tenirPortails`) : à revoir au ralenti |
 | Lignes absurdes / téléportations | le banc en a compté trop : à 150 m/s, 1 s de course fait déjà 150 m. Ce n'est pas un saut | — | Vitesse du jeu, pas un bug de place |
 
-D, C, B, A et S ne sont pas encore filmées. Même code : une trace, pas la boucle physique.
+## Les autres classes : même rejeu, pas un cerveau en direct
+
+Dans les six classes, `serveur.cjs` appelle `BOTS.course` puis `pilote.etat` : une pose lue dans `serveur-multi/bots/*.json`, enregistrée autrefois par un pilote de `ml/paquet/`. Le fichier `source` le dit (`apprenti-…js`, `confirme-…js`, `tout-public-…js`, `expert-…js`). Rien, pendant la course, ne charge ce modèle ni ne lui demande un coup de volant.
+
+Les traces, lues telles quelles (palier 1), n'ont **aucun** arrêt de 2 s après les 7 premières secondes, dans aucune classe. Les vols longs (au moins 2,5 s en l'air, ou plus de 12 m de gain) : D 179, C 158, B 131, A 52, E 91. La classe A enregistrée vole moins souvent. S n'a pas de fichier : ses bots sont ceux de A.
+
+Sur chaque course ci-dessous, le joueur en conduite est à 0,00 m. Aucun arrêt de 2 s n'a été vu tant que la caisse était à l'écran (relevé d'environ une image par seconde).
+
+### Classe D — ville, 3 min 19
+
+Traces rejouées : `apprenti-6d76492d` et `amateur-cf8ab896`. Vidéo `classe-d-survivant.mp4`, GO à 1:03.
+
+| Bot | Médiane vue | Plus haut vu | Sous −3 m |
+|---|---|---|---|
+| TTV_RYAN | 0,00 m | +1,3 m | 1 |
+| ZEROJULIA | 0,00 m | **+16 m** à 0:48 (`air=1`) | 2 |
+| MAXIME14 | 0,00 m | +6,5 m | 1 |
+| DYLAN34 | 0,00 m | +2,7 m | 3 |
+| QSDFGHJ | 0,00 m | +7,9 m | 1 |
+| TATA | 0,00 m | **+47 m** à 0:19, pose encore « au sol » | 1 |
+| LIAMMM | 0,00 m | +2,2 m | 1 |
+
+Sorties : 0:59 LIAMMM, 1:33 QSDFGHJ, 2:09 MAXIME14, 2:45 TATA, 3:05 DYLAN34, au rythme du couperet (60 s puis 35 s). Arrêts vus : 0.
+
+### Classe C — nuages, 4 min 20
+
+Traces rejouées : `confirme-b023a492`. Vidéo `classe-c-survivant.mp4`, GO à 0:59.
+
+| Bot | Médiane vue | Plus haut vu | Sous −3 m |
+|---|---|---|---|
+| MAXIMEEE | 0,00 m | +7,0 m | 2 |
+| PAPOU | 0,00 m | **+26 m** à 0:49, pose « au sol » ; +11 m à 0:34 (`air=1`) | 9 |
+| AMINE-92 | 0,00 m | +9,7 m à 0:26 | 2 |
+| P4BLO.38 | 0,00 m | +5,3 m | 1 |
+| GABIN-14 | 0,00 m | **+17 m** à 0:45 | 1 |
+| BG | 0,00 m | **+16 m** à 0:45 | 2 |
+| JOUEUR | 0,00 m | **+26 m** à 0:42 (`air=1`) | 1 |
+
+Sorties : 0:59 PAPOU, 1:40 GABIN-14, 2:19 AMINE-92, 3:00 JOUEUR, 3:40 BG, au rythme du couperet (60 s puis 40 s). Arrêts vus : 0.
+
+### Classe B — nuages, 5 min 15
+
+Traces rejouées : `tout-public-81d95bc8ff16`. Vidéo `classe-b-survivant.mp4`, GO à 1:01. Dernier en vie : TRUC.
+
+| Bot | Médiane vue | Plus haut vu | Sous −3 m |
+|---|---|---|---|
+| KENZO_XX | −0,14 m | +1,5 m ; en l'air jusqu'à **−39 m** | 10 |
+| LIAM_93 | 0,00 m | +13 m à 0:46 | 2 |
+| TRUC | 0,00 m | **+30 m** à 0:25, pose « au sol » | 2 |
+| ERTYUIO | 0,00 m | +8,8 m | 2 |
+| JOUEUR | 0,00 m | +8,4 m (`air=1`) | 1 |
+| BG | 0,00 m | +15 m à 0:30 (`air=1`) | 3 |
+| TONTON | 0,00 m | +13 m à 0:46 | 2 |
+
+Sorties, toutes au couperet d'après le serveur : BG 1:29, TONTON 2:14, JOUEUR 2:59, ERTYUIO 3:44, KENZO_XX 4:29, LIAM_93 5:14. Arrêts vus : 0.
+
+### Classe A — nuages, 5 min 25
+
+Traces rejouées : `expert-892c70a351e4`. Vidéo `classe-a-survivant.mp4`, GO à 0:56. Dernier en vie : ILYES972.
+
+| Bot | Médiane vue | Plus haut vu | Sous −3 m |
+|---|---|---|---|
+| JOUEUR 4 | 0,00 m | +0,4 m | 2 |
+| DDDD | 0,00 m | +6,9 m ; en l'air −15 m | 1 |
+| ILYES972 | 0,00 m | +14 m à 0:31 | 1 |
+| NICO-42 | 0,00 m | +1,1 m | 2 |
+| KYLIANN79 | −0,10 m | +13 m à 0:31 | 0 |
+| XX_LEO_XX | 0,00 m | +12 m à 0:31 | 0 |
+| LEARS3 | 0,00 m | +2,7 m | 0 |
+
+Les pointes restent sous 15 m, plus basses qu'en E, D, C et B. Sorties, toutes au couperet : DDDD 1:30, XX_LEO_XX 2:16, NICO-42 3:03, JOUEUR 4 3:51, KYLIANN79 4:38, LEARS3 5:25. Arrêts vus : 0.
+
+### Classe S — nuages, 5 min 49
+
+Aucune trace `expert-robot`. Les 7 bots rejouent les traces **expert** de la classe A, pas un modèle en direct. Vidéo `classe-s-survivant.mp4`, GO à 0:58.
+
+| Bot | Médiane vue | Plus haut vu | Sous −3 m |
+|---|---|---|---|
+| JADE09 | 0,00 m | +6,4 m | 1 |
+| LUCA2K14 | 0,00 m | +0,8 m | 1 |
+| LEO | 0,00 m | +6,7 m | 1 |
+| JOUEUR | 0,00 m | +1,3 m | 1 |
+| KIKI_06 | 0,00 m | +8,9 m à 0:27 | 1 |
+| FANFAN_67 | 0,00 m | **+18 m** à 0:43, pose « au sol » | 0 |
+| SSS | 0,00 m | +6,1 m ; en l'air −16 m | 2 |
+
+Sorties : 1:39 SSS, 2:29 LEO, 3:19 FANFAN_67, 4:09 LUCA2K14, 4:58 JOUEUR, au rythme du couperet (100 s puis 50 s). Arrêts vus : 0.
+
+## Ce qui revient dans chaque classe
+
+| Classe | Trace ou cerveau en direct | Hauteur | Arrêts vus | Sorties |
+|---|---|---|---|---|
+| E | traces `premiers-pas`, `debutant` | pointes jusqu'à +60 m | non mesurés sur la course courte | couperet, et DANI5 sorti `air` |
+| D | traces `apprenti`, `amateur` | TATA +47 m, ZEROJULIA +16 m | 0 | rythme du couperet |
+| C | traces `confirme` | PAPOU et JOUEUR +26 m | 0 | rythme du couperet |
+| B | traces `tout-public` | TRUC +30 m ; KENZO jusqu'à −39 m en l'air | 0 | couperet, confirmé par le serveur |
+| A | traces `expert` | pointes sous +15 m | 0 | couperet, confirmé par le serveur |
+| S | pas de trace S : rejeu des traces `expert` de A | FANFAN +18 m | 0 | rythme du couperet |
+
+Le défaut commun : la médiane est sur la dalle, puis une pointe de plusieurs dizaines de mètres, souvent alors que la pose dit encore « conduite ». Ce n'est pas un pilote ML qui décide à cette image. C'est la pose enregistrée, ou sa prolongation, posée sans la boucle physique du joueur.
