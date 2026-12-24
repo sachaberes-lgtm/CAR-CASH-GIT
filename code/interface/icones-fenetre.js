@@ -26,8 +26,10 @@ window.CC_DEV=DEV;window.CC_EN_APP=EN_APP;
    Chaque retouche visible de la passe se coupe seule à l'adresse (`?sans=ecrfin`, `?sans=ecrconf,ecrpause`…) ; `?sans=ecrans` les coupe toutes.
    `sans-<nom>` sur <html> éteint les règles de css/passe-ecrans.css ; ecrSans('nom') sert au JS. */
 const ECR_OFF=(function(){const m=/[?&]sans=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
-function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0;}
-for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
+/* ÉTEINTES PAR DÉFAUT (25/12) : écrites, pas encore vérifiées par une photo. `?avec=<nom>` les allume une à une, `?avec=ecrans` toutes ; une fois vues, les retirer d'ECR_ATT. */
+const ECR_ATT=['ecroffre','ecrrayons','ecrbal','ecrregles','ecrprixl','ecrgeste','ecrrang','ecrserq'],ECR_AVEC=(function(){const m=/[?&]avec=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
+function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0||(ECR_ATT.indexOf(n)>=0&&ECR_AVEC.indexOf(n)<0&&ECR_AVEC.indexOf('ecrans')<0);}
+for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
 /* COUCHÉ, UNE SEULE DÉFINITION (2026-11-05, Opus : jury INT-26) : le CSS dit « couché » quand l'écran est en paysage ET bas (≤ 540 px), ou en
    paysage large (≥ 3/2) jusqu'à 820 px de haut ; le JS avait deux autres règles (ratio > 1,25 aux missions, > 1 au HUD des figures). estCouche()
    lit la MÊME requête que le CSS (et que GT_COUCHE du garage). `?couche=ancien` : les anciennes règles. */

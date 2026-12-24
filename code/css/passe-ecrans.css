@@ -56,7 +56,7 @@ html:not(.sans-ecrfin) #multi .muLg.muGagne .muSous{margin-left:auto}
 @media (max-width:999px){html:lang(en):not(.sans-ecrfin) #multi #muFin .muFin2>#muRejouer{min-width:0;padding-left:10px;padding-right:10px;font-size:var(--f6);letter-spacing:1px}}
 
 /* 8. LE PRIX D'UNE CLASSE (ecrprix) — « 1ER PRIX » touchait la somme écrite dessous */
-@media (orientation:portrait) and (min-height:640px){html:not(.sans-ecrprix) #multi .muRecP{row-gap:8px}} /* les deux lignes (le prix, la durée) se touchaient sur les petits téléphones */
+@media (orientation:portrait) and (min-height:640px){html:not(.sans-ecrprixl) #multi .muRecP{row-gap:8px}} /* les deux lignes (le prix, la durée) se touchaient sur les petits téléphones */
 @media (orientation:portrait) and (min-height:761px){
   html:not(.sans-ecrprix) #multi .muFi{row-gap:5px}
   html:not(.sans-ecrprix) #multi .muFi>:is(small,b){line-height:1.2}
@@ -139,4 +139,18 @@ html.bqA:not(.sans-ecrgris) body #gBq :is(#gBqNom,#gBqTete) .bqRar,
 html.bqA:not(.sans-ecrgris) body #gBq #bqFigSel .fsHex.vide .fsNom,
 html.bqA:not(.sans-ecrgris) body #gBq #gBqPan :is(.bqVide,.bqRail .bqSec em){color:var(--bqGris,#6b6587)}
 html.vtOn.bqA:not(.sans-ecrgris) body #gBq #gBqPan .bqK.vo.vo.trop .bqKp.pc{color:var(--bqGris,#6b6587)}
+/* (ecrgeste) les trois gestes des FIGURES (AVANT, ARRIÈRE, CÔTÉS) et « FIGURES POUR… » : le bleu clair et l'orange du geste écrits tels quels sur du blanc, 1,2 à 3 pour 1 (une règle plus ancienne
+   reprenait la couleur vive par-dessus la couleur foncée) ; assombris, 5 à 7 pour 1. L'inventaire, sombre : « VIDE » passe de 2 à 6 pour 1. */
+html.bqA:not(.sans-ecrgeste) body #garage #gBq #gBqPan.bqaB.bqFigOn #bqFigSel .fsAide .fsCib2,
+html:not(.sans-ecrgeste) body #gBqPan.bqFigOn #bqFigSel .fsHex .fsJoy{color:color-mix(in srgb,var(--dc) 42%,#17132b)}
+html.bqA:not(.sans-ecrgeste) body #garage #gBq #gBqPan.bqaB.bqFigOn #bqFigSel .fsAide .fsCib2 b{color:inherit}
+html:not(.sans-ecrgeste) :is(#ivDock,#gFigSel) .fsHex.vide .fsNom{color:var(--tx3,#9a90c8)}
+
+/* 21. LE RANG À CÔTÉ DU NOM (ecrrang) — « 1 / 49 » au garage et à l'inventaire : 9 px en lavande sourde, posé à même le décor (flammes, affiches, cartons), sans l'ombre dure du nom :
+   il disparaissait. La lavande claire et un liseré d'encre. */
+html:not(.sans-ecrrang) body #garage:not(.menu) #gLvl{color:var(--tx2,#c9bdf0);text-shadow:1px 0 0 var(--k0,#07050f),-1px 0 0 var(--k0,#07050f),0 1px 0 var(--k0,#07050f),0 -1px 0 var(--k0,#07050f),0 2px 0 var(--k0,#07050f)}
+
+/* 22. LA VOITURE DU 7E JOUR PAS ENCORE PHOTOGRAPHIÉE (ecrserq) — son « ? » s'effaçait à 1,5 s avec la case du jour (.plein), photo là ou pas : le cadre restait VIDE jusqu'à elle.
+   Le « ? » attend la photo. */
+html:not(.sans-ecrserq) #serieW.plein .swHero.futur .swPh img.n:not([src])~.swQ{opacity:1}
 </style>
