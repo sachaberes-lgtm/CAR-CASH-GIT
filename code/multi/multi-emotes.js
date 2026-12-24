@@ -17,7 +17,7 @@ const EM=MULTI.EM={
   on:/[?&]emotes=1\b/.test(location.search), /* (2026-12-13 au soir, Sacha : « enlève le truc des emote c'est nul ») RETIRÉES : plus de bouton ni de bulles, celles des bots sont ignorées (multi-coeur.js) ; ?emotes=1 les remet pour un essai. La bombe reste. */
   bulles:{},envoiA:0,ouvert:false,mes:{envoyes:0,recues:0,fil:0}
 };
-const v3=new THREE.Vector3();
+const v3=new THREE.Vector3(),BOMBE_NETTE=!/[?&]sans=[^&]*bombenette/.test(location.search);
 let couche=null,btn=null,choix=null,bombe=null,bombeId=null;
 const el=function(id){ return document.getElementById(id); };
 const BOMBE='<svg width="15" height="18" viewBox="0 0 5 6" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><rect x="3" y="0" width="2" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="3" height="1"/><rect x="0" y="3" width="5" height="2"/><rect x="1" y="5" width="3" height="1"/></svg>';
@@ -80,6 +80,9 @@ EM.image=function(){
   if(!MULTI.on){ return; }
   if(!creer())return;
   const E=MULTI.E,n=Date.now();
+  /* (24/12/2026) MULTI.image passe avant MULTI.D.image : la caméra vient d'être posée mais three ne refait sa matrice qu'au rendu. La bombe se plaçait donc avec la caméra de l'IMAGE D'AVANT
+     et traînait derrière la caisse en virage (les pseudos ont eu la même cause le 15/12). Refaite ici. `?sans=bombenette` = avant */
+  if(BOMBE_NETTE)camera.updateMatrixWorld();
   /* le bouton : grille, course et spectateur ; jamais sous un panneau ni par-dessus ÉLIMINÉ */
   if(btn){ const vu=!!(E&&(E.ouvert==null||E.ouvert==='muSpect')&&!document.body.classList.contains('muVerdictOn'));
     if(btn._vu!==vu){ btn._vu=vu; btn.classList.toggle('on',vu); if(!vu)EM.ouvre(false); } }
