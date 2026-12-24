@@ -17334,7 +17334,9 @@ const renderer=renderer9;
    grésillaient, et chaque carte avait ses rustines. Sous WebGL2 la cible de la scène passe à 24 bits (0,1 m d'écart à 400 m). Les cartes d'ombre (carrées, vues à plat) restent à 16.
    LES DÉCALAGES RESTENT LES MÊMES : `polygonOffsetUnits` se compte en pas de profondeur, 256 fois plus petits à 24 bits. Multipliés d'autant, les lignes, marquages, ombres et traces posés
    sur la route gardent au millimètre l'avance qu'ils avaient. Coût : 1,5 Mo de plus sur l'iPhone, aucun appel, aucun programme. `?sans=prof24` = avant ; `dbgProf24()` décrit. */
-const PROF24={on:!/[?&]sans=[^&]*\bprof24\b/.test(location.search)&&!!renderer.capabilities.isWebGL2,n:0,der:'',coupe:false};
+/* AU TÉLÉPHONE : ÉTEINTE (25/12/2026). MESURÉ sur l'iPhone 13 Pro, 4 min de course chacun : 42 images de plus de 50 ms avec, 24 sans ; à l'image, 1 à 7 % de pixels qui scintillent en moins
+   seulement (même point, même page, quatre cartes). L'ordinateur la garde ; `?avec=prof24` l'essaie au téléphone. */
+const PROF24={on:(!ALLEGE||/[?&]avec=[^&]*\bprof24\b/.test(location.search))&&!/[?&]sans=[^&]*\bprof24\b/.test(location.search)&&!!renderer.capabilities.isWebGL2,n:0,der:'',coupe:false};
 if(PROF24.on)try{const gl9=renderer.getContext(),st9=gl9.renderbufferStorage,sm9=gl9.renderbufferStorageMultisample,po9=gl9.polygonOffset,
   f9=function(f,w,h){if(f!==gl9.DEPTH_COMPONENT16||w===h||PROF24.coupe)return f;PROF24.n++;PROF24.der=w+'x'+h;return gl9.DEPTH_COMPONENT24;};
   gl9.renderbufferStorage=function(t,f,w,h){st9.call(gl9,t,f9(f,w,h),w,h);};
