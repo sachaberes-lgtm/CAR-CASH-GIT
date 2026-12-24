@@ -28851,6 +28851,7 @@ const CY_ROCHE=!ALLEGE&&CY_TEX&&!/[?&]sans=([^&]*,)?cyroche(,|&|$)/.test(locatio
 /* PAS DE PIXEL NOIR (2026-12-24) : le produit de deux directions normées dépasse 1 d'un rien quand on regarde une face bien en face ; `pow` d'un nombre négatif n'est pas défini, la carte graphique rend NaN
    (même multiplié par 0 : le terme de la pluie se calcule aussi par temps sec) et le halo l'étale en tache noire. Vu et mesuré sur les nuages par une autre session ; ici, la base est bornée PAR
    PRÉCAUTION, sur toutes les versions : la valeur ne change nulle part ailleurs. `?sans=cynunoir` = l'avant. */
+const CY_COULEE=!ALLEGE&&!/[?&]sans=([^&]*,)?cycoulee(,|&|$)/.test(location.search); /* (24/12) LES COULÉES DE L'AVERSE DEBOUT : lues dans un bruit deux fois plus large que haut, elles sortaient en taches couchées ; le bruit des cannelures (17 m de large, 89 de haut) les fait couler */
 const CY_NUNOIR=!/[?&]sans=([^&]*,)?cynunoir(,|&|$)/.test(location.search);
 /* ===== LES PAROIS NE GRISONNENT PLUS (2026-12-24, Sacha : « les parois grisonnent ») =====
    MESURÉ sur la roche seule (Lab, graine 7, matin, 16 points) : 11,6 % de pixels gris (chroma < 16), jusqu'à 51 %. TROIS CAUSES, chacune éteinte seule :
@@ -28881,8 +28882,8 @@ function cyFS(CYD,T9){return ['uniform sampler2D uNZ,uSTR;uniform vec3 uCam,uSun
   /* LES STRATES : la colonne relue à la hauteur, gondolée par deux bruits (les couches ondulent et plongent doucement) */
   '  float sy=(Pc.y+34.*(n0.r-.5)+4.*(n1.g-.5))/'+('3.7')+';vec4 st=texture2DLodEXT(uSTR,vec2(.5,sy/1024.),max(log2(gCs/3.7),0.));'+('vec3 rc=st.rgb*st.rgb*(.95+.10*n1.b);rc=max(mix(vec3(dot(rc,vec3(.3,.55,.15))),rc,'+(CY_LOOK?CY_LOOK.sat:'1.32')+'-.22*uWet),0.);'+(CY_TEX?'{float Lr=dot(rc,vec3(.3,.55,.15));rc=max(rc,vec3(Lr)*vec3(.6,.5,.42));}':'')), /* (2026-11-03) sous la pluie la roche perd un peu de son éclat (la charte : saturation ≤ 1,05 sous la pluie) */
   ...(CYD>=1?['  rc*=vec3(1.+.35*(n0.g-.5),1.,1.-.42*(n0.g-.5));rc*=1.+(nf.g-.5)*.62*fx;']:[]), /* la dérive de teinte au kilomètre (chaud ↔ froid) · les cannelures : des bandes verticales plus claires, plus sombres */
-  ...(CYD>=2?[CY_FISS?'  rc*=1.-'+CY_FISSK+'*(1.-smoothstep(0.,.03,abs(nf.b-.5)))*fx*(1.-smoothstep(90.,220.,dist));':'  rc*=1.-.30*(1.-smoothstep(0.,.03,abs(nf.b-.5)))*fx;']:[]), /* les fissures : de fines lignes sombres, verticales — adoucies et fondues au loin (CY_FISS, « LES GRIFFURES DE L'ORDINATEUR ») */
-  '  float lb=fract(Pc.y*.42+n1.b*.6);rc*=1.-'+('(.025+.035*st.a)*'+(CY_LISSE?'smoothstep(.60,.80,lb)*(1.-smoothstep(.82,1.,lb))':'smoothstep(.65,1.,lb)')+'*(1.-smoothstep(120.,420.,dist))')+'*rk;', // le litage des grès, horizontal (fondu au loin : des rayures de 2,4 m moiraient)
+  ...(CYD>=2&&!CY_LISSE?[CY_FISS?'  rc*=1.-'+CY_FISSK+'*(1.-smoothstep(0.,.03,abs(nf.b-.5)))*fx*(1.-smoothstep(90.,220.,dist));':'  rc*=1.-.30*(1.-smoothstep(0.,.03,abs(nf.b-.5)))*fx;']:[]), /* les fissures : de fines lignes sombres, verticales — adoucies et fondues au loin (CY_FISS, « LES GRIFFURES DE L'ORDINATEUR ») */
+  ...(CY_LISSE?[]:['  float lb=fract(Pc.y*.42+n1.b*.6);rc*=1.-'+('(.025+.035*st.a)*smoothstep(.65,1.,lb)*(1.-smoothstep(120.,420.,dist))')+'*rk;']), /* (24/12, CY_LISSE) ni litage ni fissures : entre deux cases la lecture va vite d'un centre à l'autre, tout trait fin s'y écrasait en une ligne le long du bord — un quadrillage */ // le litage des grès, horizontal (fondu au loin : des rayures de 2,4 m moiraient)
   '  float vr=smoothstep(.55,.82,nv.r)*smoothstep(.35,.8,stp)*rk;rc=mix(rc,rc*vec3(.74,.62,.60),vr*.28);', // le VERNIS du désert
   '  vec3 sab='+('vec3(.95,.50,.29)*(.96+.08*n1.r)')+';float top=smoothstep(.72,.9,N.y)'+(T9?'*dh;rc=mix(rc,vec3('+CY_TUNK.pouC+')*(.92+.16*n1.r),'+CY_TUNK.pou+'*(1.-dh))':'')+';vec3 col=mix(rc,mix(rc,sab,.62),top*rk);',
   '  col=mix(col,'+(CY_LOOK&&CY_LOOK.maq?CY_LOOK.maq:'vec3(.10,.19,.03),smoothstep(.64,.86,n1.a)*top*.55')+');', // le maquis sur les replats
@@ -28911,7 +28912,7 @@ function cyFS(CYD,T9){return ['uniform sampler2D uNZ,uSTR;uniform vec3 uCam,uSun
   '  if(uWet>.01&&'+(T9?'dh>.5':'wat<.5')+'){vec2 ce=floor(vW.xz/40.),cc=(ce+.2+.6*vec2(fract(sin(dot(ce,vec2(12.9,78.2)))*43758.5),fract(sin(dot(ce,vec2(39.3,11.7)))*43758.5)))*40.;',
   '    float hf=fract(sin(dot(ce,vec2(7.1,113.3)))*43758.5),dd=length(vW.xz-cc),cf=step(hf,.20*uWet)*(1.-smoothstep(1.8,4.5,dd))*smoothstep(.45,.75,stp)*rk;',
   '    float fs=smoothstep(.30,.80,texture2D(uNZ,vec2(dd*.09+hf,vW.y/38.+uTime*1.25)).g);c=mix(c,vec3(.80,.84,.88)*(mix(uGnd,uSky,.6)*1.2+uSunC*.4),cf*(.45+.55*fs));',
-  '    c*=1.-.25*uWet*smoothstep(.55,.8,nv.g)*stp*rk;}', // et les coulées sombres de l'averse sur la pierre
+  '    c*=1.-.25*uWet*smoothstep(.55,.8,'+(CY_COULEE&&CYD>=1?'nf.r':'nv.g')+')*stp*rk;}', // et les coulées sombres de l'averse sur la pierre
       '  c+=uFlash*'+(T9?'jr*':'')+'col*vec3(.70,.76,1.)*(.35+.65*max(N.y,0.));',
       (CY_PHARE?'  c+=mix(col,vec3(dot(col,vec3(.3,.55,.15))),.45)*hlMonde(vW,N);':'  c+=col*hlMonde(vW,N);'), /* (2026-11-14, les textures : sur le grès orange du pied de paroi, le faisceau blanc sortait en BANDE ORANGE VIF la nuit ; la force du faisceau reste celle du bitume, seule la teinte qu'il révèle est désaturée de 45 % ; ?sans=cyphare = l'avant) */ // les PHARES sur la roche — (2026-11-10, Léo : « oui, partout ») le faisceau du bitume au chiffre près (HLW_GLSL)
   '  c*=1.-.24*smoothstep(.45,.85,uSunD.y)*smoothstep(.55,1.3,max(c.r,max(c.g,c.b)));', /* le plein midi : les hautes lumières crème des parois sont rabattues vers l'ocre (le soleil bas, lui, n'est pas touché) */
@@ -30141,8 +30142,8 @@ function cyVouteV3(iv){
    creux, même lèvre, mêmes triangles), dans la matière des parois : ses strates, ses cannelures, ses gros pixels, à la hauteur de chaque pixel. Les sommets se partagent (~11 000 au lieu de
    ~65 000) et portent une normale, tournée vers le creux dedans, vers la montagne dehors. Le jour (aJ.a) : ouvert à la lèvre, 9/10 à la bouche, puis la moitié au cœur du tube
    (CY_VOJ : c, le cœur ; b, la bouche ; d, la portée du jour en mètres ; r, une rangée sur deux un peu plus sombre — la vitesse se lit) ; amb : la lumière chaude renvoyée de paroi en paroi ;
-   l : la lueur qui monte vers la sortie. */
-const CY_VOJ={c:.50,b:.40,d:75,r:.93,amb:[.20,.155,.115],l:[.10,.068,.042],ld:170};
+   n : la nuit et sous l'orage, une clarté froide au cœur du tube, rien à la bouche (on doit lire les murs sans les phares) ; l : la lueur qui monte vers la sortie. */
+const CY_VOJ={c:.50,b:.40,d:75,r:.93,amb:[.20,.155,.115],n:[.14,.18,.26],l:[.10,.068,.042],ld:170};
 function cyVouteRoche(iv){const V=CY_VOU,len=iv[1]-iv[0];if(!(len>60)||!CY.grp)return null;
   const F9={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},step=Math.max(9,len/220),n=Math.ceil(len/step),R=V.R,P=[],N=[],J=[],I=[],Q=CY_VOJ;
   const hsh=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);},met=LVL.cur&&LVL.cur.meteo,jr9=T2_JOUR[met]!=null?T2_JOUR[met]:.8;
@@ -30152,7 +30153,7 @@ function cyVouteRoche(iv){const V=CY_VOU,len=iv[1]-iv[0];if(!(len>60)||!CY.grp)r
   const Z=[];for(let i=0;i<=n;i++){frameAt(iv[0]+len*i/n,F9);const d0=len*i/n,jo=Q.c+Q.b*Math.exp(-Math.min(d0,len-d0)/Q.d),lu=Math.exp(-(len-d0)/Q.ld)*jr9,a=jo*(((i>>1)&1)?Q.r:1),o=[];
     for(let m=0;m<2;m++)for(let k=0;k<R;k++){const ry=ray[k],j=m?(hsh(i*.37+1,k*1.3)-.5)*5:0,A=V.A+m*V.ep+j,B=V.B+m*V.ep+j,q=pt(A*ry[2]*ry[0],V.hc+B*ry[2]*ry[1],0),sg=m?1:-1;
       if(!m)o.push(q);P.push(q[0],q[1],q[2]);N.push(sg*(F9.b.x*ry[3]+F9.n.x*ry[4]),sg*(F9.b.y*ry[3]+F9.n.y*ry[4]),sg*(F9.b.z*ry[3]+F9.n.z*ry[4]));
-      if(m)J.push(0,0,0,1);else{const h9=.72+.28*Math.max(0,1-Math.abs(ry[4]+.2)),am=jr9*h9;J.push((Q.amb[0]*am+Q.l[0]*lu)/4,(Q.amb[1]*am+Q.l[1]*lu)/4,(Q.amb[2]*am+Q.l[2]*lu)/4,a);}}
+      if(m)J.push(0,0,0,1);else{const h9=.72+.28*Math.max(0,1-Math.abs(ry[4]+.2)),am=jr9*h9,nu=Math.pow(1-jr9,1.5)*h9*(1-jo)/(1-Q.c);J.push((Q.amb[0]*am+Q.n[0]*nu+Q.l[0]*lu)/4,(Q.amb[1]*am+Q.n[1]*nu+Q.l[1]*lu)/4,(Q.amb[2]*am+Q.n[2]*nu+Q.l[2]*lu)/4,a);}}
     if(i===0||i===n)Z.push(o);
     if(i<n)for(let k=0;k<R;k++){const k1=(k+1)%R,a0=i*2*R,a1=a0+2*R;I.push(a0+k,a1+k,a1+k1,a0+k,a1+k1,a0+k1);I.push(a0+R+k,a0+R+k1,a1+R+k1,a0+R+k,a1+R+k1,a1+R+k);}}
   for(const e of [0,1]){const iE=e?n:0,sgT=e?1:-1,NR=4,rows=[Z[e]];frameAt(iv[0]+len*iE/n,F9); /* LA LÈVRE : les mêmes quatre rangées déchiquetées, chaque quartier à sa facette (la pierre cassée) */

@@ -22,7 +22,7 @@ function monde(ref, tel, q) {
   const mul = lit('VERSION PRINCIPALE/index.html', null).match(/function mulberry32\([\s\S]*?\n?\}(?=\n|function|const|let|;)/)[0];
   return new Function('location', 'ALLEGE', 'TEL_NATIF', 'HLW_GLSL', 'CY_V3', 'mulberry32', tete + strates + '\n' + morceaux + '\nreturn {fs:cyFS,st:function(nm){return cyStratesDonnees(new Uint8Array(4096),CY_PALS[nm]||null);},pals:Object.keys(CY_PALS),manque:' + JSON.stringify(manque) + '};')(loc, tel, tel, '/*phares*/', { on: true }, (0, eval)('(' + mul + ')'));
 }
-const A = monde(REF, false), T0 = monde(REF, true), COUPE = '?sans=cylisse,cyroche,cygris,cynunoir', B = monde(null, false, COUPE), T = monde(null, true, '?sans=cynunoir'), N = monde(null, false); let faux = 0;
+const A = monde(REF, false), T0 = monde(REF, true), COUPE = '?sans=cylisse,cyroche,cygris,cynunoir,cycoulee', B = monde(null, false, COUPE), T = monde(null, true, '?sans=cynunoir'), N = monde(null, false); let faux = 0;
 if (A.manque.length || B.manque.length) console.log('constantes non trouvées :', [...new Set([...A.manque, ...B.manque])].join(' '));
 const dit = (nom, ok) => { if (!ok) faux++; console.log((ok ? '✔ ' : '✘ ') + nom); };
 for (const d of [0, 1, 2]) { dit(`fragment niveau ${d}, interrupteurs coupés = référence`, A.fs(d) === B.fs(d)); dit(`fragment niveau ${d}, téléphone = référence`, T0.fs(d) === T.fs(d)); }
