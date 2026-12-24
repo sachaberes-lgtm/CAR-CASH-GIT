@@ -144,7 +144,7 @@ First release of CASH CAR. Enjoy the ride!
 | URL de la politique de confidentialité (obligatoire) | `https://car-cash-git.vercel.app/confidentialite.html` |
 | URL marketing | ⚠ `https://car-cash-git.vercel.app/` — **obligatoire depuis la pub** : AdMob lit CE champ (pas l'URL d'assistance) pour trouver `app-ads.txt` à la racine du site (support.google.com/admob/answer/9363762) |
 | Version | ⚠ `1.1.0` conseillé pour le premier binaire avec la pub (module natif AdMob) — puis `publier-maj.js --natif-min 1.1.0` |
-| Appareils | iPhone uniquement, iOS 15 ou plus récent |
+| Appareils | iPhone uniquement, iOS 16.4 ou plus récent (la cible du projet Xcode) |
 
 ## 5. Les questionnaires d'Apple
 

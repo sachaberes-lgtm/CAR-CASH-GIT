@@ -1,3 +1,4 @@
+/* ⚠ PÉRIMÉ (24/12/2026) : contrôle les règles du 12/12 ; Sacha les a refaites le 15/12. Le test des règles actuelles : outils/multi/banc-depart-nitro.cjs. */
 /* ===== LE TEST DU DÉPART À LA NITRO, AVEC DE VRAIS JEUX (2026-12-12 nuit, Sacha : « ça doit marcher comme Mario Kart : si j'appuie sur nitro dès le 3e feu le
    moteur doit commencer à chauffer et donner un boost, si j'appuie avant ça doit faire un faux départ » — « les figures, ça devrait être double tap » —
    « enlève les pouvoirs en mode multi, on laisse que des fruits qui donnent du nitro ») =====

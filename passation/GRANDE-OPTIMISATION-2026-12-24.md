@@ -96,3 +96,14 @@ Contrôles : `banc-rivales-etalees.cjs` (même graine, même route, 7 rivales, m
 La politique publique (`pages-app/confidentialite.html`) et le manifeste Apple décrivaient le SURVIVANT (pseudo, serveur, signalements gardés 90 jours au plus). La page DANS l'app
 affirmait encore « aucune donnée sur un serveur » : règle 5.1.1. Section « MODE EN LIGNE (SURVIVANT) » ajoutée, en français et en anglais, mêmes faits que la page publique.
 `banc-memoire-multi.cjs` remis en marche (il restait devant les règles) : trois SURVIVANT de suite, 760 → 818 → 772 géométries, 93 → 110 → 112 textures, aucune fuite.
+
+## Contrôles de sortie (24/12 au soir, v1790, build iOS 1.1.0 (151))
+
+- **Endurance** (`outils/banc-endurance-solo.cjs`, nouveau) : 10 parties de suite sur tous les décors, tas JS 52 → 61 Mo sans dérive ; comme un vrai joueur (attente sous le volet), aucune image > 70 ms à partir de la 3e partie.
+- **Sauvegarde** : `integrite.cjs` 20/20, `sortie.cjs` OK.
+- **Serveur** : charge 11/11 (seul), chocs 21/21, contrat 22/22, couperet 7/7, durcir 10/10, lien-muet 5/5, matchmaking 21/21, moderation 15/15, portail-bots 14/14, pouvoirs 29/29, publiques 27/27, regles 9/9, relais 4/4, reprise 10/10.
+- **Départ à la nitro** : `serveur-multi/tests/depart-nitro.cjs` contrôlait les règles du 12/12, refaites le 15/12 → `outils/multi/banc-depart-nitro.cjs` (nouveau), 5/5 dans le vrai jeu.
+- **Nouvelle app + serveur en ligne d'aujourd'hui** (branche `serveur-public`, v1746) : recherche, course, classement, REJOUER, aucune erreur. L'app peut partir avant le serveur.
+- **Mise à jour en direct** : `app-maj` porte encore le jeu du 13/12 (avec la machine à sous) pour les apps ≥ 1.1.0 ; natif.js ignore une mise à jour plus vieille que l'app, donc ce binaire garde son jeu.
+- **Chauffe** (`outils/banc-chaleur/ecrans.cjs`, nouveau ; même hasard, même décor, avant = v1780) : course 125 → 123 dessins par image en moyenne sur six décors, processeur 15,8 → 16,6 % (dans le bruit) ;
+  écrans au repos inchangés (accueil et garage 15 images/s, boutique, réglages et pause 2, écran de mort 7,5). La chauffe elle-même ne se juge que sur l'iPhone : à refaire dès qu'il est branché.

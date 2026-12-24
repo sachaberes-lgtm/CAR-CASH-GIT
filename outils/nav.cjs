@@ -1,5 +1,5 @@
 /* LA BOÎTE À OUTILS DES BANCS (24/12/2026) : le vrai jeu dans un Chrome sans fenêtre, muet, au format téléphone. N.ouvre({w,h,dpr,q,save,avant,multi,ordi,cpu}) rend
-   {ev,touche,photo,gels,pret,err,ferme}. `neuf:true` = un joueur qui n'a jamais joué (auto-école, intro). `multi:true` lance aussi le serveur du SURVIVANT (`relais:true` : à travers un relais, reseau('coupe'|'muet'|'ok')). RACINE=<dossier> : un autre exemplaire du jeu (avant / après). */
+   {ev,touche,photo,gels,pret,err,ferme}. `neuf:true` = un joueur qui n'a jamais joué (auto-école, intro). `multi:true` lance aussi le serveur du SURVIVANT (`relais:true` : à travers un relais, reseau('coupe'|'muet'|'ok')). `attente:true` = le départ attend sa piste sous le volet, comme chez un vrai joueur. RACINE=<dossier> : un autre exemplaire du jeu (avant / après). */
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const RACINE=process.env.RACINE||path.resolve(__dirname,'..'),VP=path.join(RACINE,'VERSION PRINCIPALE');
 const CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',dort=ms=>new Promise(r=>setTimeout(r,ms));
@@ -31,7 +31,7 @@ exports.ouvre=async function(o){o=o||{};const w=o.w||844,h=o.h||390,CDP=20000+Ma
   if(o.cpu)await call('Emulation.setCPUThrottlingRate',{rate:o.cpu});
   await call('Page.addScriptToEvaluateOnNewDocument',{source:"try{var s=JSON.parse(localStorage.getItem('cashcarSave')||'{}');s.sfx=false;s.mus=false;s.vox=false;"+(o.neuf?'':'s.tuto=1;s.permis=1;s.facile=1;')+"Object.assign(s,"+JSON.stringify(o.save||{})+");localStorage.setItem('cashcarSave',JSON.stringify(s));}catch(e){}"+
     "(function(){var R=window.requestAnimationFrame.bind(window),der=0;window.__gels=[];(function c(t){if(der&&t-der>70)window.__gels.push([Math.round(t),Math.round(t-der)]);der=t;R(c);})(0);})();"+(o.avant||'')});
-  await call('Page.navigate',{url:'http://127.0.0.1:'+port+'/'+(o.multi?'':'index.html')+(o.neuf?'?dev=1&attente=0':'?dev=1&lecon=non&plaque=0&intro=ancien&attente=0')+(o.ordi?'':'&tel=1')+(o.q?'&'+o.q:'')});
+  await call('Page.navigate',{url:'http://127.0.0.1:'+port+'/'+(o.multi?'':'index.html')+(o.neuf?'?dev=1&attente=0':'?dev=1&lecon=non&plaque=0&intro=ancien'+(o.attente?'':'&attente=0'))+(o.ordi?'':'&tel=1')+(o.q?'&'+o.q:'')});
   const touche=async(x,y)=>{await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await dort(50);await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
   const photo=async(f)=>{const r=await call('Page.captureScreenshot',{format:'jpeg',quality:72});fs.writeFileSync(f,Buffer.from(r.data,'base64'));};
   const gels=async()=>{const g=await ev("(function(){var g=window.__gels;window.__gels=[];return g.map(function(x){return x[1]})})()");return g;};
