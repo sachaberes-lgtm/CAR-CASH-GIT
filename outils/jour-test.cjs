@@ -19,7 +19,7 @@ function monde(opt){opt=opt||{};
   class FD extends Date{constructor(...a){if(a.length)super(...a);else super(H.now);} static now(){return H.now;}}
   const save={d:{tuto:opt.tuto===0?0:1,bank:opt.bank||0,best:opt.best||0,jour:opt.jour||{d:'',n:0},cad:opt.cad||{t:0},bankMax:0}};
   const flush={n:0},toasts=[],sons=[];
-  const g={location:{search:opt.search||''},SAVE:Object.assign(save,{flush(){flush.n++;},mark(){}}),TUTO:{on:!!opt.tutoOn},SANDBOX:!!opt.sandbox,PARK:{on:!!opt.park},BALADE:!!opt.balade,
+  const g={location:{search:opt.search||''},qDev:rx=>rx.test(opt.search||''), /* (24/12/2026) les interrupteurs de DEV du jeu */ SAVE:Object.assign(save,{flush(){flush.n++;},mark(){}}),TUTO:{on:!!opt.tutoOn},SANDBOX:!!opt.sandbox,PARK:{on:!!opt.park},BALADE:!!opt.balade,
     RUNX:{t:opt.t!=null?opt.t:60},ECOD:{k:opt.ecod!=null?opt.ecod:1.5},bank:()=>save.d.bank||0,bankMaxMaj(){if(save.d.bank>save.d.bankMax)save.d.bankMax=save.d.bank;},
     TR:s=>s,I18N:{},window:{},document:{dispatchEvent(){},getElementById(){return null;},querySelector(){return null;},querySelectorAll(){return [];},addEventListener(){}},SONV2:true,sfx:id=>sons.push(id),uiClic(){},hap(){},toast:(h,m)=>toasts.push([h,m]),pxi:n=>'['+n+']',fmtC:v=>'$'+Math.round(v),
     ecoRond:v=>{if(v<100)return Math.max(10,Math.round(v/10)*10);const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;},Date:FD,Event:class{}};

@@ -118,7 +118,7 @@ MISSIONS AND WORLDS
 
 PLAY ANYWHERE
 • Plays offline too: on the subway, on a plane, anywhere.
-• Free, with ads: a video you choose to watch to CONTINUE or double your winnings, and now and then an ad between two runs.
+• Free, with ads: a video you choose to watch to CONTINUE or double your cash, and now and then an ad between two runs.
 • No account. Optional cars and paint jobs are one-time purchases, yours forever.
 • Your save stays on your iPhone.
 <!-- /description-en -->
@@ -174,37 +174,48 @@ les musiques, les voix et les images ont été faites avec Claude (11/11 : plus 
 
 **Identifiant publicitaire (IDFA)** : **Oui** (depuis le 23/11) — pour la publicité tierce (pubs de Google AdMob), seulement si le joueur autorise le suivi (fenêtre ATT).
 
-**Classification d'âge** — toutes les réponses sont « Aucun / Non », sauf la violence de dessin animé et les jeux d'argent simulés (détail et preuves : `pilotage/notes/regard-apple.md`, § 4) :
+**Classification d'âge** — toutes les réponses sont « Aucun / Non », sauf la violence de dessin animé et les concours (détail et preuves : `pilotage/notes/regard-apple.md`, § 4) :
 
 | Question | Réponse |
 |---|---|
-| Violence de dessin animé ou fantastique | **Rare / légère** — les voitures s'écrasent et explosent (en mode SURVIVANT, « le dernier explose ») ; aucun personnage, aucun sang. La note attendue est alors **9+**, relevée à **13+** par la ligne « Jeux d'argent simulés » ci-dessous. ⚠ Répondre « Aucune » donnerait 4+, mais l'audit du 14/10 juge cette réponse discutable : mieux vaut la réponse honnête |
+| Violence de dessin animé ou fantastique | **Rare / légère** — les voitures s'écrasent et explosent (en mode SURVIVANT, « le dernier explose ») ; aucun personnage, aucun sang. La note attendue est alors **9+**, sans ligne « Jeux d'argent simulés » (retirée le 24/12). ⚠ Répondre « Aucune » donnerait 4+, mais l'audit du 14/10 juge cette réponse discutable : mieux vaut la réponse honnête |
 | Violence réaliste, contenu sexuel, nudité, grossièretés, alcool/tabac/drogues, horreur, contenu médical | Aucun |
-| Jeux d'argent simulés, concours, paris | **Rare / peu fréquent** — le FINAL SPIN (levier, rouleaux, trois 7 = 777) tire un lot au hasard à l'écran de fin ; ses jetons se ramassent en course et dans les missions du jour, aucun achat ne les donne, aucune mise en vrai argent, aucun gain en vrai argent. Concours, paris : Aucun. La note attendue passe alors à **13+** (au barème actuel d'Apple) |
-| Contenu généré par les utilisateurs | **Oui** (15/12) — le seul texte qu'un joueur montre aux autres est son **pseudo** du mode SURVIVANT (9 caractères). Filtré au jeu et au serveur, signaler et bloquer en touchant un pilote, règles acceptées avant la 1re course en ligne (règle 1.2) |
+| Jeux d'argent simulés, paris | **Aucun** (24/12, après le refus du 21/12) — la machine à sous FINAL SPIN n'existe plus dans le jeu, ni ses rouleaux, ni son levier, ni ses 777. À la place, LES TROIS COFFRES : une clé trouvée sur la route ouvre un coffre de voiture, sans mise, sans pari, sans achat. ⚠ À changer dans App Store Connect avant de renvoyer |
+| Concours (Contests) | ⚠ **Peu fréquent** (24/12) — Apple décrit les concours comme des épreuves où les utilisateurs se mesurent « for rankings, rewards… » : la partie classée du SURVIVANT (classes D à S) semble en être un, même sans aucun prix réel. Répondre oui est le choix prudent, et ne relève pas la note au-dessus de la violence de dessin animé d'après le tableau d'Apple. À relire dans le questionnaire au moment de remplir |
+| Boîtes à butin (Loot Boxes) | **Non** — Apple les décrit comme des objets virtuels tirés au hasard « for purchase ». Les clés de coffre ne se vendent pas et aucune pub n'en donne. La page d'Apple ne parle pas des boîtes gagnées en jouant : la note au testeur l'explique donc en clair, et les chances exactes sont affichées dans le jeu (bouton « ? ») |
+| Contenu généré par les utilisateurs | **Oui** (15/12) — le seul texte qu'un joueur montre aux autres est son **pseudo** du mode SURVIVANT (12 caractères au plus). Filtré au jeu et au serveur, signaler et bloquer en touchant un pilote, règles acceptées avant la 1re course en ligne (règle 1.2) |
 | Navigation web libre, messagerie, discussion | Non — pas de chat : les emotes sont retirées |
 | **Publicité** (capacités de l'app) | **Oui** (depuis le 23/11) — pubs de Google AdMob : vidéo récompensée au choix du joueur, pub plein écran entre deux courses |
-| Achats intégrés | **Oui** — 39 produits non consommables (10 voitures + 29 peintures ; CHAT POP-TART est hors vente ; L'AIGLE DE FEU et L'ICEBERG ajoutées le 18/11, à créer dans App Store Connect), achetés une fois ; « caisse » = achat direct d'une voiture connue, jamais de tirage aléatoire (boîtes à butin : Non) |
+| Achats intégrés | **Oui** — 38 produits non consommables (9 voitures + 29 peintures, comptés dans le jeu le 24/12 ; CHAT POP-TART et la voiture pizza sont hors vente ; L'AIGLE DE FEU et L'ICEBERG ajoutées le 18/11, à créer dans App Store Connect), achetés une fois ; « caisse » = achat direct d'une voiture connue, jamais de tirage aléatoire (boîtes à butin : Non) |
 
 ## 6. Notes pour le testeur d'Apple (App Review Information)
 
 Coordonnées : ⚠ ton prénom, ton nom, ton téléphone, ton e-mail. Connexion requise : **Non** (pas de compte).
 
 <!-- notes-revue -->
-CASH CAR is an arcade racing game, fully playable offline, with an optional online mode (SURVIVOR). No account, no login. It shows Google AdMob ads (details below). It offers optional one-time in-app purchases (10 cars and 29 paint jobs, non-consumable, handled entirely by Apple's StoreKit) and a RESTORE PURCHASES button on the purchase page (the shop tile on the home screen). Network access: an optional check for new versions of the game content (public files, no identifier sent), and the optional online SURVIVOR mode.
+CASH CAR is an arcade racing game, playable offline, with an optional online mode (SURVIVOR). No account, no login.
 
-About the online SURVIVOR mode (Guideline 1.2): players race each other and see each other's nickname (the only user-generated content: 9 characters, no chat, no messages, no images). Before the first online race the player must accept the rules (zero tolerance for offensive names or abuse, how to report and block, the contact address). Nicknames are filtered automatically, both in the app and on our server (an offensive nickname is refused and shown as JOUEUR / PLAYER). Tapping any other driver (in matchmaking, in a private room or in the results) offers REPORT and BLOCK. A report is sent to our server and to the developer immediately and reviewed within 24 hours; it also blocks the driver on the reporter's device. Two reports in the same race hide the reported nickname for everyone; three reports from different players exclude that player from online play for 24 hours; the developer removes offending nicknames and bans abusive players. The padlock button on the SURVIVOR screen reopens the rules and the list of blocked drivers (with UNBLOCK). To try it: tap SURVIVANT on the home screen, then JOUER CLASSÉE; the race starts with the players online (the game fills the race when there are not enough). Contact: 16180contact@gmail.com.
+WHAT CHANGED SINCE THE REJECTION OF 1.1.0
+1. The slot machine (FINAL SPIN) is gone: no reels, no lever, no 777, no bet, nothing hidden or switched off. The age rating no longer declares simulated gambling.
+2. It is replaced by the SURPRISE TRUNK: a key found on the road (or given by the 7-day streak) opens one of three car trunks after a run. Keys are never sold and no ad gives any. There is no stake. The exact odds are shown in the game (the "?" button) and are the same for the three cars. Prizes are in-game items only.
+3. "Enter a code": this settings line only restored a player's own save. It is now called RESTORE MY SAVE and accepts only the text produced by COPY MY SAVE, one line above. No code unlocks content and we distribute none. Items sold for real money are never restored this way, only through RESTORE PURCHASES. The only other code is the 4-letter room code of SURVIVOR: a player who creates a private room gives it to friends so they can join. It unlocks nothing.
 
-How to reach the gameplay:
-1. Launch the app and tap the CASH CAR logo.
-2. From the home screen, tap JOUER / PLAY. On the first launch this starts a one-minute guided driving school: six gestures, each shown on screen by a large thumb. It cannot be failed (a mistake simply replays the step) and when it ends the same run continues as a normal game.
-3. Left thumb steers, right thumb fires the NITRO. The game plays in portrait and landscape.
+HOW TO PLAY
+Tap the logo, then PLAY. The first run starts a one-minute driving school that cannot be failed. Left thumb steers, right thumb fires the NITRO. Portrait and landscape.
 
-About the € amounts collected on the road (coins and bills): this is a fictional in-game currency earned only by playing. It is not the real-money price of anything; the real prices of the optional purchases are the ones shown by StoreKit on the purchase page. This in-game currency cannot be bought, sold or exchanged for real money. Cars and paint jobs are unlocked with it, by completing missions, or, for the optional ones, with a one-time non-consumable in-app purchase (shown in euros or in the local currency by Apple). The "crates" are direct purchases of a known car: there is no random draw and no loot box. Likewise, the FINAL SPIN reels at the end screen use free tokens collected on the road and in daily missions: they cannot be bought, no ad gives them, and nothing won can be cashed out or exchanged for anything outside the game (simulated gambling, rare, declared in the age rating).
+SURVIVOR (Guideline 1.2)
+Tap SURVIVOR on the home screen, then the ranked race. Up to 8 drivers; empty spots are filled with computer drivers (the online rules say so). The only user-generated content is the nickname (12 characters max; no chat, no images). Before the first race the player accepts the rules. Nicknames are filtered in the app and on our server. Tapping a driver offers REPORT and BLOCK. Reports reach the developer at once and are reviewed within 24 hours; two reports in a race hide the name for everyone, three from different players exclude the driver for 24 hours. The padlock button reopens the rules and the blocked list. Contact: 16180contact@gmail.com.
 
-About the ads (Google AdMob): on first launch, in the EEA/UK, Google's consent form (UMP) appears, then Apple's App Tracking Transparency prompt (tracking is optional; refusing changes nothing in the game). Ads appear in two places only: (1) after a crash, an optional rewarded video (CONTINUE ▶ AD, or ×2 ▶ AD to double the run's winnings), the reward being granted only if the video is watched to the end; (2) now and then a full-screen interstitial when tapping PLAY AGAIN after a run (one run in three, or after any run longer than two minutes), never during a run. Without network, or when an ad blocker prevents Google from delivering a video, the game remains fully playable: the rewarded buttons then show a 5-second in-game promo of one of the game's own cars instead of a Google ad, and the reward is still granted. Users in the EEA/UK can review their ad choices at any time in Settings › Help › AD CHOICES.
+MONEY
+The € collected on the road is a fictional currency earned only by playing. It cannot be bought, sold or exchanged. Optional purchases: 9 cars and 29 paint jobs, one-time, non-consumable, handled by StoreKit at the price Apple displays, each a known item, never a random draw. RESTORE PURCHASES is on the purchase page.
 
-The game language follows the device language (French or English) and can be changed in Settings (the gear icon).
+ADS (Google AdMob)
+On first launch, Google's consent form (EEA/UK), then Apple's tracking prompt (optional). Two places only: a video the player chooses to watch after a crash (CONTINUE, or x2 to double the run's cash), and now and then a full-screen ad when tapping PLAY AGAIN, never during a run. Offline, or when no video is available, a 5-second promo of one of our own cars replaces it and the reward is still given. Ad choices: Settings › Help › AD CHOICES.
+
+NETWORK
+Ads, SURVIVOR, and an optional check for new versions of the game content (public files, no identifier sent).
+
+Language: French or English, following the device; it can be changed in Settings.
 <!-- /notes-revue -->
 
 ## 7. Ce qu'il reste à fournir
@@ -218,3 +229,21 @@ The game language follows the device language (French or English) and can be cha
    Anglais : 1-accueil-en, 2-course-ville-en, 3-vol-nuages-fr (peu de texte), 4-garage-en, 5-boutique-en.
 3. **L'archive** : FAITE le 14/10 à 14 h 11 sur T8 (`build/CASH-CAR.xcarchive`). L'export bloque tant qu'aucun compte Apple n'est
    connecté dans Xcode (« No Accounts ») — Sacha : Xcode › Réglages › Accounts › « + ». Puis `sh archiver.sh --envoyer`.
+
+## 8. Brouillon de réponse au refus du 21/12/2026 (1.1.0, build 150)
+
+⚠ RIEN n'est envoyé. À relire par Sacha, puis à coller dans la conversation d'App Review **après** avoir envoyé le nouveau binaire et changé la classification d'âge.
+
+```
+Hello,
+
+Thank you for your review. We have made these changes in the new build:
+
+Simulated gambling: the slot machine at the end of a run has been completely removed from the app (not hidden, not disabled). It is replaced by a surprise trunk opened with a key found on the road while playing. Keys cannot be bought and are not given by ads, there is no bet or stake, the odds are displayed in the game, and prizes are in-game items only. We have updated the age rating answers accordingly.
+
+Guideline 2.1, codes: the "Enter a code" line in Settings was there to restore a player's own save, using the text given by "Copy my save" on the same screen. Its name was misleading. It is now called "Restore my save" and accepts nothing else. We do not distribute any code, and no code unlocks content in this build. In-app purchases are only restored through "Restore Purchases". The only other code in the app is the 4-letter room code of the online mode: a player who creates a private room shares it with friends so they can join that room. It does not unlock anything.
+
+Full details are in the review notes.
+
+Best regards
+```

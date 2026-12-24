@@ -2796,6 +2796,11 @@ body.touch #tNitroZone{background:none!important;border:0!important;box-shadow:n
 #modT{margin:0;font-family:var(--pix);font-weight:400;font-size:var(--f4);line-height:1.5;letter-spacing:1px;color:#fff;transform:skewX(var(--sk));text-shadow:0 2px 0 var(--txO),0 0 14px rgba(255,62,200,.5)}
 #modX{font-family:var(--pix);font-size:var(--f1);line-height:1.7;font-weight:400;color:var(--tx2)}
 #modX:empty{display:none}
+/* (24/12/2026) UNE FENÊTRE NE DÉPASSE JAMAIS L'ÉCRAN : téléphone couché (375 de haut), les règles du mode en ligne sortaient par le bas. Le texte défile, le titre et les boutons restent. */
+#modale .modIn{box-sizing:border-box;max-height:100%}
+#modale .modIn>*{flex-shrink:0}
+#modale #modX{flex:0 1 auto;min-height:3.4em;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media (max-height:420px){#modale{padding-top:calc(var(--sT) + 10px)}html.muModale .modIn{max-width:620px;gap:10px;padding:18px 20px 16px}html.muModale .modB{margin-top:2px}}
 #modC{box-sizing:border-box;width:100%;min-height:74px;padding:12px;border:0;border-radius:0;resize:none;outline:0;font:var(--f1)/1.6 var(--pix);
   color:var(--au1);background:var(--k0);box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--kl2);-webkit-user-select:text;user-select:text}
 .modB{display:flex;flex-direction:column;gap:18px;margin-top:10px}
@@ -42101,7 +42106,7 @@ const I18N={
  'FRÔLÉ !':'CLOSE CALL!','PORTE !':'GATE!','PARFAIT !':'PERFECT!','DIVIN !!':'DIVINE!!',
  'AU CHEVEU !!':'CLOSE ONE!!','ARRACHÉE !':'JUST IN TIME!','NOUVEAU RECORD !':'NEW RECORD!','PLUS QUE':'ONLY','ENCORE':'NEED',
  'QUITTER LA PARTIE ?':'QUIT THE RUN?','RECOMMENCER ?':'RESTART?','Tes gains sont versés au compte.':'Your winnings go to your account.',
- 'Les gains de cette partie ne seront PAS versés.':'This run\'s winnings will NOT be paid.','CONTINUER':'CONTINUE','RASE-BORD':'EDGE RIDER','FRÉNÉSIE !':'FRENZY!','FRÉNÉSIE':'FRENZY',
+ 'Les gains de cette partie ne seront PAS versés.':'This run\'s cash will NOT be banked.','CONTINUER':'CONTINUE','RASE-BORD':'EDGE RIDER','FRÉNÉSIE !':'FRENZY!','FRÉNÉSIE':'FRENZY',
  // ---- interface ----
  'GARAGE':'GARAGE','ÉQUIPER':'EQUIP','✓ ÉQUIPÉE':'✓ EQUIPPED','🔒 VERROUILLÉE':'🔒 LOCKED',
  'glisse pour tourner · molette pour zoomer':'drag to turn · scroll to zoom',
@@ -88272,12 +88277,13 @@ function start(){
 /* ⚠ LE SÉLECTEUR \uFE0E N'EST PAS DÉCORATIF. ♦ ♥ ♣ ☠ ont une PRÉSENTATION EMOJI par défaut sur
    macOS et iOS : sans lui, le système les remplace par ses pictos couleur — exactement le « cheap »
    qu'on voulait fuir. VS-15 force la présentation TEXTE, donc notre police et notre couleur. */
+Object.assign(I18N,{'DÉPART':I18N['DÉPART']||'START','FOIS DEUX':'TIMES TWO'});
 const VS='\uFE0E';
 const JETONS=[
   {g:'€',        c:'#ffd75e',n:'EURO',         p:46},
-  {g:'♦'+VS,     c:'#ff9d2e',n:'CARREAU',      p:15},
-  {g:'♥'+VS,     c:'#ff5e8a',n:'CŒUR',         p:13},
-  {g:'♣'+VS,     c:'#54e07a',n:'TRÈFLE',       p:11},
+  {g:'N2O',      c:'#ff9d2e',n:'NITRO',        p:15}, /* (24/12/2026) plus de carreau, de cœur ni de trèfle : des couleurs de cartes à jouer, après un refus d'Apple pour « jeu d'argent simulé » */
+  {g:'GO!',      c:'#ff5e8a',n:'DÉPART',       p:13},
+  {g:'x2',       c:'#54e07a',n:'FOIS DEUX',    p:11},
   {g:'¥',        c:'#ffc46b',n:'YEN',          p:8},
   {g:'☠'+VS,     c:'#e8e8f0',n:'TÊTE DE MORT', p:5},
   {g:'1.61',     c:'#fff2be',n:'LE NOMBRE D\'OR',p:2}   // ~1 clic sur 50 : la signature du studio
@@ -104064,7 +104070,7 @@ const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
       dx:(Math.random()-.5)*14,dy:(Math.random()-.5)*14});
   }
   // ⚠ \uFE0E : même raison que pour les jetons — sans lui macOS remplace ♥ ♣ ☠ ♦ par ses emoji couleur.
-  const SYMS=[['€','#ffd75e'],['♥\uFE0E','#ff5e8a'],['♣\uFE0E','#54e07a'],['☠\uFE0E','#e8e8f0'],['£','#9ad8ff'],['¥','#ffc46b'],['1.61','#fff2be'],['♦\uFE0E','#ff9d2e']];
+  const SYMS=[['€','#ffd75e'],['GO','#ff5e8a'],['x2','#54e07a'],['☠\uFE0E','#e8e8f0'],['£','#9ad8ff'],['¥','#ffc46b'],['1.61','#fff2be'],['N2O','#ff9d2e']];
   function beat(k){ // battement de cœur du logo : pulsation + micro-flash + onde
     if(done)return;
     /* (2026-10-15) le battement faisait pulser « 1.61 »… encore INVISIBLE à ce moment-là (il ne se lève qu'après la fission, depuis l'ordre
@@ -113083,7 +113089,7 @@ MULTI.choix=null;
     const moi9=MULTI.moi&&MULTI.moi.id,ici={}; for(const j of m.joueurs)ici[j.id]=1;
     if(X.noms&&!X.trouve)for(const id in X.noms){ if(!ici[id]&&id!==moi9){ E.rechQ(X.noms[id]+' A QUITTE'); break; } }
     X.noms={}; for(const j of m.joueurs)if(j.id!==moi9)X.noms[j.id]=E.pn(j);
-    if(+m.enLigne>0)E.enLigne=Math.round(+m.enLigne);
+    E.enLigne=+m.enLigne>=20?Math.round(+m.enLigne):0; /* (24/12/2026) le vrai nombre d'humains connectés ; sous 20, la pastille dit seulement EN LIGNE */
     if(!X.trouve&&m.joueurs.length>=m.max){ X.trouve=true; E.conseil(); }
     E.dessineRecherche();
   };
@@ -114971,10 +114977,10 @@ MODER.texteRegles=function(){
   const EN=typeof LANG!=='undefined'&&LANG==='en';
   return EN?'Play fair. Tolerance is zero for offensive, hateful, sexual or targeted names, and for abuse of other players.\n\n'+
     '• Tap a driver (search, room, ranking) to REPORT or BLOCK them.\n• Every report is reviewed within 24 hours: offending names are removed and abusive players are banned from online play.\n'+
-    '• Names are filtered automatically.\n\nContact: '+MODER.CONTACT
+    '• Names are filtered automatically.\n• Empty spots are filled with computer drivers.\n\nContact: '+MODER.CONTACT
   :'Joue fair-play. Tolérance zéro pour les pseudos insultants, haineux, sexuels ou qui visent quelqu\'un, et pour le harcèlement des autres joueurs.\n\n'+
     '• Touche un pilote (recherche, salle, classement) pour le SIGNALER ou le BLOQUER.\n• Chaque signalement est examiné sous 24 h : le pseudo fautif est retiré et le joueur abusif est exclu du mode en ligne.\n'+
-    '• Les pseudos sont filtrés automatiquement.\n\nContact : '+MODER.CONTACT;
+    '• Les pseudos sont filtrés automatiquement.\n• L\'ordinateur prend les places vides.\n\nContact : '+MODER.CONTACT;
 };
 /* modale() rend {v,texte,coche} : on ne garde que v */
 MODER.fenetre=function(o){

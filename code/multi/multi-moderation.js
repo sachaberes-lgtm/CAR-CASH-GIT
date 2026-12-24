@@ -99,10 +99,10 @@ MODER.texteRegles=function(){
   const EN=typeof LANG!=='undefined'&&LANG==='en';
   return EN?'Play fair. Tolerance is zero for offensive, hateful, sexual or targeted names, and for abuse of other players.\n\n'+
     '• Tap a driver (search, room, ranking) to REPORT or BLOCK them.\n• Every report is reviewed within 24 hours: offending names are removed and abusive players are banned from online play.\n'+
-    '• Names are filtered automatically.\n\nContact: '+MODER.CONTACT
+    '• Names are filtered automatically.\n• Empty spots are filled with computer drivers.\n\nContact: '+MODER.CONTACT
   :'Joue fair-play. Tolérance zéro pour les pseudos insultants, haineux, sexuels ou qui visent quelqu\'un, et pour le harcèlement des autres joueurs.\n\n'+
     '• Touche un pilote (recherche, salle, classement) pour le SIGNALER ou le BLOQUER.\n• Chaque signalement est examiné sous 24 h : le pseudo fautif est retiré et le joueur abusif est exclu du mode en ligne.\n'+
-    '• Les pseudos sont filtrés automatiquement.\n\nContact : '+MODER.CONTACT;
+    '• Les pseudos sont filtrés automatiquement.\n• L\'ordinateur prend les places vides.\n\nContact : '+MODER.CONTACT;
 };
 /* modale() rend {v,texte,coche} : on ne garde que v */
 MODER.fenetre=function(o){

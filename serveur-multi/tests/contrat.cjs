@@ -43,7 +43,7 @@ const en=function(dist,x){ return [0,dist,x||0,0,-dist,0,0,0,1,30,0,0]; };
   controle('plus de « bot » dans salle, et des ids qui ne disent rien',J.every(function(j){ return !('bot' in j)&&j.id.charAt(0)==='j'; }),J.map(function(j){ return j.id; }).join(' '));
   controle('les bots : ping plausible, classe, connecte',bots.length>0&&bots.every(function(j){ return j.ping>=15&&j.ping<=260&&typeof j.classe==='string'&&j.connecte===true&&j.alea!=null; }),bots.map(function(j){ return j.ping+' ms '+j.classe; }).join(' · '));
   controle('l\'humain garde sa classe annoncée',J.some(function(j){ return j.id===a.id&&j.classe==='C'&&j.alea==null; }));
-  controle('« enLigne » : un nombre de pilotes plausible',a.salle&&a.salle.enLigne>=100&&a.salle.enLigne<=2000,a.salle&&a.salle.enLigne);
+  controle('« enLigne » : le vrai nombre d\'humains connectés (ici 1), aucun nombre inventé',!!a.salle&&a.salle.enLigne===1,a.salle&&a.salle.enLigne);
   controle('une salle sur 8 part à 7 (forcée ici)',!!a.depart&&a.depart.ordre.length===7,a.depart&&a.depart.ordre.length);
   const vus=new Set(); let parti=false; for(const m of a.salles){ const ids=m.joueurs.map(function(j){ return j.id; }); vus.forEach(function(id){ if(ids.indexOf(id)<0&&m.phase==='attente')parti=true; }); ids.forEach(function(id){ vus.add(id); }); }
   controle('un pilote quitte la recherche (forcé ici), un autre prend sa place',parti);

@@ -21,12 +21,13 @@
 /* ⚠ LE SÉLECTEUR \uFE0E N'EST PAS DÉCORATIF. ♦ ♥ ♣ ☠ ont une PRÉSENTATION EMOJI par défaut sur
    macOS et iOS : sans lui, le système les remplace par ses pictos couleur — exactement le « cheap »
    qu'on voulait fuir. VS-15 force la présentation TEXTE, donc notre police et notre couleur. */
+Object.assign(I18N,{'DÉPART':I18N['DÉPART']||'START','FOIS DEUX':'TIMES TWO'});
 const VS='\uFE0E';
 const JETONS=[
   {g:'€',        c:'#ffd75e',n:'EURO',         p:46},
-  {g:'♦'+VS,     c:'#ff9d2e',n:'CARREAU',      p:15},
-  {g:'♥'+VS,     c:'#ff5e8a',n:'CŒUR',         p:13},
-  {g:'♣'+VS,     c:'#54e07a',n:'TRÈFLE',       p:11},
+  {g:'N2O',      c:'#ff9d2e',n:'NITRO',        p:15}, /* (24/12/2026) plus de carreau, de cœur ni de trèfle : des couleurs de cartes à jouer, après un refus d'Apple pour « jeu d'argent simulé » */
+  {g:'GO!',      c:'#ff5e8a',n:'DÉPART',       p:13},
+  {g:'x2',       c:'#54e07a',n:'FOIS DEUX',    p:11},
   {g:'¥',        c:'#ffc46b',n:'YEN',          p:8},
   {g:'☠'+VS,     c:'#e8e8f0',n:'TÊTE DE MORT', p:5},
   {g:'1.61',     c:'#fff2be',n:'LE NOMBRE D\'OR',p:2}   // ~1 clic sur 50 : la signature du studio
