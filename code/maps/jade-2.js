@@ -73,6 +73,7 @@ const JADE_VR_FS=[
   (JMAT>=1?[
   '  {float dk9=1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)));',                                                                        // (embellie) 0 le jour · 1 la nuit
   '   col+=alb*uMist*vec3(1.05,.84,.72)*(smoothstep(.1,-.7,N.y)*.34+(1.-abs(N.y))*.10)*cav*(1.-smoothstep(120.,900.,vW.y-uMerY));', // le REBOND de la mer de brume : tiède sous les ventres et sur les flancs
+  JADE_AIR?'   col+=alb*mix(vec3(.15,.22,.33),vec3(.36,.48,.66),N.y*.5+.5)*dk9*cav;':'', /* (24/12/2026) la lueur du ciel la nuit et sous l'orage : les montagnes étaient des ombres chinoises toutes noires, la roche ne se lisait plus */
   '   col+=vec3(.10,.62,.44)*ve*(.07+.85*dk9);}'].join('\n'):''),                                                                   // les veines de jade s allument avec la nuit
   (JMAT>=2?[
   '  col+=vec3(1.,.74,.32)*au*(.10+.95*pow(max(dot(reflect(-V,N),uSunDir),0.),12.));',                                                   // l or accroche le soleil
@@ -241,7 +242,7 @@ const JADE_ARB_FS=['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uS
   '  t.rgb=mix(mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.24)*mix(vec3(.84,.92,.98),vec3(1.12,1.,.80),vL.y),t.rgb,vCr);',
   '#endif',
   '  vec3 col=mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.15)*(.8+.25*vL.y)*(mix(uGnd,uSky,.35+.5*vL.x)*.9+uSunC*(.35+.4*vL.x));',
-  '  col+=t.rgb*vCr*(.20+.60*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)))))*(.82+.18*sin(uTime*1.7+vL.y*50.));', // (embellie) les CRISTAUX luisent (un peu le jour, franchement la nuit) et scintillent chacun à son rythme
+  '  col+=t.rgb*vCr*(.20+.60*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)))))*(.82+.18*sin(uTime*1.7+vL.y*50.));'+(JADE_AIR?'col+=t.rgb*vec3(.20,.29,.38)*(.4+.6*vL.y)*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333))));':''), // (embellie) les CRISTAUX luisent (un peu le jour, franchement la nuit) et scintillent chacun à son rythme
   '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);',JADE_AIR?'#ifdef USE_FOG\n  gl_FragColor.rgb=mix(gl_FragColor.rgb,jAir(normalize(vW-cameraPosition)),smoothstep(fogNear,fogFar,fogDepth));\n#endif':'#include <fog_fragment>',
   '#ifdef LISIERE','  gl_FragColor.a=a9;','#endif','}'].join('\n');
 /* ---- LES TEMPLES : la PAGODE (octogonale, cinq étages, avant-toits relevés) et le PAVILLON (un toit, huit colonnes) ---- */
