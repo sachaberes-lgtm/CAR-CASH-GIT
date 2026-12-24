@@ -45,7 +45,9 @@ const en=function(dist,x){ return [0,dist,x||0,0,-dist,0,0,0,1,30,0,0]; };
   controle('l\'humain garde sa classe annoncée',J.some(function(j){ return j.id===a.id&&j.classe==='C'&&j.alea==null; }));
   controle('« enLigne » : le vrai nombre d\'humains connectés (ici 1), aucun nombre inventé',!!a.salle&&a.salle.enLigne===1,a.salle&&a.salle.enLigne);
   controle('une salle sur 8 part à 7 (forcée ici)',!!a.depart&&a.depart.ordre.length===7,a.depart&&a.depart.ordre.length);
-  const vus=new Set(); let parti=false; for(const m of a.salles){ const ids=m.joueurs.map(function(j){ return j.id; }); vus.forEach(function(id){ if(ids.indexOf(id)<0&&m.phase==='attente')parti=true; }); ids.forEach(function(id){ vus.add(id); }); }
+  const unParti=function(c){ const vus=new Set(); let parti=false; for(const m of c.salles){ const ids=m.joueurs.map(function(j){ return j.id; }); vus.forEach(function(id){ if(ids.indexOf(id)<0&&m.phase==='attente')parti=true; }); ids.forEach(function(id){ vus.add(id); }); } return parti; };
+  /* (24/12/2026) une salle vite pleine part avant que son pilote ait eu le temps de s'en aller (3 à 5 fois sur 100, au hasard du tirage) : on regarde alors une autre salle, trois au plus */
+  let parti=unParti(a); for(let k=0;k<2&&!parti;k++){ const z=await Client(url,'z'+k).ouvrir(); z.dire({t:'chercher',pseudo:'z'+k,voiture:0,classe:'C',v:1,court:true}); await z.attendre('depart',10000).catch(function(){}); parti=unParti(z); try{ z.ws.close(); }catch(e){} }
   controle('un pilote quitte la recherche (forcé ici), un autre prend sa place',parti);
   controle('chercher{court} : depart{decompteMs} court',!!a.depart&&a.depart.decompteMs===700,a.depart&&a.depart.decompteMs);
   await a.attendre('feu',4000).catch(function(){});
