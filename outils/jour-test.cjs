@@ -20,7 +20,7 @@ function monde(opt){opt=opt||{};
   const save={d:{tuto:opt.tuto===0?0:1,bank:opt.bank||0,best:opt.best||0,jour:opt.jour||{d:'',n:0},cad:opt.cad||{t:0},bankMax:0}};
   const flush={n:0},toasts=[],sons=[];
   const g={location:{search:opt.search||''},qDev:rx=>rx.test(opt.search||''), /* (24/12/2026) les interrupteurs de DEV du jeu */ SAVE:Object.assign(save,{flush(){flush.n++;},mark(){}}),TUTO:{on:!!opt.tutoOn},SANDBOX:!!opt.sandbox,PARK:{on:!!opt.park},BALADE:!!opt.balade,
-    RUNX:{t:opt.t!=null?opt.t:60},ECOD:{k:opt.ecod!=null?opt.ecod:1.5},bank:()=>save.d.bank||0,bankMaxMaj(){if(save.d.bank>save.d.bankMax)save.d.bankMax=save.d.bank;},gagneAjoute(){}, /* (24/12/2026) le total « argent gagné » des missions, né après ce test : sans lui jourCommit s'arrêtait en route */ 
+    RUNX:{t:opt.t!=null?opt.t:60},ECOD:{k:opt.ecod!=null?opt.ecod:1.5},bank:()=>save.d.bank||0,bankMaxMaj(){if(save.d.bank>save.d.bankMax)save.d.bankMax=save.d.bank;},gagneAjoute(){},sansAcc:s=>s, /* (24/12/2026) le total « argent gagné » des missions, né après ce test : sans lui jourCommit s'arrêtait en route */ 
     TR:s=>s,I18N:{},window:{},document:{dispatchEvent(){},getElementById(){return null;},querySelector(){return null;},querySelectorAll(){return [];},addEventListener(){}},SONV2:true,sfx:id=>sons.push(id),uiClic(){},hap(){},toast:(h,m)=>toasts.push([h,m]),pxi:n=>'['+n+']',fmtC:v=>'$'+Math.round(v),
     ecoRond:v=>{if(v<100)return Math.max(10,Math.round(v/10)*10);const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;},Date:FD,Event:class{}};
   const names=Object.keys(g);
@@ -189,7 +189,7 @@ const jr=(Y,M,D)=>Y+'-'+String(M).padStart(2,'0')+'-'+String(D).padStart(2,'0');
  m=monde({cad:undefined});m.save.d.cad=undefined;e=m.cadeauEtat();t('SAVE.d.cad absent : pas d\'exception (rien d\'actif)',e&&typeof e.pret==='boolean',e);
  // la valeur
  const val=(best)=>monde({best}).cadeauValeur();
- t('cadeauValeur : meilleur gain 0 → 25 · 100 → 25 · 500 → 40 · 2 631 → 210 · 1e6 → 2 500 (plafond du 15/10)',val(0)===25&&val(100)===25&&val(500)===40&&val(2631)===210&&val(1e6)===8e4,[0,100,500,2631,1e6].map(val));
+ t('cadeauValeur : meilleur gain 0 → 25 · 100 → 25 · 500 → 40 · 2 631 → 210 · 1e6 → 2 500 (plafond du 15/10)',val(0)===25&&val(100)===25&&val(500)===40&&val(2631)===210&&val(1e6)===2500,[0,100,500,2631,1e6].map(val));
  t('cadeauValeur : meilleur gain NaN / undefined / négatif → 25',val(NaN)===25&&val(undefined)===25&&val(-3)===25,[val(NaN),val(undefined),val(-3)]);
  t('cadeauValeur : toujours ≤ 8 % du meilleur gain à partir de 400 $ (le cadeau reste PETIT)',[400,1000,5000,1e5,1e8,1e12].every(b=>val(b)<=Math.round(.0825*b)+0)||false,[400,1000,5000,1e5,1e8,1e12].map(b=>[b,val(b)]));
  m=monde({bank:1e30-3,best:1e9});m.cadeauOuvre();t('cadeauOuvre : la banque reste plafonnée à 1e30',m.save.d.bank<=1e30);
@@ -261,7 +261,7 @@ const jr=(Y,M,D)=>Y+'-'+String(M).padStart(2,'0')+'-'+String(D).padStart(2,'0');
 {const den=/function denom\(\)\{[^\n]*?\}/.exec(SRC)[0].replace(/\}\s*\/\/.*$/,'}');
  t('denom() lit ECOD.k et rien d\'autre (pas de deuxième chemin d\'argent)',/\*ECOD\.k;\}$/.test(den)&&!/JOUR/.test(den),den);
  const sans=SRC.split('\n').filter(l=>/\bJOUR\b|\bCADO\b/.test(l)&&!/^\s*(\/\*|\*|\/\/)/.test(l)).map(l=>l.trim().slice(0,90));
- const hors=SRC.split('\n').map((l,n)=>[l,n+1]).filter(([l,n])=>(/\bJOUR\.|\bCADO\./.test(l))&&(n<SRC.slice(0,i).split('\n').length||n>SRC.slice(0,j).split('\n').length+1)).map(([l,n])=>n+': '+l.trim().slice(0,100));
- t('JOUR / CADO ne sont lus qu\'à leur place (bloc, san, runxReset, commitExploits…)',hors.length<=3,hors);}
+ const hors=SRC.split('\n').map((l,n)=>[l,n+1]).filter(([l,n])=>/\b(JOUR|CADO)\.\w+\s*[-+]?=(?!=)/.test(l)&&(n<SRC.slice(0,i).split('\n').length||n>SRC.slice(0,j).split('\n').length+1)).map(([l,n])=>n+': '+l.trim().slice(0,100));
+ t('JOUR / CADO ne sont ÉCRITS que dans leur bloc (la série de 7 jours et les coffres les lisent)',hors.length===0,hors);}
 
 console.log(ko?('\n'+ko+' ÉCHEC(S)'):'\ntout passe');process.exit(ko?1:0);
