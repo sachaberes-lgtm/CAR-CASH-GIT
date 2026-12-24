@@ -19509,7 +19509,7 @@ function nuageShader(sh){
       '  outgoingLight=mix(outgoingLight,fogColor,.55);',
       '#endif',
       '#else',
-      '{ vec3 V9=normalize(vViewPosition);float fr9=1.-abs(dot(normal,V9));',
+      '{ vec3 V9=normalize(vViewPosition);float fr9=1.-min(abs(dot(normal,V9)),1.);',
       '  float cs9=max(dot(-V9,uSunV),0.);',                              // 1 = on regarde droit vers le soleil
       // LA LUMIÈRE DE PEINTRE (2026-09-29, « Dragons ») : la ouate garde SA luminance (Phong + modelé cuit) mais sa TEINTE suit la lumière
       // du film — côté soleil crème-or (uNuSun), côté ombre bleu ciel sur les flancs (uNuSky) et lavande sous le ventre (uNuGnd), avec
@@ -20151,8 +20151,8 @@ const N8_TRAME=!/[?&]nuages=fondus\b/.test(location.search);
 /* (24/12/2026, grande optimisation, Sacha : « des petits bugs de lumière, des visuels ») LE NUAGE LOINTAIN SE DISSOUT DANS LE CIEL, IL NE DEVIENT PLUS UNE SILHOUETTE. Par temps bouché la brume finit
    près (orage 660 m, pluie 1,9 km) et elle a SA couleur, qui n'est pas celle du ciel derrière : un nuage passé la moitié de la brume était un aplat bleu vif (orage) ou rouge (pluie), sans aucun
    relief, collé sur un ciel lilas ; et il disparaissait d'un coup en passant derrière elle (rendu/brume-loin.js). Il perd maintenant ses points (la trame) à mesure que la brume le mange :
-   plus rien au moment où il serait un aplat. Des points jetés, donc moins de travail pour la puce. Rien ne change quand la brume finit au-delà de 2,6 km (tous les beaux temps). `?sans=nubrume` = avant. */
-const N8_BRUME=/[?&]sans=[^&]*nubrume/.test(location.search)?'':['#ifdef USE_FOG','  a*=1.-smoothstep(.42,.82,smoothstep(fogNear,fogFar,fogDepth))*(1.-smoothstep(2000.,2600.,fogFar));','#endif'].join('\n');
+   plus rien au moment où il serait un aplat. Des points jetés, donc moins de travail pour la puce. Rien ne change quand la brume finit au-delà de 2,6 km (tous les beaux temps). `?sans=nuloin` = avant (`nubrume` est l'interrupteur de NU_BRUME). */
+const N8_BRUME=/[?&]sans=[^&]*\bnuloin\b/.test(location.search)?'':['#ifdef USE_FOG','  a*=1.-smoothstep(.42,.82,smoothstep(fogNear,fogFar,fogDepth))*(1.-smoothstep(2000.,2600.,fogFar));','#endif'].join('\n');
 /* ===== LES CUBES QUI NE S'OUVRENT PLUS (24/12/2026, session finale, Sacha : « aucun bug, les plus beaux graphismes ») =====
    Le nuage respire : chaque sommet glisse de 1,8 % le long de SA normale. Un cumulus en cubes a une normale par face : deux faces voisines partaient chacune de leur côté, et le ciel passait dans la fente
    (des tirets et des points sombres sur tous les nuages, jusqu'à 1 m d'ouverture sur les gros). C'est pour les cacher qu'un nuage proche était noyé dans un blanc uni (uPres).
@@ -20179,11 +20179,19 @@ N8_U.uSk={value:new THREE.Vector4(.2,.45,.06,0)}; /* le vernis : base · bord ·
 /* ===== LE NUAGE LOINTAIN PREND LA COULEUR DU CIEL QU'IL CACHE (24/12/2026, session finale ordinateur, Sacha : « magnifique, tous les graphismes peaufinés ») =====
    VU en images (midi, graine 7) : passé 3 km, un cumulus devenait une silhouette d'un seul bleu vif posée sur un ciel gris doré. La brume n'a qu'UNE couleur, le ciel derrière en a mille. Or le ciel lisse est déjà
    peint avant les nuages, dans une cible à demi-résolution (CIEL2, rendu/ciel2.js) : le nuage y lit, au même pixel, ce qu'il y a derrière lui, et c'est vers cette couleur-là qu'il se fond. Il garde
-   au plus loin un cinquième de lui-même : des étages de nuages jusqu'à l'horizon. Beau temps seulement (brume au-delà de 2,6 km) : la pluie et l'orage gardent leur trame (N8_BRUME), pas encore regardés avec. Une lecture de texture par point
+   au plus loin un cinquième de lui-même : des étages de nuages jusqu'à l'horizon ; par temps bouché (la brume finit avant 2 km) il s'y fond en entier, sans la trame de points de N8_BRUME qui le changeait en damier
+   bleu sur le ciel rose de l'orage. Une lecture de texture par point
    de nuage ; pas un appel, pas un triangle, pas une passe de plus. L'ordinateur seulement (le téléphone garde sa brume et sa trame). `?sans=nuciel` = avant. */
 const N8_CIEL=!ALLEGE&&!/[?&]sans=[^&]*\bnuciel\b/.test(location.search);
 N8_U.uCielK={value:new THREE.Vector2(0,1)};if(N8_CIEL){N8_U.uBasTex=skyU.uBasTex;N8_U.uBasInv=skyU.uBasInv;} /* x : 1 quand le ciel lisse de CETTE image existe · y : la part de brume au plus loin */
-function n8CielTick(){let ok=0;try{ok=N8_CIEL&&CIEL2.mode==='N'&&CIEL2.rt&&scene.fog&&scene.fog.far>=2600?1:0;}catch(e){}N8_U.uCielK.value.set(ok,ok?.8:1);}
+function n8CielTick(){let f=0;try{f=N8_CIEL&&CIEL2.mode==='N'&&CIEL2.rt&&scene.fog?scene.fog.far:0;}catch(e){}N8_U.uCielK.value.set(f>0?1:0,f>0?1-.2*Math.min(1,Math.max(0,(f-2000)/600)):1);}
+/* ===== LE FLASH NOIR SUR LES NUAGES (24/12/2026, session finale ordinateur, Sacha : « sans bug ni clignotement ») =====
+   VU en images et rejoué à l'identique : un morceau de nuage sortait NOIR PUR pendant UNE image, partout où il y a des nuages, par tous les temps. La cause : l'éclair lointain de chaque quartier de ciel (190 m) élève
+   (.5+.5*sin) à la puissance 40 ; le sinus d'une carte graphique descend un cheveu sous -1, la base devient négative, la puissance n'existe pas (NaN) et le pixel est noir, même quand l'éclair est éteint (0 × NaN = NaN).
+   La fenêtre dure 2 ms par quartier et par tour de sept secondes : à soixante quartiers visibles, à peu près un flash par seconde. ⚠ Un max(0.,.5+.5*sin(x)) ne protège de RIEN (essayé, mesuré : autant de trous) : le compilateur
+   de Windows « sait » que ce calcul est dans [0,1] et retire le max. La base s'écrit .5001+.4999*sin(x) : jamais nulle, la même image, sans le trou.
+   Règle pour tout le GLSL du jeu : la base d'un pow() se borne à zéro, et un sinus s'y écrit avec cette petite marge. `?sans=nunoir` = avant. */
+const N8_NOIR=!/[?&]sans=[^&]*\bnunoir\b/.test(location.search);
 function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
   const U=THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);for(const k in N8_U)U[k]=N8_U[k];
   U.uSunC.value=sun.color;U.uSky.value=hemi.color;U.uGnd.value=hemi.groundColor;
@@ -20233,13 +20241,13 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       '  vec3 soleil=mix(vec3(1.,.99,.975),uSunC/max(uSunC.r,.01),ch)*dot(uSunC,vec3(.3,.59,.11))*uK.y;',   /* (SON, mesuré) au matin les nuages sortaient BEIGE-SABLE : un blanc franc côté soleil */
       '  vec3 col=alb*mix(ombre,soleil,lit);',
       '  col=mix(col,max(col,alb*soleil*.97),tr9*.75);',                                           /* (2026-11-14) la lèvre d une trouée prend le soleil */
-      '  float fr=1.-max(dot(N,V),0.),bk=pow(max(dot(-V,uSunW),0.),3.);',
+      '  float fr=1.-clamp(dot(N,V),0.,1.),bk=pow(max(dot(-V,uSunW),0.),3.);',
       ...(N8_VAP?['  float nz=n8vap(vP),kq=smoothstep(.0045,.013,vQ)*uVapK.w,e9=smoothstep(.62,.95,fr)*kq;']:[]), /* (coton-blanc) UNE lecture : nz la vapeur, e9 la frange (3-8 % du rayon au bord de la silhouette) */
       N8_VAP?'  col+=soleil*mix(vec3(1.),vec3(1.,.9,.7),uVapK.z*smoothstep(.3,.8,dot(uSunC,vec3(.3,.59,.11))))*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;':'  col+=soleil*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;',   /* (SON, mesuré) la lueur de contre-jour ne teinte plus TOUTE la face en sable : le liseré, et un voile léger */                                  /* à contre-jour : la LISIÈRE d argent, et la vapeur éclairée par derrière */
       N8_VAP?'  col+=alb*vec3(dot(soleil,vec3(.3,.59,.11)))*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);':'  col+=alb*soleil*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);',                                     /* de face, le bord qui tourne s ALLÈGE (la vapeur mince diffuse la lumière) */
       /* (2026-10-21, Léo : « utilise la technique de la forêt, la transparence, pour que chaque nuage soit adapté à sa météo ») L'HUMEUR : un souffle de lumière DE L'INTÉRIEUR (uInC × uMood.y), qui monte aux éclairs (uMood.z)
          et ne se voit que dans l'ombre et les creux — la ouate devient un verre dépoli éclairé du dedans, comme la peau du vitrail de la forêt ; + de petits éclairs lointains propres à chaque quartier de ciel. */
-      '  {float ob=1.-lit*.8,cr9=.3+.7*(1.-ao),lo9=pow(.5+.5*sin(uTps*.9+dot(floor(vW/190.),vec3(1.7,2.3,3.1))),40.);col+=uInC*uMood.y*(.35+uMood.z*1.7+lo9*.5)*ob*cr9;}',
+      '  {float ob=1.-lit*.8,cr9=.3+.7*(1.-ao),lo9=pow('+(N8_NOIR?'.5001+.4999':'.5+.5')+'*sin(uTps*.9+dot(floor(vW/190.),vec3(1.7,2.3,3.1))),40.);col+=uInC*uMood.y*(.35+uMood.z*1.7+lo9*.5)*ob*cr9;}',
       '  {vec3 bl=vec3(0.);float R2=uBoltR*uBoltR;for(int i9=0;i9<12;i9++){vec4 b=uBolt[i9];if(b.w>.01){vec3 dv=vW-b.xyz;float g=b.w*exp(-dot(dv,dv)/R2);bl+=vec3(.55,.44,1.)*g+vec3(.5)*g*g;}}col+=bl*(.55+.45*(1.-lit))*1.15;}', /* la ouate s éclaire AUTOUR des fils : violet, blanc au plus près (g²) */
       '  col=mix(col,max(col,soleil*.98),uDed*smoothstep(6.,70.,dd));', /* (2026-11-14) LE VRAI DEDANS : dans un grand nuage, les pans proches fondent dans la lumière (le blanc du soleil sur la ouate : la matière qu on traverse, pas un gris) */
       '  float pn=uPres*(1.-smoothstep(40.,220.,dd));col=mix(col,alb*mix(ombre,soleil,.85),pn*'+N8_PRES+');'+(N8_VAP?'e9*=1.-pn;':''), /* (2026-11-15, LA BRUME DE PRÈS ; le vérificateur : « des pans à arêtes droites au cœur des nappes ») au contact d un nuage de la route et dedans, la ouate proche (< 220 m) se fond dans sa propre lumière, et ses faces vues par la tranche ne s effilochent plus (e9, l alpha du bord) : un banc blanc qu on aborde, plus un plafond de carreaux fendus de ciel */
@@ -20252,7 +20260,7 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       ...(N8_TRAME?['  {vec2 q9=floor(gl_FragCoord.xy),h9=floor(q9*.5);float b9=fract(h9.x*.5+h9.y*h9.y*.75)*.25+fract(q9.x*.5+q9.y*q9.y*.75);if(uIgn>.5)b9=fract(52.9829189*fract(dot(q9,vec2(.06711056,.00583715))))*.9375;if(a<=b9+.03125||(vNvF<0.?-vNvF<=b9+.03125:vNvF>b9+.03125))discard;a=1.;}']:['  a*=vNvF<0.?-vNvF:1.-vNvF;']), /* (2026-10-15 soir) LE BORD EN TRAME : opaque ou rien (voir N8_TRAME) */ /* (2026-10-18, LE FONDU) la v8 (part ≥ 0) cède ces points-là ; le corps rentré d'un fantôme (part < 0) les prend */
       '#endif',
       ...(N8_VAP?['  if(e9>.01&&a<.02)discard;']:[]), /* (coton-blanc) un bord effiloché n écrit pas sa profondeur : le lobe de derrière le remplit */
-      ...(NUVIT.vox&&N8_PEAUF?['  {float fp=1.-abs(dot(N0,V)),lp=smoothstep(uR.x,uR.y,dot(N0,uSunW));vec3 cp=mix(vec3(1.,.985,.96)*(.8+.2*lp),mix(ombre,soleil,lp),.3)+vec3(.9,.92,1.)*uSk.z;',
+      ...(NUVIT.vox&&N8_PEAUF?['  {float fp=1.-min(abs(dot(N0,V)),1.),lp=smoothstep(uR.x,uR.y,dot(N0,uSunW));vec3 cp=mix(vec3(1.,.985,.96)*(.8+.2*lp),mix(ombre,soleil,lp),.3)+vec3(.9,.92,1.)*uSk.z;',
         '  col=mix(col,cp,min(.85,uSk.x+uSk.y*pow(fp,2.2))*smoothstep(uNearF.x+uPeauP.x,uNearF.y+uPeauP.y,dd));}']:[]), /* (24/12/2026) voir N8_PEAUF : le vernis de la peau, au même pixel que le corps */
       '  gl_FragColor=vec4(col,a);',
       N8_CIEL?'#ifdef USE_FOG\n  {float f9=smoothstep(fogNear,fogFar,fogDepth)*uCielK.y;gl_FragColor.rgb=mix(gl_FragColor.rgb,uCielK.x>.5?texture2D(uBasTex,gl_FragCoord.xy*uBasInv).rgb:fogColor,f9);}\n#endif':'#include <fog_fragment>', /* (24/12/2026) voir N8_CIEL */
@@ -20322,12 +20330,12 @@ function nuVitGLSL(){ // les déclarations et la lumière v8 (copie de nuage8Mat
     '  float ch=clamp((uSunC.r-uSunC.b-.18)*3.5,0.,.45);',
     '  vec3 soleil=mix(vec3(1.,.99,.975),uSunC/max(uSunC.r,.01),ch)*dot(uSunC,vec3(.3,.59,.11))*uK.y;',
     '  vec3 col=alb*mix(ombre,soleil,lit);',
-    '  fr=1.-max(dot(N,V),0.);float bk=pow(max(dot(-V,uSunW),0.),3.);',
+    '  fr=1.-clamp(dot(N,V),0.,1.);float bk=pow(max(dot(-V,uSunW),0.),3.);',
     '  col+=soleil*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;',
     '  col+=alb*soleil*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);',
     '  return col;}',
     'vec3 n8glow(){return mix(vec3(1.,.97,.9),uSunC/max(max(uSunC.r,uSunC.g),.01),.35)*(.4+.75*min(1.,dot(uSunC,vec3(.3,.59,.11))));}', // le cœur : la lumière de l ambiance (la nuit, plus sourde)
-    'float n8onde(float h,float ph){return uScan*exp(-pow((h-fract(uTps*uScanV+ph))/.09,2.));}'].join('\n');}
+    'float n8onde(float h,float ph){float o9=(h-fract(uTps*uScanV+ph))/.09;return uScan*exp(-o9*o9);}'].join('\n');}
 function nuVitVS(k){ // k : 0 écailles · 1 cœur · 2 peau
   return ['#include <common>','#include <fog_pars_vertex>','uniform float uTps;varying vec3 vN,vW,vA,vT;varying float vPh,vNvF;',...(k===0?['attribute vec3 aG;attribute vec4 aCu;varying vec3 vG,vL;varying float vH;']:[]),
     'void main(){vec3 tr=position;vec3 nn=normal;vT=vec3(1.);float ph=0.;vNvF=1.;',
@@ -20352,7 +20360,7 @@ function nuVitFS(k){
     '  vec3 qb=abs(vL);qb/=max(max(qb.x,max(qb.y,qb.z)),1e-5);float eb=smoothstep(.6,1.,qb.x+qb.y+qb.z-1.-min(qb.x,min(qb.y,qb.z)));',  // le biseau : on lit le cube
     '  float sc=n8onde(vA.b,vPh);vec3 gl=n8glow();',
     '  col=col*(1.-uBis*eb)+gl*(eb*(.04*uLueur+1.1*sc)+sc*.1);',
-    '  if(vH>.975)col+=vec3(1.)*pow(.5+.5*sin(uTps*(3.+4.*fract(vH*13.1))+vH*80.),8.)*.6*uEcl;',                                 // un éclat de temps en temps
+    '  if(vH>.975)col+=vec3(1.)*pow(.5001+.4999*sin(uTps*(3.+4.*fract(vH*13.1))+vH*80.),8.)*.6*uEcl;',                                 // un éclat de temps en temps
     '  float a=uFondu*vNvF*(1.-uBordC*smoothstep(.5,.82,1.-abs(dot(normalize(vG),V))))*nvVerre(normalize(vN),V);',NV_TRAME,'  gl_FragColor=vec4(col,1.);','#include <fog_fragment>','}']).join('\n');
   if(k===1)return tete.concat(['void main(){vec3 V=normalize(cameraPosition-vW);float fr,lit,sc=n8onde(vA.b,vPh);vec3 gl=n8glow();',
     '  vec3 col=n8lum(normalize(vN),V,vA,vT,fr,lit)*uLueur*(.93+.07*sin(uTps*1.7+vPh*6.2832))+gl*1.5*sc+uSunC*uTrans*pow(max(dot(-V,uSunW),0.),3.)*(1.2-vA.r*.6);',
@@ -21309,7 +21317,7 @@ function nuSkinMat(){
       '  float ch=clamp((uSunC.r-uSunC.b-.18)*3.5,0.,.45);',
       '  vec3 soleil=mix(vec3(1.,.99,.975),uSunC/max(uSunC.r,.01),ch)*dot(uSunC,vec3(.3,.59,.11))*uK.y;',
       '  vec3 col=mix(vec3(1.,.985,.96)*(.8+.2*lit),mix(ombre,soleil,lit),.3)+vec3(.9,.92,1.)*uSk.z;', // le voile laiteux du verre : surtout BLANC (la lumière à 30 % seulement) — plus de voile bleu
-      '  float fr=1.-abs(dot(N,V));float a=uSk.x+uSk.y*pow(fr,2.2);',                               // plus épais sur le bord : un vernis, pas un brouillard
+      '  float fr=1.-min(abs(dot(N,V)),1.);float a=uSk.x+uSk.y*pow(fr,2.2);',                               // plus épais sur le bord : un vernis, pas un brouillard
       '  a*=(vF<0.?-vF:1.-vF)*smoothstep(uNearF.x+uPeauP.x,uNearF.y+uPeauP.y,length(vW-cameraPosition));if(uPeauP.y>0.&&a<.004)discard;', /* (2026-11-15) uPeauP : sur la route des nuages, la peau s efface entre ~40 et ~180 m (ses grandes facettes plates vues de près = les pans bleus translucides) ; ce qu on ne voit plus n est plus mélangé */            // fondue comme le corps entre deux finesses, et près de l objectif
       N8_BRUME, /* (24/12/2026) la peau se dissout dans la brume avec le corps : elle restait seule, un contour rouge (pluie) ou bleu (orage) sans nuage dedans */
       '  gl_FragColor=vec4(col,clamp(a,0.,.85));','#include <fog_fragment>','}'].join('\n')});
@@ -35252,7 +35260,7 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   '  float dp=clamp((uProf.x-vW.y)/max(1.,uProf.x-uProf.y),0.,1.),gs=0.;',
   '  if(lk>.5){float wl=lk>1.5?uLacW.y:uLacW.x;mt=vW.y<wl+.9?(lk>1.5?2.:1.):(mt>.5&&mt<2.5?0.:mt);}',
   '  if(mt<.5){float up=smoothstep(.45,.85,n.y),st=fh2(vec2(floor(vW.y*.14),sal*3.1));alb=mix(vMur,vSol,up)*(.84+.24*st)*(.88+.2*fc);'+GRT_COUCHES+'alb=mix(alb,mix(vec3(.46,.70,.84),vec3(.86,.95,1.),up)*(.84+.24*st)*(.88+.2*fc),uIce);alb*=1.-gs;em+=vec3(.7,.9,1.)*pow(max(0.,sin(uTime*1.5+fc*40.)),20.)*uIce*.35*step(.7,fc);', /* GLACE : bleu glacé, sols givrés, paillettes de givre */ // la ROCHE : la paroi, le sol, les strates
-  '    if(sal>4.5)em=vec3(.10,.85,.95)*step(.8,fc)*up*.7*uEmi*(.3+.7*pow(.5+.5*sin(uTime*2.2-length(vW.xz)*.02+fc*6.),3.));', // le SCULK : des plaques du sol des abysses qui battent en cyan
+  '    if(sal>4.5)em=vec3(.10,.85,.95)*step(.8,fc)*up*.7*uEmi*(.3+.7*pow(.5001+.4999*sin(uTime*2.2-length(vW.xz)*.02+fc*6.),3.));', // le SCULK : des plaques du sol des abysses qui battent en cyan
   '    else if(sal>.5&&sal<1.5)em=vec3(.35,.95,.25)*step(.84,fc)*up*.22*uEmi;', // la mousse qui luit par plaques
   /* LES FILONS (embellir, 2026-10-24) : des lignes de minerai qui courent sur les parois et les voûtes (jamais le sol) — l'isoligne d'une onde plane tordue (aucun bruit, ~30 opérations),
      par zones de ~30 m, qui s'élargit avec la distance (fwidth : pas de scintillement de pixel) et s'efface avant 420 m ; ils scintillent par bandes qui montent le long de la paroi.
@@ -35291,7 +35299,7 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   '  else if(mt<10.5){alb=mix(vec3(.52,.32,.18),vec3(.66,.44,.26),fc)*(.85+.2*fh2(vec2(floor(vW.y*.5),3.)));alb=mix(alb,mix(vec3(.62,.80,.92),vec3(.88,.96,1.),fc)*(.9+.15*fc),uIce);} /* GLACE : des glaçons (2026-10-26 : « ; » et accolades manquants — le shader de la grotte ne compilait plus) */', // la CONCRÉTION
   '  else if(mt<11.5){alb=vec3(.10,.10,.14)*(.85+.3*fc);alb=mix(alb,mix(vec3(.30,.52,.70),vec3(.55,.78,.92),fc)*(.88+.18*fh2(vec2(floor(vW.y*.3),7.))),uIce);}', // le BASALTE — (2026-11-11, Sacha : « certains piliers de la grotte glacée s'affichent en noir ») GLACE : des colonnes de glace bleue, un ton plus profond que la paroi
   '  else if(mt<12.5){alb=vec3(.02,.09,.12);em=vec3(.10,.8,.92)*step(.7,fc)*.6*uEmi;}', // le SCULK (le pied des capteurs)
-  '  else if(mt<13.5){alb=vec3(.05,.6,.7);em=vec3(.06,.80,.95)*1.8*uEmi*(.3+.7*pow(.5+.5*sin(uTime*2.5+fc*6.),3.));}', // les CAPTEURS
+  '  else if(mt<13.5){alb=vec3(.05,.6,.7);em=vec3(.06,.80,.95)*1.8*uEmi*(.3+.7*pow(.5001+.4999*sin(uTime*2.5+fc*6.),3.));}', // les CAPTEURS
   '  else if(mt<14.5){alb=vec3(.13,.14,.19)*(.85+.25*fc);alb=mix(alb,mix(vec3(.38,.50,.64),vec3(.62,.76,.88),fc),uIce);}', // les BRIQUES de la cité — GLACE : l'ardoise givrée (elle restait noire)
   '  else if(mt<15.5){alb=vec3(0.);em=mix(vec3(.2,.75,1.),vec3(.7,1.,1.),fc)*2.4*(.82+.18*sin(uTime*11.+vW.x));}', // le FEU D'ÂME
   '  else if(mt<16.5){alb=vec3(.3,.9,1.);em=vec3(.25,.9,1.)*1.3*uEmi*(.7+.3*sin(uTime*3.+fc*20.));}', // le DIAMANT
@@ -36026,6 +36034,12 @@ const VILLE_TRI='#ifdef USE_INSTANCING\n'+
   'if(-c9.z-r9>fogFar)loin9=true;'+ // AU-DELÀ DU BROUILLARD : couleur de brume au bit près, la lumière n'y peut rien
   '\n#endif\n}\n#endif\n';
 const VT={QC:320,H:120,M:60,G:256,K:.3,lum:true,avAr:true,fr:new THREE.Frustum(),pv:new THREE.Matrix4(),pl:new Float64Array(24),lp:new THREE.Vector3(),ord:[],n:0,nu:0,ko:0,ms:0,im:0}; // le tri par QUARTIERS (villeTri) : cube de 320 m, hystérésis brouillard H / champ M, compteur de remontées
+/* ===== L'ŒIL DES TOURS (2026-12-24, finale de l'ordinateur) =====
+   three r128 n'envoie PAS `cameraPosition` aux matières Lambert et Basic (voir la note de ville-verre.js, trouvée pour les géantes de verre) : dans les tours de béton de la VILLE et dans toutes celles de
+   CRYPTO CITY il valait (0,0,0). Le reflet du verre, l'air de la pluie et le pied vu d'en dessous se calculaient donc depuis l'ORIGINE DU MONDE : un reflet figé, une brume réglée sur la distance au départ de
+   la route et non sur la distance à la caisse. `villeOeil(sh)` branche la vraie caméra du rendu (VIT.uCam, posée avant chaque rendu). `?sans=vilcam` = avant. */
+const VIL_CAM=!/[?&]sans=([^&]*,)?vilcam(,|&|$)/.test(location.search);
+function villeOeil(sh){if(!VIL_CAM||sh.fragmentShader.indexOf('cameraPosition')<0)return;sh.uniforms.uOeil9=VIT.uCam;sh.fragmentShader='uniform vec3 uOeil9;\n'+sh.fragmentShader.split('cameraPosition').join('uOeil9');}
 const VIL_PIED=!/[?&]sans=([^&]*,)?vilpied(,|&|$)/.test(location.search);
 const villePied=Q=> // APRÈS le brouillard de three — partagé par les tours PRÈS et les tours AU LOIN (villeMatToursLoin) : le même code, au caractère près
   // LE PIED DANS LA BRUME : fondu vers la couleur du brouillard sur 280 m, et la lueur des rues qui monte — (passe perf) au-dessus de 280 m
@@ -36119,7 +36133,7 @@ function villeMatTours(ancien){ // béton du village + fenêtres + pied noyé da
         '\n#if defined(USE_FOG)&&!defined(FOG_EXP2)\nbool VIS9=fogDepth<fogFar;\n#else\nbool VIS9=true;\n#endif\n'+ // au-delà, le brouillard rend fogColor au bit près : rien de ce qui suit ne se verrait
         'if('+Q('VIS9&&uCour9>0.')+'){vec3 cW=vec3(1.,.69,.29),cC=vec3(.56,.85,1.),dom=mix(cW,cC,fro),aut=mix(cC,cW,fro);'+ // #ffb04a / #8fd8ff : la dominante et l'autre
         (GTA9?'vec3 V9=normalize(cameraPosition-vW9);float nl9=length(Nd9);vec3 N9=nl9>1e-12?Nd9/nl9:vec3(0.,1.,0.);N9*=dot(N9,V9)<0.?-1.:1.;'+
-          'float F9=min(.04+.96*pow(1.-max(dot(N9,V9),0.),5.),.5);vec3 R9=reflect(-V9,N9);'+ // (GTA) le VERRE : Fresnel de Schlick
+          'float F9=min(.04+.96*pow(1.-clamp(dot(N9,V9),0.,1.),5.),.5);vec3 R9=reflect(-V9,N9);'+ // (GTA) le VERRE : Fresnel de Schlick
           'vec3 sk9=mix(fo9*1.1+uPiedC9*1.4*uPied9,fo9*.3,smoothstep(-.05,.45,R9.y));'+ // ce qu'il renvoie : la lueur de la ville sur l'horizon, le ciel sombre au-dessus
           'sk9=mix(sk9,fo9*.55+uPiedC9*2.6*uPied9,smoothstep(0.,-.35,R9.y));'+ // … et la rue violette en dessous
           'vec3 gl9=mix(vec3(.010,.012,.020)*(1.+bur),sk9*.5,F9);'+(PAL.n>=1?VEMB_ECHO:'')+'float sl9=0.,pr9=1.;':'')+ /* (2026-10-20, VILLE EMBELLIE) l'écho des néons dans le verre éteint — paliers MOYEN et RÉCENT (voir VEMB_ECHO) */ // pr9 : chaque carreau un peu de travers (le reflet varie) // le verre teinté (les bureaux un peu plus clairs) ; sl9 : la ligne de dalle
@@ -36139,7 +36153,7 @@ function villeMatTours(ancien){ // béton du village + fenêtres + pied noyé da
         'if('+Q('on>0.')+'){vec3 wc=mix(dom,aut,step(.8,fract(h*7.77)))*(.8+.4*fract(h*13.1));'+ // (passe perf) fenêtre éteinte : ni teinte ni écran
         'float tv=step(.955,hv)*step(hv,.975)*(.55+.45*sin(uT9*7.3+h*40.)*sin(uT9*2.9+h*9.));wc=mix(wc,vec3(.45,.6,1.)*1.2*tv,step(.001,tv));'+ // les ÉCRANS
         (GTA9?'vec2 p9=(f-.5)/hw;'+ // (GTA) LA PIÈCE ALLUMÉE — p9 : la place dans le carreau (−1…1)
-          'float lu9=bur>.5?(.62+.38*smoothstep(-.7,.8,p9.y)+.8*exp(-pow((p9.y-.8)/.09,2.))*step(.4,fract(f.x*2.6+id.x*.37))-.28*step(p9.y,-.5)*step(.45,fract(f.x*4.3+id.x*1.7))):(1.08-.32*dot(p9,p9));'+ // bureaux : clair sous le plafond, tubes, bureaux sombres en bas ; logement : la lampe en cloche
+          'float lu9=bur>.5?(.62+.38*smoothstep(-.7,.8,p9.y)+.8*exp(-(p9.y-.8)*(p9.y-.8)/.0081)*step(.4,fract(f.x*2.6+id.x*.37))-.28*step(p9.y,-.5)*step(.45,fract(f.x*4.3+id.x*1.7))):(1.08-.32*dot(p9,p9));'+ // bureaux : clair sous le plafond, tubes, bureaux sombres en bas ; logement : la lampe en cloche
           'float bl9=step(.75,fract(h*5.31))*(1.-bur);lu9*=mix(1.,.58+.42*step(.42,fract(f.y*15.)),bl9);'+ // les STORES (un logement sur quatre)
           'float ch9=fract(h*11.3);vec3 cc9=ch9<.34?vec3(1.,.55,.35):ch9<.67?vec3(1.,.42,.46):vec3(.95,.78,.48);'+ // les RIDEAUX, CHAUDS : orange, rouge rosé, or (vague 2 : pas de guirlande de Noël)
           'vec3 wg9=bur>.5?mix(vec3(.66,.84,1.),vec3(.74,.94,.86),step(.65,fract(h*5.7)))*(.8+.35*fract(h*13.1)):mix(wc,wc*cc9*1.2,step(.875,fract(h*3.17))*.6);'+ // le néon de bureau (blanc, parfois verdâtre)
@@ -36149,7 +36163,7 @@ function villeMatTours(ancien){ // béton du village + fenêtres + pied noyé da
         /* (2026-10-14, passe graphismes · facades-jour) LE VERRE DE JOUR : le carreau s'assombrit (l'intérieur d'un bureau au soleil)
            et, en rasant, renvoie le CIEL de la ville (horizon → milieu du ciel selon le reflet) — Fresnel de Schlick au palier 2, une
            part fixe d'horizon ailleurs. Pondéré par uJ9 : la nuit, le soir, la pluie et l'orage gardent leur image au bit près. */
-        ((FIN9?'{vec3 V9=normalize(cameraPosition-vW9),N9=normalize(vWN9);float F9=min(.04+.96*pow(1.-max(dot(N9,V9),0.),5.),.8);'+
+        ((FIN9?'{vec3 V9=normalize(cameraPosition-vW9),N9=normalize(vWN9);float F9=min(.04+.96*pow(1.-clamp(dot(N9,V9),0.,1.),5.),.8);'+
           ('vec3 R9=reflect(-V9,N9),sk9=mix(uJHor9,uJMid9,.5+.5*smoothstep(0.,.6,R9.y))*.85;gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(gl_FragColor.rgb*.85,sk9,F9*.8),gm9*fv*uJ9);}') /* (metropole) le verre de jour reflète le BLEU du ciel et garde la couleur de sa tour (à ×.5 + l'horizon crème, une tour bleue sortait beige) */
           :('gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(gl_FragColor.rgb*.88,mix(uJHor9,uJMid9,.65)*.85,.26),gm9*fv*uJ9);')))+ /* (metropole) idem aux paliers 0-1 */
         (GTA9?'gl_FragColor.rgb=mix(gl_FragColor.rgb,gl9*pr9,gm9*G9);gl_FragColor.rgb+=fo9*(.28*sl9*(1.-gm9)+.3*(1.-smoothstep(0.,max(.7,1.5*fc9),dc9)))*G9;':'')+ // les ARÊTES de la tour accrochent la lueur : on lit son volume // (GTA) chaque carreau est du VERRE (allumé ou non), la dalle accroche la brume
@@ -36166,7 +36180,7 @@ function villeMatTours(ancien){ // béton du village + fenêtres + pied noyé da
     // (2026-10-14, passe graphismes · facades-jour) LE BÉTON DE JOUR : la teinte d'instance (.20,.21,.26)×t9 — lavande — glisse vers le
     // béton neutre-froid #6B717A ramené à la même luminance (.2016,.2126,.2294), soit ×(1.008,1.013,.883) ; t9 garde sa variation.
     // Pondéré par uJ9 : la nuit garde ses teintes au bit près (mix(…,0) rend la couleur telle quelle).
-    sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(1.),'+('vec3(1.,1.,.98)')+',uJ9);'); /* (metropole) le béton de jour reste NEUTRE (la teinte jaunâtre beigeait l'acier et le verre) */
+    sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(1.),'+('vec3(1.,1.,.98)')+',uJ9);');villeOeil(sh); /* (metropole) le béton de jour reste NEUTRE (la teinte jaunâtre beigeait l'acier et le verre) */
   };
   m.customProgramCacheKey=function(){return ancien?('toursV3j'):('toursV7'+(FIN9?'f':'')+('n')+(GTA9?'g':'')+(PAL.n>=1?'e':''));}; // (facades-jour) une clé remplacée, pas un programme de plus
   CITY[K]=m;return m;
@@ -36177,6 +36191,15 @@ window.dbgVilleGta=function(k,a,d,h){CITY.uGta.value=k==null?1:+k;
   if(a!=null){const f=new THREE.Vector3(0,0,1).applyQuaternion(carGroup.getWorldQuaternion(new THREE.Quaternion()));window.dbgView(Math.atan2(-f.x,-f.z)+a,d,h);}
   else if(POST_ON&&composer)composer.render();else renderer.render(scene,camera);
   return {k:CITY.uGta.value,deco:CITY.deco||null};}; /* (2026-10-20) + le tirage du décor (LES VILLES AU HASARD) */
+/* ===== LES NÉONS NE CLIGNOTENT PLUS (2026-12-24, finale de l'ordinateur, Sacha : « sans bug ni clignotement ») =====
+   Quatre effets voulus en septembre se lisaient comme un défaut d'affichage : une enseigne sur huit s'allumait et s'éteignait D'UN COUP plus d'une fois par seconde, une sur vingt grésillait quinze fois par
+   seconde, une réclame sur quinze sautait de côté douze fois par seconde, et toutes étaient balayées par des lignes de deux pixels accrochées à L'ÉCRAN : elles défilaient sur l'image, pas sur le panneau, et un
+   panneau lointain n'était plus que des rayures. Maintenant l'enseigne RESPIRE (un fondu à chaque bout, jamais tout à fait éteinte), le grésillement est un frisson lent, le saut est retiré, et les lignes sont
+   celles du PANNEAU (quarante-huit rangées de LED, fixes sur lui, fondues dans leur clarté moyenne quand elles passent sous le pixel) avec une large bande douce qui descend. Mêmes couleurs, même clarté
+   moyenne, aucun appel ni triangle de plus. Vaut aussi pour CRYPTO CITY. `?sans=nucalme` = avant. */
+const NEON_CALME=!/[?&]sans=([^&]*,)?nucalme(,|&|$)/.test(location.search);
+const PUB_LIGNES=function(k){return NEON_CALME?'float a9=vP9*48.,l9=1.-smoothstep(.2,.55,fwidth(a9)),b9=fract(vP9+uT9*.25+vS9*5.);b9=smoothstep(0.,.12,b9)*(1.-smoothstep(.12,.42,b9))-.21;'+
+  'gl_FragColor.rgb*=1.-'+k+'*(.5-.5*l9*cos(a9*6.2832)-b9);':'gl_FragColor.rgb*=(1.-'+k+'+'+k+'*step(.5,fract(gl_FragCoord.y*.25-uT9*6.)));';}; /* k : la profondeur des lignes */
 function villeMatNeon(ancien){ // enseignes, couronnes, feux d'antenne — ils RESPIRENT, quelques-uns clignotent, une poignée grésille
   const K=ancien?'matN0':'matN';if(CITY[K])return CITY[K];
   const Q=c=>ancien?'true':c; // (passe perf) voir villeMatTours
@@ -36192,9 +36215,10 @@ function villeMatNeon(ancien){ // enseignes, couronnes, feux d'antenne — ils R
         'float nH9(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}')
       .replace('#include <fog_fragment>','{vec3 fL=fwidth(vL9);'+ // ⚠ les dérivées HORS des branches (elles y seraient indéfinies)
         '\n#if defined(USE_FOG)&&!defined(FOG_EXP2)\nbool VIS9=fogDepth<fogFar;\n#else\nbool VIS9=true;\n#endif\n'+ // (passe perf) au-delà du brouillard : fogColor au bit près, rien ne se calcule
-        'if('+Q('VIS9')+'){float fl=.8+.2*sin(uT9*(2.+vS9*7.)+vS9*40.);'+
+        'if('+Q('VIS9')+'){'+(NEON_CALME?'float fl=.8+.2*sin(uT9*(1.2+vS9*2.2)+vS9*40.);if(vS9>.88)fl*=.35+.65*smoothstep(-.7,.2,sin(uT9*(.8+vS9*.5)+vS9*44.));if(vS9<.05)fl*=.86+.14*sin(uT9*5.3+vS9*91.)*sin(uT9*3.1+vS9*47.);':
+        'float fl=.8+.2*sin(uT9*(2.+vS9*7.)+vS9*40.);'+
         'if(vS9>.88)fl*=step(.3,fract(uT9*(.5+vS9)+vS9*7.));'+
-        'if(vS9<.05)fl*=.2+.8*step(.1,fract(sin(floor(uT9*15.)+vS9*91.)*437.5));'+
+        'if(vS9<.05)fl*=.2+.8*step(.1,fract(sin(floor(uT9*15.)+vS9*91.)*437.5));')+
         /* LES ENSEIGNES PARLENT (2026-09-26) — c'étaient des pavés de couleur unie. Désormais, sans une donnée de plus (tout se déduit de
            la forme de l'instance) : l'ENSEIGNE VERTICALE (plaque haute et mince) porte une colonne de CARACTÈRES en pixels (glyphes
            tirés au hasard, 4 × 5 pixels, l'alphabet d'une ville qu'on ne lit pas), un cadre et un fond sombre ; une sur trois fait
@@ -36230,7 +36254,7 @@ function villeMatToursLoin(){
       .replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n'+ // vB9 et vW9 : les MÊMES expressions que villeMatTours
         'vB9=(position.y+.5)*length(instanceMatrix[1].xyz);vW9=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#else\nvB9=position.y+.5;vW9=(modelMatrix*vec4(position,1.)).xyz;\n#endif\n');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uWet9,uPied9;uniform vec3 uPiedC9;varying float vB9;varying vec3 vW9;')
-      .replace('#include <fog_fragment>','#include <fog_fragment>\n'+villePied(c=>c));};
+      .replace('#include <fog_fragment>','#include <fog_fragment>\n'+villePied(c=>c));villeOeil(sh);};
   m.customProgramCacheKey=function(){return 'toursLoin';};
   CITY.matTL=m;return m;
 }
@@ -36278,15 +36302,15 @@ function villePubAtlas(){
 }
 function villeMatPub(){
   if(CITY.matP)return CITY.matP;
-  const m=new THREE.MeshBasicMaterial({map:villePubAtlas(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+  const m=new THREE.MeshBasicMaterial({map:villePubAtlas(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});m.extensions={derivatives:true};
   m.onBeforeCompile=function(sh){sh.uniforms.uT9=CITY.uT;sh.uniforms.uCour9=CITY.uC;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9;')
-      .replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_INSTANCING\n'+
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9,vP9;')
+      .replace('#include <uv_vertex>','#include <uv_vertex>\nvP9=vUv.y;\n#ifdef USE_INSTANCING\n'+
         'vS9=fract(instanceMatrix[3].x*.0713+instanceMatrix[3].z*.0419+instanceMatrix[3].y*.017);float c9=floor(vS9*16.);'+
-        'float gl9=step(.93,fract(uT9*(.3+vS9*.4)+vS9*9.))*(fract(sin(floor(uT9*12.)+vS9*50.)*43.7)-.5)*.35;'+ // le GLITCH : la case glisse un instant
+        (NEON_CALME?'float gl9=0.;':'float gl9=step(.93,fract(uT9*(.3+vS9*.4)+vS9*9.))*(fract(sin(floor(uT9*12.)+vS9*50.)*43.7)-.5)*.35;')+ // le GLITCH : la case glisse un instant
         'vUv=(vec2(clamp(vUv.x+gl9,0.,1.),vUv.y)*.96+.02+vec2(mod(c9,4.),3.-floor(c9/4.)))/4.;\n#else\nvS9=0.;\n#endif');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9,uCour9;varying float vS9;')
-      .replace('#include <fog_fragment>','gl_FragColor.rgb*=(.78+.22*step(.5,fract(gl_FragCoord.y*.25-uT9*6.)))*(.85+.15*sin(uT9*(3.+vS9*4.)))*uCour9;\n#include <fog_fragment>');};
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9,uCour9;varying float vS9,vP9;')
+      .replace('#include <fog_fragment>','{'+PUB_LIGNES('.22')+'}gl_FragColor.rgb*=(.85+.15*sin(uT9*(3.+vS9*4.)))*uCour9;\n#include <fog_fragment>');};
   m.dispose=function(){};CITY.matP=m;return m;
 }
 /* ===== LES VILLES AU HASARD — LE DÉCOR (2026-10-20, Sacha : « chaque map doit être aléatoire avec des modules et des décors qui changent, TOUTES LES MAPS ») =====
@@ -36510,13 +36534,18 @@ function cryptoTour(cx,cz,hd,b,t,canyon){
    (un uniform de temps, ~25 s par tour, chacune à sa phase ; rose la nuit : le clin d'œil CASH) — absent au palier ancien ;
    (5) la nuit les bureaux ne sont plus tous or : un sur huit rose, un sur sept cyan (le trio de la marque), et un toit sur sept s'allume en rose. */
 PAL.B.cryptoReflets=[0,1,1];
+/* ===== LES TOURS DU BULL RUN NE FOURMILLENT PLUS AU LOIN (2026-12-24, finale de l'ordinateur, Sacha : « sans clignotement ») =====
+   Trois motifs étaient tranchés net quelle que soit leur taille à l'écran : le BANDEAU DE COURS passait d'un coup de ses chiffres à une couleur unie quand un point LED tombait sous deux pixels (et ses
+   chiffres fourmillaient juste avant), le CADRE doré du bandeau (0,9 m) sautait d'une ligne de pixels à l'autre, et la clarté propre à chaque BUREAU restait tirée au hasard sous la taille d'un pixel.
+   Maintenant les chiffres se fondent dans leur moyenne, le cadre est compté en part de pixel, et le bureau lointain prend la clarté moyenne. Même dessin de près. `?sans=cryptofin` = avant. */
+const CRYPTO_FIN=!/[?&]sans=([^&]*,)?cryptofin(,|&|$)/.test(location.search);
 // LES TOURS DE VERRE — la tour de la ville (même sommet : tri hors champ, portée des lampes, pied noyé), une autre façade : le jour.
 const CRYPTO_VERRE=
   '{vec3 an=abs(vNrm9);float fv=step(an.y,.5)*step(9.,min(vSc9.x,vSc9.z));'+
   'float s1=fract(vSeed9*7.13),s2=fract(vSeed9*13.71),s3=fract(vSeed9*29.37),s4=fract(vSeed9*53.17),sty=s3<.26?0.:s3<.44?1.:s3<.64?2.:s3<.80?3.:4.;'+ // (2026-10-15, Sacha) 26 % VERRE · 18 % OR · 20 % ARGENT · 16 % MÉTAL · 20 % BLANC (les mêmes seuils que la structure, dans buildVoxCity)
   'vec2 cel=vec2(1.7+s1*1.5,3.9+s2*.5),uv=(an.x>an.z?vLoc9.zy:vLoc9.xy)/cel,fw=max(fwidth(uv),vec2(1e-4));'+
   'float tt=step(.5,vNrm9.y)*step(9.,min(vSc9.x,vSc9.z)),de=min(vSc9.x*.5-abs(vLoc9.x),vSc9.z*.5-abs(vLoc9.z)),fe=max(fwidth(de),1e-4);'+
-  'float ux=(an.x>an.z?vLoc9.z*sign(vNrm9.x):-vLoc9.x*sign(vNrm9.z)),fu=max(fwidth(ux),1e-4);'+ // le long de la façade, pour le bandeau
+  'float ux=(an.x>an.z?vLoc9.z*sign(vNrm9.x):-vLoc9.x*sign(vNrm9.z)),fu=max(fwidth(ux),1e-4);'+(CRYPTO_FIN?'float fy9=max(fwidth(vB9),1e-4);':'')+ // le long de la façade, pour le bandeau
   '\n#if defined(USE_FOG)&&!defined(FOG_EXP2)\nbool VIS9=fogDepth<fogFar;\n#else\nbool VIS9=true;\n#endif\n'+
   'if(VIS9){vec3 V9=normalize(vW9-cameraPosition);'+
   ' if(fv>0.){vec3 N9=normalize(vec3(vNrm9.x,0.,vNrm9.z)),R9=reflect(V9,N9);float ry=R9.y,hh9=clamp(vB9/max(vSc9.y,1.),0.,1.);'+
@@ -36528,26 +36557,26 @@ const CRYPTO_VERRE=
   '   sky*=.86+.3*(.5+.5*sin(ux*.052+vB9*.024+s2*6.28));}'+ // …et de larges BANDES de reflet glissent en diagonale (un nuage, la tour d'en face)
   '  float lu=dot(sky,vec3(.3,.59,.11)),sd=max(dot(R9,uSun9),0.),or9=step(.5,sty)*step(sty,1.5),ag9=step(1.5,sty)*step(sty,2.5),mt9=step(2.5,sty)*step(sty,3.5),bl9=step(3.5,sty);'+
   '  float gl=mix(pow(sd,220.)*5.+pow(sd,14.)*.25,pow(sd,36.)*1.7+pow(sd,7.)*.3,mt9);'+ // l'éclat du soleil : une pointe sur le verre, une traînée large sur le métal brossé
-  '  float fr=clamp((.50+.50*pow(1.-abs(dot(V9,N9)),5.))*(1.+.4*or9+.6*ag9+.25*mt9),0.,1.);vec3 rf=mix(sky,vec3(lu),.4-.28*ag9+.35*or9+.38*mt9);'+ // FRESNEL : de face l'intérieur, de biais le ciel ; l'or renvoie la LUMIÈRE du ciel ; l'ARGENT est un miroir (il garde le bleu) ; le MÉTAL brouille son reflet
+  '  float fr=clamp((.50+.50*pow(1.-min(abs(dot(V9,N9)),1.),5.))*(1.+.4*or9+.6*ag9+.25*mt9),0.,1.);vec3 rf=mix(sky,vec3(lu),.4-.28*ag9+.35*or9+.38*mt9);'+ // FRESNEL : de face l'intérieur, de biais le ciel ; l'or renvoie la LUMIÈRE du ciel ; l'ARGENT est un miroir (il garde le bleu) ; le MÉTAL brouille son reflet
   '  vec3 tint=sty<.5?vec3(.50,.84,.98):sty<1.5?vec3(1.,.74,.34):sty<2.5?vec3(.95,.98,1.04):sty<3.5?vec3(.68,.70,.76):vec3(.62,.76,.94);'+ // verre bleu-vert · or · argent · titane · le verre des tours blanches
   '  vec2 f=fract(uv),hw=vec2(mix(.41,.47,s2),mix(.40,.46,s1));if(bl9>0.)hw*=vec2(.56,.78);if(mt9>0.)hw.x*=.4;'+ // le BLANC : une résille de céramique autour de baies étroites ; le MÉTAL : des lames verticales
   '  vec2 dd=(hw-abs(f-.5))/fw;float far=smoothstep(.3,.75,max(fw.x,fw.y)),pane=mix(clamp(dd.x+.5,0.,1.)*clamp(dd.y+.5,0.,1.),4.*hw.x*hw.y,far);'+
   '  float ph=fract(sin(dot(floor(uv)+vSeed9*31.,vec2(12.9898,78.233)))*43758.5453);'+
-  '  float pk=fract(ph*13.7+s4*5.3);vec3 wc=pk<.12?vec3(1.,.36,.66):pk<.27?vec3(.38,.92,1.):vec3(1.,.80,.50);'+ // les bureaux de la nuit : l'or, un peu de cyan, un peu de rose (le trio)
-  '  vec3 ins=tint*(.055+.05*or9+.07*ag9)*(.7+.6*ph)+uNuit9*wc*step(.45,ph)*(.3+.5*ph)*(1.-.45*far);'+ // l'intérieur, sombre (un bureau derrière une vitre teintée) — la NUIT, les bureaux restent allumés (la ville ne dort pas pendant un bull run)
+  '  float pk=fract(ph*13.7+s4*5.3);vec3 wc=pk<.12?vec3(1.,.36,.66):pk<.27?vec3(.38,.92,1.):vec3(1.,.80,.50);'+(CRYPTO_FIN?'wc=mix(wc,vec3(.907,.765,.594),far);':'')+ // les bureaux de la nuit : l'or, un peu de cyan, un peu de rose (le trio)
+  '  vec3 ins=tint*(.055+.05*or9+.07*ag9)*'+(CRYPTO_FIN?'mix(.7+.6*ph,1.,far)+uNuit9*wc*mix(step(.45,ph)*(.3+.5*ph),.364,far)':'(.7+.6*ph)+uNuit9*wc*step(.45,ph)*(.3+.5*ph)')+'*(1.-.45*far);'+ // l'intérieur, sombre (un bureau derrière une vitre teintée) — la NUIT, les bureaux restent allumés (la ville ne dort pas pendant un bull run)
   '  vec3 glass=mix(ins,rf*tint*1.08,clamp(fr*(.82+.36*ph*(1.-far)),0.,1.))+gl*vec3(1.,.95,.8)+vec3(1.,.8,.5)*.2*step(.972,ph)*(1.-far);'+
   (PAL.b('cryptoReflets',1)?'  {float q9=ux*.5+vB9*.85,qc=-140.+fract(uT9*.038+s2*7.3+s1*3.)*(vSc9.y*.85+280.),gb=1.-smoothstep(0.,30.,abs(q9-qc));gb*=gb;'+
   '   glass+=gb*mix(vec3(1.,.9,.7),vec3(1.,.42,.78),uNuit9)*(.45+.55*or9+.45*ag9)*(1.-.5*far);}'+'\n':'')+ // LE COUP DE LUMIÈRE : une bande diagonale qui monte le long de la tour (rose la nuit)
   '  gl_FragColor.rgb=mix(gl_FragColor.rgb,glass,pane*.93);'+
   // LE BANDEAU DE COURS : sur une tour haute sur deux, à mi-hauteur, des chiffres verts et des ▲ qui défilent
   '  if(s4>.5&&vSc9.y>150.){float bh=6.5+s2*3.,yb=vSc9.y*(.56+.24*s1),yy=vB9-yb;'+
-  '   if(abs(yy)<bh*.5+.9){float ps=bh/7.,gx=(ux-uT9*(9.+s1*7.))/ps,gy=floor((yy+bh*.5)/ps),ch=floor(gx/6.),cx=floor(mod(gx,6.));'+
-  '    float fl=step(abs(yy),bh*.5),cad=1.-fl;vec3 led=vec3(.004,.012,.006);'+
-  '    if(fl>0.&&fu<ps*.5){float on=0.;if(mod(ch,5.)<.5){float r=gy-1.;on=step(0.,r)*step(r,4.)*step(abs(cx-2.),2.-r*.5+.01);}'+ // le ▲
+  '   if(abs(yy)<bh*.5+.9'+(CRYPTO_FIN?'+fy9':'')+'){float ps=bh/7.,gx=(ux-uT9*(9.+s1*7.))/ps,gy=floor((yy+bh*.5)/ps),ch=floor(gx/6.),cx=floor(mod(gx,6.));'+
+  '    float fl='+(CRYPTO_FIN?'clamp((bh*.5-abs(yy))/fy9+.5,0.,1.),cad=1.-fl,cv9=clamp((bh*.5+.9-abs(yy))/fy9+.5,0.,1.),lo9=smoothstep(.2,.5,max(fu,fy9)/ps)':'step(abs(yy),bh*.5),cad=1.-fl')+';vec3 led=vec3(.004,.012,.006);'+
+  '    if(fl>0.&&'+(CRYPTO_FIN?'lo9<1.':'fu<ps*.5')+'){float on=0.;if(mod(ch,5.)<.5){float r=gy-1.;on=step(0.,r)*step(r,4.)*step(abs(cx-2.),2.-r*.5+.01);}'+ // le ▲
   '     else on=step(cx,4.)*step(1.,gy)*step(gy,5.)*step(.42,fract(sin(dot(vec3(cx,gy,ch+vSeed9*17.),vec3(12.9898,78.233,37.719)))*43758.5453));'+
-  '     led+=mix(vec3(.15,1.6,.55),vec3(1.8,1.3,.3),step(.8,fract(ch*.37+vSeed9)))*on;}'+
+  '     led+='+(CRYPTO_FIN?'mix(mix(vec3(.15,1.6,.55),vec3(1.8,1.3,.3),step(.8,fract(ch*.37+vSeed9)))*on,vec3(.08,.5,.2),lo9)':'mix(vec3(.15,1.6,.55),vec3(1.8,1.3,.3),step(.8,fract(ch*.37+vSeed9)))*on')+';}'+
   '    else if(fl>0.)led+=vec3(.08,.5,.2);'+ // trop loin pour lire : la moyenne du bandeau
-  '    gl_FragColor.rgb=mix(gl_FragColor.rgb,led+cad*vec3(1.,.78,.32)*.9,max(fl,cad));}}'+
+  '    gl_FragColor.rgb='+(CRYPTO_FIN?'mix(gl_FragColor.rgb,led*fl+cad*vec3(1.,.78,.32)*.9,cv9)':'mix(gl_FragColor.rgb,led+cad*vec3(1.,.78,.32)*.9,max(fl,cad))')+';}}'+
   ' }'+
   // LES TOITS : le parapet allumé (menthe sur le verre, or sur l'or, blanc chaud sur l'argent, le métal et le blanc)
   ' if(tt>0.&&fe<1.4){vec3 rc=sty<.5?vec3(.3,1.,.8):sty<1.5?vec3(1.,.78,.3):vec3(1.,.95,.86);if(fract(s1*17.3+s4*3.1)<.14)rc=vec3(1.,.32,.64);gl_FragColor.rgb+=rc*tt*(1.-smoothstep(.55,.55+fe*1.5,de))*(1.-smoothstep(.5,1.4,fe))*.75;}'+
@@ -36560,7 +36589,7 @@ function cryptoMatToursLoin(){ // la tour AU LOIN (voir villeMatToursLoin) : la 
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vB9;varying vec3 vW9;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvB9=(position.y+.5)*length(instanceMatrix[1].xyz);vW9=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#else\nvB9=position.y+.5;vW9=(modelMatrix*vec4(position,1.)).xyz;\n#endif\n');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uWet9;varying float vB9;varying vec3 vW9;')
-      .replace('#include <fog_fragment>','#include <fog_fragment>\n'+cryptoPied());};
+      .replace('#include <fog_fragment>','#include <fog_fragment>\n'+cryptoPied());villeOeil(sh);};
   m.customProgramCacheKey=function(){return 'toursLoinCrypto';};m.dispose=function(){};
   CRYPTO.mat.toursL=m;return m;
 }
@@ -36581,7 +36610,7 @@ function cryptoMatTours(){
         'for(int i=0;i<4;i++)if(distance(w9,uLum9[i].xyz)<uLum9[i].w+r9)proche9=true;}\n#else\nbool proche9=true;\n#endif\n')
       .replace('#include <lights_lambert_vertex>','vLightFront=vec3(0.);vIndirectFront=vec3(0.);\nif(!loin9){\n'+VILLE_LLV+'\n}');
     sh.fragmentShader='#undef USE_SHADOWMAP\n'+sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9,uWet9,uNuit9;uniform vec3 uZen9,uMid9,uHor9,uSun9;'+DECL)
-      .replace('#include <fog_fragment>',CRYPTO_VERRE+'#include <fog_fragment>\n{float vPd9=vSP9>.5?1e5:vB9;\n'+cryptoPied().split('vB9').join('vPd9')+'\n}');}; /* (2026-11-13) un volume « sans pied » ne se noie pas */
+      .replace('#include <fog_fragment>',CRYPTO_VERRE+'#include <fog_fragment>\n{float vPd9=vSP9>.5?1e5:vB9;\n'+cryptoPied().split('vB9').join('vPd9')+'\n}');villeOeil(sh);}; /* (2026-11-13) un volume « sans pied » ne se noie pas */
   m.customProgramCacheKey=function(){return 'toursCrypto3';};m.dispose=function(){};
   CRYPTO.mat.tours=m;return m;
 }
@@ -36629,15 +36658,15 @@ function cryptoPubAtlas(){
 }
 function cryptoMatPub(){
   if(CRYPTO.mat.pub){cryptoPubAtlas();return CRYPTO.mat.pub;} /* (2026-12-09, passe debug Vercel) l'atlas relit la langue (repeint seulement si elle a changé) */
-  const m=new THREE.MeshBasicMaterial({map:cryptoPubAtlas(),side:THREE.DoubleSide});
+  const m=new THREE.MeshBasicMaterial({map:cryptoPubAtlas(),side:THREE.DoubleSide});m.extensions={derivatives:true};
   m.onBeforeCompile=function(sh){sh.uniforms.uT9=CITY.uT;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9;')
-      .replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_INSTANCING\n'+
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9,vP9;')
+      .replace('#include <uv_vertex>','#include <uv_vertex>\nvP9=vUv.y;\n#ifdef USE_INSTANCING\n'+
         'vS9=fract(instanceMatrix[3].x*.0713+instanceMatrix[3].z*.0419+instanceMatrix[3].y*.017);float c9=floor(vS9*32.);'+
-        'float gl9=step(.95,fract(uT9*(.3+vS9*.4)+vS9*9.))*(fract(sin(floor(uT9*12.)+vS9*50.)*43.7)-.5)*.3;'+
+        (NEON_CALME?'float gl9=0.;':'float gl9=step(.95,fract(uT9*(.3+vS9*.4)+vS9*9.))*(fract(sin(floor(uT9*12.)+vS9*50.)*43.7)-.5)*.3;')+
         'vUv=(vec2(clamp(vUv.x+gl9,0.,1.),vUv.y)*.97+.015+vec2(mod(c9,8.),3.-floor(c9/8.)))/vec2(8.,4.);\n#else\nvS9=0.;\n#endif');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9;')
-      .replace('#include <fog_fragment>','gl_FragColor.rgb*=(.86+.14*step(.5,fract(gl_FragCoord.y*.25-uT9*6.)))*(1.25+.15*sin(uT9*(3.+vS9*4.)));\n#include <fog_fragment>');};
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9,vP9;')
+      .replace('#include <fog_fragment>','{'+PUB_LIGNES('.14')+'}gl_FragColor.rgb*=(1.25+.15*sin(uT9*(3.+vS9*4.)));\n#include <fog_fragment>');};
   m.customProgramCacheKey=function(){return 'pubsCrypto2';};m.dispose=function(){};
   CRYPTO.mat.pub=m;return m;
 }
@@ -37263,7 +37292,7 @@ const vitreVerre=function(CB){return ''+
   '   sky=mix(sky,bc,max(bb*(1.-.5*b2*(1.-b1)),bu));}'+
   '  float sd=max(dot(R9,uSun9),0.),gl=(pow(sd,900.)*16.+pow(sd,70.)*.6+pow(sd,6.)*.3)*uSunK9;'+               // l'ÉCLAT du soleil
   '  vec3 tint=sty<.5?vec3(.40,.66,.96):sty<1.5?vec3(.56,.72,.90):sty<2.5?vec3(.48,.70,.94):sty<3.5?vec3(.30,.50,.60):vec3(.82,.88,.96);'+
-  '  float rb=sty<.5?.5:sty<1.5?.42:sty<2.5?.46:sty<3.5?.64:.8,cv=abs(dot(V9,Np)),fr=mix(rb,1.,pow(1.-cv,4.));'+ // Fresnel du verre traité : il renvoie déjà la moitié de face
+  '  float rb=sty<.5?.5:sty<1.5?.42:sty<2.5?.46:sty<3.5?.64:.8,cv=abs(dot(V9,Np)),fr=mix(rb,1.,pow(max(1.-cv,0.),4.));'+ // Fresnel du verre traité : il renvoie déjà la moitié de face
   '  vec3 refl=sky*tint*1.18+gl*uSunC9*mix(tint,vec3(1.),.6);'+
   // L'INTÉRIEUR : un bureau sombre derrière un verre teinté ; la NUIT, les plateaux allumés (des baies entières, des étages qui dorment, les plafonniers en haut)
   '  vec2 ib=vec2(floor(id.x/(sty>2.5?2.:4.)),id.y);float hb=fract(sin(dot(ib+vSeed9*17.,vec2(41.3,97.1)))*31758.5453),hf=fract(sin(id.y*91.7+vSeed9*311.)*43758.5453),on=step(.4,hb)*step(.22,hf);'+
@@ -37373,7 +37402,7 @@ function vitreMatFab(NE){ // NE : le verre de LA VILLE (VV_VERRE, les uniformes 
         'for(int i=0;i<4;i++)if(distance(w9,uLum9[i].xyz)<uLum9[i].w+r9)proche9=true;}\n#else\nbool proche9=true;\n#endif\n')
       .replace('#include <lights_lambert_vertex>','vLightFront=vec3(0.);vIndirectFront=vec3(0.);\nif(!loin9){\n'+VILLE_LLV+'\n}');
     sh.fragmentShader='#undef USE_SHADOWMAP\n'+sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9,uWet9,uNuit9,uSunK9,uClH9,uClT9;uniform vec3 uZen9,uMid9,uHor9,uSun9,uSunC9,uClL9,uClA9,uCam9,uPlf9,uSolR9;uniform vec4 uClK9;uniform vec2 uClD9,uClS9,uBand9;uniform sampler2D uCl9;'+DECL+SDF+(NE?'uniform vec3 uAcc9,uPiedC9;uniform float uPied9,uEmb9;':''))
-      .replace('#include <fog_fragment>',(NE?VV_VERRE:VIT_VERRE)+'#include <fog_fragment>\n'+(NE?vvPied():vitrePied(true)));};
+      .replace('#include <fog_fragment>',(NE?VV_VERRE:VIT_VERRE)+'#include <fog_fragment>\n'+(NE?vvPied():vitrePied(true)));villeOeil(sh);};
   m.customProgramCacheKey=function(){return NE?'toursVerreNeon2':VIT_PLAFOND?'toursVitre2':VIT_SOL?'toursVitre5':'toursVitre4';};m.dispose=function(){};
   return m;
 }
@@ -37389,7 +37418,7 @@ function vitreMatToursNeonLoin(){ // (NÉON ET VERRE) la géante AU LOIN (voir v
         'vB9=(position.y+.5)*length(instanceMatrix[1].xyz);vW9=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#else\nvB9=position.y+.5;vW9=(modelMatrix*vec4(position,1.)).xyz;\n#endif\n'+
         '#ifdef USE_INSTANCING_COLOR\nif(instanceColor.g<7.5)vB9=1e5;\n#endif\n');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uWet9,uPied9;uniform vec3 uPiedC9;varying float vB9;varying vec3 vW9;')
-      .replace('#include <fog_fragment>','#include <fog_fragment>\n'+villePied(function(c){return c;}));};
+      .replace('#include <fog_fragment>','#include <fog_fragment>\n'+villePied(function(c){return c;}));villeOeil(sh);};
   m.customProgramCacheKey=function(){return 'toursLoinVerreNeon1';};m.dispose=function(){};
   VIT.mat.toursNL=m;return m;
 }
@@ -45032,6 +45061,15 @@ function geoEclat(){ /* [2] L'ÉCLAT : un prisme irrégulier ; dessus −1, dess
 const DEB_P=[.30,.20,.28,.22],ECL_P=[.24,.38,.22,.16]; /* (2026-11-09) la part de chaque variante : gros débris (satellite mort, étage, pan, réservoir) · éclats (panneau mort, tôle, entretoise, isolant terni) */
 const SAT_MAX=!ALLEGE?[340,56,340]:mapsSobres()?[23,10,60]:[230,36,220]; /* (2026-11-09, Sacha : « refonte des débris dans l'espace : quelques-uns, léger, bien optimisé ») les DÉBRIS passent de 300/2000 (ordi), 190/1300 (téléphone), 19/130 (sobre) à quelques dizaines de pièces et quelques centaines d'éclats : un ciel de ferraille clairsemée, pas une nuée de confettis. Les Starlink gardent leur compte. */ /* (2026-11-08) le téléphone RÉCENT : les satellites du téléphone d'avant le 24/10 (voir LES MAPS PLEINES) */ // Starlink (passants + champ + trains) · gros débris · éclats (champ + anneaux) — (2026-09-30, Sacha : « plus de satellites dans l'espace ») 120/140 → 230/190 (téléphone), 204/220 → 340/300 ; le niveau HARDCORE y prend ses obstacles EN PREMIER
 const SAT_PASS=!ALLEGE?44:mapsSobres()?3:30,SAT_TRAINS=!ALLEGE?[5,26]:mapsSobres()?[1,2]:[3,20]; /* (2026-10-25) le vrai téléphone seulement : l'ordi en édition 'mobile' (l'ancien drapeau mobile sans TEL_NATIF) retrouve ses valeurs d'avant le 24/10 */ /* (2026-10-24, Sacha : « 90 % des satellites en moins », téléphone seulement : 230/190/1300, 30 passants, 3 trains de 20) */ // passants au bord de la route ; trains × satellites par train — (2026-09-30) 18/26 → 30/44 passants, 2/3 → 3/5 trains
+/* ===== LE SATELLITE NE GRÉSILLE PLUS (2026-12-24, finale de l'ordinateur, Sacha : « sans clignotement ») =====
+   Les amas passent à 150-400 m : une cellule du panneau (0,3 m, son fil d'argent de 2 cm) et une écaille de la feuille d'or (0,25 m) y valent UN pixel ou moins. Le quadrillage était tranché par
+   deux seuils fixes et chaque écaille tirait sa normale au hasard : à chaque image, un pixel tombait sur une autre cellule ou une autre écaille. Maintenant, le fil est INTÉGRÉ sur le pixel
+   (`satFil`, le filtre boîte exact d'un trait de largeur f : même clarté moyenne à toute distance) et les écailles s'éteignent quand elles passent sous le pixel, leur éclat s'élargissant
+   d'autant (la feuille froissée devient un métal satiné). De près, le même dessin. `?sans=espfin` = avant. */
+const SAT_FIN=!/[?&]sans=([^&]*,)?espfin(,|&|$)/.test(location.search);
+const SAT_FIL=SAT_FIN?'float satFil(vec2 u,float f){vec2 w=max(fwidth(u),vec2(1e-4)),a=u+.5*f-.5*w,b=a+w,l=clamp((floor(b)*f+min(fract(b),vec2(f))-floor(a)*f-min(fract(a),vec2(f)))/w,0.,1.);return 1.-(1.-l.x)*(1.-l.y);}':'';
+const SAT_ECAILLE=function(k1,k2,sh){return SAT_FIN?'float w9=length(fwidth(q)),k9=1.-smoothstep(.45,1.3,w9);N=normalize(N+k9*'+k1+'*(h3(floor(q))-.5)+(1.-smoothstep(.2,.56,w9))*'+k2+'*(h3(floor(q*2.3+7.))-.5));sh=mix(7.,'+sh+',k9*k9);'
+  :'N=normalize(N+'+k1+'*(h3(floor(q))-.5)+'+k2+'*(h3(floor(q*2.3+7.))-.5));sh='+sh+';';};
 const SAT_U={uT:{value:0},uSol:{value:ORB.cle},uTerre:{value:new THREE.Vector3(0,-1,0)},uFog:{value:new THREE.Color(0,0,0)},uOp:{value:0},uForce:{value:0}}; // uForce : (dev) tous les éclats allumés
 const SAT_VS=['attribute vec4 aRot,aVar;uniform float uT;',
   'vec3 rotA(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}',
@@ -45066,18 +45104,19 @@ const SAT_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true},
     '  gl_Position=sc>0.?projectionMatrix*mv:vec4(0.,0.,2.,1.);}'].join('\n'),
   fragmentShader:['uniform vec3 uSol,uTerre,uFog;uniform float uOp,uT;varying vec3 vVP,vLoc;varying vec2 vUv;varying float vPart,vTon,vPh,vDg;',
     // CE QUE VOIT UN MIROIR DANS L ESPACE : le noir, la Terre en dessous (bleue), le fil lumineux de son atmosphère à l horizon
+    SAT_FIL,
     'vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}',
     'vec3 envE(vec3 R){float e=dot(R,uTerre);return mix(vec3(.003,.004,.010),vec3(.035,.09,.24),smoothstep(.30,.95,e))+vec3(.12,.26,.55)*exp(-abs(e-.22)*10.)*.30;}',
     'void main(){',
     '  vec3 Nv=normalize(cross(dFdx(vVP),dFdy(vVP)));mat3 iv=mat3(viewMatrix);',
     '  vec3 N=normalize(Nv*iv),V=normalize(-vVP)*iv;',                                                 // la FACETTE et l oeil, ramenés dans le monde
     '  float p=floor(vPart+.5);vec3 alb=vec3(.42,.43,.46),emi=vec3(0.);float ks=.5,sh=30.,met=.45,rf=.10,gl=0.;',  // par défaut : la COQUE, aluminium anodisé
-    '  if(p==0.){vec2 g=abs(fract(vUv*vec2(7.,4.))-.5);float t9=smoothstep(.45,.49,max(g.x,g.y));alb=mix(vec3(.10,.105,.12),vec3(.30,.31,.34),t9);ks=.6;sh=40.;met=.3;rf=.08;}', // le RÉSEAU PHASÉ : des tuiles de graphite serties d argent
-    '  else if(p==2.){vec2 g=abs(fract(vUv*vec2(34.,9.))-.5);float ln=smoothstep(.44,.495,max(g.x,g.y)),sg=smoothstep(.46,.5,abs(fract(vUv.x*6.)-.5));gl=1.-max(ln*.6,sg);', // les CELLULES : du VERRE bleu nuit, quadrillé d argent
+    '  if(p==0.){'+(SAT_FIN?'float t9=satFil(vUv*vec2(7.,4.),.06);':'vec2 g=abs(fract(vUv*vec2(7.,4.))-.5);float t9=smoothstep(.45,.49,max(g.x,g.y));')+'alb=mix(vec3(.10,.105,.12),vec3(.30,.31,.34),t9);ks=.6;sh=40.;met=.3;rf=.08;}', // le RÉSEAU PHASÉ : des tuiles de graphite serties d argent
+    '  else if(p==2.){'+(SAT_FIN?'float ln=satFil(vUv*vec2(34.,9.),.065),sg=satFil(vec2(vUv.x*6.,.5),.04);':'vec2 g=abs(fract(vUv*vec2(34.,9.))-.5);float ln=smoothstep(.44,.495,max(g.x,g.y)),sg=smoothstep(.46,.5,abs(fract(vUv.x*6.)-.5));')+'gl=1.-max(ln*.6,sg);', // les CELLULES : du VERRE bleu nuit, quadrillé d argent
     '    alb=mix(vec3(.012,.020,.075),vec3(.30,.33,.40),max(ln*.42,sg*.85));ks=1.4*gl+.3;sh=240.;met=0.;rf=.10+.35*gl;}',
     '  else if(p==3.){alb=vec3(.80,.79,.76);ks=.18;sh=14.;met=0.;rf=0.;}',                                // le dos des panneaux : blanc
-    '  else if(p==4.){vec3 q=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vLoc*60.+vPh*3.;N=normalize(N+.55*(h3(floor(q))-.5)+.30*(h3(floor(q*2.3+7.))-.5));', // l OR froissé : des FACETTES au hasard, chacune son reflet
-    '    alb=vec3(1.,.72,.26);ks=2.4;sh=60.;met=1.;rf=.55;}',
+    '  else if(p==4.){vec3 q=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vLoc*60.+vPh*3.;'+SAT_ECAILLE('.55','.30','60.'), // l OR froissé : des FACETTES au hasard, chacune son reflet
+    '    alb=vec3(1.,.72,.26);ks=2.4;met=1.;rf=.55;}',
     '  else if(p==5.){alb=vec3(.84,.86,.90);ks=1.;sh=70.;met=.8;rf=.35;}',                               // l argent
     '  else if(p==6.){float b=step(.93,fract(uT*(vDg>.5?2.4:.55)+vPh*.16));alb=vec3(.2);emi=mix(vec3(1.,.10,.06),vec3(.12,1.,.35),step(.5,fract(vPh)))*(.35+6.*b);}', // la BALISE : un éclair toutes les 2 s
     '  else if(p==7.){alb=vec3(.66,.67,.69);ks=.35;sh=30.;met=0.;rf=.03;}',                              // la peinture blanche de l étage
@@ -45085,12 +45124,12 @@ const SAT_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true},
     '  else if(p==9.){alb=vec3(.22,.21,.20);ks=.8;sh=35.;met=.6;rf=.2;}',                                // la tuyère : métal brûlé
     // LA FERRAILLE des débris (2026-11-09, Sacha : « trop de couleur, plutôt des débris de satellite ») : que des GRIS — et le calcul est désaturé plus bas
     '  else if(p==10.){alb=vec3(.52,.53,.55);ks=.7;sh=34.;met=.6;rf=.12;}',                              // la tôle d aluminium nue : un gris d acier
-    '  else if(p==11.){vec2 g=abs(fract(vUv*vec2(34.,9.))-.5);float ln=smoothstep(.44,.495,max(g.x,g.y));alb=mix(vec3(.075,.082,.100),vec3(.32,.33,.35),ln*.6);ks=.9;sh=70.;met=0.;rf=.08;}', // la cellule MORTE : du verre éteint, presque noir, quadrillé de gris
+    '  else if(p==11.){'+(SAT_FIN?'float ln=satFil(vUv*vec2(34.,9.),.065);':'vec2 g=abs(fract(vUv*vec2(34.,9.))-.5);float ln=smoothstep(.44,.495,max(g.x,g.y));')+'alb=mix(vec3(.075,.082,.100),vec3(.32,.33,.35),ln*.6);ks=.9;sh=70.;met=0.;rf=.08;}', // la cellule MORTE : du verre éteint, presque noir, quadrillé de gris
     '  else if(p==12.){alb=vec3(.10,.095,.09);ks=.3;sh=22.;met=.2;rf=.03;}',                             // la tôle noircie, brûlée
-    '  else if(p==13.){vec3 q=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vLoc*60.+vPh*3.;N=normalize(N+.36*(h3(floor(q))-.5)+.18*(h3(floor(q*2.3+7.))-.5));', // l isolant terni : des facettes froissées, un gris chaud — plus d or
-    '    alb=vec3(.39,.375,.36);ks=1.;sh=40.;met=.5;rf=.25;}',
+    '  else if(p==13.){vec3 q=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vLoc*60.+vPh*3.;'+SAT_ECAILLE('.36','.18','40.'), // l isolant terni : des facettes froissées, un gris chaud — plus d or
+    '    alb=vec3(.39,.375,.36);ks=1.;met=.5;rf=.25;}',
     '  alb*=.86+.28*vTon;',
-    '  float d=dot(N,uSol),dif=max(d,0.),w=clamp(d*.6+.4,0.,1.),fr=pow(1.-max(dot(N,V),0.),5.);',
+    '  float d=dot(N,uSol),dif=max(d,0.),w=clamp(d*.6+.4,0.,1.),fr=pow(1.-clamp(dot(N,V),0.,1.),5.);',
     '  vec3 H=normalize(uSol+V),sunC=vec3(1.,.97,.92),tint=mix(vec3(1.),alb,met);',
     '  float sp=pow(max(dot(N,H),0.),sh)*ks*(sh+8.)/32.*step(0.,d);',
     '  vec3 col=alb*sunC*dif*1.75*(1.-met*.65);',                                                          // UN soleil, dur, blanc
@@ -45099,9 +45138,9 @@ const SAT_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true},
     '  col+=alb*vec3(.26,.40,.72)*max(dot(N,uTerre),0.)*.30*(1.-met*.5);',                                  // la Terre éclaire par-dessous (un bleu doux, pas un aplat)
     '  col+=alb*met*vec3(.10,.07,.03)*(1.-dif);',                                                         // l or garde sa couleur dans l ombre
     '  col+=vec3(.11,.016,.19)*(1.-w)*.22;',                                                                // l ombre à l ENCRE
-    '  col+=vec3(1.,.92,.78)*pow(1.-max(dot(Nv,normalize(-vVP)),0.),3.)*.14*smoothstep(-.2,.5,d);',        // le liseré côté soleil
+    '  col+=vec3(1.,.92,.78)*pow(1.-clamp(dot(Nv,normalize(-vVP)),0.,1.),3.)*.14*smoothstep(-.2,.5,d);',        // le liseré côté soleil
     '  col+=emi;',
-    '  if(vDg>.5){float fz=pow(1.-max(dot(Nv,normalize(-vVP)),0.),2.);col+=vec3(1.,.28,.10)*(.30+1.3*fz)*(.65+.35*sin(uT*6.+vPh*3.));col+=alb*.45;}', // (2026-09-30) L OBSTACLE se lit dans le noir : liseré rouge qui pulse, coque éclaircie
+    '  if(vDg>.5){float fz=pow(1.-clamp(dot(Nv,normalize(-vVP)),0.,1.),2.);col+=vec3(1.,.28,.10)*(.30+1.3*fz)*(.65+.35*sin(uT*6.+vPh*3.));col+=alb*.45;}', // (2026-09-30) L OBSTACLE se lit dans le noir : liseré rouge qui pulse, coque éclaircie
     '#ifdef EMPILE',                                                                                     // les GROS DÉBRIS et les ÉCLATS (pièces ≥ 10) : l éclairage reste, la couleur s éteint — de l acier, pas des confettis
     '  col=mix(vec3(dot(col,vec3(.30,.59,.11))),col,.42);if(p>9.5)col+=(.4+alb)*.06;',
     '#else',
@@ -45240,7 +45279,7 @@ const LUNE=(function(){
       '  col=mix(col,vec3(.62,.16,.20)*(lum+.18),lang*fm);',
       '  col=mix(col,vec3(1.3,1.25,1.15),refl*fm);',                                                     // l étincelle
       '  col=mix(col,vec3(.035,.025,.055)*(.5+lum*.6),ink*fm*.94);',                                     // l ENCRE du dessin
-      '  float rim=pow(1.-N.z,4.);',
+      '  float rim=pow(max(1.-N.z,0.),4.);',
       '  col+=vec3(1.,.90,.70)*rim*.40*smoothstep(.0,.35,d0)+vec3(.35,.62,1.)*rim*.12*nuit;',             // le LISERÉ : doré côté jour, bleu Terre côté nuit
       '  gl_FragColor=vec4(col,al);}'].join('\n')});
   const me=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);
@@ -45403,7 +45442,7 @@ const ROCHE_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true
     '  vec3 H=normalize(uSol+V);col+=sunC*pow(max(dot(N,H),0.),38.)*.10*step(0.,d);',                              /* un reflet sec sur les arêtes */
     '  col+=alb*uPlan*max(dot(N,uTerre),0.)*.55*occ;',                                                              /* le reflet de la PLANÈTE, dans sa couleur (ambre sous Jupiter) */
     '  col+=alb*vec3(.010,.012,.020)+alb*uPlan*.22*(1.-max(d,0.))*(.6+.4*occ);',                                 /* (2026-11-14) la face sombre lisible : la lumière de la planète y reste (plus d\'icosaèdre noir) */                                                                             /* la lueur des étoiles : l\'ombre n\'est jamais un aplat */
-    '  col+=alb*sunC*pow(1.-max(dot(Nv,normalize(-vVP)),0.),3.)*.40*smoothstep(-.1,.4,d);',                        /* le liseré côté soleil */
+    '  col+=alb*sunC*pow(1.-clamp(dot(Nv,normalize(-vVP)),0.,1.),3.)*.40*smoothstep(-.1,.4,d);',                        /* le liseré côté soleil */
     '  col=mix(col,uFog,smoothstep(1800.,7500.,length(vVP)));',
     '  gl_FragColor=vec4(mix(uFog,col,uOp),1.);}'].join('\n')});
 /* ===== LES ROCHES INDEXÉES (2026-11-14, v7.2, passe optimiseur de l'espace) =====
@@ -46312,7 +46351,7 @@ skyU.uVid={value:1};
       '      vec3 cj=mix(vec3(lu),c0,ma?'+(ESPACE_FINI?'.80:.60':'.62:.50')+')*(ma?vec3(1.04,.94,.86):vec3(1.,.97,.90));',
       '      vec3 ct=mix('+(ESPACE_FINI?'vec3('+ESP_NUIT.map(function(x){return x.toFixed(4);}).join(',')+')':'c0*vec3(.012,.010,.012)')+',cj,jr);',
       '      ct*=ma?.52+.48*smoothstep(0.,.75,nv):.30+.70*pow(nv,.5);',
-      '      float fl=pow(1.-nv,ma?10.:6.),sl=smoothstep(-.15,.6,ndl);',
+      '      float fl=pow(max(1.-nv,0.),ma?10.:6.),sl=smoothstep(-.15,.6,ndl);',
       '      ct+=fl*(ma?vec3(.82,.64,.52):vec3(.90,.82,.62))*(.02+.50*sl);',
       '      c=mix(c,ct,uOrb);}else{',
       /* (2026-11-13, Sacha : « la Terre était mieux avant ») LA TERRE D'AVANT : le globe du menu, ses villes côté nuit, le volume, le fil du limbe bleu-blanc et l'aube or → rose — le dessin de la v1497 au bit près. */
@@ -46320,7 +46359,7 @@ skyU.uVid={value:1};
       '      float vil=step(.88,hG9(floor(N*95.)))*smoothstep(.30,.75,cl)*lnd;',
       '      c+=uOrb*vec3(1.,.72,.36)*vil*(1.-jour)*(1.-jour)*1.05;',
       '      c*=mix(1.,.46+.54*smoothstep(0.,.85,nv),uOrb);',
-      '      float fil=pow(1.-nv,5.),so=smoothstep(-.1,.8,ndl);',
+      '      float fil=pow(max(1.-nv,0.),5.),so=smoothstep(-.1,.8,ndl);',
       '      vec3 froid=mix(rim9,vec3(.80,.92,1.),.45);',
       '      c+=uOrb*fil*froid*(.35+1.15*so);',
       '      if(uOrbQ>.5)c+=uOrb*fil*mix(vec3(1.,.58,.30),vec3(1.,.36,.62),.35)*1.05*(1.-smoothstep(0.,.55,abs(ndl-.10)));}}',
@@ -46647,7 +46686,7 @@ const GT_LUNE_FS=['uniform vec3 uSol,uTerre,uFog,uPlan,uTeinte;uniform float uOp
   '  float d=dot(N,uSol),dif=clamp((d+.12)/1.12,0.,1.);vec3 sunC=vec3(1.,.97,.92);',
   '  vec3 col=alb*sunC*dif*1.45;',
   '  vec3 H=normalize(uSol+V);col+=sunC*pow(max(dot(N,H),0.),56.)*.40*step(0.,d)*(1.-min(1.,lin)*.7);',
-  '  float fr=pow(1.-max(dot(N,V),0.),4.);col+=vec3(.35,.62,1.)*fr*(.18+.55*max(d,0.));',
+  '  float fr=pow(1.-clamp(dot(N,V),0.,1.),4.);col+=vec3(.35,.62,1.)*fr*(.18+.55*max(d,0.));',
   '  col+=alb*uPlan*max(dot(N,uTerre),0.)*.5;',
   '  col+=alb*vec3(.05,.08,.14)*(1.-max(d,0.));',
   '  col=mix(col,uFog,smoothstep(2600.,8500.,length(vW-cameraPosition)));',

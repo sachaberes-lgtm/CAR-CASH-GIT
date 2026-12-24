@@ -35,9 +35,9 @@ async function branche() { const t = await (await fetch(`http://127.0.0.1:${P}/j
 async function prepare(c, url) {
   await c.send('Page.navigate', { url }); const attend = async (e, ms) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await c.ev(e, 20000)) return true; } catch (x) {} await dormir(300); } return false; };
   if (!await attend("window.__gameReady&&typeof dbgJouer==='function'&&(!window.__ccCharge||__ccCharge())", 120000)) throw new Error('jeu pas prêt'); await c.ev("document.getElementById('splash')&&document.getElementById('splash').click()");
-  let ok = false; for (let k = 0; k < 3 && !ok; k++) { await c.ev('dbgJouer()'); ok = await attend('dbgState().started&&dbgState().running', 25000); } if (!ok) throw new Error('course pas partie');
+  let ok = false; for (let k = 0; k < 3 && !ok; k++) { await c.ev('dbgJouer()'); ok = await attend('dbgState().started&&dbgState().running', 80000); } /* 80 s : appuyer deux fois sur JOUER tire une AUTRE carte (celle de l'adresse ne vaut que pour la première course) */ if (!ok) throw new Error('course pas partie');
   await c.ev('try{dbgImmortel(true)}catch(e){};dbgAuto(1,0,{nit:0})'); await dormir(+(A.attente || 6) * 1000);
-  await c.ev("dbgAudit('vue',{p:[0,50,0],c:[0,50,100]})"); }
+  await c.ev("dbgAudit('vue',{p:[0,50,0],c:[0,50,100]})"); c.lieu = await c.ev("(dbgNiveau()||{}).lieu+' / '+(dbgNiveau()||{}).ciel+', '+Math.round(dbgRoute().L)+' m'"); }
 (async () => {
   if (cmd === 'ouvre') { for (const p of [HTTP, P]) if (!portLibre(p)) { console.error('port occupé', p); process.exit(2); }
     const prof = tmp(), srv = await serveur(JEU, HTTP); if (process.platform === 'darwin') process.env.CHROME_OPTIONS = '--use-angle=metal --ignore-gpu-blocklist ' + (process.env.CHROME_OPTIONS || '');
@@ -47,11 +47,11 @@ async function prepare(c, url) {
     c.ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.method === 'Runtime.exceptionThrown') console.log('ERREUR PAGE', ((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text).slice(0, 300)); });
     await c.send('Page.enable'); await c.send('Runtime.enable'); await c.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: D, mobile: false });
     await c.send('Page.addScriptToEvaluateOnNewDocument', { source: 'try{localStorage.setItem("cashcarSave",' + JSON.stringify(JSON.stringify(SAVE)) + ')}catch(e){}' });
-    try { await prepare(c, adresse(A.q)); console.log('PRÊT', P); } catch (e) { console.log('ÉCHEC', e.message); fin(1); } return; }
+    try { await prepare(c, adresse(A.q)); console.log('PRÊT', P, c.lieu); } catch (e) { console.log('ÉCHEC', e.message); fin(1); } return; }
   const c = await branche(), sort = k => { c.close(); process.exit(k); };
   try {
     if (cmd === 'ferme') { await c.send('Browser.close').catch(() => {}); return sort(0); }
-    if (cmd === 'recharge') { A.http = A.http || /:(\d+)\//.exec(c.url)[1]; const u = new URL(c.url); if (!A.carte) A.carte = u.searchParams.get('carte'); if (!A.meteo) A.meteo = u.searchParams.get('meteo'); if (!A.graine) A.graine = u.searchParams.get('pistegraine'); await prepare(c, adresse(A.q)); console.log('PRÊT', P); return sort(0); }
+    if (cmd === 'recharge') { A.http = A.http || /:(\d+)\//.exec(c.url)[1]; const u = new URL(c.url); if (!A.carte) A.carte = u.searchParams.get('carte'); if (!A.meteo) A.meteo = u.searchParams.get('meteo'); if (!A.graine) A.graine = u.searchParams.get('pistegraine'); await prepare(c, adresse(A.q)); console.log('PRÊT', P, c.lieu); return sort(0); }
     if (cmd === 'ev') { const r = await c.ev(A.f ? fs.readFileSync(A.f, 'utf8') : A.e, +(A.delai || 90000)); console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 1)); return sort(0); }
     const S = (A.s || '300,900,1500').split(',').map(Number), R = [], tag = A.tag || 'x';
     for (const s of S) {
