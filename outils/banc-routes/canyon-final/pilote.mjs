@@ -1,7 +1,7 @@
 /* LE PILOTE DU CANYON FINAL (2026-11-17) : le VRAI jeu en Chrome sans fenêtre (CDP, muet), format iPhone, sous le verrou commun des bancs.
    node outils/banc-routes/canyon-final/pilote.mjs <scenario.mjs> [cle=valeur …]
    Le scénario exporte `default async function(api, args)` ; api :
-     charger({graine, meteo, tel=1, q='', taille:[l,h,dpr], attente=4})  → recharge la page et lance une course sur le canyon (pistegraine)
+     charger({graine, meteo, carte='canyon', tel=1, q='', taille:[l,h,dpr], attente=4})  → recharge la page et lance une course sur la carte (pistegraine)
      ev(expr, delaiMs)   → évalue dans la page (promesses attendues, valeur rendue par copie)
      photo(fichier)      → capture PNG de l'écran
      taille(l, h, dpr)   → format de l'écran (390×844 portrait, 844×390 paysage)
@@ -47,7 +47,7 @@ const taille=async(l,h,dpr)=>cdp('Emulation.setDeviceMetricsOverride',{width:l,h
 const photo=async f=>{fs.mkdirSync(path.dirname(f),{recursive:true});const r=await cdp('Page.captureScreenshot',{format:'png'});fs.writeFileSync(f,Buffer.from(r.data,'base64'));return f;};
 const api={ev,photo,taille,dort:sleep,attend,cdp,erreurs,log:(...a)=>console.log(...a),racine:RACINE,
   async charger(o){o=o||{};const T=o.taille||[844,390,2];await taille(T[0],T[1],T[2]);erreurs.length=0;
-    const url=`http://127.0.0.1:${PS}/index.html?intro=ancien&attente=0&carte=canyon&meteo=${o.meteo||'matin'}&pistegraine=${o.graine||1}${o.tel===0?'&colonne=0&poste=max':'&tel=1'}${o.q?'&'+o.q:''}`;
+    const url=`http://127.0.0.1:${PS}/index.html?intro=ancien&attente=0&carte=${o.carte||'canyon'}&meteo=${o.meteo||'matin'}&pistegraine=${o.graine||1}${o.tel===0?'&colonne=0&poste=max':'&tel=1'}${o.q?'&'+o.q:''}`;
     await cdp('Page.navigate',{url:'about:blank'});await cdp('Page.navigate',{url});
     if(!await attend('window.__gameReady',180000))throw new Error('__gameReady jamais levé');
     for(let i=0;i<60&&await ev('!!window.__introCouvre');i++){await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter'});await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter'});await sleep(400);}
@@ -56,7 +56,7 @@ const api={ev,photo,taille,dort:sleep,attend,cdp,erreurs,log:(...a)=>console.log
     let st=false;for(let k=0;k<3&&!st;k++){await ev('dbgJouer()');st=await attend('window.dbgState&&dbgState().started&&dbgState().running',k?20000:45000);}
     if(!st)throw new Error('course pas lancée');
     await ev('window.dbgAuto&&dbgAuto(1,0,{nit:0})');await sleep((o.attente==null?4:o.attente)*1000);
-    await attend("(function(){try{const d=dbgCanyon();return d.on&&!d.attente;}catch(e){return false;}})()",60000);
+    if(!o.carte||o.carte==='canyon')await attend("(function(){try{const d=dbgCanyon();return d.on&&!d.attente;}catch(e){return false;}})()",60000);
     return url;}};
 try{
   await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Network.enable');await cdp('Network.setBypassServiceWorker',{bypass:true});
