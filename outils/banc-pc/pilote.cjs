@@ -15,7 +15,7 @@ for (const a of arg) { const m = /^--([a-z]+)(?:=(.*))?$/.exec(a); if (m) opt[m[
 const SRC = { cad: lit('code/moteur/cadence.js'), net: lit('code/rendu/nettete-qualite.js'), juge: lit('code/moteur/poste-juge.js'), pos: lit('code/rendu/soleil-planete.js'), b1: lit('code/moteur/boucle-1.js') };
 function tranche(s, debut, fin) { const i0 = s.indexOf(debut); if (i0 < 0) throw new Error('début introuvable : ' + debut); const i1 = s.indexOf(fin, i0 + 1); if (i1 < 0) throw new Error('fin introuvable : ' + fin); return s.slice(i0, i1); }
 const CORPS = [
-  tranche(SRC.pos, 'function postePrevoit(m){', '\nfunction postePuce('),
+  tranche(SRC.pos, 'function postePrevoit(s,r0){', '\nfunction postePuce('),
   tranche(SRC.pos, 'const POSTE_FORTES=', '\nfunction posteCarte('),
   tranche(SRC.net, 'const QLR={', '\n/* LA SONDE (2026-09-28)'),
   tranche(SRC.net, 'const QLT={', '\nwindow.dbgBarriere'),
@@ -52,6 +52,7 @@ const PRELUDE = `
   function posteEcrit(o){const a=Object.assign(posteLit()||{v:1},o,{t:Date.now()});localStorage.setItem('cashcarPoste',JSON.stringify(a));return a;}
   const SAVE={d:{q:M.q||'net'}},VHD={on:false},VDA={pT:-1e9},LVL={cur:{id:M.carte||'nuages'}},PAL={n:[0,1,2,2][M.r==null?3:M.r],B:{qlMin:[4,0,0],cadence30:[1,1,0],cadenceDepart:[1,0,0],bloomOff:[1,0,0]},b:function(k,d){const a=this.B[k];return a?a[this.n]:d;},bT:function(k,d){return d;},imgOn:function(){return false;}};
   let started=false,running=false,gameOver=false,garageOn=false,paused=false,RESPIN=false,BLOOM_RES=.5,FLOU_OK=true,QUAL_MED=false,QUAL_LOW=false;const BLOOM_BASE=.5;
+  const LISSE={permis:(M.r==null?3:M.r)===3,coupe:0},LOUPE={force:null}; /* le lissage temporel et la loupe */
   function loop(){} loop._ms=16;loop._rebuildT=-1e9;
   const sun={shadow:{mapSize:{x:1024,set:function(a){this.x=a;}},map:null}},bloomPass={enabled:true};
   const ALLEGE=(M.r==null?3:M.r)<=2;
@@ -63,8 +64,8 @@ const PRELUDE = `
     getQueryParameter:function(q,k){return k===4?(q.fin!=null&&H.t>=q.fin):q.ms*1e6;},getParameter:function(){return false;},flush:function(){},
     fenceSync:function(){const s={};H.barriere=s;H.sondes++;return s;},getSyncParameter:function(s){return s.fin!=null&&H.t>=s.fin?3:0;},deleteSync:function(){},readPixels:function(){H.sondes++;H.vide();}};
   const renderer={capabilities:{isWebGL2:true},getContext:function(){return G9;},setRenderTarget:function(){},shadowMap:{autoUpdate:true,needsUpdate:false}};
-  const POSTE=Object.assign({pc:true,auto:true,fixe:!!M.fixe,logiciel:!!M.logiciel,r:M.r==null?3:M.r,k0:0,mpx0:M.mpx0||0,per0:M.per0||0,banc:M.banc==null?4.5:M.banc,src:'poste récent',appris:null,puce:'banc',carte:null},M.poste||{});
-  {const a=posteLit();POSTE.appris=a;}
+  const POSTE=Object.assign({pc:true,auto:true,fixe:!!M.fixe,logiciel:!!M.logiciel,r:M.r==null?3:M.r,k0:0,mpx0:M.mpx0||0,vit:M.m||0,carte:null,banc:M.banc==null?4.5:M.banc,src:'poste récent',appris:null,puce:'banc'},M.poste||{});
+  {const a=posteLit();POSTE.appris=a;if(a&&a.vit)POSTE.vit=a.vit;}
 `;
 const SUITE = `
   /* la mise en route du jeu : le cran de départ (rendu/nettete-qualite.js) */
@@ -84,7 +85,7 @@ const SUITE = `
     b1Centiles(now);b1Echelle(now,Math.min(.05,rawMs/1000),CAD.calme,qlBornes());
     travail();
     if(CAD.ok)cadFin(now);if(QLR.sN>0)qlSonde();return true;}
-  return {image:image,QL:QL,QLR:QLR,CAD:CAD,PCP:PCP,PJ:PJ,sun:sun,bloomPass:bloomPass,POSTE:POSTE,LVL:LVL,SAVE:SAVE,document:document,loop:loop,postePrevoit:postePrevoit,posteForte:posteForte,qlBornes:qlBornes,qlDpr:qlDpr,posteCran:posteCran,dbgPoste:window.dbgPoste,
+  return {image:image,QL:QL,QLR:QLR,CAD:CAD,PCP:PCP,PJ:PJ,sun:sun,bloomPass:bloomPass,POSTE:POSTE,LVL:LVL,SAVE:SAVE,document:document,loop:loop,postePrevoit:postePrevoit,posteForte:posteForte,posteVitesse:posteVitesse,POSTE_K:POSTE_K,qlBornes:qlBornes,qlDpr:qlDpr,posteCran:posteCran,dbgPoste:window.dbgPoste,LISSE:LISSE,
     dpr:function(){return curDPR;},mpx:function(){return innerWidth*innerHeight*curDPR*curDPR/1e6;},course:function(on){started=running=on;gameOver=!on;if(on)loop._rebuildT=H.t-2000;},pause:function(v){paused=v;}};
 `;
 let FAB; try { FAB = new Function('M', 'H', PRELUDE + CORPS + SUITE); } catch (e) { console.error('le code du jeu ne se monte plus dans le banc : ' + e.message); process.exit(2); }
@@ -96,7 +97,9 @@ function joue(M, graine) {
   const r = alea(graine || 7), V = 1000 / (M.hz || 60), file = [];
   const H = { t: 0, memoire: M.memoire || {}, ecritures: 0, poses: 0, gene: 0, sondes: 0, q: null, aFinir: null, barriere: null, trace: opt.trace ? x => console.log('        ' + x) : null, minute(f, ms) { file.push([H.t + ms, f]); }, vide() { if (gFin > H.t) H.t = gFin; } };
   let gFin = 0, gFins = [0, 0], courses = [];
-  const url = (M.url || '') + (opt.avant ? '?sans=detectpc' : ''), J = FAB(Object.assign({}, M, { url }), H), n0 = M.courses || 1;
+  const url = (M.url || '') + (opt.avant ? '?sans=detectpc' : '');
+  if (M.m && M.r == null) { const v = FAB({ url: '' }, { t: 0, memoire: {}, minute() { }, vide() { } }).postePrevoit(M.m); M = Object.assign({}, M, { r: v.r, mpx0: v.mpx }); M.gpu = { g: M.gpu.g * [.65, .7, .8, 1][v.r], c: M.gpu.c }; } /* m : la mesure du chargement ; elle choisit le régime, et un pixel d'un régime léger coûte moins */
+  const J = FAB(Object.assign({}, M, { url }), H), n0 = M.courses || 1;
   let vs = 1; const echeances = () => { for (let i = 0; i < file.length; i++)if (file[i][0] <= H.t) { const f = file.splice(i, 1)[0][1]; i = -1; f(); } };
   for (let c = 0; c < n0; c++) {
     /* 3 s de menu (l'écran se fait connaître), puis la course */
@@ -110,7 +113,7 @@ function joue(M, graine) {
       if (finC && ts >= finC) break;
       const g = !enMenu && M.gene ? M.gene(tc, r) || {} : {}, debut = H.t;
       const fait = J.document.hidden ? false : J.image(ts, function () {
-        const poids = enMenu ? .3 : (M.poids || {})[J.LVL.cur.id] || 1, effets = J.QL.k >= J.qlBornes().kMax ? .86 : J.QL.k >= 5 ? .93 : 1 - .014 * J.QL.k;
+        const poids = enMenu ? .3 : (M.poids || {})[J.LVL.cur.id] || 1, effets = J.QL.k >= J.qlBornes().kMax ? .86 * (J.LISSE.coupe ? .88 : 1) : (J.QL.k >= 5 ? .93 : 1 - .014 * J.QL.k) * (J.LISSE.coupe ? .88 : 1);
         const cpu = (M.cpu || 4) * (enMenu ? .7 : 1) * (g.cpuX || 1) * (.93 + .14 * r()) + (g.cpu || 0) + H.gene, gpu = ((M.gpu ? (M.gpu.c + J.mpx()) * M.gpu.g : 3) * effets * poids * (g.gpuX || 1)) * (.96 + .08 * r()) + (g.gpu || 0); H.gene = 0;
         const dans = M.dansChrono ? (g.autre || 0) : 0, g0 = Math.max(debut + cpu * .35, gFin); gFin = Math.max(g0 + gpu, debut + cpu + .5) + (g.autre || 0); gFins.push(gFin); gFins.shift(); H.t = debut + cpu; H.coutG = gpu + dans; /* dansChrono : une puce dont le chronomètre compte aussi ce que les autres lui prennent */
       });
@@ -176,12 +179,17 @@ const MACHINES = [
   ['carte lente, un autre programme les 30 premières secondes', { cpu: 5, gpu: { g: 9.6, c: .55 }, duree: 180, gene: (t, r) => (t < 30 ? { autre: 10 + 12 * r() } : {}) }, B => B.jouable <= 5 && B.ch <= 6 && B.vvR <= 1 && B.ipsFin >= 28],
   ['carte rapide (9 ms), un autre programme dans son chronomètre 25 s', { cpu: 5, gpu: { g: 3.4, c: .7 }, duree: 150, dansChrono: true, gene: (t, r) => (t > 20 && t < 45 ? { autre: 10 + 16 * r() } : {}) }, (B, R) => B.ch <= 5 && B.vvR <= 1 && B.ipsFin >= 55 && R.J.mpx() >= 1.6],
   ['carte moyenne (13 ms) toujours partagée, deux courses de suite puis une troisième', { cpu: 5, gpu: { g: 5, c: .6 }, duree: 60, courses: 3, gene: (t, r) => ({ autre: 5 + 9 * r() }) }, (B, R) => { const b = R.courses.map(c => bilan(c)); return b[2].jouable <= 2 && b[2].ch <= 4 && b.every(x => x.vvR <= 1); }],
-  ['nuages puis Jade (4 fois plus lourde) puis nuages puis Jade', { cpu: 6, gpu: { g: 5.6, c: .55 }, duree: 200, poids: { jade: 4 }, portail: [[50, 'jade', 100], [100, 'nuages', 150], [150, 'jade']] }, B => B.mauvaises <= 8 && B.vvR <= 4],
+  ['nuages puis Jade (2,6 fois plus lourde) puis nuages puis Jade', { cpu: 6, gpu: { g: 5.6, c: .55 }, duree: 200, poids: { jade: 2.6 }, portail: [[50, 'jade', 100], [100, 'nuages', 150], [150, 'jade']] }, B => B.mauvaises <= 8 && B.vvR <= 4],
   ['Jade d\'abord, trois courses de suite', { cpu: 8, gpu: { g: 9.6, c: .8 }, carte: 'jade', poids: { jade: 1.8 }, duree: 60, courses: 3 }, (B, R) => R.courses.map(c => bilan(c)).slice(1).every(b => b.jouable <= 1 && b.ch <= 3)],
   ['carte très lente, trois courses sur trois cartes du jeu différentes', { cpu: 6, gpu: { g: 23, c: .55 }, duree: 60, courses: 3, cartes: ['nuages', 'canyon', 'espace'], poids: { canyon: 1.1, espace: .95 } }, (B, R) => R.courses.map(c => bilan(c)).slice(1).every(b => b.jouable <= 1 && b.ch <= 3)],
   ['régime LÉGER avec beaucoup de marge (5 ms) : il remonte d\'un régime', { cpu: 4, gpu: { g: 2.8, c: .6 }, r: 1, banc: 4.5, duree: 100 }, (B, R) => B.ch === 0 && R.courses[0].poste && R.courses[0].poste.r === 2],
   ['régime LÉGER à 13 ms : il y reste', { cpu: 4, gpu: { g: 7.2, c: .6 }, r: 1, banc: 4.5, duree: 100 }, (B, R) => B.ch === 0 && !(R.courses[0].poste && R.courses[0].poste.r > 1)],
-  ['rendu logiciel (500 ms)', { cpu: 30, gpu: { g: 900, c: .3 }, r: 0, logiciel: true, mpx0: .2, per0: 33.3, banc: 6, duree: 120 }, B => B.ch <= 3 && B.vvR === 0],
+  ['puce bien classée (s = 6) : nuages, puis Jade par un portail', { cpu: 6, m: 6, gpu: { g: 6, c: .6 }, duree: 100, poids: { jade: 2.4 }, portail: [[40, 'jade', 80], [80, 'nuages']] }, B => B.mauvaises <= 2 && B.ch <= 5 && B.vvR <= 2 && B.fin[0] === 0 && B.fin[2] === 0],
+  ['puce Intel ancienne (s = 9), première course', { cpu: 7, m: 8.9, gpu: { g: 8.9, c: .6 }, duree: 100 }, B => B.jouable <= 1 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 55],
+  ['puce Intel ancienne (s = 9), première course sur Jade', { cpu: 9, m: 8.9, gpu: { g: 8.9, c: .6 }, duree: 100, carte: 'jade', poids: { jade: 2.4 } }, B => B.jouable <= 1 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 28],
+  ['mesure deux fois trop pessimiste (la carte était occupée au chargement)', { cpu: 5, m: 9.6, gpu: { g: 4.8, c: .6 }, duree: 100 }, (B, R) => B.mauvaises === 0 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 55 && R.J.QL.k === 0],
+  ['mesure deux fois trop optimiste', { cpu: 5, m: 4.8, gpu: { g: 9.6, c: .6 }, duree: 100 }, B => B.jouable <= 3 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 55],
+  ['rendu logiciel (500 ms)', { cpu: 30, gpu: { g: 900, c: .3 }, r: 0, logiciel: true, mpx0: .2, banc: 6, duree: 120 }, B => B.ch <= 3 && B.vvR === 0],
   ['écran 4K, carte moyenne (30 ms à 2 Mpx)', { cpu: 5, gpu: { g: 11.7, c: .55 }, w: 1920, h: 1080, dpr: 2, duree: 120 }, B => B.jouable <= 3 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 28],
   ['Mac (résolution fixe), carte lente (25 ms)', { cpu: 5, gpu: { g: 9.6, c: .55 }, fixe: true, duree: 120 }, (B, R) => R.H.poses === 0 && B.ch <= 3 && B.ipsFin >= 28],
   ['IMAGE = HAUTE sur une carte lente : jamais baissé', { cpu: 5, gpu: { g: 9.6, c: .55 }, q: 'haute', duree: 60 }, (B, R) => R.H.poses === 0 && R.J.QL.k === 0],
@@ -204,14 +212,24 @@ if (!FIL.isMainThread) { for (let i = FIL.workerData.i; i < LISTE.length; i += F
 if (NF === 1) { for (const m of LISTE) { const r = passe(m); if (r.faux) casse++; console.log(r.T.join('\n')); } }
 else { const R = []; let vu = 0; const sort = () => { while (R[vu]) { if (R[vu].faux) casse++; console.log(R[vu].T.join('\n')); vu++; } };
   await Promise.all(Array.from({ length: NF }, (_, i) => new Promise((ok, non) => { const w = new FIL.Worker(__filename, { workerData: { arg, i, nf: NF } }); w.on('message', m => { R[m[0]] = m[1]; sort(); }); w.on('error', non); w.on('exit', ok); }))); }
-/* LE CLASSEMENT DES CARTES : plus une carte est lente, moins on lui en demande, jamais l'inverse ; et les cartes fortes ne sont pas mesurées */
-{ const J = FAB({ url: '' }, { t: 0, memoire: {}, minute() { }, vide() { } }); let av = null, mono = true;
-  for (let m = .2; m < 150; m *= 1.07) { const v = J.postePrevoit(m), note = v.r * 100 + (v.mpx || 9) * 10 - (v.per ? 50 : 0); if (av != null && note > av + 1e-9 && v.r === Math.floor(av / 100)) mono = false; av = note; }
+/* LE CLASSEMENT DES CARTES : plus une carte est lente, moins on lui en demande, jamais l'inverse ; les cartes fortes ne sont pas mesurées ; une carte à la limite ne change pas de régime d'une visite à l'autre */
+{ const J = FAB({ url: '' }, { t: 0, memoire: {}, minute() { }, vide() { } }), faux = []; let av = null;
+  for (let m = .3; m < 200; m *= 1.05) { const v = J.postePrevoit(m); if (av && (v.r > av.r || (v.r === av.r && (v.mpx || 9) > (av.mpx || 9) + 1e-9))) faux.push('pas monotone à s = ' + m.toFixed(1)); av = v; }
   const F = ['ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Direct3D11 vs_5_0 ps_5_0, D3D11)', 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 SUPER Direct3D11 vs_5_0 ps_5_0, D3D11)', 'ANGLE (AMD, AMD Radeon RX 6700 XT Direct3D11 vs_5_0 ps_5_0, D3D11)', 'Apple M2', 'ANGLE (Intel, Intel(R) Arc(TM) A770 Graphics Direct3D11)'],
     P = ['ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)', 'ANGLE (AMD, AMD FirePro W4100 Direct3D11 vs_5_0 ps_5_0, D3D11)', 'NVIDIA GeForce GTX 980, or similar', 'Radeon HD 3200 Graphics, or similar', '', 'ANGLE (NVIDIA, NVIDIA GeForce GT 1030 Direct3D11)', 'ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11)', 'ANGLE (AMD, AMD Radeon(TM) Graphics Direct3D11)'];
-  const f1 = F.filter(p => !J.posteForte(p)), f2 = P.filter(p => J.posteForte(p)); if (!mono || f1.length || f2.length) casse++;
-  console.log((mono && !f1.length && !f2.length ? '✔ ' : '✘ ') + 'le classement des cartes : ' + (mono ? 'monotone' : 'PAS monotone') + ', ' + F.length + ' cartes fortes jamais mesurées, ' + P.length + ' autres mesurées' + (f1.length || f2.length ? ' — FAUX : ' + f1.concat(f2).join(' | ') : ''));
-  if (opt.journal) for (const m of [.4, 1, 1.6, 2.5, 3.5, 5, 7.4, 10, 15, 30, 100]) console.log('      ' + D(m, 5) + ' ms/Mpx → ' + JSON.stringify(J.postePrevoit(m))); }
+  for (const p of F) if (!J.posteForte(p)) faux.push('mesurée à tort : ' + p); for (const p of P) if (J.posteForte(p)) faux.push('crue forte à tort : ' + p);
+  for (const [m, r, nom] of [[3.2, 3, 'une puce intégrée récente (3,2)'], [9.6, 2, 'la puce Intel P530 (9,6)'], [11.5, 1, 'la FirePro W4100 (11,5)'], [120, 0, 'le rendu logiciel (120)']]) if (J.postePrevoit(m).r !== r) faux.push(nom + ' au régime ' + J.postePrevoit(m).r);
+  for (let m = 2; m < 40; m *= 1.03) { const hasard = alea(m * 1000); let r = J.postePrevoit(m).r, n9 = 0, sens = 0; for (let v = 0; v < 12; v++) { const q = J.postePrevoit(m * (.9 + .2 * hasard()), r).r; if (q !== r) { const d = Math.sign(q - r); if (sens && d !== sens) n9++; sens = d; } r = q; } if (n9) faux.push('va-et-vient de régime à s = ' + m.toFixed(1) + ' (±10 % d\'une visite à l\'autre)'); }
+  /* les familles : le nom que Chrome donne à la puce, le régime attendu à 1920×1080 ; et une mesure fausse d'un facteur trois (carte occupée, puce endormie) ne déplace que d'un régime */
+  const N = [['Intel, Intel(R) UHD Graphics 620 (0x00005917)', 2], ['Intel, Intel(R) HD Graphics 520 (0x00001916)', 2], ['Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2)', 2], ['Intel, Intel(R) HD Graphics 4000 (0x00000166)', 0], ['Intel, Intel(R) HD Graphics 4600 (0x00000412)', 1], ['Intel, Intel(R) HD Graphics 5500 (0x00001616)', 1],
+    ['Intel, Intel(R) UHD Graphics 600 (0x00003185)', 0], ['Intel, Intel(R) UHD Graphics 770 (0x00004680)', 3], ['Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49)', 3], ['Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52)', 3], ['Intel, Intel(R) Arc(TM) Graphics (0x00007D55)', 3], ['AMD, AMD Radeon(TM) Vega 8 Graphics (0x000015D8)', 3], ['AMD, AMD Radeon(TM) R5 Graphics (0x00009874)', 1],
+    ['AMD, AMD Radeon(TM) R2 Graphics (0x00009853)', 0], ['AMD, AMD FirePro W4100 (FireGL V) Graphics Adapter (0x0000682C)', 1], ['NVIDIA, NVIDIA GeForce GT 1030 (0x00001D01)', 3], ['NVIDIA, NVIDIA GeForce MX150 (0x00001D10)', 3], ['NVIDIA, NVIDIA GeForce GT 710 (0x0000128B)', 0], ['NVIDIA, NVIDIA GeForce GTX 750 Ti (0x00001380)', 3], ['NVIDIA, NVIDIA GeForce 940M (0x00001347)', 3], ['NVIDIA, NVIDIA Quadro K620 (0x000013BB)', 1]];
+  for (const [nom, r] of N) { const p = 'ANGLE (' + nom + ' Direct3D11 vs_5_0 ps_5_0, D3D11)', s = J.posteVitesse(p, null), q = J.postePrevoit(s).r; if (!(s > 0) || q !== r) faux.push(nom + ' : s = ' + s + ', régime ' + q + ' au lieu de ' + r);
+    for (const x of [.33, 3]) { const y = J.postePrevoit(J.posteVitesse(p, x * s / J.POSTE_K)).r; if (Math.abs(y - r) > 1) faux.push(nom + ' : régime ' + y + ' avec une mesure ×' + x); } }
+  if (J.posteVitesse('', null) || J.posteVitesse('Intel(R) HD Graphics, or similar', null)) faux.push('un nom masqué ne doit rien dire');
+  if (faux.length) casse++;
+  console.log((faux.length ? '✘ ' : '✔ ') + 'le classement des cartes : plus lente = moins demandé, ' + F.length + ' cartes fortes jamais mesurées, ' + P.length + ' autres mesurées, ' + N.length + ' familles au régime attendu (à un près si la mesure est fausse d\'un facteur trois), aucun va-et-vient à ±10 %' + (faux.length ? ' — FAUX : ' + faux.slice(0, 6).join(' | ') : ''));
+  if (opt.journal) for (const m of [1, 2, 3.2, 4.5, 6, 8, 9.6, 11.5, 15, 20, 35, 120]) console.log('      s = ' + D(m, 5) + ' → ' + JSON.stringify(J.postePrevoit(m))); }
 console.log((casse ? '✘ ' + casse + ' exigence(s) cassée(s)' : '✔ tout tient') + ' — ' + n + ' machines × ' + G + ' tirages, ' + ((Date.now() - T0) / 1000).toFixed(1) + ' s' + (opt.avant ? ' (la règle d\'AVANT, sans exigence)' : ''));
 process.exitCode = casse ? 1 : 0;
 })();

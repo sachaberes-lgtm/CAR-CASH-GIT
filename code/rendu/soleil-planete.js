@@ -598,9 +598,11 @@ const POSTE_BANC=[7,10]; /* le banc du processeur (ms) : au-delà du 1er seuil l
    LE TROU : à la 1re visite la carte n'était connue que par son NOM. Un nom inconnu (une AMD FirePro W4100 de 2014) ou masqué par le navigateur (Firefox, Safari) partait au MAXIMUM ; une puce Intel « HD », ALLÉGÉE,
    restait trop lourde. MESURÉ (outils/banc-pc/lent.cjs, 1920×1080, nuages, première course) : 48 secondes sur 49 sous 25 images/s pour la première, 24 sur 31 pour la seconde.
    · `posteForte` : les familles qui tiennent le maximum à coup sûr ne sont jamais mesurées, rien ne change pour elles ;
-   · `posteCarte` : les autres (connues comme faibles, inconnues, masquées) dessinent pendant ~0,1 s, sous l'écran d'attente, une toile de 512×512 que personne ne voit, avec le genre de travail du jeu (des lectures de
-     texture enchaînées, un mélange additif) : des ms par million de pixels. Rien si l'onglet est caché ou si le navigateur arrondit son horloge ;
-   · `postePrevoit` en tire l'image de départ : tous les pixels, ou ce qu'il en faut pour tenir 60 images/s, ou 30 régulières. Le pilote de course (moteur/poste-juge.js) corrige ensuite, dans les deux sens.
+   · `POSTE_PUCES` : ce que coûte le jeu à chaque famille courante (deux puces mesurées, les autres d'après leurs caractéristiques) ;
+   · `posteCarte` : la puce dessine pendant 0,1 à 0,3 s, sous l'écran d'attente, une image de 512×512 que personne ne voit, avec le mélange de travail du jeu (des lectures et des mélanges d'images en demi-flottants, du bruit
+     calculé) : des ms par million de pixels. Rien si l'onglet est caché ou si le navigateur arrondit son horloge. Elle corrige la famille de 40 % au plus (une puce intégrée au repos se mesure deux fois trop lente, une carte prise
+     par un autre programme aussi) et décide seule pour un nom inconnu ou masqué ;
+   · `postePrevoit` en tire l'image de départ : tous les pixels, ou ce qu'il en faut pour tenir 60 images/s. Le pilote de course (moteur/poste-juge.js) corrige ensuite, dans les deux sens.
    La mesure se refait aux trois premières visites et la MEILLEURE est gardée (un autre programme occupait peut-être la carte). Ce que la course a appris passe avant elle.
    UN PORTABLE À DEUX PUCES : `powerPreference` demande la puissante, mais c'est le système qui choisit (sous Windows, Chrome tourne tout entier sur une seule carte, réglée par « Paramètres graphiques » ou par la batterie).
    Le nom de la puce est donc relu à CHAQUE visite (~5 ms), et ce qui est appris est rangé PAR PUCE (`autres`) : la visite sur la puce Intel ne dégrade plus celle sur la GeForce.
@@ -608,27 +610,38 @@ const POSTE_BANC=[7,10]; /* le banc du processeur (ms) : au-delà du 1er seuil l
 const POSTE_NEUF=!TEL_NATIF&&!/[?&]sans=[^&]*\bdetectpc\b/.test(location.search);
 const POSTE_FORTES=/\bRTX\b|GeForce GTX (1[06]\d\d|9[5-8]0(?! ?M)|TITAN)|\bTITAN (X|V)\b|Quadro (P[2-6]\d{3}|GV)|Radeon(\(TM\))? RX (4[78]0|5[6-9]0|5[5-7]\d\d|6[4-9]\d\d|7\d{3}|9\d{3}|Vega (?!(3|6|7|8|9|10|11)\b))|Radeon Pro (W?[5-7]\d{3}|Vega|5[6-8]\d\b)|Radeon VII|Arc(\(TM\))? [AB]\d{3}|Apple M\d/i;
 function posteForte(p){return POSTE_FORTES.test(p)&&!/, or similar$/.test(p);} /* « , or similar » : Firefox range toute une génération sous un seul nom (« GeForce GTX 980 » = toute NVIDIA depuis 2014, les plus petites comprises) : on mesure */
+const POSTE_PUCES=[ /* [ s, famille ] — s : ms par (0,6 + Mpx) d'une image des nuages au MAX (voir postePrevoit) ; la première qui convient. MESURÉES : Intel P530 (9,6) et FirePro W4100 (11,5) ; les autres : estimées d'après leurs caractéristiques */
+  [3.2,/Iris\S* Xe/i],[1.8,/Intel\S* Arc/i],[5.5,/Iris\S* (Plus|Pro)|Iris\S* Graphics 5[45]0/i],[7.5,/Iris/i],[6.5,/UHD Graphics 7[57]0/i],[9,/UHD Graphics 730/i],[13,/UHD Graphics 710/i],[9.6,/HD Graphics P?(5[23]0|6[23]0)\b/i],
+  [16,/HD Graphics (5[13]5|61[57])\b/i],[19,/HD Graphics (510|610)\b/i],[28,/HD Graphics (40[05]|50[05]|60[05])\b/i],[9,/HD Graphics [56]000/i],[12,/HD Graphics (5[56]00|P?4[67]00)/i],[18,/HD Graphics (4[24]00|5300)/i],[22,/HD Graphics P?4000/i],[45,/HD Graphics [23][05]00/i],
+  [4.5,/Vega (9|10|11)\b/i],[6,/Vega [678]\b/i],[11,/Vega [35]\b/i],[2.5,/Radeon\S* [678][4-9]0M/i],[12,/Radeon\S* R7 Graphics/i],[16,/Radeon\S* R[56] Graphics/i],[35,/Radeon\S* R[234] Graphics/i],[50,/Radeon\S* HD (6[23]\d0|7[23]\d0|8[2345]\d0)/i],
+  [9,/Radeon\S* (R7 2[45]0|HD 77[57]0)/i],[5,/RX 550|Radeon\S* (Pro WX [23]1|5[34]0)/i],[11.5,/FirePro W4100/i],[17,/FirePro W2100/i],
+  [3.8,/GT 1030|MX[12]50/i],[5.5,/MX1[13]0|9[45]0MX/i],[2.8,/MX[345]\d0/i],[3.6,/GTX? (750|660|9[56]0M)/i],[6.5,/GTX? 650|9[34]0M/i],[13,/GT 7[34]0|9[12]0M|8[1234]0M/i],[20,/GT (710|6[0-3]0)|GeForce 7[01]0/i],[14,/Quadro K[46]\d\d|GT 64\d/i],[7.5,/Quadro K[12]\d{3}/i],[4,/Quadro P[4-6]\d\d/i]];
+const POSTE_K=3.3; /* s = 3,3 × la mesure de posteCarte (MESURÉ sur les deux puces) */
+function posteVitesse(p,m){ /* la vitesse s d'une puce d'après son nom et sa mesure ; 0 = on ne sait pas */
+  let f=0;if(!/, or similar$/.test(p))for(const x of POSTE_PUCES)if(x[1].test(p)){f=x[0];break;}
+  return !(m>0)?f:f?Math.max(f/1.4,Math.min(f*1.4,POSTE_K*m)):POSTE_K*m/1.25;} /* un nom inconnu : 25 % de doute en faveur de la belle image, la course corrige en deux secondes */
 function posteCarte(g,max){ /* g : un contexte WebGL 2 jetable. Rend des ms par million de pixels, ou null si rien de sûr */
   try{if(!g||!g.createVertexArray)return null;const now=function(){return performance.now();},T0=now();let gr=0;for(let i=0;i<4e5&&!gr;i++)gr=now()-T0;if(!(gr>0)||gr>3)return null; /* l'horloge arrondie à 16 ou 100 ms (Firefox, « résister au pistage ») : aucune mesure */
+    if(!g.getExtension('EXT_color_buffer_float')&&!g.getExtension('EXT_color_buffer_half_float'))return null;
     const N=512,V='#version 300 es\nout vec2 v;void main(){v=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;gl_Position=vec4(v*2.-1.,0.,1.);}',
-      F='#version 300 es\nprecision highp float;uniform sampler2D t;uniform float u;in vec2 v;out vec4 o;void main(){vec3 c=vec3(u);vec2 p=v*3.;for(int i=0;i<24;i++){vec4 a=textureLod(t,p,0.);p+=a.xy*.013+vec2(.017,.011);c+=a.rgb*(.5+.5*sin(p.x*3.+a.a));}o=vec4(c/240.,1.);}'; /* textureLod : avec texture(), Direct3D déroule la boucle et compile en 0,45 s au lieu de 0,06 */
+      F='#version 300 es\nprecision highp float;uniform sampler2D t;uniform float u;in vec2 v;out vec4 o;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){vec3 c=vec3(u);for(int i=-6;i<=6;i++)c+=textureLod(t,v+vec2(float(i)*.0031,0.),0.).rgb*.06;float s=0.,a=.5;vec2 p=v*9.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+1.7;a*=.55;}o=vec4(c*s*.01,1.);}'; /* textureLod : avec texture(), Direct3D déroule la boucle et compile en 0,45 s au lieu de 0,06 */
     const p=g.createProgram();for(const q of [[g.VERTEX_SHADER,V],[g.FRAGMENT_SHADER,F]]){const x=g.createShader(q[0]);g.shaderSource(x,q[1]);g.compileShader(x);g.attachShader(p,x);}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return null;
-    const b=new Uint8Array(262144);let h=7;for(let i=0;i<b.length;i++){h=(Math.imul(h,1103515245)+12345)|0;b[i]=h>>>16;}
-    const tex=function(w,d){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,w,0,g.RGBA,g.UNSIGNED_BYTE,d);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);return t;};
-    const bruit=tex(256,b),cible=tex(N,null);g.bindFramebuffer(g.FRAMEBUFFER,g.createFramebuffer());g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,cible,0);
-    g.bindTexture(g.TEXTURE_2D,bruit);g.useProgram(p);g.viewport(0,0,N,N);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE); /* additif : une puce à tuiles ne peut pas jeter les couches recouvertes */
-    const u=g.getUniformLocation(p,'u'),px=new Uint8Array(4),tour=function(n){const t=now();for(let i=0;i<n;i++){g.uniform1f(u,i*1e-4);g.drawArrays(g.TRIANGLES,0,3);}g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);return now()-t;};
+    const tex=function(){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA16F,N,N,0,g.RGBA,g.HALF_FLOAT,null);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);return t;};
+    const lue=tex(),cible=tex();g.bindFramebuffer(g.FRAMEBUFFER,g.createFramebuffer());g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,cible,0);if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)return null;
+    g.bindTexture(g.TEXTURE_2D,lue);g.useProgram(p);g.viewport(0,0,N,N);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE); /* additif : une puce à tuiles ne peut pas jeter les couches recouvertes */
+    const u=g.getUniformLocation(p,'u'),px=new Float32Array(4),tour=function(n){const t=now();for(let i=0;i<n;i++){g.uniform1f(u,i*1e-4);g.drawArrays(g.TRIANGLES,0,3);}g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,px);return now()-t;};
     tour(1);let base=1e9;for(let i=0;i<3;i++)base=Math.min(base,tour(0));
-    const seuil=Math.max(4,gr*8);let n=1,m=1e9,t=0;for(;;){t=tour(n)-base;if(t>=seuil||n>=256||now()-T0>400)break;n*=t<seuil*.25?4:2;}m=t;
-    const T1=now();let mieux=T1;for(let k=0;k<40;k++){const a=now();if(a-T1>(max||60)&&a-mieux>40||a-T1>250)break;t=tour(n)-base;if(t<m*.95)mieux=now();if(t<m)m=t;} /* une puce au repos met jusqu'à 0,1 s à prendre sa vitesse : on continue tant que les tours raccourcissent */
-    return m>0?+(m/n/(N*N/1e6)).toFixed(2):null;}catch(e){return null;}}
-/* ce que la carte tiendra en course, d'après sa mesure m. LE MODÈLE, calé au banc (coût d'une image de course contre m, nuages, 1920×1080) : coût ≈ 1,2 × m × (0,6 + Mpx) — les 0,6 sont ce qui ne dépend pas de la résolution (ombre, sommets, halo).
-   Rend { r : régime, mpx : pixels de départ en millions (0 = tous), per : cadence en ms (0 = 60 images/s) }. Près de la limite, on part au maximum : le pilote vérifie en deux secondes, il ne faut rien retirer à une machine qui tient. */
-function postePrevoit(m){const e=innerWidth*innerHeight*Math.pow(devicePixelRatio||1,2)/1e6,px=e>=4.5?2:Math.min(e,3.2),s=1.2*m,p60=13.5/s-.6,p30=28/s-.6;
-  if(p60>=.8*px)return {r:3,mpx:0,per:0};
-  if(p60>=.41*px)return {r:3,mpx:+p60.toFixed(2),per:0};
-  if(p30>=.41*px)return {r:m>16?1:2,mpx:p30>=px?0:+p30.toFixed(2),per:33.3};
-  return {r:m>30?0:1,mpx:+Math.max(.2,p30).toFixed(2),per:33.3};}
+    const seuil=Math.max(4,gr*8);let n=1,t=0;for(;;){t=tour(n);base=Math.min(base,tour(0));if(t-base>=seuil||n>=256||now()-T0>400)break;n*=t-base<seuil*.25?4:2;}
+    let m=t;const T1=now();let mieux=T1;for(let k=0;k<60;k++){const a=now();if(a-T1>(max||60)&&a-mieux>40||a-T1>250)break;t=tour(n);if(t<m*.95)mieux=now();if(t<m)m=t;if(k%3===1)base=Math.min(base,tour(0));} /* une puce au repos met jusqu'à 0,1 s à prendre sa vitesse : on continue tant que les tours raccourcissent. À vide et chargée TOUR À TOUR : un autre programme qui occupe la carte retarde les deux de la même façon */
+    m-=base;return m>=.5*seuil?+(m/n/(N*N/1e6)).toFixed(2):null;}catch(e){return null;}} /* moins de la moitié du travail prévu : la carte était prise, cette mesure ne dit rien */
+/* ce que la puce tiendra en course, d'après sa vitesse s. LE MODÈLE (MESURÉ le 24/12/2026 sur les sept cartes du jeu, 1920×1080, FirePro W4100 et Intel P530) : une image des nuages au MAX coûte s × (0,6 + Mpx) ms
+   (0,6 : ce qui ne dépend pas de la résolution — ombre, sommets, halo) ; le canyon, la plus lourde après Jade, 1,3 fois plus ; un pixel coûte 0,8 à l'ALLÉGÉ, 0,7 au LÉGER, 0,65 au MINIMUM.
+   LE RÉGIME : le plus haut où le canyon tient 60 images/s sans descendre sous 64 % de sa définition (Jade y tient alors 30 régulières) ; le LÉGER tant que Jade y tient 30. Au MAX une puce faible ne tiendrait que 30 images/s avec une image réduite ; au LÉGER elle
+   rend 60 avec presque tous ses pixels. r0 : le régime d'avant, quand s vient de la course — 20 % de tolérance de part et d'autre, un poste à la limite ne change pas d'image à chaque visite.
+   Rend { r : régime, mpx : les pixels qui tiennent 60 images/s sur une carte moyenne, en millions (0 = tous) }. */
+function postePrevoit(s,r0){const e=innerWidth*innerHeight*Math.pow(devicePixelRatio||1,2)/1e6,B=[.9,1.2,1.6,e>=4.5?2:3.2].map(function(x){return Math.min(x,e);}),W=[.65,.7,.8,1];
+  let r=3;while(r>0&&(r>1?1.3*W[r]*s*(.6+.41*B[r])/14.2:2.4*W[r]*s*(.6+.25*B[r])/28.3)>(r0==null?1:r0>=r?1.2:.85))r--;
+  const x=14.7/(1.15*W[r]*s)-.6;return {r:r,mpx:x>=.8*B[r]?0:+Math.max(.41*B[r],x).toFixed(2)};}
 function postePuce(a,p){ /* la puce de cette visite n'est pas celle de la dernière : on range ce qui était appris sous son nom, on reprend ce qu'on savait de celle-ci */
   if(!a||!p||!a.puce||a.puce===p)return a;const A=a.autres||{},v={};for(const k in a)if(k!=='autres'&&k!=='v'&&k!=='t')v[k]=a[k];
   const n=Object.assign({v:1,puce:p,banc:a.banc,bv:a.bv},A[p]||{});delete A[p];A[a.puce]=v;const C=Object.keys(A);while(C.length>3)delete A[C.shift()];n.autres=A;n.t=Date.now();
@@ -636,7 +649,7 @@ function postePuce(a,p){ /* la puce de cette visite n'est pas celle de la derni�
 function posteLit(){try{const a=JSON.parse(localStorage.getItem('cashcarPoste')||'null');return a&&a.v===1?a:null;}catch(e){return null;}}
 function posteEcrit(o){try{const a=Object.assign(posteLit()||{v:1},o,{t:Date.now()});localStorage.setItem('cashcarPoste',JSON.stringify(a));return a;}catch(e){return null;}}
 const POSTE=(function(){
-  const P={pc:!TEL_NATIF,auto:false,r:3,pal:2,allege:false,src:'défaut',puce:'',logiciel:false,faible:false,coeurs:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,banc:null,appris:null,k0:0,carte:null,mpx0:0,per0:0};
+  const P={pc:!TEL_NATIF,auto:false,r:3,pal:2,allege:false,src:'défaut',puce:'',logiciel:false,faible:false,coeurs:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,banc:null,appris:null,k0:0,carte:null,vit:0,mpx0:0};
   const q=location.search;
   if(!P.pc){P.src='téléphone';return P;}
   if(/[?&]poste=max\b/.test(q)){P.src='?poste=max';return P;}
@@ -664,24 +677,24 @@ const POSTE=(function(){
   let haute=false;try{const s9=JSON.parse(localStorage.getItem('cashcarSave')||'null');haute=!!(s9&&s9.q==='haute'&&s9.qChoisi!==0);}catch(e){}
   if(force){P.r=+force[1];P.src='?poste';}
   else if(haute){P.r=3;P.src='IMAGE : HAUTE (choix du joueur)';}
-  else if(P.logiciel){P.r=0;P.src='rendu logiciel (pas de carte graphique)';}
-  else if(a&&a.src==='mesure'&&a.r>=0&&a.r<=3){P.r=a.r;P.src='appris en course';P.banc=a.banc!=null?a.banc:null;}
+  else if(P.logiciel){P.r=0;if(POSTE_NEUF)P.mpx0=.2; /* chaque pixel se calcule sur le processeur : au plus petit dès le départ */P.src='rendu logiciel (pas de carte graphique)';}
+  else if(a&&a.src==='mesure'&&a.r>=0&&a.r<=3){P.r=a.r;P.src='appris en course';P.banc=a.banc!=null?a.banc:null;if(POSTE_NEUF&&(a.vit>0||a.carte>0)){P.carte=a.carte||null;P.vit=a.vit>0?a.vit:posteVitesse(puce,a.carte);P.mpx0=P.vit>0?postePrevoit(P.vit,a.r).mpx:0;}}
   else{
     P.banc=(a&&a.banc!=null&&a.bv===2)?a.banc:POSTE_NEUF&&document.hidden?null:banc(); /* (2026-12-09) bv:2 = mesuré par le banc à 60 ms : les postes classés par l'ancien banc refont la mesure UNE fois */
     let r=3,pq=[];
     let m=null,nc=(a&&a.nc)|0;if(POSTE_NEUF&&!posteForte(puce)){m=a&&a.carte>0?a.carte:null;if(nc<3&&!document.hidden){const x=posteCarte(ctx,60);if(x>0){m=m?Math.min(m,x):x;nc++;}}}
-    if(m){const v=postePrevoit(m);P.carte=m;r=v.r;P.mpx0=v.mpx;P.per0=v.per;pq.push('carte '+m+' ms/Mpx');}
+    const vu=!!(a&&a.vit>0),vs=!POSTE_NEUF?0:vu?a.vit:posteForte(puce)?0:posteVitesse(puce,m);
+    let rg=null;if(vs>0){const v=postePrevoit(vs,vu&&a.rg!=null?a.rg:null);P.carte=m;P.vit=vs;r=rg=v.r;P.mpx0=v.mpx;pq.push('carte '+vs.toFixed(1)+(vu?' (vue en course)':m?' (mesure '+m+')':' (sa famille)'));} /* la vitesse vue EN COURSE (moteur/poste-juge.js) passe avant la mesure du chargement */
     else if(P.faible){r=2;pq.push('puce intégrée');}
     if(P.coeurs&&P.coeurs<=2){r=Math.min(r,1);pq.push(P.coeurs+' cœurs');}
     else if(P.coeurs&&P.coeurs<=4&&P.mem&&P.mem<=4&&!navigator.brave){r=Math.min(r,2);pq.push(P.coeurs+' cœurs, '+P.mem+' Go');} /* (2026-12-10, passe debug Vercel) BRAVE (boucliers par défaut) tire au hasard, à chaque session, les cœurs entre 4 et le vrai nombre et la mémoire entre 4 Go et la vraie : un PC de 8 cœurs et 8 Go tombait sur « 4 cœurs, 4 Go » une session sur dix et partait ALLÉGÉ. Sous Brave, le banc du processeur et la puce décident seuls */
     if(P.banc!=null&&P.banc>=POSTE_BANC[1]){r=Math.min(r,1);pq.push('banc '+P.banc+' ms');}
     else if(P.banc!=null&&P.banc>=POSTE_BANC[0]){r=Math.min(r,2);pq.push('banc '+P.banc+' ms');}
     P.r=r;P.src=pq.length?pq.join(' · '):'poste récent';
-    posteEcrit(Object.assign({r:r,src:'depart',puce:puce},P.banc==null&&POSTE_NEUF?{}:{banc:P.banc,bv:2},m?{carte:m,nc:nc}:{}));}
+    posteEcrit(Object.assign({r:r,src:'depart',puce:puce},P.banc==null&&POSTE_NEUF?{}:{banc:P.banc,bv:2},m?{carte:m,nc:nc}:{},rg!=null&&vu?{rg:rg}:{}));} /* rg : le régime tiré de la vitesse vue EN COURSE ; celui d'une mesure de chargement ne retient pas le suivant */
   if(ctx)try{const l=ctx.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}
   P.pal=[0,1,2,2][P.r];P.allege=P.r<=2;
-  if(POSTE_NEUF){if(a&&a.mr===P.r&&!force){P.mpx0=+a.mpx||0;P.per0=+a.per||0;P.k0=Math.max(0,Math.min(5,a.ke|0));}} /* (2026-12-24) ce que le pilote a tenu à la dernière course, dans ce régime, sur cette puce : on en repart */
-  else if(a&&a.k>0&&a.kr===P.r)P.k0=a.k|0; /* le cran où l'échelle s'était posée à la dernière course de ce régime : on en repart, sans les secondes de saccades du début */
+  if(!POSTE_NEUF&&a&&a.k>0&&a.kr===P.r)P.k0=a.k|0; /* (2026-12-24) sous le pilote, chaque carte du jeu a le sien : `cartes` */ /* le cran où l'échelle s'était posée à la dernière course de ce régime : on en repart, sans les secondes de saccades du début */
   try{document.documentElement.dataset.poste=String(P.r);}catch(e){}
   return P;})();
 function posteVu(r){ /* (appelé par palPuce) la carte graphique du VRAI contexte : si elle contredit celle retenue, on la note pour la prochaine visite */

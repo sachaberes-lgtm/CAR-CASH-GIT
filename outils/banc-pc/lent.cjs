@@ -13,7 +13,9 @@
    --sport=8131 : port fixe du serveur (pour une DEUXIÈME visite : même origine, même --profil, sans --oubli) · --visites=2 : la même chose d'un seul lancement, sans fermer Chrome.
    --luid=haut,bas : la carte graphique de Chrome sur un PC qui en a deux (--use-adapter-luid) · --cles=1 : la course au complet dans le JSON (chaque image : instant, durée).
    --fige=0,5,7,8,0 : au lieu de juger, fige l'échelle à chaque cran de la liste (dbgQual) pendant 3 s et relève le coût d'une image, processeur et carte graphique (dbgCout) : ce que rapporte chaque cran.
+   --passes=1 (avec --fige) : à chaque cran, le temps de carte graphique de chaque DESSIN (objet, matériau, cible), les plus chers d'abord : ce qui pèse vraiment, puce par puce.
    --lots="carte=jade&poste=3;carte=jade&poste=1" : plusieurs adresses à la suite dans le MÊME Chrome (une seule place prise), chacune comme --q ; avec --fige : le coût de chaque carte à chaque régime d'un seul lancement.
+   --lots="@adea2ec77 carte=nuages;carte=nuages" : un lot qui commence par @commit joue l'index.html de ce commit : AVANT et APRÈS alternés dans le même Chrome. Avec --oubli=1, chaque lot est une première visite.
    --attend=60 : minutes d'attente d'une place de navigateur (12 d'office).
    Chaque changement de réglage visible en course (cran, résolution, cadence) est daté : « réglages » du bilan, pour voir un va-et-vient.
    Un seul Chrome par lancement, une place prise par outils/banc-clignote/places.cjs ; BANC_PRIORITE=haute : priorité haute pour CE Chrome (la machine de Sacha est occupée par ses bots). */
@@ -35,10 +37,11 @@ const portLibre=()=>new Promise((ok,ko)=>{const s=net.createServer();s.on('error
 /* le jeu servi par le banc : VERSION PRINCIPALE, avec l'index.html d'un autre commit si --base= */
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp3':'audio/mpeg','.m4a':'audio/mp4','.woff2':'font/woff2','.webmanifest':'application/manifest+json','.wasm':'application/wasm'};
 async function sers(){const dos=path.join(RACINE,'VERSION PRINCIPALE');let index=null;
-  if(opt.base){const r=spawnSync('git',['show',opt.base+':VERSION PRINCIPALE/index.html'],{cwd:RACINE,maxBuffer:1<<28});if(r.status!==0)throw new Error('git show '+opt.base+' : '+String(r.stderr));index=r.stdout;}
+  const de=c=>{const r=spawnSync('git',['show',c+':VERSION PRINCIPALE/index.html'],{cwd:RACINE,maxBuffer:1<<28});if(r.status!==0)throw new Error('git show '+c+' : '+String(r.stderr));return r.stdout;},BASES={};
+  if(opt.base)index=de(opt.base);for(const l of LOTS||[]){const m=/^@([0-9a-f]{6,40}) /.exec(l);if(m&&!BASES[m[1]])BASES[m[1]]=de(m[1]);}
   const port=+(opt.sport||0)||await portLibre();
-  const srv=http.createServer((rq,rs)=>{let p='/';try{p=decodeURIComponent(rq.url.split('?')[0]);}catch(e){}if(p.endsWith('/'))p+='index.html';const f=path.join(dos,p);if(!f.startsWith(dos)){rs.writeHead(403);return rs.end();}
-    if(index&&p==='/index.html'){rs.writeHead(200,{'Content-Type':MIME['.html'],'Cache-Control':'no-store'});return rs.end(index);}
+  const srv=http.createServer((rq,rs)=>{let p='/';try{p=decodeURIComponent(rq.url.split('?')[0]);}catch(e){}if(p.endsWith('/'))p+='index.html';let idx=index;const mb=/^\/@([0-9a-f]{6,40})(\/.*)$/.exec(p);if(mb){p=mb[2];idx=BASES[mb[1]]||index;}const f=path.join(dos,p);if(!f.startsWith(dos)){rs.writeHead(403);return rs.end();}
+    if(idx&&p==='/index.html'){rs.writeHead(200,{'Content-Type':MIME['.html'],'Cache-Control':'no-store'});return rs.end(idx);}
     fs.readFile(f,(e,b)=>{if(e){rs.writeHead(404);return rs.end();}rs.writeHead(200,{'Content-Type':MIME[path.extname(f).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});rs.end(b);});});
   await new Promise((ok,ko)=>{srv.on('error',ko);srv.listen(port,'127.0.0.1',ok);});srv.unref();return 'http://127.0.0.1:'+port+'/index.html';}
 /* BANC_PRIORITE=haute (repris de outils/banc-trainees/cdp.cjs) : le Chrome de CE banc et ses fils en priorité haute, rien d'autre */
@@ -78,6 +81,15 @@ const SONDE="(function(){if(window.__fr)return 1;window.__fr=[];window.__frT=[];
   "return {n:n,ips:Math.round(n*1000/s),p50:+a[n>>1].toFixed(1),p95:+a[Math.min(n-1,(n*.95)|0)].toFixed(1),max:Math.round(a[n-1]),l25:Math.round(l25*100/n),l40:Math.round(l40*100/n),l100:l100,"+
   "nette:t(function(){var x=dbgNette();return {cran:x.cran,dpr:x.curDPR,cap:x.cap,px:x.px};}),cad:t(function(){var c=dbgCadence();return {on:c.on,w:c.w};}),poste:t(function(){return window.dbgPoste?dbgPoste():null;}),"+
   "cout:t(function(){var c=dbgCout();return c&&c.image?{image:c.image,cpu:c.cpu,gpu:c.gpu}:null;}),st:t(function(){var s=dbgState();return {started:s.started,gameOver:s.gameOver};})};};return 1;})()";
+/* --passes=1 : chaque dessin de three (renderBufferDirect) entouré d'un chronomètre de la carte, sur `n` images ; rend { images, total, liste : [ms par image, dessins par image, nom] } */
+const PASSES="(function(n){return new Promise(function(fin){var S=dbgScene(),R=S.rdr,gl=R.getContext(),x=gl.getExtension('EXT_disjoint_timer_query_webgl2');if(!x)return fin(null);var X=x.TIME_ELAPSED_EXT,o=R.renderBufferDirect,Q=[],F=0,d=0,ob=S.scene.onBeforeRender;"+
+  "function nom(g,m,b){var t=R.getRenderTarget(),w=t?t.width+'x'+t.height:'toile',p=b,h=[];while(p&&h.length<2){if(p.name)h.push(p.name);p=p.parent;}var u=m.uniforms?Object.keys(m.uniforms).filter(function(k){return !/^(fog|ambient|light|dir|spot|point|hemi|rect|diffuse|opacity|uv|alpha|spec|emiss|env|rough|metal)/i.test(k);}).slice(0,5).join(','):'',na=g.attributes&&g.attributes.position?g.attributes.position.count:0;"+
+  "return (m.name||m.type)+(m.transparent?' (transparent)':'')+' · '+(h.join(' < ')||b.type)+(b.isInstancedMesh?' ×'+b.count:'')+' · '+na+' sommets'+(u?' · '+u:'')+' · '+w;}"+
+  "S.scene.onBeforeRender=function(){var t=performance.now();if(t-d>4)F++;d=t;return ob.apply(this,arguments);};"+
+  "R.renderBufferDirect=function(c,s,g,m,b,r){if(!F||F>n||gl.getQuery(X,gl.CURRENT_QUERY))return o.apply(this,arguments);var q=gl.createQuery();gl.beginQuery(X,q);var v=o.apply(this,arguments);gl.endQuery(X);Q.push([q,nom(g,m,b)]);return v;};"+
+  "var t0=performance.now(),h=setInterval(function(){if(F<=n&&performance.now()-t0<20000)return;clearInterval(h);delete R.renderBufferDirect;if(R.renderBufferDirect!==o)R.renderBufferDirect=o;S.scene.onBeforeRender=ob;setTimeout(function(){var A={},tot=0,im=Math.min(F,n);"+
+  "Q.forEach(function(a){if(!gl.getQueryParameter(a[0],gl.QUERY_RESULT_AVAILABLE))return;var v=gl.getQueryParameter(a[0],gl.QUERY_RESULT)/1e6;gl.deleteQuery(a[0]);tot+=v;var e=A[a[1]]||(A[a[1]]=[0,0]);e[0]+=v;e[1]++;});"+
+  "fin({images:im,total:+(tot/im).toFixed(2),liste:Object.keys(A).map(function(k){return [+(A[k][0]/im).toFixed(2),+(A[k][1]/im).toFixed(1),k];}).sort(function(a,b){return b[0]-a[0];}).slice(0,40)});},900);},60);});})";
 function ligne(nom,f){if(!f)return nom+' : rien';const n=f.nette||{},p=f.poste;
   return nom.padEnd(16)+String(f.ips).padStart(3)+' i/s · médiane '+String(f.p50).padStart(5)+' · p95 '+String(f.p95).padStart(5)+' · max '+String(f.max).padStart(4)+' ms · >25 ms '+String(f.l25).padStart(3)+' % · >40 ms '+String(f.l40).padStart(3)+' % · cran '+n.cran+' · dpr '+n.dpr+'/'+n.cap+' ('+(n.px/1e6).toFixed(2)+' Mpx)'+(f.cad&&f.cad.on?' · CALÉ 30':'')+(f.cad?' · travail '+f.cad.w+' ms':'')+(p?' · régime '+p.r+' juge '+JSON.stringify(p.juge):'');}
 function resumeCpu(prof){const self={},byId={};for(const n of prof.nodes)byId[n.id]=n;const dt=prof.timeDeltas||[];const cnt={};
@@ -103,10 +115,10 @@ function lisCourse(T,t0,reg){const S=[];for(let i=0;i<T.length;i+=2){const s=Mat
   const t=await putJson('http://127.0.0.1:'+PORT+'/json/new?about:blank');
   const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise((ok,ko)=>{ws.onopen=ok;ws.onerror=ko;});
   const p=new Page(ws);await p.call('Runtime.enable');await p.call('Page.enable');await p.call('Network.enable');await p.call('Network.setBypassServiceWorker',{bypass:true});
-  await p.call('Page.addScriptToEvaluateOnNewDocument',{source:SEME+(opt.oubli==='1'?"try{if(!sessionStorage.ccOubli){sessionStorage.ccOubli=1;localStorage.removeItem('cashcarPoste');}}catch(e){}":'')}); /* --oubli=1 : ce que le jeu a appris sur ce poste est effacé au 1er chargement (classement de 1re visite) */
+  await p.call('Page.addScriptToEvaluateOnNewDocument',{source:SEME+(opt.oubli==='1'&&LOTS?"try{localStorage.removeItem('cashcarPoste');}catch(e){}":opt.oubli==='1'?"try{if(!sessionStorage.ccOubli){sessionStorage.ccOubli=1;localStorage.removeItem('cashcarPoste');}}catch(e){}":'')}); /* --oubli=1 : ce que le jeu a appris sur ce poste est effacé au 1er chargement (classement de 1re visite) */
   if(CPUX>1)await p.call('Emulation.setCPUThrottlingRate',{rate:CPUX}); /* AVANT le chargement : le classement du poste (banc du processeur) voit le processeur lent */
   for(let vis=1;vis<=VISITES;vis++){if(vis>1){R.fen=[];await p.call('Page.navigate',{url:'about:blank'});await dort(1500);console.log('--- '+(LOTS?LOTS[vis-1]:'VISITE '+vis));}
-  if(LOTS){URLF=URL0+(URL0.indexOf('?')<0?'?':'&')+'intro=ancien&attente=0&'+LOTS[vis-1]+(opt.q?'&'+opt.q:'');if(vis===1)console.log('--- '+LOTS[0]);}
+  if(LOTS){const ml=/^@([0-9a-f]{6,40}) (.*)$/.exec(LOTS[vis-1]),u0=ml?URL0.replace('/index.html','/@'+ml[1]+'/index.html'):URL0;URLF=u0+(u0.indexOf('?')<0?'?':'&')+'intro=ancien&attente=0&'+(ml?ml[2]:LOTS[vis-1])+(opt.q?'&'+opt.q:'');if(vis===1)console.log('--- '+LOTS[0]);}
   const t0=Date.now();await p.call('Page.navigate',{url:URLF});
   await dort(400);const ok=await p.attendF("window.__gameReady&&typeof window.dbgScene==='function'&&typeof window.dbgPalier==='function'&&location.href.indexOf('about:')!==0&&(!window.__ccCharge||__ccCharge())",300000,300); /* dans le JEU (evF vise la colonne) : prêt ET crochets posés ET chargement fini (sinon la course part sur la piste du menu : note de la session « canyon ») */R.pret_ms=Date.now()-t0;
   console.log('['+TAG+'] gpu='+GPU+' cpu÷'+CPUX+' '+W+'×'+H+' · prêt en '+R.pret_ms+' ms ('+(ok?'ok':'JAMAIS PRÊT')+')');
@@ -128,7 +140,8 @@ function lisCourse(T,t0,reg){const S=[];for(let i=0;i<T.length;i+=2){const s=Mat
     await dort(6000);try{await p.evF('dbgSable(true)');}catch(e){}R.fige=[];
     for(const k of opt.fige.split(',')){await p.evF('dbgQual('+k+')');await dort(700);await p.evF('dbgCout(1);__frLit()');await dort(3000);const f=await p.evF('__frLit()'),c=await p.evF('dbgCout()');await p.evF('try{dbgAuto(true,0)}catch(e){}');
       const o={cran:+k,ips:f&&f.ips,p50:f&&f.p50,gpu:c.gpu&&c.gpu.p50,gpu90:c.gpu&&c.gpu.p90,cpu:c.cpu&&c.cpu.p50,px:c.px,ombre:c.ombre,appels:c.image&&c.image.calls,tris:c.image&&c.image.tris,chrono:c.chrono};R.fige.push(o);
-      console.log('   cran '+k+' : '+o.ips+' i/s (médiane '+o.p50+' ms) · carte '+o.gpu+' ms (p90 '+o.gpu90+') · processeur '+o.cpu+' ms · '+(o.px/1e6).toFixed(2)+' Mpx · ombre '+o.ombre+' · '+o.appels+' appels, '+Math.round((o.tris||0)/1000)+' k triangles'+(o.chrono?'':' · (pas de chronomètre)'));}
+      console.log('   cran '+k+' : '+o.ips+' i/s (médiane '+o.p50+' ms) · carte '+o.gpu+' ms (p90 '+o.gpu90+') · processeur '+o.cpu+' ms · '+(o.px/1e6).toFixed(2)+' Mpx · ombre '+o.ombre+' · '+o.appels+' appels, '+Math.round((o.tris||0)/1000)+' k triangles'+(o.chrono?'':' · (pas de chronomètre)'));
+      if(opt.passes==='1'){try{await p.evF('dbgCout(0);1');await dort(250); /* un seul chronomètre à la fois */const q=await p.evF(PASSES+'(12)',40000);o.passes=q;if(q){console.log('      dessins : '+q.total+' ms par image sur '+q.images+' images');for(const l of q.liste.slice(0,+(opt.montre||22)))console.log('      '+String(l[0]).padStart(6)+' ms  ×'+String(l[1]).padEnd(5)+l[2].slice(0,170));}await p.evF('__frLit()');}catch(e){console.log('      (dessins illisibles : '+e.message.slice(0,120)+')');}}}
     if(LOTS){(R.lots||(R.lots=[])).push({q:LOTS[vis-1],poste:R.poste&&R.poste.r,fige:R.fige});fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));if(vis<VISITES)continue;}
     fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));try{await Promise.race([p.call('Browser.close'),dort(4000)]);await dort(1000);}catch(e){}tueChrome();process.exit(0);}
   for(let s=5;s<=DUREE;s+=5){await dort(5000);let f=null;try{f=await p.evF('__frLit()',20000);}catch(e){console.log('   (lecture ratée : '+e.message.slice(0,80)+')');continue;}
@@ -147,7 +160,7 @@ function lisCourse(T,t0,reg){const S=[];for(let i=0;i<T.length;i+=2){const s=Mat
   if(M.length){const moy=k=>Math.round(M.reduce((s,x)=>s+x.f[k],0)/M.length*10)/10;R.bilan={ips:moy('ips'),p50:moy('p50'),p95:moy('p95'),l25:moy('l25'),l40:moy('l40')};
     console.log('BILAN ['+TAG+'] 2e moitié : '+R.bilan.ips+' i/s · médiane '+R.bilan.p50+' ms · p95 '+R.bilan.p95+' ms · images > 25 ms '+R.bilan.l25+' % · > 40 ms '+R.bilan.l40+' %');}
   try{const pf=await p.evF('window.dbgPoste?dbgPoste():null');if(pf){R.posteFin=pf;console.log('   POSTE à la fin : juge '+JSON.stringify(pf.juge)+' · appris '+JSON.stringify(pf.appris));}}catch(e){}
-  R.visites.push({pret_ms:R.pret_ms,poste:R.poste,posteFin:R.posteFin,course:R.course,bilan:R.bilan,charge:R.charge});}
+  R.visites.push({q:LOTS?LOTS[vis-1]:opt.q||'',images:opt.cles==='1'?R.images:undefined,pret_ms:R.pret_ms,poste:R.poste,posteFin:R.posteFin,course:R.course,bilan:R.bilan,charge:R.charge});if(LOTS)fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));}
   if(p.erreurs.length)console.log('erreurs : '+[...new Set(p.erreurs)].slice(0,6).join(' | '));R.erreurs=[...new Set(p.erreurs)];
   fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));
   try{await Promise.race([p.call('Browser.close'),dort(4000)]);await dort(1500);}catch(e){} /* fermeture PROPRE : tué net, Chrome perd les dernières écritures de localStorage (le régime appris) */

@@ -270,7 +270,7 @@ const MENU_MAX=/[?&]menu=max\b/.test(location.search);
 PAL.B.vhdDprTel=[2,2,2];PAL.B.vhdOmbreTel=[1024,1024,1024];
 /* (2026-12-24) LA VITRINE D'UN ORDINATEUR MODESTE : l'accueil partait à 4,2 Mpx et une ombre 2048 sur toutes les machines, puis perdait 20 % toutes les 1,5 s. Une carte qui ne tient pas tous les pixels en course (mesurée ou apprise :
    POSTE.mpx0, voir postePrevoit) y part à 1,6 fois ce qu'elle tient ; les autres : inchangé. Le filet reste par-dessus, dans les deux sens. */
-function posteVitrine(){return POSTE_NEUF&&POSTE.auto&&POSTE.mpx0>0?Math.min(VHD_PX_PC,Math.max(.6e6,POSTE.mpx0*1.6e6)):VHD_PX_PC;}
+function posteVitrine(){const m=POSTE_NEUF&&POSTE.auto?POSTE.mpx0||[.9,1.2,1.6,0][POSTE.r]:0;return m>0?Math.min(VHD_PX_PC,Math.max(.6e6,m*1.6e6)):VHD_PX_PC;}
 function vhdDpr(){ const px=Math.max(1,innerWidth*innerHeight),v9=PRF.on&&PRF.pc?PRF.T.vhd[PRF.nMax]:null /* (2026-11-14, PROFIL) image PC : la vitrine dans le budget de la classe */,bud=v9?v9.px:TEL_NATIF?PAL.b('vhdPx',3.2e6):posteVitrine(); // (2026-10-14) le budget du téléphone se taille sur son palier (voir LE DÉPART AU BON CRAN)
   return Math.max(DPR_CAP,Math.min(devicePixelRatio*(TEL_NATIF||VHE_MODE||(window.CC_DPR_CADRE&&/[?&]vhd15=0\b/.test(location.search))?1:1.5),Math.sqrt(bud/px),(TEL_NATIF&&!MENU_MAX)?(v9?v9.dpr:PAL.b('vhdDprTel',2)):4));} /* (2026-10-24, passe perf PC) `?vhdecran=1|2` : sans le ×1,5 sur l'ordi (voir LA VITRINE À LA MESURE DE L'ÉCRAN) */
 function vhdAniso(on){ const m=renderer.capabilities.getMaxAnisotropy(),n=on?m:Math.min(IMG_TEL?4:8,m); /* (2026-11-14) IMG_TEL : l'image PC du profil a l'anisotropie de l'ordi */
