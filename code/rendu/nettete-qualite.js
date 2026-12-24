@@ -65,7 +65,7 @@ function qlSonde(){ try{ const g9=renderer.getContext();
    BARRIÈRE (fenceSync) posée en fin d'image, relue sans bloquer toutes les ~2 ms ; la durée = du début de l'image au moment où la puce a fini
    (un peu plus longue que la vraie, de la latence du minuteur : l'échelle QL en est un peu plus prudente). L'ordi garde l'ancienne sonde.
    `?sonde=ancien` : readPixels partout, comme avant. `dbgBarriere()` : l'état (dbgSonde existe déjà : la sonde elle-même). */
-const QL_BARRIERE=ALLEGE&&!/[?&]sonde=ancien\b/.test(location.search)&&!!(renderer.capabilities&&renderer.capabilities.isWebGL2);
+const QL_BARRIERE=ALLEGE&&!(POSTE_NEUF&&POSTE.auto)/* (2026-12-24) l'ordinateur sans chronomètre (Firefox, Safari) garde readPixels à tous les régimes : cinq images, seulement quand le jeu est déjà en retard, et la valeur est juste */&&!/[?&]sonde=ancien\b/.test(location.search)&&!!(renderer.capabilities&&renderer.capabilities.isWebGL2);
 function qlSondeBarriere(g9){const S=QLR.S,t0=QLR.t0;let sy=null;try{sy=g9.fenceSync(g9.SYNC_GPU_COMMANDS_COMPLETE,0);g9.flush();}catch(e){sy=null;}
   if(!sy){QLR.sN=0;return;}QLR.sN--;S.pend++;
   const pas=function(){let ok=false;try{ok=g9.getSyncParameter(sy,g9.SYNC_STATUS)===g9.SIGNALED;}catch(e){ok=true;}

@@ -13,6 +13,8 @@
    --sport=8131 : port fixe du serveur (pour une DEUXIÈME visite : même origine, même --profil, sans --oubli) · --visites=2 : la même chose d'un seul lancement, sans fermer Chrome.
    --luid=haut,bas : la carte graphique de Chrome sur un PC qui en a deux (--use-adapter-luid) · --cles=1 : la course au complet dans le JSON (chaque image : instant, durée).
    --fige=0,5,7,8,0 : au lieu de juger, fige l'échelle à chaque cran de la liste (dbgQual) pendant 3 s et relève le coût d'une image, processeur et carte graphique (dbgCout) : ce que rapporte chaque cran.
+   --lots="carte=jade&poste=3;carte=jade&poste=1" : plusieurs adresses à la suite dans le MÊME Chrome (une seule place prise), chacune comme --q ; avec --fige : le coût de chaque carte à chaque régime d'un seul lancement.
+   --attend=60 : minutes d'attente d'une place de navigateur (12 d'office).
    Chaque changement de réglage visible en course (cran, résolution, cadence) est daté : « réglages » du bilan, pour voir un va-et-vient.
    Un seul Chrome par lancement, une place prise par outils/banc-clignote/places.cjs ; BANC_PRIORITE=haute : priorité haute pour CE Chrome (la machine de Sacha est occupée par ses bots). */
 const {spawn,spawnSync,exec}=require('child_process'),fs=require('fs'),path=require('path'),os=require('os'),http=require('http'),net=require('net');
@@ -21,7 +23,7 @@ const ARGS=process.argv.slice(2).filter(a=>!a.startsWith('--'));
 const opt={};for(const a of process.argv.slice(2)){const m=/^([a-z0-9]+)=(.*)$/.exec(a.replace(/^--/,''));if(a.startsWith('--')&&m)opt[m[1]]=m[2];}
 const RACINE=path.join(__dirname,'..','..');
 let URL0=ARGS[0]||'';
-const W=+(opt.w||1920),H=+(opt.h||1080),DUREE=+(opt.duree||60),TAG=opt.tag||'lent',GPU=opt.gpu||'d3d11',CPUX=+(opt.cpux||1),MENU=+(opt.menu||0),VISITES=+(opt.visites||1);
+const W=+(opt.w||1920),H=+(opt.h||1080),DUREE=+(opt.duree||60),TAG=opt.tag||'lent',GPU=opt.gpu||'d3d11',CPUX=+(opt.cpux||1),MENU=+(opt.menu||0),LOTS=opt.lots?opt.lots.split(';').filter(Boolean):null,VISITES=LOTS?LOTS.length:+(opt.visites||1);
 let PORT=+(opt.port||0),URLF='';
 const dort=ms=>new Promise(r=>setTimeout(r,ms));
 const HERE=process.env.CC_BANC_DIR||path.join(os.tmpdir(),'cc-banc-pc'),UDD=path.join(HERE,'profil-lent-'+(opt.profil||GPU));
@@ -45,7 +47,7 @@ function priorite(pid){if(process.platform!=='win32'||process.env.BANC_PRIORITE!
   tour();for(const d of [1500,4000,8000,15000,30000]){const t=setTimeout(tour,d);if(t.unref)t.unref();}}
 let chrome=null;
 async function lanceChrome(){
-  await require('../banc-clignote/places.cjs').prendre(); /* (2026-12-24) au plus trois Chrome de banc à la fois sur la machine */
+  await require('../banc-clignote/places.cjs').prendre(+(opt.attend||12)); /* (2026-12-24) au plus trois Chrome de banc à la fois sur la machine */
   if(!PORT)PORT=await portLibre();
   const a=['--headless=new','--remote-debugging-port='+PORT,'--user-data-dir='+UDD,'--no-first-run','--no-default-browser-check','--window-size='+W+','+H,'--force-device-scale-factor='+(opt.dsf||'1'),
     '--autoplay-policy=no-user-gesture-required','--enable-precise-memory-info','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--mute-audio','--hide-scrollbars',
@@ -103,12 +105,13 @@ function lisCourse(T,t0,reg){const S=[];for(let i=0;i<T.length;i+=2){const s=Mat
   const p=new Page(ws);await p.call('Runtime.enable');await p.call('Page.enable');await p.call('Network.enable');await p.call('Network.setBypassServiceWorker',{bypass:true});
   await p.call('Page.addScriptToEvaluateOnNewDocument',{source:SEME+(opt.oubli==='1'?"try{if(!sessionStorage.ccOubli){sessionStorage.ccOubli=1;localStorage.removeItem('cashcarPoste');}}catch(e){}":'')}); /* --oubli=1 : ce que le jeu a appris sur ce poste est effacé au 1er chargement (classement de 1re visite) */
   if(CPUX>1)await p.call('Emulation.setCPUThrottlingRate',{rate:CPUX}); /* AVANT le chargement : le classement du poste (banc du processeur) voit le processeur lent */
-  for(let vis=1;vis<=VISITES;vis++){if(vis>1){R.fen=[];await p.call('Page.navigate',{url:'about:blank'});await dort(1500);console.log('--- VISITE '+vis);}
+  for(let vis=1;vis<=VISITES;vis++){if(vis>1){R.fen=[];await p.call('Page.navigate',{url:'about:blank'});await dort(1500);console.log('--- '+(LOTS?LOTS[vis-1]:'VISITE '+vis));}
+  if(LOTS){URLF=URL0+(URL0.indexOf('?')<0?'?':'&')+'intro=ancien&attente=0&'+LOTS[vis-1]+(opt.q?'&'+opt.q:'');if(vis===1)console.log('--- '+LOTS[0]);}
   const t0=Date.now();await p.call('Page.navigate',{url:URLF});
   await dort(400);const ok=await p.attendF("window.__gameReady&&typeof window.dbgScene==='function'&&typeof window.dbgPalier==='function'&&location.href.indexOf('about:')!==0&&(!window.__ccCharge||__ccCharge())",300000,300); /* dans le JEU (evF vise la colonne) : prêt ET crochets posés ET chargement fini (sinon la course part sur la piste du menu : note de la session « canyon ») */R.pret_ms=Date.now()-t0;
   console.log('['+TAG+'] gpu='+GPU+' cpu÷'+CPUX+' '+W+'×'+H+' · prêt en '+R.pret_ms+' ms ('+(ok?'ok':'JAMAIS PRÊT')+')');
   if(p.erreurs.length)console.log('   erreurs au chargement : '+[...new Set(p.erreurs)].slice(0,5).join(' | '));
-  if(!ok){console.log('erreurs : '+p.erreurs.slice(-5).join(' | '));tueChrome();process.exit(2);}
+  if(!ok){console.log('erreurs : '+p.erreurs.slice(-5).join(' | '));if(LOTS)continue;tueChrome();process.exit(2);}
   R.palier=await p.evF("(function(){try{var q=dbgPalier();return q.nom+' ('+q.src+') '+q.puce;}catch(e){return '?';}})()");console.log('   '+R.palier);try{R.poste=await p.evF('window.dbgPoste?dbgPoste():null');if(R.poste)console.log('   POSTE : '+JSON.stringify(R.poste));}catch(e){}
   await dort(3000);await p.evF(SONDE);
   if(MENU>0){await p.evF('__frLit()');for(let s=5;s<=MENU;s+=5){await dort(5000);const f=await p.evF('__frLit()');R.fen.push({nom:'menu '+s,f:f});console.log(ligne('menu '+s+' s',f));}}
@@ -117,7 +120,7 @@ function lisCourse(T,t0,reg){const S=[];for(let i=0;i<T.length;i+=2){const s=Mat
   const dj=await p.evF("(function(){try{return window.dbgJouer?JSON.stringify(dbgJouer()):'';}catch(e){return 'erreur '+e.message;}})()");
   if(!dj)await p.evF("(function(){try{var b=document.getElementById('gPlayMain');if(b)b.click();}catch(e){}})()");
   const dep=await p.attendF('dbgState().started&&!dbgState().gameOver',90000,300);
-  if(!dep){console.log('course jamais partie · '+String(dj).slice(0,200)+' · erreurs : '+p.erreurs.slice(-5).join(' | '));tueChrome();process.exit(3);}
+  if(!dep){console.log('course jamais partie · '+String(dj).slice(0,200)+' · erreurs : '+p.erreurs.slice(-5).join(' | '));if(LOTS)continue;tueChrome();process.exit(3);}
   const T0=await p.evF('try{dbgAuto(true,0)}catch(e){};performance.now()');if(opt.cout==='1')await p.evF('try{dbgCout(1)}catch(e){}');await p.evF('__frLit()');const c0=os.cpus();
   if(opt.cpuprof==='1'){await dort(8000);await p.call('Profiler.enable');await p.call('Profiler.setSamplingInterval',{interval:500});await p.call('Profiler.start');await dort(12000);const pr=await p.call('Profiler.stop');const c9=resumeCpu(pr.profile);
     console.log('PROFIL CPU de la course ('+c9.totalMs+' ms sur 12 s) :');for(const [ms,k] of c9.top)console.log('   '+String(ms).padStart(6)+' ms  '+k);await p.evF('__frLit()');}
@@ -126,6 +129,7 @@ function lisCourse(T,t0,reg){const S=[];for(let i=0;i<T.length;i+=2){const s=Mat
     for(const k of opt.fige.split(',')){await p.evF('dbgQual('+k+')');await dort(700);await p.evF('dbgCout(1);__frLit()');await dort(3000);const f=await p.evF('__frLit()'),c=await p.evF('dbgCout()');await p.evF('try{dbgAuto(true,0)}catch(e){}');
       const o={cran:+k,ips:f&&f.ips,p50:f&&f.p50,gpu:c.gpu&&c.gpu.p50,gpu90:c.gpu&&c.gpu.p90,cpu:c.cpu&&c.cpu.p50,px:c.px,ombre:c.ombre,appels:c.image&&c.image.calls,tris:c.image&&c.image.tris,chrono:c.chrono};R.fige.push(o);
       console.log('   cran '+k+' : '+o.ips+' i/s (médiane '+o.p50+' ms) · carte '+o.gpu+' ms (p90 '+o.gpu90+') · processeur '+o.cpu+' ms · '+(o.px/1e6).toFixed(2)+' Mpx · ombre '+o.ombre+' · '+o.appels+' appels, '+Math.round((o.tris||0)/1000)+' k triangles'+(o.chrono?'':' · (pas de chronomètre)'));}
+    if(LOTS){(R.lots||(R.lots=[])).push({q:LOTS[vis-1],poste:R.poste&&R.poste.r,fige:R.fige});fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));if(vis<VISITES)continue;}
     fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));try{await Promise.race([p.call('Browser.close'),dort(4000)]);await dort(1000);}catch(e){}tueChrome();process.exit(0);}
   for(let s=5;s<=DUREE;s+=5){await dort(5000);let f=null;try{f=await p.evF('__frLit()',20000);}catch(e){console.log('   (lecture ratée : '+e.message.slice(0,80)+')');continue;}
     R.fen.push({nom:'course '+s,f:f});console.log(ligne('course '+s+' s',f));

@@ -22,6 +22,18 @@ LE BANC DES ORDIS LENTS (2026-11-10) : outils/banc-pc/lent.cjs — le jeu sur un
 durée des images DU JEU par fenêtre de 5 s, cran de l'échelle, résolution, cadence, régime du poste (dbgPoste) et ce que le juge a appris. --oubli=1 = 1re visite ; sans = visite suivante (même --profil).
 ⚠ Mesurer sur une machine au repos : un autre banc qui tourne fausse tout (le juge baisse alors le régime, à raison).
 
+LA PREMIÈRE VISITE (2026-12-24) : sans adresse, lent.cjs sert lui-même le jeu sur un port libre — origine neuve, rien d'appris : une vraie première visite, puis sa première course seconde par seconde.
+  node outils/banc-pc/lent.cjs --base=adea2ec77 --q=carte=nuages --duree=30 --tag=avant     (l'index.html de ce commit)
+  node outils/banc-pc/lent.cjs --q=carte=nuages --duree=30 --tag=apres                      (le dossier tel qu'il est)
+  --lots="carte=jade;carte=canyon" : plusieurs adresses dans le même Chrome · --visites=2 : une deuxième visite · --luid=haut,bas : la carte graphique, sur un PC qui en a deux (Get-Counter '\GPU Engine(*)' montre
+  les luid et qui les occupe) · --fige=5,7,5,7 : le coût d'une image à chaque cran, processeur et carte · --cles=1 : chaque image dans le JSON · --attend=60 : minutes d'attente d'une place de navigateur.
+  Il imprime les secondes INJOUABLES (médiane > 40 ms), HACHÉES (plus d'une image sur cinq dure 1,5 fois la médiane), chaque changement de réglage daté, et la charge du PC. Une durée seule ne prouve rien quand le PC
+  travaille à côté : alterner avant / après, et relever la charge.
+
+LE BANC DU PILOTE (2026-12-24) : outils/banc-pc/pilote.cjs — SANS navigateur, une dizaine de secondes. Le vrai code du pilote (moteur/poste-juge.js, la sonde et les crans de rendu/nettete-qualite.js, moteur/cadence.js)
+sur une horloge simulée : écran, processeur, carte graphique, et ce qui les dérange. 44 machines, chacune avec son exigence (jamais un réglage touché sur un PC qui tient ; corrigé en tant de secondes ; pas de va-et-vient).
+  node outils/banc-pc/pilote.cjs [mot] [--journal] [--trace] [--graines=8] [--avant]       À LANCER après toute retouche de ces fichiers : sortie 1 si une exigence casse.
+
 LANCER (Node ≥ 22, Chrome installé) :
   node outils/banc-pc/serveur.cjs "VERSION PRINCIPALE" 8125          (dans un terminal à part)
   node outils/banc-pc/banc.cjs http://127.0.0.1:8125/index.html --duree=20 --courses=1 --gc=1 --infra=1 "--q=carte=nuages" --tag=essai
