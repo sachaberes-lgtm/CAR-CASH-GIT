@@ -17,7 +17,7 @@ module.exports={
   async garage(b){const {js,tap,prend,at}=b;
     await tap('#mHome [data-m="garage"]',3200);await prend('30-garage');
     await tap('#gvCof',2400);await prend('31-inventaire');
-    let i=2;for(const t of ['voiture','peinture','aile','trainee','figure']){if(await tap('.gTab[data-tab="'+t+'"]',2600))await prend('3'+(i++)+'-inv-'+t);}
+    let i=2;for(const t of ['voiture','peinture','aile','figure']){if(await tap('.gTab[data-tab="'+t+'"]',2600))await prend('3'+(i++)+'-inv-'+t);}
     await tap('#gvCof',1400);await tap('#gShopBas',5200,.82,.84);await prend('40-boutique');
     i=1;for(const c of ['voiture','peinture','aile','trainee','figure','achat']){if(await b.ev("!!document.querySelector('#gBqCats [data-c=\""+c+"\"]')"))if(await tap('#gBqCats [data-c="'+c+'"]',2200))await prend('4'+(i++)+'-bq-'+c);}
     await tap('#gBqPan .bqK.b-legendaire',3000);await prend('48-bq-legendaire');await tap('#gBqCats [data-c="voiture"]',1800);await tap('#gBqPan .bqK.vo:not(.acq)',3200);await prend('46-bq-a-vendre');await js("var b=document.getElementById('gBuy');b&&b.click()",2600);await prend('47-bq-achetee');},
@@ -55,14 +55,13 @@ module.exports={
     await js("dbgMultiEcran('muEntree')",2000);await prend('81-su-entree');
     await js("var c=document.querySelector('#muProg [data-cl=\"B\"]');c&&c.click()",900);await prend('82-su-classe-b');
     await js("var d=document.getElementById('muDefMini');d&&!d.hidden&&d.click()",900);await prend('83-su-defis');await js("dbgMultiEcran('muChoix');dbgMultiEcran('muEntree')",700);await js("var d=document.getElementById('muDefMini');d&&d.getAttribute('aria-expanded')==='true'&&d.click()",400);
-    await js("document.getElementById('muFeuille').hidden=false",700);await prend('84-su-prive');await js("document.getElementById('muFeuille').hidden=true",200);
     await js("dbgModeration('regles')",900);await prend('85-su-regles');await ferme();
     await js("dbgMuEcrans('recherche')",2200);await prend('86-su-recherche');
     await js("document.querySelector('#muPlaces [data-mid=b1]').click()",900);await prend('87-su-pilote');
     await js("document.querySelector('#modale .pb-red').click()",300);await b.dort(500);await js("var q=document.querySelector('#modale.on .pb-red');q&&q.click()",900);await prend('88-su-signaler');
     await js("document.querySelectorAll('#modale.on .modB .pbtn')[0].click()",1200);await prend('89-su-signale');await ferme();
     await js("dbgMuEcrans('trouve')",1800);await prend('90-su-trouve');
-    await js("dbgMultiEcran('muSalle')",1200);await prend('91-su-salle');
+    /* la salle privée (muFeuille, muSalle) n'est plus offerte aux joueurs : pas de photo */
     await js("dbgMuEcrans('fin',{rang:3,n:8,raison:'survivant',dernier:{d:12,p0:40,p:52,c0:1,c:1,prime:5000}})",3000);await prend('92-su-fin3');
     await js("dbgMuEcrans('fin',{rang:1,n:8,raison:'survivant',dernier:{d:22,p0:60,p:82,c0:1,c:1,prime:20000}})",3000);await prend('93-su-fin1');
     await js("dbgMuEcrans('fin',{rang:6,n:8,raison:'bots_seuls',dernier:{d:-6,p0:30,p:24,c0:1,c:1}})",3000);await prend('94-su-fin6');
