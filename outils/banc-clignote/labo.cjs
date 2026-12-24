@@ -32,7 +32,7 @@ const ecrit = (f, u) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
 async function branche() { const t = await (await fetch(`http://127.0.0.1:${P}/json`)).json(), pg = t.find(x => x.type === 'page' && /127\.0\.0\.1/.test(x.url)) || t.find(x => x.type === 'page'), c = new CDP(pg.webSocketDebuggerUrl); await c.ok; c.url = pg.url; return c; }
 async function prepare(c, url) {
   await c.send('Page.navigate', { url }); const attend = async (e, ms) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await c.ev(e, 20000)) return true; } catch (x) {} await dormir(300); } return false; };
-  if (!await attend("window.__gameReady&&typeof dbgJouer==='function'", 120000)) throw new Error('jeu pas prêt'); await c.ev("document.getElementById('splash')&&document.getElementById('splash').click()");
+  if (!await attend("window.__gameReady&&typeof dbgJouer==='function'&&(!window.__ccCharge||__ccCharge())", 120000)) throw new Error('jeu pas prêt'); await c.ev("document.getElementById('splash')&&document.getElementById('splash').click()");
   let ok = false; for (let k = 0; k < 3 && !ok; k++) { await c.ev('dbgJouer()'); ok = await attend('dbgState().started&&dbgState().running', 25000); } if (!ok) throw new Error('course pas partie');
   await c.ev('try{dbgImmortel(true)}catch(e){};dbgAuto(1,0,{nit:0})'); await dormir(+(A.attente || 6) * 1000);
   await c.ev("dbgAudit('vue',{p:[0,50,0],c:[0,50,100]})"); }
