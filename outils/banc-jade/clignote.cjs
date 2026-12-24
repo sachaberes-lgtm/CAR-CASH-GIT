@@ -22,7 +22,7 @@ const MESURE = `(async function(s,N,PAS,SEUIL,img){
   return {s,w,h,pourMille:+(nb/(N-2)/(w*h)*1000).toFixed(2),url,carte};})`;
 (async () => {
   for (const p of [HTTP, P]) if (!portLibre(p)) { console.error('port occupé', p); process.exit(2); }
-  const prof = tmp(), srv = await serveur(JEU, HTTP); process.env.CHROME_OPTIONS = '--use-angle=metal --ignore-gpu-blocklist ' + (process.env.CHROME_OPTIONS || '');
+  const prof = tmp(), srv = await serveur(JEU, HTTP); if (process.platform === 'darwin') process.env.CHROME_OPTIONS = '--use-angle=metal --ignore-gpu-blocklist ' + (process.env.CHROME_OPTIONS || ''); /* Windows : cdp.cjs choisit d3d11 */
   const { ch, pg } = await lanceChrome(P, prof, W, H), c = new CDP(pg.webSocketDebuggerUrl); await c.ok; const err = [];
   const fin = code => { try { c.close(); } catch (e) {} tueChrome(ch); srv.close(); setTimeout(() => { try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) {} process.exit(code); }, 700); };
   setTimeout(() => { console.log('DÉLAI'); fin(3); }, +(A.delai || 170) * 1000).unref();
