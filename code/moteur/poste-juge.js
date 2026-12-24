@@ -114,7 +114,7 @@ function pcDevine(c){ /* { k, per } : ce que la puce tiendra sur cette carte du 
   const dep=PAL.b('cadenceDepart',0)?pcProche(1000/30):0;if(!dep&&n(K[0])<=T6*1.03)return {k:K[0],per:0}; /* à la limite, on part au maximum : il ne faut rien retirer à une machine qui tient */
   for(const p of dep?[dep]:[0].concat(L))for(const k of K)if(k<=(p===fin?b.kMax:b.kNet)&&n(k)<=(p||T6)*.88)return {k:k,per:p};
   return {k:b.kMax,per:fin};}
-function pcCarte(now,depart){ /* une carte du jeu commence (départ, portail) : ce qu'elle tient sur ce poste se pose tout de suite, sous la transition ; jamais vue : on continue, et la marge se cherche plus tôt */
+function pcCarte(now,depart){if(!PCP.sondes&&POSTE.vit)PCP.m=POSTE.vit; /* le chronomètre de la carte a répondu pendant l'écran d'attente */ /* une carte du jeu commence (départ, portail) : ce qu'elle tient sur ce poste se pose tout de suite, sous la transition ; jamais vue : on continue, et la marge se cherche plus tôt */
   const P=PCP,c=P.carte=pcCle(),e=P.E[c],au=depart&&P.au.n>1,proc=P.proc&&CAD.on?CAD.per:depart?P.perF:0; /* proc : le processeur tenait la cadence régulière sur la carte d'avant */
   let d=e?{k:pcCranDe(e),per:pcProche(+e[1]||0)}:pcDevine(c)||(depart&&!P.vues?{k:POSTE.k0,per:PAL.b('cadenceDepart',0)?pcProche(1000/30):0}:null);
   if(!e&&proc)d={k:d?d.k:QL.k,per:Math.max(d?d.per:0,pcProche(proc))};if(au)d={k:d?d.k:QL.k,per:Math.max(d?d.per:0,pcProche(P.au.per))};
@@ -122,7 +122,9 @@ function pcCarte(now,depart){ /* une carte du jeu commence (départ, portail) : 
   if(d&&(d.k!==QL.k||Math.abs(d.per-(CAD.on?CAD.per:0))>.5))pcPose(now,d.k,d.per,(e?'retenu · ':'devinée · ')+c);}
 function pcRien(now){PCP.rienT=now;PCP.rienD=Math.min(QLT.ok===false?30000:8000,PCP.rienD*1.6);} /* rien à faire pour l'instant : la sonde se tait un peu plus longtemps à chaque fois */
 function pcBout(now){const P=PCP;P.bout=true;P.rienT=now;P.rienD=8000;pcRetient();} /* plus de levier : on garde le plus léger, le juge du régime prend la suite (à la prochaine visite) */
-function pcPire(now,n0,g){const P=PCP,x=g/(pcPoids(P.carte)*(.6+pcMpx(curDPR))*pcEffet(QL.k));P.m=P.m?.5*(P.m+x):x; /* la vitesse de la puce, vue en course */P.pire=Math.max(P.pire*Math.pow(.5,(now-P.pireT)/90000),n0);P.pireT=now;} /* le pire coût vu sur cette carte du jeu, oublié de moitié toutes les 90 s */
+function pcPire(now,n0,g){const P=PCP,r=POSTE.ref,a=pcPoids(P.carte)*(.6+pcMpx(curDPR))*pcEffet(QL.k);let x=g/a;
+  if(r){if(x>2.2*r)P.autre=true;x=Math.max(r/2,Math.min(r*2,x));} /* deux fois plus lente que ce que la puce sait faire seule : un autre programme (un jeu, une vidéo) l'occupe en ce moment. L'image s'adapte, mais rien n'en est retenu */
+  P.m=P.m?.5*(P.m+x):x; /* la vitesse de la puce, vue en course */P.pire=Math.max(P.pire*Math.pow(.5,(now-P.pireT)/90000),n0);P.pireT=now;} /* le pire coût vu sur cette carte du jeu, oublié de moitié toutes les 90 s */
 function pcDescend(now,C,S,jeune){ /* en retard, et la sonde a parlé */
   if(jeune&&POSTE.banc>0&&POSTE.banc<9)C.cpu=Math.min(C.cpu,2.5*POSTE.banc); /* les premières secondes d'une carte, des programmes se compilent et le travail du processeur est gonflé : pas plus de 2,5 fois ce que dit son banc */
   const P=PCP,b=qlBornes(),V=P.V,per=CAD.on?CAD.per:0,base=pcBase(),L=pcCadences(),fin=L[L.length-1],p0=pcMpx(curDPR),n0=C.gpu/pcEffet(QL.k)/(P.c+p0),banc=POSTE.banc||0,attend=banc&&banc<7&&C.cpu>4*banc&&(jeune||S.ecart>4),haut=Math.max(attend?0:C.cpu,C.gpu),chezNous=C.gpu>base*.4&&QL.k<b.kMax; /* attend : un processeur rapide au banc qui « travaille » quatre fois son coût normal attend en fait la carte, ou un programme qui se compile */

@@ -64,7 +64,7 @@ const PRELUDE = `
     getQueryParameter:function(q,k){return k===4?(q.fin!=null&&H.t>=q.fin):q.ms*1e6;},getParameter:function(){return false;},flush:function(){},
     fenceSync:function(){const s={};H.barriere=s;H.sondes++;return s;},getSyncParameter:function(s){return s.fin!=null&&H.t>=s.fin?3:0;},deleteSync:function(){},readPixels:function(){H.sondes++;H.vide();}};
   const renderer={capabilities:{isWebGL2:true},getContext:function(){return G9;},setRenderTarget:function(){},shadowMap:{autoUpdate:true,needsUpdate:false}};
-  const POSTE=Object.assign({pc:true,auto:true,fixe:!!M.fixe,logiciel:!!M.logiciel,r:M.r==null?3:M.r,k0:0,mpx0:M.mpx0||0,vit:M.m||0,carte:null,banc:M.banc==null?4.5:M.banc,src:'poste récent',appris:null,puce:'banc'},M.poste||{});
+  const POSTE=Object.assign({pc:true,auto:true,fixe:!!M.fixe,logiciel:!!M.logiciel,r:M.r==null?3:M.r,k0:0,mpx0:M.mpx0||0,vit:M.m||0,ref:M.ref||M.m||0,carte:null,banc:M.banc==null?4.5:M.banc,src:'poste récent',appris:null,puce:'banc'},M.poste||{});
   {const a=posteLit();POSTE.appris=a;if(a&&a.vit)POSTE.vit=a.vit;}
 `;
 const SUITE = `
@@ -189,6 +189,7 @@ const MACHINES = [
   ['puce Intel ancienne (s = 9), première course sur Jade', { cpu: 9, m: 8.9, gpu: { g: 8.9, c: .6 }, duree: 100, carte: 'jade', poids: { jade: 2.4 } }, B => B.jouable <= 1 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 28],
   ['mesure deux fois trop pessimiste (la carte était occupée au chargement)', { cpu: 5, m: 9.6, gpu: { g: 4.8, c: .6 }, duree: 100 }, (B, R) => B.mauvaises === 0 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 55 && R.J.QL.k === 0],
   ['mesure deux fois trop optimiste', { cpu: 5, m: 4.8, gpu: { g: 9.6, c: .6 }, duree: 100 }, B => B.jouable <= 3 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 55],
+  ['un jeu ouvert à côté prend les trois quarts de la carte', { cpu: 5, m: 5, gpu: { g: 20, c: .6 }, duree: 60, courses: 2 }, (B, R) => { const a = (R.courses[R.courses.length - 1].poste || {}); return B.jouable <= 3 && !(a.cartes && a.cartes.nuages) && !(a.vit > 10.1); }],
   ['rendu logiciel (500 ms)', { cpu: 30, gpu: { g: 900, c: .3 }, r: 0, logiciel: true, mpx0: .2, banc: 6, duree: 120 }, B => B.ch <= 3 && B.vvR === 0],
   ['écran 4K, carte moyenne (30 ms à 2 Mpx)', { cpu: 5, gpu: { g: 11.7, c: .55 }, w: 1920, h: 1080, dpr: 2, duree: 120 }, B => B.jouable <= 3 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 28],
   ['Mac (résolution fixe), carte lente (25 ms)', { cpu: 5, gpu: { g: 9.6, c: .55 }, fixe: true, duree: 120 }, (B, R) => R.H.poses === 0 && B.ch <= 3 && B.ipsFin >= 28],
