@@ -68,7 +68,7 @@ const ECRANS = [
 const LIT = `(function(){var t=(document.body.innerText||'');var s=null,nulls=[],err=null;
   try{s=localStorage.getItem('cashcarSave');}catch(e){err='lecture : '+e;}
   var ok=false;try{var d=JSON.parse(s);ok=!!d&&typeof d==='object';
-    (function w(v,p){if(v===null){if(p!=='pass')nulls.push(p);return;}if(v&&typeof v==='object'){for(var k in v)w(v[k],p?p+'.'+k:k);}})(d,'');}catch(e){err='JSON : '+e;}
+    (function w(v,p){if(v===null){if(p!=='pass'&&p!=='pilote.dj')nulls.push(p);return;}if(v&&typeof v==='object'){for(var k in v)w(v[k],p?p+'.'+k:k);}})(d,'');}catch(e){err='JSON : '+e;}
   var m=/\\bNaN\\b|Infinity|\\bundefined\\b|\\[object|\\bnull\\b/.exec(t);var ctx=m?t.slice(Math.max(0,m.index-40),m.index+40).replace(/\\s+/g,' '):null;
   return JSON.stringify({texte:m?m[0]:null,ctx:ctx,lisible:ok,nulls:nulls.slice(0,8),err:err,len:s?s.length:0});})()`;
 
