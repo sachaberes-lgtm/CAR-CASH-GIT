@@ -241,6 +241,7 @@ gameplay/sensations-flow.js          # la passe sensations, le flow
 gameplay/frenesie.js                 # la zone rouge, l'emblème dark triad
 gameplay/frole-contrats.js           # le frôlé, la bannière de contrat
 interface/photos-films.js            # photos des ailes, films des figures, atelier des caisses (dev)
+interface/photos-livrees.js          # les photos d'usine des caisses livrées toutes faites (assets/photos, outils/photos-livrees.cjs)
 economie/boutique.js                 # LA BOUTIQUE : fenêtre d'achat, SHOP, shopBuy, peintures, habillages
 economie/achats-store.js             # LE CATALOGUE DES ACHATS : produitsStore, produitDe (caisses premium + peintures à prix)
 economie/livrees.js                  # LES LIVRÉES : le moteur des épiques placées sur la caisse (rallye, F1, pop) et leurs dessins
@@ -374,6 +375,7 @@ moteur/enregistreur-jeu.js           # L'ENREGISTREUR DE JEU (?jeurec=1 ou boît
 moteur/banc-iphone.js              # 🤖 le banc iPhone automatique (inerte sans localStorage.ccBancAuto / ?banc=auto) : l'app se joue seule le protocole P7 et note tout dans la boîte noire
 moteur/banc-tremble.js               # le banc du tremblement : dbgTremble() lit la caisse vue par la caméra (place, assiette, ressorts), image par image
 multi/multi-coeur.js                 # LE MULTIJOUEUR, le cœur (2026-12-10, mode SURVIVANT) : MULTI — la même route pour tous (graine et palier de la salle), le lien au serveur, la pose envoyée 15×/s, les caisses des autres interpolées ; inerte tant que MULTI.on est faux
+multi/multi-suivi.js                 # LE MULTIJOUEUR, le suivi des rivaux (2026-12-24) : MULTI.montrer — entre deux poses reçues, chaque rival est prolongé LE LONG DE LA ROUTE (au sol), en courbe (en vol), ou passe entre deux poses quand le serveur les envoie en avance ; ressort amorti, orientation continue (`?sans=suivi`)
 multi/multi-chocs.js                 # LE MULTIJOUEUR, les chocs entre voitures (2026-12-10, jalon 5) : MULTI.C — coupés par défaut (le serveur les allume par salle) ; contact jugé au même instant chez les deux joueurs, arbitré par le serveur (un seul par paire), poussée en travers de la route
 multi/multi-banc.js                  # LE MULTIJOUEUR, le banc des chocs (2026-12-12) : `?banc=chocs` seulement — un 2e joueur tenu par la page (le sparring) vient te pousser ; panneau force / qui gagne / réseau simulé / affichage ; inerte sans le paramètre
 multi/multi-depart.js                # LE MULTIJOUEUR, la ligne de départ (2026-12-12, session ESTHÉTIQUE) : MULTI.D — la grille de 8, le décor à l'accent de la carte, les plans façon Asphalt, les 5 feux, mauvais départ et départ parfait, les figures sur place, confettis et billets

@@ -152,12 +152,12 @@ MULTI.T=(function(){
       const A=MULTI.autres[id], M=A.maille;
       if(!M){ if(A.fxT)liberer(A); continue; }
       let F=A.fxT; if(!F||F.m!==M){ if(F)liberer(A); F=equiper(A); }
-      const vis=M.visible||!!(T.force&&(T.force.ailes||T.force.feu)&&A.vivant!==false), p=M.position, B=A.tampon, e=B.length?B[B.length-1].e:null;
+      const vis=M.visible||!!(T.force&&(T.force.ailes||T.force.feu)&&A.vivant!==false), p=M.position, B=A.tampon, e=MULTI.eDe(A);
       /* sa vitesse : le chemin fait depuis l'image d'avant */
       let saut=false;
       if(vis){
         if(F.ok){ const dx=p.x-F.px, dy=p.y-F.py, dz=p.z-F.pz, d=Math.sqrt(dx*dx+dy*dy+dz*dz);
-          if(d>25||d/dt>MULTI.VMAX)saut=true; else F.v+=(d/dt-F.v)*Math.min(1,dt*8); }
+          const vl9=Math.max(MULTI.VMAX,1.7*((e&&+e[9])||0)+40); if(d>Math.max(25,vl9*dt)||d/dt>vl9)saut=true; /* (24/12/2026) le seuil suit la vitesse annoncée : 250 m/s fixes coupaient la traînée et la flamme d'un rival en nitro (jusqu'à 516 m/s) à chaque image */ else F.v+=(d/dt-F.v)*Math.min(1,dt*8); }
         F.px=p.x; F.py=p.y; F.pz=p.z; F.ok=true;
       }else{ F.ok=false; F.v=0; }
       const FO=T.force, nitro=!!(vis&&((e&&e[11]>0)||(FO&&FO.nitro))), vol=!!(vis&&((e&&e[10]===1)||(FO&&FO.ailes))), vF=FO&&FO.feu&&vis?Math.max(F.v,45):F.v; /* T.force : le banc (dbgTrainees({ailes:1,feu:1,nitro:1})) */
@@ -242,7 +242,7 @@ MULTI.T=(function(){
   };
   if(!COUPE){
     const image0=MULTI.image, vider0=MULTI.viderAutres, arreter0=MULTI.arreter;
-    MULTI.image=function(){ image0(); if(MULTI.on)try{ T.image(); }catch(e){ console.warn('MULTI.T.image',e); } };
+    MULTI.image=function(nr){ image0(nr); if(MULTI.on)try{ T.image(); }catch(e){ console.warn('MULTI.T.image',e); } };
     MULTI.viderAutres=function(){ try{ T.vider(); }catch(e){ console.warn('MULTI.T.vider',e); } return vider0.apply(this,arguments); }; /* AVANT : viderAutres libère tout ce que porte la maille */
     MULTI.arreter=function(){ const r=arreter0.apply(this,arguments); try{ T.fin(); }catch(e){ console.warn('MULTI.T.fin',e); } return r; };
   }

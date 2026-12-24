@@ -99,6 +99,8 @@
 @keyframes muPouls{50%{box-shadow:inset 0 0 40px 2px rgba(255,40,70,.25)}}
 /* en course à plusieurs : la colonne prend la place de l'aura ; RECOMMENCER ramènerait au départ sans éliminer (multi-ecrans.js pose la classe) */
 body.muEnCourse #auraV2{visibility:hidden!important}
+/* (24/12/2026, grande optimisation) l'écran de mort du SOLO ne paraît pas entre l'explosion et l'écran du Survivant (multi-ecrans.js, E.rafraichir) */
+body.muSansMort #overlay[data-ecran="dead"]{visibility:hidden!important;pointer-events:none!important}
 body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 /* (2026-12-12 nuit, VU) ÉLIMINÉ s'écrit au milieu de l'écran, là où le jeu écrit « CHAÎNE PERDUE -n AURA » (#slam9) : les deux se lisaient l'un sur l'autre */
 body.muVerdictOn #slam9{visibility:hidden!important}

@@ -227,6 +227,8 @@ function silRuban(tr,R9,emet,dt,wm,wu){
 // ---- RIM GOLDEN HOUR : liseré doré sur les arêtes exposées au soleil (fresnel masqué côté lumière).
 // Uniforms PARTAGÉS entre toutes les caisses — une seule source de vérité, teinte pilotée par l'état dans loop().
 const RIM_U={uRimC:{value:new THREE.Color(0xffd9a0)},uRimStr:{value:.40},uRimPow:{value:3.0},uSunV:{value:new THREE.Vector3()}};
+/* (24/12/2026, grande optimisation) LE LISERÉ DES RIVAUX À EUX : MA nitro, MON vol et MA frénésie teintaient aussi toutes les autres caisses (uniformes partagés). Posé sur les copies des rivaux (multi-depart.js, D.vraie), écrit par boucle-6-hud.js ; mêmes programmes. */
+const RIM_AUTRES={uRimC:{value:new THREE.Color(0xffd9a0)},uRimStr:{value:.40}};
 /* LES FEUX ÉCLAIRENT LA CAISSE (2026-10-17, « les lumières de la caisse v2 » — Sacha : « comment la lumière des feux arrière se reflète dans le pare-brise
    arrière ») : les deux feux arrière (repère VUE : uFvA/uFvB = position + rayon², uFvC = rouge × intensité, posés par lumVue) allument la tôle qui les
    entoure — le pare-chocs, la malle, la jupe — en diffus vrai (cosinus, inverse du carré), et le VERRE (la lunette arrière, juste au-dessus) en prend le

@@ -186,7 +186,8 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   // rim golden hour : direction de LA source du niveau en espace vue (soleil le jour, néon du kick la nuit : RIM_DIR/RIM_C0, posés par bioApply) + teinte par état
   {const nf9=GFX_U.uNearF.value,v9=mode==='fall'?1:0,p9=(v9&&!NU_VOLPRES)?0:NUA_POUF.pres,e9=Math.min(1,dt*(p9?7:3));nf9.x+=((p9?4:v9?30:10)-nf9.x)*e9;nf9.y+=((p9?14:v9?110:40)-nf9.y)*e9;} /* (2026-11-14, LA TRAVERSÉE) p9 : au sol, un nuage à percer au contact (cotonPouf, route des nuages) — la ouate tient jusqu'à la caisse (4-14 m de l'objectif) au lieu de fondre 40 m avant */ // en VOL, le coton s'efface plus loin de l'objectif : la réception se lit
   {const fk9=mode==='fall'?1:0;loop._rimF=(loop._rimF||0)+(fk9-(loop._rimF||0))*Math.min(1,dt*(fk9?5:2.5)); // (2026-09-29, passe « jeu pro ») EN VOL la caisse se DÉTACHE : le liseré ×1,9
-   RIM_U.uRimStr.value=RIM_S0*(1+.9*loop._rimF);}
+   RIM_U.uRimStr.value=RIM_S0*(1+.9*loop._rimF);
+   if(MULTI.on){RIM_AUTRES.uRimStr.value=RIM_S0;RIM_AUTRES.uRimC.value.copy(RIM_C0);if(LVL.espace>.001)RIM_AUTRES.uRimC.value.lerp(ESP_RIM,LVL.espace);}} /* (24/12) le liseré des rivaux : la lumière du niveau, sans MES effets */
   RIM_U.uSunV.value.copy(RIM_DIR);if(LVL.espace>.001)RIM_U.uSunV.value.lerp(ORB.terre,LVL.espace).normalize(); // (2026-09-27) en ORBITE le liseré vient de la TERRE : la silhouette s'ourle du bleu de la planète
   RIM_U.uSunV.value.transformDirection(camera.matrixWorldInverse);
   GFX_U.uUpV.value.set(0,1,0).transformDirection(camera.matrixWorldInverse); // (Dragons) le haut en espace vue : ventre lavande / flancs bleu ciel
@@ -308,6 +309,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
    menuCull(garageOn&&(!started||bq9));} /* (2026-11-07, Perf 3 — P5) au menu, les maillages hors champ ne partent plus au GPU — voir MENU CULL (cadence.js) — et (2026-11-15) dans la boutique, même après une course */
   if(MG.on){mgTs(7);mgPasses();} /* (lot GELS) avant le rendu */
   if(mortS9){}else
+  if(MULTI.PODIUM&&MULTI.PODIUM.couvre&&MULTI.PODIUM.couvre()){}else /* (24/12/2026, grande optimisation) le podium couvre tout l'écran de sa propre scène : le jeu dessous n'est plus dessiné (deux scènes 3D par image, au téléphone) */
   if(PCV.fen&&PORTV.att&&!PCV.copie){}else // (2026-10-17, 3e tour) l'image d'attente du passage : l'écran est COUVERT par la fenêtre recopiée — on ne dessine pas l'ancien monde pour rien
   if(((started&&!gameOver)||(MULTI.on&&MULTI.camSpect(dt)))?lierPassesCourse():lierPassesPretes()){ /* (2026-12-14, LE GUICHET DE LA PUCE) en course aussi, au téléphone : une passe qui se lie ne fige plus le fil, l'image d'avant reste (lierPassesCourse, interface/vignette-moteur.js ; vrai tout de suite ailleurs) */ /* (2026-12-12) MULTI.camSpect : éliminé, on regarde la course (multi/multi-coeur.js) ; faux en solo */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : hors course, tant qu'une passe de l'image se lie, l'image d'avant reste (voir interface/vignette-moteur.js) */
   if(MULTI.on&&gameOver&&MULTI.spect&&MULTI.D&&MULTI.D.actif)try{MULTI.D.etiquettes();}catch(e){} /* (2026-12-15) les noms des autres en spectateur, sur la caméra de CETTE image (MULTI.camSpect vient de la poser) */

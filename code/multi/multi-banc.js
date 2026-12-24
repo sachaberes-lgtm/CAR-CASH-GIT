@@ -130,7 +130,7 @@ MULTI.recu=function(m){
   }catch(e){ console.warn('banc',e); }
   return r;
 };
-MULTI.image=function(){ image0(); try{ SP.image(); if(P&&(SP._majA=(SP._majA|0)+1)%15===0)SP.maj(); }catch(e){ console.warn('banc image',e); } };
+MULTI.image=function(nr){ image0(nr); try{ SP.image(); if(P&&(SP._majA=(SP._majA|0)+1)%15===0)SP.maj(); }catch(e){ console.warn('banc image',e); } };
 MULTI.quitter=function(){ SP.fermer(); return quitter0.apply(this,arguments); };
 window.dbgBanc=function(){ return {id:SP.id,lien:SP.ws?SP.ws.readyState:-1,t0:SP.t0,ds:Math.round(SP.ds*10)/10,lat:Math.round(SP.lat*10)/10,pousse:Math.round(SP.pousse*10)/10,mort:SP.mort,chocs:SP.chocs,LAT:SP.LAT,force:C.FORCE,gagne:C.GAGNE,present:MULTI.PRESENT}; };
 })();

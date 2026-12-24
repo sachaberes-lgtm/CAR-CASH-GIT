@@ -239,6 +239,11 @@ MULTI.D=(function(){
         res.vues[V[0]]={appels_soude:A[1],appels_avant:B[1],bruit:cmp(A[0],A2[0]).diff,ecart:cmp(A[0],B[0])}; if(V[0]!=='jeu')res.images[V[0]]=jpg(A[0]); } }
     finally{ renderer.renderBufferDirect=o9; for(const q of tmp){ q[0].parent.remove(q[0]); q[1].visible=true; } for(const o of caches)o.visible=true; scene.background=bg; }
     return res; };
+  /* (24/12/2026) la copie d'un rival prend le liseré des rivaux (RIM_AUTRES) au lieu du mien ; la clé du programme reste celle de l'original (r128 la tire du texte de
+     onBeforeCompile) : aucun programme de plus. `?sans=rimautres` : comme avant. */
+  const rimAutre=function(c,m){ if(/[?&]sans=[^&]*rimautres/.test(location.search)||typeof RIM_AUTRES==='undefined')return; const f=m.onBeforeCompile,k=m.customProgramCacheKey?m.customProgramCacheKey.call(m):f.toString();
+    c.onBeforeCompile=function(sh,r){ f.call(this,sh,r); if(sh.uniforms.uRimC===RIM_U.uRimC){ sh.uniforms.uRimC=RIM_AUTRES.uRimC; sh.uniforms.uRimStr=RIM_AUTRES.uRimStr; } };
+    c.customProgramCacheKey=function(){ return k; }; };
   D.vraie=function(id,h){
     const cle=MULTI.cleHabit(id,h);
     if(VRAIES[cle]!==undefined)return VRAIES[cle];
@@ -265,7 +270,7 @@ MULTI.D=(function(){
         if(o.isMesh){
           /* (13/12, session DEBUG MULTI) la plaque : sa matière clonée partageait PLQ.tex, peinte avec MON pseudo — tous les rivaux le portaient (lisible dans les gros
              plans de la présentation). Leur plaque reste, vierge. */
-          const cl9=function(m){ const c=m.clone(); if(m.onBeforeCompile){ c.onBeforeCompile=m.onBeforeCompile; if(m.customProgramCacheKey)c.customProgramCacheKey=m.customProgramCacheKey; } /* (13/12, DEBUG MULTI 2) three r128 : clone() perd onBeforeCompile (motif, livrée, vernis, liseré : la caisse montait BLANCHE) — le même correctif qu'au podium */ if(o.userData&&o.userData.plaque&&PLQ.tex&&c.map===PLQ.tex){ c.map=null; if(c.color)c.color.set(0xe4e4ea); c.needsUpdate=true; } return c; };
+          const cl9=function(m){ const c=m.clone(); if(m.onBeforeCompile){ c.onBeforeCompile=m.onBeforeCompile; if(m.customProgramCacheKey)c.customProgramCacheKey=m.customProgramCacheKey; rimAutre(c,m); } /* (13/12, DEBUG MULTI 2) three r128 : clone() perd onBeforeCompile (motif, livrée, vernis, liseré : la caisse montait BLANCHE) — le même correctif qu'au podium */ if(o.userData&&o.userData.plaque&&PLQ.tex&&c.map===PLQ.tex){ c.map=null; if(c.color)c.color.set(0xe4e4ea); c.needsUpdate=true; } return c; };
           const cl8=function(m){ if(o.userData&&o.userData.plaque)return cl9(m); let c=memoM.get(m); if(!c){ c=cl9(m); memoM.set(m,c); } return c; };
           o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(cl8):cl8(o.material);
           /* (2026-12-13, optimisation multi mobile) à ce modèle, partagées par toutes ses copies : viderAutres ne les libère plus à chaque course (tout repartait au GPU au départ suivant) */
@@ -1067,6 +1072,7 @@ MULTI.D=(function(){
      s'écrit au dixième (au centième elle changeait à chaque image) ; le point de couleur ne bouge que d'au moins 2 px, et au-delà de 140 m (où il bouge à
      peine à l'écran) 15 fois par seconde au plus. Le `will-change` du point n'est plus que sous html.muLeger (css/multi.css). `?sans=etiqlegere` = comme avant. */
   const ET_LEG=allege()&&!/[?&]sans=[^&]*etiqlegere/.test(location.search);
+  const NOM_STABLE=!/[?&]sans=[^&]*nomstable/.test(location.search);
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
     const W=VP.w,H=VP.h, cache=D.cine||!D.prete, nE=performance.now();
@@ -1108,7 +1114,12 @@ MULTI.D=(function(){
       if(ok){ /* (2026-12-15) le cran pris pour ne pas chevaucher (monter d'une ou deux étiquettes) glisse en 0,1 s au lieu de sauter ; la place au quart de pixel (au pixel entier, un nom lent avançait par marches) */
         const cib=y-e._y; e._dy=(e._dy==null||!e._okA)?cib:e._dy+(cib-e._dy)*Math.min(1,dtE*14); if(Math.abs(e._dy-cib)<.3)e._dy=cib;
         const xr=Math.round(e._x*4)/4,yr=Math.round((e._y+e._dy)*4)/4; if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const op=e._d>90?(ET_LEG?(Math.round((140-e._d)/5)/10).toFixed(1):((140-e._d)/50).toFixed(2)):'1'; if(op!==e._op){ e._op=op; e.style.opacity=op; } } /* (13/12) style écrit seulement quand il change */
-      e._okA=ok; if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
+      /* (24/12/2026, grande optimisation : « ils clignotent ») UN NOM NE BASCULE QUE SI SON NOUVEL ÉTAT TIENT : dans un peloton, deux noms à la limite de se toucher s'effaçaient et
+         revenaient d'une image à l'autre. Il s'efface après 0,22 s sans place, il revient après 0,16 s de place libre ; pendant l'attente il suit sa caisse. `?sans=nomstable` : comme avant. */
+      let oV=ok;
+      if(NOM_STABLE){ if(e._okV!==ok){ e._okV=ok; e._okT=nE; } if(e._v!=null&&ok!==e._v&&nE-e._okT<(ok?160:220))oV=e._v;
+        if(oV&&!ok){ const xr=Math.round(e._x*4)/4,yr=Math.round((e._y+(e._dy||0))*4)/4; if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } } }
+      e._okA=ok; if(e._v!==oV){ e._v=oV; e.style.display=oV?'':'none'; } }
     /* (2026-12-12 nuit, Sacha : « des petits points de couleur, à leur couleur de base, au-dessus des joueurs, même de ceux à grande distance »)
        chaque autre caisse sur l'écran porte un point à la couleur de sa voiture (CARS[].color, celle du cadre de l'étiquette). L'étiquette, quand elle est là,
        le remplace ; au-delà de 140 m, ou quand elle n'a pas trouvé de place, le point reste. Il ne se pose pas sur la colonne de course. */

@@ -425,7 +425,7 @@ const tombesImage=function(dt){
 const flaquesBots=function(){
   for(const o of P.flaques){ const c=o.ms[0].position;
     for(const id in MULTI.autres){ const X=MULTI.autres[id];
-      if(!X.bot||!X.vivant||o.vus[id]||P.tombes[id]||!X.maille||!X.maille.visible||!X.tampon.length||X.tampon[X.tampon.length-1].e[0]!==o.z)continue;
+      if(!X.bot||!X.vivant||o.vus[id]||P.tombes[id]||!X.maille||!X.maille.visible||!X.tampon.length||MULTI.eDe(X)[0]!==o.z)continue;
       const q=X.maille.position,dx=q.x-c.x,dy=q.y-c.y,dz=q.z-c.z;
       if(dx*dx+dy*dy+dz*dz<(o.r+1.2)*(o.r+1.2)){ o.vus[id]=1; MULTI.dire({t:'glisse',id:id,f:o.id}); } } }
 };
@@ -612,7 +612,7 @@ MULTI.recu=function(m){
   if(m.t==='depart')try{ P.remise(); }catch(e){ console.warn('MULTI.P.remise',e); }
   return recu0(m);
 };
-MULTI.image=function(){ image0(); try{ P.image(); }catch(e){ console.warn('MULTI.P.image',e); } };
+MULTI.image=function(nr){ image0(nr); try{ P.image(); }catch(e){ console.warn('MULTI.P.image',e); } };
 MULTI.arreter=function(){ try{ P.vider(); }catch(e){} return arret0.apply(this,arguments); };
 
 window.dbgAnnonce=function(k,genre,de){ P.preparer(); P.annonce(k||'grenade',genre||'mien',de); return P._annDit; }; /* banc : la carte du pouvoir sans courir */

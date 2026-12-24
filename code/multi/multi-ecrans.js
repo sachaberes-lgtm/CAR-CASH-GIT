@@ -342,6 +342,9 @@ MULTI.choix=null;
     const k='hb'+(i|0)+'_'+(h.peinture|0)+'_'+(h.aile|0); PH_H[k]={i:i|0,h:{peinture:h.peinture|0,aile:h.aile|0}}; return k;
   };
   E.phCache=function(k){ try{ return (typeof PHOTO!=='undefined'&&PHOTO.cache&&PHOTO.cache[k])||null; }catch(e){ return null; } };
+  /* (24/12/2026, grande optimisation) LA PHOTO LIVRÉE DE LA CAISSE (photos-livrees.js) prend la place de la silhouette, tout de suite et sans rien demander à la puce ; la photo dans
+     son HABIT la remplace si elle est prise. À l'écran de fin, au téléphone, on ne photographie donc plus rien (1,26 s de gel mesurée sur l'iPhone). */
+  E.phUsine=function(k){ try{ const i=typeof k==='string'?(PH_H[k]?PH_H[k].i:-1):k; return i>=0?(E.phCache(i)||photoLivree(i)||null):null; }catch(e){ return null; } };
   /* LA GRILLE DU DÉPART (multi-depart.js, D.charge) appelle E.phHtml(v, couleur, 'mdPh') sans dire QUI : sans habit donné (h absent) et sans photo d'usine prise,
      la caisse v reprend l'habit de son pilote s'il n'y a qu'UN bot de la salle dans cette caisse (et que je ne la conduis pas). ⚠ Le vrai remède est dans
      multi-depart.js (passer MULTI.E.habitId(id) en 4e argument) : ce fichier est tenu par une autre session, on n'y touche pas. */
@@ -352,16 +355,16 @@ MULTI.choix=null;
   };
   E.phHtml=function(i,c,cls,h){
     if(h===undefined&&PH_HABIT&&i!=null&&i>=0&&!E.phCache(i|0))h=E.habitSeul(i|0);
-    const ok=i!=null&&i>=0,k=ok?E.phCle(i,h):(i|0),u=ok?E.phCache(k):null;
-    return '<span class="muPh'+(cls?' '+cls:'')+'" data-ph="'+esc(String(k))+'">'+(u?'<img alt="" src="'+esc(u)+'">':'<span class="muSil">'+profil(c||'#8f84c8')+'</span>')+'</span>';
+    const ok=i!=null&&i>=0,k=ok?E.phCle(i,h):(i|0),v=ok?E.phCache(k):null,u=v||(ok?E.phUsine(k):null);
+    return '<span class="muPh'+(cls?' '+cls:'')+'"'+(u&&!v&&typeof k==='string'?' data-usine="1"':'')+' data-ph="'+esc(String(k))+'">'+(u?'<img alt="" src="'+esc(u)+'">':'<span class="muSil">'+profil(c||'#8f84c8')+'</span>')+'</span>';
   };
   E.phPose=function(k,u){
     if(!u)return;
-    R.querySelectorAll('.muPh[data-ph="'+String(k)+'"]').forEach(function(n){ if(n.querySelector('img'))return; n.innerHTML='<img alt="" src="'+esc(u)+'">'; n.classList.add('muPhNeuf'); });
+    R.querySelectorAll('.muPh[data-ph="'+String(k)+'"]').forEach(function(n){ if(n.querySelector('img')&&!n.dataset.usine)return; n.innerHTML='<img alt="" src="'+esc(u)+'">'; n.classList.add('muPhNeuf'); n.removeAttribute('data-usine'); });
   };
   E.phPermis=function(){
     /* l'écran de fin : une fois la course finie pour de bon et l'entrée jouée (E.finPhT), les caisses du classement qui manquent encore */
-    if(E.ouvert==='muFin'){ if(PH_FIN_TEL)return false; /* (lot K) au téléphone : la silhouette, pas de photo neuve ici */ try{ if(started&&!gameOver)return false; }catch(e){} return Date.now()>=(E.finPhT||0); }
+    if(E.ouvert==='muFin'){ if(PH_FIN_TEL||(ALLEGE&&PHLIV.on))return false; /* (lot K) au téléphone : la silhouette, pas de photo neuve ici */ try{ if(started&&!gameOver)return false; }catch(e){} return Date.now()>=(E.finPhT||0); }
     if(MULTI.on)return false;
     try{ if(started&&!gameOver)return false; }catch(e){}
     if(E.ouvert==='muRecherche')return !(E.rech&&E.rech.trouve);
@@ -372,6 +375,7 @@ MULTI.choix=null;
     if(k==null)return; if(typeof k==='string'&&/^-?\d+$/.test(k))k=+k;
     const H=typeof k==='string'?PH_H[k]:null,i=H?H.i:k; if(i==null||i<0)return; try{ if(!CARS[i])return; }catch(e){ return; }
     const u=E.phCache(k); if(u){ E.phPose(k,u); return; }
+    if(!H&&photoLivree(i)){ carPhoto(i,function(u9){ if(u9)E.phPose(k,u9); }); return; } /* (24/12) livrée : un fichier à lire, pas de file */
     if(typeof carPhoto!=='function')return;
     if(PH.file.indexOf(k)<0)PH.file.push(k);
     if(force)PH.force=k;
@@ -421,12 +425,13 @@ MULTI.choix=null;
     el('muCourse').classList.toggle('on',roule&&((!E.ouvert&&!E.mort&&!gameOver&&mode!=='boom')||E.ouvert==='muSpect')); /* pas par-dessus l'écran de mort du solo */
     if(!roule)el('muVign').classList.remove('on');
     R.hidden=!(E.ouvert||MULTI.on||el('muVerdict').classList.contains('on'));
+    document.body.classList.toggle('muSansMort',!!(MULTI.on||E.attendFin)); /* (24/12/2026) css/multi.css : l'écran de mort du SOLO ne paraît plus entre l'explosion et l'écran du Survivant (0,1 à 1,5 s à chaque élimination), ni pendant une coupure */
     document.body.classList.toggle('muEnCourse',!!MULTI.on); /* css/multi.css : en course à plusieurs, la pause ne propose plus RECOMMENCER, l'aura laisse sa place */
   };
   E.montre=function(id){
     /* (2026-12-13, MULTI ESTHÉTIQUE) un panneau qui S'OUVRE porte .muEntre 1,6 s : ce qui s'y redessine ensuite (le classement pendant l'attente) ne rejoue pas son entrée */
     if(id&&id!==E.ouvert){ E.ouvT=Date.now(); try{ uiGarde(350); }catch(e){} /* (13/12, DEBUG MULTI 3) le 2e toucher d'un double toucher ne tombe pas sur le panneau qui arrive (JOUER sous SURVIVANT, ANNULER sous REJOUER) */
-      const P0=el(id); P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
+      const P0=el(id); try{ P0.scrollTop=0; }catch(e){} P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
     el('muEntree').classList.remove('muDefOuv');
     E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id);
     if(id!=='muEntree')E.feuille(false);
@@ -458,11 +463,15 @@ MULTI.choix=null;
   /* (2026-12-12 soir) L'ADRESSE EST RÉGLÉE, MAIS LE SERVEUR EST UN PC : éteint, en panne d'Internet ou serveur fermé, il ne répond plus. La page publique lui
      demande donc sa santé (GET /sante, 5 s au plus) à l'arrivée puis toutes les minutes hors course : s'il répond, le choix SOLO / SURVIVANT est proposé ;
      sinon JOUER reste celui d'avant, sans rien dire. `?sonde=0` (banc) : comme s'il ne répondait pas. */
-  E.sonde={ok:false,a:0,enCours:false,n:0};
+  E.sonde={ok:false,a:0,enCours:false,n:0,vu:0,rateA:0};
+  /* (24/12/2026, grande optimisation) LE CHOIX NE DISPARAÎT PLUS PENDANT QUE LE SERVEUR SE RÉVEILLE : endormi, il met une minute à répondre, et JOUER lançait le solo sans rien dire. Un appareil
+     qui l'a déjà vu debout (dans les 7 jours) propose le mode tout de suite ; l'écran d'entrée dit « LE SERVEUR SE REVEILLE... » et redemande tout seul. Sans réponse pendant 90 s, ou hors
+     ligne : le JOUER d'avant. `?sans=sondeconnue` : comme avant. */
+  const SONDE_K='cashcarMultiVu',SONDE_C=!/[?&]sans=[^&]*sondeconnue/.test(location.search); try{ E.sonde.vu=+localStorage.getItem(SONDE_K)||0; }catch(e){}
   E.sonder=function(){
     if(!MULTI.ADRESSE||E.sonde.enCours||MULTI.on||q('sonde')==='0')return;
     const u=MULTI.ADRESSE.replace(/^ws/,'http').replace(/\/+$/,'')+'/sante'; E.sonde.enCours=true; E.sonde.n++;
-    let fini=false; const rend=function(ok){ if(fini)return; fini=true; E.sonde.enCours=false; E.sonde.ok=!!ok; E.sonde.a=Date.now(); };
+    let fini=false; const rend=function(ok){ if(fini)return; fini=true; E.sonde.enCours=false; E.sonde.ok=!!ok; E.sonde.a=Date.now(); if(ok){ E.sonde.rateA=0; if(E.sonde.a-E.sonde.vu>3600000){ E.sonde.vu=E.sonde.a; try{ localStorage.setItem(SONDE_K,String(E.sonde.a)); }catch(e){} } } else if(!E.sonde.rateA)E.sonde.rateA=E.sonde.a; };
     try{
       const C=typeof AbortController==='function'?new AbortController():null;
       setTimeout(function(){ rend(false); try{ if(C)C.abort(); }catch(e){} },5000);
@@ -475,12 +484,12 @@ MULTI.choix=null;
     if(!MULTI.pagePublique())return true; /* la page vient du serveur de salles lui-même (ce PC, un tunnel) */
     if(!MULTI.ADRESSE)return false;
     if(Date.now()-E.sonde.a>(E.sonde.ok?60000:12000))E.sonder();
-    return E.sonde.ok;
+    return E.sonde.ok||(SONDE_C&&navigator.onLine!==false&&Date.now()-E.sonde.vu<604800000&&(!E.sonde.rateA||Date.now()-E.sonde.rateA<90000));
   };
   /* (2026-12-12 soir) chez un hébergeur gratuit le serveur S'ENDORT après 15 minutes sans visite et met une minute à se réveiller : la 1re demande le réveille ;
      tant qu'il ne répond pas on redemande toutes les 12 s (le choix apparaît dès qu'il est debout), ensuite une fois par minute (ce qui le tient éveillé
      tant qu'un joueur est au menu) */
-  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,2500); setInterval(function(){ if(!document.hidden&&!MULTI.on&&!started&&Date.now()-E.sonde.a>(E.sonde.ok?55000:11000))E.sonder(); },4000); }
+  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,E.sonde.vu?600:2500); document.addEventListener('visibilitychange',function(){ if(!document.hidden&&!MULTI.on&&!started&&Date.now()-E.sonde.a>15000){ E.sonde.rateA=0; E.sonder(); } }); setInterval(function(){ if(!document.hidden&&!MULTI.on&&!started&&Date.now()-E.sonde.a>(E.sonde.ok?55000:11000))E.sonder(); },4000); }
   window.dbgSonde=function(){ return {public:MULTI.pagePublique(),adresse:MULTI.ADRESSE,ok:E.sonde.ok,age:E.sonde.a?Date.now()-E.sonde.a:null,n:E.sonde.n,propose:E.propose()}; };
   MULTI.choix=function(suite){
     if(E.solo){ E.solo=false; return false; }
@@ -511,12 +520,19 @@ MULTI.choix=null;
   /* entrer dans une salle : `code` = rejoindre celle d'un ami ; sinon en créer une (classée ou privée, selon E.classee) */
   E.entrer=function(code){
     const p=E.pseudo(),z=E.errZone();
-    texte(z,'Connexion...'); E.attente=true;
+    if(E.ouvert!=='muRecherche')texte(z,'Connexion...'); E.attente=true; /* (24/12) sous l'écran de recherche, ce mot restait écrit en rouge à l'entrée après ANNULER */
     if('ontouchstart' in window){ try{ goImmersive(); }catch(e){} }
-    clearTimeout(E.delai); E.delai=setTimeout(function(){
-      if(E.attente&&!MULTI.moi){ E.attente=false; MULTI.quitter(); const t='Serveur injoignable. Vérifie ta connexion et réessaie.';
-        if(E.ouvert==='muRecherche'){ E.classee=false; E.montre('muEntree'); } texte(E.errZone(),t); }
-    },7000);
+    /* (24/12/2026, grande optimisation) LE SERVEUR QUI DORT : l'hébergeur met jusqu'à une minute à le réveiller ; au bout de 7 s le jeu accusait la connexion du joueur. Une partie
+       classée le dit (« LE SERVEUR SE REVEILLE... ») et redemande toutes les 6 s pendant une minute, avant de renoncer. */
+    const reveilA=Date.now(),echec=function(){
+      if(!E.attente||MULTI.moi)return;
+      const net=typeof navigator==='undefined'||navigator.onLine!==false;
+      if(net&&!code&&E.classee&&E.ouvert==='muRecherche'&&MULTI.pagePublique()&&MULTI.ADRESSE&&Date.now()-reveilA<62000){
+        texte(el('muRechS'),'LE SERVEUR SE REVEILLE...'); MULTI.quitter(); MULTI.chercher(p,E.classe()); E.delai=setTimeout(echec,6000); return; }
+      E.attente=false; MULTI.quitter(); const t=net?'Le serveur ne répond pas. Réessaie dans un instant.':'Pas de connexion internet. Vérifie ton réseau et réessaie.';
+      if(E.ouvert==='muRecherche'){ E.classee=false; E.montre('muEntree'); } texte(E.errZone(),t);
+    };
+    clearTimeout(E.delai); E.delai=setTimeout(echec,7000);
     if(MULTI.moi)MULTI.quitter(); /* jamais deux salles à la fois (le serveur répondrait deja_en_salle) */
     if(code)MULTI.rejoindre(code,p); else if(E.classee)MULTI.chercher(p,E.classe()); else MULTI.creer(p,E.classe()); /* la salle prend la classe de son hôte : son couperet en dépend */
   };
@@ -534,7 +550,7 @@ MULTI.choix=null;
      (humain ou bot) avec `departDans` ; le départ est automatique. Ni + BOT ni LANCER ni code ici : le serveur les refuse. ----- */
   E.jouerClasse=function(){
     E.classee=true; E.lancerPlein=false; E.salle=null;
-    E.rech={t0:Date.now(),vus:{},trouve:false,prepaT:0,prepa:0};
+    E.rech={t0:Date.now(),vus:{},trouve:false,prepaT:0,prepa:0}; E.prepa(0,'PREPARATION DE LA COURSE...'); /* (24/12) la barre de la partie d'avant restait pleine, puis reculait */
     texte(el('muErr1'),''); E.poseClasse(); E.dessineRecherche(); E.montre('muRecherche'); E.rechQ('');
     /* (13/12/2026, pistes SURVIVANT 49) le temps écoulé « 0:07 » : il ne promet rien (pas de compte à rebours), il fait vrai ; figé à la partie trouvée */
     const X9=E.rech; texte(el('muRechTps'),'0:00'); X9.tpsT=setInterval(function(){ if(E.rech!==X9||X9.trouve){ clearInterval(X9.tpsT); return; } texte(el('muRechTps'),mmss(Math.floor((Date.now()-X9.t0)/1000))); },500);
@@ -590,7 +606,7 @@ MULTI.choix=null;
       const t=document.createElement('div'); t.innerHTML=x.h; const nn=t.firstChild; nn._h=x.h;
       if(x.neuf)nn.classList.add('muArrive');
       if(n)L.replaceChild(nn,n); else L.appendChild(nn);
-      const ph=nn.querySelector('.muPh'); if(ph&&!ph.querySelector('img'))E.phDemande(ph.dataset.ph);
+      const ph=nn.querySelector('.muPh'); if(ph&&(!ph.querySelector('img')||(ph.dataset.usine&&!ALLEGE)))E.phDemande(ph.dataset.ph); /* (24/12/2026) la photo livrée est déjà là : au téléphone on s'en contente (chaque photo d'habit figeait la recherche), l'ordinateur prend encore celle de l'habit */
     });
   };
   /* la salle publique a changé (une arrivée, un départ) : la liste ; pleine = « PARTIE TROUVÉE ! » */
@@ -851,9 +867,11 @@ MULTI.choix=null;
     return '<div class="muLg'+(r>=1&&r<=3?' muR'+r:'')+(c.id===moi?' muMoi':'')+(vainqueur?' muGagne':'')+'"'+(c.id===moi?'':' data-mid="'+esc(c.id)+'"')+' style="--j:'+Math.max(0,r-1)+'"><span class="muNo">'+E.rang(c.rang)+'</span>'+
       E.phHtml(v,v>=0?E.couleurCar(v):E.couleur(c.id),'muCar',c.id===moi?null:E.habitId(c.id))+'<span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+(sous?'<span class="muSous">'+sous+'</span>':'')+blason(E.classeDe(c.id),1)+'</div>';
   };
+  E.humains=function(){ for(const k in MULTI.autres){ const A=MULTI.autres[k]; if(A.vivant&&!A.bot)return true; } return false; }; /* (24/12) reste-t-il un autre humain en course ? */
   E.boutonRejouer=function(){
     const b=el('muRejouer'),hote=!!(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id),ok=E.classee||hote;
-    b.style.display=MULTI.on?'none':''; b.classList.toggle('off',!ok); b.classList.toggle('pb-gold',ok); texte(b,ok?'REJOUER':E.nom(E.salle&&E.salle.hote)+' RELANCE...');
+    const suite=MULTI.on&&E.classee&&E.humains();
+    b.style.display=MULTI.on&&!suite?'none':''; b.classList.toggle('off',!ok); b.classList.toggle('pb-gold',ok); texte(b,suite?'NOUVELLE PARTIE':ok?'REJOUER':E.nom(E.salle&&E.salle.hote)+' RELANCE...');
   };
   /* (13/12/2026, pistes SURVIVANT 56-59, 62, 65-67) CE QUE LA COURSE A RAPPORTÉ, sous la jauge : les pièces (et le plafond), la prime de survie, le ×2 du 1er podium
      du jour, la prime de la classe du dessus, la série de podiums, les défis remplis. Toujours la course qu'on vient de jouer (PILOTE.dernier posé après E.jgT0). */
@@ -878,7 +896,7 @@ MULTI.choix=null;
   const COUL_RANG={1:'#ffd75e',2:'#dfe6f5',3:'#e09a5e'};
   E.phFin=function(){
     if(E.ouvert!=='muFin')return;
-    R.querySelectorAll('#muClassement .muPh').forEach(function(n){ if(!n.querySelector('img'))E.phDemande(n.dataset.ph); });
+    R.querySelectorAll('#muClassement .muPh').forEach(function(n){ if(!n.querySelector('img')||n.dataset.usine)E.phDemande(n.dataset.ph); });
   };
   E.finPose=function(o){
     E.finPhT=Date.now()+1200; clearTimeout(E.finPhTo); E.finPhTo=setTimeout(E.phFin,1250);
@@ -911,7 +929,7 @@ MULTI.choix=null;
   E.attenteFin=function(){
     const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; });
     /* (13/12/2026, pistes SURVIVANT B4) en partie classée la course s'arrête peu après ma mort (le serveur laisse 5 s de spectateur) : plus de « la course continue » faux */
-    E.finPose({rang:mien?mien.rang:0,n:E.total,titre:'ELIMINE',tc:'#ff4a64',pc:'#ff4a64',phrase:E.classee||(E.salle&&E.salle.publique)?'Résultats dans un instant...':'La course continue : '+E.vivants+' en vie.'});
+    E.finPose({rang:mien?mien.rang:0,n:E.total,titre:'ELIMINE',tc:'#ff4a64',pc:'#ff4a64',phrase:E.humains()?'La course continue : '+E.vivants+' en vie.':'Résultats dans un instant...'}); /* (24/12) la fin rapide (5 s) ne part que s'il ne reste aucun humain : sinon on le dit, et NOUVELLE PARTIE est là tout de suite */
     el('muClassement').innerHTML=E.sortis.slice().sort(function(a,b){ return a.rang-b.rang; }).map(function(s){ return E.ligne(s,moi,false); }).join('');
     E.boutonRejouer(); E.montre('muFin'); E.jaugeFin(); E.gains();
   };
@@ -935,7 +953,10 @@ MULTI.choix=null;
   };
   MULTI.sur.chargement=function(m){
     try{ if(MULTI.podiumFermer)MULTI.podiumFermer(); }catch(e){} /* (13/12) une nouvelle course part : le podium de la précédente se referme, sans son écran de fin */
-    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.iMoi=null; E.etaitDer=false; E.derDit=-2; E.nitroK=-2; E.derniereK=-2; E.duelDit=false; E.placeFx=null; E.filL=[]; try{ E.filDessine(); }catch(e){} E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.hudBas=0; E.hudGauche=0; E.jgT0=Date.now(); el('muMonte').classList.remove('on'); E.lancerPlein=false; E.verdictA=0; E.plusDerA=0;
+    clearInterval(E.minuterie); clearTimeout(E.mortT); E.finVue=false; E.attendFin=false;
+    /* (24/12) la fenêtre SIGNALER ou RÈGLES ouverte pendant la recherche restait par-dessus la grille et la course */
+    try{ const md=document.getElementById('modale'); if(document.documentElement.classList.contains('muModale')&&md&&md.classList.contains('on')){ const b=md.querySelectorAll('.modB .pbtn'); if(b.length)b[b.length-1].click(); } }catch(e){}
+    E.mort=false; E.parti=false; E.sortis=[]; E.iMoi=null; E.etaitDer=false; E.derDit=-2; E.nitroK=-2; E.derniereK=-2; E.duelDit=false; E.placeFx=null; E.filL=[]; try{ E.filDessine(); }catch(e){} E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.hudBas=0; E.hudGauche=0; E.jgT0=Date.now(); el('muMonte').classList.remove('on'); E.lancerPlein=false; E.verdictA=0; E.plusDerA=0;
     texte(el('muCompte'),'');
     try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes de l'écran de chargement, les noms des bots (multi-depart.js) */
     if(E.classee&&E.rech){
@@ -948,7 +969,7 @@ MULTI.choix=null;
     texte(el('muChargeT'),'CONSTRUCTION DE LA PISTE...'); E.montre('muCharge');
   };
   MULTI.sur.depart=function(){
-    if(E.ouvert==='muRecherche'){ E.prepa(.96,'EN ATTENTE DES AUTRES PILOTES...'); return; }
+    if(E.ouvert==='muRecherche'){ E.prepa(.96,'DERNIERS REGLAGES...'); return; } /* (24/12) c'est souvent MON téléphone qu'on attend */
     texte(el('muChargeT'),'EN ATTENTE DES AUTRES...'); E.rafraichir();
   };
   MULTI.sur.presente=function(){ if(E.ouvert==='muCharge'||E.ouvert==='muRecherche')E.montre(null); }; /* (2026-12-12) ma piste tourne : la présentation de la grille prend l'écran (multi-depart.js) */
@@ -958,6 +979,13 @@ MULTI.choix=null;
     if(E.ouvert==='muRecherche'){ E.prepa(1); E.montre('muCharge'); }
     texte(el('muChargeT'),'DEPART DANS'); clearInterval(E.minuterie); E.minuterie=setInterval(E.decompte,100); E.decompte();
   };
+  /* ===== MOURIR SANS RÉSEAU (24/12/2026, grande optimisation) =====
+     L'écran du Survivant attend « elimine » du serveur ; lien coupé, il n'arrivait pas, et c'est l'écran de mort du SOLO qui s'ouvrait (12 à 50 s), avec un REJOUER qui lançait une partie
+     solo par-dessus la course. Maintenant : l'écran ÉLIMINÉ du Survivant, qui dit qu'on se reconnecte ; pareil si le serveur tarde plus de 5 s sans que le lien soit tombé. */
+  MULTI.sur.mort=(function(av){ return function(c){ if(typeof av==='function')try{ av(c); }catch(e){}
+    clearTimeout(E.mortT); const t0=Date.now(),w=function(){ if(!MULTI.on||E.mort||E.ouvert==='muFin')return;
+      const coupe=MULTI.etatLien!=='ouvert'; if(gameOver&&(coupe||Date.now()-t0>5000)){ E.attenteFin(); if(coupe)texte(el('muFinS'),'Connexion perdue, on te reconnecte...'); return; } E.mortT=setTimeout(w,300); };
+    E.mortT=setTimeout(w,1900); }; })(MULTI.sur.mort);
   MULTI.sur.elimine=function(m){
     const moi=MULTI.moi&&MULTI.moi.id;
     E.vivants=m.vivants; E.sortis.push({id:m.id,rang:m.rang,cause:m.cause,t:Date.now()});
@@ -981,11 +1009,14 @@ MULTI.choix=null;
     E.finRaison=(m&&m.raison)||'';
     try{ if(E.classee||(E.salle&&E.salle.publique))E.rivalNote(m.classement,MULTI.moi&&MULTI.moi.id); }catch(e){} /* (13/12/2026, piste 20) qui m'a battu */ /* (13/12/2026, pistes SURVIVANT B3) 'survivant' : un seul en vie à la fin ; sinon la course a été coupée (bots_seuls, temps) */
     clearInterval(E.minuterie); E.spectStop(); el('muVign').classList.remove('on');
+    /* (24/12/2026) la course est jugée : un lien perdu ensuite (téléphone verrouillé sur le résultat, réseau) n'efface plus le classement ; ma place est lue maintenant, pas après le podium */
+    const moiF=MULTI.moi&&MULTI.moi.id; E.finVue=true; E.attendFin=true; clearTimeout(E.attendT); E.attendT=setTimeout(function(){ E.attendFin=false; E.rafraichir(); },45000); clearTimeout(E.mortT); E.rafraichir();
     E.apresVerdict(function(){ (MULTI.podiumPuis||function(m9,f9){ f9(); })(m,function(){ /* (12/12 nuit) le PODIUM d'abord (multi-podium.js), puis ce classement */
       /* (13/12, session DEBUG MULTI) pendant la cérémonie, l'hôte a pu revenir en salle (REJOUER) voire relancer : ce classement-ci ne recouvre alors ni
          la salle, ni le chargement, ni la course qui roule */
-      if(MULTI.on||E.ouvert==='muSalle'||E.ouvert==='muCharge'||E.ouvert==='muRecherche')return;
-      const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; });
+      E.attendFin=false; clearTimeout(E.attendT);
+      if(MULTI.on||E.ouvert==='muSalle'||E.ouvert==='muCharge'||E.ouvert==='muRecherche'){ E.rafraichir(); return; }
+      const moi=moiF,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; });
       /* (13/12/2026, pistes SURVIVANT 59) le 4e : « À UNE PLACE DU PODIUM » ; (MULTI ESTHÉTIQUE) le 2e et le 3e : PODIUM ! */
       const rg=mien?mien.rang:0;
       const pod9=rg===1||(rg===2&&cl.length>=3)||(rg===3&&cl.length>=4); /* (13/12, DEBUG MULTI 3) le dernier n'est pas « PODIUM ! » (2e sur 2, 3e sur 3) : la même règle que multi-podium.js */
@@ -1001,7 +1032,12 @@ MULTI.choix=null;
     if(E.ouvert==='muRecherche'||E.ouvert==='muCharge'){ clearInterval(E.minuterie); E.classee=false; MULTI.quitter(); E.montre('muEntree'); }
     texte(E.errZone(),t);
   };
-  MULTI.sur.perdu=function(){
+  MULTI.sur.perdu=function(c){
+    /* (24/12/2026, grande optimisation) LE RÉSULTAT RESTE À L'ÉCRAN : la course est finie et jugée, la salle peut se fermer ; REJOUER cherche une nouvelle partie */
+    if(E.finVue&&!MULTI.on&&!(started&&!gameOver)&&(E.attendFin||E.ouvert==='muFin'||(MULTI.PODIUM&&MULTI.PODIUM.on))){ clearInterval(E.minuterie); E.attente=false; E.salle=null; if(E.ouvert==='muFin')E.boutonRejouer(); return; }
+    /* une recherche dont la place a été rendue (l'app en arrière-plan plus de 15 s) : le serveur va bien, on cherche une autre partie */
+    if(E.ouvert==='muRecherche'&&c!=='injoignable'&&!(E.rech&&E.rech.trouve)&&!(started&&!gameOver)){ E.salle=null; E.jouerClasse(); return; }
+    E.attendFin=false; clearTimeout(E.mortT);
     try{ E.spectStop(); }catch(e){} /* (13/12, DEBUG MULTI 3) perdu en regardant la course : l'écran de mort du solo revient (avant : caché, et réaffiché à tort à la fin d'une course suivante) */
     clearInterval(E.minuterie); clearTimeout(E.delai); E.attente=false; E.parti=false; E.salle=null; E.classee=false;
     /* ===== LA COURSE CONTINUE SANS VOILE (2026-12-13, audit B2 : « le panneau muPerdu bloque les doigts pendant que la course continue ») =====
@@ -1013,7 +1049,7 @@ MULTI.choix=null;
       if(!AUTO_GAS&&MULTI._gazFin==null){ MULTI._gazFin=AUTO_GAS; AUTO_GAS=true; }
       return;
     }
-    texte(el('muPerduS'),'Le serveur ne répond plus.');
+    texte(el('muPerduS'),c&&c!=='injoignable'?'Tu es parti trop longtemps : ta place est perdue.':'Le serveur ne répond plus.');
     E.montre('muPerdu');
   };
   Object.assign(I18N,{'CONNEXION PERDUE — TU CONTINUES EN SOLO':'CONNECTION LOST — YOU CARRY ON SOLO'});
@@ -1064,7 +1100,13 @@ MULTI.choix=null;
   MULTI.sur.aspiration=function(id){ /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») « ASPIRATION · NOM » ne s'écrit plus */ };
   /* (2026-12-13, session JOUABILITÉ ; VERIF-MULTI-MOBILE : « rien à l'écran pendant une coupure réseau ») MON lien coupé en course : la tête du HUD le dit
      (« CONNEXION... », violet, qui clignote) tant que la reprise n'a pas abouti, et le fil annonce la coupure puis le retour. */
-  MULTI.sur.lien=function(e){ if(!(MULTI.on&&E.parti)){ E.horsLigne=false; return; }
+  MULTI.sur.lien=function(e){ if(!(MULTI.on&&E.parti)||E.ouvert==='muFin'){ E.horsLigne=false;
+      /* (24/12/2026) UNE COUPURE HORS COURSE SE DIT AUSSI : en recherche, sur la grille ou devant « ÉLIMINÉ », tout semblait figé pendant 12 à 50 s */
+      if(!MULTI.moi)return; const cp=e==='coupe';
+      if(E.ouvert==='muRecherche'){ if(cp){ if(E.rech&&E.rech.trouve)texte(el('muPrepaT'),'ON TE RECONNECTE...'); else texte(el('muRechS'),'ON TE RECONNECTE...'); } }
+      else if(E.ouvert==='muFin'&&MULTI.on){ if(cp)texte(el('muFinS'),'Connexion perdue, on te reconnecte...'); else if(e==='ouvert')E.attenteFin(); }
+      else if(MULTI.on&&!E.ouvert&&MULTI.D&&MULTI.D.sous)try{ if(cp){ MULTI.D.sous('CONNEXION...',0); E._dSous=true; } else if(e==='ouvert'&&E._dSous){ E._dSous=false; MULTI.D.sous('',0); } }catch(x){}
+      return; }
     if(e==='coupe'&&!E.horsLigne){ E.horsLigne=true; E.annonce('CONNEXION PERDUE · ON TE RECONNECTE',4000,'#b58cff'); E.hud(); }
     else if(e==='ouvert'&&E.horsLigne){ E.horsLigne=false; E.annonce('CONNEXION RETABLIE',1800,'#5ee37a'); E.hud(); } };
   MULTI.sur.lienPilote=function(m){ if(!m||!MULTI.on)return; const A=MULTI.autres[m.id]; if(!A||!A.vivant)return; E.hudCle=''; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») plus de « CONNEXION PERDUE / EST REVENU » au fil : l'icône de lien coupé reste sur sa ligne du classement */ };
@@ -1116,7 +1158,9 @@ MULTI.choix=null;
 
   /* ----- les boutons (un seul écouteur) ----- */
   const ACTIONS={
-    muSolo:function(){ const f=E.suite; E.suite=null; E.montre(null); E.solo=true; try{ if(f)f(); }finally{ E.solo=false; } },
+    muSolo:function(){ /* (24/12) venu du JOUER du garage puis d'une course à plusieurs : la suite gardée (garJouer) ne pouvait plus partir, on restait sur l'écran de mort */
+      if(started&&gameOver&&!MENUV.retour&&!garageOn){ let ok9=false; try{ ok9=sfPlayOk(); }catch(e){} if(ok9){ E.suite=null; E.montre(null); goImmersive(); classiqueJouer(); return; } }
+      const f=E.suite; E.suite=null; E.montre(null); E.solo=true; try{ if(f)f(); }finally{ E.solo=false; } },
     muSurv:function(){ let p=''; try{ p=localStorage.getItem('cashcarMultiPseudo')||''; }catch(e){} if(!el('muPseudo').value)el('muPseudo').value=p; texte(el('muErr1'),''); E.poseClasse(); E.absentDit(); E.montre('muEntree'); },
     /* (13/12, DEBUG MULTI 3) après une course (soldée : started && gameOver, pas revenu à l'accueil), RETOUR rend l'accueil, pas l'écran de mort de la course */
     muChoixRetour:function(){ E.suite=null; E.montre(null); if(started&&gameOver&&!MENUV.retour)E.versMenu(); },
@@ -1126,7 +1170,7 @@ MULTI.choix=null;
     muPriveOuvre:function(){ if(E.priveVu)E.feuille(true); },
     muFeuilleX:function(){ E.feuille(false); },
     muAnnuler:function(){ if(MULTI.on||(E.rech&&E.rech.trouve))return; /* (13/12, session DEBUG MULTI) PARTIE TROUVÉE : la piste se bâtit déjà, ANNULER (caché) n'est plus possible — Échap y passait et laissait MULTI.on vrai, la course figée */
-      E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
+      E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.etatLien==='ouvert'&&MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); /* (24/12) lien coupé : rien à attendre du serveur, « CONNEXION PERDUE » surgissait 12 s plus tard */ E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
     muCreer:function(){ E.classee=false; E.entrer(null); },
     muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErrF'),'Le code fait 4 lettres.'); return; } E.classee=false; E.entrer(c); },
     muPartage:function(){ E.partage(); },

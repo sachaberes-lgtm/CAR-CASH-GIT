@@ -252,7 +252,7 @@ function banqTick(dt){
   U.uFillC.value.copy(fill.color).multiplyScalar(fill.intensity);U.uFillD.value.copy(fill.position).normalize().negate();
   U.uCam.value.copy(camera.position);
   {const cg=carGroup;U.uCarP.value.copy(cg.position);U.uCarF.value.set(0,0,1).applyQuaternion(cg.quaternion);}
-  U.uPhare.value=c.phare*(mode==='boom'||!carGroup.visible?0:1);U.uFlash.value=(LVL.cur&&LVL.cur.orage)?(CAMP_FLASH||0):0;
+  U.uPhare.value=c.phare*(mode==='boom'||(!carGroup.visible&&!(CHANCE.inv>0&&!RESU.actif))?0:1); /* (24/12/2026) pas de phare qui clignote avec le bouclier */ U.uFlash.value=(LVL.cur&&LVL.cur.orage)?(CAMP_FLASH||0):0;
   U.uSpark.value=c.spark;U.uAlp.value=c.alp;U.uAlpC.value.setRGB(c.alpC[0],c.alpC[1],c.alpC[2]);U.uAur.value=c.aur;U.uIceT.value.set(c.ice[0],c.ice[1],c.ice[2]);
   U.uMistK.value=c.mist;
   {const Z=BANQ.dz; /* (2026-10-20, LE DÉCOR AU HASARD) la glace, les aurores, la brume, l'alpenglow de CETTE piste (sans tirage : les valeurs d'avant) */

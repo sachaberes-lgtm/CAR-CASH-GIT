@@ -86,6 +86,8 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
       '#muPodium.mpGainsOn .mpBandes:before,#muPodium.mpGainsOn .mpBandes:after{transform:scaleY(0)}'+
       '#muPodium .mpPasser{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:clamp(7px,1.8vmin,10px);color:#aab4d8;opacity:.75}'+
       '#muPodium.mpGainsOn .mpPasser{right:auto;left:calc(14px + env(safe-area-inset-left,0px))}'+
+      '#muPodium .mpAtt{display:none;position:absolute;left:0;right:0;top:46%;text-align:center;font-size:clamp(14px,4.4vmin,26px);color:var(--tc);animation:mpAtt .3s .35s both}#muPodium.mpAttend .mpAtt{display:block}'+
+      '@keyframes mpAtt{from{opacity:0}}#muPodium .mpAtt i{font-style:normal;animation:mpPt 1.2s steps(1) infinite}#muPodium .mpAtt i:nth-child(2){animation-delay:.2s}#muPodium .mpAtt i:nth-child(3){animation-delay:.4s}@keyframes mpPt{0%,60%,100%{opacity:.2}20%{opacity:1}}'+
       '@media (orientation:portrait){#muPodium .mpReste{bottom:auto;top:61%}#muPodium.mpGainsOn .mpPasser{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}}'+
       (MULTI.GAINS?MULTI.GAINS.css()+MULTI.GAINS.cssBlasons():'');
     document.head.appendChild(st);
@@ -132,24 +134,20 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     for(const sx of [-1,1])for(const sz of [-1,1]){ const r=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.3,14),noir); r.rotation.z=Math.PI/2; r.position.set(sx*.86,.33,sz*.88); g.add(r); }
     return g;
   };
-  /* les caisses du podium : [{rang, moi, voiture (index CARS)}] → {rang: groupe} */
-  const batirCaisses=function(liste){
-    const out={}; let rebatir=false;
-    try{ const mien=liste.find(function(x){ return x.moi; }); if(mien){ const g=recopie(); if(g){ out[mien.rang]=g; P.vraies++; } } }catch(e){ P.derErreur='recopie : '+(e&&e.message); }
-    for(const x of liste){
-      if(x.moi||out[x.rang])continue;
-      if(x.voiture>=0&&typeof CARS!=='undefined'&&CARS[x.voiture]&&!CARS[x.voiture].retire){
-        /* (VU le 13/12 : la caisse du 2e portait MES ailes) la caisse d'un autre : jamais mon habit. (13/12 soir) un bot monte sur le podium dans SON habit
-           (sa peinture, ses ailes : MULTI.habitBot, le même qu'en course) ; un humain en teinte d'origine et ailes de série */
-        try{ MULTI.avecHabit(x.habit||null,function(){ buildCar(CARS[x.voiture]); }); rebatir=true; const g=recopie(); if(g){ out[x.rang]=g; P.vraies++; } }
-        catch(e){ P.derErreur='atelier : '+(e&&e.message); }
-      }
+  /* les caisses du podium, UNE PAR ÉTAPE (24/12/2026, grande optimisation) : bâtir les trois d'un bloc figeait l'image une demi-seconde et plus au téléphone, juste à la victoire.
+     x : {rang, moi, voiture (index CARS), habit} ; out : {rang: groupe} ; la mienne (recopiée de celle du jeu) passe TOUJOURS la première : les suivantes la remplacent dans carGroup */
+  const batirCaisse=function(x,out){
+    if(x.moi){ try{ const g=recopie(); if(g){ out[x.rang]=g; P.vraies++; } }catch(e){ P.derErreur='recopie : '+(e&&e.message); } return; }
+    if(x.voiture>=0&&typeof CARS!=='undefined'&&CARS[x.voiture]&&!CARS[x.voiture].retire){
+      /* (VU le 13/12 : la caisse du 2e portait MES ailes) la caisse d'un autre : jamais mon habit. (13/12 soir) un bot monte sur le podium dans SON habit
+         (sa peinture, ses ailes : MULTI.habitBot, le même qu'en course) ; un humain en teinte d'origine et ailes de série */
+      try{ P.rebatir=true; MULTI.avecHabit(x.habit||null,function(){ buildCar(CARS[x.voiture]); }); const g=recopie(); if(g){ out[x.rang]=g; P.vraies++; } }
+      catch(e){ P.derErreur='atelier : '+(e&&e.message); }
     }
-    /* (2026-12-13, optimisation multi mobile) ma caisse n'est plus rebâtie ICI, dans le gel du début de la cérémonie, mais à la fermeture du podium (finir) :
-       pendant le podium la scène du jeu n'est pas dessinée (boucle-6-hud : ni course ni spectateur) — un buildCar entier de moins au moment où tout démarre */
-    if(rebatir)P.rebatir=true;
-    return out;
   };
+  /* (2026-12-13, optimisation multi mobile) ma caisse n'est rebâtie qu'à la fermeture du podium — (24/12/2026) et 0,4 s APRÈS elle, l'écran de fin déjà posé : bâtie dans la même tâche,
+     elle figeait la fermeture. Tout de suite si une course ou un autre podium part avant. */
+  P.rendCaisse=function(){ clearTimeout(P.rebatirT); if(!P.rebatir)return; P.rebatir=false; try{ if(typeof SHOP!=='undefined')SHOP.prev=null; buildCar(CARS[equippedCar()]); }catch(e){ P.derErreur='ma caisse : '+(e&&e.message); } };
 
   /* ----- la scène ----- */
   /* (2026-12-13, optimisation multi mobile) les toiles du PODIUM, gardées dans une liste : rendre() ne libère qu'elles (pas celles que les caisses recopiées partagent avec le jeu) */
@@ -211,7 +209,10 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     const L=leger(),St=PLACES[rg]||PLACES[1];
     P.toile=document.createElement('canvas');
     P.R=new THREE.WebGLRenderer({canvas:P.toile,antialias:!L,powerPreference:'high-performance'});
-    try{guichetPose(P.R);if(SANS_ERR_SHADER)P.R.debug.checkShaderErrors=false;}catch(e){} /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) le contexte du podium passe par la même puce */
+    try{guichetPose(P.R);if(SANS_ERR_SHADER)P.R.debug.checkShaderErrors=false;
+      /* (24/12/2026) TOUJOURS doux au téléphone, comme la toile du moteur (vignette-moteur.js) : un programme pas prêt n'est ni lu ni dessiné, il passe devant */
+      if(GUI.on){P.R.debug.checkShaderErrors=false;P.R.__ccLier=true;P.R.__ccAttend=function(p){if(p.program&&!guichetPret(p.program)){guichetDevant(p.program);return false;}p.__ccPret=true;return true;};}
+    }catch(e){} /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) le contexte du podium passe par la même puce */
     P.R.setPixelRatio(Math.min(L?1.5:2,window.devicePixelRatio||1));
     const S=P.S=new THREE.Scene(); S.background=new THREE.Color(0x07051a); S.fog=new THREE.Fog(0x07051a,26,70);
     P.C=new THREE.PerspectiveCamera(50,1,.1,200);
@@ -383,6 +384,10 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
       if(w<1.2){ const u=w/1.2; a.position.y=u>.62?Math.abs(Math.sin((u-.62)/.38*Math.PI*2))*.22*(1-u):0; a.rotation.set(-Math.sin(Math.min(1,u/.62)*Math.PI)*.42,Math.sin(u*Math.PI)*.25,0); }
       else{ a.position.y=0; a.rotation.set(0,Math.sin((w-1.2)*.8)*.38,0); } }
   };
+  /* les programmes de la scène sont-ils prêts ? (téléphone : le guichet de la puce ; ailleurs, toujours oui) */
+  const pretes=function(){ try{ if(!GUI.on)return true; let ok=true;
+      P.S.traverse(function(o){ if(!o.material||!visibleJusqua(o,P.S))return; for(const m of Array.isArray(o.material)?o.material:[o.material]){ const p=m&&P.R.properties.get(m).currentProgram; if(p&&p.program&&!guichetPret(p.program)){ ok=false; guichetDevant(p.program); } } });
+      return ok; }catch(e){ return true; } };
   const image=function(){
     if(!P.on)return;
     P.raf=requestAnimationFrame(image);
@@ -391,7 +396,8 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
        et un toucher dans ce temps-là était pris pour un « trop tôt » */
     const now=performance.now();
     try{
-      if(!P.t0)P.t0=now;
+      if(!P.t0){ if(now-P.attA<5000&&!pretes())return; /* (24/12/2026) la cérémonie part quand ses programmes sont prêts (5 s au plus : VU au banc, partie trop tôt, elle montait des marches sans voiture) : elle partait dans l'image qui les compilait, et sautait son début */
+        P.t0=now; P.ouvertA=now; P.attente=Math.round(now-P.attA); P.div.classList.remove('mpAttend'); P.passerEl.textContent='TOUCHE POUR PASSER'; dire('debut',{rang:P.place,n:P.nb}); /* (13/12, DEBUG MULTI 3) MA place : la fanfare de multi-sons.js sonne sur MON bloc */ }
       const t=(now-P.t0)/1000,dt=Math.min(.05,(now-(P.avant||now))/1000),T=P.T,H=P.heros; P.avant=now; P.tDer=t;
       for(const b of P.ordre)sortie(b,t,b.tHaut,b.heros);
       P.secousse=Math.max(0,P.secousse-dt*2.4);
@@ -447,14 +453,14 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
   };
   const finir=function(){
     if(!P.on)return;
-    P.on=false; cancelAnimationFrame(P.raf); for(const m of P.minuteurs)clearTimeout(m); P.minuteurs=[];
-    try{ removeEventListener('resize',taille); removeEventListener('keydown',touche,true); }catch(e){}
+    P.on=false; P.jeton++; cancelAnimationFrame(P.raf); for(const m of P.minuteurs)clearTimeout(m); P.minuteurs=[];
+    try{ removeEventListener('resize',taille); removeEventListener('keydown',touche,true); document.removeEventListener('visibilitychange',cachee); }catch(e){}
     /* les gains vus jusqu'au bout (ou posés d'un toucher) : l'écran de fin montre la jauge à sa valeur, sans la rejouer (multi-ecrans.js, E.jaugeFin) */
     try{ if(P.gDuree>0&&P.gVus&&MULTI.GAINS.pil){ P.gainsVus=(PILOTE.dernier&&PILOTE.dernier.t)||0; } }catch(e){}
     const div=P.div; P.div=null;
     if(div){ div.classList.remove('on'); setTimeout(function(){ try{ div.remove(); }catch(e){} },380); }
     rendre(); dire('fin',{});
-    if(P.rebatir){ P.rebatir=false; try{ if(typeof SHOP!=='undefined')SHOP.prev=null; buildCar(CARS[equippedCar()]); }catch(e){ P.derErreur='ma caisse : '+(e&&e.message); } } /* voir batirCaisses */
+    if(P.rebatir){ clearTimeout(P.rebatirT); P.rebatirT=setTimeout(P.rendCaisse,400); } /* voir P.rendCaisse */
     const f=P.suite; P.suite=null; if(f)try{ f(); }catch(e){ console.warn('MULTI.PODIUM suite',e); }
   };
   /* un toucher : la cérémonie → droit aux gains ; le comptage → tout à sa valeur ; ensuite → on ferme */
@@ -465,6 +471,11 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     if(P.gDuree>0&&!P.gVus&&MULTI.GAINS.encours(t-T.gains)){ MULTI.GAINS.toutDeSuite(); P.gVus=true; P.finA=t+2.6; P.passerEl.textContent='TOUCHE POUR CONTINUER'; dire('saut',{gains:1}); return; }
     finir();
   };
+  /* (24/12/2026) l'app mise de côté pendant la cérémonie : elle reprend où elle en était (l'heure filait : au retour, tout avait défilé et l'écran se fermait) */
+  const cachee=function(){ const n=performance.now(); if(document.hidden)P.cacheA=n; else if(P.cacheA){ const d=n-P.cacheA; P.cacheA=0; if(P.t0){ P.t0+=d; P.avant=0; } else P.attA+=d; } };
+  /* le podium couvre-t-il tout l'écran ? (boucle-6-hud.js : la scène du jeu, dessous, n'est plus dessinée) */
+  P.couvre=function(){ return P.on&&!!P.div&&performance.now()-(P.naitA||0)>450; };
+  P.jeton=0;
   const touche=function(e){ if(!P.on)return; if(e.key==='Enter'||e.key===' '||e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); passer(); } };
 
   /* cl : le classement [{id,pseudo,bot,rang}] ; moi : mon id ; suite : l'écran de fin ; voitures : {rang: index CARS} (les essais) ; gains : les données du panneau (les essais) */
@@ -476,19 +487,26 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     if(L.length<2||!mien||!(rg===1||court)||typeof THREE==='undefined'){ if(suite)suite(); return false; } /* LE PODIUM : 1er, 2e ou 3e (jamais le dernier) */
     const St=PLACES[rg]; P.place=rg; P.court=court;
     P.T=Object.assign({},St.T); P.T.gains=P.T.large+.4;
+    /* ===== LA CÉRÉMONIE SE BÂTIT PAR ÉTAPES (24/12/2026, grande optimisation, Sacha : « il y a des freezes quand on a des récompenses ») =====
+       Avant : trois caisses, un contexte 3D, la scène et ses programmes dans UNE tâche, l'image figée tout ce temps. Maintenant le rideau du podium se pose d'abord, puis une étape par
+       tâche (ma caisse, chacune des autres, la scène, le reste), et l'horloge part quand la puce a fini ses programmes. */
+    const J=++P.jeton; clearTimeout(P.rebatirT); if(P.rebatir)P.rendCaisse(); /* mon podium d'avant n'a pas encore rendu ma caisse */
     try{
-      habit(); P.suite=suite||null; P.autos=[]; P.large=false; P.secousse=0; P.fuseeA=0; P.nVu++; P.vraies=0; P.derErreur=''; P.silence=false; P.gVus=false; P.finA=0; P.fontT=null; P.tapA=0;
+      habit(); P.suite=suite||null; P.autos=[]; P.large=false; P.secousse=0; P.fuseeA=0; P.nVu++; P.vraies=0; P.derErreur=''; P.silence=false; P.gVus=false; P.finA=0; P.fontT=null; P.tapA=0; P.t0=0; P.avant=0; P.cacheA=0; P.autos=[]; P.etiqs=[]; P.nb=L.length; P.ms=[];
       const n=L.length,podium=L.filter(function(c){ return (c.rang|0)<=3&&((c.rang|0)<3||n>=3); });
-      /* les vraies caisses, AVANT de bâtir la scène du podium (l'atelier se sert de celle du jeu) */
-      const caisses=batirCaisses(podium.map(function(c){ const r=c.rang|0; return {rang:r,moi:c.id===moi,voiture:c.id===moi?-1:(voitures&&voitures[r]!=null?voitures[r]:voitureDe(c.id)),habit:c.id===moi||(voitures&&voitures[r]!=null)?null:MULTI.habitDe(c.id)}; }));
-      batir(rg);
+      const caisses={},liste=podium.map(function(c){ const r=c.rang|0; return {rang:r,moi:c.id===moi,voiture:c.id===moi?-1:(voitures&&voitures[r]!=null?voitures[r]:voitureDe(c.id)),habit:c.id===moi||(voitures&&voitures[r]!=null)?null:MULTI.habitDe(c.id)}; }).sort(function(a,b){ return (b.moi?1:0)-(a.moi?1:0); });
       const div=P.div=document.createElement('div'); div.id='muPodium';
       div.style.setProperty('--tc',St.c[0]); div.style.setProperty('--ts',St.c[1]); div.style.setProperty('--tg1',St.c[2]); div.style.setProperty('--tg2',St.c[3]);
       const lettres=St.titre.split('').map(function(ch,k){ return '<i style="--k:'+k+'">'+esc(ch)+'</i>'; }).join('');
-      div.innerHTML='<div class="mpHud"><div class="mpBandes"></div><div class="mpTitre"><b>'+lettres+'</b><span></span></div><div class="mpFlash"></div><div class="mpEtiq"></div><div class="mpReste"></div><div class="mpPasser">TOUCHE POUR PASSER</div></div>';
-      div.insertBefore(P.toile,div.firstChild);
+      div.innerHTML='<div class="mpHud"><div class="mpBandes"></div><div class="mpTitre"><b>'+lettres+'</b><span></span></div><div class="mpFlash"></div><div class="mpEtiq"></div><div class="mpReste"></div><div class="mpPasser"></div><div class="mpAtt">LE PODIUM<i>.</i><i>.</i><i>.</i></div></div>'; div.className='mpAttend';
       P.titre=div.querySelector('.mpTitre'); P.reste=div.querySelector('.mpReste'); P.bandes=div.querySelector('.mpBandes'); P.passerEl=div.querySelector('.mpPasser');
       P.titre.querySelector('span').textContent=(rg===1?'1ER':St.sous)+' SUR '+n;
+      div.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); passer(); });
+      document.body.appendChild(div); P.on=true; P.naitA=performance.now(); P.ouvertA=1e15; /* aucun toucher tant que la cérémonie n'est pas partie */
+      requestAnimationFrame(function(){ if(P.div===div)div.classList.add('on'); });
+      const etapes=liste.map(function(x){ return function(){ batirCaisse(x,caisses); }; });
+      etapes.push(function(){ batir(rg); div.insertBefore(P.toile,div.firstChild); });
+      etapes.push(function(){
       const etiq=div.querySelector('.mpEtiq'); P.etiqs=[];
       for(const b of P.blocs){
         const c=L.find(function(x){ return (x.rang|0)===b.rang; });
@@ -516,28 +534,32 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
       /* TES GAINS : le panneau est bâti dès maintenant (caché), la cérémonie dure jusqu'à sa fin */
       P.gDuree=0; try{ if(MULTI.GAINS)P.gDuree=MULTI.GAINS.bati(div,rg,n,gains||null)||0; }catch(e){ P.derErreur='gains : '+(e&&e.message); }
       P.T.fin=P.gDuree>0?P.T.gains+P.gDuree:P.T.large+2.6;
-      div.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); passer(); });
-      addEventListener('keydown',touche,true); addEventListener('resize',taille);
-      document.body.appendChild(div);
+      addEventListener('keydown',touche,true); addEventListener('resize',taille); document.addEventListener('visibilitychange',cachee);
       taille();
       /* (2026-12-13, optimisation multi mobile) les programmes du podium compilés ICI, encore sous l'écran d'avant, et l'horloge de la cérémonie partie à la 1re
          image vraiment dessinée : avant, la compilation tombait dans la 1re image et la cérémonie sautait son début */
       try{ P.R.compile(P.S,P.C); }catch(e){}
-      P.on=true; P.ouvertA=performance.now(); P.t0=0; P.avant=0;
-      requestAnimationFrame(function(){ if(P.div)P.div.classList.add('on'); });
-      P.raf=requestAnimationFrame(image);
-      dire('debut',{rang:rg,n:n}); /* (13/12, DEBUG MULTI 3) MA place : la fanfare de multi-sons.js sonne sur MON bloc */
+      P.attA=performance.now(); P.raf=requestAnimationFrame(image);
+      });
+      const pas=function(){ if(!P.on||P.jeton!==J)return; const f=etapes.shift(); if(!f)return;
+        const m0=performance.now(); try{ f(); }catch(e){ P.derErreur=String(e&&e.message||e); console.warn('MULTI.PODIUM',e); finir(); return; } P.ms.push(Math.round(performance.now()-m0));
+        if(etapes.length)P.minuteurs.push(setTimeout(pas,34)); };
+      P.minuteurs.push(setTimeout(pas,60));
       return true;
     }catch(e){ P.derErreur=String(e&&e.message||e); console.warn('MULTI.PODIUM',e); P.on=true; finir(); return false; }
   };
   /* (13/12, session DEBUG MULTI) appelée par MULTI.sur.chargement : une nouvelle course part, le podium se referme sans appeler sa suite */
-  MULTI.podiumFermer=function(){ if(P.on){ P.suite=null; finir(); } };
+  MULTI.podiumFermer=function(){ clearTimeout(P.puisT); if(P.on){ P.suite=null; finir(); } P.rendCaisse(); };
   /* appelée par MULTI.sur.fin (multi-ecrans.js) */
   MULTI.podiumPuis=function(m,suite){
     const moi=MULTI.moi&&MULTI.moi.id;
     /* (13/12, session DEBUG MULTI) la suite (l'écran de fin) une seule fois : P.jouer l'appelait déjà quand je ne gagne pas, puis on la rappelait ici */
     let faite=false; const une=function(){ if(faite)return; faite=true; if(suite)suite(); };
-    if(!m||!m.classement||m.classement.length<2||!P.jouer(m.classement,moi,une)){ if(!P.on)une(); }
+    if(!m||!m.classement||m.classement.length<2){ une(); return; }
+    /* (24/12/2026) ma caisse explose encore (2e ou 3e au couperet) : la partie est soldée d'abord, le podium vient dans une tâche à lui — avant, il se bâtissait par-dessus l'explosion, et
+       le solde (missions, sauvegarde, écran de fin) tombait au milieu de la cérémonie */
+    try{ if(started&&!gameOver&&mode==='boom')endGame(); }catch(e){ console.warn('MULTI.PODIUM solde',e); }
+    clearTimeout(P.puisT); P.puisT=setTimeout(function(){ if(MULTI.on)return; if(!P.jouer(m.classement,moi,une)&&!P.on)une(); },60);
   };
 
   window.dbgPodium=function(o){
@@ -560,7 +582,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     return {on:P.on,joue:!!P.essaiJoue,place:P.place,vus:P.nVu,passes:P.nPasse,refus:P.refus||'',vraies:P.vraies,blocs:P.blocs?P.blocs.map(function(b){ return {rang:b.rang,y:+b.pied.position.y.toFixed(2),visible:b.pied.visible,existe:!!b.existe,heros:!!b.heros,tHaut:b.tHaut}; }):null,
       autos:P.autos.length,etiquettes:P.div?P.div.querySelectorAll('.mpEtiq div').length:0,trophee:P.couronne?'couronne':P.medaille?'medaille':'',
       pieces:P.pc?{n:P.pc.n,lancees:P.pc.lances}:null,gains:{duree:+(P.gDuree||0).toFixed(2),vus:!!P.gVus,lignes:MULTI.GAINS&&MULTI.GAINS.lignes?MULTI.GAINS.lignes.length:0},
-      T:P.T,t:P.tDer?+P.tDer.toFixed(2):0,erreur:P.derErreur,contexte:!!P.R,essaiFini:P.essaiFini||0,
+      T:P.T,t:P.tDer?+P.tDer.toFixed(2):0,erreur:P.derErreur,contexte:!!P.R,attente:P.attente|0,etapesMs:P.ms||[],programmes:P.R&&P.R.info.programs?P.R.info.programs.length:0,essaiFini:P.essaiFini||0,
       appels:P.R?P.R.info.render.calls:0,triangles:P.R?P.R.info.render.triangles:0};
   };
 })();

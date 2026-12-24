@@ -64,7 +64,7 @@ const C=MULTI.C={
   CHUTE_MS:2200,            /* …décolle, retombe sous la route et disparaît au bout de ce temps */
   BOT_K:.5,                 /* (13/12/2026, pistes SURVIVANT 38) la poussée d'un coup ordinaire contre un bot, chez moi (×) */
   BOT_REACT:.6,             /* (38) le déport montré du bot touché, en part d'un coup ordinaire */
-  CLIGNE:!/[?&]cligne=0\b/.test(location.search), /* (41) la caisse protégée après un choc clignote (`?cligne=0` coupe) */
+  CLIGNE:/[?&]avec=[^&]*cligne/.test(location.search), /* (41) la caisse protégée après un choc clignotait. (24/12/2026, Sacha : « les bots des fois ils clignotent ») ÉTEINT par défaut : à l'écran c'était un défaut d'affichage, pas une protection (6 coupures par seconde pendant 1 s, irrégulières à 30 images/s ; les flammes, la traînée et le nom repartaient de zéro à chaque coupure, la lanterne des grottes s'éteignait). `?avec=cligne` : comme avant */
   classe:'',                /* la classe de la salle (dite au départ) : en E, pas de bélier (le serveur fait la même règle) */
   hist:[],paires:{},pousse:0,dits:0,recus:0,traverses:0,dernier:null,dernierA:0,_imgA:0,F:null,chutes:{}
 };
@@ -128,7 +128,7 @@ C.contacts=function(){
     { const G9=MULTI.D&&MULTI.D.grille&&MULTI.D.grille[id]; if(G9&&G9.bot&&!G9.fini)continue; }
     /* (13/12, DEBUG MULTI 3) plus d'état neuf depuis longtemps (lien qui tousse) : sa caisse montrée est figée, la vraie roule ailleurs ; on ne bute pas sur un fantôme */
     if(t-(B[B.length-1].ts||0)>MULTI.PROLONGE+200)continue;
-    const e=B[B.length-1].e; if(e[0]!==z||e[10])continue; /* une autre piste, ou en l'air */
+    const e=MULTI.eDe(A); if(e[0]!==z||e[10])continue; /* une autre piste, ou en l'air */
     const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z;
     const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
     const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr),prec=P.tA&&t-P.tA<150;
@@ -235,7 +235,7 @@ C.recu=function(m){
   else return;
   C.paire(autre).libre=false; C.recus++;
   /* LA PLUS RAPIDE GAGNE : chacun compare sa vitesse (celle du compteur) à celle que l'autre a dite dans son dernier état ; les deux font le même calcul */
-  const A=MULTI.autres[autre],eA=A&&A.tampon.length?A.tampon[A.tampon.length-1].e:null;
+  const A=MULTI.autres[autre],eA=A?MULTI.eDe(A):null;
   const vMoi=vKmh()/3.6,vAutre=eA?eA[9]:vMoi;
   const part=C.GAGNE?1+.6*Math.max(-1,Math.min(1,(vAutre-vMoi)/C.DV)):1,force=C.FORCE*part;
   const t=MULTI.heure(); C.dernierA=t;
@@ -306,10 +306,10 @@ MULTI.recu=function(m){
   if(m.t==='choc'){ try{ C.recu(m); }catch(e){ console.warn('MULTI.C.recu',e); } return; }
   if(m.t==='depart'){ C.remise(m.chocs); C.classe=m.classe||''; }
   if(m.t==='elimine'&&m.ejecte&&C.on)try{ C.ejecte(m); }catch(e){ console.warn('MULTI.C.ejecte',e); }
-  else if(m.t==='elimine'&&(m.cause==='couperet'||m.cause==='abandon'))try{ const A=MULTI.autres[m.id]; if(A&&A.vu&&A.aff&&!(MULTI.moi&&m.id===MULTI.moi.id))C.boum(A.aff.slice(),A.maille&&A.maille.userData.couleur); }catch(e){}
+  else if(m.t==='elimine')try{ /* (24/12/2026) toutes les causes (chute, mur, inactif, coupé) : un rival éliminé disparaissait net, sauf au couperet et à l'abandon */  const A=MULTI.autres[m.id]; if(A&&A.vu&&A.aff&&!(MULTI.moi&&m.id===MULTI.moi.id))C.boum(A.aff.slice(),A.maille&&A.maille.userData.couleur); }catch(e){}
   return recu0(m);
 };
-MULTI.image=function(){ image0(); try{ C.image(); }catch(e){ console.warn('MULTI.C.image',e); } try{ C.cligner(); C.boums(); }catch(e){} };
+MULTI.image=function(nr){ image0(nr); /* (24/12) nr : l'heure de l'image, que cette enveloppe perdait (heureImage retombait sur performance.now : les rivaux tremblaient) */ try{ C.image(); }catch(e){ console.warn('MULTI.C.image',e); } try{ C.cligner(); C.boums(); }catch(e){} };
 /* ===== LA PROTECTION SE VOIT (13/12/2026, pistes SURVIVANT 41 : « on comprend pourquoi le 2e coup ne passe pas ») =====
    Pendant la seconde de protection après un choc, ma caisse et celle que j'ai touchée clignotent (vite, discrètement : 2 images sur 3 visibles). */
 C._cligne=false;
@@ -317,7 +317,7 @@ C.cligner=function(){
   if(!C.CLIGNE)return;
   const t=MULTI.heure(),ph=((t/55)|0)%3!==0;
   const moiP=C.on&&C.dernierA&&t-C.dernierA<C.PROTEGE&&mode==='drive'&&!gameOver&&!(CHANCE.inv>0);
-  if(moiP){ carGroup.visible=ph; C._cligne=true; } else if(C._cligne){ C._cligne=false; if(mode==='drive'&&!(CHANCE.inv>0))carGroup.visible=true; }
+  if(moiP){ carGroup.visible=ph; C._cligne=true; } else if(C._cligne){ C._cligne=false; if(mode!=='boom'&&!gameOver&&!(CHANCE.inv>0))carGroup.visible=true; /* (24/12) aussi en vol : décoller dans la seconde du choc laissait la caisse invisible jusqu'à l'atterrissage */ }
   for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.protA&&t-A.protA<C.PROTEGE&&A.maille&&A.maille.visible&&!ph)A.maille.visible=false; }
 };
 /* ===== UN RIVAL EXPLOSE À L'IMAGE (13/12/2026, pistes SURVIVANT 5 : « aujourd'hui ils disparaissent d'un coup ») =====

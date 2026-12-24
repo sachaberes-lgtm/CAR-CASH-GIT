@@ -71,7 +71,7 @@
   clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mc) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 4px 0 0 var(--mc);
   transition:filter var(--t-fast,.12s) var(--ease),translate var(--t-fast,.12s) var(--ease)}
-#multi .muMode:hover{filter:brightness(1.12)}
+@media (hover:hover){#multi .muMode:hover{filter:brightness(1.12)}}
 #multi .muMode:active{translate:0 3px;filter:brightness(1.25)}
 #multi .muMode:focus-visible{outline:2px solid var(--mc);outline-offset:4px}
 #multi .muScene{position:relative;flex:1 1 0;min-height:70px;display:block;overflow:hidden}
@@ -105,7 +105,8 @@
 #multi .muGo{position:absolute;right:14px;bottom:16px;display:grid;place-items:center;width:30px;height:30px;color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,#0d0820);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc) 60%,transparent);transform:skewX(var(--sk))}
 #multi .muGo .pxi{--pxs:2;color:var(--mc)}
-#multi .muMode:hover .muGo,#multi .muMode:focus-visible .muGo{animation:muPousse .6s steps(2) infinite}
+@media (hover:hover){#multi .muMode:hover .muGo{animation:muPousse .6s steps(2) infinite}}
+#multi .muMode:focus-visible .muGo{animation:muPousse .6s steps(2) infinite}
 @keyframes muPousse{50%{translate:3px 0}}
 
 /* ======================================================================================================================================================
@@ -132,7 +133,7 @@
   -webkit-user-select:text;user-select:text;cursor:text}
 #multi .muPlaqueA{display:inline-flex;align-items:center;gap:6px;font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
 #multi .muPlaqueA .pxi{--pxs:1;color:var(--tx3)}
-#multi .muPlaque:hover .muPlaqueA,#multi .muPlaque:hover .muPlaqueA .pxi{color:var(--tx)}
+@media (hover:hover){#multi .muPlaque:hover .muPlaqueA,#multi .muPlaque:hover .muPlaqueA .pxi{color:var(--tx)}}
 #multi .muPlaque:focus-within #muPlq{outline:2px solid var(--au1);outline-offset:3px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 16px var(--auG))}
 #multi .muPlaque:focus-within .muPlaqueA,#multi .muPlaque:focus-within .muPlaqueA .pxi{color:var(--au1);animation:muClin 1s steps(1) infinite}
 /* les compteurs du pilote (61) : une ligne en bas de la carte */
@@ -184,7 +185,8 @@
 #multi .muCran{position:relative;z-index:1;flex:none;display:grid;place-items:end center;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;line-height:0;cursor:pointer}
 #multi .muCran.muPasse .muBl{filter:brightness(.82)}
 #multi .muCran.muEteint .muBl{filter:saturate(.55) brightness(.55)}
-#multi .muCran:hover .muBl,#multi .muCran:focus-visible .muBl,#multi .muCran.muVue .muBl{filter:none}
+@media (hover:hover){#multi .muCran:hover .muBl{filter:none}}
+#multi .muCran:focus-visible .muBl,#multi .muCran.muVue .muBl{filter:none}
 #multi .muCran:focus-visible{outline:2px solid var(--cl,#fff);outline-offset:2px}
 #multi .muCran.muSel::after{content:'';position:absolute;left:50%;bottom:-13px;margin-left:-6px;width:12px;height:8px;background:var(--cl,#fff);
   clip-path:polygon(4px 0,8px 0,8px 4px,12px 4px,12px 8px,0 8px,0 4px,4px 4px)}
@@ -300,10 +302,10 @@
 #multi .muPl.muVide>small{font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
 #multi .muPl.muVide>.muPlNo{color:var(--kl2)}
 #multi .muPts3{display:flex;gap:5px}
-#multi .muPts3 i{width:6px;height:6px;background:var(--kl2);animation:muPts3 1.2s steps(1) infinite}
+#multi .muPts3 i{width:6px;height:6px;background:var(--neoC);opacity:.35;animation:muPts3 1.2s steps(1) infinite}
 #multi .muPts3 i:nth-child(2){animation-delay:.2s}
 #multi .muPts3 i:nth-child(3){animation-delay:.4s}
-@keyframes muPts3{0%,60%,100%{background:var(--kl2)}20%{background:var(--neoC);box-shadow:0 0 6px var(--neoC)}}
+@keyframes muPts3{0%,60%,100%{opacity:.35}20%{opacity:1}} /* (24/12) l'opacité seule : fond et ombre repeints à chaque pas dans chaque place vide */
 #multi .muPl.muLibre>.muPts3{display:none}
 /* le bas de la recherche : « N PILOTES EN LIGNE » / ANNULER ; trouvée : le conseil et la préparation */
 #multi .muRechBas{display:flex;align-items:center;gap:16px;margin-top:12px;min-height:56px}
@@ -580,7 +582,12 @@ body.touch #multi .muTouche{display:none}
   #multi .muRechQ{text-align:center}
   #multi .muPrepa{flex:none}
   #multi #muFin .muFin2>#muRejouer{flex:1;width:auto}
-  #multi .muCl>.muListe{flex:none}
+  /* (24/12/2026, grande optimisation) LES BOUTONS DE LA FIN TOUJOURS À L'ÉCRAN : debout, la grille prenait sa hauteur entière et poussait ⌂ et REJOUER sous le bord. Elle prend maintenant
+     la place qui reste ; c'est le classement qui défile s'il n'en a pas assez */
+  #multi #muFin>.muGrille{flex:1 1 auto;min-height:0}
+  #multi #muFin>.muGrille>.muRes{flex:0 1 auto}
+  #multi #muFin>.muGrille>.muCl{flex:1 1 auto;min-height:150px}
+  #multi .muCl>.muListe{flex:1 1 auto;min-height:0}
   #multi .muSpectB{flex-direction:column;align-items:stretch;gap:10px}
   #multi .muSpectT>.pbtn{flex:1;min-width:0}
   /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU au simulateur iPhone 17 Pro : « NOUVELLE PARTIE » sortait de son bouton, l'icône à gauche, le E à droite ;

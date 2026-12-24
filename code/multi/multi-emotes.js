@@ -103,7 +103,7 @@ EM.vider=function(){
   if(bombe)bombe.style.display='none'; EM.ouvre(false); if(btn){ btn._vu=false; btn.classList.remove('on'); }
 };
 const image0=MULTI.image,arret0=MULTI.arreter;
-MULTI.image=function(){ image0(); try{ EM.image(); }catch(e){ console.warn('MULTI.EM.image',e); } };
+MULTI.image=function(nr){ image0(nr); try{ EM.image(); }catch(e){ console.warn('MULTI.EM.image',e); } };
 MULTI.arreter=function(){ try{ EM.vider(); }catch(e){} return arret0.apply(this,arguments); };
 window.dbgEmote=function(k,id){ k=EM.K[k]?k:'salut'; if(!id){ const A=Object.values(MULTI.autres).find(function(X){ return X.vu&&X.maille&&X.maille.visible; }); id=A?A.id:(MULTI.moi&&MULTI.moi.id); } EM.montrer(id,k); return id||null; };
 window.dbgEmotes=function(){ return {on:EM.on,ouvert:EM.ouvert,bouton:!!(btn&&btn._vu),bulles:Object.keys(EM.bulles).filter(function(id){ return Date.now()<EM.bulles[id].fin; }),bombe:bombeId,mes:Object.assign({},EM.mes)}; };

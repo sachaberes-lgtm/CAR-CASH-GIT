@@ -271,7 +271,7 @@ MULTI.connecter=function(url){
     for(let i=0;i<5;i++)setTimeout(MULTI.pinger,i*150);
     MULTI._recuA=MULTI._veilleA=Date.now(); MULTI._veilleN=0;
     clearInterval(MULTI._ping); MULTI._ping=setInterval(MULTI.veille,1000);
-    if(MULTI._reprise&&MULTI.moi)w.send(JSON.stringify({t:'reprendre',code:MULTI.moi.code,jeton:MULTI.moi.jeton}));
+    if(MULTI._reprise&&MULTI.moi)w.send(JSON.stringify({t:'reprendre',code:MULTI.moi.code,jeton:MULTI.moi.jeton,av:MULTI.av|0}));
     const f=MULTI._file; MULTI._file=[]; for(const o of f)w.send(JSON.stringify(o));
   };
   w.onmessage=function(ev){ MULTI._recuA=Date.now(); let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(!(m&&typeof m.t==='string'))return;
@@ -308,13 +308,13 @@ MULTI.veille=function(){
 /* (13/12/2026, pistes SURVIVANT B11 : « un joueur peut se ranger où il veut ») `?classe=` n'est lu qu'en DEV, comme E.classe (multi-ecrans.js) */
 MULTI.classeUrl=function(){ let dv=false; try{ dv=!!DEV; }catch(e){} return dv?/[?&]classe=([EDCBAS])\b/.exec(location.search):null; };
 MULTI.creer=function(pseudo,classe){ /* classe : E à S (2026-12-12, le couperet par classe ; la session RÉCOMPENSES la donnera) — `?classe=S` pour essayer */
-  const q9=MULTI.classeUrl(); MULTI._annule=false; MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:classe}); };
+  const q9=MULTI.classeUrl(); MULTI._annule=false; MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,av:MULTI.av|0,classe:q9?q9[1]:classe}); };
 /* ===== LA PARTIE PUBLIQUE (2026-12-12, serveur : « chercher » / « annuler », voir serveur-multi/LISEZ-MOI.md) =====
    MULTI.chercher(pseudo,classe) : le serveur range le joueur dans une salle publique de sa classe (bienvenue puis salle{publique:true,departDans}) ; elle part seule
    à 8 humains ou 20 s après le premier arrivé, complétée par des bots. Ni bot+ ni lancer dans une salle publique. MULTI.annuler() rend la place (réponse « annule »). */
 MULTI.chercher=function(pseudo,classe){ const q9=MULTI.classeUrl(); MULTI._annule=false; MULTI.connecter(); /* (12/12) montee : je suis dans mes 25 derniers points (PILOTE.zone, multi-recompenses.js) et je joue MA classe (pas un essai d'une autre) : le serveur me met dans la classe du dessus, contre ses plus faibles */
   const cl9=q9?q9[1]:(classe||'E'); let mt9=false; try{ mt9=!q9&&PILOTE.zone()&&PILOTE.nom(PILOTE.etat().c)===cl9; }catch(e){}
-  MULTI.dire({t:'chercher',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:cl9,montee:mt9}); };
+  MULTI.dire({t:'chercher',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,av:MULTI.av|0,classe:cl9,montee:mt9}); };
 MULTI.annuler=function(){ MULTI._annule=true; MULTI.dire({t:'annuler'}); };
 /* (13/12, session DEBUG MULTI) ANNULER QUI CROISE LE DÉPART : le serveur a pu lancer la salle juste avant de lire « annuler ». Le « depart » (et le « feu ») qui
    arrivent alors sont ignorés jusqu'à la réponse « annule » ; avant, la course se bâtissait derrière l'écran du SURVIVANT et MULTI.on restait vrai.
@@ -328,7 +328,7 @@ MULTI._annule=false;
 /* (12/12 nuit, Sacha : « on doit pas pouvoir choisir sa classe, ça doit être un rang qu'on gagne ») LE CHOIX PROVISOIRE EST RETIRÉ : la classe est celle du pilote ;
    toucher un blason n'en montre que la fiche. L'ancien choix gardé en mémoire est effacé. */
 try{ localStorage.removeItem('cashcarMultiClasseEssai'); }catch(e){}
-MULTI.rejoindre=function(code,pseudo){ MULTI._annule=false; MULTI.connecter(); MULTI.dire({t:'rejoindre',code:code,pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
+MULTI.rejoindre=function(code,pseudo){ MULTI._annule=false; MULTI.connecter(); MULTI.dire({t:'rejoindre',code:code,pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,av:MULTI.av|0}); };
 MULTI.pret=function(v){ MULTI.dire({t:'pret',v:!!v}); };
 MULTI.bot=function(n){ MULTI.dire({t:'bot',n:n}); };
 MULTI.lancer=function(){ const o={t:'lancer',palier:MULTI.palierSalle|0}; if(MULTI.carteSalle)o.carte=MULTI.carteSalle; MULTI.dire(o); };
@@ -749,7 +749,9 @@ MULTI.pauseRefusee=function(){
   if(!MULTI.on||!started||gameOver||mode==='boom'||MULTI._retenue||!MULTI.sur.abandon)return false;
   MULTI.appel('abandon'); return true;
 };
-MULTI.distDe=function(A){ const B=A.tampon,e=B.length?B[B.length-1].e:null; return e?e[1]:0; };
+/* (24/12/2026, le suivi) la pose d'une rivale À L'HEURE DE L'IMAGE : la dernière reçue peut être en avance (un serveur récent envoie les bots 0,25 s devant) ; A.pose est posée par MULTI.montrer */
+MULTI.eDe=function(A){ const B=A.tampon,n=B.length; return n?(A.pose||B[n-1].e):null; };
+MULTI.distDe=function(A){ const e=MULTI.eDe(A); return e?e[1]:0; };
 MULTI.suivables=function(){ /* les vivants, du plus loin au moins loin */
   const l=[]; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vivant&&A.tampon.length)l.push(A); }
   return l.sort(function(a,b){ return MULTI.distDe(b)-MULTI.distDe(a); });
@@ -802,7 +804,7 @@ MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une
   else{ V.d.set(0,0,1).applyQuaternion(A.maille.quaternion); V.d.y=0; if(V.d.lengthSq()<1e-4)V.d.set(0,0,1); V.d.normalize(); } /* presque à l'arrêt : l'arrière de la voiture, à plat */
   if(!S.dir||S.snap)S.dir=V.d.clone(); else{ S.dir.lerp(V.d,Math.min(1,d9t*5)); if(S.dir.lengthSq()<1e-4)S.dir.copy(V.d); S.dir.normalize(); }
   V.d.copy(S.dir);
-  const e9=A.tampon.length?A.tampon[A.tampon.length-1].e:null,nit9=!!(e9&&e9[11]>0);
+  const e9=MULTI.eDe(A),nit9=!!(e9&&e9[11]>0);
   S.nk=(S.nk||0)+((nit9?1:0)-(S.nk||0))*Math.min(1,d9t*(nit9?7:3));
   if(!S.fov0)S.fov0=camera.fov;
   { const f9=S.fov0+9*S.nk+3*Math.min(1,v9/140); if(Math.abs(camera.fov-f9)>.02){ camera.fov=f9; camera.updateProjectionMatrix(); } }

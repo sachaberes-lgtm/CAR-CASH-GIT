@@ -470,9 +470,10 @@ html #gBqPan .bqK.m2sec .bqKp.sec{white-space:normal;line-height:1.5;padding-lef
 #serieW.on .swAnneau{animation:swIris 1s var(--ease) forwards}
 @keyframes swIris{0%{transform:scale(.08);opacity:1}70%{opacity:.9}100%{transform:scale(7);opacity:0}}
 /* (2026-11-11, Sacha : « cet écran est minable, rends-le plus beau, plus fun ») L'ÉCRAN DE SÉRIE REFAIT — rayons d'or, étincelles, six cartes (la pile de billets grossit), la grande carte épique du 7e jour. */
-.swRayons{position:absolute;left:50%;top:34%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;pointer-events:none;opacity:0;
+/* (24/12/2026, grande optimisation) un calque de 32vmax au lieu de 240 : le masque n'en laissait voir que 15vmax de rayon (9 % de la diagonale) ; même image, 56 fois moins de pixels à faire tourner */
+.swRayons{position:absolute;left:50%;top:34%;width:32vmax;height:32vmax;margin:-16vmax 0 0 -16vmax;pointer-events:none;opacity:0;
   background:repeating-conic-gradient(from 0deg,rgba(255,201,58,.13) 0 7deg,transparent 7deg 18deg);
-  -webkit-mask-image:radial-gradient(circle,#000 0,transparent 9%);mask-image:radial-gradient(circle,#000 0,transparent 9%);animation:swRay 60s linear infinite;transition:opacity 1s var(--ease) .6s}
+  -webkit-mask-image:radial-gradient(circle,#000 0,transparent 67.5%);mask-image:radial-gradient(circle,#000 0,transparent 67.5%);animation:swRay 60s linear infinite;transition:opacity 1s var(--ease) .6s}
 #serieW.on .swRayons{opacity:1}
 @keyframes swRay{to{transform:rotate(360deg)}}
 .swEtinc{position:absolute;inset:0;overflow:hidden;pointer-events:none}

@@ -94,6 +94,16 @@ const REGLAGES={
      voyaient comme une saccade (la caisse figée puis qui bondit). Le faux ping (pose datée ~ping/2 plus tôt) et les envois perdus (2 %) restent.
      GELS_BOTS=1 (ou REGLAGES.gelsBots=true) : comme avant. */
   gelsBots:process.env.GELS_BOTS==='1',
+  /* ===== LES BOTS ENVOYÉS EN AVANCE (24/12/2026, grande optimisation, Sacha : « les bots ils marchent pas très bien, des fois ils clignotent, des fois ils freezent ») =====
+     La course d'un bot est connue d'avance : au lieu d'envoyer sa place d'il y a ~ping/2 (le jeu DEVINAIT ensuite 0,1 à 0,2 s de route : 4 à 5 m d'écart et un à-coup à chaque
+     pose), le serveur envoie celle qu'il AURA. Le jeu qui l'annonce (av:1 dans creer / rejoindre / chercher / reprendre) la reçoit avanceBots ms devant et passe entre deux poses, sans
+     rien deviner ; un jeu d'avant (v1781 et plus vieux, déjà dans les stores) la reçoit avanceVieux ms devant, ce que son calcul sait déjà rattraper (il recule de 66 ms au plus).
+     Mesuré hors ligne (outils/multi/banc-lissage.cjs, 95e centile au sol) : 5,4 m → 0,2 m (jeu neuf), 0,4 à 0,7 m (jeu d'avant). L'arbitrage (distance, chocs, couperet) reste à l'heure juste.
+     Avec l'avance, plus de faux lag ni d'envoi perdu exprès : LAG_BOTS=1 (ou REGLAGES.lagBots=true) remet le comportement d'avant (poses datées ~ping/2 plus tôt, 2 % perdues). */
+  avanceBots:250,avanceVieux:80,
+  lagBots:process.env.LAG_BOTS==='1',
+  /* (24/12/2026) LA DÉCONNEXION SIMULÉE d'un bot (piste 23 : une course sur 8, sa caisse se figeait 2 à 7 s chez tous) est RETIRÉE : à l'écran, c'est « un bot qui freeze ». DECO_BOTS=1 : comme avant. */
+  decoBots:process.env.DECO_BOTS==='1',
   bots:process.env.BOTS||null,  /* le dossier des traces de bots (vide : serveur-multi/bots) — voir bots.cjs */
   journal:null,           /* (jalon 6) le dossier du journal de répétition (null : rien n'est écrit). Lancé à la main, le serveur écrit dans serveur-multi/journal (JOURNAL=0 l'en empêche) */
   mesureMs:1000,          /* (jalon 6) un aller-retour mesuré par joueur à ce rythme (un « ping » de la prise, auquel le navigateur répond tout seul) */
@@ -238,7 +248,7 @@ function demarrer(options){
   function nouveauJoueur(S,ws,m,bot){
     const id=(bot&&!R.botsCaches?'b':'j')+(++S.seq);
     const j={id:id,pseudo:bot?'BOT':MOD.pseudo(propre(m.pseudo)),voiture:bot?0:entier(m.voiture,0,999),pret:!!bot&&!R.botsVivants,bot:!!bot,vivant:true,connecte:true,
-             pretA:bot?Date.now()+800+3200*Math.random():0,classe:bot?null:(R.classes[m.classe]?m.classe:null),graine:bot?0:(entier(m.graine,0,4294967295)>>>0),court:!bot&&m.court===true,
+             pretA:bot?Date.now()+800+3200*Math.random():0,classe:bot?null:(R.classes[m.classe]?m.classe:null),graine:bot?0:(entier(m.graine,0,4294967295)>>>0),court:!bot&&m.court===true,av:!bot&&m.av===1, /* (24/12) av : son jeu sait lire les bots envoyés en avance */
              ws:bot?null:ws,jeton:bot?null:crypto.randomBytes(12).toString('hex'),e:null,ts:0,neuf:false,prog:0,progA:0,rang:0,cause:null,coupeA:0,pilote:null,
              mes:bot?null:mesuresNeuves(ws)};
     S.joueurs.set(id,j);
@@ -407,7 +417,7 @@ function demarrer(options){
     if(!j)return envoyer(ws,{t:'erreur',code:'jeton_refuse'});
     if(j.ws&&j.ws!==ws){ const vieux=j.ws; vieux.j=null; vieux.S=null; try{vieux.close(4000,'remplace');}catch(e){} }
     const absent=j.coupeA>0&&isFinite(j.coupeA)?Date.now()-j.coupeA:null;
-    j.ws=ws; j.connecte=true; j.coupeA=0; ws.j=j; ws.S=S;
+    j.ws=ws; j.connecte=true; j.coupeA=0; j.av=m.av===1; ws.j=j; ws.S=S;
     if(j.mes){ j.mes.voie=ws.voie||j.mes.voie; if(j.mes.c)j.mes.c.reprises++; }
     choisirHote(S);
     dire(S.code,'revient',j.pseudo,absent!=null?'après '+absent+' ms':''); noter({quoi:'reprise',salle:S.code,pseudo:j.pseudo,phase:S.phase,apresMs:absent});
@@ -473,7 +483,7 @@ function demarrer(options){
     const lacher=function(j){ return S.temps[j.id]?S.temps[j.id].r:null; };
     S.joueurs.forEach(function(j){
       j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot; j.chocA=0; j.zFr=null; j.zDer=0; j.zBase=0; j.tombe=0; j.credit=null; j.distA=0;
-      j.parti=false; j.belierTue=false; j.chocsRecus=0; j.emotes=0; j.deco=null;
+      j.parti=false; j.belierTue=false; j.chocsRecus=0; j.emotes=0; j.deco=null; j.fil=null;
       if(j.bot&&S.bc){ const st=j.style||'normal',k=ECH_CL.indexOf(S.classe);
         const cad=(st==='prudent'?.965+.025*Math.random():st==='kamikaze'?1.01+.02*Math.random():.975+.045*Math.random())*(S.classe==='A'?.96:1);
         const pCh=[.5,.4,.3,.25,.2,.15][k<0?2:k]*(st==='kamikaze'?1.6:st==='prudent'?.5:1);
@@ -482,7 +492,7 @@ function demarrer(options){
       }else j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,palier:S.palier,index:ib++,plan:p,trace:traceDe(j),retard:lacher(j)}):null;
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
-    if(S.bc&&R.botsVivants)planDeconnexion(S,finTable);
+    if(S.bc&&R.botsVivants&&R.decoBots)planDeconnexion(S,finTable);
     dire(S.code,'chargement — palier',S.palier,'— graine',S.graine,(S.carte?'('+S.carte+') ':'')+'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':'')+(S.publique?' — PUBLIQUE classe '+S.classe:''));
     diffuser(S,{t:'depart',n:S.nCourse,graine:S.graine,carte:S.carte,palier:S.palier,t0:0,ordre:S.ordre,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,classe:S.classe,publique:!!S.publique,couperet:{premier:S.coup.premier,pas:S.coup.pas},decompteMs:S.decompte,bots:S.temps}); maj(S);
     clearTimeout(S.minuterie);
@@ -590,6 +600,23 @@ function demarrer(options){
     const t=Date.now();
     salles.forEach(function(S){ try{ tickSalle(S,t); }catch(e){ dire(S.code,'ERREUR battement',e&&e.stack||e); } });
   }
+  /* (24/12/2026) LE FIL D'UN BOT : ses poses d'avance, une par battement, de l'heure juste (tc) à tc+avanceBots. Le pilote tourne en avance ; sa mort attend son heure. */
+  function enAvance(j,tc){
+    const av=Math.max(0,R.avanceBots|0),L=j.fil||(j.fil=[]); let x=L.length?L[L.length-1]:null;
+    if(!x||x.tc<tc-1000){ L.length=0; x=null; } /* le départ (ou un serveur resté bloqué plus d'une seconde) : le fil repart de l'heure juste */
+    let u=x?x.tc:tc-R.tickMs,n=0;
+    while(!(x&&x.mort)&&u<tc+av-1&&n++<40){ u=Math.min(tc+av,u+R.tickMs*1.5>tc+av?tc+av:u+R.tickMs); const r=j.pilote.etat(u); x=r.mort?{tc:u,mort:r.mort,e:null}:{tc:u,e:r.e}; L.push(x); }
+    while(L.length>2&&L[1].tc<=tc-300)L.shift();
+    if(x&&x.mort&&x.tc<=tc)return {mort:x.mort};
+    const y=filA(j,tc); return {e:y?y.e:(j.e||L[0].e)};
+  }
+  /* sa pose à l'heure u (ms de course), entre deux poses du fil ; à la fin du fil (il va mourir) : la dernière */
+  function filA(j,u){
+    const L=j.fil; if(!L||!L.length)return null; let i=L.length-1; while(i>0&&L[i].tc>u)i--;
+    const a=L[i],b=L[i+1]; if(a.mort)return i>0?{tc:L[i-1].tc,e:L[i-1].e}:null;
+    if(!b||b.mort||u<=a.tc)return {tc:a.tc,e:a.e.slice()};
+    const f=(u-a.tc)/((b.tc-a.tc)||1); return {tc:u,e:BOTS.entre(a.e,b.e,f)};
+  }
   function tickSalle(S,t){
       /* (13/12) les événements planifiés de la salle (emotes, réactions des bots) */
       if(S.planifs&&S.planifs.length){ const P=S.planifs; S.planifs=[]; for(const x of P){ if(x.n!==(S.nCourse|0))continue; if(t>=x.a){ try{ x.fn(); }catch(e){ dire('ERREUR planif',e&&e.stack||e); } } else S.planifs.push(x); } }
@@ -597,7 +624,7 @@ function demarrer(options){
         const tc=t-S.t0;
         S.joueurs.forEach(function(j){ /* les bots roulent ici */
           if(!j.bot||!j.vivant||!j.pilote)return;
-          const r=j.pilote.etat(tc);
+          const r=R.lagBots?j.pilote.etat(tc):enAvance(j,tc);
           if(r.mort){ eliminer(S,j,r.mort); return; }
           j.e=r.e; if(r.e[1]>j.prog){ j.prog=r.e[1]; j.progA=t; }
           /* (piste 23) la déconnexion simulée : plus rien n'est envoyé (sa caisse se fige chez tous), puis il revient ou sort « deconnexion » */
@@ -612,7 +639,7 @@ function demarrer(options){
           /* la pose envoyée est celle d'il y a ~ping/2, avec SA date : comme celle d'un humain qui arrive en retard (le jeu la place au bon instant) */
           j.ts=t; j.envoi=null; if(R.histoBots)(j.histo=j.histo||[]).push([tc,r.e]);
           const L=j.lag;
-          if(L&&R.botsVivants){
+          if(L&&R.botsVivants&&R.lagBots){
             (L.h=L.h||[]).push([t,r.e]); if(L.h.length>14)L.h.shift();
             if(t<L.gelA)return;
             if(R.gelsBots&&Math.random()<.002){ L.gelA=t+180+270*Math.random(); return; } /* (14/12) les gels : seulement avec GELS_BOTS=1 (voir REGLAGES.gelsBots) */
@@ -623,9 +650,14 @@ function demarrer(options){
           j.neuf=true;
         });
         if(S.phase!=='course')return;
-        const l=[];
-        S.joueurs.forEach(function(j){ if(j.neuf&&j.vivant&&j.e){ l.push(j.envoi?[j.id,j.envoi[0]].concat(j.envoi[1]):[j.id,j.ts].concat(j.e)); j.neuf=false; } });
-        if(l.length)diffuser(S,{t:'etats',ts:t,l:l});
+        /* deux listes : les jeux qui savent lire l'avance (av) et ceux d'avant ; les humains y sont les mêmes */
+        const l=[],lv=[]; let nAv=0,nVieux=0;
+        S.joueurs.forEach(function(j){ if(j.ws&&j.ws.readyState===1){ if(j.av)nAv++; else nVieux++; } });
+        S.joueurs.forEach(function(j){ if(!(j.neuf&&j.vivant&&j.e))return; j.neuf=false;
+          if(j.bot&&j.fil&&!j.envoi){ if(nAv){ const x=j.fil[j.fil.length-1]; if(!x.mort)l.push([j.id,S.t0+x.tc].concat(x.e)); } if(nVieux){ const x=filA(j,tc+R.avanceVieux); if(x)lv.push([j.id,Math.round(S.t0+x.tc)].concat(x.e)); } return; }
+          const x=j.envoi?[j.id,j.envoi[0]].concat(j.envoi[1]):[j.id,j.ts].concat(j.e); l.push(x); lv.push(x); });
+        if(nAv&&l.length){ const txt=JSON.stringify({t:'etats',ts:t,l:l}); S.joueurs.forEach(function(j){ if(j.av&&j.ws&&j.ws.readyState===1){ j.ws.send(txt); stats.envoyes++; } }); }
+        if(nVieux&&lv.length){ const txt=JSON.stringify({t:'etats',ts:t,l:lv}); S.joueurs.forEach(function(j){ if(!j.av&&j.ws&&j.ws.readyState===1){ j.ws.send(txt); stats.envoyes++; } }); }
         Array.from(S.joueurs.values()).forEach(function(j){
           if(!j.vivant||S.phase!=='course')return;
           if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs)eliminer(S,j,'deconnexion');
@@ -793,7 +825,7 @@ function demarrer(options){
         /* (piste 10) UN BOT RÉAGIT AU CHOC : il ralentit un instant sur sa ligne ; parfois il râle ; s'il en prend trop, il lui arrive de quitter la partie */
         if(R.botsVivants)[j,k].forEach(function(b){
           if(!b.bot||!b.vivant||!b.pilote||!b.pilote.secoue)return;
-          const fort=!!(dev===b); b.pilote.secoue(t-S.t0,fort?1000:550,fort?.6:.82); b.chocsRecus=(b.chocsRecus|0)+1;
+          const fort=!!(dev===b); b.pilote.secoue(t-S.t0+(b.fil&&b.fil.length?R.avanceBots:0),fort?1000:550,fort?.6:.82); b.chocsRecus=(b.chocsRecus|0)+1;
           if(Math.random()<(b.style==='kamikaze'?.45:.28))emoteBot(S,b,'grr',500+1000*Math.random());
           if((fort||b.chocsRecus>=3)&&Math.random()<(fort?.15:.08)&&!b.rage){ b.rage=true;
             planifier(S,1200+1500*Math.random(),function(){ if(b.vivant&&S.phase==='course'&&mortPermise(S,Date.now()-S.t0))eliminer(S,b,'abandon'); else b.rage=false; }); }

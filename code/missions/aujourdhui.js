@@ -215,14 +215,18 @@ function serieWOuvre(fin){ // fin = ce que jourCommit a versé ({n, casse, s:{c,
     swMonte(b,V,id,function(){try{if(SONV2)sfx('ui.achat');}catch(e){}hap([12,40,12]);try{pixBurst(b,12);}catch(e){}el.classList.add('bons');
       try{pixBurst(el.querySelector('.swJ.auj')||b,10);}catch(e){}});};
   if(car>=0){
-    const go=function(url){if(!SERIEW.on||SERIEW.id!==id)return;const a=el.querySelector('img.c'),n=el.querySelector('img.n');
-      if(url){a.src=url;n.src=url;}else el.querySelector('.swPh').classList.add('vide');
+    /* (24/12/2026, grande optimisation, Sacha : « il y a des freezes quand on a des récompenses ») LE GAIN N'ATTEND PLUS LA PHOTO DE LA VOITURE : jours 1 à 6, il part toujours à 1,3 s (il
+       attendait la photo du 7e jour, jusqu'à 9 s d'écran immobile) ; le 7e jour, 2 s d'attente au plus, et la photo se pose quand elle arrive */
+    const pose9=function(url){if(!SERIEW.on||SERIEW.id!==id)return;const a=el.querySelector('img.c'),n=el.querySelector('img.n'),p=el.querySelector('.swPh');if(a&&url){a.src=url;n.src=url;p.classList.remove('vide');}};
+    const go=function(url){if(!SERIEW.on||SERIEW.id!==id)return;
+      if(url)pose9(url);else el.querySelector('.swPh').classList.add('vide');
       if(jourCar){
         T(function(){el.classList.add('plein');try{if(SONV2)sfx('ui.debloque');}catch(e){}hap([20,60,20,60,60]);},1900);
         T(function(){el.classList.add('nom');try{pixBurst(el.querySelector('.swNom'),12);}catch(e){}},3400);
         T(function(){gain();},3900);T(function(){el.classList.add('bt');SERIEW.btT=performance.now();},5500);}
-      else{T(function(){gain();},400);T(function(){el.classList.add('bt');SERIEW.btT=performance.now();},2100);}};
-    T(function(){try{carPhotoFilet(car,go,6000);}catch(e){go(null);}},jourCar?1100:900); /* (lot 8) 6 s au plus au téléphone */
+      };
+    if(!jourCar){T(gain,1300);T(function(){el.classList.add('bt');SERIEW.btT=performance.now();},2900);}
+    T(function(){try{carPhotoFilet(car,go,2000,pose9);}catch(e){go(null);}},jourCar?1100:300);
   }else{T(gain,1300);T(function(){el.classList.add('bt');SERIEW.btT=performance.now();},2900);}
   if(!jourCar&&car>=0)T(function(){el.classList.add('plein');},1500); /* la carte du jour se remplit d'or avec le gain */
   return true;}

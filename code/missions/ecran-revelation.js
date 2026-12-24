@@ -438,7 +438,8 @@ const M2RV_T=[
   {ch:2700,bat:[.2,.43,.64,.86],   on:3,ge:170,se:14,ph:5}];
 const M2RV_ARC=['#ff4d6d','#ffb03a','#ffe85e','#5ee37a','#5ec8ff','#b07dff','#ff8af0'];
 function m2RevFile(){const s=m2Etat();return M2.filter(function(m){return (m.f==='secret'||m.f==='multi')&&!!(m.r&&m.r.car)&&s.ok.indexOf(m.id)>=0&&s.pr.indexOf(m.id)<0&&m2Pret(m.id);}).map(function(m){return m.id;});}
-function m2RevAuto(delai){if(M2REV.on||!m2RevFile().length)return;clearTimeout(M2REV.t);
+function m2RevAuto(delai){if(M2REV.on)return;const F9=m2RevFile();if(!F9.length)return;clearTimeout(M2REV.t);
+  try{const c9=m2CarIdx((m2Def(F9[0]).r||{}).car);if(c9>=0&&!PHOTO.cache[c9]&&photoLivree(c9))photoLivreeVa(c9,null);}catch(e){} /* (24/12) sa photo est lue pendant que l'écran attend son tour */
   M2REV.t=setTimeout(function(){if(M2REV.on||m2EnC())return;const mu9=m2RevMulti();if(m2RevVolet()){if(mu9)m2RevAuto(400);return;}if(mu9===2||m2RevAttend()){m2RevAuto(400);return;}const L=m2RevFile();if(L.length)m2Revele(L[0]);},delai||0);}
 /* ===== LA RÉVÉLATION ATTEND AUSSI LE MULTI (2026-12-13, Sacha : « surveille bien tous les sons entre le jeu de base et le multi, il y a plein de bug ») =====
    La 1re course à plusieurs réussit la mission « LANCE UNE PARTIE MULTIJOUEUR » : la cérémonie de sa caisse s'ouvrait 3 s après la fin, z-index 93, DERRIÈRE le podium et le
@@ -502,7 +503,9 @@ function m2RevScene(i,texte,id,rf){ /* rf : une rareté imposée (l'essai d'un p
       T(function(){el.classList.add('tx');m2RevTape(el.querySelector('.m2RvTx span'),texte,id);},t+2050);
       T(function(){el.classList.add('bt','vit');M2REV.btT=performance.now();},t+2700);
     }};
-  try{carPhotoFilet(i,go,6000);}catch(e){go(null);} /* la photo de studio (asynchrone) : la scène part quand elle est prête — (lot 8) 6 s au plus au téléphone */
+  /* (24/12/2026, grande optimisation) 1,5 s d'attente au plus (jusqu'à 6 s d'écran noir avant) ; la photo venue plus tard se pose dans la scène en route */
+  const tard9=function(url){if(!M2REV.on||M2REV.id!==id)return;const p=el.querySelector('.m2RvPh');if(!p)return;imC.src=url;imN.src=url;imG.src=url;ref.style.webkitMaskImage=ref.style.maskImage='url("'+url+'")';p.classList.remove('vide');m2RevBoite(url,function(b){if(b&&M2REV.on&&M2REV.id===id){RVX.bx=b;m2RevCadre(el);rvxMesure();}});};
+  try{carPhotoFilet(i,go,1500,tard9);}catch(e){go(null);} /* la photo de studio (asynchrone) : la scène part quand elle est prête */
   return true;}
 /* LA CAISSE DANS SA PHOTO : sa boîte (les pixels presque opaques ; le reflet du sol verni, translucide, n'y entre pas), pour poser le
    sol, le projecteur, les phares et la toile sur ELLE et pas sur le cadre — une caisse longue et basse n'a pas ses roues où en a un camion */

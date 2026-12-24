@@ -305,7 +305,10 @@ function campDebut(){ // une zone commence (newTrack, et le 1er départ de la se
   vChipK='';vChip('');
   evtZone(); // (2026-10-14, GAMEPLAY) LES ÉVÉNEMENTS RARES : la partie armée pose le sien sur la 1re zone qui a sa map
 }
-function campStop(){eclVide();if(GH.on){GH.g.visible=false;trailStep(GH.tr,0,0,0,0,0,0,0);}vChip('');}
+function campStop(){eclVide();
+  /* (24/12/2026, grande optimisation) LE VOILE DES NUAGES S'EFFACE AUSSI : mourir ou quitter au cœur d'un grand nuage laissait #cloudFx et #cloudDed (plein écran, jusqu'à 0,9) figés par-dessus l'écran de fin — seul updateClouds les écrivait, et il s'arrête avec la course */
+  try{cloudInS=0;NUA_POUF.ded=NUA_POUF.dedS=NUA_POUF.bru=0;N8_U.uDed.value=0;updateClouds._o='';cloudFxEl.style.opacity=0;nuVoileDedans();}catch(e){}
+  if(GH.on){GH.g.visible=false;trailStep(GH.tr,0,0,0,0,0,0,0);}vChip('');}
 /* LA ROUTE QUI TE RATTRAPE — LES DEUX PAIEMENTS (Sacha : « un virage bien pris paie PLUS qu'une chute rattrapée »).
    VIRAGE À FOND : traverser un virage à filet sans quitter la route, sans jamais descendre sous FILET.vFond × sa vitesse de calcul
    (120 d'aura, du flow de route, un peu de nitro) — en plus du VIRAGE SERRÉ s'il tombe. RATTRAPÉ : sortir de ce virage et retomber

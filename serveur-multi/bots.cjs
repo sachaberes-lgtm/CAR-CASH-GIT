@@ -232,7 +232,12 @@ function poseDe(b,u){
   const A=E[a],B=E[a+1],f=(u-T[a])/((T[a+1]-T[a])||1);
   if(A[0]!==B[0])return (f<.5?A:B).slice();
   /* un saut DANS la trace (le portail dont la zone change un relevé avant les coordonnées, une chute rattrapée) : on ne fait pas glisser la caisse à travers le ciel */
-  const v=Math.max(A[9]||0,B[9]||0)*1.5+40,dt=(T[a+1]-T[a])/1000; if(Math.hypot(B[2]-A[2],B[3]-A[3],B[4]-A[4])>v*dt+3)return (f<.5?A:B).slice();
+  return entre(A,B,f,T[a+1]-T[a]);
+}
+/* (24/12/2026) entre deux poses d'un même bot, f de 0 à 1 ; dt (ms) : l'écart entre elles, pour reconnaître un saut (66 ms sans lui) */
+function entre(A,B,f,dt){
+  if(A[0]!==B[0])return (f<.5?A:B).slice();
+  const v=Math.max(A[9]||0,B[9]||0)*1.5+40; if(Math.hypot(B[2]-A[2],B[3]-A[3],B[4]-A[4])>v*(dt||66)/1000+3)return (f<.5?A:B).slice();
   return melange(A,B,f);
 }
 function melange(A,B,f){ /* deux poses de la même zone, f de 0 (A) à 1 (B) ; le quaternion par le plus court chemin, renormé */
@@ -317,4 +322,4 @@ function course(o){
   return C;
 }
 
-module.exports={course:course,poseDe:poseDe,FONDU:FONDU,PORTAIL_MS:PORTAIL_MS,classeDe:classeDe,deClasse:deClasse,plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT,DECALAGE:DECALAGE,retard:retard};
+module.exports={course:course,poseDe:poseDe,entre:entre,FONDU:FONDU,PORTAIL_MS:PORTAIL_MS,classeDe:classeDe,deClasse:deClasse,plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT,DECALAGE:DECALAGE,retard:retard};

@@ -493,7 +493,7 @@
   /* ----- À CHAQUE IMAGE D'UNE COURSE (MULTI.image) : la nitro refusée, le couperet, le frottement, les moteurs des plus proches ----- */
   const dernier=function(){
     let n=0; const moi=(MULTI._base||0)+(MULTI._sMax||0);
-    for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(!A.vivant||!A.tampon||!A.tampon.length)continue; n++; if(A.tampon[A.tampon.length-1].e[1]<moi)return false; }
+    for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(!A.vivant||!A.tampon||!A.tampon.length)continue; n++; if(MULTI.eDe(A)[1]<moi)return false; }
     return n>0;
   };
   const image=function(){
@@ -537,7 +537,7 @@
       if(!A||!A.aff){ if(V.id){ V.id=null; V.muetA=n; } muet(V); if(n-V.muetA>2000)tue(i); continue; }
       const dx=A.aff[0]-L.x, dy=A.aff[1]-L.y, dz=A.aff[2]-L.z, d=Math.sqrt(dx*dx+dy*dy+dz*dz);
       let pan=(dx*rx+dy*ry+dz*rz)/(3+d*.3); pan=(pan<-1?-1:pan>1?1:pan)*.85;
-      const B=A.tampon, e=B&&B.length?B[B.length-1].e:null;
+      const e=A.tampon?MULTI.eDe(A):null;
       if(V.dA>0){ let b=(V.dA-d)/dt; b=b<-60?-60:b>60?60:b; V.vr+=(b-V.vr)*Math.min(1,dt*5); } V.dA=d;
       regle(V,d,pan,e?+e[9]||0:0,!!(e&&e[11]>0),V.vr,V.id===suivi?1.7:1);
       if(d<dProche){ dProche=d; panProche=pan; }

@@ -18,9 +18,9 @@ const FETE_CSS='#feteCaisse{position:fixed;inset:0;z-index:99990;pointer-events:
  +'#feteCaisse .feVoile{position:absolute;inset:0;opacity:0;animation:feVoile .5s ease-out forwards;background:radial-gradient(circle at 50% 46%,rgba(0,0,0,0) 18%,rgba(4,2,12,.72) 100%)}'
  +'#feteCaisse .feTeinte{position:absolute;inset:0;opacity:0;animation:feTeinte var(--fd) ease-out forwards;background:radial-gradient(circle at 50% 46%,transparent 30%,var(--fc) 140%)}'
  +'#feteCaisse .feFlash{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#fff 0,#fff 14%,var(--fc) 42%,transparent 76%);opacity:0;animation:feFlash .8s ease-out forwards;animation-delay:var(--dl,0s)}'
- +'#feteCaisse .feRayons{position:absolute;left:50%;top:46%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;opacity:0;animation:feRay calc(var(--fd) - var(--k)) linear forwards;animation-delay:var(--k);'
+ +'#feteCaisse .feRayons{position:absolute;left:50%;top:46%;width:86vmax;height:86vmax;margin:-43vmax 0 0 -43vmax;opacity:0;animation:feRay calc(var(--fd) - var(--k)) linear forwards;animation-delay:var(--k);'
  +'background:repeating-conic-gradient(from 0deg,var(--fc) 0 calc(180deg/var(--fn)),transparent 0 calc(360deg/var(--fn)));'
- +'-webkit-mask:radial-gradient(circle,#000 0,transparent 40%);mask:radial-gradient(circle,#000 0,transparent 40%)}'
+ +'-webkit-mask:radial-gradient(circle,#000 0,transparent 69.8%);mask:radial-gradient(circle,#000 0,transparent 69.8%)}' /* (24/12/2026) 86vmax au lieu de 150 : le masque cachait le reste, même image, trois fois moins de pixels */
  +'#feteCaisse .feOnde{position:absolute;left:50%;top:46%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:1.1vmin solid var(--fc);box-shadow:0 0 4vmin var(--fc),inset 0 0 4vmin var(--fc);opacity:0;animation:feOnde 1.4s ease-out forwards;animation-delay:var(--dl)}'
  +'#feteCaisse .feColonne{position:absolute;bottom:-5%;width:9vmin;height:115%;left:var(--x);margin-left:-4.5vmin;transform-origin:50% 100%;opacity:0;animation:feCol 1.6s ease-out forwards;animation-delay:var(--dl);'
  +'background:linear-gradient(to top,var(--fc),rgba(255,255,255,.55) 40%,transparent);-webkit-mask:linear-gradient(90deg,transparent,#000 50%,transparent);mask:linear-gradient(90deg,transparent,#000 50%,transparent)}'
@@ -34,6 +34,7 @@ const FETE_CSS='#feteCaisse{position:fixed;inset:0;z-index:99990;pointer-events:
  +'#feteCaisse .feNom span{display:inline-block;opacity:0;animation:feLettre .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--k) + .2s + var(--i)*.045s);'
  +'background:linear-gradient(100deg,#fff 0 40%,var(--fc) 50%,#fff 60% 100%);background-size:260% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 .4vmin 0 rgba(0,0,0,.65)) drop-shadow(0 0 2vmin var(--fc));'
  +'animation-name:feLettre,feReflet;animation-duration:.45s,1.2s;animation-delay:calc(var(--k) + .2s + var(--i)*.045s),calc(var(--k) + 1s + var(--i)*.04s);animation-fill-mode:both,both}'
+ +(ALLEGE?'#feteCaisse .feNom span{background:none;-webkit-text-fill-color:#fff;filter:none;text-shadow:0 .4vmin 0 rgba(0,0,0,.65),0 0 2vmin var(--fc);animation-name:feLettre;animation-duration:.45s;animation-delay:calc(var(--k) + .2s + var(--i)*.045s);animation-fill-mode:both}':'') /* (24/12/2026) au téléphone : pas de reflet qui repeint chaque lettre sous deux ombres filtrées, à chaque image */
  +'@keyframes feteOut{to{opacity:0}}@keyframes feVoile{to{opacity:1}}'
  +'@keyframes feTeinte{0%,30%{opacity:0}45%{opacity:.5}100%{opacity:.18}}'
  +'@keyframes feFlash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}'

@@ -86,8 +86,8 @@ MULTI.GAINS={racine:null,el:null,lignes:[],fin:0,duree:0,etat:null};
       '#muPodium .mpCl.on{animation:mpClV 1.85s ease both}'+
       '@keyframes mpClV{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}'+
       '#muPodium .mpCl:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#07051a66 0,#07051aee 70%)}'+
-      '#muPodium .mpClR{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;opacity:.32;'+
-      'background:repeating-conic-gradient(from 0deg,var(--cl) 0 5deg,transparent 5deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 46%);mask:radial-gradient(circle,#000 0,#0000 46%)}'+
+      '#muPodium .mpClR{position:absolute;left:50%;top:50%;width:100vmax;height:100vmax;margin:-50vmax 0 0 -50vmax;opacity:.32;'+
+      'background:repeating-conic-gradient(from 0deg,var(--cl) 0 5deg,transparent 5deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 69%);mask:radial-gradient(circle,#000 0,#0000 69%)}'+
       '#muPodium .mpCl.on .mpClR{animation:mpTourne 6s linear infinite}'+
       '@keyframes mpTourne{to{transform:rotate(360deg)}}'+
       '#muPodium .mpClB{position:relative;line-height:0;transform:scale(0)}'+

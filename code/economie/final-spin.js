@@ -438,7 +438,7 @@ function spinPaye(R){ // le gain : donné TOUT DE SUITE, puis l'écran de la mac
   if(V)setTimeout(function(){ /* la PHOTO de la caisse gagnée (celle de la boutique) remplace le 7 — après les éclats : la prise de vue coûte une image */
     if(!SPIN.ouvert||!SPIN.gEl||!SPIN.gEl.classList.contains('voit'))return;
     try{carPhoto(R.car,function(u){const ic=SPIN.gEl&&SPIN.gEl.querySelector('.spGIco');if(!u||!ic||!SPIN.ouvert)return;
-      const im=document.createElement('img');im.className='spGPh';im.alt='';im.src=u;ic.replaceWith(im);});}catch(e){}},700);
+      const im=document.createElement('img');im.className='spGPh';im.alt='';im.src=u;ic.replaceWith(im);});}catch(e){}},photoLivree(R.car)?300:1700); /* (24/12/2026) la photo livrée ne coûte rien ; prise sur place (caisse retouchée), elle attend la fin de la gerbe d'or */
   if(C){const b=SPIN.gEl.querySelector('b'),T0=performance.now(),D=jack?1500:gros?950:600;let last=0;
     (function monte(now){const u=Math.min(1,(now-T0)/D),v=C*(1-Math.pow(1-u,3));b.textContent='+'+fmtC(v);
       if(u<1&&now-last>70){last=now;try{if(SONV2)sfx('spin.piece');}catch(e){}} /* (session SON) les pièces qui tombent dans le bac */
@@ -487,7 +487,7 @@ function spinSept(R){
       apres(750,function(){spinFlash(3);hap([30,50,60]);});
       apres(1150,function(){spinExplose(40);spinPluie(46);});
       apres(2600,function(){spinPluie(24);});}
-    if(V)apres(200,function(){carPhoto(R.car,function(u){const ph=o.querySelector('.spSPh');if(!u||!ph||SPIN.sept!==S)return;const im=document.createElement('img');im.alt='';im.src=u;ph.textContent='';ph.appendChild(im);});});
+    if(V)apres(photoLivree(R.car)?200:1700,function(){carPhoto(R.car,function(u){const ph=o.querySelector('.spSPh');if(!u||!ph||SPIN.sept!==S)return;const im=document.createElement('img');im.alt='';im.src=u;ph.textContent='';ph.appendChild(im);});});
     apres(calme?1500:3200,function(){S.pret=true;o.classList.add('pret');});});}
 function spinSeptFerme(){const S=SPIN.sept;if(!S)return;SPIN.sept=null;S.t.forEach(clearTimeout);
   const o=S.el;if(o){const P=o.querySelector('.spPluie');if(P){P.textContent='';SPIN.el.insertBefore(P,SPIN.el.querySelector('.spBox'));}o.remove();}

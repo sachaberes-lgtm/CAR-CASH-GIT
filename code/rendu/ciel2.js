@@ -160,6 +160,7 @@ function engVigBuild(){
   engVigTierShown=t;
 }
 function engVigRender(dt){
+  if(MULTI.PODIUM&&MULTI.PODIUM.couvre&&MULTI.PODIUM.couvre())return; /* (24/12/2026) le podium couvre tout l'écran : le moteur 3D dessous ne se dessine pas */
   /* DEUX MAISONS, UN SEUL RENDU (2026-08-03). Pendant la course le moteur vit dans le coin du HUD ;
      à la mort il passe sur l'écran de fin, en grand, pour montrer JUSQU'OÙ on est monté. Le quad se
      cale sur le rect DOM de la cible, donc il suffit de changer d'élément — pas une ligne de rendu
