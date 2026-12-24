@@ -26,7 +26,7 @@ const getJson=u=>new Promise((ok,ko)=>http.get(u,r=>{let b='';r.on('data',d=>b+=
 const putJson=u=>new Promise((ok,ko)=>{const r=http.request(u,{method:'PUT'},r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>{try{ok(JSON.parse(b));}catch(e){ko(e);}});});r.on('error',ko);r.end();});
 let chrome=null;
 async function lanceChrome(){const udd=path.join(os.tmpdir(),'cc-banc-'+(opt.profil||'graph'));fs.mkdirSync(udd,{recursive:true});
-  chrome=spawn(CHROME,['--headless=new','--remote-debugging-port='+CDP,'--user-data-dir='+udd,'--no-first-run','--no-default-browser-check','--window-size=1600,900','--mute-audio',
+  chrome=spawn(CHROME,['--headless=new','--disable-component-update','--disable-features=OptimizationGuideModelDownloading,OptimizationHints','--remote-debugging-port='+CDP,'--user-data-dir='+udd,'--no-first-run','--no-default-browser-check','--window-size=1600,900','--mute-audio',
     '--autoplay-policy=no-user-gesture-required','--enable-precise-memory-info','--use-angle='+ANGLE,'--ignore-gpu-blocklist','--enable-gpu-rasterization',
     '--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','about:blank'],{stdio:'ignore'});
   for(let i=0;i<150;i++){try{await getJson('http://127.0.0.1:'+CDP+'/json/version');return;}catch(e){await dort(200);}}throw new Error('Chrome ne répond pas sur '+CDP);}

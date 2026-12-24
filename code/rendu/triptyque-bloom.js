@@ -429,6 +429,7 @@ if(CAN_POST){ try{
      SRC_ALPHA, et l'alpha du composite valait strength·Σpoids écrêté à 1 : sous strength ≈ .29 le halo s'atténuait deux fois, ici aussi.
      Seule nuance : le halo s'ajoute APRÈS le FXAA / le flou radial au lieu d'avant (il est déjà flou : invisible — captures comparées).
      `bloomPass.fuse=false` rend l'ancien chemin (repli, banc). */
+  const HALO_ROND=!/[?&]sans=[^&]*\bhalorond\b/.test(location.search); /* (24/12/2026) voir LE HALO ROND */
   {const R0=THREE.UnrealBloomPass.prototype.render;
    if(!R0.__fus){THREE.UnrealBloomPass.prototype.render=function(rd,wb,rb,dT,mask){
       if(!this.fuse||this.renderToScreen)return R0.apply(this,arguments);
@@ -484,6 +485,24 @@ if(CAN_POST){ try{
       de la puce (carte PC, 585×1266) : 0,32 → 0,25 ms au sol, 0,31 → 0,23 en vol ; rendu logiciel : −5 à −10 %.
       Le seuil, lui, reste plié dans le 1er flou (sa passe séparée était plus lente sur la puce, et s'écartait jusqu'à 7/255 en nitro).
       Écart : ≤ 1-2/255 (0,03 en moyenne — l'arrondi 8 bits entre H et V d'origine revient). `?bloom=plie2d` rend le flou 2D (banc). */
+   /* ===== LE HALO ROND (24/12/2026, session finale, Sacha : « des graphismes étincelants ») =====
+      VU sur toutes les cartes (téléphone, nuit) : autour de chaque petit objet clair (cubes, étoiles, lampes) un PAVÉ de lumière à bords nets, 50 px d'écran de côté. La gaussienne d'origine était coupée à
+      1 sigma (rayon = sigma) : ses poids vont de 1 à 0,8, c'est un carré. Et le 1er flou lisait UN point pour ~5 pixels de la scène, avec un seuil net : un objet de 3 px entrait et sortait du halo d'une
+      image à l'autre (scintillement). Désormais : la même largeur (même écart type), mais une vraie gaussienne coupée à ~2,4 sigma, des poids écrits en dur (plus d'exponentielle par lecture) ; la passe
+      verticale lit deux texels à la fois (filtre linéaire) ; la 1re passe lit deux points par texel, en quinconce, et le seuil est adouci. Mêmes cibles, même nombre de passes ET de programmes.
+      `?sans=halorond` = avant. */
+   function haloRond(p,vs){
+     const sg=function(K){let n=0,v=0;for(let i=1-K;i<K;i++){const w=Math.exp(-.5*i*i/(K*K));n+=w;v+=w*i*i;}return Math.sqrt(v/n);},F=function(x){return x.toFixed(6);},LD=W2_POST?'textureLod(colorTexture,':'texture2D(colorTexture,',LF=W2_POST?',0.0)':')';
+     const P=function(s,R){const w=[];let n=0;for(let i=0;i<=R;i++){w.push(Math.exp(-.5*i*i/(s*s)));n+=i?2*w[i]:w[i];}return w.map(function(x){return x/n;});};
+     [3,5,7,9,11].forEach(function(K,q){const s=sg(K),R=Math.round(2.4*s),w=P(s,R);
+       if(!q){let c='';for(let i=-R;i<=R;i++){const y=i&1?'-.25':'.25';c+='s+=(hp(vUv+inv*vec2('+F(i+.25)+','+y+'))+hp(vUv+inv*vec2('+F(i-.25)+',-('+y+'))))*'+F(w[Math.abs(i)]*.5)+';';}
+         p._p0.fragmentShader='varying vec2 vUv;uniform sampler2D colorTexture;uniform vec2 texSize,direction;uniform float thr,sw;vec3 hp(vec2 u){vec3 t='+LD+'u'+LF+'.rgb;return clamp(t*smoothstep(thr-.05,thr+.06+sw,dot(t,vec3(.299,.587,.114))),0.,1.);}'+
+           'void main(){vec2 inv=1./texSize;vec3 s=vec3(0.);'+c+'gl_FragColor=vec4(s,1.);}';}
+       let h='vec3 s='+LD+'vUv'+LF+'.rgb*'+F(w[0])+';';for(let i=1;i<=R;i++)h+='s+=('+LD+'vUv+o*'+F(i)+LF+'.rgb+'+LD+'vUv-o*'+F(i)+LF+'.rgb)*'+F(w[i])+';';
+       p.separableBlurMaterials[q].fragmentShader='varying vec2 vUv;uniform sampler2D colorTexture;uniform vec2 texSize,direction;void main(){vec2 o=direction/texSize;'+h+'gl_FragColor=vec4(s,1.);}';
+       if(p._pv){const n=Math.ceil(1.2*s),z=P(s,2*n);let v='vec3 s=textureLod(colorTexture,vUv,0.).rgb*'+F(z[0])+';';
+         for(let j=1;j<=n;j++){const a=z[2*j-1],b=z[2*j],t=a+b;v+='s+=(textureLod(colorTexture,vUv+vec2(0.,o*'+F((a*(2*j-1)+b*2*j)/t)+'),0.).rgb+textureLod(colorTexture,vUv-vec2(0.,o*'+F((a*(2*j-1)+b*2*j)/t)+'),0.).rgb)*'+F(t)+';';}
+         p._pv[q].fragmentShader='varying vec2 vUv;uniform sampler2D colorTexture;void main(){float o=1./float(textureSize(colorTexture,0).y);'+v+'gl_FragColor=vec4(s,1.);}';}});}
    function bloomPlieMat(p){ if(p._p0)return true; try{
      const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
        gp='float gp(float x,float s){return 0.39894*exp(-0.5*x*x/(s*s))/s;}';
@@ -508,6 +527,7 @@ if(CAN_POST){ try{
            'vec3 sample1=texelFetch(colorTexture,ivec2(ip.x,min(ip.y+i,tm.y)),0).rgb;vec3 sample2=texelFetch(colorTexture,ivec2(ip.x,max(ip.y-i,0)),0).rgb;'+
            'diffuseSum+=(sample1+sample2)*w;weightSum+=2.0*w;}gl_FragColor=vec4(diffuseSum/weightSum,1.0);}'}));
        for(const m of p.separableBlurMaterials)m.fragmentShader=m.fragmentShader.replace(/texture2D\( colorTexture, (vUv[^)]*)\)/g,'textureLod( colorTexture, $1, 0.0 )');}
+     if(HALO_ROND)haloRond(p,vs);
      return true;}catch(e){p.plie=false;return false;} }
    const U9=acesPass.uniforms,bp9=bloomPass;
    U9.uBc.value=bp9._cRT.texture; // setSize garde le même objet texture : posé une fois

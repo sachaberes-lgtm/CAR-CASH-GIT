@@ -24,7 +24,7 @@ const garde=setInterval(()=>{try{if(fs.readFileSync(LOCK,'utf8').startsWith(proc
 const PS=9871+Math.floor(Math.random()*40),PC=9921+Math.floor(Math.random()*40);
 const srv=spawn('python3',['-m','http.server',String(PS),'--directory',WEB],{detached:true,stdio:'ignore'});
 const prof=fs.mkdtempSync(path.join(os.tmpdir(),'cc-canyon-final-'));
-const chrome=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--mute-audio','--remote-debugging-port='+PC,'--user-data-dir='+prof,'--window-size=844,390','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','about:blank'],{detached:true,stdio:'ignore'});
+const chrome=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--mute-audio','--disable-component-update','--disable-features=OptimizationGuideModelDownloading,OptimizationHints','--remote-debugging-port='+PC,'--user-data-dir='+prof,'--window-size=844,390','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','about:blank'],{detached:true,stdio:'ignore'});
 let fini=false;
 const fin=()=>{if(fini)return;fini=true;clearInterval(garde);try{process.kill(-srv.pid);}catch(e){}try{process.kill(-chrome.pid);}catch(e){}try{fs.rmSync(prof,{recursive:true,force:true});}catch(e){}
   try{if(fs.readFileSync(LOCK,'utf8').startsWith(process.pid+' ')){fs.rmSync(path.dirname(LOCK),{recursive:true,force:true});console.log('verrou rendu');}}catch(e){}};
