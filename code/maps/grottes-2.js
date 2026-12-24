@@ -218,23 +218,67 @@ const GRT_ACCORD=!/[?&]sans=([^&]*,)?grtaccord(,|&|$)/.test(location.search);
 function grtDs(c,k){const l=.3*c[0]+.59*c[1]+.11*c[2];return c.map(function(v){return v+(l-v)*k;});} /* une couleur k plus près de son gris (même luminance) */
 if(GRT_ACCORD){GRT_MUR[2]=grtDs(GRT_MUR[2],.35);GRT_SOL[2]=grtDs(GRT_SOL[2],.35);GRT_SOL[1]=[.26,.52,.22];
   GRT_AMB[1]=[.15,.35,.25];GRT_AMB[2]=grtDs(GRT_AMB[2],.35);GRT_AMB[4]=[.27,.11,.075];} /* (banc du 3/11 au soir : décalé vers l'INDIGO, le boyau sortait d'un bleu-violet ÉLECTRIQUE — l'ACES sature le bleu ; il garde donc sa teinte et perd un tiers de sa saturation) */
-const GRT_U={...HLW_U,uPhR:{value:1.5},uTime:{value:0},uTorch:{value:1},uLieu:{value:1},uAmb:{value:new THREE.Color(.05,.05,.06)},uEmi:{value:1},uLav:{value:1},uFlam:{value:1},uLant:{value:1},uVein:{value:1},uGlint:{value:1},uIce:{value:0},uLacW:{value:new THREE.Vector2(-1e5,-1e5)},uProf:{value:new THREE.Vector4(0,1,.11,0)},uJour:{value:new THREE.Color(0,0,0)},
+/* ===== LA ROCHE TAILLÉE (24/12/2026, Sacha : « les plus beaux graphismes possibles […] super fluide et très peu de chauffe ») =====
+   VU en course (téléphone, graine 7, s 700 et 1400) : la paroi proche est faite de triangles de 12 m d'une seule couleur — de près, du plastique lisse. Découper plus fin coûterait des triangles partout.
+   LE REMÈDE : UNE image de 256 × 256, calculée une fois au chargement (aucun fichier) — des ÉCLATS de roche, chacun un plan penché au hasard à sa propre hauteur, en deux tailles (~11 m et ~5 m),
+   projetée sur la facette selon son axe dominant. R, V : la pente de l'éclat (elle tourne la normale : la clé, la lanterne et les phares accrochent chaque éclat) · B : l'ombre au pied des marches et l'arête
+   usée · A : le ton de l'éclat. Les mips ramènent tout à la moyenne au loin (pente nulle, clarté 1) : rien ne scintille. C'est le style à facettes de la carte, en plus fin, pas un grain de sable : un premier essai (éclats de 4 et 1,7 m, creux noirs) faisait des écailles de près et du sable à 100 m, écarté en image.
+   LE COÛT : une lecture de texture par pixel de roche, payée par les branches d'à côté — les filons ne se calculent plus que dans leurs zones (30 % de la roche), le reflet de l'humidité plus au-delà de 160 m.
+   Le vieux téléphone (palier 0) garde la roche lisse. `?sans=grtgrain` = l'avant. */
+const GRT_TAILLE=!/[?&]sans=([^&]*,)?grtgrain(,|&|$)/.test(location.search);
+try{Object.assign(PAL.B,{grotteTaille:[0,1,1]});}catch(e){}
+function grtTailleD(N){const D=new Uint8Array(N*N*4),F=new Float32Array(N*N*4),r=mulberry32(0x7A111E);
+  const jeu=function(G,pen,haut,bord,marche,kc,kt){const n=G*G,p=N/G,C=new Float32Array(n*6),W=new Float32Array(n*36),M=new Int16Array(n*12); /* C : x, y, pente u, pente v, hauteur, ton de chaque éclat · W : ses 12 voisins (direction, demi-distance) · M : leurs numéros */
+    for(let i=0;i<n;i++){const a=r()*6.2832,q=Math.sqrt(r())*pen,o=i*6;C[o]=((i%G)+.5+(r()-.5)*.95)*p;C[o+1]=(((i/G)|0)+.5+(r()-.5)*.95)*p;C[o+2]=Math.cos(a)*q;C[o+3]=Math.sin(a)*q;C[o+4]=r()*haut;C[o+5]=r();}
+    for(let i=0;i<n;i++){const L=[],gi=i%G,gj=(i/G)|0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(!a&&!b)continue;const u=gi+a,v=gj+b,m=((u+G)%G)+((v+G)%G)*G,dx=C[m*6]+Math.floor(u/G)*N-C[i*6],dy=C[m*6+1]+Math.floor(v/G)*N-C[i*6+1],l=Math.hypot(dx,dy);L.push([dx/l,dy/l,l*.5,m]);}
+      L.sort(function(a,b){return a[2]-b[2];});for(let k=0;k<12;k++){W[(i*12+k)*3]=L[k][0];W[(i*12+k)*3+1]=L[k][1];W[(i*12+k)*3+2]=L[k][2];M[i*12+k]=L[k][3];}}
+    for(let y=0,f=0;y<N;y++)for(let x=0;x<N;x++,f+=4){const gi=(x/p)|0,gj=(y/p)|0;let m9=1e9,A=0,ax=0,ay=0;
+      for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const u=gi+a,v=gj+b,m=(u<0?u+G:u>=G?u-G:u)+(v<0?v+G:v>=G?v-G:v)*G,dx=x+.5-C[m*6]-(u<0?-N:u>=G?N:0),dy=y+.5-C[m*6+1]-(v<0?-N:v>=G?N:0),d=dx*dx+dy*dy;if(d<m9){m9=d;A=m;ax=dx;ay=dy;}}
+      let e=1e9,k9=0;for(let k=0,w=A*36;k<12;k++,w+=3){const d=W[w+2]-ax*W[w]-ay*W[w+1];if(d<e){e=d;k9=k;}}
+      const B=M[A*12+k9],w=(A*12+k9)*3,bx=ax-W[w]*W[w+2]*2,by=ay-W[w+1]*W[w+2]*2,a6=A*6,b6=B*6;
+      const dh=C[b6+4]+C[b6+2]*bx+C[b6+3]*by-C[a6+4]-C[a6+2]*ax-C[a6+3]*ay,k=Math.max(0,1-e/bord),kk=k*k*(3-2*k)*.5; /* dh : la marche — l'éclat voisin est plus haut : ce côté est dans l'ombre du creux ; plus bas : l'arête s'éclaircit */
+      F[f]+=C[a6+2]+(C[b6+2]-C[a6+2])*kk;F[f+1]+=C[a6+3]+(C[b6+3]-C[a6+3])*kk;F[f+3]+=(C[a6+5]+(C[b6+5]-C[a6+5])*kk)*kt;
+      if(e<bord*4)F[f+2]+=(dh>0?-Math.min(1,dh/marche)*Math.exp(-e/(bord*1.1)):Math.min(1,-dh/marche)*.45*Math.exp(-e/(bord*.45)))*kc;}};
+  jeu(4,.66,6,6,12,.24,.55);jeu(9,.36,3,3.4,7,.14,.30);
+  /* (vu à 10 m : les arêtes en escalier, un texel fait 18 cm) un flou d'un texel, 1-2-1 dans les deux sens, sur le tore */
+  for(const q of [4,N*4]){const E=F.slice(),z=q===4?N*4:F.length;for(let i=0;i<F.length;i++){const l=q===4?i-i%z:0;F[i]=E[i]*.5+(E[l+(i-l+q)%z]+E[l+(i-l-q+z)%z])*.25;}}
+  const m=[0,0,0,0];for(let i=0;i<F.length;i++)m[i&3]+=F[i];for(let c=0;c<4;c++)m[c]/=N*N; /* les moyennes : au loin (les mips) la roche garde son plan, sa clarté et son ton */
+  for(let i=0;i<F.length;i+=4){D[i]=Math.max(0,Math.min(255,((F[i]-m[0])*.5+.5)*255+.5));D[i+1]=Math.max(0,Math.min(255,((F[i+1]-m[1])*.5+.5)*255+.5));
+    D[i+2]=Math.max(0,Math.min(255,(1+F[i+2])/(1+m[2])*127.5+.5));D[i+3]=Math.max(0,Math.min(255,(F[i+3]-m[3]+.5)*255+.5));}
+  return D;}
+let GRT_TAILLE_T=null;
+function grtTailleTex(){if(GRT_TAILLE_T)return GRT_TAILLE_T;const t=new THREE.DataTexture(grtTailleD(256),256,256,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return GRT_TAILLE_T=t;}
+/* ===== LA LÈVRE DE L'EAU, LE GIVRE, LES JOINTS (24/12/2026, la même passe) — chacun son interrupteur =====
+   · grtlevre : l'eau garde la LÈVRE de sa rive (une case, 12 m, sous le niveau : grtRiveEau) ; vue de côté, un ruban turquoise de 12 m de haut coupé net flottait en travers de l'image (s 4550). Sur une face
+     debout l'eau s'arrête maintenant à des coulures inégales (1,2 à 7 m, un bruit le long du bord), elle y descend, et la roche mouillée continue dessous ;
+   · grtgivre : les paillettes de givre allumaient des triangles ENTIERS de 12 m (des confettis blancs, s 350 à 5600) ; ce sont des points de 30 à 50 cm, fondus entre 60 et 150 m ;
+   · grtjoint : le joint entre deux couches était une bande noire floue de 2,3 m de près ; un trait fin qui suit les éclats, et l'ombre douce que la couche du dessus porte sur celle du dessous. */
+/* · grtsculk (vu graine 7, s 12095) : le sculk des abysses allumait lui aussi des triangles entiers, des bouts de papier cyan sur un sol noir — il court maintenant dans les FISSURES de la roche taillée
+     (des veines qui battent, comme le dit son nom), quelques éclats luisent faiblement entre elles ; la mousse de la luxuriante suit les éclats de la même façon. */
+const GRT_SCULK=GRT_TAILLE&&!/[?&]sans=([^&]*,)?grtsculk(,|&|$)/.test(location.search);
+/* · grtair (vu en TORCHES, graine 7 : le boyau, la lave et les abysses, de 8 300 m à l'arrivée, un VIDE NOIR — ni paroi ni voûte, seulement les filons et les cristaux) : l'extinction de l'air avec la profondeur
+     retirait DEUX FOIS ce qui était voulu. La lumière cuite est rangée à moitié (aL : ×127,5 sur 255, rendue par le « 2.* » de la fin), l'air qu'on lui retire (GRT_AMB × GRV.amb) ne l'était pas : au fond,
+     90 % de l'air partait au lieu des 45 % de GRT_DSC.eteint. Même unité maintenant : la salle a de nouveau des parois, et le NOIR COMPLET (lieu × ,55) reste une nuit. */
+const GRT_AIR=!/[?&]sans=([^&]*,)?grtair(,|&|$)/.test(location.search);
+const GRT_LEVRE=!/[?&]sans=([^&]*,)?grtlevre(,|&|$)/.test(location.search),GRT_GIVRE=!/[?&]sans=([^&]*,)?grtgivre(,|&|$)/.test(location.search),GRT_JOINT=!/[?&]sans=([^&]*,)?grtjoint(,|&|$)/.test(location.search);
+const GRT_U={...HLW_U,uPhR:{value:1.5},uTime:{value:0},uTorch:{value:1},uLieu:{value:1},uAmb:{value:new THREE.Color(.05,.05,.06)},uEmi:{value:1},uLav:{value:1},uFlam:{value:1},uLant:{value:1},uVein:{value:1},uGlint:{value:1},uIce:{value:0},uLacW:{value:new THREE.Vector2(-1e5,-1e5)},uProf:{value:new THREE.Vector4(0,1,.11,0)},uJour:{value:new THREE.Color(0,0,0)},uTaille:{value:null},uGr:{value:0},
   uTorchC:{value:new THREE.Color(1.5,.86,.42)},uLantC:{value:new THREE.Color(1.05,.95,.82)},uLantP:{value:new THREE.Vector3(0,-1e5,0)},
   uMur:{value:GRT_MUR.map(function(c){return new THREE.Vector3(c[0],c[1],c[2]);})},uSol:{value:GRT_SOL.map(function(c){return new THREE.Vector3(c[0],c[1],c[2]);})}};
 /* LES COUCHES DE ROCHE (LA DESCENTE SE VOIT) : sur les parois (pas les sols), une couche horizontale tous les GRT_DSC.couche mètres, chacune de la couleur de SA profondeur — terre ocre, calcaire,
    schiste, basalte —, teintée par la salle (35 %), une sur deux plus sombre, un joint sombre entre deux (net de près, sans scintillement de loin : fwidth). Les couches sont fixes dans le monde :
    quand la route descend, elles MONTENT le long de la caisse. ~25 opérations, sur la roche seulement. */
 function grtV3(c,k){k=k||1;return 'vec3('+c.map(function(v){return (+(v*k).toFixed(4)).toString().replace(/^(-?\d+)$/,'$1.');}).join(',')+')';}
-const GRT_COUCHES=!GRT_DSC.strates?'':'if(uProf.x>uProf.y){float hb=vW.y/'+GRT_DSC.couche.toFixed(1)+',ib=floor(hb),fb=hb-ib,hs=fh2(vec2(ib,7.3)),wd=(1.-up);'+
+const GRT_COUCHES=!GRT_DSC.strates?'':'if(uProf.x>uProf.y){float hb=vW.y/'+GRT_DSC.couche.toFixed(1)+(GRT_JOINT&&GRT_TAILLE?'+(tg.w-.5)*.10':'')+',ib=floor(hb),fb=hb-ib,hs=fh2(vec2(ib,7.3)),wd=(1.-up);'+
   'float dq=clamp((uProf.x-(ib+.5)*'+GRT_DSC.couche.toFixed(1)+')/max(1.,uProf.x-uProf.y),0.,1.)*3.;'+
   'vec3 geo=dq<1.?mix(vec3(.62,.43,.27),vec3(.60,.56,.48),dq):dq<2.?mix(vec3(.60,.56,.48),vec3(.35,.37,.42),dq-1.):mix(vec3(.35,.37,.42),vec3(.17,.18,.24),dq-2.);'+
   'geo*=mix(vec3(1.),vMur/max(.05,dot(vMur,vec3(.3333))),.35)*(mod(ib,2.)<.5?1.08:.84)*(.9+.2*hs)*(.88+.2*fc);'+
-  'alb=mix(alb,geo,.62*wd);float w9=fwidth(hb);gs=.38*wd*(1.-smoothstep(.02,.05+w9*1.5,min(fb,1.-fb)))*(1.-smoothstep(.12,.3,w9));}';
+  'alb=mix(alb,geo,.62*wd);'+(GRT_JOINT?'float w9=(abs(dx9.y)+abs(dy9.y))/'+GRT_DSC.couche.toFixed(1)+';gs=wd*(1.-smoothstep(.12,.3,w9))*(.40*(1.-smoothstep(.003,.012+w9*1.5,min(fb,1.-fb)))+.24*smoothstep(.74,1.,fb));}'
+  :'float w9=fwidth(hb);gs=.38*wd*(1.-smoothstep(.02,.05+w9*1.5,min(fb,1.-fb)))*(1.-smoothstep(.12,.3,w9));}');
 const GRT_VS=['attribute vec4 aF;attribute vec4 aL;uniform vec3 uMur[6],uSol[6];varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_vertex>',
   'void main(){vec4 wp=modelMatrix*vec4(position,1.);vW=wp.xyz;vF=aF;vL=aL;int s=int(aF.y+.5);vMur=uMur[s];vSol=uSol[s];vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');
-const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGlint,uIce;uniform vec3 uAmb,uTorchC,uLantC,uLantP;uniform vec2 uLacW;uniform float uPhR;uniform vec4 uProf;uniform vec3 uJour;','varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_fragment>',FG_BRUIT,HLW_GLSL,
+const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGlint,uIce;uniform vec3 uAmb,uTorchC,uLantC,uLantP;uniform vec2 uLacW;uniform float uPhR;uniform vec4 uProf;uniform vec3 uJour;uniform sampler2D uTaille;uniform float uGr;','varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_fragment>',FG_BRUIT,HLW_GLSL,
   'void main(){',
-  '  vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(n,cameraPosition-vW)<0.)n=-n;', // la FACETTE
+  '  vec3 dx9=dFdx(vW),dy9=dFdy(vW),n=normalize(cross(dx9,dy9));if(dot(n,cameraPosition-vW)<0.)n=-n;', // la FACETTE
   /* (2026-11-14, optimisation de la grotte) LE FOND DE LA BRUME SANS CALCUL : au-delà de fogFar (en profondeur, donc aussi en distance) le pixel vaut EXACTEMENT la brume
      (mix(…, 1) et l'éclat éteint à fogFar, voir la fin) — on le rend tout de suite. ?sans=brumefin : comme avant */
   GRT_OPT.brumefin?'  #ifdef USE_FOG\n  if(fogDepth>=fogFar){gl_FragColor=vec4(fogColor,1.);return;}\n  #endif':'',
@@ -243,17 +287,27 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   '  float mt=floor(vF.x+.5),sal=floor(vF.y+.5),w4=floor(vF.w+.5),lk=w4-4.*floor(w4*.25),fc=floor(w4*.25)/63.;vec3 alb;vec3 em=vec3(0.);',
   /* (2026-11-13, LA DESCENTE SE VOIT — voir GRT_DSC) dp : la profondeur du fragment, 0 à la bouche, 1 au point le plus bas de la route · gs : le joint sombre entre deux couches de roche */
   '  float dp=clamp((uProf.x-vW.y)/max(1.,uProf.x-uProf.y),0.,1.),gs=0.;',
-  '  if(lk>.5){float wl=lk>1.5?uLacW.y:uLacW.x;mt=vW.y<wl+.9?(lk>1.5?2.:1.):(mt>.5&&mt<2.5?0.:mt);}',
-  '  if(mt<.5){float up=smoothstep(.45,.85,n.y),st=fh2(vec2(floor(vW.y*.14),sal*3.1));alb=mix(vMur,vSol,up)*(.84+.24*st)*(.88+.2*fc);'+GRT_COUCHES+'alb=mix(alb,mix(vec3(.46,.70,.84),vec3(.86,.95,1.),up)*(.84+.24*st)*(.88+.2*fc),uIce);alb*=1.-gs;em+=vec3(.7,.9,1.)*pow(max(0.,sin(uTime*1.5+fc*40.)),20.)*uIce*.35*step(.7,fc);', /* GLACE : bleu glacé, sols givrés, paillettes de givre */ // la ROCHE : la paroi, le sol, les strates
-  '    if(sal>4.5)em=vec3(.10,.85,.95)*step(.8,fc)*up*.7*uEmi*(.3+.7*pow(.5+.5*sin(uTime*2.2-length(vW.xz)*.02+fc*6.),3.));', // le SCULK : des plaques du sol des abysses qui battent en cyan
-  '    else if(sal>.5&&sal<1.5)em=vec3(.35,.95,.25)*step(.84,fc)*up*.22*uEmi;', // la mousse qui luit par plaques
+  '  float mo=0.;if(lk>.5){float wl=lk>1.5?uLacW.y:uLacW.x;mt=vW.y<wl+.9?(lk>1.5?2.:1.):(mt>.5&&mt<2.5?0.:mt);'+(GRT_LEVRE?'\n    if(lk>1.5&&mt>1.5&&mt<2.5&&abs(n.y)<.72){float ec=wl-vW.y,go=fn2(vW.xz*.31),dr=1.2+4.6*go*go+1.4*fn2(vW.xz*1.3+7.);if(ec>dr){mt=0.;mo=1.-smoothstep(dr,dr+6.,ec);}}':'')+'}',
+  /* (LA ROCHE TAILLÉE) l'éclat sous ce pixel : tg = pente (r, v), creux (b), ton (a) · nn : la normale de l'éclat. Le niveau de mip vient du pas du pixel (dx9, dy9 : déjà calculés pour la facette), pas de dérivée dans la branche */
+  '  vec4 tg=vec4(.5);vec3 nn=n;float pas=sqrt(max(dot(dx9,dx9),dot(dy9,dy9)));',
+  !GRT_TAILLE?'':'  if(uGr>.001&&(mt<.5||(mt>9.5&&mt<11.5))){vec3 an=abs(n),ua=vec3(1.,0.,0.),va=vec3(0.,1.,0.);vec2 q9=vW.xy;if(an.y>an.x&&an.y>an.z){va=vec3(0.,0.,1.);q9=vW.xz;}else if(an.x>an.z){ua=vec3(0.,0.,1.);q9=vW.zy;}\n'+
+    '    tg=mix(texture2DLodEXT(uTaille,q9*vec2(.0217,.0294),max(0.,log2(pas*8.))),vec4(.5),.6*smoothstep(.06,.4,pas));nn=n-(ua*(tg.x-.5)+va*(tg.y-.5))*(2.*uGr);}',
+  '  if(mt<.5){float up=smoothstep(.45,.85,n.y),st=fh2(vec2(floor(vW.y*.14+(tg.w-.5)*.6),sal*3.1));alb=mix(vMur,vSol,up)*(.84+.24*st)*(.88+.2*fc);'+GRT_COUCHES+'alb=mix(alb,mix(vec3(.46,.70,.84),vec3(.86,.95,1.),up)*(.84+.24*st)*(.88+.2*fc),uIce);alb*=(1.-gs)*(1.-.42*mo);'+(GRT_GIVRE?'\n'+
+    '    if(uIce>.01&&pas<.16){vec3 gq=vW*1.25;float gh=fh3(floor(gq));if(gh>.78)em+=vec3(.75,.92,1.)*(uIce*1.2*(1.-smoothstep(.06,.16,pas))*(1.-smoothstep(.08,.36,length(fract(gq)-.5)))*pow(.5+.5*sin(uTime*(1.1+gh*2.)+gh*900.),5.));}'
+    :'em+=vec3(.7,.9,1.)*pow(max(0.,sin(uTime*1.5+fc*40.)),20.)*uIce*.35*step(.7,fc);'), /* GLACE : bleu glacé, sols givrés, paillettes de givre */ // la ROCHE : la paroi, le sol, les strates
+  GRT_SCULK?'    if(sal>4.5)em=vec3(.10,.85,.95)*(uGr>.001?((1.-smoothstep(.36,.482,tg.z))*(.25+.75*up)*1.5+.20*smoothstep(.58,.72,tg.w)*up+.07*up*smoothstep(.1,.4,pas)):step(.8,fc)*up*.7)*uEmi*(.3+.7*pow(.5+.5*sin(uTime*2.2-length(vW.xz)*.02+(uGr>.001?tg.w*3.:fc*6.)),3.));'
+  :'    if(sal>4.5)em=vec3(.10,.85,.95)*step(.8,fc)*up*.7*uEmi*(.3+.7*pow(.5+.5*sin(uTime*2.2-length(vW.xz)*.02+fc*6.),3.));', // le SCULK : des plaques du sol des abysses qui battent en cyan
+  GRT_SCULK?'    else if(sal>.5&&sal<1.5)em=vec3(.35,.95,.25)*(uGr>.001?smoothstep(.60,.76,tg.w)*.18:step(.84,fc)*.22)*up*uEmi;':'    else if(sal>.5&&sal<1.5)em=vec3(.35,.95,.25)*step(.84,fc)*up*.22*uEmi;', // la mousse qui luit par plaques
   /* LES FILONS (embellir, 2026-10-24) : des lignes de minerai qui courent sur les parois et les voûtes (jamais le sol) — l'isoligne d'une onde plane tordue (aucun bruit, ~30 opérations),
      par zones de ~30 m, qui s'élargit avec la distance (fwidth : pas de scintillement de pixel) et s'efface avant 420 m ; ils scintillent par bandes qui montent le long de la paroi.
      La couleur du filon suit la salle (or, or, rose, miel, braise, rose) — écrite ici, en constantes : aucun varying de plus (les vieux GPU en ont 8) */
   '    if(uVein>.001){vec3 q=vW*.05,vv=sal<1.5?vec3(1.,.73,.29):sal<2.5?vec3(1.,.40,.78):sal<3.5?vec3(1.,.70,.32):sal<4.5?vec3(1.,.50,.10):vec3(1.,.30,.78);',
-  '      float w1=sin(q.x*.7+q.y*1.9-q.z*.5+sin(q.z*1.2+q.y*.8)*.8+sal*2.3),zn=step(.7,fh3(floor(vW*.032)+sal*3.));',
-  '      float fv=zn*(1.-up)*(1.-smoothstep(0.,.13+fwidth(w1)*1.6,abs(w1)))*(1.-smoothstep(160.,420.,length(cameraPosition-vW)));',
-  '      float gl=pow(max(0.,sin(uTime*1.9+vW.y*.21+fc*30.)),14.);alb=mix(alb,vv*.4,fv*.7);em+=vv*fv*(.3+.45*gl*uGlint)*uVein;}}',
+  GRT_TAILLE?'      if(up<.99&&fh3(floor(vW*.032)+sal*3.)>.7){vec3 zf=abs(fract(vW*.032)-.5);float w1=sin(q.x*.7+q.y*1.9-q.z*.5+sin(q.z*1.2+q.y*.8)*.8+sal*2.3+(tg.w-.5)*.22),ef=smoothstep(0.,.14,.5-max(zf.x,max(zf.y,zf.z)));\n'+
+    '      float fv=(1.-up)*ef*(1.-smoothstep(0.,.13*ef+pas*.18,abs(w1)))*(1.-smoothstep(160.,420.,length(cameraPosition-vW)));\n'+
+    '      float gl=pow(max(0.,sin(uTime*1.9+vW.y*.21+tg.w*30.)),14.);alb=mix(alb,vv*.4,fv*.7);em+=vv*fv*(.3+.45*gl*uGlint)*uVein;}}}'
+  :'      float w1=sin(q.x*.7+q.y*1.9-q.z*.5+sin(q.z*1.2+q.y*.8)*.8+sal*2.3),zn=step(.7,fh3(floor(vW*.032)+sal*3.));\n'+
+    '      float fv=zn*(1.-up)*(1.-smoothstep(0.,.13+fwidth(w1)*1.6,abs(w1)))*(1.-smoothstep(160.,420.,length(cameraPosition-vW)));\n'+
+    '      float gl=pow(max(0.,sin(uTime*1.9+vW.y*.21+fc*30.)),14.);alb=mix(alb,vv*.4,fv*.7);em+=vv*fv*(.3+.45*gl*uGlint)*uVein;}}',
   /* LA LAVE (2026-11-01, reprise de la HOULE de l'eau des Pics de Jade — jMerH, une somme de sinus) : le lac est plat (le maillage ne bouge pas,
      la grotte ne recreuse rien à chaque image), mais sa croûte se soulève et s'affaisse comme la houle de Jade, en bien plus lent et lourd ; le
      dégradé lisse de l'eau devient des PALIERS nets (la croûte qui se fige par plaques) — moins fluide, plus visqueux. */
@@ -270,7 +324,7 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   '    alb=mix(mix(cr,hot*.2,riv),ci*.55,uIce);em=mix((hot*riv*1.9+(vec3(.035,.007,.004)+vec3(1.,.20,.02)*gl*gl*.6)*(1.-riv))*uLav,ci*.5,uIce);}', // la LAVE : la croûte fendue
   /* L'EAU : le fond sombre (le même fn2 qu'avant), des FILS DE LUMIÈRE qui ondulent dessus (l'isoligne d'une somme de trois sinus tordue par ce bruit : des caustiques sans texture),
      et le lac s'éclaircit au rasant (la surface renvoie la salle) */
-  '  else if(mt<2.5){float t=uTime;vec2 p=vW.xz*.05;float f=fn2(p+vec2(t*.05,t*.03));vec2 q=p*1.2+f*2.6;',
+  '  else if(mt<2.5){float t=uTime;vec2 p=vW.xz*.05;'+(GRT_LEVRE?'if(abs(n.y)<.72)p=vec2((vW.x+vW.z)*.13,vW.y*.03+t*.4);':'')+'float f=fn2(p+vec2(t*.05,t*.03));vec2 q=p*1.2+f*2.6;',
   '    float d=abs(sin(q.x*1.7+t*.45)+sin(q.y*1.3-t*.38)+sin((q.x+q.y)*.9+t*.3))*.33,ln=1.-smoothstep(0.,.20+fwidth(d),d);ln*=ln*(.25+.75*f);', // un fil doux, large au cœur des taches claires, presque éteint dans les creux
   '    vec3 dv=cameraPosition-vW;float ra=1.-clamp(dv.y*inversesqrt(dot(dv,dv)),0.,1.);ra*=ra*ra;',
   '    alb=mix(mix(vec3(.008,.055,.13),vec3(.03,.21,.31),f),vec3(.07,.30,.36),ra*.6)+vec3(.05,.20,.19)*ln;em=vec3(.02,.11,.16)*(.6+.4*f)+vec3(.08,.31,.30)*ln+vec3(.03,.15,.17)*ra;}', // l'EAU
@@ -296,14 +350,16 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   /* LE RIVAGE ROUGEOIE (2026-11-10, remplace la matière MAGMA posée par triangle) : dans la salle de lave, la roche, la concrétion et le basalte rougissent et luisent par la HAUTEUR au-dessus du lac (11 m) — un dégradé continu, des taches douces (bruit lissé), plus de facettes allumées au hasard */
   '  if(sal>3.5&&sal<4.5&&uLacW.x>-1e4&&(mt<.5||(mt>9.5&&mt<11.5))){float hh=max(0.,vW.y-uLacW.x),heat=1.-smoothstep(0.,11.,hh);if(heat>.002){alb=mix(alb,mix(vec3(.16,.05,.04),vec3(.30,.42,.55),uIce),heat*.75);em+=mix(vec3(1.,.38,.06),vec3(.45,.78,1.),uIce)*heat*heat*(.2+.95*fn3(vW*.05+vec3(0.,uTime*.03,0.)))*1.1*uLav*(.82+.18*sin(uTime*2.+fc*8.));}}',
   '  alb=mix(alb,alb*vec3(.88,.98,1.08)+vec3(.03,.05,.07),uIce);', /* GLACE : tout se refroidit */
-  '  float ao=vF.z/255.,key=.6+.4*max(0.,dot(n,vec3(.3,.86,.41)));',
-  '  vec3 dl=uLantP-vW;float d2=dot(dl,dl),lam=max(0.,dot(n,dl))*inversesqrt(d2+1.);vec3 Lc=uLantC*uLant*(.25+.75*lam)/(1.+d2/1600.);',
+  '  float ao=vF.z/255.,key=.6+.4*max(0.,dot(n,vec3(.3,.86,.41)));'+(GRT_TAILLE?'key+=.36*dot(nn-n,vec3(.3,.86,.41));alb*=2.*tg.z*(.84+.32*tg.w);':''),
+  '  vec3 dl=uLantP-vW;float d2=dot(dl,dl),lam=max(0.,dot(nn,dl))*inversesqrt(d2+1.);vec3 Lc=uLantC*uLant*(.25+.75*lam)/(1.+d2/1600.);',
   /* L'HUMIDITÉ (embellir) : des plaques de roche mouillée qui brillent quand les phares passent (le reflet de la lanterne sur les facettes) — le détail vivant, sans calcul côté processeur ; le vieux téléphone ne la paie pas (uVein = 0) */
-  '  if(mt<.5&&uVein>.001&&uLant>.01){vec3 Hh=normalize(normalize(cameraPosition-vW)+normalize(dl));float wm=step(mix(.5,.12,uIce),fh3(floor(vW*.045)+sal*5.))*(1.-.6*smoothstep(.45,.85,n.y));',
-  '    em+=uLantC*pow(max(dot(n,Hh),0.),30.)*wm*uLant*.7/(1.+d2/2200.);}',
+  GRT_TAILLE?'  if(mt<.5&&uVein>.001&&uLant>.01&&d2<25600.){vec3 Hh=normalize(normalize(cameraPosition-vW)+normalize(dl));float wm=max(mo,smoothstep(mix(.50,.36,uIce),mix(.66,.54,uIce),tg.w))*(1.-.6*smoothstep(.45,.85,n.y));\n'+
+    '    em+=uLantC*pow(max(dot(normalize(nn),Hh),0.),30.)*wm*uLant*.7/(1.+d2/2200.)*(1.-d2/25600.);}'
+  :'  if(mt<.5&&uVein>.001&&uLant>.01){vec3 Hh=normalize(normalize(cameraPosition-vW)+normalize(dl));float wm=step(mix(.5,.12,uIce),fh3(floor(vW*.045)+sal*5.))*(1.-.6*smoothstep(.45,.85,n.y));\n'+
+    '    em+=uLantC*pow(max(dot(n,Hh),0.),30.)*wm*uLant*.7/(1.+d2/2200.);}',
   /* (LA DESCENTE SE VOIT) L'AIR S'ÉTEINT : on retire de la lumière du lieu une part de l'AIR de la salle (GRT_AMB, cuit avec elle) qui grandit avec la profondeur — les torches, la lave, les baies, les capteurs, les gemmes restent entiers.
      LE JOUR DE LA BOUCHE : une lumière froide d'en haut (uJour, selon le temps) sur les premiers mètres de la descente. */
-  '  vec3 lv=vL.yzw;if(uProf.w>.001){vec3 air=sal<.5?'+grtV3(GRT_AMB[0])+':sal<1.5?'+grtV3(GRT_AMB[1],GRV.amb)+':sal<2.5?'+grtV3(GRT_AMB[2],GRV.amb)+':sal<3.5?'+grtV3(GRT_AMB[3],GRV.amb)+':sal<4.5?'+grtV3(GRT_AMB[4],GRV.amb)+':'+grtV3(GRT_AMB[5],GRV.amb)+';lv=max(lv-air*(uProf.w*dp),lv*.25);}',
+  '  vec3 lv=vL.yzw;if(uProf.w>.001){vec3 air=sal<.5?'+grtV3(GRT_AMB[0])+':sal<1.5?'+grtV3(GRT_AMB[1],GRV.amb)+':sal<2.5?'+grtV3(GRT_AMB[2],GRV.amb)+':sal<3.5?'+grtV3(GRT_AMB[3],GRV.amb)+':sal<4.5?'+grtV3(GRT_AMB[4],GRV.amb)+':'+grtV3(GRT_AMB[5],GRV.amb)+';lv=max(lv-air*(uProf.w*dp'+(GRT_AIR?'*.5':'')+'),lv*.25);}',
   '  vec3 col=alb*(((uAmb*(1.-.5*uProf.w*dp)+uTorchC*(vL.x*uTorch)+mix(lv,vec3(dot(lv,vec3(.34)))*vec3(.9,1.0,1.12),uIce)*(2.*uLieu))*key+Lc)*ao);',
   '  col+=alb*uJour*(1.-smoothstep(0.,uProf.z,dp))*(.3+.7*max(0.,n.y))*ao;',
   /* (2026-11-03, passe maps cohérentes) PLUS D'ÉCLAT QUI SURGIT AU BOUT DE LA BRUME : les éclats percent la brume (45 % au-delà de son fond), mais un tronçon n'est dessiné
@@ -311,7 +367,7 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
      s'éteignent désormais en douceur entre 85 % et 100 % du fond de la brume (à la distance vraie, pas à la profondeur : les bords de l'écran aussi) : rien ne surgit. */
   /* (2026-11-11, Sacha : « dans la grotte sombre les phares n'éclairent pas assez ; des feux de route ») LA ROCHE REÇOIT LE FAISCEAU DES PHARES : elle n'avait que la lanterne (une boule
      de 40 m autour de la caisse) — le sol, les parois, les voûtes, les piliers prennent maintenant le faisceau du bitume (hlMonde : le croisement, et dans le noir les feux de route à 200-300 m) */
-  '  col+=alb*hlMonde(vW,n)*(uPhR*(.45+.55*ao));',
+  '  col+=alb*hlMonde(vW,nn)*(uPhR*(.45+.55*ao));',
   '  #ifdef USE_FOG','  float ff=smoothstep(fogNear,fogFar,fogDepth);col=mix(col,fogColor,ff)+em*(1.-ff*.55)*(1.-smoothstep(fogFar*.85,fogFar,length(cameraPosition-vW)));','  #else','  col+=em;','  #endif',
   '  gl_FragColor=vec4(col,1.);}'].join('\n');
 /* LES POUSSIÈRES (700 points ronds et doux autour de la caméra, comme les braises du volcan) : la poussière de la mine, les spores, les paillettes
@@ -328,7 +384,7 @@ const GRT_PART_GLACE={c:[.85,.95,1],v:[0,-3,0],w:2.5,z:.34,k:.9}; /* GLACE : de 
 try{Object.assign(PAL.B,{grottePart:[380,560,700]});}catch(e){}
 const GRT_MATS={roche:null,part:null},GRT_FX={part:null,p:null};
 function grtMats(){if(GRT_MATS.roche)return GRT_MATS;
-  const m=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),GRT_U),vertexShader:GRT_VS,fragmentShader:GRT_FS,fog:true,side:THREE.DoubleSide,extensions:{derivatives:true}});
+  const m=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),GRT_U),vertexShader:GRT_VS,fragmentShader:GRT_FS,fog:true,side:THREE.DoubleSide,extensions:{derivatives:true,shaderTextureLOD:true}});if(GRT_TAILLE&&PAL_B9('grotteTaille',1))GRT_U.uTaille.value=grtTailleTex();
   m.dispose=function(){};GRT_MATS.roche=m; // jamais libérée : un seul jeu pour toutes les grottes
   const p=new THREE.ShaderMaterial({uniforms:Object.assign({uTime:GRT_U.uTime},GRT_PU),vertexShader:GRT_PART_VS,fragmentShader:GRT_PART_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
   p.dispose=function(){};GRT_MATS.part=p;return GRT_MATS;}
@@ -378,6 +434,14 @@ function* buildGrotteG(seed){ // ses rendez-vous (JF.lim) ne rendent la main qu'
   const tw=yield* grwCreuse(V,R,{x0:x0,y0:y0,z0:z0,x1:x1,y1:y1,z1:z1});if(!tw)for(let q=0,ac=1e9,nq=0;q<R.n;q++){grtNoyau(V,R,q);ac+=6;if(ac<Math.max(6,R.RH[q]/3.2)&&!R.EXT[q])continue;ac=0;yield* grtCreuse1(V,R,q);if(R.BAS[q]>0)yield* grtCreuse1(V,R,q,{ax:0,ay:1,az:0,rh:R.RH[q]*.85,up:14,dn:R.BAS[q]});nq++;if(performance.now()>JF.lim)yield;} /* (2026-10-24, passe perf) un rendez-vous par creusement (tous les 8 : des tranches de 40-60 ms ×4 au pré-bâti) */ /* (2026-11-08) le travailleur a creusé (grotte-travailleur.js) : la boucle ci-contre ne tourne que sans lui */
   tm.creuse=Math.round(performance.now()-t9);tm.travailleur=!!tw;t9=performance.now();
   tm.puits=0;
+  /* ===== LA BOUCHE DES GALERIES OÙ ELLE EST VRAIMENT (24/12/2026, Sacha : « aucun bug visible ») =====
+     VU (graine 7, s 4200 et 4930) : des taches noires à bords en pointes sur une paroi PLEINE — un faux trou. MESURÉ (dbgGrotte('rayons') sur la tache : 380 à 420 m partout, la paroi continue).
+     CAUSE : le noir d'une galerie (grtGalNoir) se comptait depuis une bouche CALCULÉE (la demi-largeur de la salle), alors que la salle creusée est souvent bien plus large : la galerie courait dans l'air de la salle
+     et la paroi, touchée par sa fin, prenait le noir de « 170 m sous terre ». La bouche est maintenant le premier point du tracé qui entre dans la roche (la salle creusée, avant la galerie) ; une galerie
+     qui n'y entre jamais n'éteint rien. Sa torche et sa lueur d'entrée suivent. Le creusement (donc la collision) ne change pas. `?sans=grtbouche` = l'avant. */
+  if(R.galeries.length&&!/[?&]sans=([^&]*,)?grtbouche(,|&|$)/.test(location.search))for(const g9 of R.galeries){const P9=g9.P;let i9=0;
+    while(i9<P9.length&&!(grtDensIci(V,P9[i9][0],P9[i9][1],P9[i9][2])<=0&&(i9+1>=P9.length||grtDensIci(V,P9[i9+1][0],P9[i9+1][1],P9[i9+1][2])<=0)))i9++;
+    g9.dS=i9<P9.length?P9[i9][3]:1e9;}
   if(R.galeries.length){t9=performance.now();for(const g9 of R.galeries){const q9=g9.q,ex9=g9.mine?6:2,nz9=g9.mine?.05:Math.min(.22,R.NZ[q9]);for(const p9 of g9.P)yield* grtCreuse1(V,R,q9,{ax:0,ay:1,az:0,rh:g9.r,up:g9.r*.95,dn:g9.r*.7,ox:p9[0]-R.X[q9],oy:p9[1]-R.Y[q9],oz:p9[2]-R.Z[q9],ex:ex9,nz:nz9});}tm.galeries=Math.round(performance.now()-t9);} /* (2026-11-13) LES GALERIES : creusées après la grotte (le travailleur ou ici), avant les lacs */
   t9=performance.now();yield* grtLacsG(V,R);if(performance.now()>JF.lim)yield;GROTTE.piliers=(typeof PORTV_ON!=="undefined"&&PORTV_ON)?(yield* grtPiliersG(V,R,fr)):grtPiliers(V,R,fr);GROTTE.n.bouche=grtBouche(V);V.nzc=null;tm.lacs=Math.round(performance.now()-t9);if(performance.now()>JF.lim)yield; // (le cache du bruit ne sert plus)
   t9=performance.now();const dec=yield* grtDecorsG(V,R,fr,MOB);yield* grtCristauxG(V,R,dec,seed);tm.decors=Math.round(performance.now()-t9);GROTTE.tm=tm; /* (2026-10-24, embellir) les cristaux à teintes : un flux de hasard à part, leurs lumières rejoignent dec.P */
@@ -491,7 +555,7 @@ function grotteTick(dt){
   else if(GROTTE.petits&&GROTTE.pret)grtLots(); /* (2026-11-14) LES LOTS : un par image, une fois la grotte finie */
   const U=GRT_U,c=GROTTE.cur||(grotteMeteo(GROTTE.met,.01),GROTTE.cur),vit=!paused;grtPas(dt);if(vit)U.uTime.value+=dt;
   U.uTorch.value=c.torche;U.uLieu.value=c.lieu;U.uAmb.value.setRGB(c.amb*.85,c.amb*.9,c.amb*1.15);U.uEmi.value=c.emi;U.uLav.value=c.lav;U.uFlam.value=c.flam;
-  U.uLant.value=c.lant*(mode==='boom'||(!carGroup.visible&&!(CHANCE.inv>0&&!RESU.actif))?0:1); /* (24/12/2026) le bouclier fait clignoter la caisse, pas la lumière de la grotte : la roche s'allumait et s'éteignait 9 à 16 fois par seconde */ U.uVein.value=c.vein*PAL_B9('grotteVeine',1);U.uGlint.value=c.glint;U.uIce.value=c.ice||0;U.uTorchC.value.setRGB(1.5-.62*(c.ice||0),.86+.16*(c.ice||0),.42+.7*(c.ice||0)); /* (2026-11-03) la torche gelée : un blanc froid (,88 · 1,02 · 1,12), plus un bleu franc (,55 · 1 · 1,42) que l'ACES tournait au cobalt */
+  U.uLant.value=c.lant*(mode==='boom'||(!carGroup.visible&&!(CHANCE.inv>0&&!RESU.actif))?0:1); /* (24/12/2026) le bouclier fait clignoter la caisse, pas la lumière de la grotte : la roche s'allumait et s'éteignait 9 à 16 fois par seconde */ U.uVein.value=c.vein*PAL_B9('grotteVeine',1);U.uGr.value=GRT_TAILLE?PAL_B9('grotteTaille',1):0;if(U.uGr.value&&!U.uTaille.value)U.uTaille.value=grtTailleTex();U.uGlint.value=c.glint;U.uIce.value=c.ice||0;U.uTorchC.value.setRGB(1.5-.62*(c.ice||0),.86+.16*(c.ice||0),.42+.7*(c.ice||0)); /* (2026-11-03) la torche gelée : un blanc froid (,88 · 1,02 · 1,12), plus un bleu franc (,55 · 1 · 1,42) que l'ACES tournait au cobalt */
   /* (LA DESCENTE SE VOIT) le jour de la bouche selon le temps ; LA BRUME S'ASSOMBRIT ET REFROIDIT avec la profondeur de la caméra (−48 % de rouge au fond), grise de jour près de la bouche.
      La brume brute est recopiée chaque image par la boucle (updateClouds) : on la reprend telle quelle, sauf si personne ne l'a réécrite depuis nous (en pause) — jamais de teinte sur teinte. */
   if(GRT_DSC.lumiere){const j9=GRT_JOUR[GROTTE.met]||GRT_JOUR.matin;U.uJour.value.setRGB(j9[0],j9[1],j9[2]);

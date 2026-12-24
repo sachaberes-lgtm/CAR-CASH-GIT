@@ -15,11 +15,20 @@ const GRT_CRIS_T=[GT.ROSEC,GT.VIOLETC,GT.AZURC,GT.SOLEILC];
 const GRT_CRIS_L=[[1,.22,.5],[.55,.25,1],[.2,.55,1],[1,.7,.2]]; // la lumière cuite de chaque teinte (rose, violet, azur, or)
 const GRT_CRIS_P=[[.55,0,0,.45],[.40,0,.20,.40],[.25,.55,.20,0],[.40,.30,.30,0],[.50,0,0,.50],[.40,.20,.40,0]]; // la part de chaque teinte par salle (entrée : rose et or ; la mine est écartée plus bas)
 const GRT_CRIS_D=[.6,1,1.8,1,.55,1]; // (SUR LES PAROIS) le boyau (la 3e salle) en porte beaucoup plus, violets surtout : l'améthyste reste, la boule non // la densité par salle (la lave a déjà assez de lumière)
+/* ===== LA ROCHE PREND LA TEINTE DU CRISTAL (24/12/2026, Sacha : « les plus beaux graphismes possibles ») =====
+   VU (graine 7, s 4200) : autour des cristaux ROSES, la paroi des stalactites tournait au ROUGE PUR — la lumière rose (1 · .22 · .5) multipliée par une roche orange (.60 · .38 · .22) ne laisse que du rouge.
+   La lumière cuite est donc divisée par la couleur de la roche qu'elle éclaire (la salle et la couche de roche à cette profondeur : les mêmes nombres que GRT_COUCHES), bornée, à clarté égale :
+   la paroi renvoie enfin le rose, le violet, l'azur du cristal. Un calcul par grappe, rien par image. `?sans=grtteinte` = l'avant. */
+const GRT_TEINTE=!/[?&]sans=([^&]*,)?grtteinte(,|&|$)/.test(location.search);
+function grtTeinte(c,sal,y){const P=GRT_U.uProf.value,m=GRT_MUR[sal]||GRT_MUR[0],G9=[[.62,.43,.27],[.60,.56,.48],[.35,.37,.42],[.17,.18,.24]],d=GRT_DSC.strates&&P.x>P.y?Math.max(0,Math.min(2.999,(P.x-y)/Math.max(1,P.x-P.y)*3)):-1,i=Math.max(0,d|0),f=d-i,mm=Math.max(.05,(m[0]+m[1]+m[2])/3),o=[0,0,0];
+  for(let k=0;k<3;k++){const g=d<0?m[k]:(G9[i][k]+(G9[i+1][k]-G9[i][k])*f)*(1+(m[k]/mm-1)*.35);o[k]=m[k]+(g-m[k])*(d<0?0:.62);}
+  const l=.3*o[0]+.59*o[1]+.11*o[2],r=[0,0,0];for(let k=0;k<3;k++)r[k]=c[k]*Math.max(.5,Math.min(2.2,l/Math.max(.02,o[k])));
+  const a=.3*c[0]*o[0]+.59*c[1]*o[1]+.11*c[2]*o[2],b=.3*r[0]*o[0]+.59*r[1]*o[1]+.11*r[2]*o[2],q=Math.min(1.35,a/Math.max(.001,b));return [r[0]*q,r[1]*q,r[2]*q];}
 function* grtCristauxG(V,R,dec,seed){
   const fe=mulberry32((seed^0x5C47A1)>>>0),D=dec.D,P9=dec.P,RHd=ROAD_HALF,VZ=GRT_VASTE,K9=PAL_B9('grotteCris',1)*(mapsSobres()?.75:1),UP=[0,1,0],BAS=[0,-1,0];
   let n=0,it=0,acc=0,suiv=30+fe()*40;
   const teinte=function(sal){const p=GRT_CRIS_P[sal];let u=fe(),k=0;for(;k<3&&u>p[k];k++)u-=p[k];return k;};
-  const clair=function(x,y,z,L,k){const r=(24+L*.9)*(VZ?1.4:1),c=GRT_CRIS_L[k];P9.push({x:x,y:y,z:z,r:r,r2:r*r,c:c,I:1.7});}; /* (reprise : I .85 → 1,7 — la roche autour d'une grappe rosissait trop peu pour se lire à 150 m dans la brume) */
+  const clair=function(x,y,z,L,k){const r=(24+L*.9)*(VZ?1.4:1),c=GRT_TEINTE?grtTeinte(GRT_CRIS_L[k],grtSalAt(V,R,x,y,z),y):GRT_CRIS_L[k];P9.push({x:x,y:y,z:z,r:r,r2:r*r,c:c,I:1.7});}; /* (reprise : I .85 → 1,7 — la roche autour d'une grappe rosissait trop peu pour se lire à 150 m dans la brume) */
   /* une grappe : un cristal principal (prisme à cinq pans + pointe) et trois éclats pointus, plantés dans la roche en (bx,by,bz), tournés vers dir (unitaire) */
   const grappe=function(bx,by,bz,dir,L0,r0,k,pro){const t=GRT_CRIS_T[k],L=L0+pro,h=L*.7,rot=fe()*6; /* pro : le PIED ENTERRÉ dans la roche (la grappe sort de la paroi au lieu d'y flotter) */
     const fF=grtPrisme(D,V,bx,by,bz,dir,5,r0,r0,h,t,rot,L>9?'roche':0); /* (SUR LES PAROIS) les grosses grappes se touchent : on ne les traverse plus (collision en vol, comme les concrétions) */const fP=grtPrisme(D,V,bx+dir[0]*h,by+dir[1]*h,bz+dir[2]*h,dir,5,r0,0,L*.3,t,rot);
