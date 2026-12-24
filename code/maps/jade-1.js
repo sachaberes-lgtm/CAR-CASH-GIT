@@ -27,6 +27,15 @@ const JADE_U={uSunDir:{value:SUN_DIR},uSunC:{value:new THREE.Color()},uSky:{valu
   uFillD:{value:new THREE.Vector3(0,-1,0)},uFillC:{value:new THREE.Color()},uMist:{value:new THREE.Color(.86,.87,.82)},
   uMerY:{value:-420},uSous:{value:0},uEauT:skyU.uEauT,uTime:{value:0},uCam:{value:new THREE.Vector3()},uY0:{value:0},uYH:{value:1},uGhost:{value:new THREE.Color(.70,.92,1.)},uRocT:{value:new THREE.Vector3(1,1,1)},uVerT:{value:new THREE.Vector3(1,1,1)}}; /* (2026-10-20, LE DÉCOR AU HASARD) uRocT, uVerT : la teinte de la roche et des verts de CETTE vallée (1 = celles d'avant) */
 if(JADE_AIR)for(const k9 of ['uJdZ','uJdH','uJdB','uJdS','uJdM','uJdL','uFogCol','uJdK'])JADE_U[k9]=skyU[k9]; /* (24/12/2026) L'AIR DE JADE (scene-ciel.js) : les teintes du ciel, partagées */
+/* ===== LE GRAIN DE LA ROCHE EN TEXTURE (24/12/2026, Sacha : « aucun lag, que ça soit parfait ») =====
+   Mesuré à la puce (1080p, Intel P530, modes alternés) : la roche fait 60 % du temps de l'image de Jade, et l'essentiel est son bruit — dix-huit
+   tirages de huit coins par pixel. À l'ordinateur le même bruit est lu dans une texture 3D (64³, un octet, filtrée par la carte) : −20 à −25 %
+   sur l'image entière, même roche à l'œil. De près, le RELIEF garde le bruit calculé (huit bits feraient des marches dans la pente) : seules les
+   teintes passent par la texture ; au-delà de 750 m (passe opaque) tout y passe, et les mips calment le grain du lointain.
+   Téléphone et `?sans=jadegrain` : le bruit calculé, comme avant. */
+const JADE_GRAIN=JADE_AIR&&!/[?&]sans=([^&]*,)?jadegrain(,|&|$)/.test(location.search)&&typeof renderer!=='undefined'&&renderer.capabilities.isWebGL2&&!!THREE.DataTexture3D;
+if(JADE_GRAIN)JADE_U.tB9={value:(function(){const N=64,d=new Uint8Array(N*N*N);let s=161;for(let i=0;i<d.length;i++){s=(Math.imul(s,1664525)+1013904223)>>>0;d[i]=s>>>24;}
+  const t=new THREE.DataTexture3D(d,N,N,N);t.format=THREE.RedFormat;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.unpackAlignment=1;t.needsUpdate=true;t.dispose=function(){};return t;})()};
 const JADE_MODULES=typeof location==='undefined'||!/[?&]sans=([^&]*,)?jademodules(,|&|$)/.test(location.search); /* (2026-10-20) SIX MODULES (voir jCorniche) — `?sans=jademodules` = le paquet d'avant (lacets, épingle, double sommet) */
 const JADE_DECOR=typeof location==='undefined'||!/[?&]sans=([^&]*,)?jadedecor(,|&|$)/.test(location.search); /* (2026-10-20) LE DÉCOR AU HASARD (voir jadeDecoTire) — `?sans=jadedecor` = la vallée d'avant, au tirage près */
 /* LE DÉVERS DE JADE (2026-11-05, Sacha : « longues torsades, dans les virages la route s'incline légèrement comme les routes de NASCAR, pour frôler les montagnes — pas des torsades comme les nuages ou l'espace, des longues torsades beaucoup plus smooth »)
