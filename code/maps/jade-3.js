@@ -38,6 +38,7 @@ function jadeDecoTire(seed){
   D.li=li;return D;}
 function* jadeBatit(seed,cle){
   const t00=performance.now(),M9=jadeMats(),G=jadeGabarits(),jr=mulberry32((seed^0x1ADE5EED)>>>0),Q=JADE.Q||{};
+  if(FORET.on&&!FORET.fini)yield* foretG(); /* (24/12/2026) la planche de la forêt (jade-foret.js), par tranches, une fois par session */
   if(JADE_FORMES)yield* jadeGabPalG(jadePalette(seed).t); /* (2026-11-14, LES FORMES) les gabarits de la palette de CETTE vallée, s'ils ne sont pas encore taillés */
   const DZ=JADE_DECOR?jadeDecoTire(seed):null;JADE.dz=DZ;JADE.deco=DZ?DZ.li:null;if(DZ&&JADE_AV&&JADE.avR&&JADE.avR.itin!=null)jadeAvDecoBiais(DZ,JADE.avR.itin); /* (2026-11-16, LES ITINÉRAIRES) le décor penche vers l'itinéraire de la vallée */ /* (LE DÉCOR AU HASARD) le tirage de cette vallée */
   const root=new THREE.Group();root.matrixAutoUpdate=false;JADE.root=root;
@@ -217,6 +218,7 @@ function* jadeBatit(seed,cle){
     F.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);F.im.count=0;root.add(F.im);JADE.fam.push(F);
     if(mat===M9.vr){F.im.renderOrder=3;F.im2=new THREE.InstancedMesh(g,M9.vrX,n);F.im2.instanceMatrix=F.im.instanceMatrix;F.im2.frustumCulled=false;F.im2.matrixAutoUpdate=false;F.im2.renderOrder=2;F.im2.count=0;root.add(F.im2); // la passe d'ABSORPTION jumelle (mêmes tampons)
       F.im3=new THREE.InstancedMesh(g,M9.vrP,n);F.im3.instanceMatrix=F.im.instanceMatrix;F.im3.frustumCulled=false;F.im3.matrixAutoUpdate=false;F.im3.renderOrder=2.5;F.im3.count=0;root.add(F.im3);} // …et celle de la PROFONDEUR
+    if(mat===M9.arb&&M9.arbL){F.imL=new THREE.InstancedMesh(g,M9.arbL,n);F.imL.instanceMatrix=F.im.instanceMatrix;F.imL.frustumCulled=false;F.imL.matrixAutoUpdate=false;F.imL.renderOrder=3.5;F.imL.count=0;F.imL.visible=false;root.add(F.imL);} /* (24/12/2026) la LISIÈRE du feuillage : les mêmes instances, fondues par-dessus le verre des montagnes */
     return F;};
   /* ===== JADE, BANDE 1 OPAQUE SUR TÉLÉPHONE (2026-11-14, optimiseur : « fluide d'abord » ; la variété des îlots coûtait +15 % d'appels sur téléphone) =====
      Sur ALLEGE seulement, les montagnes de 220 à 750 m (bande 1, cubes de 3,5 m) passent en UNE passe opaque, comme au-delà de 750 m :

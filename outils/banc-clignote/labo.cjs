@@ -2,7 +2,7 @@
    Un Chrome sans fenêtre et muet reste OUVERT sur une carte ; chaque essai s'y branche en quelques secondes (la page met ~45 s à être prête, un essai 2 à 10 s).
      node outils/banc-clignote/labo.cjs ouvre   --cdp 9701 --http 8701 [--carte jade --meteo midi --graine 7 --w 1280 --h 720 --dsf 1.5 --dir "VERSION PRINCIPALE" --q "a=b"]   (à laisser tourner)
      node outils/banc-clignote/labo.cjs mesure  --cdp 9701 --s 300,900 [--n 10 --pas .4 --seuil 10 --out dossier --tag x]
-     node outils/banc-clignote/labo.cjs photo   --cdp 9701 --s 300,900 --out dossier --tag x [--ht 5 --av 80]
+     node outils/banc-clignote/labo.cjs photo   --cdp 9701 --s 300,900 --out dossier --tag x [--ht 5 --av 80 --loupe x,y,largeur,hauteur,grossissement]
      node outils/banc-clignote/labo.cjs ev      --cdp 9701 --f essai.js   (ou --e "dbgState()")
      node outils/banc-clignote/labo.cjs recharge --cdp 9701 [--q "sans=x"]  ·  ferme --cdp 9701
    MESURE : la caméra avance de --pas m par image, tout droit, le temps du jeu arrêté. Un pixel CLIGNOTE quand il monte puis redescend (ou l'inverse) de plus de --seuil niveaux sur trois images de suite.
@@ -17,6 +17,7 @@ const LIT = `const R0=dbgScene().rdr,gl=R0.getContext(),w=gl.drawingBufferWidth,
   const lit=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);R0.state&&R0.state.reset&&0;};
   const R=dbgRoute(),cad=(s,a,ht,av)=>{const i=Math.max(1,Math.min(R.NP-2,Math.round(s/R.L*(R.NP-1)))),p=R.pts[i],t=R.T[i],n=R.Nn[i];return {p:[p.x+t.x*a+n.x*ht,p.y+t.y*a+n.y*ht,p.z+t.z*a+n.z*ht],c:[p.x+t.x*(a+av)+n.x*(ht+4),p.y+t.y*(a+av)+n.y*(ht+4),p.z+t.z*(a+av)+n.z*(ht+4)],fov:72};};
   const image=(f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),o=im.data;for(let y=0;y<h;y++){const a=(h-1-y)*w*4;o.set(px.subarray(a,a+w*4),y*w*4);}for(let i=3;i<o.length;i+=4)o[i]=255;if(f)f(o);g.putImageData(im,0,0);return c.toDataURL('image/jpeg',.93);};
+  const loupe=(x0,y0,cw,ch,z)=>{const c=document.createElement('canvas');c.width=cw*z;c.height=ch*z;const g=c.getContext('2d'),im=g.createImageData(cw*z,ch*z),o=im.data;for(let y=0;y<ch*z;y++)for(let x=0;x<cw*z;x++){const a=((h-1-(y0+(y/z|0)))*w+x0+(x/z|0))*4,q=(y*cw*z+x)*4;o[q]=px[a];o[q+1]=px[a+1];o[q+2]=px[a+2];o[q+3]=255;}g.putImageData(im,0,0);return c.toDataURL('image/png');};
   const vide=()=>{let mn=255,mx=0;for(let j=1;j<px.length;j+=388){if(px[j]<mn)mn=px[j];if(px[j]>mx)mx=px[j];}return mx-mn<12;};`;
 const MESURE = `(async function(s,N,PAS,SEUIL,img,ht,av){${LIT}
   const I=[],heat=new Uint8Array(w*h);let nb=0,url=null,en=0;
@@ -27,7 +28,7 @@ const MESURE = `(async function(s,N,PAS,SEUIL,img,ht,av){${LIT}
     if(k%4===3)await new Promise(r=>setTimeout(r,0));}
   let carte=null;if(img)carte=image(o=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=heat[(h-1-y)*w+x],q=(y*w+x)*4;o[q]=v?255:o[q]*.35;o[q+1]=v?Math.max(0,180-v*40):o[q+1]*.35;o[q+2]=v?0:o[q+2]*.35;}});
   return {s,w,h,pourMille:+(nb/(N-2)/(w*h)*1000).toFixed(2),force:+(en/(N-2)/(w*h)).toFixed(3),url,carte};})`;
-const PHOTO = `(async function(s,ht,av){${LIT} dbgAudit('vue',cad(s,-12,ht,av));await new Promise(r=>setTimeout(r,500));dbgAudit('vue',cad(s,-12,ht,av));lit();if(vide())throw new Error('IMAGE VIDE à s'+s);return image();})`;
+const PHOTO = `(async function(s,ht,av,L){${LIT} dbgAudit('vue',cad(s,-12,ht,av));await new Promise(r=>setTimeout(r,500));dbgAudit('vue',cad(s,-12,ht,av));lit();if(vide())throw new Error('IMAGE VIDE à s'+s);return L?loupe.apply(null,L):image();})`;
 const ecrit = (f, u) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); };
 async function branche() { const t = await (await fetch(`http://127.0.0.1:${P}/json`)).json(), pg = t.find(x => x.type === 'page' && /127\.0\.0\.1/.test(x.url)) || t.find(x => x.type === 'page'), c = new CDP(pg.webSocketDebuggerUrl); await c.ok; c.url = pg.url; return c; }
 async function prepare(c, url) {
@@ -53,7 +54,7 @@ async function prepare(c, url) {
     if (cmd === 'ev') { const r = await c.ev(A.f ? fs.readFileSync(A.f, 'utf8') : A.e, +(A.delai || 90000)); console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 1)); return sort(0); }
     const S = (A.s || '300,900,1500').split(',').map(Number), R = [], tag = A.tag || 'x';
     for (const s of S) {
-      if (cmd === 'photo') { ecrit(path.join(A.out, `${tag}-s${s}.jpg`), await c.ev(`${PHOTO}(${s},${A.ht || 5},${A.av || 80})`, 60000)); continue; }
+      if (cmd === 'photo') { ecrit(path.join(A.out, `${tag}-s${s}.${A.loupe ? 'png' : 'jpg'}`), await c.ev(`${PHOTO}(${s},${A.ht || 5},${A.av || 80},${A.loupe ? '[' + A.loupe + ']' : 'null'})`, 60000)); continue; }
       const r = await c.ev(`${MESURE}(${s},${A.n || 10},${A.pas || .4},${A.seuil || 10},${A.out ? 1 : 0},${A.ht || 5},${A.av || 80})`, 120000); if (A.out) { ecrit(path.join(A.out, `${tag}-s${s}-vue.jpg`), r.url); ecrit(path.join(A.out, `${tag}-s${s}-clignote.jpg`), r.carte); } R.push(r); }
     if (R.length) console.log(tag.padEnd(14), R[0].w + 'x' + R[0].h, '| clignote ‰ :', R.map(r => 's' + r.s + ' ' + r.pourMille).join(' · '), '| moyenne', (R.reduce((s, r) => s + r.pourMille, 0) / R.length).toFixed(2), '| force', (R.reduce((s, r) => s + r.force, 0) / R.length).toFixed(3));
     sort(0);
