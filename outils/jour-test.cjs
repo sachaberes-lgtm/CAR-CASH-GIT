@@ -21,7 +21,7 @@ function monde(opt){opt=opt||{};
   const flush={n:0},toasts=[],sons=[];
   const g={location:{search:opt.search||''},qDev:rx=>rx.test(opt.search||''), /* (24/12/2026) les interrupteurs de DEV du jeu */ SAVE:Object.assign(save,{flush(){flush.n++;},mark(){}}),TUTO:{on:!!opt.tutoOn},SANDBOX:!!opt.sandbox,PARK:{on:!!opt.park},BALADE:!!opt.balade,
     RUNX:{t:opt.t!=null?opt.t:60},ECOD:{k:opt.ecod!=null?opt.ecod:1.5},bank:()=>save.d.bank||0,bankMaxMaj(){if(save.d.bank>save.d.bankMax)save.d.bankMax=save.d.bank;},gagneAjoute(){},sansAcc:s=>s, /* (24/12/2026) le total « argent gagné » des missions, né après ce test : sans lui jourCommit s'arrêtait en route */ 
-    TR:s=>s,I18N:{},window:{},document:{dispatchEvent(){},getElementById(){return null;},querySelector(){return null;},querySelectorAll(){return [];},addEventListener(){}},SONV2:true,sfx:id=>sons.push(id),uiClic(){},hap(){},toast:(h,m)=>toasts.push([h,m]),pxi:n=>'['+n+']',fmtC:v=>'$'+Math.round(v),
+    TR:s=>s,LANG:opt.lang||'fr',I18N:{},window:{},document:{dispatchEvent(){},getElementById(){return null;},querySelector(){return null;},querySelectorAll(){return [];},addEventListener(){}},SONV2:true,sfx:id=>sons.push(id),uiClic(){},hap(){},toast:(h,m)=>toasts.push([h,m]),pxi:n=>'['+n+']',fmtC:v=>'$'+Math.round(v),
     ecoRond:v=>{if(v<100)return Math.max(10,Math.round(v/10)*10);const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;},Date:FD,Event:class{}};
   const names=Object.keys(g);
   const F=new Function(...names,CODE+'\nreturn {JOUR,CADO,jourAuj,jourNum,jourEtat,jourPrime,jourMaj,jourCommit,jourTexte,jourFinTexte,cadeauValeur,cadeauEtat,cadeauOuvre,cadeauRecale,cadeauHorlogeOk,win:window,dbgJour:window.dbgJour,dbgCadeau:window.dbgCadeau};');
@@ -237,9 +237,10 @@ const jr=(Y,M,D)=>Y+'-'+String(M).padStart(2,'0')+'-'+String(D).padStart(2,'0');
 
 // ---------- 9 bis. la ligne de l'ecran de fin ----------
 {const m=monde();m.JOUR.fin=null;t('jourFinTexte : rien a dire → ""',m.jourFinTexte()==='');
- m.JOUR.fin={n:3,p:40,k:2};t('jourFinTexte : x2 + prime → « · ×2 DU JOUR · SÉRIE 3 +$40 »',m.jourFinTexte()===' · ×2 DU JOUR · SÉRIE 3 +$40',m.jourFinTexte());
+ m.JOUR.fin={n:3,p:40,k:2};t('jourFinTexte : x2 + prime → « · ×2 DU JOUR · JOUR 3 : +$40 »',m.jourFinTexte()===' · ×2 DU JOUR · JOUR 3 : +$40',m.jourFinTexte());
  m.JOUR.fin={n:1,p:0,k:2};t('jourFinTexte : x2 sans prime (série 1) → « · ×2 DU JOUR »',m.jourFinTexte()===' · ×2 DU JOUR',m.jourFinTexte());
- m.JOUR.fin={n:2,p:25,k:1};t('jourFinTexte : la lecon (pas de x2) mais une prime → « · SÉRIE 2 +$25 »',m.jourFinTexte()===' · SÉRIE 2 +$25',m.jourFinTexte());
+ m.JOUR.fin={n:2,p:25,k:1};t('jourFinTexte : la lecon (pas de x2) mais une prime → « · JOUR 2 : +$25 »',m.jourFinTexte()===' · JOUR 2 : +$25',m.jourFinTexte());
+ {const e=monde({lang:'en'});e.JOUR.fin={n:2,p:25,k:1};t('jourFinTexte : en anglais, pas d\'espace avant les deux-points',e.jourFinTexte()===' · JOUR 2: +$25',e.jourFinTexte());}
  m.JOUR.fin={n:1,p:0,k:1};t('jourFinTexte : ni x2 ni prime → ""',m.jourFinTexte()==='');
  m.partie();m.jourCommit();t('jourFinTexte : après une vraie fin de partie (jourCommit), la ligne vient de JOUR.fin',m.JOUR.fin&&m.JOUR.fin.k===2&&m.jourFinTexte()===' · ×2 DU JOUR',m.JOUR.fin);
  m.partie();t('jourFinTexte : une partie neuve remet JOUR.fin à rien',m.JOUR.fin===null&&m.jourFinTexte()==='');}
