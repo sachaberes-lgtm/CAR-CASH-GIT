@@ -1033,11 +1033,12 @@ MULTI.choix=null;
     texte(E.errZone(),t);
   };
   /* (24/12/2026, serveur coupé au banc) AU TÉLÉPHONE LE MESSAGE NE SE VOYAIT PAS : `#msg` y est masqué (l'écran nu, css/socle-2-menu.css) et le fil du bas se tait. Les sept rivaux, la bombe et la place
-     disparaissaient d'un coup, sans un mot. Une plaque du Survivant le dit 4,5 s, en haut au centre ; elle part d'elle-même si la partie finit. `?sans=ditsolo` = avant */
+     disparaissaient d'un coup, sans un mot. Une plaque du Survivant le dit 4,5 s, en haut au centre ; elle part d'elle-même si la partie finit. `?sans=ditsolo` = avant.
+     ⚠ Son nom est `muSoloDit` : `muSolo` est le bouton SOLO du choix de mode (page/ecrans-multi.html), la 1re version écrivait dedans et l'effaçait */
   E.DIT_SOLO=!/[?&]sans=[^&]*ditsolo/.test(location.search);
   E.ditSolo=function(){
     try{ if(!E.DIT_SOLO||!document.body.classList.contains('touch'))return false;
-      let d=document.getElementById('muSolo'); if(!d){ d=document.createElement('div'); d.id='muSolo'; d.setAttribute('role','status');
+      let d=document.getElementById('muSoloDit'); if(!d){ d=document.createElement('div'); d.id='muSoloDit'; d.setAttribute('role','status');
         d.style.cssText='position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:max-content;max-width:86vw;padding:8px 13px;background:rgba(12,9,25,.8);box-shadow:inset 3px 0 0 #ff4a64;color:#ffd0d6;font:10px/1.6 var(--pix,ui-monospace,monospace);text-align:center;pointer-events:none'; document.body.appendChild(d); }
       d.textContent=MT('CONNEXION PERDUE · TU CONTINUES EN SOLO'); d.style.display='block'; const fin=Date.now()+4500; clearInterval(E.soloT);
       E.soloT=setInterval(function(){ if(Date.now()<fin&&started&&!gameOver&&!MULTI.on)return; clearInterval(E.soloT); d.style.display='none'; },200);
