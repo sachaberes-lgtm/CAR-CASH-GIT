@@ -178,13 +178,13 @@ const GRT_VG={
    `?sans=descente` = tout comme avant · `?sans=strates`, `?sans=lumiere`, `?sans=seuil`, `?sans=ordreprof` : un levier seul. Banc : `node outils/banc-routes/grotte-vertige.cjs 0 1-12`. */
 /* ===== LE FOND SE LIT (24/12/2026, Sacha : « les plus beaux graphismes possibles », « aucun bug visible ») =====
    VU en TORCHES (graine 7) : du boyau à l'arrivée (4 km sur 12), la salle du fond était un vide noir. Trois assombrissements s'empilaient : l'air éteint de 45 % (en fait 90 % : voir grtair dans grottes-2.js),
-   la roche de basalte à 17 % de clarté, et l'air des abysses déjà au tiers des autres. Le fond reste le plus sombre de la grotte, mais ses parois et sa voûte se lisent : air éteint de 10 %, basalte à 34 %,
-   air des abysses × 2,1 et du boyau × 1,25 (premier essai à 22 %, 27 %, × 1,7 : encore trop sombre en image). Des nombres seulement : rien de plus à calculer. `?sans=grtfond` = l'avant. */
+   la roche de basalte à 17 % de clarté, et l'air des abysses déjà au tiers des autres. Le fond reste le plus sombre de la grotte, mais ses parois et sa voûte se lisent : air éteint de 22 %, basalte à 27 %,
+   air des abysses × 1,7 (dosage photographié ; à essayer ensuite, jamais vu en image : 10 %, 34 %, × 2,1 et boyau × 1,25). Des nombres seulement : rien de plus à calculer. `?sans=grtfond` = l'avant. */
 const GRT_FOND=!/[?&]sans=([^&]*,)?grtfond(,|&|$)/.test(location.search);
 const GRT_DSC=(function(){const q=location.search,sans=n=>new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(q),on=!sans('descente');
   return {on:on,ordre:on&&!sans('ordreprof'),strates:on&&!sans('strates'),seuil:on&&!sans('seuil'),lumiere:on&&!sans('lumiere'),
     couche:23,          /* la hauteur d'une couche de roche (m) : à 10 % de pente et 140 km/h, une couche passe toutes les ~6 s ; dans un plongeon, toutes les 2 s */
-    eteint:GRT_FOND?.10:.45,         /* la part de l'AIR des salles éteinte au fond (0 = rien, 1 = le noir) */
+    eteint:GRT_FOND?.22:.45,         /* la part de l'AIR des salles éteinte au fond (0 = rien, 1 = le noir) */
     jour:.11,           /* la part de la descente où le jour de la bouche s'éteint */
     seuilL:[0.9,3.0],   /* le rebord, puis le plongeon (× vw : s de croisière) */
     seuilA:.26,         /* la pente en plus au cœur du plongeon (÷ KV) : ~36 % en tout */

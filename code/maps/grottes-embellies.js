@@ -20,7 +20,7 @@ const GRT_CRIS_D=[.6,1,1.8,1,.55,1]; // (SUR LES PAROIS) le boyau (la 3e salle) 
    La lumière cuite est donc divisée par la couleur de la roche qu'elle éclaire (la salle et la couche de roche à cette profondeur : les mêmes nombres que GRT_COUCHES), bornée, à clarté égale :
    la paroi renvoie enfin le rose, le violet, l'azur du cristal. Un calcul par grappe, rien par image. `?sans=grtteinte` = l'avant. */
 const GRT_TEINTE=!/[?&]sans=([^&]*,)?grtteinte(,|&|$)/.test(location.search);
-function grtTeinte(c,sal,y){const P=GRT_U.uProf.value,m=GRT_MUR[sal]||GRT_MUR[0],G9=[[.62,.43,.27],[.60,.56,.48],[.35,.37,.42],GRT_FOND?[.33,.34,.43]:[.17,.18,.24]],d=GRT_DSC.strates&&P.x>P.y?Math.max(0,Math.min(2.999,(P.x-y)/Math.max(1,P.x-P.y)*3)):-1,i=Math.max(0,d|0),f=d-i,mm=Math.max(.05,(m[0]+m[1]+m[2])/3),o=[0,0,0];
+function grtTeinte(c,sal,y){const P=GRT_U.uProf.value,m=GRT_MUR[sal]||GRT_MUR[0],G9=[[.62,.43,.27],[.60,.56,.48],[.35,.37,.42],GRT_FOND?[.27,.28,.36]:[.17,.18,.24]],d=GRT_DSC.strates&&P.x>P.y?Math.max(0,Math.min(2.999,(P.x-y)/Math.max(1,P.x-P.y)*3)):-1,i=Math.max(0,d|0),f=d-i,mm=Math.max(.05,(m[0]+m[1]+m[2])/3),o=[0,0,0];
   for(let k=0;k<3;k++){const g=d<0?m[k]:(G9[i][k]+(G9[i+1][k]-G9[i][k])*f)*(1+(m[k]/mm-1)*.35);o[k]=m[k]+(g-m[k])*(d<0?0:.62);}
   const l=.3*o[0]+.59*o[1]+.11*o[2],r=[0,0,0];for(let k=0;k<3;k++)r[k]=c[k]*Math.max(.5,Math.min(2.2,l/Math.max(.02,o[k])));
   const a=.3*c[0]*o[0]+.59*c[1]*o[1]+.11*c[2]*o[2],b=.3*r[0]*o[0]+.59*r[1]*o[1]+.11*r[2]*o[2],q=Math.min(1.35,a/Math.max(.001,b));return [r[0]*q,r[1]*q,r[2]*q];}
