@@ -1184,7 +1184,7 @@ MULTI.choix=null;
     muMenu:function(){ E.sortir(); },
     muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); },
     muAbandNon:function(){ E.montre(null); },
-    muAbandOui:function(){ E.montre(null); /* (12/12) abandonner = une vraie mort : la caisse explose, le serveur l'apprend (cause « abandon »), puis ÉLIMINÉ et le spectateur comme pour toute mort. MULTI.solder() fermait la partie sans rien dire au serveur et ouvrait la machine de fin du solo. */ try{ if(MULTI.on&&started&&!gameOver&&mode!=='boom'){ paused=false; explode('abandon'); } }catch(e){ MULTI.solder(); } },
+    muAbandOui:function(){ E.montre(null); /* (12/12) abandonner = une vraie mort : la caisse explose, le serveur l'apprend (cause « abandon »), puis ÉLIMINÉ et le spectateur comme pour toute mort. MULTI.solder() fermait la partie sans rien dire au serveur et ouvrait la machine de fin du solo. */ try{ if(MULTI.on&&started&&!gameOver&&mode!=='boom'){ paused=false; if(!/[?&]sans=[^&]*abandonnet/.test(location.search)){ MULTI._chanceMu=true; CHANCE.inv=0; } /* (24/12/2026) en vol avant la 1re explosion, la seconde chance de la 1re minute (ou son bouclier d'une seconde) prenait l'abandon pour une chute et rattrapait la caisse : on roulait toujours */ explode('abandon'); } }catch(e){ MULTI.solder(); } },
     muSpectG:function(){ E.spectPas(-1); },
     muSpectD:function(){ E.spectPas(1); },
     muSpectQuit:function(){ E.spectStop(); E.sortir(); },

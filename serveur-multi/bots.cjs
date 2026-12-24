@@ -235,9 +235,13 @@ function poseDe(b,u){
   return entre(A,B,f,T[a+1]-T[a]);
 }
 /* (24/12/2026) entre deux poses d'un même bot, f de 0 à 1 ; dt (ms) : l'écart entre elles, pour reconnaître un saut (66 ms sans lui) */
+/* (24/12/2026, équipe survivant) LE VOL RAPIDE N'EST PAS UN SAUT. La vitesse d'une pose, e[9], n'est EN VOL que la vitesse à plat (vKmh du jeu) : un bot qui plonge ou qui monte à
+   280 m/s annonce 0 à 60 m/s. Il passait pour une téléportation : figé 0,1 s puis 19 à 60 m plus loin, plusieurs fois de suite. MESURÉ sur les 139 courses enregistrées : les 205 « sauts »
+   trouvés sont TOUS de vrais vols (la même allure juste avant ou juste après), aucun n'est une téléportation ; la plus grande vitesse en vol est de 730 m/s. */
+const VOL_MAX=900; /* m/s : entre deux poses en vol, un saut seulement au-delà */
 function entre(A,B,f,dt){
   if(A[0]!==B[0])return (f<.5?A:B).slice();
-  const v=Math.max(A[9]||0,B[9]||0)*1.5+40; if(Math.hypot(B[2]-A[2],B[3]-A[3],B[4]-A[4])>v*(dt||66)/1000+3)return (f<.5?A:B).slice();
+  const v=Math.max(Math.max(A[9]||0,B[9]||0)*1.5+40,A[10]&&B[10]?VOL_MAX:0); if(Math.hypot(B[2]-A[2],B[3]-A[3],B[4]-A[4])>v*(dt||66)/1000+3)return (f<.5?A:B).slice();
   return melange(A,B,f);
 }
 function melange(A,B,f){ /* deux poses de la même zone, f de 0 (A) à 1 (B) ; le quaternion par le plus court chemin, renormé */

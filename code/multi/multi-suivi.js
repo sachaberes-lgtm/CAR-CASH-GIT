@@ -26,11 +26,19 @@ const surRoute=function(B,graine){
   return B.r={i:i,s:sv,la:la,h:h,q:[SQ2.x,SQ2.y,SQ2.z,SQ2.w],sur:!e[10]&&Math.abs(la)<ROAD_HALF+3&&h>-THICK-3&&h<6&&Math.abs(re)<3};
 };
 /* deux poses de suite sont-elles séparées par un saut (portail, réapparition) ? même règle que presentsur, un peu plus large en vol */
+/* (24/12/2026, équipe survivant) LE VOL RAPIDE N'EST PAS UN SAUT : en vol, la vitesse annoncée e[9] n'est que la vitesse à plat. Un rival qui plonge ou monte à plus de 250 m/s passait
+   pour une téléportation : figé une demi-pose, puis 17 à 30 m plus loin, à chaque pose. Entre deux poses EN VOL, le seuil est de 900 m/s (la plus grande vitesse en vol mesurée dans les
+   139 courses enregistrées : 730). Au sol, une caisse qui glisse de côté annonce presque 0 : si elle va comme juste avant, ce n'est pas un saut non plus. `?sans=volrapide` : comme avant. */
+const VOL_RAPIDE=/[?&]sans=[^&]*volrapide/.test(location.search)?0:900;
 const saute=function(P,N){
   if(P.e[0]!==N.e[0])return true;
   const d=(N.ts-P.ts)/1000; if(!(d>.01))return true;
-  const va=Math.max(+P.e[9]||0,+N.e[9]||0),vl=(P.e[10]||N.e[10])?Math.min(1500,Math.max(250,1.7*va+40)):1.25*va+20,dx=N.e[2]-P.e[2],dy=N.e[3]-P.e[3],dz=N.e[4]-P.e[4];
-  return dx*dx+dy*dy+dz*dz>vl*vl*d*d+4;
+  const va=Math.max(+P.e[9]||0,+N.e[9]||0),vl=(P.e[10]||N.e[10])?Math.min(1500,Math.max(P.e[10]&&N.e[10]&&VOL_RAPIDE||250,1.7*va+40)):1.25*va+20,dx=(N.e[2]-P.e[2])/d,dy=(N.e[3]-P.e[3])/d,dz=(N.e[4]-P.e[4])/d,v2=dx*dx+dy*dy+dz*dz;
+  if(!N.v0)N.v0=[dx,dy,dz]; /* son allure depuis la pose d'avant (des nombres, pas la pose : sinon chacune retiendrait toutes les précédentes) */
+  if(v2<=vl*vl+4/(d*d))return false;
+  /* la même allure que juste avant (à un tiers près) : une glissade de côté ou un tonneau, moteur presque à l'arrêt, pas un saut */
+  const w=VOL_RAPIDE?P.v0:null; if(w){ const ex=dx-w[0],ey=dy-w[1],ez=dz-w[2]; if(ex*ex+ey*ey+ez*ez<.12*v2)return false; }
+  return true;
 };
 /* la durée prolongée : telle quelle jusqu'à TENUE s, puis un freinage doux (jamais d'arrêt net). Sur la ROUTE (qui guide la caisse), on tient trois fois plus longtemps : un trou de réseau
    d'une seconde, courant en 4G, ne fige plus personne ; le ressort rattrape les quelques mètres d'écart au retour. */
@@ -78,7 +86,7 @@ const trajet=function(M,B,i,graine){ /* remplit M pour l'image : i = la dernièr
 const PL=[0,0,0],PV=[0,0,0],PX=[0,0,0];
 const placer=function(M,t,o,rot){ /* la place à l'heure t dans o ; rot : aussi l'orientation, dans SQI */
   const a=M.a.e;
-  if(M.g==='S'){ const x=(t-M.a.ts)<.5*(M.b.ts-M.a.ts)?a:M.b.e; o[0]=x[2]; o[1]=x[3]; o[2]=x[4]; if(rot)SQI.set(x[5],x[6],x[7],x[8]).normalize(); return; }
+  if(M.g==='S'){ const x=M.b.e[0]!==a[0]||(t-M.a.ts)<.5*(M.b.ts-M.a.ts)?a:M.b.e; /* (24/12/2026) un portail : la pose d'après est dans la piste SUIVANTE, sa place ne veut rien dire dans la mienne (la caisse se montrait deux images sur ma ligne de départ) */ o[0]=x[2]; o[1]=x[3]; o[2]=x[4]; if(rot)SQI.set(x[5],x[6],x[7],x[8]).normalize(); return; }
   if(M.g==='I'){
     const b=M.b.e,d=(M.b.ts-M.a.ts)/1000,uu=(t-M.a.ts)/1000/d,u=Math.max(0,Math.min(1,uu)),u2=u*u,u3=u2*u,h0=2*u3-3*u2+1,h1=u3-2*u2+u,h2=-2*u3+3*u2,h3=u3-u2;
     for(let j=0;j<3;j++)o[j]=h0*a[2+j]+h1*d*M.m0[j]+h2*b[2+j]+h3*d*M.m1[j]+(uu>1?(uu-1)*d*M.m1[j]:uu<0?uu*d*M.m0[j]:0); /* au-delà des deux poses : tout droit, à la vitesse du bout */

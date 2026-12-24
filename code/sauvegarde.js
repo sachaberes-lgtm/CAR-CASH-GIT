@@ -149,7 +149,7 @@ const SAVE={
     // (2026-09-30) LA PARTIE INTERROMPUE (voir enCoursPose) : bornée comme les exploits — un code importé ne remplit pas la banque par ce biais
     if(d.enCours&&typeof d.enCours==='object'){const e=d.enCours,n=(k,hi)=>Math.min(hi,Math.max(0,Math.round(+e[k])||0));
       c.enCours={v:Math.min(1e12,Math.max(0,+e.v||0)),a:n('a',1e6),e:n('e',ENGINE_TIERS.length-1),tr:n('tr',1e5),ga:n('ga',1e5),bu:n('bu',1e5),
-        sv:n('sv',1e3),zo:n('zo',1e4),ch:n('ch',1e5),km:n('km',1e5),s:n('s',1e12),f:Math.min(3600,Math.max(0,Math.floor((+e.f||0)*10)/10)),rprs:e.rprs===1?1:0,aTot:n('aTot',1e6)};} /* (2026-12-09, passe debug Vercel) rprs / aTot : voir enCoursPose */
+        sv:n('sv',1e3),zo:n('zo',1e4),ch:n('ch',1e5),km:n('km',1e5),s:n('s',1e12),f:Math.min(3600,Math.max(0,Math.floor((+e.f||0)*10)/10)),rprs:e.rprs===1?1:0,aTot:n('aTot',1e6),mu:e.mu===1?1:0};} /* (2026-12-09, passe debug Vercel) rprs / aTot : voir enCoursPose */
     /* (13/12, DEBUG MULTI 3) la course du SURVIVANT restée en suspens (multi-recompenses.js, « LA PLACE PERDUE COMPTE ») : sans cette ligne, le chargement l'effaçait
        et l'appli tuée en 2e place était toujours jugée dernière */
     if(d.piloteEnCours&&typeof d.piloteEnCours==='object'&&+d.piloteEnCours.t>0){const o9=d.piloteEnCours,n9=Math.max(2,Math.min(8,Math.round(+o9.n)||8));c.piloteEnCours={n:n9,r:Math.max(1,Math.min(n9,Math.round(+o9.r)||n9)),t:Math.round(+o9.t)};}
@@ -243,12 +243,12 @@ const SAVE={
     const ec=this.d.enCours;
     if(ec){delete this.d.enCours;const x=this.d.ex,L=this.d.leaders;
       this.d.bank=Math.min(1e30,this.d.bank+ec.v);gagneAjoute(ec.v);if(this.d.bank>(this.d.bankMax||0))this.d.bankMax=this.d.bank;
-      this.d.aura=(this.d.aura||0)+ec.a;this.d.auraMax=Math.max(this.d.auraMax||0,ec.aTot||ec.a); /* (2026-12-09, passe debug Vercel) le record se juge sur l'aura de toute la partie (une reprise ne pose dans `a` que son surplus) ; une vieille sauvegarde sans `aTot` garde `a` */
-      {const h9=this.d.auraH||(this.d.auraH={s:0,n:0});h9.s+=ec.a;if(!ec.rprs)h9.n++;} /* (2026-12-09, passe debug Vercel) une REPRISE n'ajoute que son surplus, sans compter une partie de plus (comme commitExploits) */ /* (2026-10-25) la partie tuée en arrière-plan compte aussi pour la moyenne */
+      this.d.aura=(this.d.aura||0)+ec.a;if(!ec.mu)this.d.auraMax=Math.max(this.d.auraMax||0,ec.aTot||ec.a); /* (2026-12-09, passe debug Vercel) le record se juge sur l'aura de toute la partie (une reprise ne pose dans `a` que son surplus) ; une vieille sauvegarde sans `aTot` garde `a` */
+      if(!ec.mu){const h9=this.d.auraH||(this.d.auraH={s:0,n:0});h9.s+=ec.a;if(!ec.rprs)h9.n++;} /* (2026-12-09, passe debug Vercel) une REPRISE n'ajoute que son surplus, sans compter une partie de plus (comme commitExploits) */ /* (2026-10-25) la partie tuée en arrière-plan compte aussi pour la moyenne */
       x.eng=Math.max(x.eng,ec.e);x.tricks+=ec.tr;x.gaps+=ec.ga;x.bumps+=ec.bu;x.surv+=ec.sv;
       x.zones=Math.max(x.zones,ec.zo);x.chain=Math.max(x.chain,ec.ch);x.kmh=Math.max(x.kmh,ec.km);if(!ec.rprs)x.runs++; /* (2026-12-09, passe debug Vercel) une partie reprise reste UNE partie (commitExploits) */
       if(ec.f>=5&&ec.f>(this.d.frenRec||0))this.d.frenRec=ec.f; // la frénésie qui tenait encore (endGame : frenFin)
-      if(ec.s>0&&(L.length<10||ec.s>L[L.length-1].s)){L.push({n:this.d.pseudo||'TOI',s:ec.s});L.sort(function(a,b){return b.s-a.s;});if(L.length>10)L.length=10;} // le Top 10, comme lbQualifies
+      if(!ec.mu&&ec.s>0&&(L.length<10||ec.s>L[L.length-1].s)){L.push({n:this.d.pseudo||'TOI',s:ec.s});L.sort(function(a,b){return b.s-a.s;});if(L.length>10)L.length=10;} // le Top 10, comme lbQualifies
       this.repris={v:ec.v,a:ec.a};}
     /* (2026-10-14, chasse aux bugs) APRÈS UNE PURGE (natif===1 : le secours n'est pas encore lu) ce flush écrivait une sauvegarde VIERGE dans localStorage : si l'appli était tuée avant la
        réponse de `Preferences.get` (l'init synchrone dure des secondes), le lancement suivant trouvait un localStorage NON vide, ne consultait plus le miroir, puis l'écrasait — perte totale.
