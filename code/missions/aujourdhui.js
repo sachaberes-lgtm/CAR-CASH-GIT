@@ -49,20 +49,20 @@ function serieHasard(L){return L.length?L[(Math.random()*L.length)|0]:'';}
 function serieDonne(n){ /* appelée par jourCommit (la 1re partie comptée du jour) : verse le lot de la case du jour n, rend {c, cash, jeton, tr, exclu (la couleur), car} */
   const c=serieCase(n),L=serieLot(c),o={c:c,cash:0,jeton:0,tr:'',exclu:'',car:-1};
   if(L.cash){SAVE.d.bank=Math.min(1e30,bank()+L.cash);gagneAjoute(L.cash);bankMaxMaj();o.cash=L.cash;}
-  if(L.jeton){SAVE.d.spinJ=Math.min(9,(SAVE.d.spinJ|0)+L.jeton);o.jeton=L.jeton;}
+  if(L.jeton){o.jeton=clesAjoute(L.jeton);if(!o.jeton)o.plein=1;} /* (24/12/2026) le vrai gain : neuf clés au plus */
   if(L.voiture){const i=serieVoiture();if(i>=0){if(!Array.isArray(SAVE.d.owned))SAVE.d.owned=[];if(SAVE.d.owned.indexOf(i)<0)SAVE.d.owned.push(i);
     try{carWas[i]=true;}catch(e){} /* comme la machine : la course suivante ne la recrie pas « NOUVELLE CAISSE » */o.car=i;SAVE.d.serieCar=-1;}} /* la prochaine épique se tirera à la semaine suivante */
   if(L.tr){const id=serieHasard(serieTrPool());if(id){const k='trainee:'+id;if(SAVE.d.shop.own.indexOf(k)<0)SAVE.d.shop.own.push(k);o.tr=id;}}
   if(L.coul){const id=serieHasard(serieCoulPool());if(id){const k='peinture:'+id;if(SAVE.d.shop.own.indexOf(k)<0){SAVE.d.shop.own.push(k);try{const c9=m2Etat().c;(c9.pg||(c9.pg=[])).push(id);}catch(e){}}o.exclu=id;}}
   SAVE.mark();return o;}
-function serieVu(o){return {cash:o.cash|0,jeton:o.jeton|0,tr:o.tr||'',exclu:o.exclu||'',voiture:o.car>=0?1:0};} /* ce qui a été VERSÉ, dans la forme d'un lot (pour l'affichage) */
+function serieVu(o){return {cash:o.cash|0,jeton:o.jeton|0,tr:o.tr||'',exclu:o.exclu||'',voiture:o.car>=0?1:0,plein:o.plein?1:0};} /* ce qui a été VERSÉ, dans la forme d'un lot (pour l'affichage) */
 function serieApercu(k){const c=serieCase(k),L=serieLot(c);return {c:c,cash:L.cash|0,jeton:L.jeton|0,tr:L.tr?serieHasard(serieTrPool()):'',exclu:L.coul?serieHasard(serieCoulPool()):'',car:L.voiture?serieVoiture():-1};} /* (banc) un versement pour de faux : rien n'est donné */
 function serieExcluTxt(L){if(typeof L.exclu!=='string'||!L.exclu)return L.coul?TR('UNE COULEUR'):'';const d=COSM.peinture.find(function(x){return x.id===L.exclu;});return d?TR(d.n):TR('UNE COULEUR');}
 function serieTrTxt(L){if(typeof L.tr!=='string'||!L.tr)return L.tr?TR('UNE TRAÎNÉE'):'';const d=COSM.trainee.find(function(x){return x.id===L.tr;});return d?TR(d.n):TR('UNE TRAÎNÉE');}
 function serieTrIco(L){let n='tr_hyper';try{const d=typeof L.tr==='string'&&COSM.trainee.find(function(x){return x.id===L.tr;});if(d){const k=d.ico||('tr_'+d.id);if(PXI_G[k])n=k;}}catch(e){}return n;}
 function serieLotTxt(L){ /* la pièce MAÎTRESSE du lot : « VOITURE ÉPIQUE » · « +€ 20 000 » · « +1 CLÉ » · « MATRICE » (la traînée) · « BRAISE FIDÈLE » */
   if(L.voiture)return TR('VOITURE ÉPIQUE');if(L.cash)return '+'+fmtC(L.cash);if(L.jeton)return '+'+L.jeton+' '+TR(L.jeton>1?'CLÉS':'CLÉ');
-  if(L.tr)return serieTrTxt(L);return serieExcluTxt(L);}
+  if(L.tr)return serieTrTxt(L);return serieExcluTxt(L)||TR('9 CLÉS MAX');} /* (24/12) un lot vide : que des clés, et le tableau en avait déjà neuf */
 function serieVue(){ /* l'état du calendrier pour l'affichage : {c : la case du jour (1-7) · pris : la case du jour est déjà gagnée · faits : cases cochées · n : la série vivante} */
   const a=jourAuj();if(!a||!JOUR.on)return null;const e=jourEtat(a);
   if(e.dispo)return {c:serieCase(e.suiv),pris:false,faits:serieCase(e.suiv)-1,n:e.n,casse:e.n>0&&e.suiv===1};
@@ -96,9 +96,9 @@ function djTick(dt){ /* m2Tick (chaque image de course, missions allumées) : le
   if(!DJ.on||(DJ.t-=dt)>0)return;DJ.t=.25;
   const D=djEtat();if(!D||D.ok)return;let v=0;try{v=m2ValCourse(djM(D))||0;}catch(e){return;}
   if(v>D.b){D.b=Math.min(D.v,D.k==='airP'||D.k==='vie'||D.k==='frenT'?Math.floor(v*10)/10:Math.floor(v));SAVE.mark();}
-  if(v>=D.v){D.ok=1;D.b=D.v;SAVE.d.spinJ=Math.min(9,(SAVE.d.spinJ|0)+1);SAVE.flush();
-    try{if(m2EnC()){M2L.q.unshift({k:'dj',tx:sansAcc(TR('RÉUSSI')),p:'+1 '+TR('CLÉ')});if(!M2L.on)m2LigneSuit();} /* la ligne du bas, EN TÊTE de la file : jamais fondue dans « n MISSIONS RÉUSSIES » */
-      else toast(pxi('coche')+' '+TR('DÉFI DU JOUR RÉUSSI')+' · +1 '+TR('CLÉ'),true);}catch(e){}
+  if(v>=D.v){D.ok=1;D.b=D.v;const cl9=clesAjoute(1)?'+1 '+TR('CLÉ'):TR('9 CLÉS MAX');SAVE.flush();
+    try{if(m2EnC()){M2L.q.unshift({k:'dj',tx:sansAcc(TR('RÉUSSI')),p:cl9});if(!M2L.on)m2LigneSuit();} /* la ligne du bas, EN TÊTE de la file : jamais fondue dans « n MISSIONS RÉUSSIES » */
+      else toast(pxi('coche')+' '+TR('DÉFI DU JOUR RÉUSSI')+' · '+cl9,true);}catch(e){}
     try{hap([12,40,18]);}catch(e){}}}
 /* (2026-11-05, jury HYG-12) djReste : fonction jamais appelée, retirée */ /* ms jusqu'à minuit (l'appareil) */
 
@@ -158,18 +158,19 @@ function swPile(n,t){ /* une pile de n billets, en pixels (24 × 26) : le billet
   return '<svg class="swSv" viewBox="0 0 24 26" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';}
 function swNbBillets(v){return v>=100000?5:v>=50000?4:v>=20000?2:1;}
 function swJetTxt(n){return n+' '+TR(n>1?'CLÉS':'CLÉ');}
+function swCleTxt(L){return L.jeton?'+'+swJetTxt(L.jeton):TR('9 CLÉS MAX');} /* (24/12/2026) les clés vraiment entrées */
 function swPastilles(L){let h='';
-  if(L.cash&&L.jeton)h+='<u class="swPl jt">'+pxi('cle')+'<span>×'+L.jeton+'</span></u>';
+  if(L.cash&&(L.jeton||L.plein))h+='<u class="swPl jt">'+pxi('cle')+'<span>'+(L.jeton?'×'+L.jeton:'MAX')+'</span></u>';
   if(L.exclu||L.coul)h+='<u class="swPl pn">'+pxi('pinceau')+'</u>';return h;}
 function swCarte(k,c,L){const v=k===c?'auj':k<c?'fait':'futur',t=SW_T[k-1];let ico,lab;
   if(L.cash){ico=swPile(swNbBillets(L.cash),t);lab=fmtC(L.cash);}
   else if(L.jeton){ico=cleSvg(L.jeton);lab=swJetTxt(L.jeton);}
   else if(L.tr){ico='<span class="swTr">'+pxi(serieTrIco(L))+'</span>';lab=TR('TRAÎNÉE');}
-  else{ico=cleSvg(1);lab='';}
+  else{ico=cleSvg(1);lab=L.plein?'MAX':'';}
   return '<i class="swJ '+v+'" style="--i:'+k+';--c1:'+t[0]+';--c2:'+t[1]+'"><em>'+(LANG==='en'?'D':'J')+k+'</em><span class="swIco">'+ico+'</span>'
     +'<b>'+sansAcc(lab)+'</b><span class="swBo">'+swPastilles(L)+'</span>'+(k<c?'<s class="swOk">'+pxi('coche')+'</s>':'')+'</i>';}
 function swBons(L){let h=''; /* ce qui vient EN PLUS de la pièce maîtresse (serieLotTxt) */
-  if(L.cash&&L.jeton)h+='<u class="swPl jt">'+pxi('cle')+'<span>+'+sansAcc(swJetTxt(L.jeton))+'</span></u>';
+  if(L.cash&&(L.jeton||L.plein))h+='<u class="swPl jt">'+pxi('cle')+'<span>'+sansAcc(swCleTxt(L))+'</span></u>';
   if(L.tr&&!L.cash&&!L.jeton)h+='<u class="swPl tr">'+pxi(serieTrIco(L))+'<span>'+sansAcc(TR('NOUVELLE TRAÎNÉE'))+'</span></u>';
   if(L.exclu)h+='<u class="swPl pn">'+pxi('pinceau')+'<span>'+sansAcc(serieExcluTxt(L))+'</span></u>';return h;}
 function swMonte(el,V,id,fin){ /* le gain qui s'égrène : « + € 0 » → « + € V » en 1 s, une pièce tous les 70 ms */
@@ -202,12 +203,12 @@ function serieWOuvre(fin){ // fin = ce que jourCommit a versé ({n, casse, s:{c,
   el.className='';void el.offsetWidth;el.classList.add('on');if(car>=0)el.classList.add('voiture');
   try{if(SONV2)sfx('ui.volet');}catch(e){}hap(10);
   const T=function(fn,ms){setTimeout(function(){if(SERIEW.on&&SERIEW.id===id)fn();},REDUCED_MOTION?0:ms);};
-  const b=el.querySelector('.swGain b'),V=L.cash|0,nomEl=el.querySelector('.swNom'),rien=jourCar&&!V&&!L.jeton; /* le 7e jour : la voiture seule, pas de case de gain vide */
+  const b=el.querySelector('.swGain b'),V=L.cash|0,nomEl=el.querySelector('.swNom'),rien=jourCar&&!V&&!L.jeton&&!L.plein; /* le 7e jour : la voiture seule, pas de case de gain vide */
   if(rien)el.classList.add('seule');
   if(nomEl)nomEl.textContent=sansAcc(TR(jourCar?CARS[car].name:'VOITURE ÉPIQUE'));
-  SERIEW.fini=function(){SERIEW.btT=performance.now();el.classList.add('plein','gain','nom','bt');if(b)b.textContent=V?'+'+fmtC(V):sansAcc(jourCar?'+'+swJetTxt(L.jeton|0):serieLotTxt(L));};
+  SERIEW.fini=function(){SERIEW.btT=performance.now();el.classList.add('plein','gain','nom','bt');if(b)b.textContent=V?'+'+fmtC(V):sansAcc(jourCar?swCleTxt(L):serieLotTxt(L));};
   const gain=function(){el.classList.add('plein','gain');
-    if(rien)return;if(!V){b.textContent=sansAcc(jourCar?'+'+swJetTxt(L.jeton):serieLotTxt(L));el.classList.add('bons');try{if(SONV2)sfx('ui.achat');}catch(e){}hap([12,40,12]);try{pixBurst(b,12);}catch(e){}return;}
+    if(rien)return;if(!V){b.textContent=sansAcc(jourCar?swCleTxt(L):serieLotTxt(L));el.classList.add('bons');try{if(SONV2)sfx('ui.achat');}catch(e){}hap([12,40,12]);try{pixBurst(b,12);}catch(e){}return;}
     swMonte(b,V,id,function(){try{if(SONV2)sfx('ui.achat');}catch(e){}hap([12,40,12]);try{pixBurst(b,12);}catch(e){}el.classList.add('bons');
       try{pixBurst(el.querySelector('.swJ.auj')||b,10);}catch(e){}});};
   if(car>=0){
@@ -269,7 +270,7 @@ window.dbgSerie=function(a,n){ /* (banc) l'état du calendrier · ('jour',n) : l
   const S=serieVue();return {actif:SERIE7.on,vue:S,lotDuJour:S?serieLot(S.c):null,demain:S?serieLot(serieCase(S.c+1)):null,traineesAGagner:serieTrPool().length,couleursAGagner:serieCoulPool().length,jetons:SAVE.d.spinJ|0};};
 window.dbgDefiJour=function(a,k){ /* (banc) le défi d'aujourd'hui · ('force','fig') : cette famille · ('reussi') · ('demain') : retirer le défi (le prochain regard en tire un neuf) */
   if(a==='force'){const f=djFam(k),b=djRecord(f);SAVE.d.dj={d:jourAuj(),k:f.k,v:Math.max(f.min,djArrondi(f,b*f.K)),b:0,ok:0,y:''};SAVE.flush();}
-  else if(a==='reussi'){const D=djEtat();if(D&&!D.ok){D.ok=1;D.b=D.v;SAVE.d.spinJ=Math.min(9,(SAVE.d.spinJ|0)+1);SAVE.flush();}}
+  else if(a==='reussi'){const D=djEtat();if(D&&!D.ok){D.ok=1;D.b=D.v;clesAjoute(1);SAVE.flush();}}
   else if(a==='demain'){SAVE.d.dj.d='';SAVE.flush();}
   const D=djEtat();if(!D)return 'éteint';const m=djM(D);
   return {jour:D.d,famille:D.k,texte:djTxt(D),seuil:D.v,meilleurDuJour:D.b,reussi:!!D.ok,record:djRecord(djFam(D.k)),hier:D.y,poids:DJ.fam.map(function(f){return f.k+' '+(1+Math.min(2,djRecord(f)/f.ref)).toFixed(2);}),jetons:SAVE.d.spinJ|0};};

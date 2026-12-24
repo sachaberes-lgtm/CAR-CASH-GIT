@@ -171,6 +171,12 @@ window.dbgPortailVol=function(x,y,z,vx,vy,vz){if(!started||gameOver||!PCUBE.on)r
 window.dbgPortailRoute=function(r){if(!PCUBE.on)return null;const k=PCUBE.sc||1,R=r||(PCUBE.Ri+PCUBE.S*.6)*k,v=new THREE.Vector3(),o=[];let z0=null;
   for(let i=0;i<NP;i++){v.copy(pts[i]).sub(PORTAL.c).applyMatrix3(PCUBE.inv);const z=v.z*k,d=Math.hypot(v.x,v.y)*k,s9=i/(NP-1)*L;if(z0!=null&&z0*z<=0&&d<R&&s9<L-60)o.push({s:Math.round(s9),avant:Math.round(L-25-s9),r:Math.round(d),y:Math.round(v.y*k)});z0=z;}
   return {L:Math.round(L),R:Math.round(R),coupes:o};};
+/* ===== LA PAUSE PENDANT LE PASSAGE (24/12/2026, session gameplay : « aucun blocage ») =====
+   Le voile blanc du serpent (z 301, il prend le doigt) montait aussi quand la partie était en PAUSE : une notification, un appel ou ⏸ pendant l'attente d'un portail, et la feuille
+   PAUSE (z 9) restait dessous. La construction attend la fin de la pause, le voile attend la construction : REPRENDRE introuvable, il fallait tuer l'app.
+   Le voile ne se montre donc que partie en marche ; `togglePause` (moteur/init.js) le range et le remet. `?sans=portpause` = comme avant. */
+const PORT_PAUSE=!/[?&]sans=[^&]*\bportpause\b/.test(location.search);
+function portSerpent(){voileSerpent(!!PORTV.ser&&!(PORT_PAUSE&&paused));}
 function portVoile(){
   let e=PORTV.el;if(!e){e=document.createElement('div');e.id='portV';e.setAttribute('aria-hidden','true');
     e.innerHTML='<div class="pfxW"><div class="pfx"><i></i><i></i><i></i></div></div>';document.body.appendChild(e);PORTV.el=e;} // les FEUX DU DÉPART (voir le CSS de #portV)

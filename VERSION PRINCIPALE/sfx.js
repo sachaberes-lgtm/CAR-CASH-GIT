@@ -89,27 +89,40 @@ function charge(){
   const fond=DEMANDE?cles.filter(garde):cles,file=[]; // fond : la file de fond ; file : les sons DEMANDÉS (servis d'abord)
   S.nTot=cles.length;let i=0,enCours=0,etalon=B.d.__etalon?0:2; // 0 à faire · 1 en cours · 2 fait
   const tete=B.tete||.03;
-  const attaque=function(buf){ // l'instant d'attaque : la crête de l'étalon − 1,5 ms ; sans étalon, le premier échantillon audible
-    if(S.t0!=null)return S.t0;
+  /* ===== L'ATTAQUE COUPÉE DES SONS STÉRÉO, SUR iPHONE (24/12/2026, équipe SON : « clics et craquements au début d'un son ») =====
+     Toute la banque se lit à partir d'UN instant : la crête de l'étalon, un fichier MONO. Mesuré dans WebKit (le moteur de Safari et de l'app) : le décodeur d'Apple retire les 18 ms de retard de
+     l'encodeur aux MP3 STÉRÉO et les laisse aux MONO. Les 217 fichiers stéréo (explosion, chocs, figures, pads, coffres, verdicts, aura…) étaient donc lus 16,5 ms APRÈS leur attaque : le coup
+     manquait, et la lecture commençait en pleine onde — un clic. Chrome traite les deux pareil : rien de tout ça ne s'entendait sur l'ordinateur.
+     Désormais chaque fichier dit s'il a été rogné : sa longueur entière (trames × 1152, l'en-tête Xing du MP3) contre sa longueur décodée. Rogné quand l'étalon ne l'est pas : l'attaque est à la tête
+     exacte (30 ms) ; l'inverse : l'étalon + 18 ms. Même état que l'étalon (Chrome) : rien ne change. `?sans=attaquestereo` : comme avant · CCSON.attaques().recales : combien. */
+  const ATT_ST=!/[?&]sans=[^&]*attaquestereo/.test(String((G.location&&G.location.search)||''));
+  const entier=function(ab){ // les échantillons du fichier MP3 entier (0 : en-tête absent ou illisible → on ne sait pas, comme avant)
+    const u=new Uint8Array(ab,0,Math.min(ab.byteLength,900));
+    for(let i=4;i<u.length-12;i++){const X=u[i]===88&&u[i+1]===105&&u[i+2]===110&&u[i+3]===103,I=u[i]===73&&u[i+1]===110&&u[i+2]===102&&u[i+3]===111;
+      if(X||I)return u[i+7]&1?((u[i+8]<<24)+(u[i+9]<<16)+(u[i+10]<<8)+u[i+11])*1152:0;}
+    return 0;};
+  const rogne=function(buf,n){return n>0?buf.duration*(B.sr||32000)<n-64:null;}; // le décodeur a-t-il retiré le retard et le remplissage de l'encodeur ? (null : on ne sait pas)
+  const attaque=function(buf,n){ // l'instant d'attaque : la crête de l'étalon − 1,5 ms ; sans étalon, le premier échantillon audible
+    if(S.t0!=null){const r=ATT_ST?rogne(buf,n):null;if(r===null||S.etR==null||r===S.etR)return S.t0;S.recales=(S.recales|0)+1;return r?Math.max(0,tete-.0015):S.t0+.018;}
     const d=buf.getChannelData(0),sr=buf.sampleRate,lim=Math.min(d.length,Math.round((tete+.08)*sr));let k=0;
     while(k<lim&&Math.abs(d[k])<2e-4)k++;
     return k>=lim?tete:Math.max(0,(k-Math.round(.0015*sr))/sr);
   };
-  const decode=function(c,b64,ok){let fait=false;const une=function(x){if(!fait){fait=true;ok(x);}}; // une seule réponse, quoi que fasse le navigateur
-    try{const p=c.decodeAudioData(b64ab(b64),une,function(){une(null);});if(p&&p.catch)p.catch(function(){une(null);});}catch(e){une(null);}};
+  const decode=function(c,b64,ok){let fait=false,nE=0;const une=function(x){if(!fait){fait=true;ok(x,nE);}}; // une seule réponse, quoi que fasse le navigateur
+    try{const ab=b64ab(b64);nE=entier(ab); /* lu AVANT le décodage : decodeAudioData vide le tampon */const p=c.decodeAudioData(ab,une,function(){une(null);});if(p&&p.catch)p.catch(function(){une(null);});}catch(e){une(null);}};
   const suivant=function(){
     const c=ctx||S.ac;if(!c)return; // pas encore de contexte (pas d'OfflineAudioContext) : init() relancera
     if(etalon<2){if(etalon===1)return;etalon=1; // l'étalon d'abord, SEUL : tout le reste en dépend
-      decode(c,B.d.__etalon,function(buf){
+      decode(c,B.d.__etalon,function(buf,nE){
         if(buf){const d=buf.getChannelData(0);let k=0,m=0;for(let j=0;j<Math.min(d.length,Math.round(.12*buf.sampleRate));j++){const a=Math.abs(d[j]);if(a>m){m=a;k=j;}}
-          if(m>.05)S.t0=Math.max(0,(k-Math.round(.0015*buf.sampleRate))/buf.sampleRate);}
+          if(m>.05){S.t0=Math.max(0,(k-Math.round(.0015*buf.sampleRate))/buf.sampleRate);S.etR=rogne(buf,nE);}}
         B.d.__etalon=null;etalon=2;suivant();});
       return;}
     while(enCours<4&&(file.length||i<fond.length)){
       const cle=file.length?file.shift():fond[i++],b64=B.d[cle];if(!b64||S.buf[cle]){delete S.enFile[cle];continue;}
       enCours++;
-      decode(c,b64,function(buf){enCours--;delete S.enFile[cle];
-        if(buf){S.buf[cle]=buf;S.off[cle]=(B.m[cle.split('#')[0]]||{}).pcm?Math.max(0,tete-.0015):attaque(buf);S.nDec++;S.use[cle]=performance.now();if(S.amF&&!S.amT&&S.amF[cle.split('#')[0]]===0)amorceSuite();} // (2026-10-16) un son rangé en WAV (`pcm:1`, cuire.js PCM=1) n'a pas le retard de l'encodeur MP3 : son attaque est à la tête exacte, pas sur l'étalon
+      decode(c,b64,function(buf,nE){enCours--;delete S.enFile[cle];
+        if(buf){S.buf[cle]=buf;S.off[cle]=(B.m[cle.split('#')[0]]||{}).pcm?Math.max(0,tete-.0015):attaque(buf,nE);S.nDec++;S.use[cle]=performance.now();if(S.amF&&!S.amT&&S.amF[cle.split('#')[0]]===0)amorceSuite();} // (2026-10-16) un son rangé en WAV (`pcm:1`, cuire.js PCM=1) n'a pas le retard de l'encodeur MP3 : son attaque est à la tête exacte, pas sur l'étalon
         if(!DEMANDE||garde(cle))B.d[cle]=null; // le texte base64 n'est plus utile : la mémoire est rendue (à la demande : gardé, pour refaire un son évincé)
         const a=S.att[cle];if(a){delete S.att[cle];const ret9=Math.round(performance.now()-a.t);S.tardIds=S.tardIds||{};S.tardIds[a.id]=Math.max(S.tardIds[a.id]|0,ret9); /* (2026-11-10) qui part en retard, et de combien (ms) : `CCSON.etat().tardIds` — la liste à préchauffer */const du9=(a.o&&a.o.t>0?a.o.t*1000:0);if(buf&&ret9<TARD+du9){S.tard++;try{play(a.id,du9?Object.assign({},a.o,{t:Math.max(0,du9-ret9)/1000}):a.o);}catch(e){}}else S.perdus++;} /* (2026-12-24) un son programmé pour plus tard (o.t) a jusqu'à SON heure pour être prêt, et part à son heure */ // le son demandé part, un peu tard — ou se tait
         suivant();});
@@ -276,7 +289,7 @@ function play(id,o){
     let dep=off;
     if(o.loop){ /* la boucle EXACTE : de l'attaque (étalon + 1,5 ms) sur `lg` secondes — ni le rembourrage de fin du MP3 ni la marge de tête
                    n'y entrent (débogage 2026-09-29 : un trou et un clic à chaque tour) */
-      s.loop=true;const B0=G.CCSON_BANQUE;dep=(S.t0!=null?S.t0+.0015:(B0&&B0.tete)||.03);
+      s.loop=true;const B0=G.CCSON_BANQUE;dep=(S.t0!=null?off+.0015:(B0&&B0.tete)||.03); /* (24/12/2026) `off` et non S.t0 : une boucle stéréo rognée par WebKit tourne sur son vrai corps */
       s.loopStart=dep;s.loopEnd=f.lg?Math.min(ab.duration,dep+f.lg):ab.duration;}
     let dD=0;
     if(S.shelf&&!o.loop&&(o.bus||f.bus)==='rec'&&(o.t||0)<.12){ /* LA DENSITÉ (voir DENS) */
@@ -338,7 +351,7 @@ G.CCSON={charge:charge,init:init,play:play,amorce:amorce,chauffe:function(ids,fi
     return{amorces:S.amN|0,amorcesRefusees:S.amNon|0,ok:S.ok,ton:S.ton,decodes:S.nDec,total:S.nTot,salle:!!S.salOn,residents:n,mo:Math.round(oct/104857.6)/10,tardifs:S.tard,perdus:S.perdus,tardIds:S.tardIds||{},plafonnes:S.plaf|0,evinces:S.evinces,enAttente:Object.keys(S.att).length,banqueTard:S.banqueTard|0,banqueFilm:S.banqueFilm?{debut:S.banqueFilm.t0,lu:S.banqueFilm.tLu,fin:S.banqueFilm.tFin,sons:S.banqueFilm.n,tranches:S.banqueFilm.tr,ms:Math.round(S.banqueFilm.ms),pire:Math.round(S.banqueFilm.pire*10)/10,err:S.banqueFilm.err,delai:S.banqueFilm.tDelai||0}:null};}, // (2026-11-05) residents/mo : le PCM en mémoire ; tardifs/perdus/evinces : LES SONS À LA DEMANDE
   // le banc : où commence chaque son (ms) — tous doivent tomber près des 30 ms de tête (± le retard de l'encodeur)
   attaques:function(){const v=Object.keys(S.off).map(function(k){return Math.round(S.off[k]*1000);}).sort(function(a,b){return a-b;});
-    return {etalon:S.t0==null?null:Math.round(S.t0*10000)/10,n:v.length,min:v[0],med:v[v.length>>1],max:v[v.length-1],hors:Object.keys(S.off).filter(function(k){return S.off[k]<.02||S.off[k]>.07;})};}};
+    return {etalon:S.t0==null?null:Math.round(S.t0*10000)/10,etalonRogne:S.etR==null?null:S.etR,recales:S.recales|0,n:v.length,min:v[0],med:v[v.length>>1],max:v[v.length-1],hors:Object.keys(S.off).filter(function(k){return S.off[k]<.02||S.off[k]>.07;})};}};
 // le décodage part tout de suite, sans attendre le premier toucher (voir charge)
 // (2026-10-12, passe qualité) …sauf dans la PAGE-CADRE de l'ordi (CC_COLONNE) : elle ne joue aucun son, le jeu tourne dans la colonne —
 // la banque y était décodée une 2e fois au lancement (processeur et mémoire doublés pour rien)

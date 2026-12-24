@@ -19,9 +19,9 @@ for (; j < table.length; j++) { const ch = table[j];
   if (ch === '[') d++; else if (ch === ']') { d--; if (!d) break; } }
 const M2 = vm.runInNewContext('(' + table.slice(i, j + 1) + ')');
 /* les noms de caisses */
-const cars = lit('code/voitures/cars.js'); const NOMS = new Set([...cars.matchAll(/name:'((?:[^'\\]|\\.)*)'/g)].map(m => m[1].replace(/\\'/g, "'")));
+const cars = lit('code/voitures/cars.js'); const NOMS = new Set([...cars.matchAll(/name:(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g)].map(m => (m[1] !== undefined ? m[1] : m[2]).replace(/\\'/g, "'"))); /* (24/12) les deux sortes de guillemets : L'INDESTRUCTIBLE est écrit entre guillemets doubles */
 const KO = []; const ko = m => { KO.push(m); console.log('  KO  ' + m); }; const ok = m => console.log('  ok  ' + m);
-const FAM = new Set(['exploit', 'collection', 'exploration', 'secret', 'argent', 'aura', 'moteur']);
+const FAM = new Set(['exploit', 'collection', 'exploration', 'secret', 'argent', 'aura', 'moteur', 'multi']); /* (24/12) 'multi' : les six ligues du Survivant */
 const ids = new Map(); const car = new Map(); const mesure = new Map();
 for (const m of M2) {
   if (ids.has(m.id)) ko('id en double : ' + m.id); ids.set(m.id, 1);
@@ -32,7 +32,7 @@ for (const m of M2) {
   const r = m.r || {}; if (!(r.cash > 0 || r.car || r.cat || r.vide)) ko(m.id + ' : pas de récompense');
   if (r.car) { if (!NOMS.has(r.car)) ko(m.id + ' : caisse inconnue de CARS : ' + r.car); if (car.has(r.car)) ko('la caisse ' + r.car + ' est donnée par ' + car.get(r.car) + ' ET ' + m.id); car.set(r.car, m.id); }
   if (r.vide) ko(m.id + ' : récompense vide (jamais disponible)');
-  const cle = m.k + '|' + m.v; (mesure.get(cle) || mesure.set(cle, []).get(cle)).push(m.id);
+  const cle = m.k + '|' + m.v + (m.lg ? '|ligue ' + m.lg : ''); (mesure.get(cle) || mesure.set(cle, []).get(cle)).push(m.id);
 }
 ok(M2.length + ' missions lues ; ids : ' + [...ids.keys()].length + ' uniques');
 if (M2.length > 200) ko('plus de 200 missions : ok/pr/mq/nv (L9(…,200)) tronqueraient la sauvegarde'); else ok('place dans les listes de san() : ' + M2.length + ' ≤ 200');

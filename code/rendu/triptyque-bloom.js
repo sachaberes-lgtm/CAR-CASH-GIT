@@ -493,15 +493,16 @@ if(CAN_POST){ try{
       `?sans=halorond` = avant. */
    function haloRond(p,vs){
      const sg=function(K){let n=0,v=0;for(let i=1-K;i<K;i++){const w=Math.exp(-.5*i*i/(K*K));n+=w;v+=w*i*i;}return Math.sqrt(v/n);},F=function(x){return x.toFixed(6);},LD=W2_POST?'textureLod(colorTexture,':'texture2D(colorTexture,',LF=W2_POST?',0.0)':')';
-     const P=function(s,R){const w=[];let n=0;for(let i=0;i<=R;i++){w.push(Math.exp(-.5*i*i/(s*s)));n+=i?2*w[i]:w[i];}return w.map(function(x){return x/n;});};
+     const P=function(s,R){const w=[];let n=0;for(let i=0;i<=R;i++){w.push(Math.exp(-.5*i*i/(s*s)));n+=i?2*w[i]:w[i];}return w.map(function(x){return x/n;});},
+       PA=function(s){const n=Math.ceil(1.2*s),z=P(s,2*n),L9=[[0,z[0]]];for(let j=1;j<=n;j++){const a=z[2*j-1],b=z[2*j],t=a+b;L9.push([(a*(2*j-1)+b*2*j)/t,t]);}return L9;}; /* les poids deux par deux : une lecture entre deux texels, le filtre de la puce fait la somme (24/12/2026, second passage : les passes horizontales des étages 1 à 4 aussi — 82 lectures → 46) */
      [3,5,7,9,11].forEach(function(K,q){const s=sg(K),R=Math.round(2.4*s),w=P(s,R);
        if(!q){let c='';for(let i=-R;i<=R;i++){const y=i&1?'-.25':'.25';c+='s+=(hp(vUv+inv*vec2('+F(i+.25)+','+y+'))+hp(vUv+inv*vec2('+F(i-.25)+',-('+y+'))))*'+F(w[Math.abs(i)]*.5)+';';}
          p._p0.fragmentShader='varying vec2 vUv;uniform sampler2D colorTexture;uniform vec2 texSize,direction;uniform float thr,sw;vec3 hp(vec2 u){vec3 t='+LD+'u'+LF+'.rgb;return clamp(t*smoothstep(thr-.05,thr+.06+sw,dot(t,vec3(.299,.587,.114))),0.,1.);}'+
            'void main(){vec2 inv=1./texSize;vec3 s=vec3(0.);'+c+'gl_FragColor=vec4(s,1.);}';}
-       let h='vec3 s='+LD+'vUv'+LF+'.rgb*'+F(w[0])+';';for(let i=1;i<=R;i++)h+='s+=('+LD+'vUv+o*'+F(i)+LF+'.rgb+'+LD+'vUv-o*'+F(i)+LF+'.rgb)*'+F(w[i])+';';
+       const Z=PA(s);let h='vec3 s='+LD+'vUv'+LF+'.rgb*'+F(Z[0][1])+';';for(let j=1;j<Z.length;j++)h+='s+=('+LD+'vUv+o*'+F(Z[j][0])+LF+'.rgb+'+LD+'vUv-o*'+F(Z[j][0])+LF+'.rgb)*'+F(Z[j][1])+';';
        p.separableBlurMaterials[q].fragmentShader='varying vec2 vUv;uniform sampler2D colorTexture;uniform vec2 texSize,direction;void main(){vec2 o=direction/texSize;'+h+'gl_FragColor=vec4(s,1.);}';
-       if(p._pv){const n=Math.ceil(1.2*s),z=P(s,2*n);let v='vec3 s=textureLod(colorTexture,vUv,0.).rgb*'+F(z[0])+';';
-         for(let j=1;j<=n;j++){const a=z[2*j-1],b=z[2*j],t=a+b;v+='s+=(textureLod(colorTexture,vUv+vec2(0.,o*'+F((a*(2*j-1)+b*2*j)/t)+'),0.).rgb+textureLod(colorTexture,vUv-vec2(0.,o*'+F((a*(2*j-1)+b*2*j)/t)+'),0.).rgb)*'+F(t)+';';}
+       if(p._pv){let v='vec3 s=textureLod(colorTexture,vUv,0.).rgb*'+F(Z[0][1])+';';
+         for(let j=1;j<Z.length;j++)v+='s+=(textureLod(colorTexture,vUv+vec2(0.,o*'+F(Z[j][0])+'),0.).rgb+textureLod(colorTexture,vUv-vec2(0.,o*'+F(Z[j][0])+'),0.).rgb)*'+F(Z[j][1])+';';
          p._pv[q].fragmentShader='varying vec2 vUv;uniform sampler2D colorTexture;void main(){float o=1./float(textureSize(colorTexture,0).y);'+v+'gl_FragColor=vec4(s,1.);}';}});}
    function bloomPlieMat(p){ if(p._p0)return true; try{
      const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
