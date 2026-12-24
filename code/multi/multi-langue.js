@@ -22,6 +22,7 @@ const MU_EN={
  'Cette salle n\'existe pas.':'This room does not exist.','Cette salle est pleine.':'This room is full.','La course est déjà partie : attends la suivante.':'The race has already started: wait for the next one.',
  'Ta version du jeu est trop ancienne : recharge la page.':'Your game is out of date: please update it.','Il faut au moins 2 voitures.':'At least 2 cars are needed.','Seul l\'hôte peut faire ça.':'Only the host can do that.',
  'Le serveur est plein. Réessaie dans un instant.':'The server is full. Try again in a moment.','Termine l\'auto-école avant de jouer en ligne.':'Finish driving school before playing online.','Tu es déjà dans une salle.':'You are already in a room.',
+ 'Ce pseudo n\'est pas autorisé. Choisis-en un autre.':'This name is not allowed. Please choose another one.','Tu as été exclu du mode en ligne pour 24 h après plusieurs signalements.':'You are banned from online play for 24 hours after several reports.',
  'Le serveur ne répond pas. Réessaie dans un instant.':'The server is not responding. Try again in a moment.','Pas de connexion internet. Vérifie ton réseau et réessaie.':'No internet connection. Check your network and try again.',
  'Tu es parti trop longtemps : ta place est perdue.':'You were away too long: your spot is gone.','Le serveur ne répond plus.':'The server stopped responding.','Connexion perdue, on te reconnecte...':'Connection lost, reconnecting...',
  /* la recherche */
@@ -71,6 +72,7 @@ const MU_RX=[
  [/^\/ (\d+) EN VIE$/,'/ $1 ALIVE'],[/^(\d+) \/ (\d+) EN VIE$/,'$1 / $2 ALIVE'],[/^EN VIE : (\d+) \/ (\d+)$/,'ALIVE: $1 / $2'],[/^SUR (\d+)$/,'OF $1'],
  [/^SORTI PAR (.+)$/,'KNOCKED OUT BY $1'],[/^(.+) SORTI PAR TOI$/,'YOU KNOCKED OUT $1'],[/^(.+) EXPLOSE$/,'$1 EXPLODES'],[/^(.+) RELANCE\.\.\.$/,'$1 RESTARTS...'],
  [/^La course continue : (\d+) en vie\.$/,'The race goes on: $1 alive.'],[/^Éliminé : (.+)\.$/,(m,c)=>'Knocked out: '+(MU_EN[sansAcc(c).toUpperCase()]||c).toLowerCase()+'.'],[/^Erreur : (.+)$/,'Error: $1'],
+ [/^Course quittée en cours : comptée (\d+)(?:er|e) \(([+−]\d+) pts\)\.$/,(m,n,d)=>'Race left early: counted as '+MU_ORD(n)+' ('+d+' pts).'],[/^SURVIVANT : course quittée en route, ([+−-]?\d+) pts de pilote$/,'SURVIVOR: race left early, $1 driver pts'],
  [/^PRIME DE LA CLASSE ([A-S])$/,'CLASS $1 PRIZE'],[/^PRIME DU (\d)E$/,(m,n)=>MU_ORD(n).toUpperCase()+' PLACE PRIZE'],[/^(\d+) PODIUMS D'AFFILEE : \+(\d+) PTS$/,'$1 PODIUMS IN A ROW: +$2 PTS'],
  [/^DEFI REUSSI : (.+)$/,(m,t)=>'GOAL DONE: '+(MU_EN[t]||t)],[/^(.+) EST TROP LOIN DEVANT$/,'$1 IS TOO FAR AHEAD'],[/^(.+) EST HORS DE VUE$/,'$1 IS OUT OF SIGHT'],[/^(.+) · (\d+)(?:er|e)$/,(m,a,n)=>a+' · '+MU_ORD(n)],
  [/^(\d+) DEPARTS PARFAITS !$/,'$1 PERFECT STARTS!'],[/^TOI · PLACE (\d+)$/,'YOU · SPOT $1'],[/^(.*) · PLACE (\d+)( · BOT)?$/,'$1 · SPOT $2$3'],
