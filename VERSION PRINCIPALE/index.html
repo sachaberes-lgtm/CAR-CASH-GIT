@@ -29118,6 +29118,8 @@ const CY_FIN=!/[?&]sans=([^&]*,)?cyfin(,|&|$)/.test(location.search);
    ISOLÉ pièce par pièce : une bande pâle, comme un voile, courait sur la roche là où la falaise rejoint le front du tunnel. Aucun objet transparent : le terrain lui-même. Sa pente se lit entre
    deux points voisins ; à cet angle la paroi se retourne d'un coup, les deux côtés s'annulent, et la roche se croyait À PLAT : du sable, de l'herbe et la lumière du ciel sur une paroi droite.
    Près d'une bouche seulement (uBo = la bouche la plus proche, w = son rayon, 0 ailleurs : un test et rien d'autre), quand la pente du TRIANGLE dessiné dit « paroi », c'est elle qui compte.
+   Et la bouche elle-même : route couchée, un côté du creux est le BAS du monde, et les 60 premiers mètres recevaient sable et buissons (un côté beige taché de noir, l'autre rouge) : plus que la
+   roche, la même des deux côtés et la même que dehors (g3 soir s 9312).
    `?sans=cyjonc` = avant. */
 const CY_JONC=!/[?&]sans=([^&]*,)?cyjonc(,|&|$)/.test(location.search),CY_BOF={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
 function cyJonc(U){if(!CY_JONC)return;let b=-1,d=1800;const v=x=>{const e=x-s;if(e>-150&&Math.abs(e)<d){d=Math.abs(e);b=x;}}; /* la prochaine bouche (jusqu'à 1,8 km : on la voit de loin), ou celle qu'on vient de passer */
@@ -29190,7 +29192,7 @@ function cyFS(CYD){return ['uniform sampler2D uNZ,uSTR;uniform vec3 uCam,uSunD,u
   ...(CYD>=2?[CY_FISS?'  rc*=1.-'+CY_FISSK+'*(1.-smoothstep(0.,.03,abs(nf.b-.5)))*fx*(1.-smoothstep(90.,220.,dist));':'  rc*=1.-.30*(1.-smoothstep(0.,.03,abs(nf.b-.5)))*fx;']:[]), /* les fissures : de fines lignes sombres, verticales — adoucies et fondues au loin (CY_FISS, « LES GRIFFURES DE L'ORDINATEUR ») */
   '  float lb=fract(Pc.y*.42+n1.b*.6);rc*=1.-'+('(.025+.035*st.a)*smoothstep(.65,1.,lb)*(1.-smoothstep(120.,420.,dist))')+'*rk;', // le litage des grès, horizontal (fondu au loin : des rayures de 2,4 m moiraient)
   '  float vr=smoothstep(.55,.82,nv.r)*smoothstep(.35,.8,stp)*rk;rc=mix(rc,rc*vec3(.74,.62,.60),vr*.28);', // le VERNIS du désert
-  '  vec3 sab='+('vec3(.95,.50,.29)*(.96+.08*n1.r)')+';float top=smoothstep(.72,.9,N.y);','#ifdef CY_OCC','  top*=smoothstep(.86,1.,vOc);','#endif','  vec3 col=mix(rc,mix(rc,sab,.62),top*rk);', /* (24/12/2026) rien ne pousse et pas de sable dans un tunnel */
+  '  vec3 sab='+('vec3(.95,.50,.29)*(.96+.08*n1.r)')+';float top=smoothstep(.72,.9,N.y);','#ifdef CY_OCC','  top*=smoothstep('+(CY_JONC?'.985':'.86')+',1.,vOc);','#endif','  vec3 col=mix(rc,mix(rc,sab,.62),top*rk);', /* (24/12/2026) rien ne pousse et pas de sable dans un tunnel */
   '  col=mix(col,'+(CY_LOOK&&CY_LOOK.maq?CY_LOOK.maq:'vec3(.10,.19,.03),smoothstep(.64,.86,n1.a)*top*.55')+');', // le maquis sur les replats
   '  float bas=(1.-smoothstep(.2,.5,rk))'+(CY_SOL?'*(1.-wl)':'')+';vec3 sol=sab*'+(CY_BRU?'(.84+.32*n2.b)*mix(vec3(1.),vec3(.80,.68,.60),smoothstep(.42,.72,n1.g)*.55)*':'')+'('+('.98+.03*(1.-smoothstep(60.,240.,dist))')+'*sin(dot(Pc.xz,vec2(.83,.41))*1.6+n2.g*5.));col=mix(col,sol,bas*(1.-wat));',
   '  col=mix(col,'+(CY_TEX?(CY_LOOK&&CY_LOOK.rip?CY_LOOK.rip:'mix(vec3(.12,.21,.06),vec3(.24,.35,.11),n1.r),veg*smoothstep(.36,.64,n2.g)'):'mix(vec3(.05,.10,.03),vec3(.16,.24,.06),n1.r),veg*smoothstep(.42,.58,n2.g)')+'*(1.-wat)'+(CY_SOL?'*(1.-wl)':'')+');', // la ripisylve — (24/12) jamais sur une paroi (wl : 0 à plat, 1 au-delà de 45°)
