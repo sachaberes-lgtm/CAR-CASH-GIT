@@ -3,7 +3,7 @@
    plus fines qu'un pixel. Le FXAA ne lisse que l'image du moment : il ne sait pas qu'un détail existait à l'image d'avant ; le MSAA (×4) n'en retirait que 5 %.
    Ici chaque image est décalée d'une fraction de pixel (huit positions), puis mêlée à la précédente REPLACÉE : la profondeur de la scène dit où était chaque point du décor à l'image d'avant (la
    caisse suit sa propre matrice). En huit images chaque pixel a donc vu son contenu huit fois : bords nets et détails fins stables, à toute vitesse. Ce que la nouvelle image ne confirme pas (un objet
-   qui passe, ce qu'on découvre) est ramené aux couleurs de ses huit voisins : pas de fantôme.
+   qui passe, ce qu'on découvre) est ramené aux couleurs de ses voisins : pas de fantôme.
    L'ORDINATEUR QUI TIENT SES IMAGES seulement (ni ALLEGE ni téléphone : leur programme de sortie ne change pas d'un caractère) ; le pilote de qualité peut le couper (LISSE.coupe). Il remplace le FXAA.
    ?sans=lisse = l'avant · console : dbgLissage({on,a,g,net}) */
 if(!TEL_NATIF)try{const gl9=renderer.getContext(),r9=gl9.renderbufferStorage; /* la profondeur de la 3D : three r128 demande 16 bits ; sur une puce qui les prend au mot (Mac), deux surfaces à moins de 14 m se mélangent à 300 m. 24 bits partout sur ordinateur */
@@ -26,14 +26,14 @@ if(LISSE.permis)try{(function(){
       'void main(){ivec2 ip=ivec2(gl_FragCoord.xy),tm=textureSize(tC,0)-1;vec3 c0=max(texelFetch(tC,ip,0).rgb,0.);',
       ' if(uRaz>.5){gl_FragColor=vec4(c0,1.);return;}',
       ' vec3 cc=yc(tn(c0)),m1=cc,m2=cc*cc,mn=cc,mx=cc;float dm=texelFetch(tD,ip,0).r;ivec2 dp=ivec2(0);',
-      ' for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){if(x==0&&y==0)continue;ivec2 o=ivec2(x,y),q=clamp(ip+o,ivec2(0),tm);vec3 s=yc(tn(max(texelFetch(tC,q,0).rgb,0.)));m1+=s;m2+=s*s;mn=min(mn,s);mx=max(mx,s);',
-      '  if(x*y!=0){float d=texelFetch(tD,q,0).r;if(d<dm){dm=d;dp=o;}}}', /* le plus proche des voisins donne le mouvement : le bord d'un objet suit l'objet */
+      ' for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){if(x==0&&y==0)continue;ivec2 o=ivec2(x,y),q=clamp(ip+o,ivec2(0),tm);if(x*y!=0){float d=texelFetch(tD,q,0).r;if(d<dm){dm=d;dp=o;}continue;}vec3 s=yc(tn(max(texelFetch(tC,q,0).rgb,0.)));m1+=s;m2+=s*s;mn=min(mn,s);mx=max(mx,s);}', /* la profondeur aux quatre coins, la couleur en croix : 5 + 5 lectures au lieu de 9 + 5 (mesuré sur Intel HD P530 à 1080p : -2,7 ms par image, clignotement 1,95 contre 1,85 pour mille) */
+      /* le plus proche des voisins donne le mouvement : le bord d'un objet suit l'objet */
       ' vec2 uv=(vec2(ip)+.5)*uPx,n=(vec2(ip+dp)+.5)*uPx*2.-1.-uJ;vec4 q4;',
       ' if(dm>=1.)q4=uM*vec4(n*uPr.xy,-1.,0.);', /* le ciel : une direction */
       ' else{float z=2.*uPr.z*uPr.w/(uPr.w+uPr.z-(dm*2.-1.)*(uPr.w-uPr.z));vec4 P=vec4(n*uPr.xy*z,-z,1.);q4=uM*P;vec3 k=(uVc*P).xyz;if(all(greaterThan(k,uB0))&&all(lessThan(k,uB1)))q4=uMc*vec4(k,1.);}',
       ' vec2 v=(q4.xy/q4.w-n)*.5,hu=uv+v;',
       ' if(q4.w<=0.||any(lessThan(hu,vec2(0.)))||any(greaterThan(hu,vec2(1.)))){gl_FragColor=vec4(c0,1.);return;}',
-      ' vec3 mu=m1/9.,sg=sqrt(max(m2/9.-mu*mu,0.))*uG,lo=max(mn,mu-sg),hi=min(mx,mu+sg),h=yc(tn(hist(hu)));h=clamp(h,min(lo,cc),max(hi,cc));',
+      ' vec3 mu=m1/5.,sg=sqrt(max(m2/5.-mu*mu,0.))*uG,lo=max(mn,mu-sg),hi=min(mx,mu+sg),h=yc(tn(hist(hu)));h=clamp(h,min(lo,cc),max(hi,cc));',
       ' float a=mix(uA,min(uA*2.2,.5),clamp(length(v/uPx)/40.,0.,1.));vec3 r=dt(cy(mix(h,cc,a)));',
       ' gl_FragColor=vec4(r.r>=0.&&r.g>=0.&&r.b>=0.?r:c0,1.);}'].join('\n')});
   const pass=L.pass=new THREE.Pass();pass.needsSwap=false;pass.enabled=false;pass.material=mat;pass.fsQuad=new THREE.FullScreenQuad(mat);
