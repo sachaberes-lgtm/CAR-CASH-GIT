@@ -27000,13 +27000,13 @@ function prebAttendTravailleur(){try{return !!(GRW.cur&&!GRW.cur.fini&&!GRW.cur.
 function prebRetient(tok,suite,vol){ /* le passage du portail : le travail d'avance n'est pas fini → il se poursuit par tranches DERRIÈRE LE VOILE (la caisse est tenue, PORTV.att), puis `suite` fait le passage */
   if(!PREBFIN||!PREB.W||PREB.fait||PREB.dep||PREB.echecs>=3)return false;
   if(GV_PORT){const zn9=Math.max(0,(runStats.zones|0)-(LVL.tutoZ|0));if(SF.tirage[zn9]!==PREB.t||PREB.z!==(runStats.zones|0))return false;} /* (2026-11-12) on n'attend que le travail que CE portail va prendre — la règle de prebGraine (le portail a déjà compté sa zone) ; un tirage changé en route serait jeté au passage */
-  const t0=performance.now();PREB.tenu=(PREB.tenu|0)+1;let ser=false;const carte=PREB.carte;
+  const t0=performance.now();PREB.tenu=(PREB.tenu|0)+1;PVE.tient=tok;let ser=false;const carte=PREB.carte;
   const fin=function(){PREB.tenuMs=Math.round(performance.now()-t0);PVE.attT0=t0;PVE.attFin=performance.now(); /* (lot portv) la construction étalée qui suit compte son voile depuis t0 (une seule borne : voir pveMax) */if(ser){PORTV.ser=false;voileSerpent(false);PVE.serT=performance.now();} /* (lot portv) serT : la construction qui suit garde le serpent */
     if(GV_PORT&&TEL_NATIF&&PREB.tenuMs>300)try{window.__ccNote('portail','attente '+PREB.tenuMs+' ms sous le voile',(vol?'vol':'sol')+' · '+carte+(PREB.fait?'':' · pas fini'));}catch(e){}};
   const pas=function(){ if(PORTV.att!==tok){if(ser&&PORTV.ser){PORTV.ser=false;voileSerpent(false);}return;} /* un passage abandonné (mort, seconde chance…) */
     if(!PREB.W){fin();suite();return;}
     const dt9=performance.now()-t0;
-    if(GV_PORT&&!ser&&dt9>PREBF.serpent*1000){ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}}
+    if(GV_PORT&&!ser&&dt9>PREBF.serpent*1000){ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}}
     const tw9=performance.now();prebTravaille(tw9+(PORTV_ON?PVE.tr:ser?PREBF.voileGros:PREBF.voile)); /* (lot portv) sous le voile, des tranches de PVE.tr ms (22) comme la construction : aucune image de plus de ~30 ms au banc ×10 */const dw9=performance.now()-tw9;
     const max9=(GV_PORT&&prebAttendTravailleur()?PREBF.voileTrav:PREBF.voileMax)*1000;
     if(!PREB.W||PREB.fait||performance.now()-t0>max9){fin();suite();return;}
@@ -27142,11 +27142,11 @@ window.dbgPortv=function(r){if(r){PVM.trMx=0;PVM.trL.length=0;PVM.l.length=0;}re
    Le monde est le même : mêmes générateurs, mêmes tirages, dans le même ordre ; seule la place des pauses change. Un newTrack venu d'ailleurs pendant l'étalement
    (rejouer, banc) finit d'abord celui en cours d'un trait (pveFinit). Une attente qui dure montre le voile du serpent, comme l'attente du pré-bâti (prebRetient). */
 const PVE={ph:0,apres:[],g:null,tok:0,so:null,t0:0,tr:22,n:0,mx:0,act:0,ser:false,serT:0,prem:false,lib:[],libT:0,libN:0,dedans:false,ms:[],Q:null,i:0,chN:0,chMs:0,
-  ann:[],annJette:false,mort:false,v0:0,attT0:0,attFin:0,tz:0,sus:0,susMs:0,regles:[],
+  ann:[],annJette:false,mort:false,tient:0,v0:0,attT0:0,attFin:0,tz:0,sus:0,susMs:0,regles:[],
   chauffe:!/[?&]sans=[^&]*\bportvchauffe\b/.test(location.search)};
 function portvPorte(tok,so){PVE.pb=0;PVE.tok=tok;PVE.so=so;PVE.mort=false;PVE.ann.length=0;PVE.annJette=false;PVE.tz=0;PVE.g=newTrackG();PVE.ph=1;PVE.t0=performance.now();
   PVE.v0=(PVE.attFin&&PVE.t0-PVE.attFin<80)?PVE.attT0:PVE.t0; /* le voile est posé depuis l'attente du pré-bâti, s'il y en a eu une juste avant */PVE.n=0;PVE.mx=0;PVE.act=0;PVE.prem=true;PVE.chN=0;PVE.chMs=0;
-  PVE.ser=false;if(GV_PORT&&PVE.serT&&PVE.t0-PVE.serT<80){PVE.ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}} /* l'attente du pré-bâti avait le serpent : il reste (pas de clignement) */
+  PVE.ser=false;if(GV_PORT&&PVE.serT&&PVE.t0-PVE.serT<80){PVE.ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}} /* l'attente du pré-bâti avait le serpent : il reste (pas de clignement) */
 }
 function pvePas(lim){ /* une tranche de la construction jusqu'à l'échéance lim ; vrai : finie */
   const g=PVE.g;let r=null;const pr=PVE.prem;PVE.prem=false;const l0=JF.lim;PVE.dedans=true;
@@ -27202,14 +27202,21 @@ function pveSort(){const tok=PVE.tok,so=PVE.so;PVE.g=null;PVE.so=null;PVE.ph=0;P
      (PVE.mort) : la fin de newTrack0G pose la caisse au départ de la piste neuve (le monde reste cohérent pour l'écran de fin et la réanimation) mais ne touche plus à l'état de la
      partie — ni mode='drive', ni vitesse, ni sons de course, ni campDebut — et les annonces du niveau sont jetées ;
    · NOUVELLE COURSE (resetGame, REJOUER, RECOMMENCER) ou tout autre newTrack : celui en cours se finit d'abord d'un trait (pveFinit), ses annonces jetées, puis la piste neuve se bâtit (état propre). */
+/* (24/12/2026, session gameplay : « ni mort injuste ») L'ATTENTE DU PRÉ-BÂTI GÈLE LA BOUCLE COMME LA CONSTRUCTION. La caisse était « tenue » mais la partie courait encore derrière l'écran
+   couvert : au couloir du canyon la paroi la tuait, un double-tap la faisait décoller et tomber, et les pouvoirs, la nitro, la frénésie et le bouclier s'usaient (jusqu'à 25 s, 60 s à la
+   grotte). PVE.tient = le jeton du passage qui attend (prebRetient) : tant que c'est lui, l'image ne fait rien. La pause, la mort et la fin de partie gardent leur boucle, et
+   l'image à recopier (PCV.copie) est dessinée d'abord. `?sans=portgel` = comme avant. */
+const PORT_GEL=!/[?&]sans=[^&]*\bportgel\b/.test(location.search);
+/* (24/12/2026, demande de la session principale) PAS EN COURSE À PLUSIEURS : les rivaux et le serveur n'attendent pas, et les poses envoyées tomberaient de 15 à 10 par seconde (le filet de MULTI) — le Survivant garde l'attente d'avant */
+function pveTient(){return PORT_GEL&&!MULTI.on&&PORTV.att>0&&PVE.tient===PORTV.att&&!paused&&started&&!gameOver&&mode!=='boom'&&!PCV.copie;}
 function pveTick(now){ /* (loop) vrai : cette image est celle de la construction */
-  if(!PVE.ph)return false;
+  if(!PVE.ph)return pveTient();
   const t00=performance.now(),mort=!started||gameOver||mode==='boom';if(mort)PVE.mort=true;
   if(PVE.ph===4){if(mort||!(MULTI&&MULTI.PF&&MULTI.PF.attend()))pveSort();return true;} /* (2026-12-13, LE PORTAIL À TROIS FEUX du multi, multi/multi-portail.js) la construction est finie : la boucle reste gelée et la caisse tenue jusqu'aux 3 s communes à tous */
   if(!mort&&(paused||document.hidden)){if(!PVE.tz)PVE.tz=t00;return true;} /* suspendu */
   if(PVE.tz){const d9=t00-PVE.tz;PVE.tz=0;PVE.t0+=d9;PVE.v0+=d9;PVE.sus++;PVE.susMs+=d9;}
   const pr9=PVE.ph===1&&PVE.prem&&pvePrebReste(),t0=performance.now(),lim=t0+(pr9&&PVE.ser?PREBF.voileGros:PVE.tr); /* le reste du pré-bâti sous le serpent (rien ne se dessine) : des tranches de 45 ms, comme l'attente d'avant (prebRetient) */
-  if(GV_PORT&&!PVE.ser&&t0-PVE.t0>PREBF.serpent*1000){PVE.ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}}
+  if(GV_PORT&&!PVE.ser&&t0-PVE.t0>PREBF.serpent*1000){PVE.ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}}
   let fini=false;
   if(pr9){prebTravaille(lim);PVE.pb=(PVE.pb||0)+1;} /* le pré-bâti pas fini (attente coupée, passage en vol…) : son reste en tranches ICI, jamais d'un trait dans prebGraine */
   else if(PVE.ph===1){if(pvePas(lim)){if(PVE.chauffe&&PORTV.att===PVE.tok){PVE.ph=2;pveChauffePrep();}else fini=true;}}
@@ -86773,6 +86780,12 @@ window.dbgPortailVol=function(x,y,z,vx,vy,vz){if(!started||gameOver||!PCUBE.on)r
 window.dbgPortailRoute=function(r){if(!PCUBE.on)return null;const k=PCUBE.sc||1,R=r||(PCUBE.Ri+PCUBE.S*.6)*k,v=new THREE.Vector3(),o=[];let z0=null;
   for(let i=0;i<NP;i++){v.copy(pts[i]).sub(PORTAL.c).applyMatrix3(PCUBE.inv);const z=v.z*k,d=Math.hypot(v.x,v.y)*k,s9=i/(NP-1)*L;if(z0!=null&&z0*z<=0&&d<R&&s9<L-60)o.push({s:Math.round(s9),avant:Math.round(L-25-s9),r:Math.round(d),y:Math.round(v.y*k)});z0=z;}
   return {L:Math.round(L),R:Math.round(R),coupes:o};};
+/* ===== LA PAUSE PENDANT LE PASSAGE (24/12/2026, session gameplay : « aucun blocage ») =====
+   Le voile blanc du serpent (z 301, il prend le doigt) montait aussi quand la partie était en PAUSE : une notification, un appel ou ⏸ pendant l'attente d'un portail, et la feuille
+   PAUSE (z 9) restait dessous. La construction attend la fin de la pause, le voile attend la construction : REPRENDRE introuvable, il fallait tuer l'app.
+   Le voile ne se montre donc que partie en marche ; `togglePause` (moteur/init.js) le range et le remet. `?sans=portpause` = comme avant. */
+const PORT_PAUSE=!/[?&]sans=[^&]*\bportpause\b/.test(location.search);
+function portSerpent(){voileSerpent(!!PORTV.ser&&!(PORT_PAUSE&&paused));}
 function portVoile(){
   let e=PORTV.el;if(!e){e=document.createElement('div');e.id='portV';e.setAttribute('aria-hidden','true');
     e.innerHTML='<div class="pfxW"><div class="pfx"><i></i><i></i><i></i></div></div>';document.body.appendChild(e);PORTV.el=e;} // les FEUX DU DÉPART (voir le CSS de #portV)
@@ -102577,7 +102590,7 @@ luneVoile=function(dt9,lunOk){
 function loop(now){
   if(MG.on)mgSt('b1 entrée (chargement, cadence)'); /* (lot MESURE-RAFALES) sous-tranche, ?perfrec=2 seulement ; sur sa ligne (fusion avec qa/portv) */
   loop._raf=requestAnimationFrame(loop);if(GUI.on)try{guichetTic();}catch(e){} /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) questions, premières lectures, envois : une fois par image */ /* (2026-11-07, finition) l'identifiant : dbgStep annule l'image qu'un appel manuel programme (il empilait n boucles) */
-  if(chargementTick(now)){loop._pn=now;last=now;return;} if(PVE.ph&&pveTick(now)){loop._pn=now;last=now;return;}if(PVE.lib.length||PVE.apres.length)pveLib(now); /* (2026-11-17, lot portv) LE PORTAIL ÉTALÉ : sous le voile, l'image ne fait que la construction — voir piste-prebati.js */ /* (2026-11-05, passe perf mobile 2, A2.a) le chargement sous la boule : une étape par image, sans dessiner — voir CHARGEMENT */
+  if(chargementTick(now)){loop._pn=now;last=now;return;} if((PVE.ph||PVE.tient)&&pveTick(now)){loop._pn=now;last=now;return;}if(PVE.lib.length||PVE.apres.length)pveLib(now); /* (2026-11-17, lot portv) LE PORTAIL ÉTALÉ : sous le voile, l'image ne fait que la construction — voir piste-prebati.js */ /* (2026-11-05, passe perf mobile 2, A2.a) le chargement sous la boule : une étape par image, sans dessiner — voir CHARGEMENT */
   if(window.__introCouvre&&!froidVraie()&&!paqVraieFilm(now)){loop._pn=now;last=now;return;} /* (2026-12-16, lot H) paqVraieFilm : la boule attend le paquet « menu », une vraie image cachée par programme rendu */ /* (2026-12-10, LE FILM LIE LE RESTE) froidVraie : à froid, trois vraies images du menu sous le film, tout lié — voir interface/vignette-moteur.js */ // (2026-10-22, Léo : « ça bug ») l'INTRO DU STUDIO couvre tout l'écran : dessous, le jeu ne calcule ni ne dessine rien (il faisait saccader le film, surtout sur un Mac chargé) — voir moteur/intro-161.js
   if(lierDemarrage(now)){if(froidLanceur()||PAQ.on)denseTick(now);else if(ORDI_ATT&&denseActif())ordiAttente(performance.now()+DENSE_MS); /* (fusion 16/12) l'ordinateur (CHARGE_ORDI, voir ordiAttente) ; le téléphone (PAQ.on) passe par denseTick */loop._pn=now;last=now;return;} /* (2026-12-14, LES PAQUETS) au téléphone : le calcul pur (tôles, départ d'avance) se fait PENDANT que le paquet « menu » se lie */ /* (2026-12-10) à froid : la chauffe se lance PENDANT que la 1re image se lie */
   if(DENSE.ok&&denseTick(now)){loop._pn=now;last=now;return;} /* (2026-11-13, demarrage-vite) LE CHARGEMENT DENSE : sous le serpent, l'image ne fait que du chargement — voir interface/vignette-moteur.js */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : les programmes de la 1re image se lient à côté, le jeu ne dessine pas encore — voir interface/vignette-moteur.js */
@@ -102941,7 +102954,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
       // point de respawn sûr
       if(side>0&&F.n.y>.5&&Math.abs(lat)<ROAD_HALF-2&&Math.abs(psi)<.5)safeS=s;
       // BORD : si la voiture dépasse le côté de la route, elle bascule et tombe dans le vide.
-      if((cyCouloirIci()||villeCouloirIci())&&Math.abs(lat)>ROAD_HALF-1.15){murCote(dt,'paroi');} /* (2026-11-13) + LES COULOIRS DE LA VILLE (le tunnel dans la tour, le nœud) */ // (2026-10-14, CANYON) LE COULOIR des Étroits : les parois touchent la route — même mur que Paris
+      if(!PORTV.att&&(cyCouloirIci()||villeCouloirIci())&&Math.abs(lat)>ROAD_HALF-1.15){murCote(dt,'paroi');} /* (2026-11-13) + LES COULOIRS DE LA VILLE (le tunnel dans la tour, le nœud) */ // (2026-10-14, CANYON) LE COULOIR des Étroits : les parois touchent la route — même mur que Paris
       else if(banqOk())bkCongere(dt); // (2026-10-18, GLACIER) LA CONGÈRE : au-delà de la glace, la neige profonde — on s'enfonce, on ralentit, on ne meurt pas (était : le mur murCote, où la caisse restait collée)
       else if(Math.abs(lat)>ROAD_HALF){
         const out=Math.sign(lat);
@@ -103308,7 +103321,7 @@ if(MG.on)mgTs(3); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 3
         // indicateur de virage RETIRÉ du HUD épuré (#turnHint est display:none) : on n'évalue plus la courbe à l'avance (frameAt+trig) chaque frame pour rien
         if(airPie.style.display!=='none'){airPie.style.display='none';hudColVite();} // (2026-09-27) une fois suffit (c'était à chaque image de conduite)
       }
-    }else if(mode==='fall'&&PORTV.vol&&PORTV.att){ /* (2026-11-12, grande vitesse) LA CAISSE TENUE EN L'AIR : le passage du portail attend le pré-bâti sous le voile (rien ne se dessine) — le vol ne court pas, ni sa jauge ni ses heurts ; newTrack la reposera sur la route neuve */
+    }else if(mode==='fall'&&PORTV.att){ /* (2026-11-12, grande vitesse) LA CAISSE TENUE EN L'AIR : le passage du portail attend le pré-bâti sous le voile (rien ne se dessine) — le vol ne court pas, ni sa jauge ni ses heurts ; newTrack la reposera sur la route neuve */
     }else if(mode==='fall'){ // ---- VOL : maniabilité aérienne propre ----
       if(DRIFT2&&TCTL.drift)TCTL.drift(false,false,true); /* (2026-11-01) en vol, le stick oublie le drift (le mot, la ligne, l'anneau) */
       const dtF=dt*AIR_RATE; // temps de vol accéléré : même arc dans l'espace, moins de temps réel à flotter
@@ -104817,6 +104830,7 @@ function busPlein(){busPlein.n=(busPlein.n|0)+1;clearTimeout(togglePause._t); /*
 function togglePause(){ if(!started||gameOver)return;
   if(mode==='boom'&&!paused)return; // (audit p12) PAS de pause pendant l'EXPLOSION (touche P au clavier) : elle figeait la boule de feu, coupait le son de mort et faisait refuser boomSkip — comme tous les chemins tactiles (visibilitychange, ⏸, P via __panBascule) ; la REPRISE (paused vrai) reste toujours possible
   paused=!paused; showMsg(paused?'PAUSE':'GO !');
+  if(PORTV.ser)try{portSerpent();}catch(e){} /* (24/12/2026) le voile du serpent s'efface devant la feuille PAUSE et revient à la reprise si le passage n'est pas fini — voir portSerpent (gameplay/portail-passage.js) */
   /* (2026-11-13, finition · verrou d'écran) la PAUSE rend le verrou d'écran, la reprise le reprend : téléphone posé en pause, l'écran peut s'éteindre */
   if(paused)wakeLache();else wakeAsk();
   if(!paused)try{cashReprise();}catch(e){} /* (2026-11-17, qualité · compteur) la reprise remesure l'argent (passe-textes.js) */
@@ -108528,7 +108542,7 @@ const MU_EN={
  'TOUPIE':'SPIN','TONNEAU':'BARREL ROLL','SALTO':'FLIP',
  /* la course */
  'TU ES DERNIER !':'YOU ARE LAST!','TU N\'ES PLUS DERNIER !':'NOT LAST ANYMORE!','NITRO DE SURVIE !':'SURVIVAL NITRO!','DUEL FINAL':'FINAL DUEL','SECONDE CHANCE !':'SECOND CHANCE!',
- 'CONNEXION PERDUE · ON TE RECONNECTE':'CONNECTION LOST · RECONNECTING','CONNEXION RETABLIE':'CONNECTION RESTORED','CONNEXION PERDUE':'CONNECTION LOST','ELIMINE':'WRECKED','LE COUPERET T\'A EU':'THE CUT GOT YOU','DANS LE VIDE':'INTO THE VOID','ABANDON':'GAVE UP',
+ 'CONNEXION PERDUE · ON TE RECONNECTE':'CONNECTION LOST · RECONNECTING','CONNEXION RETABLIE':'CONNECTION RESTORED','CONNEXION PERDUE · TU CONTINUES EN SOLO':'CONNECTION LOST · YOU CARRY ON SOLO','CONNEXION PERDUE':'CONNECTION LOST','ELIMINE':'WRECKED','LE COUPERET T\'A EU':'THE CUT GOT YOU','DANS LE VIDE':'INTO THE VOID','ABANDON':'GAVE UP',
  'SPECTATEUR':'SPECTATOR','TU REGARDES':'YOU ARE WATCHING','LA COURSE CONTINUE':'THE RACE GOES ON','TA PLACE :':'YOUR PLACE:','ABANDONNER ?':'GIVE UP?','ABANDONNER':'GIVE UP','ECHAP = CONTINUER':'ESC = CONTINUE',
  'Ta voiture roule toute seule pendant que tu choisis. Si tu abandonnes, tu es éliminé tout de suite.':'Your car drives itself while you choose. If you give up, you are knocked out right away.',
  /* la fin */
@@ -113969,6 +113983,18 @@ MULTI.choix=null;
     if(E.ouvert==='muRecherche'||E.ouvert==='muCharge'){ clearInterval(E.minuterie); E.classee=false; MULTI.quitter(); E.montre('muEntree'); }
     texte(E.errZone(),t);
   };
+  /* (24/12/2026, serveur coupé au banc) AU TÉLÉPHONE LE MESSAGE NE SE VOYAIT PAS : `#msg` y est masqué (l'écran nu, css/socle-2-menu.css) et le fil du bas se tait. Les sept rivaux, la bombe et la place
+     disparaissaient d'un coup, sans un mot. Une plaque du Survivant le dit 4,5 s, en haut au centre ; elle part d'elle-même si la partie finit. `?sans=ditsolo` = avant */
+  E.DIT_SOLO=!/[?&]sans=[^&]*ditsolo/.test(location.search);
+  E.ditSolo=function(){
+    try{ if(!E.DIT_SOLO||!document.body.classList.contains('touch'))return false;
+      let d=document.getElementById('muSolo'); if(!d){ d=document.createElement('div'); d.id='muSolo'; d.setAttribute('role','status');
+        d.style.cssText='position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:max-content;max-width:86vw;padding:8px 13px;background:rgba(12,9,25,.8);box-shadow:inset 3px 0 0 #ff4a64;color:#ffd0d6;font:10px/1.6 var(--pix,ui-monospace,monospace);text-align:center;pointer-events:none'; document.body.appendChild(d); }
+      d.textContent=MT('CONNEXION PERDUE · TU CONTINUES EN SOLO'); d.style.display='block'; const fin=Date.now()+4500; clearInterval(E.soloT);
+      E.soloT=setInterval(function(){ if(Date.now()<fin&&started&&!gameOver&&!MULTI.on)return; clearInterval(E.soloT); d.style.display='none'; },200);
+      return true;
+    }catch(e){ return false; }
+  };
   MULTI.sur.perdu=function(c){
     /* (24/12/2026, grande optimisation) LE RÉSULTAT RESTE À L'ÉCRAN : la course est finie et jugée, la salle peut se fermer ; REJOUER cherche une nouvelle partie */
     if(E.finVue&&!MULTI.on&&!(started&&!gameOver)&&(E.attendFin||E.ouvert==='muFin'||(MULTI.PODIUM&&MULTI.PODIUM.on))){ clearInterval(E.minuterie); E.attente=false; E.salle=null; if(E.ouvert==='muFin')E.boutonRejouer(); return; }
@@ -113982,7 +114008,7 @@ MULTI.choix=null;
        et le gaz automatique du Survivant reste jusqu'à la fin de CETTE partie (rendu par resetGame / endGame : MULTI.gazRend). */
     if(started&&!gameOver){
       E.montre(null);
-      try{ showMsg('CONNEXION PERDUE — TU CONTINUES EN SOLO'); }catch(e){}
+      if(!E.ditSolo())try{ showMsg('CONNEXION PERDUE — TU CONTINUES EN SOLO'); }catch(e){}
       if(!AUTO_GAS&&MULTI._gazFin==null){ MULTI._gazFin=AUTO_GAS; AUTO_GAS=true; }
       return;
     }
@@ -115404,12 +115430,15 @@ MODER.debloquerId=function(id,p){ const k=MODER.idCle.get(id)||MODER.cle(p); if(
 MODER.reglesOk=function(){ try{ return localStorage.getItem('cashcarMultiRegles')==='1'; }catch(e){ return false; } };
 
 /* LES PSEUDOS REÇUS : masqués AVANT que le reste du jeu ne les lise (la salle, la grille, les étiquettes, le classement, les plaques) */
+/* (24/12/2026, partie jouée au banc : un rival s'appelait « TOI », le mot que le jeu pose sur MA carte et dans les annonces : « TOI 170 M » flottait sur une autre caisse, « 4e TOI » n'était pas moi)
+   un autre pilote nommé TOI, MOI, YOU ou ME s'affiche JOUEUR. `?sans=toirival` = avant */
+MODER.TOI_NET=!/[?&]sans=[^&]*toirival/.test(location.search);
 MODER.masqueJ=function(j){
   if(!j||typeof j!=='object'||typeof j.pseudo!=='string')return;
   if(LANG==='en'&&j.pseudo==='JOUEUR')j.pseudo='PLAYER'; /* (24/12/2026) le pseudo de qui n'a rien écrit, dans la langue du téléphone qui l'affiche */
   if(j.id===(MODER.PAR_ID&&MODER.moi?MODER.moi:MULTI.moi&&MULTI.moi.id))return;
   if(MODER.ids.has(j.id)||MODER.estBloque(j.pseudo)){ MODER.ids.add(j.id); if(!MODER.idCle.has(j.id))MODER.idCle.set(j.id,MODER.cle(j.pseudo)); j.vraiPseudo=j.pseudo; j.pseudo=MODER.MASQUE; return; }
-  if(MODER.sale(j.pseudo)){ j.pseudo=MT('JOUEUR'); }
+  if(MODER.sale(j.pseudo)||(MODER.TOI_NET&&/^\s*(TOI|MOI|YOU|ME)\s*$/i.test(j.pseudo))){ j.pseudo=MT('JOUEUR'); }
 };
 MODER.masque=function(m){
   const L=[m.joueurs,m.classement,m.ordre,m.salle&&m.salle.joueurs];
