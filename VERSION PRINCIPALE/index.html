@@ -29258,6 +29258,16 @@ function cyTerrain(){ if(CY.mesh)return;
    plus fin ; sinon il descend dans ses quatre enfants — un enfant hors de SA portée se dessine au niveau de l'enfant, entièrement morphé
    (il a alors la densité de son parent : pas de fissure). Portée du niveau l : R0·2^l (2D) ; nœuds de 64 m au niveau 0. */
 const CY_B9=[0,0]; /* (les bornes du nœud : cyBorne) */
+/* ===== LA ROCHE EN DERNIER (2026-12-25, Sacha : « magnifique, sans lag ») =====
+   La roche du dehors se peignait AVANT la route, la caisse et le tube, qui la recouvraient ensuite : calculée pour rien sous la moitié de l'image, et deux fois dans le tube.
+   La carte graphique ne calcule pas un pixel déjà caché : la roche passe maintenant après eux (avant le ciel, ordre 20) ; un tunnel, une porte, une galerie passent avant elle
+   quand la caméra est dessous, après elle sinon. À profondeur égale la route garde la main, comme avant (la roche ne se pose que strictement devant) : c'est la même image.
+   L'ordinateur seulement ; `?sans=cyordre` = l'avant. */
+const CY_ORDRE={on:!/[?&]sans=([^&]*,)?cyordre(,|&|$)/.test(location.search)};
+function cyOrdre(c){const S=CY.S,on=CY_ORDRE.on,L=CY.grp?CY.grp.children:[];CY.mesh.renderOrder=on?9:-1;CY.mat.depthFunc=on?THREE.LessDepth:THREE.LessEqualDepth;
+  for(let q=0;q<L.length;q++){const o=L[q],T=o.userData.abri;if(!T)continue;let d=false; /* sous l'ouvrage : à moins de 30 m de l'axe de la route, entre ses deux bouts */
+    if(on&&S)for(let i=Math.ceil(T[0]/S.ds),j=Math.min(S.n-1,Math.floor(T[1]/S.ds));i<=j&&!d;i++){const x=S.x[i]-c.x,y=S.y[i]-c.y,z=S.z[i]-c.z;d=x*x+y*y+z*z<900;}
+    o.renderOrder=on?(d?8:10):0;}}
 function cySelect(cam){const M=CY.mesh;if(!M||!M.visible)return;
   CY.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);CY.fr.setFromProjectionMatrix(CY.pm);
   const b9=CY_B9,cx=cam.position.x,cz=cam.position.z,R0=CY.R0,A=CY.aN.array,MAX=CY.maxN,y0=CY.yMin,y1=CY.yMax,bx=CY.box,L9=CY.lods;let n=0;
@@ -29271,7 +29281,7 @@ function cySelect(cam){const M=CY.mesh;if(!M||!M.visible)return;
   for(let ix=Math.floor((cx-reach)/SR);ix<=Math.floor((cx+reach)/SR);ix++)for(let iz=Math.floor((cz-reach)/SR);iz<=Math.floor((cz+reach)/SR);iz++){
     if(dR(ix*SR,iz*SR,SR)>reach)continue;if(!sel(ix*SR,iz*SR,SR,L9))add(ix*SR,iz*SR,SR,L9);}
   CY.n=n;CY.geo.instanceCount=n;CY.aN.updateRange.offset=0;CY.aN.updateRange.count=n*4;CY.aN.needsUpdate=true;
-  CY.mat.uniforms.uCam.value.copy(cam.position);}
+  CY.mat.uniforms.uCam.value.copy(cam.position);if(!ALLEGE)cyOrdre(cam.position);}
 {const ob9=scene.onBeforeRender;scene.onBeforeRender=function(r9,s9,cam,rt){ob9.call(this,r9,s9,cam,rt);try{if(CY.on)cySelect(cam);}catch(e){window.__cyErr=e;}};} // CHAÎNÉ (jamais réassigné)
 /* LE SOLEIL DE L'HEURE — dans la boucle, avant les ombres : SUN_DIR = SUN_DIR0 → la direction de `cyA` (hauteur, azimut depuis +z vers +x),
    au fondu du niveau. Hors du canyon : SUN_DIR0 recopié au bit près (et ses deux vecteurs de base recalculés par les MÊMES opérations). */
@@ -29582,7 +29592,7 @@ function cyTunnel2(iv){const S=CY.S;if(!S||!(S.n>3))return null;
     for(let j=0;j<NP-1;j++)I.push(c,b+j,b+j+1);}
   let triF=0,tri9=I.length/3;const g=RO?(function(){const N=cyT2Normales(P,I,s0,hc);try{triF=cyT2Facade(s0,{P:P,N:N,J:J,I:I});}catch(e){console.warn('canyon : façade du tunnel',e);}return cyRocheGeo(P,N,J,I);})():new THREE.BufferGeometry(); /* la roche et sa façade : un seul maillage */
   if(!RO){g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeBoundingSphere();}
-  const m=new THREE.Mesh(g,RO?cyMonuMats().b:cyT2Mats().m);m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();m.name='tunnel';CY.grp.add(m);
+  const m=new THREE.Mesh(g,RO?cyMonuMats().b:cyT2Mats().m);m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();m.name='tunnel';m.userData.abri=[s0,s1];CY.grp.add(m);
   // ---- LES ANNEAUX D'OR : un ruban de 2,2 m qui suit la voûte, d'un mur à l'autre (3 m au-dessus du sol), 0,5 m en retrait de la roche ----
   {const R=[],K=[];for(const a of RG){const k=cyT2k(a);cyT2Prof(k,T2P);const hm=T.hw*.5+(hc-T.hw*.5)*k;
      for(const e of [-1.1,1.1]){const o=cyT2Fr(a+e,T2F);
@@ -30350,7 +30360,7 @@ function cyVouteRoche(iv){const V=CY_VOU,len=iv[1]-iv[0];if(!(len>60)||!CY.grp)r
         ax=u[0]-w[0],ay=u[1]-w[1],az=u[2]-w[2],bx=z[0]-v[0],by=z[1]-v[1],bz=z[2]-v[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const nl=(Math.hypot(nx,ny,nz)||1)*((nx*F9.t.x+ny*F9.t.y+nz*F9.t.z)*sgT<0?-1:1); /* les deux diagonales du quartier ; tournée vers celui qui regarde la bouche */
         nx/=nl;ny/=nl;nz/=nl;const b9=P.length/3;for(let c=0;c<4;c++){P.push(q[c][0],q[c][1],q[c][2]);N.push(nx,ny,nz);J.push(0,0,0,Math.min(1,.90+.04*(c===1||c===2?r9+1:r9)));}I.push(b9,b9+1,b9+2,b9,b9+2,b9+3);}}
   const g=cyRocheGeo(P,N,J,I);if(typeof memLibere==='function')memLibere(g);
-  const m=new THREE.Mesh(g,cyMonuMats().b);m.name='tube';m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);return {s0:iv[0],s1:iv[1],tri:I.length/3};}
+  const m=new THREE.Mesh(g,cyMonuMats().b);m.name='tube';m.userData.jeter=1;m.userData.abri=[iv[0],iv[1]];m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);return {s0:iv[0],s1:iv[1],tri:I.length/3};}
 /* la géométrie d'une pièce en roche de tunnel : aJ en entiers de 16 bits normalisés (rvb au quart, voir CY_TVS) */
 function cyRocheGeo(P,N,J,I){const g=new THREE.BufferGeometry(),u=new Uint16Array(J.length);for(let i=0;i<J.length;i++)u[i]=Math.round(Math.max(0,Math.min(1,J[i]))*65535);
   g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('aJ',new THREE.BufferAttribute(u,4,true));g.setIndex(I);g.computeBoundingSphere();return g;}
@@ -30624,7 +30634,7 @@ function cyPontGeo(T){const P=T.P,NR=16,pos=[],idx=[],rg=mulberry32(0xB0A7E5);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g;}
 function cyToits(){CY.toitsN=0;const L9=CY.toits;if(!L9||!L9.length||!CY.grp||!CY.S)return;const M9=cyMonuMats();
   for(const T of L9){let g=null;try{g=T.t==='bouchon'?cyBouchonGeo(T):T.t==='galerie'?cyGalerieGeo(T):T.t==='pont'?cyPontGeo(T):null;}catch(e){console.warn('canyon : ouvrage',T.t,e);}
-    if(!g)continue;const m=new THREE.Mesh(T.t==='pont'?g:cyPlein(g),T.t==='pont'?M9.a:M9.b);m.name='ouvrage '+T.t;m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);CY.toitsN++;}}
+    if(!g)continue;const m=new THREE.Mesh(T.t==='pont'?g:cyPlein(g),T.t==='pont'?M9.a:M9.b);m.name='ouvrage '+T.t;m.userData.jeter=1;if(T.t!=='pont')m.userData.abri=[T.s0,T.s1];m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);CY.toitsN++;}}
 /* EN VOL : la roche des ouvrages tue (canyonHeurt, cinq points de la caisse) — un rejet par boîte, puis le repère de la route au plus près */
 const CY_V3O={};
 function cyToitHeurt(p){const L9=CY.toits;if(!L9||!L9.length||!CY.S)return false;const S=CY.S,RH=ROAD_HALF,TH=THICK;

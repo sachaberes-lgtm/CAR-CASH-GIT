@@ -134,7 +134,7 @@ function cyVouteRoche(iv){const V=CY_VOU,len=iv[1]-iv[0];if(!(len>60)||!CY.grp)r
         ax=u[0]-w[0],ay=u[1]-w[1],az=u[2]-w[2],bx=z[0]-v[0],by=z[1]-v[1],bz=z[2]-v[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const nl=(Math.hypot(nx,ny,nz)||1)*((nx*F9.t.x+ny*F9.t.y+nz*F9.t.z)*sgT<0?-1:1); /* les deux diagonales du quartier ; tournée vers celui qui regarde la bouche */
         nx/=nl;ny/=nl;nz/=nl;const b9=P.length/3;for(let c=0;c<4;c++){P.push(q[c][0],q[c][1],q[c][2]);N.push(nx,ny,nz);J.push(0,0,0,Math.min(1,.90+.04*(c===1||c===2?r9+1:r9)));}I.push(b9,b9+1,b9+2,b9,b9+2,b9+3);}}
   const g=cyRocheGeo(P,N,J,I);if(typeof memLibere==='function')memLibere(g);
-  const m=new THREE.Mesh(g,cyMonuMats().b);m.name='tube';m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);return {s0:iv[0],s1:iv[1],tri:I.length/3};}
+  const m=new THREE.Mesh(g,cyMonuMats().b);m.name='tube';m.userData.jeter=1;m.userData.abri=[iv[0],iv[1]];m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);return {s0:iv[0],s1:iv[1],tri:I.length/3};}
 /* la géométrie d'une pièce en roche de tunnel : aJ en entiers de 16 bits normalisés (rvb au quart, voir CY_TVS) */
 function cyRocheGeo(P,N,J,I){const g=new THREE.BufferGeometry(),u=new Uint16Array(J.length);for(let i=0;i<J.length;i++)u[i]=Math.round(Math.max(0,Math.min(1,J[i]))*65535);
   g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('aJ',new THREE.BufferAttribute(u,4,true));g.setIndex(I);g.computeBoundingSphere();return g;}
