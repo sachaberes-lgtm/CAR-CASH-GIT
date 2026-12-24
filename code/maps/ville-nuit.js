@@ -206,6 +206,11 @@ const ROUTE_NEUTRE=/[?&]beton=bleu\b/.test(location.search)?0:.85,ROUTE_JOUR_T=[
    sa teinte mais sa chroma est ramenée (`cielSat` à la fin des programmes du ciel : plein, passe lisse, canyon) ; la nuit, l'orbite et le ciel de
    jade ne bougent pas. `?ciel=vif` = avant. */
 const CIEL_DESAT=/[?&]ciel=vif\b/.test(location.search)?0:.5;
+/* ===== LA ROUTE À L'OMBRE, EN ORBITE (2026-12-24, Sacha : « magnifique, tous les graphismes peaufinés ») =====
+   MESURÉ (Terre, Mars, Saturne, graine 7) : dès que la route tourne le dos au soleil, 80 à 99 % de ses pixels sortaient NOIR PUR — plus de surface, des tirets blancs dans le vide. Le béton y recevait
+   pourtant un peu de lumière (,03 à ,05), mais le contraste de l'étalonnage écrase tout ce qui est sous ,07. En orbite seulement, la clarté de niveau du béton monte d'un cran bleu-violet (« la nuit
+   en clair de lune, jamais grise ») : la face à l'ombre se lit, le vide reste noir, la face éclairée ne gagne que quelques pour cent. Une valeur d'uniforme, aucun coût. `?sans=espombre` = avant. */
+const ESP_OMBRE=/[?&]sans=([^&]*,)?espombre(,|&|$)/.test(location.search)?null:[.052,.047,.064];
 function routeTick(){ // le bitume suit le NIVEAU (fondu du portail : LVL.route / LVL.sheen, voir lvlStep)
   renderer.getDrawingBufferSize(_px9);TRAIT_U.uPx.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,_px9.y); // la taille d'un pixel à 1 m (suit le FOV de vol et la résolution adaptative)
   const r=LVL.route;ROAD_U.uLift.value.setRGB(.010+.15*r,.009+.13*r,.016+.16*r); // (Paris) un gris d'asphalte NEUTRE, pas le violet de la nuit // ⚠ l'étalonnage de la pluie écrase le rouge et le vert : la clarté doit être NEUTRE et franche pour se lire (mesuré : (0,0,17) → (2,0,47) avec une clarté bleutée de .05)
@@ -226,6 +231,7 @@ function routeTick(){ // le bitume suit le NIVEAU (fondu du portail : LVL.route 
    if(cm9&&BIO.cur.rtT){const t9=BIO.cur.rtT;ROAD_U.uTeinte.value.r*=t9[0];ROAD_U.uTeinte.value.g*=t9[1];ROAD_U.uTeinte.value.b*=t9[2];} // (continuité) LE BITUME COMMUN : `rtT` corrige la teinte du béton par temps (voir CONTI) — le ciel bleu ×1,5 de saturation le peignait en pervenche
    ROAD_U.uSheen.value*=Math.min(1,w9+b.sheen); // MAT à sec : la brillance d'horizon ne vit que sous la pluie
    ROAD_U.uGlace.value=0;} // … et plus de « bitume glacé » : le béton sec ne renvoie pas le ciel
+  {const eo9=Math.min(1,LVL.espace||0);if(ESP_OMBRE&&eo9>0){const L9=ROAD_U.uLift.value;L9.r+=ESP_OMBRE[0]*eo9;L9.g+=ESP_OMBRE[1]*eo9;L9.b+=ESP_OMBRE[2]*eo9;}} /* (24/12/2026) voir ESP_OMBRE */
   {const kf9=fondBrumeK();if(kf9>0&&FOND_BRUME.dalle>0&&scene.fog){const f=scene.fog.color,fm=Math.max(f.r,f.g,f.b,.02),d=FOND_BRUME.dalle*kf9,L9=ROAD_U.uLift.value; /* (2026-11-13) LA DALLE QUI SE LIT, dans les maps fermées : voir FOND_BRUME */
    L9.r+=d*(.65+.35*f.r/fm);L9.g+=d*(.65+.35*f.g/fm);L9.b+=d*(.65+.35*f.b/fm);}} /* un gris à peine teinté par l'air du lieu, comme la clarté de niveau */
 }

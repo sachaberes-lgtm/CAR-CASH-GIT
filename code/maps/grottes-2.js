@@ -230,11 +230,32 @@ const GRT_COUCHES=!GRT_DSC.strates?'':'if(uProf.x>uProf.y){float hb=vW.y/'+GRT_D
   'vec3 geo=dq<1.?mix(vec3(.62,.43,.27),vec3(.60,.56,.48),dq):dq<2.?mix(vec3(.60,.56,.48),vec3(.35,.37,.42),dq-1.):mix(vec3(.35,.37,.42),vec3(.17,.18,.24),dq-2.);'+
   'geo*=mix(vec3(1.),vMur/max(.05,dot(vMur,vec3(.3333))),.35)*(mod(ib,2.)<.5?1.08:.84)*(.9+.2*hs)*(.88+.2*fc);'+
   'alb=mix(alb,geo,.62*wd);float w9=fwidth(hb);gs=.38*wd*(1.-smoothstep(.02,.05+w9*1.5,min(fb,1.-fb)))*(1.-smoothstep(.12,.3,w9));}';
+/* ===== LE GRAIN DE LA ROCHE ET LES FILONS EFFILÉS (2026-12-24, Sacha : « tous les graphismes peaufinés ») =====
+   · LE GRAIN : de près, une paroi n'était que grands triangles lisses. UNE tuile de roche (256 × 256, 22 m : des éclats de pierre taillée de 3 et 1,5 m, couchés comme les strates, et leur sable ; peinte une fois) se pose sur la facette, projetée selon
+     l'axe qui lui fait face : le rouge module la teinte, le vert et le bleu (la pente) penchent la normale, si bien que la lanterne, les torches et les phares accrochent le relief. Les mipmaps
+     l'effacent au loin et elle s'éteint avant 190 m : rien ne scintille. Une lecture par pixel de roche, aucun appel, aucun triangle. Ordinateur seulement. `?sans=grograin` = avant.
+   · LES FILONS : la zone d'un filon était un cube de 31 m tiré au hasard, qui le tranchait net (des virgules jaunes coupées au couteau). La zone est maintenant une somme de trois ondes : le filon
+     s'élargit, s'affine et se perd dans la pierre ; son tracé est nerveux, et chaque facette le renvoie à sa façon. `?sans=grofilons` = avant.
+   · LA ROCHE MOUILLÉE : même défaut, des cubes de 22 m : le reflet de la lanterne s'arrêtait net, en grands carrés pâles sur la paroi. Ses plaques ont maintenant un bord fondu, aussi étendues qu'avant
+     (la moitié de la roche ; presque toute la glace). `?sans=gromouille` = avant.
+   · LE TON DES STRATES change maintenant AU joint sombre entre deux couches (il changeait tous les 7 m, entre les joints : une marche droite en travers des facettes). `?sans=grostrate` = avant. */
+const GRT_SANS=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(location.search);};
+const GRT_GRAIN={on:!ALLEGE&&!TEL_NATIF&&renderer.capabilities.isWebGL2&&!GRT_SANS('grograin'),tex:null,ms:0},GRT_FILON=!GRT_SANS('grofilons'),GRT_MOUILLE=!GRT_SANS('gromouille'),GRT_STRATE=!!GRT_DSC.strates&&!GRT_SANS('grostrate');
+function grtGrainTex(){if(GRT_GRAIN.tex)return GRT_GRAIN.tex;const t0=performance.now(),N=256,R9=mulberry32(0x9A0C4E),A=new Float32Array(N*N*3);
+  const eclats=function(gx,gy,kt,kp,ka){const P=new Float32Array(gx*gy*5);for(let k=0;k<gx*gy;k++){P[k*5]=(k%gx+.12+.76*R9())/gx;P[k*5+1]=((k/gx|0)+.12+.76*R9())/gy;P[k*5+2]=R9()-.5;P[k*5+3]=R9()-.5;P[k*5+4]=R9()-.5;} /* un éclat : son centre, son ton, sa pente */
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=(x+.5)/N,v=(y+.5)/N,cx=u*gx|0,cy=v*gy|0;let d1=9,d2=9,q=0;
+      for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const k=((cy+b+gy)%gy)*gx+(cx+a+gx)%gx;let dx=Math.abs(P[k*5]-u),dy=Math.abs(P[k*5+1]-v);if(dx>.5)dx=1-dx;if(dy>.5)dy=1-dy;dx*=gx;dy*=gy;const d=dx*dx+dy*dy;if(d<d1){d2=d1;d1=d;q=k;}else if(d<d2)d2=d;}
+      const o=(y*N+x)*3,ar=Math.max(0,1-(Math.sqrt(d2)-Math.sqrt(d1))*N/gx/2.6);A[o]+=P[q*5+2]*kt-ar*ka;A[o+1]+=P[q*5+3]*kp;A[o+2]+=P[q*5+4]*kp;}}; /* ar : l'arête entre deux éclats, un trait plus sombre de deux points */
+  eclats(4,7,.10,.42,.08);eclats(9,15,.15,.40,.06);for(let k=0;k<N*N;k++)A[k*3]+=(R9()-.5)*.07;                       /* les gros éclats, les petits, puis le sable */
+  const m=[0,0,0],D=new Uint8Array(N*N*4);for(let k=0;k<N*N*3;k++)m[k%3]+=A[k]/(N*N);
+  for(let k=0;k<N*N;k++){for(let c=0;c<3;c++)D[k*4+c]=Math.max(0,Math.min(255,Math.round(128+(A[k*3+c]-m[c])*200)));D[k*4+3]=255;}
+  const t=new THREE.DataTexture(D,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;
+  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;GRT_GRAIN.ms=Math.round(performance.now()-t0);return (GRT_GRAIN.tex=t);}
 const GRT_VS=['attribute vec4 aF;attribute vec4 aL;uniform vec3 uMur[6],uSol[6];varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_vertex>',
   'void main(){vec4 wp=modelMatrix*vec4(position,1.);vW=wp.xyz;vF=aF;vL=aL;int s=int(aF.y+.5);vMur=uMur[s];vSol=uSol[s];vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');
-const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGlint,uIce;uniform vec3 uAmb,uTorchC,uLantC,uLantP;uniform vec2 uLacW;uniform float uPhR;uniform vec4 uProf;uniform vec3 uJour;','varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_fragment>',FG_BRUIT,HLW_GLSL,
+const GRT_FS=[(GRT_GRAIN.on?'uniform sampler2D tGrain;\n':'')+'uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGlint,uIce;uniform vec3 uAmb,uTorchC,uLantC,uLantP;uniform vec2 uLacW;uniform float uPhR;uniform vec4 uProf;uniform vec3 uJour;','varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_fragment>',FG_BRUIT,HLW_GLSL,
   'void main(){',
-  '  vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(n,cameraPosition-vW)<0.)n=-n;', // la FACETTE
+  '  vec3 dX9=dFdx(vW),dY9=dFdy(vW),n=normalize(cross(dX9,dY9));if(dot(n,cameraPosition-vW)<0.)n=-n;', // la FACETTE
   /* (2026-11-14, optimisation de la grotte) LE FOND DE LA BRUME SANS CALCUL : au-delà de fogFar (en profondeur, donc aussi en distance) le pixel vaut EXACTEMENT la brume
      (mix(…, 1) et l'éclat éteint à fogFar, voir la fin) — on le rend tout de suite. ?sans=brumefin : comme avant */
   GRT_OPT.brumefin?'  #ifdef USE_FOG\n  if(fogDepth>=fogFar){gl_FragColor=vec4(fogColor,1.);return;}\n  #endif':'',
@@ -244,16 +265,16 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   /* (2026-11-13, LA DESCENTE SE VOIT — voir GRT_DSC) dp : la profondeur du fragment, 0 à la bouche, 1 au point le plus bas de la route · gs : le joint sombre entre deux couches de roche */
   '  float dp=clamp((uProf.x-vW.y)/max(1.,uProf.x-uProf.y),0.,1.),gs=0.;',
   '  if(lk>.5){float wl=lk>1.5?uLacW.y:uLacW.x;mt=vW.y<wl+.9?(lk>1.5?2.:1.):(mt>.5&&mt<2.5?0.:mt);}',
-  '  if(mt<.5){float up=smoothstep(.45,.85,n.y),st=fh2(vec2(floor(vW.y*.14),sal*3.1));alb=mix(vMur,vSol,up)*(.84+.24*st)*(.88+.2*fc);'+GRT_COUCHES+'alb=mix(alb,mix(vec3(.46,.70,.84),vec3(.86,.95,1.),up)*(.84+.24*st)*(.88+.2*fc),uIce);alb*=1.-gs;em+=vec3(.7,.9,1.)*pow(max(0.,sin(uTime*1.5+fc*40.)),20.)*uIce*.35*step(.7,fc);', /* GLACE : bleu glacé, sols givrés, paillettes de givre */ // la ROCHE : la paroi, le sol, les strates
+  '  if(mt<.5){float up=smoothstep(.45,.85,n.y),st=fh2(vec2(floor('+(GRT_STRATE?'vW.y/'+GRT_DSC.couche.toFixed(1):'vW.y*.14')+'),sal*3.1));alb=mix(vMur,vSol,up)*(.84+.24*st)*(.88+.2*fc);'+GRT_COUCHES+'alb=mix(alb,mix(vec3(.46,.70,.84),vec3(.86,.95,1.),up)*(.84+.24*st)*(.88+.2*fc),uIce);alb*=1.-gs;em+=vec3(.7,.9,1.)*pow(max(0.,sin(uTime*1.5+fc*40.)),20.)*uIce*.35*step(.7,fc);', /* GLACE : bleu glacé, sols givrés, paillettes de givre */ // la ROCHE : la paroi, le sol, les strates
   '    if(sal>4.5)em=vec3(.10,.85,.95)*step(.8,fc)*up*.7*uEmi*(.3+.7*pow(.5001+.4999*sin(uTime*2.2-length(vW.xz)*.02+fc*6.),3.));', // le SCULK : des plaques du sol des abysses qui battent en cyan
   '    else if(sal>.5&&sal<1.5)em=vec3(.35,.95,.25)*step(.84,fc)*up*.22*uEmi;', // la mousse qui luit par plaques
   /* LES FILONS (embellir, 2026-10-24) : des lignes de minerai qui courent sur les parois et les voûtes (jamais le sol) — l'isoligne d'une onde plane tordue (aucun bruit, ~30 opérations),
      par zones de ~30 m, qui s'élargit avec la distance (fwidth : pas de scintillement de pixel) et s'efface avant 420 m ; ils scintillent par bandes qui montent le long de la paroi.
      La couleur du filon suit la salle (or, or, rose, miel, braise, rose) — écrite ici, en constantes : aucun varying de plus (les vieux GPU en ont 8) */
   '    if(uVein>.001){vec3 q=vW*.05,vv=sal<1.5?vec3(1.,.73,.29):sal<2.5?vec3(1.,.40,.78):sal<3.5?vec3(1.,.70,.32):sal<4.5?vec3(1.,.50,.10):vec3(1.,.30,.78);',
-  '      float w1=sin(q.x*.7+q.y*1.9-q.z*.5+sin(q.z*1.2+q.y*.8)*.8+sal*2.3),zn=step(.7,fh3(floor(vW*.032)+sal*3.));',
-  '      float fv=zn*(1.-up)*(1.-smoothstep(0.,.13+fwidth(w1)*1.6,abs(w1)))*(1.-smoothstep(160.,420.,length(cameraPosition-vW)));',
-  '      float gl=pow(max(0.,sin(uTime*1.9+vW.y*.21+fc*30.)),14.);alb=mix(alb,vv*.4,fv*.7);em+=vv*fv*(.3+.45*gl*uGlint)*uVein;}}',
+  (GRT_FILON?'      q+=.075*sin(q.zxy*5.7+1.3)+.026*sin(q.yzx*14.3);':'')+'      float w1=sin(q.x*.7+q.y*1.9-q.z*.5+sin(q.z*1.2+q.y*.8)*.8+sal*2.3),zn='+(GRT_FILON?'sin(q.x*1.7+q.y*.9+sal*1.7)+sin(q.z*1.5-q.y*1.3+sal*.9)+sin((q.x+q.z)*.8+q.y*.7+2.);':'step(.7,fh3(floor(vW*.032)+sal*3.));'),
+  '      float fv='+(GRT_FILON?'smoothstep(.55,1.15,zn)*(1.-up)*(1.-smoothstep(0.,.11*smoothstep(.55,2.2,zn)+fwidth(w1)*1.6,abs(w1)))':'zn*(1.-up)*(1.-smoothstep(0.,.13+fwidth(w1)*1.6,abs(w1)))')+'*(1.-smoothstep(160.,420.,length(cameraPosition-vW)));',
+  '      float gl=pow(max(0.,sin(uTime*1.9+vW.y*.21+fc*30.)),14.);alb=mix(alb,vv*'+(GRT_FILON?'.55,fv*.85);em+=vv*fv*(.10+.24*fc*fc':'.4,fv*.7);em+=vv*fv*(.3')+'+.45*gl*uGlint)*uVein;}}',
   /* LA LAVE (2026-11-01, reprise de la HOULE de l'eau des Pics de Jade — jMerH, une somme de sinus) : le lac est plat (le maillage ne bouge pas,
      la grotte ne recreuse rien à chaque image), mais sa croûte se soulève et s'affaisse comme la houle de Jade, en bien plus lent et lourd ; le
      dégradé lisse de l'eau devient des PALIERS nets (la croûte qui se fige par plaques) — moins fluide, plus visqueux. */
@@ -296,10 +317,13 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   /* LE RIVAGE ROUGEOIE (2026-11-10, remplace la matière MAGMA posée par triangle) : dans la salle de lave, la roche, la concrétion et le basalte rougissent et luisent par la HAUTEUR au-dessus du lac (11 m) — un dégradé continu, des taches douces (bruit lissé), plus de facettes allumées au hasard */
   '  if(sal>3.5&&sal<4.5&&uLacW.x>-1e4&&(mt<.5||(mt>9.5&&mt<11.5))){float hh=max(0.,vW.y-uLacW.x),heat=1.-smoothstep(0.,11.,hh);if(heat>.002){alb=mix(alb,mix(vec3(.16,.05,.04),vec3(.30,.42,.55),uIce),heat*.75);em+=mix(vec3(1.,.38,.06),vec3(.45,.78,1.),uIce)*heat*heat*(.2+.95*fn3(vW*.05+vec3(0.,uTime*.03,0.)))*1.1*uLav*(.82+.18*sin(uTime*2.+fc*8.));}}',
   '  alb=mix(alb,alb*vec3(.88,.98,1.08)+vec3(.03,.05,.07),uIce);', /* GLACE : tout se refroidit */
+  GRT_GRAIN.on?['  if(mt<.5||(mt>9.5&&mt<11.5)){float kd=1.-smoothstep(70.,190.,length(cameraPosition-vW));if(kd>0.){vec3 a9=abs(n);bool ay=a9.y>max(a9.x,a9.z),ax=a9.x>a9.z;', /* l'axe qui fait face à la facette */
+    '    vec3 t9=texture2DGradEXT(tGrain,(ay?vW.xz:ax?vW.zy:vW.xy)*.0455,(ay?dX9.xz:ax?dX9.zy:dX9.xy)*.0455,(ay?dY9.xz:ax?dY9.zy:dY9.xy)*.0455).rgb-.502;',
+    '    alb*=1.+t9.r*1.25*kd;vec2 r9=t9.gb*(1.27*kd);n=normalize(n+(ay?vec3(r9.x,0.,r9.y):ax?vec3(0.,r9.y,r9.x):vec3(r9,0.)));}}'].join('\n'):'',
   '  float ao=vF.z/255.,key=.6+.4*max(0.,dot(n,vec3(.3,.86,.41)));',
   '  vec3 dl=uLantP-vW;float d2=dot(dl,dl),lam=max(0.,dot(n,dl))*inversesqrt(d2+1.);vec3 Lc=uLantC*uLant*(.25+.75*lam)/(1.+d2/1600.);',
   /* L'HUMIDITÉ (embellir) : des plaques de roche mouillée qui brillent quand les phares passent (le reflet de la lanterne sur les facettes) — le détail vivant, sans calcul côté processeur ; le vieux téléphone ne la paie pas (uVein = 0) */
-  '  if(mt<.5&&uVein>.001&&uLant>.01){vec3 Hh=normalize(normalize(cameraPosition-vW)+normalize(dl));float wm=step(mix(.5,.12,uIce),fh3(floor(vW*.045)+sal*5.))*(1.-.6*smoothstep(.45,.85,n.y));',
+  '  if(mt<.5&&uVein>.001&&uLant>.01){vec3 Hh=normalize(normalize(cameraPosition-vW)+normalize(dl));'+(GRT_MOUILLE?'vec3 m9=vW*.09;float wm=smoothstep(-.55,.75,sin(m9.x*1.3+m9.y*.7+sal)+sin(m9.y*1.1-m9.z*1.2+sal*1.7)+sin(m9.z*.9+m9.x*.6+m9.y*.5+4.)+1.3*uIce)':'float wm=step(mix(.5,.12,uIce),fh3(floor(vW*.045)+sal*5.))')+'*(1.-.6*smoothstep(.45,.85,n.y));',
   '    em+=uLantC*pow(max(dot(n,Hh),0.),30.)*wm*uLant*.7/(1.+d2/2200.);}',
   /* (LA DESCENTE SE VOIT) L'AIR S'ÉTEINT : on retire de la lumière du lieu une part de l'AIR de la salle (GRT_AMB, cuit avec elle) qui grandit avec la profondeur — les torches, la lave, les baies, les capteurs, les gemmes restent entiers.
      LE JOUR DE LA BOUCHE : une lumière froide d'en haut (uJour, selon le temps) sur les premiers mètres de la descente. */
@@ -328,7 +352,7 @@ const GRT_PART_GLACE={c:[.85,.95,1],v:[0,-3,0],w:2.5,z:.34,k:.9}; /* GLACE : de 
 try{Object.assign(PAL.B,{grottePart:[380,560,700]});}catch(e){}
 const GRT_MATS={roche:null,part:null},GRT_FX={part:null,p:null};
 function grtMats(){if(GRT_MATS.roche)return GRT_MATS;
-  const m=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),GRT_U),vertexShader:GRT_VS,fragmentShader:GRT_FS,fog:true,side:THREE.DoubleSide,extensions:{derivatives:true}});
+  const m=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),GRT_U,GRT_GRAIN.on?{tGrain:{value:grtGrainTex()}}:null),vertexShader:GRT_VS,fragmentShader:GRT_FS,fog:true,side:THREE.DoubleSide,extensions:{derivatives:true}});
   m.dispose=function(){};GRT_MATS.roche=m; // jamais libérée : un seul jeu pour toutes les grottes
   const p=new THREE.ShaderMaterial({uniforms:Object.assign({uTime:GRT_U.uTime},GRT_PU),vertexShader:GRT_PART_VS,fragmentShader:GRT_PART_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
   p.dispose=function(){};GRT_MATS.part=p;return GRT_MATS;}
