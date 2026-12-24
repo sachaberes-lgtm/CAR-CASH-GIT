@@ -17367,10 +17367,9 @@ const kick=new THREE.DirectionalLight(0xff3d9e,.20);kick.position.set(-520,260,4
    L'ordinateur n'est pas touché, même lent (ni l'enveloppe, ni la file : GUI.on est faux, les fonctions du contexte restent celles du navigateur ; voir TEL_PUCE). Sans KHR_parallel_shader_compile : rien non plus.
    `?sans=guichet` : comme avant. `?guichet=N` : N programmes en vol (1 à 8). `dbgGuichet()` : l'état. La boîte noire : ligne « guichet ». */
 /* (TEL_PUCE : le vrai téléphone, ou l'ordinateur qui le joue pour un banc — défini dans rendu/palier-appareil.js, avec la relance douce) */
-const PAQ_ORDI=CHARGE_ORDI&&!TEL_PUCE&&/[?&]avec=([^&]*,)?menudabord(,|&|$)/.test(location.search); /* (2026-12-24) l'ordinateur prend les paquets du téléphone — voir LES PAQUETS À L'ORDINATEUR, moteur/charge-ordi.js */
-const GUI={on:(TEL_PUCE||PAQ_ORDI)&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
-  K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:PAQ_ORDI?8:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
-  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:PAQ_ORDI?40:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
+const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
+  K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
+  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
   n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
@@ -17437,7 +17436,7 @@ const GUI_KFIXE=/[?&]guichet=\d\b/.test(location.search);
 function guichetK(){return GUI_KFIXE||!GUI.appris&&GUI.ms>=80?GUI.K:GUI.ms<50?Math.max(GUI.K,4):GUI.ms<80?Math.max(GUI.K,3):GUI.K;}
 function guichetPause(ms){GUI.pause=Math.max(GUI.pause,performance.now()+ms);guichetVeille();return !GUI.vol.length;} /* le guichet n'envoie plus rien pendant `ms` : ce qui est en vol finit, puis la puce est au repos — pour une LECTURE DE PIXELS (une photo : readPixels attend elle aussi la file de la puce ; MESURÉ au banc : 564 ms dans readRenderTargetPixels avec 2 programmes en vol). Rend vrai si plus rien n'est en vol */
 function guichetPompe(now){ /* envoyer ce qui attend, GUI.K en vol au plus — jamais tant qu'il reste une première lecture à faire (elle se fait la puce au repos) */
-  if((GUI.lire.length&&!PAQ_ORDI)||now<GUI.pause)return; /* (2026-12-24) l'ordinateur compile à côté : une lecture n'y attend pas ce qui est en vol */
+  if(GUI.lire.length||now<GUI.pause)return;
   let C=null;const rm=guichetRangMax(now),K=guichetK();
   while(GUI.vol.length<K&&GUI.file.length){let i=0,e9=-1;
     if(GUI.essD&&!GUI.ouvert)for(let k=0;k<GUI.file.length;k++){const q9=GUI.file[k].q;if(q9==='passes'||q9==='menu'){e9=k;break;}} /* (2026-12-16, lot H) avant le menu, l'INDISPENSABLE d'abord (guichetEssentiel) : sans cela, ce qu'une vraie image fait passer devant (guichetDevant : les nuages, les fruits) partait avant les passes et la caisse — MESURÉ au banc à 1 s par programme : le dernier indispensable était lié le dernier */
@@ -17520,7 +17519,7 @@ function guichetTic(){ /* (à chaque image de la boucle, et par sa propre veille
     if(GUI.vol.length)GUI.vol[0].t0=Math.max(GUI.vol[0].t0,Math.min(n2,x.t0+GUI.ms)); /* le suivant n'a commencé qu'à la fin de celui-ci (file unique) */
     if(d>4)break;}
   /* 2. la première lecture de ce qui est fini, la puce au repos : une par passage (12 ms de lectures rapides au plus) */
-  if((PAQ_ORDI||!GUI.vol.length)&&GUI.lire.length&&!(douce&&performance.now()<GUI.tQ)){const a=performance.now();GUI.qDu=false;do{guichetLit(GUI.lire.shift());}while(GUI.lire.length&&performance.now()-a<12);} /* (lot J) pas de lecture non plus pendant un recul */
+  if(!GUI.vol.length&&GUI.lire.length&&!(douce&&performance.now()<GUI.tQ)){const a=performance.now();GUI.qDu=false;do{guichetLit(GUI.lire.shift());}while(GUI.lire.length&&performance.now()-a<12);} /* (lot J) pas de lecture non plus pendant un recul */
   /* 3. les suivants */
   guichetPompe(performance.now());
   if(guichetRepos()){GUI.tTic=-1e9;GUI.qDu=false;if(GUI.n>GUI.note+8)guichetNote();}}
@@ -26628,7 +26627,7 @@ function prebTabDe(k){return k==='trackMeshes'?trackMeshes:k==='PISTE_LOD'?PISTE
 function prebChampsDe(piste){ // les champs de module qu'écrit la construction de la route : toutes les maps, plus ceux de la génération de CETTE map
   const L9=[[TORD,['on','N','ctrl0','seed','info','pente','murs']],[JADE,['flank','ligne']],[LIGNE_PER,['v']]];
   if(piste==='jade')L9.push([JADE,['Q','mk']]); /* (2026-10-20) mk : les modules de la vallée */
-  else if(piste==='canyon')L9.push([CY,['Q','rmin','sep','hz','murN','murI']]); // (+ hz : LE CANYON AU HASARD)
+  else if(piste==='canyon')L9.push([CY,['Q','rmin','sep','hz','murN','murI','gab']]); // (+ hz : LE CANYON AU HASARD) · (2026-12-25) + gab : les gabarits de la route, écrits par genCanyon comme les autres — la piste d'avance les laissait dans l'état vivant
   else if(piste==='dunes')L9.push([DN,['Q','rmin','sep','hz','gp','fe']]); // (2026-10-18) LES DUNES D'OR (+ hz : LES DUNES AU HASARD · + fe : les vagues de LA ROUTE CONTINUE)
   else if(piste==='banquise')L9.push([BANQ,['Q','cas','spi','axe','plan','pres','essais']]); // (2026-10-19) axe, plan, pres, essais : LE GLACIER AU HASARD (l'axe tourne les aurores)
   else if(piste==='grotte')L9.push([GROTTE,['Q','salles','sTot','conflits','croise']]); // (2026-10-18) LES PROFONDEURS
@@ -64056,7 +64055,7 @@ function paqMenuPret(){return PAQ.stable>=2&&lierPretRang(0);} /* (introPrete) l
 function paqChauffeTour(){ /* (engChauffe) vrai : une étape de chauffe peut tourner à cette image */
   const t=performance.now();
   if((!CHAUFFE_R.tMenu&&!!document.getElementById('splash'))||denseActif())return false; /* le menu n'est pas encore là : ni sous le serpent, ni pendant le film — (lot 8, filet) sans cc:revele mais le voile d'accueil retiré : le menu est là */
-  if(!CHO.dense&&t-PAQ.tPas<PAQ_PAS)return false; /* une étape toutes les 100 ms au plus (chacune bâtit ses objets : du calcul) */
+  if(t-PAQ.tPas<PAQ_PAS)return false; /* une étape toutes les 100 ms au plus (chacune bâtit ses objets : du calcul) */
   if(PAQ.course&&t-GUI.tTouche<GUI_REPOS)return false; /* le reste : au repos seulement */
   PAQ.tPas=t;PAQ.pas++;return true;}
 function paqOrdre(n){ /* l'ordre des étapes de chauffeDivers sous les paquets : d'abord ce que la première course demande (CHAUFFE_PAQ), puis le reste, dans l'ordre d'avant */
