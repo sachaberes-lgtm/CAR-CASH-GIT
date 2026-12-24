@@ -76,10 +76,13 @@ function nuage8Calc(B, base, top, N, opt) {
       if (i < 0 || j < 0 || k < 0 || i >= NRX || j >= NRY || k >= NRZ) return false;
       const st = rstate(i, j, k); if (st === 1) return false; if (st === 2) return true;
       const l = RL[i + NRX * (j + NRY * k)], s = hv * (1 << l); return cellSolid(l, Math.floor((x - gx0) / s), Math.floor((y - gy0) / s), Math.floor((z - gz0) / s)); };
-    const VP = [], VN = [], VC = [], VI = [], VQ = [], DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], QQ = [[-1, -1], [1, -1], [1, 1], [-1, 1]], eps = hv * .25;
+    const VP = [], VN = [], VC = [], VI = [], VQ = [], DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], QQ = [[-1, -1], [1, -1], [1, 1], [-1, 1]], eps = hv * .25, dm = hv * .5, oc = VX.oc || 0, co = (VX.co || 0) * hv, OG = [gx0, gy0, gz0], gri = function (P) { if (co) for (let a = 0; a < 3; a++) P[a] = OG[a] + Math.round((P[a] - OG[a]) / hv) * hv; }; /* (24/12/2026) co : ce dont une face déborde sur ses voisines ; gri : le coin posé sur la grille */
     const quad = function (cx, cy, cz, ax, sg, hs9, cu, cw, hu, hw, nn, md) { const u = (ax + 1) % 3, w = (ax + 2) % 3, b0 = VP.length / 3;
-      for (const q of QQ) { const P = [cx, cy, cz]; P[ax] += sg * hs9; P[u] += cu + q[0] * hu; P[w] += cw + q[1] * hw; VP.push(P[0], P[1], P[2]); VN.push(nn[0], nn[1], nn[2]); VC.push(md[0], md[1], md[2]); VQ.push(ax, sg); }
-      if (sg > 0) VI.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3); else VI.push(b0, b0 + 2, b0 + 1, b0, b0 + 3, b0 + 2); };
+      const O9 = []; for (const q of QQ) { const P = [cx, cy, cz]; P[ax] += sg * hs9; P[u] += cu + q[0] * hu; P[w] += cw + q[1] * hw; gri(P); let o = 1;
+        if (oc) { const D = P.slice(); D[ax] += sg * dm; D[u] += q[0] * dm; D[w] -= q[1] * dm; const a = solidAt(D[0], D[1], D[2]); D[u] -= 2 * q[0] * dm; D[w] += 2 * q[1] * dm; const b = solidAt(D[0], D[1], D[2]); D[u] += 2 * q[0] * dm; o = 1 - oc * (a && b ? 3 : a + b + solidAt(D[0], D[1], D[2])); } /* (24/12/2026) LES CREUX (N8_CREUX) : ce coin est-il au pied d'un cube voisin ? */
+        O9.push(o); P[u] += q[0] * co; P[w] += q[1] * co; VP.push(P[0], P[1], P[2]); VN.push(nn[0], nn[1], nn[2]); VC.push(md[0] * o, md[1], md[2]); VQ.push(ax, sg); }
+      const d9 = O9[0] + O9[2] < O9[1] + O9[3] ? 1 : 0, i1 = b0 + d9, i2 = b0 + 1 + d9, i3 = b0 + 2 + d9, i4 = b0 + (3 + d9) % 4; /* la diagonale passe par les deux coins clairs : l'ombre reste dans son coin */
+      if (sg > 0) VI.push(i1, i2, i3, i1, i3, i4); else VI.push(i1, i3, i2, i1, i4, i3); };
     const e1 = hv * .6;
     for (let k = 0; k < NRZ; k++) for (let j = 0; j < NRY; j++) for (let i = 0; i < NRX; i++) {
       if (rstate(i, j, k) !== 3) continue;
@@ -103,6 +106,7 @@ function nuage8Calc(B, base, top, N, opt) {
     const nvv = VP.length / 3, idxv = nvv < 65535 ? new Uint16Array(VI) : new Uint32Array(VI);
     /* (2026-10-21, Léo : « couche par-dessus les cubes, pas gonflé, embrasse la forme des cubes ») LA PEAU : les MÊMES faces que les cubes, décalées de 7 % de cube le long de leur normale de face (une pellicule collée sur chaque marche,
        qui en épouse tous les angles), avec les normales lissées du corps (elle luit comme un vernis) — plus de surface lisse gonflée */
+    if (VX.fond) return { pos: new Float32Array(VP), nor: new Float32Array(VN), col: new Float32Array(VC), idx: idxv, vit: null, fant: null, skin: null }; /* (24/12/2026) la peau est dans le corps (N8_PEAUF) : son maillage n'existe plus */
     const off = hv * (VX.skin == null ? .07 : VX.skin), sp = new Float32Array(VP.length);
     for (let i = 0; i < nvv; i++) { const ax = VQ[i * 2], sg = VQ[i * 2 + 1]; sp[i * 3] = VP[i * 3]; sp[i * 3 + 1] = VP[i * 3 + 1]; sp[i * 3 + 2] = VP[i * 3 + 2]; sp[i * 3 + ax] += sg * off; }
     return { pos: new Float32Array(VP), nor: new Float32Array(VN), col: new Float32Array(VC), idx: idxv, vit: null, fant: null, skin: { pos: sp, nor: new Float32Array(VN), idx: idxv.slice() } };
@@ -448,13 +452,47 @@ const N8_TRAME=!/[?&]nuages=fondus\b/.test(location.search);
 /* (24/12/2026, grande optimisation, Sacha : « des petits bugs de lumière, des visuels ») LE NUAGE LOINTAIN SE DISSOUT DANS LE CIEL, IL NE DEVIENT PLUS UNE SILHOUETTE. Par temps bouché la brume finit
    près (orage 660 m, pluie 1,9 km) et elle a SA couleur, qui n'est pas celle du ciel derrière : un nuage passé la moitié de la brume était un aplat bleu vif (orage) ou rouge (pluie), sans aucun
    relief, collé sur un ciel lilas ; et il disparaissait d'un coup en passant derrière elle (rendu/brume-loin.js). Il perd maintenant ses points (la trame) à mesure que la brume le mange :
-   plus rien au moment où il serait un aplat. Des points jetés, donc moins de travail pour la puce. Rien ne change quand la brume finit au-delà de 2,6 km (tous les beaux temps). `?sans=nubrume` = avant. */
-const N8_BRUME=/[?&]sans=[^&]*nubrume/.test(location.search)?'':['#ifdef USE_FOG','  a*=1.-smoothstep(.42,.82,smoothstep(fogNear,fogFar,fogDepth))*(1.-smoothstep(2000.,2600.,fogFar));','#endif'].join('\n');
+   plus rien au moment où il serait un aplat. Des points jetés, donc moins de travail pour la puce. Rien ne change quand la brume finit au-delà de 2,6 km (tous les beaux temps). `?sans=nuloin` = avant (`nubrume` est l'interrupteur de NU_BRUME). */
+const N8_BRUME=/[?&]sans=[^&]*\bnuloin\b/.test(location.search)?'':['#ifdef USE_FOG','  a*=1.-smoothstep(.42,.82,smoothstep(fogNear,fogFar,fogDepth))*(1.-smoothstep(2000.,2600.,fogFar));','#endif'].join('\n');
 /* ===== LES CUBES QUI NE S'OUVRENT PLUS (24/12/2026, session finale, Sacha : « aucun bug, les plus beaux graphismes ») =====
    Le nuage respire : chaque sommet glisse de 1,8 % le long de SA normale. Un cumulus en cubes a une normale par face : deux faces voisines partaient chacune de leur côté, et le ciel passait dans la fente
-   (des tirets et des points sombres sur tous les nuages, jusqu'à 1 m d'ouverture sur les gros). C'est pour les cacher qu'un nuage proche était noyé dans un blanc uni (uPres). Le glissement ne dépend
-   plus que de la POSITION (vers le dehors du nuage) : deux sommets au même endroit bougent pareil, plus de fente ; et le nuage proche garde son relief (N8_PRES). `?sans=nucouture` = avant. */
+   (des tirets et des points sombres sur tous les nuages, jusqu'à 1 m d'ouverture sur les gros). C'est pour les cacher qu'un nuage proche était noyé dans un blanc uni (uPres).
+   Un glissement qui ne dépend que de la position ne suffisait pas (VU en images, matin et orage : des tirets restaient) : un grand cube touche deux ou quatre petits, et le milieu de son arête, qui n'est
+   pas un sommet, ne suit pas une onde courbe. Le nuage respire donc en s'étirant TOUT ENTIER (trois sinus lents, un par axe : un étirement garde les droites droites, aucune arête ne s'ouvre jamais) ;
+   les coins sont posés sur la grille (deux cubes voisins écrivent le même nombre, au bit près) et chaque face déborde de 1 % sur ses voisines (nuage8Calc, opt.vox.co) : le trait d'un pixel que laisse
+   un sommet posé au milieu d'une arête est couvert. Un calcul par sommet de moins qu'avant. `?sans=nucouture` = avant. */
 const N8_COUTURE=!/[?&]sans=[^&]*\bnucouture\b/.test(location.search),N8_PRES=N8_COUTURE?'.5':'.92';
+const N8_SOUFFLE='tr*=1.+vec3(sin(uTps*.33+ph),sin(uTps*.27+ph*1.3+2.),sin(uTps*.21-ph+4.))*.012;'; /* le souffle du nuage entier : le corps et la peau prennent le même */
+/* ===== LA PEAU DANS LE CORPS (24/12/2026, session finale, « les plus beaux graphismes possibles […] très peu de chauffe ») =====
+   VU (toutes les météos) : des hachures et des points sombres sur les faces, des liserés clairs à chaque marche, qui clignotent dès qu'on roule. La peau (nuages-casses.js) redessinait TOUT le nuage une
+   2e fois, 7 % de cube devant lui : à 600 m c'est plus fin que ce que la profondeur distingue (0,2 m), et elle ne respirait pas avec lui — les deux surfaces se battaient. C'était en plus la moitié des
+   triangles des nuages, mélangés par-dessus. Son vernis (la même lumière, le même voile laiteux, plus épais au bord) se calcule maintenant dans le corps, au même pixel : la même teinte, plus de seconde
+   surface, plus de combat, moitié moins de triangles et d'appels pour les nuages, un programme de moins au menu, et l'ouvrier ne fabrique plus ses maillages. `?sans=nupeaufond` = la peau à part. */
+const N8_PEAUF=!/[?&]sans=[^&]*\bnupeaufond\b/.test(location.search);
+/* ===== LE BORD NET (24/12/2026, même passe) ===== Vu : des rangées de points sur les faces des cubes proches. Le bord « vaporeux » jetait jusqu'à 45 % des points d'une face vue de biais (et la vapeur du palier 2
+   en rongeait d'autres) : fait pour une ouate lisse, il trouait des cubes qui sont pleins. Les cumulus en cubes gardent leur bord entier ; les fondus (objectif, brume, trouées) restent. `?sans=nubordnet` = avant. */
+const N8_BORDNET=!/[?&]sans=[^&]*\bnubordnet\b/.test(location.search);
+/* ===== L'OMBRE AU PIED DES CUBES (24/12/2026, même passe, « les plus beaux graphismes possibles ») ===== Le nuage en cubes se lisait en mosaïque plate : chaque face d'un seul ton. Chaque coin de face sait maintenant
+   s'il est au pied d'un cube voisin (un, deux ou trois : la règle des jeux en cubes) et s'assombrit d'autant ; la carte graphique étale le dégradé. Les marches se creusent, le chou-fleur a du volume.
+   Tout est cuit par l'ouvrier dans la couleur des sommets : mêmes sommets, mêmes triangles, rien de plus par image. `?sans=nucreux` = avant. */
+const N8_CREUX=/[?&]sans=[^&]*\bnucreux\b/.test(location.search)?0:+((/[?&]creux=([0-9.]+)/.exec(location.search)||[0,.2])[1]);
+N8_U.uSk={value:new THREE.Vector4(.2,.45,.06,0)}; /* le vernis : base · bord · voile (dbgSkin) */
+/* ===== LE NUAGE LOINTAIN PREND LA COULEUR DU CIEL QU'IL CACHE (24/12/2026, session finale ordinateur, Sacha : « magnifique, tous les graphismes peaufinés ») =====
+   VU en images (midi, graine 7) : passé 3 km, un cumulus devenait une silhouette d'un seul bleu vif posée sur un ciel gris doré. La brume n'a qu'UNE couleur, le ciel derrière en a mille. Or le ciel lisse est déjà
+   peint avant les nuages, dans une cible à demi-résolution (CIEL2, rendu/ciel2.js) : le nuage y lit, au même pixel, ce qu'il y a derrière lui, et c'est vers cette couleur-là qu'il se fond. Il garde
+   au plus loin un cinquième de lui-même : des étages de nuages jusqu'à l'horizon ; par temps bouché (la brume finit avant 2 km) il s'y fond en entier, sans la trame de points de N8_BRUME qui le changeait en damier
+   bleu sur le ciel rose de l'orage. Une lecture de texture par point
+   de nuage ; pas un appel, pas un triangle, pas une passe de plus. L'ordinateur seulement (le téléphone garde sa brume et sa trame). `?sans=nuciel` = avant. */
+const N8_CIEL=!ALLEGE&&!/[?&]sans=[^&]*\bnuciel\b/.test(location.search);
+N8_U.uCielK={value:new THREE.Vector2(0,1)};if(N8_CIEL){N8_U.uBasTex=skyU.uBasTex;N8_U.uBasInv=skyU.uBasInv;} /* x : 1 quand le ciel lisse de CETTE image existe · y : la part de brume au plus loin */
+function n8CielTick(){let f=0;try{f=N8_CIEL&&CIEL2.mode==='N'&&CIEL2.rt&&scene.fog?scene.fog.far:0;}catch(e){}N8_U.uCielK.value.set(f>0?1:0,f>0?1-.2*Math.min(1,Math.max(0,(f-2000)/600)):1);}
+/* ===== LE FLASH NOIR SUR LES NUAGES (24/12/2026, session finale ordinateur, Sacha : « sans bug ni clignotement ») =====
+   VU en images et rejoué à l'identique : un morceau de nuage sortait NOIR PUR pendant UNE image, partout où il y a des nuages, par tous les temps. La cause : l'éclair lointain de chaque quartier de ciel (190 m) élève
+   (.5+.5*sin) à la puissance 40 ; le sinus d'une carte graphique descend un cheveu sous -1, la base devient négative, la puissance n'existe pas (NaN) et le pixel est noir, même quand l'éclair est éteint (0 × NaN = NaN).
+   La fenêtre dure 2 ms par quartier et par tour de sept secondes : à soixante quartiers visibles, à peu près un flash par seconde. ⚠ Un max(0.,.5+.5*sin(x)) ne protège de RIEN (essayé, mesuré : autant de trous) : le compilateur
+   de Windows « sait » que ce calcul est dans [0,1] et retire le max. La base s'écrit .5001+.4999*sin(x) : jamais nulle, la même image, sans le trou.
+   Règle pour tout le GLSL du jeu : la base d'un pow() se borne à zéro, et un sinus s'y écrit avec cette petite marge. `?sans=nunoir` = avant. */
+const N8_NOIR=!/[?&]sans=[^&]*\bnunoir\b/.test(location.search);
 function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
   const U=THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);for(const k in N8_U)U[k]=N8_U[k];
   U.uSunC.value=sun.color;U.uSky.value=hemi.color;U.uGnd.value=hemi.groundColor;
@@ -469,7 +507,7 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       ...(N8_VAP?['  vP=position*13.+vec3(fract(ph*.71),fract(ph*.53),fract(ph*.37))*256.;']:[]), /* (coton-blanc) la vapeur ACCROCHÉE au nuage (avant le bouillonnement) : une cellule = 7,7 % du rayon ; chaque nuage son décalage */
       /* LA OUATE QUI BOUILLONNE (v8) : chaque lobe gonfle et se retire très lentement (deux ondes lentes le long de la normale, 1,5 % du nuage),
          déphasées par nuage — le ciel vit sans qu'aucun nuage ne bouge de place. Un calcul par sommet, zéro par pixel. */
-      N8_COUTURE?'  tr+=normalize(position+vec3(0.,.001,0.))*(sin(uTps*.33+ph+dot(position,vec3(3.1,4.7,2.3)))*.011+sin(uTps*.19-ph+dot(position,vec3(-5.3,2.9,3.7)))*.007)*smoothstep(-.6,-.1,position.y);':'  tr+=nn*(sin(uTps*.33+ph+dot(position,vec3(3.1,4.7,2.3)))*.011+sin(uTps*.19-ph+dot(position,vec3(-5.3,2.9,3.7)))*.007)*step(-.33,position.y);', /* (24/12/2026) voir N8_COUTURE */
+      N8_COUTURE?'  '+N8_SOUFFLE:'  tr+=nn*(sin(uTps*.33+ph+dot(position,vec3(3.1,4.7,2.3)))*.011+sin(uTps*.19-ph+dot(position,vec3(-5.3,2.9,3.7)))*.007)*step(-.33,position.y);', /* (24/12/2026) voir N8_COUTURE */
       '#ifdef USE_INSTANCING',
       '  vec3 c0=instanceMatrix[0].xyz,c1=instanceMatrix[1].xyz,c2=instanceMatrix[2].xyz;',
       '  nn=mat3(instanceMatrix)*(nn/vec3(dot(c0,c0),dot(c1,c1),dot(c2,c2)));',   // la normale suit l étirement de l instance (inverse transposée)
@@ -483,7 +521,7 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       ...(N8_VAP?['  float sc9=length(modelMatrix[0].xyz);','#ifdef USE_INSTANCING','  sc9*=length(c0);','#endif','  vQ=sc9*.077/max(length(cameraPosition-wp.xyz),1.);']:[]), /* (coton-blanc) la taille d une cellule de vapeur à l écran (rad) : sous ~3 px elle s éteint */
       '#include <fog_vertex>',
       '}'].join('\n'),
-    fragmentShader:['#include <common>','#include <fog_pars_fragment>','uniform vec3 uSunW,uAlb,uSunC,uSky,uGnd;uniform vec2 uNearF;uniform float uSym;uniform vec4 uK,uR;uniform float uFondu;uniform vec4 uHole[8];uniform float uHoleC,uDech,uIgn,uDed,uPres;uniform vec4 uMood;uniform vec3 uInC;uniform float uTps;uniform vec4 uBolt[12];uniform float uBoltR;varying vec3 vN,vW,vA,vT;varying float vNvF;',...(N8_VAP?['uniform sampler2D uVap;uniform vec4 uVapK;varying vec3 vP;varying float vQ;','float n8vap(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 uv=mod(p.xy+vec2(37.,17.)*p.z,256.)+f.xy;vec2 rg=texture2D(uVap,(uv+.5)/256.).ra;return mix(rg.x,rg.y,f.z);}']:[]),
+    fragmentShader:['#include <common>','#include <fog_pars_fragment>','uniform vec3 uSunW,uAlb,uSunC,uSky,uGnd;uniform vec2 uNearF;uniform float uSym;uniform vec4 uK,uR;uniform float uFondu;uniform vec4 uHole[8];uniform float uHoleC,uDech,uIgn,uDed,uPres;uniform vec4 uMood,uSk;uniform vec2 uPeauP'+(N8_CIEL?',uCielK,uBasInv;uniform sampler2D uBasTex':'')+';uniform vec3 uInC;uniform float uTps;uniform vec4 uBolt[12];uniform float uBoltR;varying vec3 vN,vW,vA,vT;varying float vNvF;',...(N8_VAP?['uniform sampler2D uVap;uniform vec4 uVapK;varying vec3 vP;varying float vQ;','float n8vap(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 uv=mod(p.xy+vec2(37.,17.)*p.z,256.)+f.xy;vec2 rg=texture2D(uVap,(uv+.5)/256.).ra;return mix(rg.x,rg.y,f.z);}']:[]),
       'void main(){vec3 N=normalize(vN),N0=N,V=normalize(cameraPosition-vW);',
       '  float tr9=0.;{vec3 c9=(floor(vW/uHoleC)+.5)*uHoleC;for(int i9=0;i9<8;i9++){vec4 h9=uHole[i9];if(h9.w>.01){float d9=distance(c9,h9.xyz);if(d9<h9.w)discard;tr9=max(tr9,1.-smoothstep(h9.w,1.4*h9.w,d9));}}tr9*=uDech;}', /* (2026-11-14) tr9 : la lèvre de la trouée (LA DÉCHIRURE) */
       /* LE RELIEF DE PRÈS (SON et DEBUGGING, mesuré : en vol, un grand nuage tout proche était un MUR lisse « en plastique ») : sous ~300 m, la
@@ -504,27 +542,29 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       '  vec3 soleil=mix(vec3(1.,.99,.975),uSunC/max(uSunC.r,.01),ch)*dot(uSunC,vec3(.3,.59,.11))*uK.y;',   /* (SON, mesuré) au matin les nuages sortaient BEIGE-SABLE : un blanc franc côté soleil */
       '  vec3 col=alb*mix(ombre,soleil,lit);',
       '  col=mix(col,max(col,alb*soleil*.97),tr9*.75);',                                           /* (2026-11-14) la lèvre d une trouée prend le soleil */
-      '  float fr=1.-max(dot(N,V),0.),bk=pow(max(dot(-V,uSunW),0.),3.);',
+      '  float fr=1.-clamp(dot(N,V),0.,1.),bk=pow(max(dot(-V,uSunW),0.),3.);',
       ...(N8_VAP?['  float nz=n8vap(vP),kq=smoothstep(.0045,.013,vQ)*uVapK.w,e9=smoothstep(.62,.95,fr)*kq;']:[]), /* (coton-blanc) UNE lecture : nz la vapeur, e9 la frange (3-8 % du rayon au bord de la silhouette) */
       N8_VAP?'  col+=soleil*mix(vec3(1.),vec3(1.,.9,.7),uVapK.z*smoothstep(.3,.8,dot(uSunC,vec3(.3,.59,.11))))*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;':'  col+=soleil*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;',   /* (SON, mesuré) la lueur de contre-jour ne teinte plus TOUTE la face en sable : le liseré, et un voile léger */                                  /* à contre-jour : la LISIÈRE d argent, et la vapeur éclairée par derrière */
       N8_VAP?'  col+=alb*vec3(dot(soleil,vec3(.3,.59,.11)))*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);':'  col+=alb*soleil*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);',                                     /* de face, le bord qui tourne s ALLÈGE (la vapeur mince diffuse la lumière) */
       /* (2026-10-21, Léo : « utilise la technique de la forêt, la transparence, pour que chaque nuage soit adapté à sa météo ») L'HUMEUR : un souffle de lumière DE L'INTÉRIEUR (uInC × uMood.y), qui monte aux éclairs (uMood.z)
          et ne se voit que dans l'ombre et les creux — la ouate devient un verre dépoli éclairé du dedans, comme la peau du vitrail de la forêt ; + de petits éclairs lointains propres à chaque quartier de ciel. */
-      '  {float ob=1.-lit*.8,cr9=.3+.7*(1.-ao),lo9=pow(.5+.5*sin(uTps*.9+dot(floor(vW/190.),vec3(1.7,2.3,3.1))),40.);col+=uInC*uMood.y*(.35+uMood.z*1.7+lo9*.5)*ob*cr9;}',
+      '  {float ob=1.-lit*.8,cr9=.3+.7*(1.-ao),lo9=pow('+(N8_NOIR?'.5001+.4999':'.5+.5')+'*sin(uTps*.9+dot(floor(vW/190.),vec3(1.7,2.3,3.1))),40.);col+=uInC*uMood.y*(.35+uMood.z*1.7+lo9*.5)*ob*cr9;}',
       '  {vec3 bl=vec3(0.);float R2=uBoltR*uBoltR;for(int i9=0;i9<12;i9++){vec4 b=uBolt[i9];if(b.w>.01){vec3 dv=vW-b.xyz;float g=b.w*exp(-dot(dv,dv)/R2);bl+=vec3(.55,.44,1.)*g+vec3(.5)*g*g;}}col+=bl*(.55+.45*(1.-lit))*1.15;}', /* la ouate s éclaire AUTOUR des fils : violet, blanc au plus près (g²) */
       '  col=mix(col,max(col,soleil*.98),uDed*smoothstep(6.,70.,dd));', /* (2026-11-14) LE VRAI DEDANS : dans un grand nuage, les pans proches fondent dans la lumière (le blanc du soleil sur la ouate : la matière qu on traverse, pas un gris) */
       '  float pn=uPres*(1.-smoothstep(40.,220.,dd));col=mix(col,alb*mix(ombre,soleil,.85),pn*'+N8_PRES+');'+(N8_VAP?'e9*=1.-pn;':''), /* (2026-11-15, LA BRUME DE PRÈS ; le vérificateur : « des pans à arêtes droites au cœur des nappes ») au contact d un nuage de la route et dedans, la ouate proche (< 220 m) se fond dans sa propre lumière, et ses faces vues par la tranche ne s effilochent plus (e9, l alpha du bord) : un banc blanc qu on aborde, plus un plafond de carreaux fendus de ciel */
-      '  float a=(1.-pow(fr,6.)*.45*uK.w*(1.-pn))*uFondu*(1.-min(1.,uDed*1.7)*(1.-smoothstep(18.,55.,dd)));', /* (2026-11-15) DEDANS un grand nuage, les dalles du corps à moins de 18-55 m (ce qui reste entre les trouées : des planches blanches à arêtes droites, photographiées) se dissolvent dans la trame ; uDed = 0 ailleurs : a inchangé */
-      ...(N8_VAP?['  col*=mix(1.,.955+.09*nz,kq*uVapK.y*(1.-e9));','  a*=mix(1.,smoothstep(e9*.9-.15,e9*.9+.15,nz),e9*uVapK.x);']:[]), /* (coton-blanc) le grain du cœur (±4,5 %), puis le bord qui s effiloche : plus on va vers la silhouette, plus la vapeur doit être dense pour rester */
+      '  float a='+(NUVIT.vox&&N8_BORDNET?'':'(1.-pow(fr,6.)*.45*uK.w*(1.-pn))*')+'uFondu*(1.-min(1.,uDed*1.7)*(1.-smoothstep(18.,55.,dd)));', /* (2026-11-15) DEDANS un grand nuage, les dalles du corps à moins de 18-55 m (ce qui reste entre les trouées : des planches blanches à arêtes droites, photographiées) se dissolvent dans la trame ; uDed = 0 ailleurs : a inchangé */
+      ...(N8_VAP?['  col*=mix(1.,.955+.09*nz,kq*uVapK.y*(1.-e9));',NUVIT.vox&&N8_BORDNET?'':'  a*=mix(1.,smoothstep(e9*.9-.15,e9*.9+.15,nz),e9*uVapK.x);']:[]), /* (coton-blanc) le grain du cœur (±4,5 %), puis le bord qui s effiloche : plus on va vers la silhouette, plus la vapeur doit être dense pour rester */
       N8_VAP?'  a*=1.-tr9*tr9*clamp(.3+nz,0.,1.);':'  a*=1.-tr9*tr9*.8;',                              /* (2026-11-14) … et s effiloche */
-      N8_BRUME,
+      N8_CIEL&&N8_BRUME?N8_BRUME.replace('*(1.-smoothstep(2000.,2600.,fogFar))','*(1.-smoothstep(2000.,2600.,fogFar))*(1.-uCielK.x)'):N8_BRUME, /* (N8_CIEL) fondu dans le vrai ciel, le nuage garde tous ses points */
       '#ifdef NUAGE8_INST',
       '  a*=uMood.x*smoothstep(uNearF.x,uNearF.y,length(vW-cameraPosition));',
       ...(N8_TRAME?['  {vec2 q9=floor(gl_FragCoord.xy),h9=floor(q9*.5);float b9=fract(h9.x*.5+h9.y*h9.y*.75)*.25+fract(q9.x*.5+q9.y*q9.y*.75);if(uIgn>.5)b9=fract(52.9829189*fract(dot(q9,vec2(.06711056,.00583715))))*.9375;if(a<=b9+.03125||(vNvF<0.?-vNvF<=b9+.03125:vNvF>b9+.03125))discard;a=1.;}']:['  a*=vNvF<0.?-vNvF:1.-vNvF;']), /* (2026-10-15 soir) LE BORD EN TRAME : opaque ou rien (voir N8_TRAME) */ /* (2026-10-18, LE FONDU) la v8 (part ≥ 0) cède ces points-là ; le corps rentré d'un fantôme (part < 0) les prend */
       '#endif',
       ...(N8_VAP?['  if(e9>.01&&a<.02)discard;']:[]), /* (coton-blanc) un bord effiloché n écrit pas sa profondeur : le lobe de derrière le remplit */
+      ...(NUVIT.vox&&N8_PEAUF?['  {float fp=1.-min(abs(dot(N0,V)),1.),lp=smoothstep(uR.x,uR.y,dot(N0,uSunW));vec3 cp=mix(vec3(1.,.985,.96)*(.8+.2*lp),mix(ombre,soleil,lp),.3)+vec3(.9,.92,1.)*uSk.z;',
+        '  col=mix(col,cp,min(.85,uSk.x+uSk.y*pow(fp,2.2))*smoothstep(uNearF.x+uPeauP.x,uNearF.y+uPeauP.y,dd));}']:[]), /* (24/12/2026) voir N8_PEAUF : le vernis de la peau, au même pixel que le corps */
       '  gl_FragColor=vec4(col,a);',
-      '#include <fog_fragment>',
+      N8_CIEL?'#ifdef USE_FOG\n  {float f9=smoothstep(fogNear,fogFar,fogDepth)*uCielK.y;gl_FragColor.rgb=mix(gl_FragColor.rgb,uCielK.x>.5?texture2D(uBasTex,gl_FragCoord.xy*uBasInv).rgb:fogColor,f9);}\n#endif':'#include <fog_fragment>', /* (24/12/2026) voir N8_CIEL */
       '}'].join('\n')});
   {m.fragmentShader=m.fragmentShader.replace('uniform vec3 uSunW,','uniform vec3 uLav,uSunW,').replace('vec3(.72,.78,.97)','uLav');m.uniforms.uLav=N8_U.uLav;} // (2026-10-14, passe graphismes · nuages-jour) même coût (un uniforme au lieu d'une constante), source différente = programme à part
   m.defines={NUAGE8_INST:''};m.customProgramCacheKey=function(){return N8_VAP?'nuage8inst2':'nuage8inst';}; /* (coton-blanc) la solo garde 'nuage8solo' : le titre (CHUTE.nuM) en partage le programme — sa source change déjà la clé de three */
