@@ -8,6 +8,10 @@ const path=require('path'),RACINE=path.resolve(__dirname,'..','..');
 const {creer}=require(path.join(RACINE,'ml','reel','jeu-reel.js'));
 let ko=0;
 const RES={};
+/* les noms déjà portés par la page, et ceux que le Survivant crée : un nom pris deux fois écrit dans l'élément d'un autre */
+const fs=require('fs'),lis=function(d,x){const D=path.join(RACINE,'code',d);return fs.readdirSync(D).filter(function(f){return f.endsWith(x);}).map(function(f){return fs.readFileSync(path.join(D,f),'utf8');}).join('\n');};
+const IDS=new Set([...lis('page','.html').matchAll(/\bid="([\w-]+)"/g)].map(function(m){return m[1];}));
+const DOUBLES=[...lis('multi','.js').matchAll(/\.id='([\w-]+)'/g)].map(function(m){return m[1];}).filter(function(i){return IDS.has(i)&&i!=='muSpectNouv';}); /* muSpectNouv : le secours d'une page qui n'aurait pas le bouton */
 const jouer=function(nom,query){
   const J=creer({silence:true,query:'&allege=1'+query}),ev=J.ev,LS=new Map();
   ev('COTON_OUV.file.length=0;cotonTranche=function(){};1');
@@ -76,13 +80,19 @@ const jouer=function(nom,query){
       'SAVE.d=d0;RUNX.multi=r0;RUNX.plafond=pl;money=m0;auraRun=a0;started=s0;gameOver=g0;return o;})()');};
   let S,V;try{S=tuee(true);V=tuee(false);}catch(e){S={erreur:e.message};V={};}
   R.tueeEnArrierePlan={ok:!!(S.pose&&S.bank===3000&&S.top.length===1&&S.auraMax===100&&S.moy.n===3&&V.top&&V.top.length===2&&V.auraMax===5000&&V.moy.n===4),vu:{survivant:S,solo:V},toujours:true};
+  /* le serveur perdu en course au téléphone : la plaque « tu continues en solo » se pose, et sous un nom que la page n'a pas déjà (la 1re version avait pris celui du bouton SOLO, et l'effaçait) */
+  let D;try{D=js('(function(){var b=document.body,c0=b.classList.contains,a0=b.appendChild,g0=document.getElementById,n=null,s0=started,o0=gameOver;b.classList.contains=function(c){return c==="touch"||c0.call(b,c);};b.appendChild=function(x){if(x.id)n=x;return x;};'+
+      'document.getElementById=function(i){return n&&n.id===i?n:/^muSoloDit$/.test(i)?null:g0.call(document,i);};started=true;gameOver=false;MULTI.on=false;MULTI.appel("perdu","injoignable");var r={id:n&&n.id,dit:n&&n.textContent,montre:n&&n.style.display};clearInterval(MULTI.E.soloT);'+
+      'b.classList.contains=c0;b.appendChild=a0;document.getElementById=g0;started=s0;gameOver=o0;return r;})()');}catch(e){D={erreur:e.message};}
+  R.ditSolo={ok:/SOLO/.test(D.dit||'')&&D.montre==='block'&&!IDS.has(D.id),vu:D};
   return R;
 };
-const auj=jouer('aujourd\'hui',''),av=jouer('avant','&sans=blocageid,redireannule,placeperdue,clesvraies,toirival');
-const LIB={idsDUneSalleALAutre:'un pilote bloqué ne masque pas un innocent dans la salle suivante',joueurBloqueSeul:'bloquer un JOUEUR n\'en bloque qu\'un, et il le reste à la reprise',moiJamaisBloque:'je ne me masque jamais moi-même (JOUEUR bloqué, salle neuve)',
+const auj=jouer('aujourd\'hui',''),av=jouer('avant','&sans=blocageid,redireannule,placeperdue,clesvraies,toirival,ditsolo');
+const LIB={ditSolo:'serveur perdu en course au téléphone : « tu continues en solo » se voit',idsDUneSalleALAutre:'un pilote bloqué ne masque pas un innocent dans la salle suivante',joueurBloqueSeul:'bloquer un JOUEUR n\'en bloque qu\'un, et il le reste à la reprise',moiJamaisBloque:'je ne me masque jamais moi-même (JOUEUR bloqué, salle neuve)',
   vieilleCleIgnoree:'une clé JOUEUR gardée par une version d\'avant est ignorée',debloquerRendLeNom:'débloqué, son nom revient tout de suite',anglais:'BLOCKED, PLAYER et les cinq phrases en anglais',rivalToi:'un rival nommé TOI s\'affiche JOUEUR, moi je garde mon nom',annulerRedit:'ANNULER pendant une coupure est redit au serveur à la reprise',
   placePerdue:'place perdue pendant la construction : la course ne part pas',cles:'série : le vrai gain, et 9 CLES MAX',cleRamassee:'clé ramassée : ×9, puis 9 CLES MAX',tueeEnArrierePlan:'Survivant tué en arrière-plan : argent plafonné versé, ni Top 10 ni records d\'aura (le solo, si)'};
 for(const k in LIB){const a=auj[k],b=av[k];const bon=a.ok&&(a.toujours||!b.ok);if(!bon)ko++;
   console.log((bon?'  ✔ ':'  ✘ ')+LIB[k]+(a.toujours?'':b.ok?'  [le jeu d\'avant réussit aussi : rien n\'est prouvé]':'  [le jeu d\'avant : raté, défaut reproduit]'));
   if(!bon||process.argv.includes('--tout'))console.log('      aujourd\'hui '+JSON.stringify(a.vu).slice(0,600)+'\n      avant       '+JSON.stringify(b.vu).slice(0,600));}
+if(DOUBLES.length){ko++;console.log('  ✘ noms déjà pris dans la page : '+DOUBLES.join(', '));}else console.log('  ✔ aucun élément créé par le Survivant ne prend le nom d\'un élément de la page');
 console.log(ko?'DÉFAUTS KO ('+ko+')':'DÉFAUTS OK');process.exit(ko?1:0);
