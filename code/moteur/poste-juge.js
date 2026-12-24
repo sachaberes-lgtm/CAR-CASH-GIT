@@ -83,7 +83,7 @@ function pcMpx(d){return innerWidth*innerHeight*d*d/1e6;}
 function pcCle(){const c=LVL.cur;return c?c.carte||c.id||'':'';} /* la carte du jeu qu'on roule */
 function pcCadences(){const V=PCP.V,L=[];for(let n=2;n<13;n++){const p=n*V;if(p>=19.9&&p<=35)L.push(p);}return L.length?L:[1000/30];} /* les cadences régulières de cet écran, de la plus rapide à la plus lente */
 function pcProche(p){return p>0?pcCadences().reduce(function(a,q){return Math.abs(q-p)<Math.abs(a-p)?q:a;}):0;}
-function pcCrans(b){const L=[];for(let k=PAL.b('qlMin',0);k<=b.kMax;k=k<QL.N_EFF?QL.N_EFF:k+1)L.push(k);return L;} /* les crans d'effets se prennent en bloc : un par un ils ne rapportent que 1,4 % chacun */
+function pcCrans(b){const L=[];for(let k=PAL.b('qlMin',0);k<=b.kMax;k=!k&&pcLissePeut()?1:k<QL.N_EFF?QL.N_EFF:k+1)L.push(k);return L;} /* les crans d'effets se prennent en bloc : un par un ils ne rapportent que 1,4 % chacun ; au MAX, le cran 1 = l'image entière sans le lissage temporel */
 function pcCranDe(e){return e[0]>0&&!POSTE.fixe?posteCran(e[0]):e[2]|0;}
 function pcLit(now,jeune){ /* la dernière seconde (8 images au moins, 2 s au plus ; 6 images si le jeu se traîne) : la moyenne sans les images les plus longues (un pic isolé ne compte pas), la médiane, la régularité, la part d'images en retard, le travail */
   const P=PCP,L=P.L,M=P.M,lim=1.4*pcBase();let n=0,tard=0;
@@ -96,8 +96,9 @@ function pcCout(arm,S){ /* ce qu'a dit la sonde, en ms : le processeur et la car
   const bas=function(v){v.sort(function(x,y){return x-y;});return v[Math.min(1,v.length-1)];};
   if(QLT.ok&&QLR.cg&&QLR.cg.length>=n){const a=QLR.cg.slice(-n);return {cpu:bas(a.map(function(x){return x[0];})),gpu:bas(a.map(function(x){return x[1];}))};}
   return {cpu:S.w,gpu:Math.max(0,bas(QLR.dern.slice())-.5*S.w)};} /* sans chronomètre (Firefox, Safari) : du début de l'image à la fin de la carte, qui travaille en partie en même temps que le processeur */
-function pcLisse(k){return LISSE.permis&&k<=QL.N_EFF+2;} /* LE LISSAGE TEMPOREL (rendu/lissage-temporel.js, au MAX seulement) tient jusqu'à 82 % de la définition, puis il saute avant les pixels : une image un peu moins fine mais stable vaut mieux qu'une image pleine qui clignote */
-function pcEffet(k){return (k>=qlBornes().kMax?.86:k>=5?.93:1-.014*k)*(LISSE.permis&&!pcLisse(k)?.88:1);} /* ce que rapportent les cinq crans d'effets (mesuré : 6 à 14 % à eux tous), puis le halo, puis le lissage */
+function pcLissePeut(){return typeof LISSE!=='undefined'&&!!LISSE.permis;}
+function pcLisse(k){return pcLissePeut()&&k<1;} /* LE LISSAGE TEMPOREL (rendu/lissage-temporel.js, au MAX seulement ; une passe plein écran) saute LE PREMIER, seul (cran 1), avant les effets et avant le moindre pixel ; le FXAA reprend sa place. Il revient avec le cran 0, donc comme tout ce qui remonte : marge durable, un essai, jamais de va-et-vient (l'allumer ou l'éteindre réalloue la cible de la 3D) */
+function pcEffet(k){return (k>=qlBornes().kMax?.86:k>=5?.93:1-.014*k)*(pcLissePeut()&&!pcLisse(k)?.88:1);} /* ce que rapportent les cinq crans d'effets (mesuré : 6 à 14 % à eux tous), puis le halo, puis le lissage */
 function pcPart(k,b){return pcEffet(k)/pcEffet(QL.k)*(PCP.c+pcMpx(Math.min(qlDpr(k,b),devicePixelRatio)))/(PCP.c+pcMpx(curDPR));} /* le coût du cran k, en part de celui du cran posé */
 function pcPrevoit(gpu,k,b,dur){const r=pcPart(k,b);return gpu*r+PCP.O*(dur||PCP.fixe?1:Math.min(1,r));} /* ce que les autres prennent suit nos pixels (une carte partagée) ou non (dur : on ne parie pas dessus) */
 function pcChoisit(C,S,per,b){ /* la plus belle image qui tient : la cadence la plus rapide d'abord, puis le cran le plus haut ; à la cadence qui vient d'échouer, seulement plus léger */
@@ -107,7 +108,7 @@ function pcChoisit(C,S,per,b){ /* la plus belle image qui tient : la cadence la 
   return {k:b.kMax,per:fin};}
 function pcPose(now,k,per,pq){const P=PCP,p0=CAD.on?CAD.per:0;
   if(Math.abs(per-p0)>.5){if(!per){cadPose(false,now);CAD.per=1000/30;}else{CAD.per=per;if(CAD.on){CAD.der=now;QLR.i=QLR.n=0;}else cadPose(true,now,'pilote');}}
-  LISSE.coupe=LISSE.permis&&!pcLisse(k)?1:0;if(k!==QL.k)qlPose(k);
+  if(pcLissePeut())LISSE.coupe=pcLisse(k)?0:1;if(k!==QL.k)qlPose(k);
   P.mT=now;P.sauf=now+350;P.n=0;P.retT=P.okT=P.arm=0;P.bout=false;P.sD=8000;P.rienD=1000;P.J.push([+((now-P.t0)/1000).toFixed(1),pq,QL.k,+curDPR.toFixed(2),CAD.on?Math.round(CAD.per):0]);if(P.J.length>24)P.J.shift();}
 function pcDevine(c){ /* { k, per } : ce que la puce tiendra sur cette carte du jeu, ou null */
   const P=PCP,b=qlBornes(),K=pcCrans(b),L=pcCadences(),fin=L[L.length-1],T6=Math.max(1000/60,P.bride),M=P.m*pcPoids(c),n=function(k){return M*(.6+pcMpx(Math.min(qlDpr(k,b),devicePixelRatio)))*pcEffet(k);};if(!(M>0))return null;
