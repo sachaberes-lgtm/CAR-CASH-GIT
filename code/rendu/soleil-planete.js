@@ -616,7 +616,7 @@ const POSTE_PUCES=[ /* [ s, famille ] — s : ms par (0,6 + Mpx) d'une image des
   [4.5,/Vega (9|10|11)\b/i],[6,/Vega [678]\b/i],[11,/Vega [35]\b/i],[2.5,/Radeon\S* [678][4-9]0M/i],[12,/Radeon\S* R7 Graphics/i],[16,/Radeon\S* R[56] Graphics/i],[35,/Radeon\S* R[234] Graphics/i],[50,/Radeon\S* HD (6[23]\d0|7[23]\d0|8[2345]\d0)/i],
   [9,/Radeon\S* (R7 2[45]0|HD 77[57]0)/i],[5,/RX 550|Radeon\S* (Pro WX [23]1|5[34]0)/i],[11.5,/FirePro W4100/i],[17,/FirePro W2100/i],
   [3.8,/GT 1030|MX[12]50/i],[5.5,/MX1[13]0|9[45]0MX/i],[2.8,/MX[345]\d0/i],[3.6,/GTX? (750|660|9[56]0M)/i],[6.5,/GTX? 650|9[34]0M/i],[13,/GT 7[34]0|9[12]0M|8[1234]0M/i],[20,/GT (710|6[0-3]0)|GeForce 7[01]0/i],[14,/Quadro K[46]\d\d|GT 64\d/i],[7.5,/Quadro K[12]\d{3}/i],[4,/Quadro P[4-6]\d\d/i]];
-const POSTE_K=3.3; /* s = 3,3 × la mesure de posteCarte (MESURÉ sur les deux puces) */
+const POSTE_K=8; /* s = 8 × la mesure de posteCarte (MESURÉ : 1,39 ms/Mpx sur la FirePro W4100, dont le jeu tire s = 11,5) */
 function posteVitesse(p,m){ /* la vitesse s d'une puce d'après son nom et sa mesure ; 0 = on ne sait pas */
   let f=0;if(!/, or similar$/.test(p))for(const x of POSTE_PUCES)if(x[1].test(p)){f=x[0];break;}
   return !(m>0)?f:f?Math.max(f/1.4,Math.min(f*1.4,POSTE_K*m)):POSTE_K*m/1.25;} /* un nom inconnu : 25 % de doute en faveur de la belle image, la course corrige en deux secondes */
@@ -631,8 +631,10 @@ function posteCarte(g,max){ /* g : un contexte WebGL 2 jetable. Rend des ms par 
     g.bindTexture(g.TEXTURE_2D,lue);g.useProgram(p);g.viewport(0,0,N,N);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE); /* additif : une puce à tuiles ne peut pas jeter les couches recouvertes */
     const u=g.getUniformLocation(p,'u'),px=new Float32Array(4),tour=function(n){const t=now();for(let i=0;i<n;i++){g.uniform1f(u,i*1e-4);g.drawArrays(g.TRIANGLES,0,3);}g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,px);return now()-t;};
     tour(1);let base=1e9;for(let i=0;i<3;i++)base=Math.min(base,tour(0));
-    const seuil=Math.max(4,gr*8);let n=1,t=0;for(;;){t=tour(n);base=Math.min(base,tour(0));if(t-base>=seuil||n>=256||now()-T0>400)break;n*=t-base<seuil*.25?4:2;}
-    let m=t;const T1=now();let mieux=T1;for(let k=0;k<60;k++){const a=now();if(a-T1>(max||60)&&a-mieux>40||a-T1>250)break;t=tour(n);if(t<m*.95)mieux=now();if(t<m)m=t;if(k%3===1)base=Math.min(base,tour(0));} /* une puce au repos met jusqu'à 0,1 s à prendre sa vitesse : on continue tant que les tours raccourcissent. À vide et chargée TOUR À TOUR : un autre programme qui occupe la carte retarde les deux de la même façon */
+    /* assez de dessins pour durer 4 ms, puis le tour le plus court. À vide et chargé TOUR À TOUR : un autre programme qui occupe la carte retarde les deux de la même façon. Une puce au repos met jusqu'à 0,1 s à prendre
+       sa vitesse : on continue tant que les tours raccourcissent ; et un tour ralenti par la mise en route ne suffit pas à dire « assez » (deux par taille) */
+    const seuil=Math.max(4,gr*8);let n=1,m=1e9,vus=0,T1=now(),mieux=T1;for(let k=0;k<400;k++){const t=tour(n),d=now();vus++;if(t<m*.95)mieux=d;if(t<m)m=t;if(k%3===1)base=Math.min(base,tour(0));if(d-T0>450)break;
+      if(vus>1&&m-base<seuil&&n<256){n*=m-base<seuil*.25?4:2;m=1e9;vus=0;T1=mieux=now();}else if((d-T1>(max||60)&&d-mieux>40)||d-T1>250)break;}
     m-=base;return m>=.5*seuil?+(m/n/(N*N/1e6)).toFixed(2):null;}catch(e){return null;}} /* moins de la moitié du travail prévu : la carte était prise, cette mesure ne dit rien */
 /* ce que la puce tiendra en course, d'après sa vitesse s. LE MODÈLE (MESURÉ le 24/12/2026 sur les sept cartes du jeu, 1920×1080, FirePro W4100 et Intel P530) : une image des nuages au MAX coûte s × (0,6 + Mpx) ms
    (0,6 : ce qui ne dépend pas de la résolution — ombre, sommets, halo) ; le canyon, la plus lourde après Jade, 1,3 fois plus ; un pixel coûte 0,8 à l'ALLÉGÉ, 0,7 au LÉGER, 0,65 au MINIMUM.

@@ -16,6 +16,10 @@
    --passes=1 (avec --fige) : à chaque cran, le temps de carte graphique de chaque DESSIN (objet, matériau, cible), les plus chers d'abord : ce qui pèse vraiment, puce par puce.
    --lots="carte=jade&poste=3;carte=jade&poste=1" : plusieurs adresses à la suite dans le MÊME Chrome (une seule place prise), chacune comme --q ; avec --fige : le coût de chaque carte à chaque régime d'un seul lancement.
    --lots="@adea2ec77 carte=nuages;carte=nuages" : un lot qui commence par @commit joue l'index.html de ce commit : AVANT et APRÈS alternés dans le même Chrome. Avec --oubli=1, chaque lot est une première visite.
+   --lots="carte=jade&poste=3 #fige=0,7 #passes=1;carte=nuages #cpux=4 #duree=30" : des options propres à un lot, après un # (fige, passes, cpux, duree, montre) : tout se mesure en UNE place de navigateur.
+   --script=fichier.js : une expression jouée dans une page vide avant les lots (une promesse est attendue), son résultat imprimé (la vraie `posteCarte` du jeu sur cette puce, par exemple).
+   --calme=40 (avec --luid) : avant chaque lot, attend jusqu'à 40 s que les AUTRES programmes prennent moins de 12 % de la carte graphique ; leur part pendant la course est notée dans tous les cas (« autres »), et une course où ils ont
+     pris plus de 15 % est rejouée à la fin (deux fois au plus) : deux bancs sur la même carte ne mesurent que l'autre.
    --attend=60 : minutes d'attente d'une place de navigateur (12 d'office).
    Chaque changement de réglage visible en course (cran, résolution, cadence) est daté : « réglages » du bilan, pour voir un va-et-vient.
    Un seul Chrome par lancement, une place prise par outils/banc-clignote/places.cjs ; BANC_PRIORITE=haute : priorité haute pour CE Chrome (la machine de Sacha est occupée par ses bots). */
@@ -25,7 +29,7 @@ const ARGS=process.argv.slice(2).filter(a=>!a.startsWith('--'));
 const opt={};for(const a of process.argv.slice(2)){const m=/^([a-z0-9]+)=(.*)$/.exec(a.replace(/^--/,''));if(a.startsWith('--')&&m)opt[m[1]]=m[2];}
 const RACINE=path.join(__dirname,'..','..');
 let URL0=ARGS[0]||'';
-const W=+(opt.w||1920),H=+(opt.h||1080),DUREE=+(opt.duree||60),TAG=opt.tag||'lent',GPU=opt.gpu||'d3d11',CPUX=+(opt.cpux||1),MENU=+(opt.menu||0),LOTS=opt.lots?opt.lots.split(';').filter(Boolean):null,VISITES=LOTS?LOTS.length:+(opt.visites||1);
+const W=+(opt.w||1920),H=+(opt.h||1080),DUREE=+(opt.duree||60),TAG=opt.tag||'lent',GPU=opt.gpu||'d3d11',CPUX=+(opt.cpux||1),MENU=+(opt.menu||0),LOTS=opt.lots?opt.lots.split(';').filter(Boolean):null,rejoue={};let VISITES=LOTS?LOTS.length:+(opt.visites||1);
 let PORT=+(opt.port||0),URLF='';
 const dort=ms=>new Promise(r=>setTimeout(r,ms));
 const HERE=process.env.CC_BANC_DIR||path.join(os.tmpdir(),'cc-banc-pc'),UDD=path.join(HERE,'profil-lent-'+(opt.profil||GPU));
@@ -48,6 +52,13 @@ async function sers(){const dos=path.join(RACINE,'VERSION PRINCIPALE');let index
 function priorite(pid){if(process.platform!=='win32'||process.env.BANC_PRIORITE!=='haute')return;
   const tour=()=>{try{exec('wmic process where "ParentProcessId='+pid+'" get ProcessId',{windowsHide:true},(e,out)=>{for(const p of [pid].concat(String(out||'').split(/\r?\n/).map(x=>+x.trim()).filter(Boolean))){try{os.setPriority(p,os.constants.priority.PRIORITY_HIGH);}catch(x){}}});}catch(e){}};
   tour();for(const d of [1500,4000,8000,15000,30000]){const t=setTimeout(tour,d);if(t.unref)t.unref();}}
+/* LA CARTE PARTAGÉE (Windows) : toutes les ~2,5 s, la part (%) de la carte `--luid` prise par notre Chrome et par les autres programmes */
+const PART={serie:[],moi:0,h:null};
+function surveille(){if(process.platform!=='win32'||!opt.luid||!chrome)return;const [h,b]=opt.luid.split(',').map(x=>'0x'+(+x).toString(16).padStart(8,'0'));
+  const ps="$ErrorActionPreference='SilentlyContinue';$g=0;while($true){if(!$g){$g=(Get-CimInstance Win32_Process -Filter 'ParentProcessId="+chrome.pid+"' | ?{$_.CommandLine -match '--type=gpu-process'}).ProcessId};$m=0;$a=0;(Get-Counter '\\GPU Engine(*luid_"+h+'_'+b+"*engtype_3D)\\Utilization Percentage').CounterSamples | %{if($_.InstanceName -match ('^pid_'+$g+'_')){$m+=$_.CookedValue}else{$a+=$_.CookedValue}};[Console]::Out.WriteLine([string][int]$m+' '+[int]$a);Start-Sleep -Milliseconds 1500;if(!(Get-Process -Id "+process.pid+")){break}}";
+  PART.h=spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',ps],{stdio:['ignore','pipe','ignore'],windowsHide:true});let r='';PART.h.stdout.on('data',d=>{r+=d;let i;while((i=r.indexOf('\n'))>=0){const m=/^(\d+) (\d+)/.exec(r.slice(0,i));r=r.slice(i+1);if(m)PART.serie.push([Date.now(),+m[1],+m[2]]);}});PART.h.unref();}
+const part=(t0,t1)=>{const v=PART.serie.filter(x=>x[0]>=t0&&x[0]<=(t1||1e15));if(!v.length)return null;const moy=k=>Math.round(v.reduce((s,x)=>s+x[k],0)/v.length);return {nous:moy(1),autres:moy(2),max:Math.max(...v.map(x=>x[2])),n:v.length};};
+async function calme(){const max=+(opt.calme||0);if(!max||!PART.h)return null;const t0=Date.now();while(Date.now()-t0<max*1000){const v=PART.serie.filter(x=>x[0]>Date.now()-9000).slice(-2);if(v.length>1&&v.every(x=>x[2]<12))return true;await dort(700);}return false;}
 let chrome=null;
 async function lanceChrome(){
   await require('../banc-clignote/places.cjs').prendre(+(opt.attend||12)); /* (2026-12-24) au plus trois Chrome de banc à la fois sur la machine */
@@ -60,7 +71,7 @@ async function lanceChrome(){
   a.push('about:blank');chrome=spawn(CHROME,a,{stdio:'ignore'});priorite(chrome.pid);
   for(let i=0;i<150;i++){try{await getJson('http://127.0.0.1:'+PORT+'/json/version');return;}catch(e){await dort(200);}}
   throw new Error('Chrome ne répond pas sur '+PORT);}
-function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID',String(chrome.pid)],{stdio:'ignore'});}catch(e){}chrome=null;}
+function tueChrome(){if(PART.h)try{PART.h.kill();}catch(e){}if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID',String(chrome.pid)],{stdio:'ignore'});}catch(e){}chrome=null;}
 class Page{
   constructor(ws){this.ws=ws;this.n=0;this.att={};this.erreurs=[];
     ws.onmessage=m=>{const r=JSON.parse(m.data);if(r.id&&this.att[r.id]){const a=this.att[r.id];delete this.att[r.id];r.error?a.ko(new Error(JSON.stringify(r.error))):a.ok(r.result);}
@@ -81,15 +92,15 @@ const SONDE="(function(){if(window.__fr)return 1;window.__fr=[];window.__frT=[];
   "return {n:n,ips:Math.round(n*1000/s),p50:+a[n>>1].toFixed(1),p95:+a[Math.min(n-1,(n*.95)|0)].toFixed(1),max:Math.round(a[n-1]),l25:Math.round(l25*100/n),l40:Math.round(l40*100/n),l100:l100,"+
   "nette:t(function(){var x=dbgNette();return {cran:x.cran,dpr:x.curDPR,cap:x.cap,px:x.px};}),cad:t(function(){var c=dbgCadence();return {on:c.on,w:c.w};}),poste:t(function(){return window.dbgPoste?dbgPoste():null;}),"+
   "cout:t(function(){var c=dbgCout();return c&&c.image?{image:c.image,cpu:c.cpu,gpu:c.gpu}:null;}),st:t(function(){var s=dbgState();return {started:s.started,gameOver:s.gameOver};})};};return 1;})()";
-/* --passes=1 : chaque dessin de three (renderBufferDirect) entouré d'un chronomètre de la carte, sur `n` images ; rend { images, total, liste : [ms par image, dessins par image, nom] } */
-const PASSES="(function(n){return new Promise(function(fin){var S=dbgScene(),R=S.rdr,gl=R.getContext(),x=gl.getExtension('EXT_disjoint_timer_query_webgl2');if(!x)return fin(null);var X=x.TIME_ELAPSED_EXT,o=R.renderBufferDirect,Q=[],F=0,d=0,ob=S.scene.onBeforeRender;"+
-  "function nom(g,m,b){var t=R.getRenderTarget(),w=t?t.width+'x'+t.height:'toile',p=b,h=[];while(p&&h.length<2){if(p.name)h.push(p.name);p=p.parent;}var u=m.uniforms?Object.keys(m.uniforms).filter(function(k){return !/^(fog|ambient|light|dir|spot|point|hemi|rect|diffuse|opacity|uv|alpha|spec|emiss|env|rough|metal)/i.test(k);}).slice(0,5).join(','):'',na=g.attributes&&g.attributes.position?g.attributes.position.count:0;"+
+/* --passes=1 : chaque dessin de three (renderBufferDirect) entouré d'un chronomètre de la carte, sur `n` images entières (une image finit quand la dernière passe a dessiné sur la toile) ; pour chaque dessin, la MÉDIANE de ses durées
+   (un autre programme qui prend la carte au milieu d'un dessin y ajoute 5 à 15 ms : la somme ne voudrait rien dire) × le nombre de fois par image. Rend { images, total, liste : [ms par image, dessins par image, nom] } */
+const PASSES="(function(n){return new Promise(function(fin){var S=dbgScene(),R=S.rdr,gl=R.getContext(),x=gl.getExtension('EXT_disjoint_timer_query_webgl2');if(!x)return fin(null);var X=x.TIME_ELAPSED_EXT,o=R.renderBufferDirect,Q=[],F=-1,cible=false;"+
+  "function nom(g,m,b,t){var w=t?Math.round(t.width)+'x'+Math.round(t.height):'toile',p=b,h=[];while(p&&h.length<2){if(p.name)h.push(p.name);p=p.parent;}var u=m.uniforms?Object.keys(m.uniforms).filter(function(k){return !/^(fog|ambient|light|dir|spot|point|hemi|rect|diffuse|opacity|uv|alpha|spec|emiss|env|rough|metal)/i.test(k);}).slice(0,5).join(','):'',na=g.attributes&&g.attributes.position?g.attributes.position.count:0;"+
   "return (m.name||m.type)+(m.transparent?' (transparent)':'')+' · '+(h.join(' < ')||b.type)+(b.isInstancedMesh?' ×'+b.count:'')+' · '+na+' sommets'+(u?' · '+u:'')+' · '+w;}"+
-  "S.scene.onBeforeRender=function(){var t=performance.now();if(t-d>4)F++;d=t;return ob.apply(this,arguments);};"+
-  "R.renderBufferDirect=function(c,s,g,m,b,r){if(!F||F>n||gl.getQuery(X,gl.CURRENT_QUERY))return o.apply(this,arguments);var q=gl.createQuery();gl.beginQuery(X,q);var v=o.apply(this,arguments);gl.endQuery(X);Q.push([q,nom(g,m,b)]);return v;};"+
-  "var t0=performance.now(),h=setInterval(function(){if(F<=n&&performance.now()-t0<20000)return;clearInterval(h);delete R.renderBufferDirect;if(R.renderBufferDirect!==o)R.renderBufferDirect=o;S.scene.onBeforeRender=ob;setTimeout(function(){var A={},tot=0,im=Math.min(F,n);"+
-  "Q.forEach(function(a){if(!gl.getQueryParameter(a[0],gl.QUERY_RESULT_AVAILABLE))return;var v=gl.getQueryParameter(a[0],gl.QUERY_RESULT)/1e6;gl.deleteQuery(a[0]);tot+=v;var e=A[a[1]]||(A[a[1]]=[0,0]);e[0]+=v;e[1]++;});"+
-  "fin({images:im,total:+(tot/im).toFixed(2),liste:Object.keys(A).map(function(k){return [+(A[k][0]/im).toFixed(2),+(A[k][1]/im).toFixed(1),k];}).sort(function(a,b){return b[0]-a[0];}).slice(0,40)});},900);},60);});})";
+  "R.renderBufferDirect=function(c,s,g,m,b,r){var t=R.getRenderTarget();if(t&&!cible){cible=true;F++;}else if(!t)cible=false;if(F<1||F>n||gl.getQuery(X,gl.CURRENT_QUERY))return o.apply(this,arguments);var q=gl.createQuery();gl.beginQuery(X,q);var v=o.apply(this,arguments);gl.endQuery(X);Q.push([q,nom(g,m,b,t)]);return v;};"+
+  "var t0=performance.now(),h=setInterval(function(){if(F<=n&&performance.now()-t0<20000)return;clearInterval(h);R.renderBufferDirect=o;setTimeout(function(){var A={},tot=0,im=Math.max(1,Math.min(F,n)),vus=0;"+
+  "Q.forEach(function(a){if(!gl.getQueryParameter(a[0],gl.QUERY_RESULT_AVAILABLE))return;var v=gl.getQueryParameter(a[0],gl.QUERY_RESULT)/1e6;gl.deleteQuery(a[0]);vus++;(A[a[1]]||(A[a[1]]=[])).push(v);});"+
+  "var L=Object.keys(A).map(function(k){var v=A[k].sort(function(p,q){return p-q;}),m=v[v.length>>1]*v.length/im;tot+=m;return [+m.toFixed(2),+(v.length/im).toFixed(1),k];}).sort(function(a,b){return b[0]-a[0];});fin({images:im,mesures:vus,sur:Q.length,total:+tot.toFixed(2),liste:L.slice(0,40)});},900);},60);});})";
 function ligne(nom,f){if(!f)return nom+' : rien';const n=f.nette||{},p=f.poste;
   return nom.padEnd(16)+String(f.ips).padStart(3)+' i/s · médiane '+String(f.p50).padStart(5)+' · p95 '+String(f.p95).padStart(5)+' · max '+String(f.max).padStart(4)+' ms · >25 ms '+String(f.l25).padStart(3)+' % · >40 ms '+String(f.l40).padStart(3)+' % · cran '+n.cran+' · dpr '+n.dpr+'/'+n.cap+' ('+(n.px/1e6).toFixed(2)+' Mpx)'+(f.cad&&f.cad.on?' · CALÉ 30':'')+(f.cad?' · travail '+f.cad.w+' ms':'')+(p?' · régime '+p.r+' juge '+JSON.stringify(p.juge):'');}
 function resumeCpu(prof){const self={},byId={};for(const n of prof.nodes)byId[n.id]=n;const dt=prof.timeDeltas||[];const cnt={};
@@ -111,17 +122,19 @@ function lisCourse(T,t0,reg){const S=[];for(let i=0;i<T.length;i+=2){const s=Mat
   if(!URL0)URL0=await sers();
   URLF=URL0+(URL0.indexOf('?')<0?'?':'&')+'intro=ancien&attente=0'+(opt.q?'&'+opt.q:'');
   const R={url:URLF,base:opt.base||'dossier',w:W,h:H,dsf:+(opt.dsf||1),gpu:GPU,cpux:CPUX,tag:TAG,quand:new Date().toISOString(),charge:null,visites:[],fen:[]};
-  await lanceChrome();
+  await lanceChrome();surveille();
   const t=await putJson('http://127.0.0.1:'+PORT+'/json/new?about:blank');
   const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise((ok,ko)=>{ws.onopen=ok;ws.onerror=ko;});
   const p=new Page(ws);await p.call('Runtime.enable');await p.call('Page.enable');await p.call('Network.enable');await p.call('Network.setBypassServiceWorker',{bypass:true});
   await p.call('Page.addScriptToEvaluateOnNewDocument',{source:SEME+(opt.oubli==='1'&&LOTS?"try{localStorage.removeItem('cashcarPoste');}catch(e){}":opt.oubli==='1'?"try{if(!sessionStorage.ccOubli){sessionStorage.ccOubli=1;localStorage.removeItem('cashcarPoste');}}catch(e){}":'')}); /* --oubli=1 : ce que le jeu a appris sur ce poste est effacé au 1er chargement (classement de 1re visite) */
   if(CPUX>1)await p.call('Emulation.setCPUThrottlingRate',{rate:CPUX}); /* AVANT le chargement : le classement du poste (banc du processeur) voit le processeur lent */
-  for(let vis=1;vis<=VISITES;vis++){if(vis>1){R.fen=[];await p.call('Page.navigate',{url:'about:blank'});await dort(1500);console.log('--- '+(LOTS?LOTS[vis-1]:'VISITE '+vis));}
+  if(opt.script)try{for(const l of String(JSON.stringify(await p.ev(fs.readFileSync(opt.script,'utf8'),120000),null,1)).split('\n'))console.log('   '+l);}catch(e){console.log('   script : '+e.message.slice(0,300));}
+  for(let vis=1;vis<=VISITES;vis++){const LO=Object.assign({duree:DUREE,cpux:CPUX},opt);if(LOTS){const m=LOTS[vis-1].split('#');LOTS[vis-1]=m[0].trim();for(const x of m.slice(1)){const y=x.trim().split('=');LO[y[0]]=y.length>1?y.slice(1).join('='):'1';}}const CX=+LO.cpux||1;if(LOTS&&(CX>1||vis>1))await p.call('Emulation.setCPUThrottlingRate',{rate:CX});if(vis>1){R.fen=[];await p.call('Page.navigate',{url:'about:blank'});await dort(1500);console.log('--- '+(LOTS?LOTS[vis-1]+(CX>1?' · processeur ÷'+CX:''):'VISITE '+vis));}
   if(LOTS){const ml=/^@([0-9a-f]{6,40}) (.*)$/.exec(LOTS[vis-1]),u0=ml?URL0.replace('/index.html','/@'+ml[1]+'/index.html'):URL0;URLF=u0+(u0.indexOf('?')<0?'?':'&')+'intro=ancien&attente=0&'+(ml?ml[2]:LOTS[vis-1])+(opt.q?'&'+opt.q:'');if(vis===1)console.log('--- '+LOTS[0]);}
+  const cl=await calme();if(cl===false)console.log('   (la carte reste prise par d\'autres : '+JSON.stringify(part(Date.now()-9000))+')');
   const t0=Date.now();await p.call('Page.navigate',{url:URLF});
   await dort(400);const ok=await p.attendF("window.__gameReady&&typeof window.dbgScene==='function'&&typeof window.dbgPalier==='function'&&location.href.indexOf('about:')!==0&&(!window.__ccCharge||__ccCharge())",300000,300); /* dans le JEU (evF vise la colonne) : prêt ET crochets posés ET chargement fini (sinon la course part sur la piste du menu : note de la session « canyon ») */R.pret_ms=Date.now()-t0;
-  console.log('['+TAG+'] gpu='+GPU+' cpu÷'+CPUX+' '+W+'×'+H+' · prêt en '+R.pret_ms+' ms ('+(ok?'ok':'JAMAIS PRÊT')+')');
+  console.log('['+TAG+'] gpu='+GPU+' cpu÷'+CX+' '+W+'×'+H+' · prêt en '+R.pret_ms+' ms ('+(ok?'ok':'JAMAIS PRÊT')+')');
   if(p.erreurs.length)console.log('   erreurs au chargement : '+[...new Set(p.erreurs)].slice(0,5).join(' | '));
   if(!ok){console.log('erreurs : '+p.erreurs.slice(-5).join(' | '));if(LOTS)continue;tueChrome();process.exit(2);}
   R.palier=await p.evF("(function(){try{var q=dbgPalier();return q.nom+' ('+q.src+') '+q.puce;}catch(e){return '?';}})()");console.log('   '+R.palier);try{R.poste=await p.evF('window.dbgPoste?dbgPoste():null');if(R.poste)console.log('   POSTE : '+JSON.stringify(R.poste));}catch(e){}
@@ -133,18 +146,18 @@ function lisCourse(T,t0,reg){const S=[];for(let i=0;i<T.length;i+=2){const s=Mat
   if(!dj)await p.evF("(function(){try{var b=document.getElementById('gPlayMain');if(b)b.click();}catch(e){}})()");
   const dep=await p.attendF('dbgState().started&&!dbgState().gameOver',90000,300);
   if(!dep){console.log('course jamais partie · '+String(dj).slice(0,200)+' · erreurs : '+p.erreurs.slice(-5).join(' | '));if(LOTS)continue;tueChrome();process.exit(3);}
-  const T0=await p.evF('try{dbgAuto(true,0)}catch(e){};performance.now()');if(opt.cout==='1')await p.evF('try{dbgCout(1)}catch(e){}');await p.evF('__frLit()');const c0=os.cpus();
+  const D0=Date.now();const T0=await p.evF('try{dbgAuto(true,0)}catch(e){};performance.now()');if(opt.cout==='1')await p.evF('try{dbgCout(1)}catch(e){}');await p.evF('__frLit()');const c0=os.cpus();
   if(opt.cpuprof==='1'){await dort(8000);await p.call('Profiler.enable');await p.call('Profiler.setSamplingInterval',{interval:500});await p.call('Profiler.start');await dort(12000);const pr=await p.call('Profiler.stop');const c9=resumeCpu(pr.profile);
     console.log('PROFIL CPU de la course ('+c9.totalMs+' ms sur 12 s) :');for(const [ms,k] of c9.top)console.log('   '+String(ms).padStart(6)+' ms  '+k);await p.evF('__frLit()');}
-  if(opt.fige){ /* le coût de chaque cran, dans la même course (la liste se répète : la route change en chemin) */
+  if(LO.fige){ /* le coût de chaque cran, dans la même course (la liste se répète : la route change en chemin) */
     await dort(6000);try{await p.evF('dbgSable(true)');}catch(e){}R.fige=[];
-    for(const k of opt.fige.split(',')){await p.evF('dbgQual('+k+')');await dort(700);await p.evF('dbgCout(1);__frLit()');await dort(3000);const f=await p.evF('__frLit()'),c=await p.evF('dbgCout()');await p.evF('try{dbgAuto(true,0)}catch(e){}');
+    for(const k of LO.fige.split(',')){await p.evF('dbgQual('+k+')');await dort(700);await p.evF('dbgCout(1);__frLit()');await dort(3000);const f=await p.evF('__frLit()'),c=await p.evF('dbgCout()');await p.evF('try{dbgAuto(true,0)}catch(e){}');
       const o={cran:+k,ips:f&&f.ips,p50:f&&f.p50,gpu:c.gpu&&c.gpu.p50,gpu90:c.gpu&&c.gpu.p90,cpu:c.cpu&&c.cpu.p50,px:c.px,ombre:c.ombre,appels:c.image&&c.image.calls,tris:c.image&&c.image.tris,chrono:c.chrono};R.fige.push(o);
       console.log('   cran '+k+' : '+o.ips+' i/s (médiane '+o.p50+' ms) · carte '+o.gpu+' ms (p90 '+o.gpu90+') · processeur '+o.cpu+' ms · '+(o.px/1e6).toFixed(2)+' Mpx · ombre '+o.ombre+' · '+o.appels+' appels, '+Math.round((o.tris||0)/1000)+' k triangles'+(o.chrono?'':' · (pas de chronomètre)'));
-      if(opt.passes==='1'){try{await p.evF('dbgCout(0);1');await dort(250); /* un seul chronomètre à la fois */const q=await p.evF(PASSES+'(12)',40000);o.passes=q;if(q){console.log('      dessins : '+q.total+' ms par image sur '+q.images+' images');for(const l of q.liste.slice(0,+(opt.montre||22)))console.log('      '+String(l[0]).padStart(6)+' ms  ×'+String(l[1]).padEnd(5)+l[2].slice(0,170));}await p.evF('__frLit()');}catch(e){console.log('      (dessins illisibles : '+e.message.slice(0,120)+')');}}}
-    if(LOTS){(R.lots||(R.lots=[])).push({q:LOTS[vis-1],poste:R.poste&&R.poste.r,fige:R.fige});fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));if(vis<VISITES)continue;}
+      if(LO.passes==='1'){try{await p.evF('dbgCout(0);1');await dort(250); /* un seul chronomètre à la fois */const q=await p.evF(PASSES+'(40)',40000);o.passes=q;if(q){console.log('      dessins : '+q.total+' ms par image sur '+q.images+' images');for(const l of q.liste.slice(0,+(LO.montre||22)))console.log('      '+String(l[0]).padStart(6)+' ms  ×'+String(l[1]).padEnd(5)+l[2].slice(0,170));}await p.evF('__frLit()');}catch(e){console.log('      (dessins illisibles : '+e.message.slice(0,120)+')');}}}
+    if(LOTS){const pa=part(D0);if(pa)console.log('   la carte pendant ce lot : nous '+pa.nous+' %, les autres '+pa.autres+' % (au plus '+pa.max+' %)');(R.lots||(R.lots=[])).push({q:LOTS[vis-1],cpux:CX,part:pa,poste:R.poste&&R.poste.r,fige:R.fige});fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));if(vis<VISITES)continue;}
     fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));try{await Promise.race([p.call('Browser.close'),dort(4000)]);await dort(1000);}catch(e){}tueChrome();process.exit(0);}
-  for(let s=5;s<=DUREE;s+=5){await dort(5000);let f=null;try{f=await p.evF('__frLit()',20000);}catch(e){console.log('   (lecture ratée : '+e.message.slice(0,80)+')');continue;}
+  for(let s=5;s<=+LO.duree;s+=5){await dort(5000);let f=null;try{f=await p.evF('__frLit()',20000);}catch(e){console.log('   (lecture ratée : '+e.message.slice(0,80)+')');continue;}
     R.fen.push({nom:'course '+s,f:f});console.log(ligne('course '+s+' s',f));
     if(opt.cout==='1'&&s===15){try{console.log('   COÛT : '+JSON.stringify(await p.evF('dbgCout()')));}catch(e){}}
     if(f&&f.st&&f.st.gameOver){console.log('   (morte : relance)');await p.evF("(function(){try{var b=document.querySelector('#mDead.on [data-m=\"replay\"]')||document.querySelector('[data-m=\"replay\"]');if(b)b.click();}catch(e){}})()");await dort(3000);await p.evF('try{dbgAuto(true,0)}catch(e){}');await p.evF('__frLit()');}
@@ -160,7 +173,9 @@ function lisCourse(T,t0,reg){const S=[];for(let i=0;i<T.length;i+=2){const s=Mat
   if(M.length){const moy=k=>Math.round(M.reduce((s,x)=>s+x.f[k],0)/M.length*10)/10;R.bilan={ips:moy('ips'),p50:moy('p50'),p95:moy('p95'),l25:moy('l25'),l40:moy('l40')};
     console.log('BILAN ['+TAG+'] 2e moitié : '+R.bilan.ips+' i/s · médiane '+R.bilan.p50+' ms · p95 '+R.bilan.p95+' ms · images > 25 ms '+R.bilan.l25+' % · > 40 ms '+R.bilan.l40+' %');}
   try{const pf=await p.evF('window.dbgPoste?dbgPoste():null');if(pf){R.posteFin=pf;console.log('   POSTE à la fin : juge '+JSON.stringify(pf.juge)+' · appris '+JSON.stringify(pf.appris));}}catch(e){}
-  R.visites.push({q:LOTS?LOTS[vis-1]:opt.q||'',images:opt.cles==='1'?R.images:undefined,pret_ms:R.pret_ms,poste:R.poste,posteFin:R.posteFin,course:R.course,bilan:R.bilan,charge:R.charge});if(LOTS)fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));}
+  const pa=part(D0);if(pa)console.log('   la carte pendant cette course : nous '+pa.nous+' %, les autres '+pa.autres+' % (au plus '+pa.max+' %)');
+  if(LOTS&&pa&&pa.autres>15&&+(opt.calme||0)>0){const k=LOTS[vis-1]+'|'+CX;rejoue[k]=(rejoue[k]||0)+1;if(rejoue[k]<3){LOTS.push(LOTS[vis-1]+' #cpux='+CX+' #duree='+LO.duree);VISITES++;console.log('   → rejouée à la fin');}}
+  R.visites.push({q:LOTS?LOTS[vis-1]:opt.q||'',cpux:CX,part:pa,images:opt.cles==='1'?R.images:undefined,pret_ms:R.pret_ms,poste:R.poste,posteFin:R.posteFin,course:R.course,bilan:R.bilan,charge:R.charge});if(LOTS)fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));}
   if(p.erreurs.length)console.log('erreurs : '+[...new Set(p.erreurs)].slice(0,6).join(' | '));R.erreurs=[...new Set(p.erreurs)];
   fs.writeFileSync(path.join(HERE,'resultats',TAG+'.json'),JSON.stringify(R,null,1));
   try{await Promise.race([p.call('Browser.close'),dort(4000)]);await dort(1500);}catch(e){} /* fermeture PROPRE : tué net, Chrome perd les dernières écritures de localStorage (le régime appris) */
