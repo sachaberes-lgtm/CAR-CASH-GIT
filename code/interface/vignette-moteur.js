@@ -524,7 +524,7 @@ function lierPret0(){
     if(!p.program){p.__ccAtt=0;continue;} /* (libéré entre-temps) */
     let ok=true;try{ok=g.getProgramParameter(p.program,K);}catch(e){ok=true;}
     if(!ok){R.push(p);continue;}
-    LIER.lies++;p.__ccAtt=0;
+    LIER.lies++;p.__ccAtt=0;p.__ccLie=1;
     try{if(g.getProgramParameter(p.program,g.LINK_STATUS)===false){LIER.rates++;console.error('LIER : programme non lié',p.name,g.getProgramInfoLog(p.program));}}catch(e){}}
   LIER.att=R;return !R.length;}
 /* (2026-11-15, lot programmes2 : LES PROGRAMMES EN DOUBLE, voir rendu/soleil-planete.js) LES MATIÈRES DU HALO QUE PERSONNE NE DESSINE. lierPasses préparait TOUTES les matières des passes ; sur le chemin fusionné et plié
@@ -789,7 +789,7 @@ function paqCoursePrete(){PAQ.course=true;PAQ.tCourse=performance.now();try{PAQ.
 window.dbgPaq=function(){return {on:PAQ.on,filmtot:{on:FILM_TOT.on,max:FILM_TOT.max,parti:Math.round(FILM_TOT.parti),quoi:FILM_TOT.quoi,attendus:FILM_TOT.reste,boule:Math.round(FILM_TOT.boule),fini:Math.round(FILM_TOT.fini),plafondBoule:FILM_TOT.plaf,vraiesSerpent:FILM_TOT.nV,vraiesBoule:FILM_TOT.nVF,essentiel:GUI.on?guichetEssentiel():null},menu:{programmes:PAQ.nMenu,t:Math.round(PAQ.tLie)},course:{pret:PAQ.course,programmes:PAQ.nCourse,t:Math.round(PAQ.tCourse)},reste:{fini:!!CHAUFFE_R.fait,t:Math.round(PAQ.tFini)},pas:PAQ.pas,ordre:PAQ.ord?{carte:PAQ.ord.carte,course:PAQ.ord.nc,etapes:PAQ.ord.n}:null,divers:CHAUFFE_R.div,moteurs:engChaudI};};
 const FILM_TR={fin:0}; /* (2026-11-15, qualité · lot lancement2) l'échéance de la tranche de chargement en cours pendant le film d'intro (0 : hors du film) — voir filmTranche, moteur/intro-161.js */
 function denseActif(){return DENSE.ok&&!started&&!SANS_CHAUFFE&&!window.__introCouvre&&!window.__ccFilmPart&&!CHAUFFE_R.tMenu&&!!document.getElementById('splash');} /* filets : le menu révélé (cc:revele) ou le voile retiré — une intro sautée, plantée ou l'ancienne (?intro=ancien) ne laisse jamais le menu à une image par seconde */
-function denseMoteur(){return denseActif()&&!!GAR.chaud&&engChaudI>=0&&engChaudI<=ENGINE_TIERS.length&&!ENG_BB.length;} /* un palier de moteur (ou la flamme) : compilé, pas dessiné — il n'attend pas la liaison du précédent */
+function denseMoteur(){return (denseActif()||CHO.dense)&&!!GAR.chaud&&engChaudI>=0&&engChaudI<=ENGINE_TIERS.length&&!ENG_BB.length;} /* un palier de moteur (ou la flamme) : compilé, pas dessiné — il n'attend pas la liaison du précédent */
 function denseCle(){return engChaudI+'|'+CHAUFFE_R.div+'|'+(CHAUFFE_R.fait?1:0)+'|'+CHAUFFE_R.ap+'|'+(GAR.chaud?1:0)+'|'+(GAR.root?1:0)+'|'+ENG_BB.length+'|'+CHAUFFE_R.refait+'|'+CHAUFFE_R.rejoue+'|'+(atelierChauffe.rejoue|0)+'|'+FROID.R.length+(FROID.lance?'L':'');}
 function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fait que du chargement */
   if(!denseActif()){if(DENSE.t0&&!DENSE.tFin)DENSE.tFin=now;return false;}
@@ -1010,7 +1010,7 @@ function engChauffe1(){
   if(PAQ.on&&!PAQ.caches){PAQ.caches=1;chauffeGrace();try{guichetPour('caché (menu)',function(){compileDoux(scene,camera);});if(PAQ.niveau){PAQ.niveau=0;jadeChauffeNiveau();ccConstr('chauffe');}}catch(e){}return;} /* (2026-12-14, LES PAQUETS) le caché de la scène (les effets de course en réserve), que le paquet « menu » a laissé : en tête du paquet « course » */
   if(PAQ.on&&!PAQ.course&&engChaudI<0&&CHAUFFE_R.div>=paqOrdre(CHAUFFE_PAQ.length).nc)paqCoursePrete(); /* tout ce que la première course demande est lié (engChauffe n'arrive ici que tout lié) : le JOUER n'attend plus */
   if(PAQ.on&&PAQ.course&&PAQ.ciel<2){chauffeGrace();if(!PAQ.ciel){PAQ.ciel=1;cielChauffeLance();}else{PAQ.ciel=2;cielChauffe();}return;} /* le ciel (ses 9 programmes, 2 affichés au menu) : avec le reste */
-  if(FROID.R.length&&!froidLanceur()){chauffeGrace();if(FD.ok&&FD.F){FD.np=1;froidEtape();}else froidRejoue();return;} /* (2026-12-13, LE FILM DESSINE LE RESTE) ce que le film n'a pas eu le temps de rejouer : au menu, au budget d'un programme neuf par image */ /* (LE FILM LIE LE RESTE) après le film : les étapes dont le dessin avait sauté des programmes pas encore liés, une par image, liées (engChauffe a attendu lierPret) */
+  if(FROID.R.length&&!froidLanceur()){chauffeGrace();if(FD.ok&&FD.F){if(!CHO.dense)FD.np=1;froidEtape();}else froidRejoue();return;} /* (2026-12-13, LE FILM DESSINE LE RESTE) ce que le film n'a pas eu le temps de rejouer : au menu, au budget d'un programme neuf par image */ /* (LE FILM LIE LE RESTE) après le film : les étapes dont le dessin avait sauté des programmes pas encore liés, une par image, liées (engChauffe a attendu lierPret) */
   if(engChaudI<0){chauffeGrace();const k9=CHAUFFE_R.div;CHAUFFE_R.saute=0;const r9=chauffeDivers(k9);if(CHAUFFE_R.encore){CHAUFFE_R.encore=0;return;} /* (2026-11-01) une étape en plusieurs images : rejouée tant qu'il en reste */if(CHAUFFE_R.saute&&froidLanceur())FROID.R.push(k9); /* (LE FILM LIE LE RESTE) à froid : rejouée au menu, liée — pas tout de suite */else if(CHAUFFE_R.saute&&CHAUFFE_R.rejoue!==k9){CHAUFFE_R.rejoue=k9;return;}CHAUFFE_R.div=k9+1;if(!r9)engChaudI=0;return;} /* (LA LIAISON EN ARRIÈRE-PLAN) une étape dont le dessin a sauté des programmes en cours de liaison est rejouée une fois, liée */ // d'abord ce qui peut naître à N'IMPORTE quel moment de la course (pigeons, trace, ville) — (chasse aux gels) une étape par image
   if(engChaudI>ENGINE_TIERS.length){if(!CHAUFFE_R.fait){if(froidLanceur()){if(!FROID.lance){FROID.lance=true;FROID.tLance=performance.now();}return;} /* (LE FILM LIE LE RESTE) à froid : tout est LANCÉ ; la scène entière passe par la puce au menu, liée */
     if(FD.ok&&FD.F&&FROID.on&&!FROID.fini&&FD.fin<FD_FIN){chauffeGrace();const l9=froidLot();FD.fin++;if(l9.n||l9.reste)return;CHAUFFE_R.fait=true;CHAUFFE_R.tFait=performance.now();FROID.fini=true;FROID.tFini=CHAUFFE_R.tFait;froidNote();return;} /* (2026-12-13, LE FILM DESSINE LE RESTE) le film a déjà dessiné la scène par lots : au menu, seulement ce qui manque encore, par lots aussi — plus la scène entière d'un bloc */
@@ -1108,6 +1108,10 @@ const PHOTO_VUE=(ALLEGE||CHARGE_ORDI)&&!/[?&]sans=[^&]*photovue/.test(location.s
 const PHOTO_APRES=(ALLEGE||CHARGE_ORDI)&&!/[?&]photoapres=0\b/.test(location.search);document.addEventListener('cc:revele',function(){CHAUFFE_R.tMenu=performance.now();}); /* (A2.d) l'instant où le menu paraît : les photos de caisses attendent la fin de la chauffe, 12 s au plus (voir photoCalme) */
 function photoInvVu(){try{const e=document.getElementById('gInv');return !!(e&&e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility!=='hidden');}catch(x){return false;}}
 window.__ccCharge=function(){return CHARGEMENT.fini;};window.__ccChargeTout=chargementTout;window.dbgChargement=function(){return {on:CHARGEMENT.on,fini:CHARGEMENT.fini,reste:CHARGEMENT.E.map(function(e){return e[0];}),ms:CHARGEMENT.ms};};
+/* (2026-12-24, chargement de l'ordinateur) UN PROGRAMME LIÉ LE RESTE. chauffeRendu redemandait à la puce, à chaque étape de chauffe, l'état de TOUS les programmes de la scène (~150). Chrome ne répond sans
+   attendre que pour les derniers liés ; pour les autres, la question fait la queue derrière tout ce que la puce a à faire : 2,2 s au menu, 1,3 s sous le serpent (MESURÉ, PC chargé). La réponse « lié » est
+   gardée sur le programme (`__ccLie`) : elle ne change jamais. `?sans=dejalie` : tout redemander, comme avant. */
+const DEJA_LIE=!/[?&]sans=([^&]*,)?dejalie(,|&|$)/.test(location.search);
 function chauffeRendu(que){ try{ // `que` (chasse aux gels) : ne dessiner QUE ces sous-arbres, sous l'éclairage de la scène (l'atelier, au menu)
   if(!CHAUFFE_R.rt){const t9=(composer&&composer.renderTarget1)?composer.renderTarget1.texture.type:THREE.UnsignedByteType;
     CHAUFFE_R.rt=new THREE.WebGLRenderTarget(8,8,{format:THREE.RGBAFormat,type:t9,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});}
@@ -1144,7 +1148,7 @@ function chauffeRendu(que){ try{ // `que` (chasse aux gels) : ne dessiner QUE ce
     const g9=renderer.getContext(),K9=LIER.X.COMPLETION_STATUS_KHR,etat=new Map();
     scene.traverse(function(o){const L=o.material?(Array.isArray(o.material)?o.material:[o.material]):null;if(!L)return;
       for(const m of L){if(!m||!m.visible)continue;const p=renderer.properties.get(m).currentProgram;if(!p||!p.program)continue;
-        let ok=etat.get(p);if(ok===undefined){try{ok=!!g9.getProgramParameter(p.program,K9);}catch(e){ok=true;}etat.set(p,ok);}
+        let ok=etat.get(p);if(ok===undefined){if(DEJA_LIE&&p.__ccLie===1)ok=true;else{try{ok=!!g9.getProgramParameter(p.program,K9);}catch(e){ok=true;}if(ok)p.__ccLie=1;}etat.set(p,ok);}
         if(!ok){m.visible=false;caches9.push(m);}}});
     CHAUFFE_R.saute+=caches9.length;}
   ob9=scene.onBeforeRender;scene.onBeforeRender=function(){}; // pisteLoin remettrait ses visibilités pendant le rendu
