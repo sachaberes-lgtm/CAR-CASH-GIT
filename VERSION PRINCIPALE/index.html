@@ -14538,7 +14538,7 @@ html:not(.sans-ecrfin) #multi .muLg.muGagne .muSous{margin-left:auto}
 @media (max-width:999px){html:lang(en):not(.sans-ecrfin) #multi #muFin .muFin2>#muRejouer{min-width:0;padding-left:10px;padding-right:10px;font-size:var(--f6);letter-spacing:1px}}
 
 /* 8. LE PRIX D'UNE CLASSE (ecrprix) — « 1ER PRIX » touchait la somme écrite dessous */
-@media (orientation:portrait) and (min-height:640px){html:not(.sans-ecrprix) #multi .muRecP{row-gap:8px}} /* les deux lignes (le prix, la durée) se touchaient sur les petits téléphones */
+@media (orientation:portrait) and (min-height:640px){html:not(.sans-ecrprixl) #multi .muRecP{row-gap:8px}} /* les deux lignes (le prix, la durée) se touchaient sur les petits téléphones */
 @media (orientation:portrait) and (min-height:761px){
   html:not(.sans-ecrprix) #multi .muFi{row-gap:5px}
   html:not(.sans-ecrprix) #multi .muFi>:is(small,b){line-height:1.2}
@@ -14621,6 +14621,20 @@ html.bqA:not(.sans-ecrgris) body #gBq :is(#gBqNom,#gBqTete) .bqRar,
 html.bqA:not(.sans-ecrgris) body #gBq #bqFigSel .fsHex.vide .fsNom,
 html.bqA:not(.sans-ecrgris) body #gBq #gBqPan :is(.bqVide,.bqRail .bqSec em){color:var(--bqGris,#6b6587)}
 html.vtOn.bqA:not(.sans-ecrgris) body #gBq #gBqPan .bqK.vo.vo.trop .bqKp.pc{color:var(--bqGris,#6b6587)}
+/* (ecrgeste) les trois gestes des FIGURES (AVANT, ARRIÈRE, CÔTÉS) et « FIGURES POUR… » : le bleu clair et l'orange du geste écrits tels quels sur du blanc, 1,2 à 3 pour 1 (une règle plus ancienne
+   reprenait la couleur vive par-dessus la couleur foncée) ; assombris, 5 à 7 pour 1. L'inventaire, sombre : « VIDE » passe de 2 à 6 pour 1. */
+html.bqA:not(.sans-ecrgeste) body #garage #gBq #gBqPan.bqaB.bqFigOn #bqFigSel .fsAide .fsCib2,
+html:not(.sans-ecrgeste) body #gBqPan.bqFigOn #bqFigSel .fsHex .fsJoy{color:color-mix(in srgb,var(--dc) 42%,#17132b)}
+html.bqA:not(.sans-ecrgeste) body #garage #gBq #gBqPan.bqaB.bqFigOn #bqFigSel .fsAide .fsCib2 b{color:inherit}
+html:not(.sans-ecrgeste) :is(#ivDock,#gFigSel) .fsHex.vide .fsNom{color:var(--tx3,#9a90c8)}
+
+/* 21. LE RANG À CÔTÉ DU NOM (ecrrang) — « 1 / 49 » au garage et à l'inventaire : 9 px en lavande sourde, posé à même le décor (flammes, affiches, cartons), sans l'ombre dure du nom :
+   il disparaissait. La lavande claire et un liseré d'encre. */
+html:not(.sans-ecrrang) body #garage:not(.menu) #gLvl{color:var(--tx2,#c9bdf0);text-shadow:1px 0 0 var(--k0,#07050f),-1px 0 0 var(--k0,#07050f),0 1px 0 var(--k0,#07050f),0 -1px 0 var(--k0,#07050f),0 2px 0 var(--k0,#07050f)}
+
+/* 22. LA VOITURE DU 7E JOUR PAS ENCORE PHOTOGRAPHIÉE (ecrserq) — son « ? » s'effaçait à 1,5 s avec la case du jour (.plein), photo là ou pas : le cadre restait VIDE jusqu'à elle.
+   Le « ? » attend la photo. */
+html:not(.sans-ecrserq) #serieW.plein .swHero.futur .swPh img.n:not([src])~.swQ{opacity:1}
 </style>
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
      Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css
@@ -14877,8 +14891,10 @@ window.CC_DEV=DEV;window.CC_EN_APP=EN_APP;
    Chaque retouche visible de la passe se coupe seule à l'adresse (`?sans=ecrfin`, `?sans=ecrconf,ecrpause`…) ; `?sans=ecrans` les coupe toutes.
    `sans-<nom>` sur <html> éteint les règles de css/passe-ecrans.css ; ecrSans('nom') sert au JS. */
 const ECR_OFF=(function(){const m=/[?&]sans=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
-function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0;}
-for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
+/* ÉTEINTES PAR DÉFAUT (25/12) : écrites, pas encore vérifiées par une photo. `?avec=<nom>` les allume une à une, `?avec=ecrans` toutes ; une fois vues, les retirer d'ECR_ATT. */
+const ECR_ATT=['ecroffre','ecrrayons','ecrbal','ecrregles','ecrprixl','ecrgeste','ecrrang','ecrserq'],ECR_AVEC=(function(){const m=/[?&]avec=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
+function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0||(ECR_ATT.indexOf(n)>=0&&ECR_AVEC.indexOf(n)<0&&ECR_AVEC.indexOf('ecrans')<0);}
+for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
 /* COUCHÉ, UNE SEULE DÉFINITION (2026-11-05, Opus : jury INT-26) : le CSS dit « couché » quand l'écran est en paysage ET bas (≤ 540 px), ou en
    paysage large (≥ 3/2) jusqu'à 820 px de haut ; le JS avait deux autres règles (ratio > 1,25 aux missions, > 1 au HUD des figures). estCouche()
    lit la MÊME requête que le CSS (et que GT_COUCHE du garage). `?couche=ancien` : les anciennes règles. */
@@ -39997,6 +40013,17 @@ function jadeCascLibre(proches,c){
    (le moyen plan bleuit et s'éclaircit avant de se fondre dans la brume). Que de l'arithmétique sur des valeurs déjà lues (fv, st, vAO) :
    aucune texture, aucun appel de dessin. JMAT par palier : 0 = la matière d'avant · 1 = strates + veines + rebond · 2 = tout (fils d'or, perspective). */
 PAL.B.jadeMatiere=[0,1,2];const JMAT=PAL.b('jadeMatiere',2);
+/* ===== LES FENTES ENTRE LES CUBES (2026-12-24, l'équipe Jade : « elles clignotent ») =====
+   Le maillage fusionne les faces des cubes en grands rectangles : là où le coin d'un petit rectangle tombe au milieu du bord d'un grand, l'arrondi de l'écran laisse un pixel que ni l'un ni
+   l'autre ne couvre. Au travers on voit le ciel (montagne opaque) ou le fond non assombri (verre) : des points clairs semés le long des arêtes, à d'autres places à chaque image.
+   Chaque rectangle déborde donc d'un vingtième de pixel, dans son plan : les trois mailleurs écrivent ses coins dans le même ordre (u0v0, u1v0, u1v1, u0v1 ; u et v suivent l'axe de la
+   normale), le rang du sommet dit où pousser. La passe de lumière n'y touche pas (elle s'ajoute : un recouvrement ferait un trait clair). Ni triangle ni appel de plus.
+   ÉTEINT PAR DÉFAUT : écrit le 24/12, jamais essayé dans une page (ni l'effet ni la cause ne sont prouvés). `?jadefentes=1` l'allume (n = dix-millièmes de la distance). */
+const JADE_FENTES=(function(){const m=/[?&]jadefentes=([\d.]+)/.exec(location.search);return m?Math.min(20,+m[1]):0;})();
+const JADE_FENTES_GLSL=JADE_FENTES?['#if __VERSION__>=300&&(defined(OPAQUE)||defined(PASSE_M)||defined(PREPASS))',
+  '  {int k9=gl_VertexID&3;float a9=k9==1||k9==2?1.:-1.,b9=k9>1?1.:-1.;vec3 n9=abs(normal),d9=n9.x>.5?vec3(0.,a9,b9):n9.y>.5?vec3(b9,0.,a9):vec3(a9,b9,0.);',
+  '   wp.xyz+=normalize(mat3(mw)*d9)*distance(wp.xyz,cameraPosition)*'+(JADE_FENTES*1e-4).toFixed(7)+';}',
+  '#endif'].join('\n'):'';
 const JADE_VR_VS=[
   'attribute float aM,aAO;attribute vec4 aJ;varying vec3 vW,vO,vN,vNo;varying float vM,vAO;varying vec4 vJ;',
   '#include <fog_pars_vertex>',
@@ -40007,6 +40034,7 @@ const JADE_VR_VS=[
   '  mat4 mw=modelMatrix;',
   '#endif',
   '  vec4 wp=mw*vec4(position,1.);vW=wp.xyz;vO=position;vNo=normal;vN=normalize(mat3(mw)*normal);vM=aM;vAO=aAO;vJ=aJ;',
+  JADE_FENTES_GLSL,
   '  vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;',
   '#include <fog_vertex>',
   (JADE_PLEIN?'#ifdef OPAQUE\n  if(aM>9.5&&aM<10.5)gl_Position=vec4(2.,2.,2.,1.);\n#endif':''), /* (2026-12-24, LA MONTAGNE OPAQUE EST PLEINE, jade-1.js) les faces intérieures ne passent pas dans l'opaque */
@@ -41356,6 +41384,10 @@ const JADE_NUVOX_M=(function(){const m=new THREE.ShaderMaterial({transparent:tru
     '  c=mix(c,uFogC,smoothstep(1500.,7500.,vD)*.55);',
     '  gl_FragColor=vec4(c,.88*smoothstep(80.,320.,vD)*(1.-smoothstep(7800.,9400.,vD)));}'].join('\n')});m.dispose=function(){};return m;})();
 /* ---- CHAQUE IMAGE : les lumières du niveau dans la matière (une Lambert les lirait d'elle-même), l'horloge, la brume ---- */
+/* LES MONTAGNES SOUS L'ORAGE (2026-12-24, l'équipe Jade) : la lumière de l'orage, multipliée par la pierre sombre puis par l'opacité du verre, ne laissait que des taches noires sans arête
+   ni relief. La lumière du CIEL (pas le soleil, pas la route, pas le ciel lui-même) compte davantage pour les seules montagnes et leurs arbres : les blocs, la mousse et les strates se relisent,
+   l'orage reste sombre. Trois couleurs déjà envoyées à chaque image : aucun coût. ÉTEINT PAR DÉFAUT : l'avant/après n'a pas été photographié. `?jadeorage=2` l'allume (2 = le réglage essayé). */
+const JADE_ORAGE_K=(function(){const m=/[?&]jadeorage=([\d.]+)/.exec(location.search);return m?Math.max(.5,Math.min(5,+m[1])):1;})();
 function jadeTick(dt){
   {const on=!!JADE.root&&LVL.cur&&LVL.cur.id==='jade'&&!JADE_SOBRE;if(JADE_ESPRITS.visible!==on)JADE_ESPRITS.visible=on;if(on){const u=JADE_ESPRITS.material.uniforms;u.uCam.value.copy(camera.position);u.uPx.value=renderer.getPixelRatio();u.uK.value=Math.min(1,u.uK.value+dt*.5);}}
   if(!JADE.root)return;
@@ -41383,6 +41415,7 @@ function jadeTick(dt){
   {const rc=JADE_RAYON_M.uniforms.uCol.value,v9=JADE_U.uSunC.value,m9=Math.max(v9.r,v9.g,v9.b,1e-3),k9=Math.min(1,.5+.5*m9)/m9;rc.setRGB(v9.r*k9,v9.g*k9,v9.b*k9);} /* (2026-10-21, embellie) les rais prennent la couleur du soleil du moment (doré au soir, bleu pâle la nuit) — trois flottants, rien d'alloué */
   JADE_U.uSky.value.copy(hemi.color).multiplyScalar(hemi.intensity);JADE_U.uGnd.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity);
   JADE_U.uFillC.value.copy(fill.color).multiplyScalar(fill.intensity);JADE_U.uFillD.value.copy(fill.position).normalize().negate();
+  if(JADE_ORAGE_K!==1&&LVL.cur&&LVL.cur.meteo==='orage'){JADE_U.uSky.value.multiplyScalar(JADE_ORAGE_K);JADE_U.uGnd.value.multiplyScalar(JADE_ORAGE_K);JADE_U.uFillC.value.multiplyScalar(JADE_ORAGE_K);}
   JADE_U.uMist.value.fromArray(BIO.cur.jdB||[.86,.87,.82]);
   {const b=JADE_U.uMist.value,fc=scene.fog&&scene.fog.color;if(fc)b.lerp(fc,.25);}
   {const h=BIO.cur.jdH||[.9,.9,.85],z=BIO.cur.jdZ||[.48,.66,.8];JADE_VIT_U.uCielH.value.setRGB(h[0],h[1],h[2]);JADE_VIT_U.uCielZ.value.setRGB(z[0],z[1],z[2]);} // (v10) le ciel qui se reflète dans la peau de verre
@@ -67405,6 +67438,7 @@ function flowLieu(nom){
   if(!FLOW2._base){FLOW2._base={};for(const k in FLOW2.lieux.ville)FLOW2._base[k]=JSON.parse(JSON.stringify(FLOW2[k]));}
   for(const k in FLOW2._base)FLOW2[k]=JSON.parse(JSON.stringify(L&&L[k]?L[k]:FLOW2._base[k]));
   FLOW2.lieu=L?nom:'';
+  try{for(const t in FREN.tr)FREN.tr[t]=Math.min(FREN.tr[t],FLOW2.triade[t].mem);}catch(e){} /* (24/12/2026) sortir de la VILLE en frénésie : ses mémoires sont plus longues, les trois barres dépassaient leur cadre dans la map suivante (au démarrage FREN n'existe pas encore : rien à borner) */
 }
 function flowInterp(P,x){if(x<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(x<=P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return P[P.length-1][1];}
 function flowCel(v,lv){return lv===4?4:Math.min(3,Math.floor(v/25));}
@@ -74231,6 +74265,12 @@ function zapTick(dt){
   // le compteur km/h électrique
   const e=ZAP.el||(ZAP.el=document.getElementById('speedo'));if(e&&ZAP._h!==on){ZAP._h=on;e.classList.toggle('elec',on);}
 }
+/* (24/12/2026) L'EXPLOSION ET L'ÉCRAN DE FIN ARRÊTENT CES HORLOGES : sans cette coupe, les éclairs du citron, son onde, le compteur électrique et celui d'aura restaient figés sur l'image */
+function zapCoupe(){
+  if(ZAP.grp){ZAP.on=0;ZAP.rt=0;ZAP.age=9;ZAP.grp.visible=false;ZAP.ring.visible=false;}
+  if(ZAP.el&&ZAP._h){ZAP._h=false;ZAP.el.classList.remove('elec');}
+  if(DRG_EL.e&&DRG_EL._h){DRG_EL._h=false;DRG_EL.e.classList.remove('hyp');}
+}
 Object.assign(PWR_DEFS.v,{col:0x7af0ff,core:0xfffbc8,tint:'#7af0ff',c2:'#ffe83a',fx:'rgba(122,240,255,.8)',fx2:'rgba(255,232,58,.35)',msg:'⚡ CITRON — VITESSE +25% — 8 s !'});
 {const f9=function(c){return c.replace(/,([.\d]+)\)$/,function(m,a){return ','+(+a*PWR_BORD_K).toFixed(3)+')';});};PWR_DEFS.v.bd=f9(PWR_DEFS.v.fx);PWR_DEFS.v.bd2=f9(PWR_DEFS.v.fx2);}
 {const st=document.createElement('style');st.textContent='#speedo.elec #speedVal,#speedo.elec #speedUnit{color:#7af0ff!important;text-shadow:0 0 6px #5ee6ff,0 0 2px #fff;animation:elecJit .1s steps(2) infinite}@keyframes elecJit{0%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}100%{transform:translate(-1px,1px)}}';document.head.appendChild(st);}
@@ -75209,7 +75249,7 @@ function pwrPrend(k,pos){
   const t0=pwrT(k),reprise=t0>0;
   let autres=0;for(const q of PWR_ORDRE)if(q!==k&&pwrVu(q))autres++;
   pwrSet(k,Math.min(d.t*2,t0+d.t)); // LE MÊME POUVOIR SE CUMULE : il ajoute sa durée, plafond 2 × t
-  if(k==='a')airFlash=.6;
+  if(k==='a'){airFlash=.6;if(mode==='fall')RAI.stage=0;} /* (24/12/2026) un 2e RAISIN pris pendant la 2e jauge ne servait à rien (la caisse explosait à sa fin, le pouvoir encore armé) : il rend ses deux jauges */
   /* (2026-09-29, Sacha : « pas de texte quand on ramasse un pouvoir, juste le nom du pouvoir, mais plus petit ») : plus de sous-titre
      (« L'OR VIENT À TOI »…), plus de « +6 S » ni de « DOUBLE POUVOIR ! » — le NOM, de sa couleur, 40 → 26 */
   const cal9=!CALG.ok&&HUD_CALME.on; /* (2026-11-15, garde du calme) le pouvoir déjà là, pris au calme, se montre comme le fruit pris au calme (ramassage.js) ; ?sans=calmegarde = muet comme avant */if(HUD_CALME.on)CALG.ret[cal9?'p0':'p1']++; /* (banc) */ /* (2026-11-13, Sacha : « en HUD calme… pareil pour les pouvoirs et tout ») au HUD calme le pouvoir s'arme en silence et sans rien montrer : ni nom, ni éclat d'écran, ni secousse, ni gerbe (le son est coupé au bus, sonCalme) */
@@ -75230,7 +75270,7 @@ function pwrPrend(k,pos){
 const PWR_MX=['m','x']; // (2026-10-14, passe perf mobile) la liste des deux minuteurs, bâtie UNE fois (un tableau neuf par image avant)
 function pwrTick(dt){
   if(SONV2){const B9=PWR_V2.bt||(PWR_V2.bt={});for(const k of PWR_ORDRE){const t9=pwrT(k);if(t9>0&&t9<1.5){if(!B9[k]&&pwrVu(k)){B9[k]=1;sfx('pwr.bientot');}}else B9[k]=0;}} // (console de son) le tic-tac de fin de pouvoir, une fois
-  for(const k of PWR_MX){const t0=pwrT(k);if(t0>0){const t1=Math.max(0,t0-dt);pwrSet(k,t1);if(t1<=0)pwrFinSnd(k);}}
+  for(const k of PWR_MX){const t0=pwrT(k);if(t0>0){const t1=Math.max(0,t0-dt);pwrSet(k,t1);if(t1<=0&&mode!=='boom')pwrFinSnd(k);}} /* (24/12/2026) pas de son de fin de pouvoir par-dessus l'explosion */
 }
 /* ===== LES PETITS TRUCS GRISANTS (2026-09-28, Sacha : « pousse un max de petites modifs en game designer senior pour augmenter le
    fun, l'adrénaline et surtout l'accessibilité ») — trois moments qui n'existaient pas, chacun branché sur ce qui est déjà là :
@@ -76904,6 +76944,7 @@ function explode(cause){
   caseHud.style.opacity=0;caseHud.className='';caseHot=false;
   BOOM_CAM.m0=mode;BOOM_CAM.pret=false; // (vague 3) le PLAN DE LA MORT se pose au premier pas (voir boomCamTick)
   BOOM_SOL.ok=mode==='drive';if(BOOM_SOL.ok){frameAt(s,BOOM_SOL);BOOM_SOL.p.addScaledVector(BOOM_SOL.n,side<0?-THICK:0);BOOM_SOL.n.multiplyScalar(side);} // (2026-09-28) morte AU SOL : on garde le plan de la dalle
+  try{zapCoupe();}catch(e){}virT=0;virC=0;virD=false;virPaye=false; /* (24/12/2026) la FRONDE d'un virage quitté par la mort ne se paie pas à la reprise */
   mode='boom';boomT=0;boomR0=performance.now();boomPos.copy(carGroup.position);bmCam.copy(camera.position); // (vague 2) le point d'où l'on regarde la mort
   if(impFrais()){impCoupPart();return;} // (2026-10-15) L'IMPACT : contre une paroi, la caisse s'ÉCRASE d'abord (0,11 s) — la détonation suit (boomDetone)
   boomDetone();
@@ -85661,8 +85702,11 @@ function fireLaunchBoost(){
   clearTimeout(fireLaunchBoost._t);fireLaunchBoost._t=setTimeout(function(){
     if(ll9)ll9.classList.remove('on');if(lg9)lg9.classList.remove('on');
     if(!started||gameOver)return; /* (24/10, relecture) la course est déjà finie ou quittée (QUITTER, mort dans les 1,9 s) : la bannière « NIVEAU n » ne vient plus après coup sur l'écran de fin ou le garage */
+    const relais9=function(){ /* (24/12/2026) en PAUSE quand le logo s'efface : la bannière (et l'accueil de l'auto-école, dit une seule fois) passait sous la feuille PAUSE, jamais lue — elle attend la reprise */
+      if(!started||gameOver)return;if(paused&&!MULTI.on){fireLaunchBoost._t=setTimeout(relais9,250);return;}
     if(TUTO.on&&TUTO.attente&&started&&!gameOver){TUTO.attente=false;tutoAffiche();}else // l'auto-école prend la parole pile quand le logo s'efface
     lvlAnnonce(); // LE LOGO PASSE LE RELAIS : « NIVEAU 1 — … » arrive quand CASH CAR s'efface (au même endroit, jamais par-dessus)
+    };relais9();
   },1900);
 }
 let pwrNitroT=0,pwrAirT=0,pwrSpdT=0; // POUVOIRS : nitro infinie · airtime infini · speed up +60%
@@ -86998,6 +87042,7 @@ function portailPasse(){
        restait à rouler jusqu'à l'entrée de l'ovule (son centre est à L−25, son rayon 55 : ~L−80) moins la ligne droite volée. */
     if(!PARK.on&&!TUTO.on){const gagne=(L-80-FLOW.s0)-FLOW.p0.distanceTo(fallPos);if(gagne>=60)flowRaccourci(gagne);else if(gagne>=25)frenTrait('m',gagne/60);}
     // (2026-09-26) …et la CHAÎNE est ENCAISSÉE comme à une pose : avant, l'argent de la mallette disparaissait sans un mot et le HUD restait affiché
+    try{if(FIGV2.on)figComboEncaisse();}catch(e){} /* (24/12/2026) LE COMBO DES FIGURES aussi : franchi en vol, le portail l'effaçait sans le payer (la pose et la lèvre l'encaissent) */
     if(chain>0)runStats.tricks++; // (2026-09-29) les figures ne rapportent plus d'argent : la figure du vol compte, rien n'est versé (l'aura ouverte, elle, continue sa chaîne)
     chain=0;chainVal=0;chainMult=1;chainSeen={};chainHud.style.opacity=0;caseHud.style.opacity=0;caseHud.className='';caseHot=false;}
   else if(mode==='drive'){ /* (2026-11-09, debug) AU SOL, CE QUI EST GAGNÉ EST PAYÉ AVANT LA PISTE NEUVE : newTrack0 coupe la figure de route (frCoupe) depuis c0452aab —
@@ -87470,7 +87515,7 @@ function dmtDecolle(){const D=DMT,mx=D.mx,q=D.chargeQ; // LA RELÂCHE
 function dmtVmax(){return CARS[0].maxKmh/3.6*lateMul()*(ENGINE_TIERS[engTier]||ENGINE_TIERS[0]).push;} // le maxSp de la boucle (local à loop)
 function dmtAng(f,n,g){DMT.c.crossVectors(n,f);return Math.atan2(g.dot(DMT.c),g.dot(f));} // l'angle, autour de n, qui mène f sur g (même sens que setFromAxisAngle(n,·))
 function dmtArme(bI,sd){ // (tryLand) posée à contresens sur la dalle bI, face sd — lat, psi, vA viennent d'être posés
-  const D=DMT,n=D.nn.copy(Nn[bI]).multiplyScalar(sd),f=D.f.copy(T[bI]),vm=vitMult(),mx=Math.max(20,dmtVmax());
+  const D=DMT,n=D.nn.copy(Nn[bI]).multiplyScalar(sd),f=D.f.copy(T[bI]),vm=vitMult(),mx=Math.max(20,dmtVmax());D.chargeLv=0; /* (24/12/2026) les trois notes de la charge ne sonnaient qu'au 1er demi-tour du lancement */
   // le cap d'ARRIVÉE : le nez de la caisse en vol, à plat dans la dalle — nez au ciel (ou au banc) : la direction du vol
   D.g.set(0,0,1).applyQuaternion(carGroup.quaternion);D.g.addScaledVector(n,-D.g.dot(n));
   if(D.force||D.g.lengthSq()<.09){D.g.copy(fallVel);D.g.addScaledVector(n,-D.g.dot(n));}
@@ -87917,6 +87962,7 @@ function tryLand(dt){
   else if(FIGV2.on)figComboEncaisse(); // (2026-10-15) …et posée propre, LE COMBO DU VOL s'encaisse
   if(poseRatee)flowCasse(poseAng>90,VEQ.rate?'FIGURE RATEE !':null); // (v4) la pose est jugée (chaîne encaissée, raccourci compté) : ENSUITE le flow tombe
   else if(FREN.arme&&FLOW.lv<4&&(chain>0||trkBigA||(rc9&&FLOW2.decl.racc)))frenDeclenche(); // (v4) jauge pleine + FIGURE POSÉE : la FRÉNÉSIE part, ici, au contact · (loi 20) en VILLE, le RACCOURCI posé aussi
+  chain=0;chainVal=0;chainMult=1;chainSeen={}; /* (24/12/2026) LE VOL EST PAYÉ : la chaîne restait pleine jusqu'au décollage suivant, et une figure faite ensuite SUR LA ROUTE (figures-route.js, frPaye) la payait une 2e fois en pièces du moteur */
   chainHud.style.opacity=0;
   caseHud.style.opacity=0;caseHud.className='';caseHot=false;
   return true;
@@ -88456,6 +88502,9 @@ function chancePrend(){ // la reprise est GAGNÉE (pub vue jusqu'au bout, ou bon
   if(typeof ecranWipe==='function')ecranWipe(go);else go();
   return true;
 }
+/* (24/12/2026) APRÈS UN REPLACEMENT (reprise, chute sous le bouclier) : la série SANS FAUTE s'arrête (une chute n'est pas une pose propre), le virage en cours ne paie plus sa FRONDE,
+   et le balayage de la LIGNE repart d'ICI (respawn le posait avant de déplacer la caisse : le pad à côté du point de reprise était pris sans contact) */
+function chanceNet(){SFA.n=0;virT=0;virC=0;virD=false;virPaye=false;LIGNE.sPk=null;LIGNE.sPd=LIGNE.sPd0=s;}
 function chanceRepart(bon){try{if(window.CCSON)window.CCSON.debutCourse();}catch(e){} /* (2026-11-10, refonte du son) la course CONTINUE : ses sons, rendus 4 s après la mort, sont redemandés avant la reprise */ // sous le volet : la course reprend où elle s'est arrêtée — (15/10) Pouce bleu : le même morceau repart (musicStartRun(true,true))
   if(!started||!gameOver)return;
   try{finSonsCoupe();}catch(e){}
@@ -88464,7 +88513,7 @@ function chanceRepart(bon){try{if(window.CCSON)window.CCSON.debutCourse();}catch
   clearBoom();RALENTI.t=0;
   chain=0;chainVal=0;chainMult=1;chainSeen={};chainHud.style.opacity=0;caseHud.style.opacity=0;caseHud.className='';caseHot=false;
   airPie.style.display='none';hudColVite(); /* (2026-11-24, passe finale) le bloc AIR part : la colonne se range tout de suite, comme au posé */airFlash=0;nitroX=0;boost=0;nitroR=Math.max(nitroR,nitroCap()*.5); // de quoi voler, pas un plein
-  M2R.vie=0;/* (missions v2) on est mort : « tiens 5 min sans mourir » repart de zéro */chanceSafe();respawn();hopY=2.2;hopV=0;graceT=Math.max(graceT,2.2);loop._camDriveT=0; // elle RETOMBE sur sa ligne : on voit qu'on repart
+  M2R.vie=0;/* (missions v2) on est mort : « tiens 5 min sans mourir » repart de zéro */chanceSafe();respawn();chanceNet();hopY=2.2;hopV=0;graceT=Math.max(graceT,2.2);loop._camDriveT=0; // elle RETOMBE sur sa ligne : on voit qu'on repart
   if(CHANCE.moteurPerte>0&&engTier>0){engTier=Math.max(0,engTier-CHANCE.moteurPerte);coinsGot=ENGINE_TIERS[engTier].coins;MV.coup(.9);} // le MOTEUR encaisse le choc : un palier (ses pièces avec), la vignette et le timbre suivent seuls
   startBoostT=Math.max(startBoostT,2);paintMoney();dnRelance(); /* (2026-10-22, DEBUGGING) les DUNES : la reprise repart lancée, sinon la lèvre suivante la jette dans le sable (voir dnRelance) */
   if(GH.on&&!GH.fini&&!GH.pris)GH.g.visible=true; // campStop a caché la caisse-nuage : elle revient
@@ -88506,7 +88555,7 @@ function chanceProtege(cause){ // explode, pendant le bouclier
   if(mode==='fall'||cause==='vide'||cause==='air'){ // une chute : replacée sans frais (comme le filet du mode facile)
     airPie.style.display='none';hudColVite();airFlash=0; /* (2026-11-24, passe finale) idem : la colonne suit le bloc AIR dans la même image */
     chain=0;chainVal=0;chainMult=1;chainSeen={};chainHud.style.opacity=0;caseHud.style.opacity=0;caseHud.className='';caseHot=false; /* (2026-11-10, debug gameplay EE-02) la chaîne du vol raté ne se paie pas à la figure de route suivante (comme sandRevive et banqRamene) */
-    chanceSafe();respawn();hopY=2.2;hopV=0;graceT=Math.max(graceT,2.2);loop._camDriveT=0;dnRelance();CHANCE.inv=Math.max(CHANCE.inv,1);}
+    chanceSafe();respawn();chanceNet();hopY=2.2;hopV=0;graceT=Math.max(graceT,2.2);loop._camDriveT=0;dnRelance();CHANCE.inv=Math.max(CHANCE.inv,1);}
   return true; // un choc : ignoré
 }
 function chanceRefuse(){if(!CHANCE.offre)return false;clearTimeout(CHANCE.tm);CHANCE.offre=false;chanceSignal();return true;} // l'offre se ferme tout de suite (un geste ailleurs, les coffres d'IDEE qui veut sa place)
@@ -88643,7 +88692,7 @@ function resuFin(fete){ // la caisse revient (fete : la dernière pièce posée)
   if(!RESU.actif&&!RESU.g)return;RESU.actif=false;resuRw(false);
   if(RESU.g){scene.remove(RESU.g);RESU.g=null;}
   for(const g of RESU.geos)g.dispose();RESU.geos.length=0;RESU.E.length=0;
-  if(!fete){resuOnde(.001,0);return;}
+  if(!fete){if(mode!=='boom')carGroup.visible=true;resuOnde(.001,0);return;} /* (24/12/2026) interrompue (QUITTER pendant le rembobinage) : la caisse restait invisible */
   carGroup.visible=true;RESU.plein=.4;RESU.ondeT=.38;CHANCE.inv=Math.max(CHANCE.inv,2); /* le bouclier couvre le 3 · 2 · 1 qui commence maintenant */
   /* LE CLAQUEMENT : la vitesse revient d'un coup (resuLent), l'onde repart, tout ce qui avait été aspiré rejaillit — ROSE pour le cœur de la machine, CYAN pour la pub */
   const p=carGroup.position,vc=PT_U.uVc.value,q=carGroup.quaternion,bon=RESU.bon,pA=bon?neonPool:sparkBlue,pB=bon?sparkPink:sparkBlue;
@@ -88878,7 +88927,8 @@ function endGame(){
   if(TUTO.on&&started&&!gameOver){ sandRevive(); tutoMort(); return; } /* (2026-11-22) tutoMort (auto-ecole.js) : à VOLE / POSE-TOI la mort compte comme un raté, accordé au 2e */ // AUTO-ÉCOLE : on ne meurt pas en apprenant
   try{if(window.CCSON)window.CCSON.finCourse();}catch(e){} /* (2026-11-07, Perf 3 P1) la course est un paquet de sons : rendus 4 s après la mort (voir sfx.js, LA COURSE EST UN PAQUET) */
   try{mortsVerse();}catch(e){} // (2026-09-30) le temps du dernier niveau rejoint la sauvegarde (flush plus bas)
-  if(FLOW.lv===4)frenFin(true); // (v3) une frénésie encore en cours (QUITTER, fin de campagne) compte pour l'écran de fin et le record
+  if(FLOW.lv===4)flowReset(); /* (24/12/2026) flowReset : frenFin(true) ET le flow à zéro — QUITTER en frénésie laissait FLOW.lv à 4 : la mission de frénésie disparaissait de l'écran de fin, et la lune restait allumée */ // (v3) une frénésie encore en cours (QUITTER, fin de campagne) compte pour l'écran de fin et le record
+  try{zapCoupe();}catch(e){}
   if(mode!=='boom')mortCause=''; // (2026-09-26) QUITTER n'est pas une mort : pas la cause de la partie d'avant
   try{campStop();}catch(e){} // (2026-09-27) éclairs, caisse-nuage, plaque : rien ne reste figé derrière l'écran de fin
   try{rainbowCoupe();nfeuCoupe();}catch(e){} // (2026-10-07) l'arc-en-ciel de pixels brûle encore pendant l'explosion : la boucle s'arrête ici, il ne doit pas rester figé
