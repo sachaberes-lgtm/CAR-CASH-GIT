@@ -1,0 +1,115 @@
+/* ===== L'ŒIL DU CANYON (2026-12-24, lot « canyon sans défaut ») =====
+   Un Chrome sans fenêtre et muet reste OUVERT sur le canyon (Windows et Mac, Node seul) ; changer de graine ou de météo rebâtit la piste sur place (~5 s) au lieu de recharger la page (~40 s).
+     node outils/banc-routes/canyon-final/oeil.cjs ouvre  --cdp 9721 --http 8721 [--graine 7 --meteo matin --vie 600 --q "sans=x" --dir "VERSION PRINCIPALE"]   (à laisser tourner)
+     node …/oeil.cjs piste  --cdp 9721 --graine 3 [--meteo soir]            rebâtit et résume (longueur, tubes, tunnel, plan)
+     node …/oeil.cjs photo  --cdp 9721 --s 600,1200 --out dossier --tag x   [--ht 5 --av 80 --lat 0 --cap 0 --rec -12 --haut monde|dalle --cols 3 --larg 640 --separe 1]
+     node …/oeil.cjs vues   --cdp 9721 --f vues.json --out dossier --tag x  une planche de vues libres : [{s,lat,ht,rec,cap,av,haut,fov,titre} ou {p:[x,y,z],c:[x,y,z],up:[…],fov,titre}]
+     node …/oeil.cjs ouvrages --cdp 9721 [--graine 3 --meteo soir --quoi tube,porte,galerie,pont,tunnel] --out dossier --tag x   une planche de tous les points sensibles de la graine
+     node …/oeil.cjs roule  --cdp 9721 --s 9000 [--n 6 --ms 500 --lat 0] --out dossier --tag x   la vraie course et la vraie caméra (pilote automatique) : une photo toutes les ms
+     node …/oeil.cjs mesure --cdp 9721 --s 300,900 [--n 10 --pas .4 --seuil 10 --out dossier --tag x --haut monde|dalle]   le clignotement : la formule de banc-clignote/labo.cjs, au pixel près
+     node …/oeil.cjs cout   --cdp 9721 --s 300,900                          appels de dessin et triangles de chaque vue
+     node …/oeil.cjs ev     --cdp 9721 --e "expr" | --f fichier.js          dans la page ·  dedans : pareil, mais DANS la fermeture du jeu (CY, S, pts… : par le débogueur, sans toucher au code)
+     node …/oeil.cjs ferme  --cdp 9721
+   ⚠ POURQUOI PAS LE LABO : labo.cjs appelle dbgJouer() dès `__gameReady`, alors que la piste du MENU se bâtit encore par tranches (moteur/init.js) ; elle finit après le canyon et prend sa place : on photographiait
+   un canyon bâti autour de la route du menu, avec les repères d'une autre (graine 7 : 17 259 m au lieu de 14 537). Ici on attend `__ccCharge()`, et `piste` refuse une route qui n'est pas celle de la graine. */
+const fs = require('fs'), path = require('path');
+const { serveur, portLibre, lanceChrome, tueChrome, CDP, dormir, tmp } = require('../../banc-trainees/cdp.cjs');
+const cmd = process.argv[2], A = {}; for (let i = 3; i < process.argv.length; i += 2) A[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
+const RAC = path.resolve(__dirname, '..', '..', '..'), JEU = path.resolve(A.dir || path.join(RAC, 'VERSION PRINCIPALE')), HTTP = +(A.http || 8721), P = +(A.cdp || 9721), W = +(A.w || 1280), H = +(A.h || 720), D = +(A.dsf || 1.5);
+const SAVE = { v: 2, sfx: false, mus: false, vox: false, tuto: 1, permis: 1, bank: 48500, owned: [0, 1, 2, 3], ex: { runs: 12 }, plq: { m: 'fr', x: 'BANC', ok: 1 } };
+const adresse = q => `http://127.0.0.1:${A.http || HTTP}/index.html?intro=ancien&attente=0&prebati=0&colonne=0&poste=${A.poste || 'max'}&carte=canyon&meteo=${A.meteo || 'matin'}&pistegraine=${A.graine || 7}` + (q ? '&' + q : '');
+/* ---- dans la page : une fois par chargement ---- */
+const PAGE0 = `(function(){if(window.__oeil&&window.__oeil.v===VERSION)return 1;const O=window.__oeil={v:VERSION},sc=dbgScene(),cam=sc.cam,R0=sc.rdr,gl=R0.getContext();
+  O.cadre=function(v){const R=dbgRoute(),D=Math.PI/180;if(v.p)return {p:v.p,c:v.c,up:v.up||[0,1,0],fov:v.fov||72};
+    const i=Math.max(1,Math.min(R.NP-2,Math.round(v.s/R.L*(R.NP-1)))),p=R.pts[i],t=R.T[i],n=R.Nn[i],b=R.B[i],a=v.rec!=null?v.rec:-12,ht=v.ht!=null?v.ht:5,av=v.av||80,la=v.lat||0,k=(v.cap||0)*D,ck=Math.cos(k),sk=Math.sin(k),m=(v.leve!=null?v.leve:4);
+    const P=[p.x+t.x*a+n.x*ht+b.x*la,p.y+t.y*a+n.y*ht+b.y*la,p.z+t.z*a+n.z*ht+b.z*la],d=[t.x*ck+b.x*sk,t.y*ck+b.y*sk,t.z*ck+b.z*sk];
+    return {p:P,c:[P[0]+d[0]*av+n.x*m,P[1]+d[1]*av+n.y*m,P[2]+d[2]*av+n.z*m],up:v.haut==='dalle'?[n.x,n.y,n.z]:[0,1,0],fov:v.fov||72};};
+  /* dbgAudit('vue') rend par la chaîne du jeu mais impose le haut du monde : on lui prête un lookAt qui pose le nôtre */
+  O.rend=function(v){const c=O.cadre(v),la=cam.lookAt;cam.lookAt=function(x){cam.up.set(c.up[0],c.up[1],c.up[2]);return la.call(cam,x);};try{dbgAudit('vue',{p:c.p,c:c.c,fov:c.fov});}finally{delete cam.lookAt;if(cam.lookAt!==la&&!('lookAt' in Object.getPrototypeOf(cam)))cam.lookAt=la;}};
+  O.lit=function(){const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;if(!O.px||O.w!==w||O.h!==h){O.px=new Uint8Array(w*h*4);O.w=w;O.h=h;}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,O.px);return O.px;};
+  O.vide=function(){let mn=255,mx=0;const px=O.px;for(let j=1;j<px.length;j+=388){if(px[j]<mn)mn=px[j];if(px[j]>mx)mx=px[j];}return mx-mn<12;};
+  O.toile=function(f){const w=O.w,h=O.h,px=O.px,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),o=im.data;for(let y=0;y<h;y++){const a=(h-1-y)*w*4;o.set(px.subarray(a,a+w*4),y*w*4);}for(let i=3;i<o.length;i+=4)o[i]=255;if(f)f(o);g.putImageData(im,0,0);return c;};
+  O.dort=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+  O.pret=async function(v,ms){O.rend(v);await O.dort(ms||350);O.rend(v);O.lit();if(O.vide()&&!v.videOk)throw new Error('IMAGE VIDE '+JSON.stringify(v).slice(0,120));};
+  O.photo=async function(v){await O.pret(v);return O.toile().toDataURL('image/jpeg',.93);};
+  O.planche=async function(V,cols,larg){const n=V.length,co=Math.min(cols,n),li=Math.ceil(n/co);let g=null,C=null,la=larg,ha=0;
+    for(let i=0;i<n;i++){const v=V[i];await O.pret(v,i?220:400);const t=O.toile();if(!C){ha=Math.round(la*O.h/O.w);C=document.createElement('canvas');C.width=co*la;C.height=li*ha;g=C.getContext('2d');g.imageSmoothingQuality='high';}
+      const x=(i%co)*la,y=((i/co)|0)*ha;g.drawImage(t,x,y,la,ha);const s=v.titre||('s'+v.s);g.font='bold 15px Segoe UI';g.fillStyle='rgba(0,0,0,.65)';g.fillRect(x,y,g.measureText(s).width+12,21);g.fillStyle='#fff';g.fillText(s,x+6,y+16);}
+    return C.toDataURL('image/jpeg',.9);};
+  O.mesure=async function(v,N,PAS,SEUIL,img){const a0=v.rec!=null?v.rec:-12,I=[];let nb=0,en=0,url=null,heat=null;O.rend(v);await O.dort(700);
+    for(let k=0;k<N;k++){O.rend(Object.assign({},v,{rec:a0+k*PAS}));const px=O.lit(),w=O.w,h=O.h;if(!heat)heat=new Uint8Array(w*h);if(k===0){if(O.vide())throw new Error('IMAGE VIDE à s'+v.s);if(img)url=O.toile().toDataURL('image/jpeg',.93);}
+      const L=new Uint8Array(w*h);for(let j=0,q=0;j<L.length;j++,q+=4)L[j]=(px[q]*54+px[q+1]*183+px[q+2]*19)>>8;I.push(L);if(I.length>3)I.shift();
+      if(I.length===3){const a=I[0],b=I[1],e=I[2];for(let j=0;j<b.length;j++){const u=b[j]-a[j],z=e[j]-b[j];if((u>SEUIL&&z<-SEUIL)||(u<-SEUIL&&z>SEUIL)){nb++;en+=Math.min(Math.abs(u),Math.abs(z));if(heat[j]<255)heat[j]++;}}}
+      if(k%4===3)await O.dort(0);}
+    const w=O.w,h=O.h;let carte=null;if(img)carte=O.toile(function(o){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=heat[(h-1-y)*w+x],q=(y*w+x)*4;o[q]=u?255:o[q]*.35;o[q+1]=u?Math.max(0,180-u*40):o[q+1]*.35;o[q+2]=u?0:o[q+2]*.35;}}).toDataURL('image/jpeg',.93);
+    return {s:v.s,w:w,h:h,pourMille:+(nb/(N-2)/(w*h)*1000).toFixed(2),force:+(en/(N-2)/(w*h)).toFixed(3),url:url,carte:carte};};
+  /* les points sensibles de la piste : approche, bouche, dedans, sortie et retour en arrière de chaque tube ; porte, galerie, pont ; tunnel d'arrivée */
+  O.ouvrages=function(quoi){const V=dbgCanyonVoute(),v3=dbgCanyonV3(),T=dbgTunnel(),R=[],a=function(t,s,o){R.push(Object.assign({s:s,ht:5,haut:'dalle',titre:t+' '+Math.round(s)},o||{}));};
+    if(!quoi||/tube/.test(quoi))(V.tubes||[]).forEach(function(z){const l=z[1]-z[0];a('tube -300',z[0]-300);a('tube -120',z[0]-120);a('tube -35',z[0]-35);a('dedans',z[0]+60);a('dedans 1/4',z[0]+l*.25);a('dedans 1/2',z[0]+l*.5);a('dedans 3/4',z[0]+l*.75);a('sortie',z[1]-60);a('retour 40',z[1]+60,{cap:180});a('retour 250',z[1]+260,{cap:180});});
+    if(!quoi||/porte|galerie|pont/.test(quoi))(v3.ouvrages||[]).forEach(function(z){const l=z.s1-z.s0;if(z.t==='bouchon'&&l>400)return;const n=z.t==='bouchon'?'porte':z.t;if(quoi&&quoi.indexOf(n)<0)return;a(n+' -200',z.s0-200);a(n+' -60',z.s0-60);a(n+' dedans',z.s0+l*.3);a(n+' 2/3',z.s0+l*.66);a(n+' retour',z.s1+90,{cap:180});});
+    if((!quoi||/tunnel/.test(quoi))&&T&&T.s0){a('tunnel -350',T.s0-350);a('tunnel -160',T.s0-160);a('tunnel -50',T.s0-50);a('tunnel +15',T.s0+15);a('tunnel +150',T.s0+150);a('tunnel +300',T.s0+300);}return R;};
+  O.cout=async function(v){O.rend(v);await O.dort(250);O.rend(v);const a=dbgAppels(0);return {s:v.s,appels:a.appels,tri:a.triangles};};
+  O.resume=function(){const R=dbgRoute(),c=dbgCanyon(),r=dbgRoulis(),V=dbgCanyonVoute(),o={L:Math.round(R.L),meteo:R.niveau&&R.niveau.meteo,noeuds:c.noeuds,attente:c.attente,roulisL:r&&r.L,fin:c.sQ&&c.sQ.fin,pieces:c.hz?c.hz.p.map(function(p){return p[0];}).join(' '):null};
+    try{o.tubes=V.tubes||null;}catch(e){}try{o.gab=dbgCanyonGab().map(function(z){return z.t+' '+Math.round(z.a)+'-'+Math.round(z.b);}).join(' · ');}catch(e){}try{o.v3=dbgCanyonV3().plan;}catch(e){}try{const t=dbgTunnel();o.tunnel=t&&{s0:t.s0,s1:t.s1,v2:t.v2};}catch(e){}return o;};
+  return 1;})()`;
+const PAGE = PAGE0.replace(/VERSION/g, "'" + require('crypto').createHash('md5').update(PAGE0).digest('hex').slice(0, 8) + "'"); /* l'outil modifié se réinstalle dans la page déjà ouverte */
+const attend = async (c, e, ms) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await c.ev(e, 20000)) return true; } catch (x) {} await dormir(250); } return false; };
+const ecrit = (f, u) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); };
+async function branche() { const t = await (await fetch(`http://127.0.0.1:${P}/json`)).json(), pg = t.find(x => x.type === 'page' && /127\.0\.0\.1/.test(x.url)) || t.find(x => x.type === 'page'), c = new CDP(pg.webSocketDebuggerUrl); await c.ok; c.url = pg.url; return c; }
+async function prepare(c, url) {
+  await c.send('Page.navigate', { url });
+  if (!await attend(c, "!!window.__gameReady&&typeof dbgJouer==='function'&&(!window.__ccCharge||__ccCharge())", 120000)) throw new Error('jeu pas prêt (chargement)');
+  await c.ev("document.getElementById('splash')&&document.getElementById('splash').click()");
+  let ok = false; for (let k = 0; k < 3 && !ok; k++) { await c.ev('dbgJouer()'); ok = await attend(c, 'dbgState().started&&dbgState().running', 25000); } if (!ok) throw new Error('course pas partie');
+  await c.ev('try{dbgImmortel(true)}catch(e){};dbgAuto(1,0,{nit:0})'); await dormir(+(A.attente || 3) * 1000); await monde(c); await c.ev(PAGE); await c.ev("__oeil.rend({s:200})"); }
+/* le relief part au travailleur : on attend sa pose, puis que la route soit bien celle des repères */
+async function monde(c) { if (!await attend(c, 'dbgCanyon().on&&!dbgCanyon().attente', 40000)) throw new Error('le relief ne vient pas');
+  const r = JSON.parse(await c.ev("JSON.stringify((function(){const R=dbgRoute(),r=dbgRoulis();return {L:Math.round(R.L),R:r&&r.L};})())")); if (r.R && Math.abs(r.L - r.R) > 2) throw new Error('la route affichée (' + r.L + ' m) n\'est pas celle qui vient d\'être générée (' + r.R + ' m)'); }
+async function piste(c, g, m) { /* ?pistegraine= dans l'adresse l'emporterait sur la graine demandée : on l'ôte (sans recharger) */
+  const r = await c.ev(`(function(){history.replaceState(null,'',location.href.replace(/[?&]pistegraine=\\d+/,''));const t=dbgTrace({graine:${+g},carte:'canyon',meteo:'${m}',pas:500});return JSON.stringify([t.L,t.graineOk,t.meteo]);})()`, 60000); await monde(c); await c.ev(PAGE); return JSON.parse(r); }
+async function dedans(c, expr) { /* la première fois, le débogueur pose une porte (`__dans`) dans la fermeture ; ensuite un simple appel de page suffit */
+  if (!await c.ev("typeof window.__dans==='function'")) await perce(c, 'window.__dans=function(x){return eval(x);};1');
+  return c.ev(`(async function(){return await __dans(${JSON.stringify(expr)});})()`, +(A.delai || 90000)); }
+async function perce(c, expr) { /* le débogueur s'arrête dans dbgState (une fonction de la fermeture du jeu) et évalue là : tout ce que voit le jeu se voit */
+  const scr = []; let suite = null; const ec = e => { const m = JSON.parse(e.data); if (m.method === 'Debugger.scriptParsed') scr.push(m.params); if (m.method === 'Debugger.paused' && suite) { const f = suite; suite = null; f(m.params); } }; c.ws.addEventListener('message', ec);
+  await c.send('Debugger.enable'); const g = scr.filter(s => /index\.html/.test(s.url)).sort((a, b) => (b.length || 0) - (a.length || 0))[0]; if (!g) throw new Error('script du jeu introuvable');
+  const src = (await c.send('Debugger.getScriptSource', { scriptId: g.scriptId })).scriptSource, cle = 'window.dbgState=function(){'; let i = src.indexOf(cle); if (i < 0) throw new Error('dbgState introuvable'); i += cle.length;
+  const av = src.slice(0, i), li = av.split('\n').length - 1, co = i - (av.lastIndexOf('\n') + 1), bp = await c.send('Debugger.setBreakpoint', { location: { scriptId: g.scriptId, lineNumber: g.startLine + li, columnNumber: li ? co : g.startColumn + co } });
+  const p = new Promise((r, j) => { suite = r; setTimeout(() => j(new Error('pas de pause')), 15000).unref(); }), appel = c.send('Runtime.evaluate', { expression: 'dbgState()' }).catch(() => {}), pa = await p;
+  const r = await c.send('Debugger.evaluateOnCallFrame', { callFrameId: pa.callFrames[0].callFrameId, expression: expr, returnByValue: true }, 90000);
+  await c.send('Debugger.removeBreakpoint', { breakpointId: bp.breakpointId }); await c.send('Debugger.resume'); await appel; await c.send('Debugger.disable'); c.ws.removeEventListener('message', ec);
+  if (r.exceptionDetails) throw new Error(((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text).slice(0, 600)); return r.result.value; }
+const num = (v, d) => v == null ? d : +v, vue = s => ({ s: +s, ht: num(A.ht, 5), av: num(A.av, 80), lat: num(A.lat, 0), cap: num(A.cap, 0), rec: num(A.rec, -12), haut: A.haut || 'monde', fov: num(A.fov, 72) });
+(async () => {
+  if (cmd === 'ouvre') { for (const p of [HTTP, P]) if (!portLibre(p)) { console.error('port occupé', p); process.exit(2); }
+    const prof = tmp(), srv = await serveur(JEU, HTTP); if (process.platform === 'darwin') process.env.CHROME_OPTIONS = '--use-angle=metal --ignore-gpu-blocklist ' + (process.env.CHROME_OPTIONS || '');
+    const { ch, pg } = await lanceChrome(P, prof, W, H), c = new CDP(pg.webSocketDebuggerUrl); await c.ok;
+    const fin = code => { try { c.close(); } catch (e) {} tueChrome(ch); srv.close(); setTimeout(() => { try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) {} process.exit(code); }, 700); };
+    process.on('SIGINT', () => fin(0)); process.on('SIGTERM', () => fin(0)); c.ws.addEventListener('close', () => fin(0)); setTimeout(() => { console.log('FIN DE VIE (--vie) : fermé'); fin(0); }, +(A.vie || 600) * 1000).unref();
+    c.ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.method === 'Runtime.exceptionThrown') console.log('ERREUR PAGE', ((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text).slice(0, 300)); });
+    await c.send('Page.enable'); await c.send('Runtime.enable'); await c.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: D, mobile: false });
+    await c.send('Page.addScriptToEvaluateOnNewDocument', { source: 'try{localStorage.setItem("cashcarSave",' + JSON.stringify(JSON.stringify(SAVE)) + ')}catch(e){}' });
+    try { await prepare(c, adresse(A.q)); console.log('PRÊT', P); } catch (e) { console.log('ÉCHEC', e.message); fin(1); } return; }
+  const c = await branche(), sort = k => { c.close(); process.exit(k); };
+  try {
+    if (cmd === 'ferme') { await c.send('Browser.close').catch(() => {}); return sort(0); }
+    if (cmd === 'recharge') { A.http = A.http || /:(\d+)\//.exec(c.url)[1]; const u = new URL(c.url); if (!A.meteo) A.meteo = u.searchParams.get('meteo'); if (!A.graine) A.graine = u.searchParams.get('pistegraine'); await prepare(c, adresse(A.q)); console.log('PRÊT', P); return sort(0); }
+    if (cmd === 'ev' || cmd === 'dedans') { const x = A.f ? fs.readFileSync(A.f, 'utf8') : A.e, r = cmd === 'ev' ? await c.ev(x, +(A.delai || 90000)) : await dedans(c, x); console.log(typeof r === 'string' ? r : JSON.stringify(r)); return sort(0); }
+    await c.ev(PAGE); const cols = +(A.cols || 3), larg = +(A.larg || 640), tag = A.tag || 'x', out = A.out || '.';
+    if (cmd === 'piste') { const r = await piste(c, A.graine || 7, A.meteo || 'matin'); console.log('graine', A.graine || 7, 'ok', r[1], r[2], JSON.stringify(await c.ev('__oeil.resume()'))); return sort(0); }
+    if (A.graine) await piste(c, A.graine, A.meteo || 'matin');
+    if (cmd === 'vues') { const V = JSON.parse(fs.readFileSync(A.f, 'utf8')); const f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(V)},${cols},${larg})`, 120000)); console.log(f); return sort(0); }
+    if (cmd === 'ouvrages') { const V = await c.ev(`__oeil.ouvrages(${JSON.stringify(A.quoi || '')})`), f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(V)},${cols},${larg})`, 120000)); console.log(f, V.length + ' vues'); return sort(0); }
+    if (cmd === 'roule') { /* la vraie course, la vraie caméra : la caisse posée à s, le pilote automatique, une photo toutes les --ms */
+      const n = +(A.n || 6), T = []; await c.ev(`dbgAuto(1,${num(A.lat, 0)},{nit:0});dbgJadeAller(${+A.s})`); await dormir(+(A.avant || 700));
+      for (let k = 0; k < n; k++) { const e = await c.ev('(function(){const e=dbgState();return Math.round(e.s);})()'), q = await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 88 }); T.push([e, 'data:image/jpeg;base64,' + q.data]); await dormir(+(A.ms || 500)); }
+      const u = await c.ev(`(async function(T,co,la){const im=await Promise.all(T.map(t=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=t[1];}))),ha=Math.round(la*im[0].height/im[0].width),C=document.createElement('canvas');C.width=co*la;C.height=Math.ceil(T.length/co)*ha;const g=C.getContext('2d');g.imageSmoothingQuality='high';im.forEach((i,k)=>g.drawImage(i,(k%co)*la,((k/co)|0)*ha,la,ha));return C.toDataURL('image/jpeg',.9);})(${JSON.stringify(T)},${cols},${larg})`, 60000), f = path.join(out, tag + '.jpg'); ecrit(f, u); console.log(f, 's', T.map(t => t[0]).join(' ')); return sort(0); }
+    const S = (A.s || '300,900,1500').split(',').map(Number), R = [];
+    if (cmd === 'photo') { if (A.separe || S.length === 1) for (const s of S) { const f = path.join(out, `${tag}-s${s}.jpg`); ecrit(f, await c.ev(`__oeil.photo(${JSON.stringify(vue(s))})`, 60000)); console.log(f); }
+      else { const f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(S.map(vue))},${cols},${larg})`, 120000)); console.log(f); } return sort(0); }
+    if (cmd === 'cout') { for (const s of S) R.push(await c.ev(`__oeil.cout(${JSON.stringify(vue(s))})`, 60000)); console.log(tag.padEnd(14), R.map(r => `s${r.s} ${r.appels} appels ${r.tri} tri`).join(' · ')); return sort(0); }
+    if (cmd === 'mesure') { for (const s of S) { const r = await c.ev(`__oeil.mesure(${JSON.stringify(vue(s))},${A.n || 10},${A.pas || .4},${A.seuil || 10},${A.out ? 1 : 0})`, 120000); if (A.out) { ecrit(path.join(out, `${tag}-s${s}-vue.jpg`), r.url); ecrit(path.join(out, `${tag}-s${s}-clignote.jpg`), r.carte); } R.push(r); }
+      console.log(tag.padEnd(14), R[0].w + 'x' + R[0].h, '| clignote ‰ :', R.map(r => 's' + r.s + ' ' + r.pourMille).join(' · '), '| moyenne', (R.reduce((s, r) => s + r.pourMille, 0) / R.length).toFixed(2), '| force', (R.reduce((s, r) => s + r.force, 0) / R.length).toFixed(3)); return sort(0); }
+    console.log('commande inconnue :', cmd); sort(2);
+  } catch (e) { console.log('ÉCHEC', String(e.message).slice(0, 700)); sort(1); }
+})();

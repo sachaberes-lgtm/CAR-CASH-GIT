@@ -1,0 +1,7 @@
+/* une expression de fermeture sur un lot de graines : node outils/banc-routes/canyon-final/lot-oeil.cjs 1-12 matin fichier.js (depuis la racine ; CDP=9721 ; ouvrir d'abord oeil.cjs, puis un premier 'oeil.cjs dedans' qui pose la porte __dans) */
+const path=require('path'),fs=require('fs');const {CDP}=require(path.resolve('outils/banc-trainees/cdp.cjs'));
+(async()=>{const P=+(process.env.CDP||9722),t=await(await fetch(`http://127.0.0.1:${P}/json`)).json(),pg=t.find(x=>x.type==='page'&&/127\.0\.0\.1/.test(x.url)),c=new CDP(pg.webSocketDebuggerUrl);await c.ok;
+ const G=process.argv[2].includes(',')?process.argv[2].split(',').map(Number):(([a,b])=>Array.from({length:(b||a)-a+1},(_,i)=>a+i))(process.argv[2].split('-').map(Number)),m=process.argv[3]||'matin',code=fs.readFileSync(process.argv[4],'utf8'),D=Date.now();
+ for(const g of G){if(Date.now()-D>(+(process.env.MAX||58))*1000){console.log('arrêt à g'+g);break;}
+  const r=await c.ev(`(async function(){history.replaceState(null,'',location.href.replace(/[?&]pistegraine=\\\\d+/,''));const t=dbgTrace({graine:${g},carte:'canyon',meteo:'${m}',pas:900});for(let k=0;k<400&&dbgCanyon().attente;k++)await new Promise(r=>setTimeout(r,25));return await __dans(${JSON.stringify(code)});})()`,60000);console.log('g'+g,typeof r==='string'?r:JSON.stringify(r));}
+ c.close();process.exit(0);})().catch(e=>{console.error('ÉCHEC',e.message.slice(0,500));process.exit(1);});
