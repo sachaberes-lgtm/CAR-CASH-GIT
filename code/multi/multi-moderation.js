@@ -48,9 +48,10 @@ MODER.reglesOk=function(){ try{ return localStorage.getItem('cashcarMultiRegles'
 /* LES PSEUDOS REÇUS : masqués AVANT que le reste du jeu ne les lise (la salle, la grille, les étiquettes, le classement, les plaques) */
 MODER.masqueJ=function(j){
   if(!j||typeof j!=='object'||typeof j.pseudo!=='string')return;
+  if(LANG==='en'&&j.pseudo==='JOUEUR')j.pseudo='PLAYER'; /* (24/12/2026) le pseudo de qui n'a rien écrit, dans la langue du téléphone qui l'affiche */
   if(MULTI.moi&&j.id===MULTI.moi.id)return;
   if(MODER.ids.has(j.id)||MODER.estBloque(j.pseudo)){ MODER.ids.add(j.id); if(!MODER.idCle.has(j.id))MODER.idCle.set(j.id,MODER.cle(j.pseudo)); j.vraiPseudo=j.pseudo; j.pseudo=MODER.MASQUE; return; }
-  if(MODER.sale(j.pseudo)){ j.pseudo='JOUEUR'; }
+  if(MODER.sale(j.pseudo)){ j.pseudo=MT('JOUEUR'); }
 };
 MODER.masque=function(m){
   const L=[m.joueurs,m.classement,m.ordre,m.salle&&m.salle.joueurs];

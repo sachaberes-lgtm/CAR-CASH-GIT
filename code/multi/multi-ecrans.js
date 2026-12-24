@@ -25,7 +25,7 @@ MULTI.choix=null;
     classee:false,rech:null,lancerPlein:false,verdictA:0,hudCle:'',fil:null};
   const el=function(id){ return document.getElementById(id); };
   if(ALLEGE&&!/[?&]sans=[^&]*mulegere/.test(location.search))document.documentElement.classList.add('muLeger'); /* (2026-12-13, multi au téléphone) le HUD du Survivant léger à peindre : voir css/multi.css (html.muLeger) */
-  const texte=function(n,s){ s=s==null?'':String(s); const f9=n.firstChild,c9=n.childNodes; if(c9&&c9.length<=1&&(!f9||f9.nodeType===3)&&n.textContent===s)return; n.textContent=s; }; /* (13/12, DEBUG MULTI 2) rien n'est réécrit si le texte n'a pas changé (le HUD repasse 4 fois par seconde) */
+  const texte=function(n,s){ s=s==null?'':MT(String(s)); const f9=n.firstChild,c9=n.childNodes; if(c9&&c9.length<=1&&(!f9||f9.nodeType===3)&&n.textContent===s)return; n.textContent=s; }; /* (13/12, DEBUG MULTI 2) rien n'est réécrit si le texte n'a pas changé (le HUD repasse 4 fois par seconde) */
   const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
   E.botsDits=/[?&]botsdits=1\b/.test(location.search);
   /* (2026-12-12 nuit, Sacha : « enlève les salons privés ») plus de SALLE PRIVÉE pour le joueur. Le code reste ; `?prive=1` en DEV rend le bouton (les tests passent par CRÉER → LANCER). */
@@ -64,7 +64,7 @@ MULTI.choix=null;
   const mmss=function(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
   /* TOUT ce qui dépend de la classe sur l'écran d'entrée, redessiné d'un coup : le blason du pilote, « CLASSE x », ses points, la progression, le couperet */
   /* (12/12, Sacha) LA PLAQUE DU PILOTE : le pseudo tel qu'il sera peint sur la caisse (plqNet : 9 signes, ce que la police sait dessiner), sur la plaque de son pays */
-  E.plaqueTxt=function(){ let p=''; try{ p=plqNet(el('muPseudo').value); }catch(e){} return p||'JOUEUR'; };
+  E.plaqueTxt=function(){ let p=''; try{ p=plqNet(el('muPseudo').value); }catch(e){} return p||MT('JOUEUR'); };
   E.plaque=function(){ try{ plqApercu(el('muPlq'),plqModOk(plqEtat().m),E.plaqueTxt()); }catch(e){} };
   E.poseClasse=function(){
     E.plaque(); try{ apresPolice(E.plaque); }catch(e){}
@@ -188,7 +188,7 @@ MULTI.choix=null;
     const M=P_MONTEE(),calme=deja===true||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||document.documentElement.getAttribute('data-reduced-motion')==='1';
     const fin=(d.prime>0?'<span class="muJgOr">+'+euros(d.prime)+'</span>':'')+serieHtml(d.serie|0,d.mult||1)+
       (d.saut===1?'<span class="muJgZt">'+(d.surclasse?'SURCLASSE ! ':'')+'CLASSE '+ORD_CLASSE[d.c]+' !</span>'+(d.bouclier>0?bouclierHtml(d.bouclier):''):d.saut===-1?'<span class="muJgRg">RETOUR EN CLASSE '+ORD_CLASSE[d.c]+'</span>':
-       d.protege?bouclierHtml(0,'BOUCLIER : DESCENTE EVITEE'):((d.bouclier>0?bouclierHtml(d.bouclier):'')+(d.zone?'<span class="muJgZt">ZONE DE MONTEE</span>':
+       d.protege?bouclierHtml(0,'BOUCLIER : DESCENTE EVITEE'):((d.bouclier>0?bouclierHtml(d.bouclier):'')+(d.zone||(d.c<5&&d.p>=P_ZONE())?'<span class="muJgZt">ZONE DE MONTEE</span>':
        /* (13/12/2026, pistes SURVIVANT 57) après la course aussi : ce qu'il manque pour la zone, ou le danger de descente */
        (d.c>0&&d.p<=0&&!(d.bouclier>0))?'<span class="muJgRg">DANGER : DESCENTE</span>':(d.c<5?'<span class="muJgEn">ENCORE '+Math.max(0,P_ZONE()-d.p)+' PTS → ZONE DE MONTEE</span>':''))+(d.bord?bordHtml():'')));
     /* les étapes : {c : la classe du rail, de, a : les points, ms, d : le chiffre à côté, avant : ce qui se passe en y entrant} */
@@ -681,7 +681,7 @@ MULTI.choix=null;
   };
   E.partage=function(){
     const m=E.salle; if(!m)return;
-    const t='Viens jouer à CASH CAR avec moi : salle '+m.code;
+    const t=MT('Viens jouer à CASH CAR avec moi : salle '+m.code);
     try{ if(navigator.share){ navigator.share({text:t}).catch(function(){}); return; } }catch(e){}
     try{ navigator.clipboard.writeText(m.code).then(function(){ texte(el('muInfo'),'Code copié !'); },function(){}); }catch(e){}
   };

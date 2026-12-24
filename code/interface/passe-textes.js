@@ -3,7 +3,7 @@
    I18N_FR : le FRANÇAIS AFFICHÉ quand il diffère de la clé (la clé reste la phrase d'origine, le code ne bouge pas). Écrire ici avec
    les accents : majPix les retire tout seul des mots en capitales rendus en pixel.
    ========================================================================================================================== */
-var I18N_FR={'GAME OVER':'PERDU','RAPIDE':'BASSE','NETTE':'MOYENNE','MONTE':'MONTER','PLONGE':'PLONGER','HOME':'ACCUEIL'}; // var : hissée, TR() peut tourner avant cette ligne sans toucher une zone morte
+var I18N_FR={'GAME OVER':'PERDU','RAPIDE':'BASSE','NETTE':'MOYENNE','MONTE':'MONTER','PLONGE':'PLONGER','HOME':'MENU'}; // var : hissée, TR() peut tourner avant cette ligne sans toucher une zone morte
 /* (2026-11-08, sortie du jeu, TEL-N04) LE RÉGLAGE IMAGE A TROIS CRANS, DONC TROIS MOTS : RAPIDE → BASSE · LOW, NETTE → MOYENNE · MEDIUM, HAUTE → HAUTE · HIGH.
    « NETTE » se lisait « HAUTE » comme le cran du dessus (BASSE → HAUTE → HAUTE) : le joueur touchait la ligne sans voir de changement. */
 Object.assign(I18N,{'SAUVEGARDE':'SAVE DATA','RAPIDE':'LOW','NETTE':'MEDIUM','LOCALE':'LOCAL','VERSION':'VERSION'});
@@ -89,6 +89,7 @@ function applyLangDOM(){
   paintCarHud._k=null;try{paintCarHud();}catch(e){}      // la fiche se repeint dans la langue neuve
   engVigTierShown=-1;                                     // la légende de la vignette aussi
   if(garageOn)try{garageShow(garageI);}catch(e){}
+  try{muLangue();}catch(e){} /* (24/12/2026) les écrans du multi (multi/multi-langue.js) */
 }
 function fmtGta(v){
   // LES CENTIMES : le compteur 8 chiffres arrondissait la mise de départ (1,61 s'affichait « 2 »).

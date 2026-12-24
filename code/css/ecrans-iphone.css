@@ -23,12 +23,6 @@
   html:not(.c6) #mDead .mStat span{font-size:var(--f0)}
 }
 
-/* LE HOME DU GARAGE EN FRANÇAIS SUR LES IPHONE ÉTROITS : « ACCUEIL » en 7 px fait 49 px dans une touche de 44 à 48 px,
-   son L était mangé par le biais de la touche (« ACCUEI »). Un pixel de moins, en français seulement (HOME tient). */
-@media (max-width:400px),(orientation:landscape) and (max-height:400px){
-  html[lang="fr"]:not(.c6):not(.ux8g) body #garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gRang1>#gHomeBas span{font-size:6px!important}
-}
-
 /* LES NOMS DES CAISSES DANS LA BOUTIQUE DE L'ATELIER, EN ANGLAIS, SUR LES IPHONE ÉTROITS : « THE ENGLISH DAME », « THE TRAILBLAZER »…
    tombaient sur trois lignes dans une case qui en montre deux (la fin du nom disparaissait). 8 px et 4 px de marge : deux lignes. */
 @media (max-width:400px),(orientation:landscape) and (max-height:400px){

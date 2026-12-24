@@ -100,12 +100,12 @@ html.bqA body #garage #gBq #gBqPan.bqaB.bqFigOn #bqFigSel{flex:none!important;bo
 html.bqA body #gBqPan.bqaB.bqFigOn #bqFigSel :is(.fsTete,.fsAide,.fsBar):empty{display:none}
 html.bqA body #gBqPan.bqaB.bqFigOn #bqFigSel .fsRow{align-items:center;gap:4px}
 html.bqA body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsNitro{display:none!important}
-html.bqA body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsJoy b{letter-spacing:0;font-size:7.5px}
+html.bqA body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsJoy b{letter-spacing:0;font-size:8px}
 html.bqA body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsHex{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;justify-items:start;column-gap:5px;row-gap:3px;min-height:46px;text-align:left}
 html.bqA body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsCase{grid-column:1;grid-row:1/3;width:44px;height:38px}
 html.bqA body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsIn .fgIl{transform:scale(.72)}
 html.bqA body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsJoy{grid-column:2;grid-row:1;position:static;width:auto;height:auto}
-html.bqA body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsNom{grid-column:2;grid-row:2;justify-self:stretch;text-align:left;font-size:7.5px;line-height:9px}
+html.bqA body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsNom{grid-column:2;grid-row:2;justify-self:stretch;text-align:left;font-size:8px;line-height:9px}
 html.bqA body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsHex.on{translate:none}
 
 /* ----- COUCHÉ : les rayons en rangée en haut de la colonne (bqaCol), six carrés égaux ; la colonne de gauche n'existe plus ----- */

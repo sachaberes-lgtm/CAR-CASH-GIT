@@ -8,7 +8,7 @@ Son `www/` est GÉNÉRÉ depuis `VERSION PRINCIPALE/` (`cd app-ios && npm run sy
 
 ## Quel fichier fait quoi
 - `VERSION PRINCIPALE/index.html` : le jeu que le navigateur charge. **Fabriqué à partir de `code/` : on ne l'édite pas.**
-- `code/ORDRE.txt` : les 389 morceaux, dans l'ordre, avec une ligne sur ce que contient chacun (la carte détaillée).
+- `code/ORDRE.txt` : les 390 morceaux, dans l'ordre, avec une ligne sur ce que contient chacun (la carte détaillée).
 - `code/assembler.cjs` : `node code/assembler.cjs` recolle index.html après une modif (et l'inverse si quelqu'un a touché index.html).
 - `code/page/` : le HTML (la tête, les écrans, les balises `<script src>`).
 - `code/css/` : tout le CSS, balises `<style>` comprises.

@@ -228,7 +228,7 @@ function plqPose(lvl,A,W9,H9,L9,y0,exclus,verre,prims){ // appelée par buildCar
 }
 /* ---- LES ÉCRANS : l'atelier de la plaque (#plq) et le profil (#prof) ---- */
 Object.assign(I18N,{'TA PLAQUE':'YOUR PLATE','Elle roule sur toutes tes caisses':'It rides on all your cars','VALIDER':'CONFIRM','RETOUR':'BACK',
-  'MON PROFIL':'MY PROFILE','CHANGER MA PLAQUE':'CHANGE MY PLATE','TEMPS DANS L\'APP':'TIME IN APP','JOUEUR DEPUIS':'PLAYER SINCE','PARTIES':'RUNS',
+  'MON PROFIL':'MY PROFILE','CHANGER MA PLAQUE':'CHANGE MY PLATE','TEMPS TOTAL':'TOTAL TIME','JOUEUR DEPUIS':'PLAYER SINCE','PARTIES':'RUNS',
   'FIGURES':'TRICKS','MEILLEUR TEMPS':'BEST TIME','RECORD':'BEST SCORE','FORTUNE MAX':'TOP FORTUNE','VITESSE MAX':'TOP SPEED',
   'AURA':'AURA','MEILLEURE AURA':'BEST AURA','RANG':'RANK','CAISSES':'CARS','MISSIONS':'MISSIONS','MEILLEUR COMBO':'BEST COMBO','SERIE':'STREAK',
   'EN COURSE':'IN RACES','Au hasard':'Random','Le texte de ta plaque':'Your plate text','Modeles':'Styles','Profil':'Profile',
@@ -330,7 +330,7 @@ function profChiffres(){const d=SAVE.d,ex=d.ex||{},p=d.prof||{};let tc=0;try{for
   let mis=0,misT=0;try{const c9=m2Compte();mis=c9.ok;misT=c9.tot;}catch(e){} /* (2026-11-08, chasse) le MÊME compte que l'écran Missions et la mort (1 / 68 contre 2 / 50 contre 3 / 51) */
   let rang='';try{rang=auraRankName();}catch(e){}
   return [
-    ['horloge','TEMPS DANS L\'APP',plqDuree(Math.max(p.tA||0,tc)),'gros'],
+    ['horloge','TEMPS TOTAL',plqDuree(Math.max(p.tA||0,tc)),'gros'],
     ['etoile','JOUEUR DEPUIS',plqDate(p.ne),''],
     ['drapeau','PARTIES',fmtAura(ex.runs|0),''], /* (2026-11-13, passe des détails) les nombres au format du jeu : « 1 200 » comme au garage (« 12,500 » en anglais), plus « 123456 » */
     ['rotation','FIGURES',fmtAura(ex.tricks|0),''],

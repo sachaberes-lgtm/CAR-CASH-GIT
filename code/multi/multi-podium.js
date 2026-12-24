@@ -497,12 +497,12 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
       const caisses={},liste=podium.map(function(c){ const r=c.rang|0; return {rang:r,moi:c.id===moi,voiture:c.id===moi?-1:(voitures&&voitures[r]!=null?voitures[r]:voitureDe(c.id)),habit:c.id===moi||(voitures&&voitures[r]!=null)?null:MULTI.habitDe(c.id)}; }).sort(function(a,b){ return (b.moi?1:0)-(a.moi?1:0); });
       const div=P.div=document.createElement('div'); div.id='muPodium';
       div.style.setProperty('--tc',St.c[0]); div.style.setProperty('--ts',St.c[1]); div.style.setProperty('--tg1',St.c[2]); div.style.setProperty('--tg2',St.c[3]);
-      const lettres=St.titre.split('').map(function(ch,k){ return '<i style="--k:'+k+'">'+esc(ch)+'</i>'; }).join('');
+      const lettres=MT(St.titre).split('').map(function(ch,k){ return '<i style="--k:'+k+'">'+esc(ch)+'</i>'; }).join('');
       div.innerHTML='<div class="mpHud"><div class="mpBandes"></div><div class="mpTitre"><b>'+lettres+'</b><span></span></div><div class="mpFlash"></div><div class="mpEtiq"></div><div class="mpReste"></div><div class="mpPasser"></div><div class="mpAtt">LE PODIUM<i>.</i><i>.</i><i>.</i></div></div>'; div.className='mpAttend';
       P.titre=div.querySelector('.mpTitre'); P.reste=div.querySelector('.mpReste'); P.bandes=div.querySelector('.mpBandes'); P.passerEl=div.querySelector('.mpPasser');
-      P.titre.querySelector('span').textContent=(rg===1?'1ER':St.sous)+' SUR '+n;
+      P.titre.querySelector('span').textContent=MT(rg===1?'1ER':St.sous)+' '+MT('SUR '+n);
       div.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); passer(); });
-      document.body.appendChild(div); P.on=true; P.naitA=performance.now(); P.ouvertA=1e15; /* aucun toucher tant que la cérémonie n'est pas partie */
+      muLangueSuit(div); document.body.appendChild(div); P.on=true; P.naitA=performance.now(); P.ouvertA=1e15; /* aucun toucher tant que la cérémonie n'est pas partie */
       requestAnimationFrame(function(){ if(P.div===div)div.classList.add('on'); });
       const etapes=liste.map(function(x){ return function(){ batirCaisse(x,caisses); }; });
       etapes.push(function(){ batir(rg); div.insertBefore(P.toile,div.firstChild); });

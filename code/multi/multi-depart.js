@@ -563,7 +563,7 @@ MULTI.D=(function(){
     boite(2*R+4,.5,.9,acier,0,12.7,0,g); boite(2*R+4,.5,.9,acier,0,10.9,0,g); boite(2*R+4,.12,.95,neon,0,10.6,0,g);
     const nb=Math.round(2*R/2.6), tr=new THREE.InstancedMesh(new THREE.BoxGeometry(.18,2.4,.18),acier,nb+1), o=new THREE.Object3D();
     for(let i=0;i<=nb;i++){ o.position.set(-R+i*2.6,11.8,0); o.rotation.set(0,0,i%2?.6:-.6); o.updateMatrix(); tr.setMatrixAt(i,o.matrix); } g.add(tr);
-    const tex=banniere('SURVIVANT','#f24aa0','#ffffff'), pan=new THREE.PlaneGeometry(9,1.69);
+    const tex=banniere(MT('SURVIVANT'),'#f24aa0','#ffffff'), pan=new THREE.PlaneGeometry(9,1.69);
     for(const sg of [1,-1]){ const p=new THREE.Mesh(pan,new THREE.MeshBasicMaterial({map:tex})); p.position.set(0,12.6,sg*.6); if(sg<0)p.rotation.y=Math.PI; g.add(p); }
     /* LES CINQ FEUX, sous la poutre, tournés vers la grille (derrière la ligne : −z) */
     boite(12.4,2.5,.8,mat(0x141d3a),0,9.4,0,g);

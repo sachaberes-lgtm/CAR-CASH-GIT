@@ -683,7 +683,7 @@ body.touch #multi .muTouche{display:none}
 /* (2026-12-13, VU au banc 390 x 844) debout, « 1 234 EN LIGNE » se posait SUR le titre SURVIVANT : il descend sous le titre, à droite de ses trois traits, en petit */
 @media (orientation:portrait) and (max-width:560px){
   #multi #muEntree .muHaut{position:relative}
-  #multi #muEntree .muEnLigneE{position:absolute;right:0;bottom:-8px;padding:2px 6px;font-size:var(--f0)}
+  #multi #muEntree .muEnLigneE{position:absolute;right:58px;bottom:-8px;padding:2px 6px;font-size:var(--f0)}
 }
 /* (2026-12-15) LA MODÉRATION (code/multi/multi-moderation.js) : la fenêtre du jeu passe au-dessus des écrans du multi le temps d'une question ; ses règles gardent leurs
    retours à la ligne ; un pilote qu'on peut toucher (SIGNALER · BLOQUER) le montre ; le bouton au cadenas de l'écran SURVIVANT rouvre les règles */
@@ -691,4 +691,15 @@ html.muModale #modale{z-index:2147483600}
 html.muModale #modX{white-space:pre-line;text-align:left}
 #multi [data-mid]{cursor:pointer;pointer-events:auto}
 #multi #muRegles{flex:none}
+/* (24/12/2026, passe de sortie, VU au banc) 667 x 375 couché (iPhone SE) : la barre du spectateur dépassait de 47 px (QUITTER hors de l'écran) et « VICTOIRE ! » touchait le bord
+   de sa carte. Debout, « 1 234 EN LIGNE » (ci-dessus) passait sous le bouton des règles, ajouté depuis dans le même coin. */
+@media (orientation:landscape) and (max-width:780px){
+  #multi .muSpectB{gap:8px}
+  #multi .muSuivi{flex:1 1 0;gap:6px}
+  #multi .muQui{min-width:0;padding:6px 10px 6px 12px}
+  #multi .muQui b{font-size:var(--f1)}
+  #multi .muSpectT{gap:8px}
+  #multi .muSpectT>.pbtn{padding:0 11px;gap:7px}
+}
+@media (orientation:landscape) and (max-width:740px){#multi #muFin .muPlaceG{gap:6px}#multi #muFin .muPlN{font-size:var(--f6)}#multi #muFin .muOver{font-size:var(--f4);letter-spacing:0}}
 </style>
