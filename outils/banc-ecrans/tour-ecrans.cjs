@@ -8,7 +8,7 @@ module.exports={
     await js("document.querySelector('#mSet [data-m=code]').click()",900);await prend('07-f-code');await ferme();
     await js("document.querySelector('#mSet [data-m=wipe]').click()",1100);await prend('08-f-effacer');await ferme();
     await js("document.querySelector('#mSet [data-m=conf]').click()",900);await prend('09-confidentialite');await js("var c=document.querySelector('#confFen');c&&c.querySelector('.pbtn,[role=button],button').click()",500);
-    await js("__mGo('shop')",1500);await prend('11-achat');await defile('#mShop',9999);await prend('12-achat-bas');
+    await js("__mGo('shop')",1500);await prend('11-achat');await js("var o=document.querySelector('#mShop [data-m=shopSoon][data-car]');o&&o.click()",1500);await prend('13-achat-fenetre');await js(ESC,900);await defile('#mShop',9999);await prend('12-achat-bas');
     await accueil();await js("dbgSerie('ecran',3)",3800);await prend('14-serie');await js("var k=document.querySelector('#serieW .swBt');k&&k.click()",900);
     await js("dbgSerie('ecran',7)",6800);await prend('15-serie-7');},
   async profil(b){const {js,tap,prend,accueil}=b;
@@ -19,7 +19,8 @@ module.exports={
     await tap('#gvCof',2400);await prend('31-inventaire');
     let i=2;for(const t of ['voiture','peinture','aile','trainee','figure']){if(await tap('.gTab[data-tab="'+t+'"]',2600))await prend('3'+(i++)+'-inv-'+t);}
     await tap('#gvCof',1400);await tap('#gShopBas',5200,.82,.84);await prend('40-boutique');
-    i=1;for(const c of ['voiture','peinture','aile','trainee','figure','achat']){if(await b.ev("!!document.querySelector('#gBqCats [data-c=\""+c+"\"]')"))if(await tap('#gBqCats [data-c="'+c+'"]',2200))await prend('4'+(i++)+'-bq-'+c);}},
+    i=1;for(const c of ['voiture','peinture','aile','trainee','figure','achat']){if(await b.ev("!!document.querySelector('#gBqCats [data-c=\""+c+"\"]')"))if(await tap('#gBqCats [data-c="'+c+'"]',2200))await prend('4'+(i++)+'-bq-'+c);}
+    await tap('#gBqPan .bqK.b-legendaire',3000);await prend('48-bq-legendaire');await tap('#gBqCats [data-c="voiture"]',1800);await tap('#gBqPan .bqK.vo:not(.acq)',3200);await prend('46-bq-a-vendre');await js("var b=document.getElementById('gBuy');b&&b.click()",2600);await prend('47-bq-achetee');},
   async missions(b){const {js,tap,prend}=b;
     await tap('#mHome [data-m="garage"]',3000);await tap('#gvMis',2600);await prend('50-missions');
     await js("dbgCadeau('pret')",1500);await prend('52-missions-cadeau');
@@ -27,7 +28,7 @@ module.exports={
   async fetes(b){const {js,prend,at}=b;
     await js("dbgFeteCaisse(5)",3600);await prend('55-fete-caisse');await b.charge();
     await js("dbgRevelation('legendaire')",4200);await prend('56-revelation');await b.dort(3500);await prend('57-revelation-fin');await b.charge();
-    await js("dbgRevelation('ligue b')",4200);await prend('58-ligue');},
+    await js("dbgRevelation('ligue b')",4200);await prend('58-ligue');await b.dort(3500);await prend('59-ligue-fin');},
   async course(b){const {js,prend,at,tap}=b;
     await js("dbgJouer()",500);await at("dbgChance().mode==='drive'&&!dbgChance().gameOver&&dbgChance().t>1.2",30000);await prend('60-course');
     await js("dbgLeFil('TONNEAU +45')",350);await prend('61-course-fil');
@@ -68,11 +69,11 @@ module.exports={
     await js("dbgMultiEcran(null);dbgMultiEcran('verdict')",1800);await prend('95-su-elimine');
     await js("dbgMultiEcran('muAband')",1000);await prend('96-su-abandon');
     await js("dbgMultiEcran('muPerdu')",1000);await prend('97-su-perdu');
-    await js("dbgMultiEcran(null);dbgPodium({joueurs:8,place:2,pieces:4200,gains:{prime:8000,d:14,p0:40,p:54,c0:1,c:1}})",500);await b.dort(9000);await prend('98-su-podium');},
+    await js("dbgMultiEcran(null);dbgPodium({joueurs:8,place:2,pieces:4200,gains:{prime:8000,d:14,p0:40,p:54,c0:1,c:1}})",500);await b.dort(9000);await prend('98-su-podium');if(b.lg==='en')console.log(b.cle,'SURVIVANT sans anglais :',await b.ev('JSON.stringify(window.dbgMuLangue?dbgMuLangue().manque:[])'));},
   async survcourse(b){const {js,prend,at}=b,et=()=>b.ev("(function(){var v=document.querySelector('#multi .muP.on');return (v?v.id:'')+'|'+dbgChance().mode})()");
     await js("dbgMultiEcran('muEntree')",1500);await js("document.getElementById('muJouerClasse').click()",3000);await prend('a0-sc-recherche');
     for(let i=0;i<30;i++){await b.dort(500);if(/^muRecherche/.test(await et())&&await b.ev("/TROUV|FOUND/.test(document.getElementById('muRechT').textContent)")){await b.dort(700);await prend('a1-sc-trouvee');break;}}
     await at("!document.querySelector('#multi .muP.on')",30000);await b.dort(1500);await prend('a2-sc-grille');await b.dort(5000);await prend('a3-sc-decompte');
     await b.dort(9000);await prend('a4-sc-course');await js("__panBascule()",1200);await prend('a5-sc-abandon');await js("var n=document.getElementById('muAbandNon');n&&n.click()",1500);
-    await js("dbgChance('mort')",2600);await prend('a6-sc-elimine');await b.dort(5000);await prend('a7-sc-spectateur');await js("var q=document.getElementById('muSpectQuit');q&&q.click()",2500);await prend('a8-sc-apres');}
+    await js("dbgChance('mort')",2600);await prend('a6-sc-elimine');await b.dort(5000);await prend('a7-sc-spectateur');await js("var q=document.getElementById('muSpectQuit');q&&q.click()",2500);await prend('a8-sc-apres');if(b.lg==='en')console.log(b.cle,'SURVIVANT (course) sans anglais :',await b.ev('JSON.stringify(window.dbgMuLangue?dbgMuLangue().manque:[])'));}
 };

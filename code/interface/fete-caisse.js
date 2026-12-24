@@ -30,6 +30,7 @@ const FETE_CSS='#feteCaisse{position:fixed;inset:0;z-index:99990;pointer-events:
  +'#feteCaisse .feTexte i{display:inline-block;font-style:normal;font-size:max(15px,4.6vmin);letter-spacing:.18em;color:var(--fc);margin:.8vmin 0;padding:.5vmin 2vmin;border:.5vmin solid var(--fc);background:rgba(0,0,0,.55);box-shadow:0 0 3vmin var(--fc);animation:feTamp .55s calc(var(--k) + .12s) cubic-bezier(.2,1.7,.4,1) both}'
  +'#feteCaisse .feEtoiles{display:block;font-size:max(14px,3.4vmin);letter-spacing:.4em;margin:.4vmin 0 .8vmin;color:var(--fc);text-indent:.4em}'
  +'#feteCaisse .feEtoiles u{text-decoration:none;display:inline-block;opacity:0;animation:feEtoile .5s cubic-bezier(.2,1.8,.4,1) both;animation-delay:calc(var(--k) + .5s + var(--j)*.13s)}'
+ +'#feteCaisse .feNom em{display:inline-block;font-style:normal;white-space:nowrap}'
  +'#feteCaisse .feNom{display:block;font-size:max(20px,calc(var(--fs)*1vmin));line-height:1.12;font-weight:400}'
  +'#feteCaisse .feNom span{display:inline-block;opacity:0;animation:feLettre .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--k) + .2s + var(--i)*.045s);'
  +'background:linear-gradient(100deg,#fff 0 40%,var(--fc) 50%,#fff 60% 100%);background-size:260% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 .4vmin 0 rgba(0,0,0,.65)) drop-shadow(0 0 2vmin var(--fc));'
@@ -54,7 +55,10 @@ function feteCaisse(i,forceR){
   feteFin();
   const el=document.createElement('div');el.id='feteCaisse';el.style.setProperty('--fc',col);el.style.setProperty('--fd',cfg.d+'ms');el.style.setProperty('--k',(reduit?0:cfg.k)/1000+'s');
   const nom=sansAcc(TR(car.name));
-  el.style.setProperty('--fn',Math.max(4,cfg.r));el.style.setProperty('--fs',Math.min(cfg.d>=6000?9:cfg.d>=4000?7.6:6.2,78/Math.max(6,nom.length)*1.7));
+  el.style.setProperty('--fn',Math.max(4,cfg.r));/* (24/12/2026, passe des écrans) LE NOM SE COUPE ENTRE DEUX MOTS, JAMAIS ENTRE DEUX LETTRES : chaque lettre est un bloc, la ligne cassait où elle voulait (« LA SYMPHONI / E ») et la taille
+     supposait des lettres larges de 0,6 : en Press Start elles font 1. Chaque mot est insécable, le plus long tient dans 92 % du petit côté. `?sans=ecrfete` : comme avant. */
+  const mots9=ecrSans('ecrfete')?null:nom.split(' '),long9=mots9?Math.max.apply(null,mots9.map(function(m){return m.length;})):0;
+  el.style.setProperty('--fs',Math.min(cfg.d>=6000?9:cfg.d>=4000?7.6:6.2,mots9?92/Math.max(6,long9):78/Math.max(6,nom.length)*1.7));
   let h='';
   if(!reduit){
     if(cfg.k)h+='<div class="feVoile"></div><div class="feTeinte"></div>';
@@ -65,7 +69,8 @@ function feteCaisse(i,forceR){
   }
   let etoiles='';for(let k=0;k<cfg.st;k++)etoiles+='<u style="--j:'+k+'">★</u>';
   h+='<div class="feTexte"><small>'+sansAcc(TR('NOUVELLE VOITURE'))+'</small><i>'+sansAcc(TR(info.n1))+'</i><span class="feEtoiles">'+etoiles+'</span><b class="feNom">'
-    +Array.from(nom).map(function(c,k){return c===' '?' ':'<span style="--i:'+k+'">'+c+'</span>';}).join('')+'</b></div>';
+    +(function(){let k9=0;const L9=function(m){return Array.from(m).map(function(c){const k=k9++;return c===' '?' ':'<span style="--i:'+k+'">'+c+'</span>';}).join('');};
+      return mots9?mots9.map(function(m){const t='<em>'+L9(m)+'</em>';k9++;return t;}).join(' '):L9(nom);})()+'</b></div>';
   el.innerHTML=h;document.body.appendChild(el);
   const T=function(f,ms){feteTs.push(setTimeout(f,ms));},K=reduit?0:cfg.k;
   const flash=function(){const f=document.createElement('div');f.className='feFlash';el.appendChild(f);};

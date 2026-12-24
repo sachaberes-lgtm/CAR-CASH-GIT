@@ -7,7 +7,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/jso
 const json=(u,m)=>new Promise((ok,ko)=>{const r=http.request(u,{method:m||'GET'},r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>{try{ok(JSON.parse(b));}catch(e){ko(e);}});});r.on('error',ko);r.end();});
 exports.dort=dort;
 exports.ouvre=async function(o){o=o||{};const w=o.w||844,h=o.h||390,CDP=20000+Math.floor(Math.random()*20000),enf=[];let udd=null;
-  const ferme=()=>{for(const c of enf)try{process.kill(-c.pid,'SIGKILL');}catch(e){}enf.length=0;if(udd)try{fs.rmSync(udd,{recursive:true,force:true,maxRetries:5});}catch(e){}};process.on('exit',ferme);
+  const ferme=()=>{for(const c of enf)try{process.kill(-c.pid,'SIGKILL');}catch(e){}enf.length=0;if(udd)try{fs.rmSync(udd,{recursive:true,force:true,maxRetries:5});}catch(e){}};process.on('exit',ferme);for(const sg of ['SIGTERM','SIGINT','SIGHUP'])process.on(sg,()=>process.exit(1)); /* arrêté du dehors : le Chrome et le serveur partent avec lui (ils restaient, orphelins) */
   let port;
   if(o.multi){port=20000+Math.floor(Math.random()*20000);enf.push(spawn(process.execPath,[path.join(RACINE,'serveur-multi','serveur.cjs')],{env:Object.assign({},process.env,{PORT:String(port),JOURNAL:'0'},o.env||{}),stdio:'ignore',detached:true}));for(let i=0;i<50;i++){try{await json('http://127.0.0.1:'+port+'/sante');break;}catch(e){await dort(150);}}}
   else{const srv=http.createServer((q,s)=>{let f=path.join(VP,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith(path.sep))f+='index.html';fs.readFile(f,(e,b)=>{if(e)return s.writeHead(404).end();s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});s.end(b);});});await new Promise(r=>srv.listen(0,'127.0.0.1',r));port=srv.address().port;}
@@ -24,7 +24,8 @@ exports.ouvre=async function(o){o=o||{};const w=o.w||844,h=o.h||390,CDP=20000+Ma
   ws.onmessage=m=>{const r=JSON.parse(m.data);if(r.id&&att[r.id]){const a=att[r.id];delete att[r.id];r.error?a.ko(new Error(r.error.message)):a.ok(r.result);}
     else if(r.method==='Runtime.exceptionThrown'){const d=r.params.exceptionDetails;err.push('EXC '+String((d.exception&&d.exception.description)||d.text).split('\n').slice(0,3).join(' | ').slice(0,300));}
     else if(r.method==='Runtime.consoleAPICalled'&&/error|warning/.test(r.params.type)){const s=r.params.args.map(a=>a.value||a.description||'').join(' ').slice(0,220);if(!/preload|DevTools/.test(s))err.push(r.params.type+' '+s);}};
-  const call=(m,p)=>new Promise((ok,ko)=>{const id=++n;att[id]={ok,ko};ws.send(JSON.stringify({id,method:m,params:p||{}}));});
+  const call=(m,p)=>new Promise((ok,ko)=>{const id=++n;att[id]={ok,ko};ws.send(JSON.stringify({id,method:m,params:p||{}}));
+    setTimeout(()=>{if(att[id]){delete att[id];ko(new Error('Chrome muet : '+m));}},o.delai||150000);}); /* une réponse perdue pendant un changement de page : le banc restait pendu sans fin, sa place avec */
   const ev=async e=>{const r=await call('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true,timeout:60000});if(r.exceptionDetails)throw new Error(String(r.exceptionDetails.exception&&r.exceptionDetails.exception.description||r.exceptionDetails.text).slice(0,300));return r.result.value;};
   await call('Page.enable');await call('Runtime.enable');
   if(!o.ordi){await call('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:o.dpr||2,mobile:true});await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});}
