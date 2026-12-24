@@ -305,7 +305,7 @@ const vitreVerre=function(CB){return ''+
   '   sky=mix(sky,bc,max(bb*(1.-.5*b2*(1.-b1)),bu));}'+
   '  float sd=max(dot(R9,uSun9),0.),gl=(pow(sd,900.)*16.+pow(sd,70.)*.6+pow(sd,6.)*.3)*uSunK9;'+               // l'ÉCLAT du soleil
   '  vec3 tint=sty<.5?vec3(.40,.66,.96):sty<1.5?vec3(.56,.72,.90):sty<2.5?vec3(.48,.70,.94):sty<3.5?vec3(.30,.50,.60):vec3(.82,.88,.96);'+
-  '  float rb=sty<.5?.5:sty<1.5?.42:sty<2.5?.46:sty<3.5?.64:.8,cv=abs(dot(V9,Np)),fr=mix(rb,1.,pow(1.-cv,4.));'+ // Fresnel du verre traité : il renvoie déjà la moitié de face
+  '  float rb=sty<.5?.5:sty<1.5?.42:sty<2.5?.46:sty<3.5?.64:.8,cv=abs(dot(V9,Np)),fr=mix(rb,1.,pow(max(1.-cv,0.),4.));'+ // Fresnel du verre traité : il renvoie déjà la moitié de face
   '  vec3 refl=sky*tint*1.18+gl*uSunC9*mix(tint,vec3(1.),.6);'+
   // L'INTÉRIEUR : un bureau sombre derrière un verre teinté ; la NUIT, les plateaux allumés (des baies entières, des étages qui dorment, les plafonniers en haut)
   '  vec2 ib=vec2(floor(id.x/(sty>2.5?2.:4.)),id.y);float hb=fract(sin(dot(ib+vSeed9*17.,vec2(41.3,97.1)))*31758.5453),hf=fract(sin(id.y*91.7+vSeed9*311.)*43758.5453),on=step(.4,hb)*step(.22,hf);'+
@@ -415,7 +415,7 @@ function vitreMatFab(NE){ // NE : le verre de LA VILLE (VV_VERRE, les uniformes 
         'for(int i=0;i<4;i++)if(distance(w9,uLum9[i].xyz)<uLum9[i].w+r9)proche9=true;}\n#else\nbool proche9=true;\n#endif\n')
       .replace('#include <lights_lambert_vertex>','vLightFront=vec3(0.);vIndirectFront=vec3(0.);\nif(!loin9){\n'+VILLE_LLV+'\n}');
     sh.fragmentShader='#undef USE_SHADOWMAP\n'+sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9,uWet9,uNuit9,uSunK9,uClH9,uClT9;uniform vec3 uZen9,uMid9,uHor9,uSun9,uSunC9,uClL9,uClA9,uCam9,uPlf9,uSolR9;uniform vec4 uClK9;uniform vec2 uClD9,uClS9,uBand9;uniform sampler2D uCl9;'+DECL+SDF+(NE?'uniform vec3 uAcc9,uPiedC9;uniform float uPied9,uEmb9;':''))
-      .replace('#include <fog_fragment>',(NE?VV_VERRE:VIT_VERRE)+'#include <fog_fragment>\n'+(NE?vvPied():vitrePied(true)));};
+      .replace('#include <fog_fragment>',(NE?VV_VERRE:VIT_VERRE)+'#include <fog_fragment>\n'+(NE?vvPied():vitrePied(true)));villeOeil(sh);};
   m.customProgramCacheKey=function(){return NE?'toursVerreNeon2':VIT_PLAFOND?'toursVitre2':VIT_SOL?'toursVitre5':'toursVitre4';};m.dispose=function(){};
   return m;
 }
@@ -431,7 +431,7 @@ function vitreMatToursNeonLoin(){ // (NÉON ET VERRE) la géante AU LOIN (voir v
         'vB9=(position.y+.5)*length(instanceMatrix[1].xyz);vW9=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#else\nvB9=position.y+.5;vW9=(modelMatrix*vec4(position,1.)).xyz;\n#endif\n'+
         '#ifdef USE_INSTANCING_COLOR\nif(instanceColor.g<7.5)vB9=1e5;\n#endif\n');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uWet9,uPied9;uniform vec3 uPiedC9;varying float vB9;varying vec3 vW9;')
-      .replace('#include <fog_fragment>','#include <fog_fragment>\n'+villePied(function(c){return c;}));};
+      .replace('#include <fog_fragment>','#include <fog_fragment>\n'+villePied(function(c){return c;}));villeOeil(sh);};
   m.customProgramCacheKey=function(){return 'toursLoinVerreNeon1';};m.dispose=function(){};
   VIT.mat.toursNL=m;return m;
 }

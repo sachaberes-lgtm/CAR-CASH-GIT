@@ -62,7 +62,7 @@ function cyMine(iv){const S=CY.S;if(!S)return null;const i0=Math.max(1,Math.roun
     for(const sd of [-1,1])boite(e,sd*(L0-1.4),(FL+MH)/2,1.6,1.4,(MH-FL)/2+.5,BOIS2);boite(e,0,MH-.4,1.6,L0+1,1.6,BOIS);}
   const mk=(P9,I9,mat,col)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P9,3));if(col)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(I9);
     g.computeVertexNormals();g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);return m;};
-  mk(P,I,cyMineMats(),C);mk(FP,FI,CY_MINE.f);mk(FAC,FJ,cyMonuMats().b);
+  mk(P,I,cyMineMats(),C);mk(FP,FI,CY_MINE.f);cyPlein(mk(FAC,FJ,cyMonuMats().b).geometry);
   return {i0:i0,i1:i1,L0:L0};}
 function cyMineHeurt(p,M){const S=CY.S;if(!M)return false;let bi=-1,bd=1e18;
   for(let i=Math.max(0,M.i0-3);i<=Math.min(S.n-1,M.i1+3);i++){const d=(p.x-S.x[i])**2+(p.z-S.z[i])**2;if(d<bd){bd=d;bi=i;}}
@@ -249,16 +249,31 @@ function cyVautourGeo(){const P=[],C=[],t=(a,b,c,col)=>{P.push(a[0],a[1],a[2],b[
     t(W[0],W[1],W[5],nr);t(W[1],W[4],W[5],br);t(W[1],W[2],W[4],nr);t(W[2],W[3],W[4],pl); // l'aile, les rémiges écartées au bout
     for(let k=0;k<4;k++){const z=.05-k*.08;t([sd*2.9,.62,z],[sd*3.5,.70,z+.02],[sd*3.45,.68,z-.06],nr);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();return g;}
+/* ===== LES VAUTOURS HORS DE LA ROCHE (2026-12-24, Sacha : « des oiseaux entrent dans les parois ») =====
+   REPRODUIT (matin, graine 3, s 816 et s 1592) : un vautour à moitié enfoncé dans la falaise. Son cercle (55 à 135 m de rayon, à 120-380 m au-dessus de la route) se posait sans jamais
+   regarder la roche, alors que la gorge serrée fait ~30 m de demi-largeur : MESURÉ sur dix graines, 198 à 281 cercles sur 400 traversaient une paroi. Le cercle se lit maintenant sous
+   le corps et sous les ailes : l'oiseau vole au moins 18 m au-dessus de tout ce qu'il survole (roche, bouchons, arche) et ne coupe aucune route. Quatre tirages au plus (lus tous les ~18 m),
+   le plus bas gagne et se relit tous les ~4,5 m ; un seul oiseau tiré par image (~1 ms). `?sans=cyvautour` = l'avant. */
+const CY_VOLIBRE=!/[?&]sans=([^&]*,)?cyvautour(,|&|$)/.test(location.search);
+function cyVautourTire(i0){const S=CY.S,R=Math.random,un=function(){const i=Math.min(S.n-1,i0+Math.round((350+R()*900)/S.ds)),lat=(R()-.5)*S.wF[i]*1.6;
+    return {i:i,cx:S.x[i]-S.tz[i]*lat,cz:S.z[i]+S.tx[i]*lat,cy:Math.min(S.R[i]-40,S.y[i]+120+R()*260),r:55+R()*80,a:R()*6.28,w:(.16+R()*.12)*(R()<.5?-1:1),k:6+R()*3};};
+  if(!CY_VOLIBRE)return un();
+  const dessous=(b,e,n,pq)=>{let h=-1e9;for(let j=0;j<n;j++){const c=Math.cos(j/n*6.2832),s9=Math.sin(j/n*6.2832);for(let q=-1;q<=1;q+=pq){const d=b.r+q*e,y=cyHauteur(b.cx+c*d,b.cz+s9*d);if(y>h)h=y;}}return h;}; /* la roche la plus haute sous l'anneau que balaient les ailes */
+  let best=null,bh=1e9;for(let t=0;t<4;t++){const b=un(),e=3.4*b.k,m=b.r+e,A=CY.arche;let h=dessous(b,e,Math.ceil(b.r*.35),1);
+    for(const T of CY.toits||[])if(T.yt!=null&&T.bb&&b.cx+m>T.bb[0]&&b.cx-m<T.bb[1]&&b.cz+m>T.bb[2]&&b.cz-m<T.bb[3])h=Math.max(h,T.yt);
+    if(A&&Math.hypot(b.cx-A.cx,b.cz-A.cz)<A.Ua+m)h=Math.max(h,A.yb+A.rise+A.T);
+    b.cy=Math.max(b.cy,h+14);const u=b.cy-S.y[b.i];if(u<bh){bh=u;best=b;}if(u<380)break;}
+  {const b=best,e=3.4*b.k;b.cy=Math.max(b.cy,dessous(b,e,Math.ceil(b.r*1.4),1/3)+18);for(let g=0;g<2;g++)for(let j=0;j<S.n;j++){const dy=S.y[j]-b.cy;if(dy>26||dy<-26)continue;const d=Math.hypot(S.x[j]-b.cx,S.z[j]-b.cz)-b.r;if(d<e+ROAD_HALF&&d>-e-ROAD_HALF)b.cy=S.y[j]+27;} /* une dalle à la même hauteur : l'oiseau passe au-dessus */}
+  return best;}
 function cyVautours(dt){const V=CY_VAU,on=CY.on&&started&&!gameOver&&mode!=='boom';
   if(!V.im){if(!on)return;V.im=new THREE.InstancedMesh(cyVautourGeo(),cyMonuMats().t,9); /* (2026-10-20) la place de 9 : le tirage en pose de 2 à 9 (count = V.n) */V.im.frustumCulled=false;V.im.matrixAutoUpdate=false;V.im.count=0;scene.add(V.im);}
-  V.im.visible=on;if(!on){V.L.length=0;return;}
+  V.im.visible=on;if(!on){V.L.length=0;return;}if(CY_VOLIBRE&&V.S!==CY.S){V.S=CY.S;V.L.length=0;} /* un autre canyon : les cercles d'avant ne valent plus */
   const S=CY.S,cp=carGroup.position,i0=Math.max(0,Math.min(S.n-1,Math.round(s/S.ds)));
-  for(let k=0;k<V.n;k++){let b=V.L[k];
-    if(!b||cp.distanceTo(V.v.set(b.cx,b.cy,b.cz))>2200){const i=Math.min(S.n-1,i0+Math.round((350+Math.random()*900)/S.ds)),lat=(Math.random()-.5)*S.wF[i]*1.6;
-      b=V.L[k]={cx:S.x[i]-S.tz[i]*lat,cz:S.z[i]+S.tx[i]*lat,cy:Math.min(S.R[i]-40,S.y[i]+120+Math.random()*260),r:55+Math.random()*80,a:Math.random()*6.28,w:(.16+Math.random()*.12)*(Math.random()<.5?-1:1),k:6+Math.random()*3};}
+  let tire=0;for(let k=0;k<V.n;k++){let b=V.L[k];if(!b&&tire&&CY_VOLIBRE)break; /* un oiseau tiré par image : les suivants entrent aux images d'après */
+    if(!b||cp.distanceTo(V.v.set(b.cx,b.cy,b.cz))>2200){b=V.L[k]=cyVautourTire(i0);tire++;}
     if(!paused)b.a+=b.w*dt;const x=b.cx+Math.cos(b.a)*b.r,z=b.cz+Math.sin(b.a)*b.r,y=b.cy+Math.sin(b.a*2.3)*6;
     V.e.set(Math.sin(b.a*1.7)*.05,b.w>0?-b.a:Math.PI-b.a,b.w>0?.32:-.32);V.q.setFromEuler(V.e);V.m4.compose(V.v.set(x,y,z),V.q,V.sc.set(b.k,b.k,b.k));V.im.setMatrixAt(k,V.m4);}
-  V.im.count=V.n;V.im.instanceMatrix.needsUpdate=true;}
+  V.im.count=CY_VOLIBRE?Math.min(V.n,V.L.length):V.n;V.im.instanceMatrix.needsUpdate=true;}
 function cyMonuHeurt(p){
   const A=CY.arche;if(A){const dx=p.x-A.cx,dz=p.z-A.cz,u=dx*A.px+dz*A.pz,al=dx*A.tx+dz*A.tz;
     if(Math.abs(al)<A.W*1.6&&Math.abs(u)<A.Ua){const P=A.P,f=(u+A.Ua)/(2*A.Ua)*(P.length-1),k=Math.max(0,Math.min(P.length-2,Math.floor(f))),w=f-k,yc=P[k].y+(P[k+1].y-P[k].y)*w,e=Math.abs(u/A.Ua),ab=1+1.4*e*e*e;
@@ -272,7 +287,7 @@ function canyonChauffe(){ // au menu (chauffeDivers) : la matière du relief com
   /* (2026-10-18, PASSE PERF, Léo : « optimisation des performances ») + les deux matières DOUBLE FACE des pièces du canyon (`.b` le grès, `.g` la roche
      à couleurs ; mesas, voûtes, tunnels) : MESURÉ, à chaque 1re visite du canyon leurs 2 programmes naissaient EN COURSE (banc ×4, dbgProgs) —
      `.g` sur une géométrie qui porte des COULEURS (celle des arbres) : sans attribut `color`, la clé du programme diffère d'un détail (vertexAlphas) */
-  const M9=cyMonuMats(),g9=new THREE.Group(),bx9=new THREE.BoxGeometry(1,1,1);g9.add(new THREE.Mesh(bx9,M9.a));g9.add(new THREE.Mesh(bx9,M9.b));g9.add(new THREE.Mesh(bx9,CY_RAI_M));{const a9=cyArbreGeo(),i9=new THREE.InstancedMesh(a9,M9.t,1);i9.setMatrixAt(0,new THREE.Matrix4());g9.add(i9);g9.add(new THREE.Mesh(a9,M9.g));if(TUN2_ON){const T9=cyT2Mats();g9.add(new THREE.Mesh(a9,T9.m));g9.add(new THREE.Mesh(bx9,T9.o));}} /* (2026-10-19) + LE TUNNEL DE GRÈS : la roche cuite sans brume et l'or des anneaux */const im9=new THREE.InstancedMesh(bx9,M9.i,1);im9.setMatrixAt(0,new THREE.Matrix4());g9.add(im9);g9.traverse(function(o){o.frustumCulled=false;});scene.add(g9);
+  const M9=cyMonuMats(),g9=new THREE.Group(),bx9=new THREE.BoxGeometry(1,1,1);g9.add(new THREE.Mesh(bx9,M9.a));g9.add(new THREE.Mesh(cyPlein(bx9.clone()),M9.b));g9.add(new THREE.Mesh(bx9,CY_RAI_M));{const a9=cyArbreGeo(),i9=new THREE.InstancedMesh(a9,M9.t,1);i9.setMatrixAt(0,new THREE.Matrix4());g9.add(i9);g9.add(new THREE.Mesh(a9,M9.g));if(TUN2_ON){const T9=cyT2Mats();if(!CY_ROCHE)g9.add(new THREE.Mesh(a9,T9.m));g9.add(new THREE.Mesh(bx9,T9.o));}} /* (2026-10-19) + LE TUNNEL DE GRÈS : la roche cuite sans brume et l'or des anneaux */const im9=new THREE.InstancedMesh(bx9,M9.i,1);im9.setMatrixAt(0,new THREE.Matrix4());g9.add(im9);g9.traverse(function(o){o.frustumCulled=false;});scene.add(g9);
   const P9=cyPousPoints(),pv9=P9.visible;P9.visible=true; /* (2026-10-21) + la poussière dorée : son programme compilé au menu, lui aussi */
   try{chauffeRendu([m,g9,P9]);}finally{m.visible=v;P9.visible=pv9;CY.geo.instanceCount=n;scene.remove(g9);bx9.dispose();}
   try{const C=skyDome.userData.ciel;if(C.cy){const sc=new THREE.Scene(),me=new THREE.Mesh(skyDome.geometry,C.cy),t=cielCible(8,8,true),cib=renderer.getRenderTarget();me.frustumCulled=false;sc.add(me);renderer.setRenderTarget(t);renderer.render(sc,camera);renderer.setRenderTarget(cib);t.dispose();}}catch(e){console.warn('canyonChauffe ciel',e);}}
