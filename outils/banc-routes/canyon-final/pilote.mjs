@@ -9,32 +9,38 @@
    Le jeu n'est pas modifié : tout passe par les crochets dbg*. Jamais de son (sfx, mus, vox coupés dans la sauvegarde, Chrome muet). */
 import {spawn,spawnSync} from 'node:child_process';
 import fs from 'node:fs';import path from 'node:path';import os from 'node:os';
-const RACINE=path.resolve(new URL('../../..',import.meta.url).pathname),WEB=path.join(RACINE,'VERSION PRINCIPALE');
-const VERROU='/Users/sachaberes/cash-car/verrou-banc.sh',QUI='canyon-final',LOCK='/private/tmp/cashcar-banc.lock/qui';
+const RACINE=path.resolve(new URL('../../..',import.meta.url).pathname),JEU=path.join(RACINE,'VERSION PRINCIPALE');
+let LOCK='';const PLACES=['/private/tmp/cashcar-banc.lock/qui','/private/tmp/cashcar-banc.lock.2/qui']; /* (24/12/2026) les DEUX places du verrou commun (verrou-banc.sh), pas la première seulement */
 const args={};for(const a of process.argv.slice(3)){const i=a.indexOf('=');if(i>0)args[a.slice(0,i)]=a.slice(i+1);else args[a]='1';}
-const scen=(await import(path.resolve(process.argv[2]))).default;
+const QUI=args.qui||'canyon-final';const scen=(await import(path.resolve(process.argv[2]))).default;
+/* (24/12/2026) UNE COPIE FIGÉE du jeu, prise au lancement (cp -c : un clone du disque, instantané, sans place) : on peut continuer à modifier le code pendant que le banc attend son tour ; fige=0 : le dossier vivant */
+let WEB=JEU,COPIE='';if(args.fige!=='0'){COPIE=fs.mkdtempSync(path.join(os.tmpdir(),'cc-jeu-'));const r=spawnSync('cp',['-Rc',JEU,COPIE+'/jeu']);if(r.status===0)WEB=COPIE+'/jeu';}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* le verrou pris ICI (même protocole que verrou-banc.sh : un dossier, `qui` = pid, heure, nom ; plus de 15 min = abandonné) : pas de processus d'attente orphelin si on arrête le banc */
 const TENU=args.verrou==='0'; /* (24/12/2026) verrou=0 : l'appelant tient déjà le verrou (verrou-banc.sh) et lance plusieurs pilotes de PHOTOS ensemble ; jamais pour une mesure de temps */
-if(!TENU){const D=path.dirname(LOCK);for(;;){try{fs.mkdirSync(D);fs.writeFileSync(LOCK,process.pid+' '+Math.floor(Date.now()/1000)+' '+QUI+'\n');console.log('verrou pris par '+QUI);break;}catch(e){}
-  let t=0;try{t=+fs.readFileSync(LOCK,'utf8').split(' ')[1];}catch(e){}
-  if(t&&Date.now()/1000-t>900){console.log('verrou abandonné, repris');try{fs.rmSync(D,{recursive:true,force:true});}catch(e){}continue;}
-  await sleep(900+Math.random()*400);}}
-const garde=setInterval(()=>{try{if(fs.readFileSync(LOCK,'utf8').startsWith(process.pid+' '))fs.writeFileSync(LOCK,process.pid+' '+Math.floor(Date.now()/1000)+' '+QUI+'\n');}catch(e){}},240000);
-const PS=9871+Math.floor(Math.random()*40),PC=9921+Math.floor(Math.random()*40);
+if(!TENU){while(!LOCK){for(const L9 of PLACES){const D=path.dirname(L9);try{fs.mkdirSync(D);fs.writeFileSync(L9,process.pid+' '+Math.floor(Date.now()/1000)+' '+QUI+'\n');LOCK=L9;console.log('verrou pris par '+QUI);break;}catch(e){}
+    let t=0;try{t=+fs.readFileSync(L9,'utf8').split(' ')[1];}catch(e){}
+    if(t&&Date.now()/1000-t>900){console.log('verrou abandonné, repris');try{fs.rmSync(D,{recursive:true,force:true});}catch(e){}}}
+  if(!LOCK)await sleep(900+Math.random()*400);}}
+const garde=setInterval(()=>{try{if(LOCK&&fs.readFileSync(LOCK,'utf8').startsWith(process.pid+' '))fs.writeFileSync(LOCK,process.pid+' '+Math.floor(Date.now()/1000)+' '+QUI+'\n');}catch(e){}},240000);
+const PS=20000+Math.floor(Math.random()*4000),PC=26000+Math.floor(Math.random()*4000);
 const srv=spawn('python3',['-m','http.server',String(PS),'--directory',WEB],{detached:true,stdio:'ignore'});
 const prof=fs.mkdtempSync(path.join(os.tmpdir(),'cc-canyon-final-'));
 const chrome=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--mute-audio','--disable-component-update','--disable-features=OptimizationGuideModelDownloading,OptimizationHints','--remote-debugging-port='+PC,'--user-data-dir='+prof,'--window-size=844,390','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','about:blank'],{detached:true,stdio:'ignore'});
 let fini=false;
 const fin=()=>{if(fini)return;fini=true;clearInterval(garde);try{process.kill(-srv.pid);}catch(e){}try{process.kill(-chrome.pid);}catch(e){}try{fs.rmSync(prof,{recursive:true,force:true});}catch(e){}
-  try{if(fs.readFileSync(LOCK,'utf8').startsWith(process.pid+' ')){fs.rmSync(path.dirname(LOCK),{recursive:true,force:true});console.log('verrou rendu');}}catch(e){}};
+  if(COPIE)try{fs.rmSync(COPIE,{recursive:true,force:true});}catch(e){}
+  try{if(LOCK&&fs.readFileSync(LOCK,'utf8').startsWith(process.pid+' ')){fs.rmSync(path.dirname(LOCK),{recursive:true,force:true});console.log('verrou rendu');}}catch(e){}};
 process.on('exit',fin);process.on('SIGINT',()=>{fin();process.exit(1);});process.on('SIGTERM',()=>{fin();process.exit(1);});
 let tabs;for(let i=0;i<90;i++){try{tabs=await (await fetch(`http://127.0.0.1:${PC}/json/list`)).json();if(tabs.length)break;}catch(e){}await sleep(1000);}
 const tgt=tabs.find(t=>t.type==='page');const ws=new WebSocket(tgt.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
 let id=0;const pend=new Map(),erreurs=[];
 ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&pend.has(d.id)){pend.get(d.id)(d);pend.delete(d.id);}
   else if(d.method==='Runtime.exceptionThrown'){const e=d.params.exceptionDetails;erreurs.push((e.exception&&e.exception.description||e.text||'').split('\n')[0].slice(0,300)+' @'+String(e.url||'?').slice(0,90)+':'+e.lineNumber+':'+e.columnNumber+' script '+(e.scriptId||'?'));}};
-const cdp=(method,params,delai)=>new Promise((res,rej)=>{const i=++id;const t=setTimeout(()=>{pend.delete(i);rej(new Error('timeout '+method));},delai||600000);pend.set(i,d=>{clearTimeout(t);d.error?rej(new Error(JSON.stringify(d.error))):res(d.result);});ws.send(JSON.stringify({id:i,method,params}));});
+/* (24/12/2026) une photo dont la réponse se perd (Mac surchargé) figeait le banc sans un mot, sa place du verrou avec : 8 s, puis on redemande, trois fois */
+const cdp=async(method,params,delai)=>{if(method!=='Page.captureScreenshot'||delai)return cdp1(method,params,delai);
+  for(let k=0;;k++){try{return await cdp1(method,params,8000);}catch(e){if(k>=3)throw e;console.log('photo redemandée');await cdp1('Page.bringToFront',{},4000).catch(()=>0);}}};
+const cdp1=(method,params,delai)=>new Promise((res,rej)=>{const i=++id;const t=setTimeout(()=>{pend.delete(i);rej(new Error('timeout '+method));},delai||600000);pend.set(i,d=>{clearTimeout(t);d.error?rej(new Error(JSON.stringify(d.error))):res(d.result);});ws.send(JSON.stringify({id:i,method,params}));});
 const ev=async(expr,delai)=>{const r=await cdp('Runtime.evaluate',{expression:expr,awaitPromise:true,returnByValue:true},delai);if(r.exceptionDetails)throw new Error((r.exceptionDetails.exception&&r.exceptionDetails.exception.description||JSON.stringify(r.exceptionDetails)).slice(0,600));return r.result.value;};
 const attend=async(expr,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await ev(expr).catch(()=>false))return true;await sleep(250);}return false;};
 const taille=async(l,h,dpr)=>cdp('Emulation.setDeviceMetricsOverride',{width:l,height:h,deviceScaleFactor:dpr||2,mobile:true});

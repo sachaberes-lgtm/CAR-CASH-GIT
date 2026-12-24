@@ -16,8 +16,11 @@
   /* le pilote : la boule de l'intro touchée seule ; en course (solo `sdsolo=1` ou SURVIVANT), la conduite automatique, sans mort */
   var prA=0,parti=0;setInterval(function(){try{var n9=pn(),I=window.__ccIntroAuto;if(I&&I.pret()&&!I.fini()){if(!prA){prA=n9;dit({ev:'boule prête',t:Math.round(n9)});}else if(n9-prA>600)I.tapBoule();}
     var m=window.dbgMulti&&window.dbgMulti();if(m&&m.on&&m.jeu&&m.jeu.parti&&!m.jeu.fini){if(q('sdmortel','0')==='0')window.dbgImmortel(true);if(m.jeu.mode==='drive'||m.jeu.mode==='fly')window.dbgAuto(true,0,{vol:true,nit:2});}
-    if(q('sdsolo','0')==='1'&&I&&I.fini()&&window.__intro==null){if(!parti){parti=n9;}else if(parti>0&&n9-parti>2500){parti=-1;window.dbgJouer();dit({ev:'solo',t:Math.round(n9)});}else if(parti===-1){var e=window.dbgState();if(e.started&&!e.gameOver){window.dbgImmortel(true);window.dbgAuto(true,0,{vol:true});}}}
+    if(q('sdsolo','0')==='1'&&I&&I.fini()&&window.__intro==null){if(!parti){parti=n9;}else if(parti>0&&n9-parti>2500){parti=-1;window.dbgJouer();dit({ev:'solo',t:Math.round(n9)});}else if(parti===-1){var e=window.dbgState();if(e.started&&!e.gameOver){window.dbgImmortel(true);window.dbgAuto(true,0,{vol:q('sdsol','0')!=='1'});boucle(e);}}}
   }catch(e){if(!prA||Math.random()<.02)dit({ev:'pilote-ko',m:String(e).slice(0,160)});}},300);
+  /* (24/12/2026) UN TRONÇON EN BOUCLE : `sdaller=9100&sdfin=10700` pose la caisse au début du tronçon et l'y remet dès qu'elle en sort ; `sdqual=0` fige le cran de qualité (avec `cad30=0`, les images
+     par seconde disent alors ce que coûte l'image à la puce) ; `sdsol=1` : sans envol. */
+  var al=+q('sdaller','0'),fi=+q('sdfin','0'),qk=q('sdqual',''),posee=0;function boucle(e){if(qk!==''&&!posee){try{window.dbgQual(+qk);}catch(x){}}if(al&&(!posee||(fi&&e.s>fi)||e.s<al-400)){window.dbgJadeAller(al);dit({ev:'aller',s:Math.round(e.s)});}posee=1;}
   function etat(){var m=null,e=null,G=null,o={};try{m=window.dbgMulti&&window.dbgMulti();}catch(x){}try{e=window.dbgState();}catch(x){}
     o.ou=m&&m.on?(m.jeu?(m.jeu.parti?(m.jeu.fini?'mu-fin':'mu-course'):'mu-attente'):'mu-salle'):(e&&e.started?(e.gameOver?'mort':'solo'):'menu');
     if(e){o.mode=e.mode;o.v=Math.round(e.vA);}
@@ -34,7 +37,13 @@
       if(photoA&&o.ou!=='menu'&&++L%photoA===0&&nP<14)photo(o.ou);l=pn();}
     raf(tour);}
   raf(tour);
-  function photo(ou){try{var T=toile(),c=document.createElement('canvas'),h=300;c.height=h;c.width=Math.round(h*T.width/T.height);nP++;
-    var f=function(){try{c.getContext('2d').drawImage(T,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',.55);for(var i=0,k=0;i<u.length;i+=3000,k++)console.log('SDEM '+JSON.stringify({ev:'photo',n:nP,k:k,ou:ou,d:u.slice(i,i+3000)}));}catch(e){dit({ev:'photo-ko',m:String(e)});}};
+  /* (24/12/2026) LE TOUR PHOTO SUR LE VRAI TÉLÉPHONE : `sdtour=250` = une photo tous les 250 m, du départ à l'arrivée (`sdtde`, `sdta` : fractions de la route ; `sdtdt` : ms entre deux ; `sdph=640` : hauteur) */
+  var tp=+q('sdtour','0'),ts=-1;if(tp){var ho=setInterval(function(){try{if(!(parti===-1&&posee))return;var e=window.dbgState();if(!e.started||e.gameOver)return;var R=window.dbgRoute(),Lo=R.L;
+    if(ts<0){ts=Lo*+q('sdtde','0')+250;window.dbgJadeAller(ts);dit({ev:'tour',L:Math.round(Lo),niveau:R.niveau&&(R.niveau.nom||R.niveau.carte||R.niveau.id)});return;}
+    if(prend)return;photo('s'+('0000'+Math.round(e.s)).slice(-5));ts+=tp;
+    if(ts>Lo*+q('sdta','1')-120){clearInterval(ho);dit({ev:'tour-fini',n:nP});return;}
+    setTimeout(function(){window.dbgJadeAller(ts);},60);}catch(x){dit({ev:'tour-ko',m:String(x).slice(0,200)});}},+q('sdtdt','750'));}
+  function photo(ou){try{var T=toile(),c=document.createElement('canvas'),h=+q('sdph','300');c.height=h;c.width=Math.round(h*T.width/T.height);nP++;
+    var f=function(){try{c.getContext('2d').drawImage(T,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',+q('sdpq','.55'));for(var i=0,k=0;i<u.length;i+=3000,k++)console.log('SDEM '+JSON.stringify({ev:'photo',n:nP,k:k,ou:ou,d:u.slice(i,i+3000)}));}catch(e){dit({ev:'photo-ko',m:String(e)});}};
     prend=f;}catch(e){dit({ev:'photo-ko',m:String(e)});}}
 })();
