@@ -18525,7 +18525,7 @@ const PORTAL={c:new THREE.Vector3(),R:55,noy:null,halo:null,geo:null,mat:null};
    plus fines qu'un pixel. Le FXAA ne lisse que l'image du moment : il ne sait pas qu'un détail existait à l'image d'avant ; le MSAA (×4) n'en retirait que 5 %.
    Ici chaque image est décalée d'une fraction de pixel (huit positions), puis mêlée à la précédente REPLACÉE : la profondeur de la scène dit où était chaque point du décor à l'image d'avant (la
    caisse suit sa propre matrice). En huit images chaque pixel a donc vu son contenu huit fois : bords nets et détails fins stables, à toute vitesse. Ce que la nouvelle image ne confirme pas (un objet
-   qui passe, ce qu'on découvre) est ramené aux couleurs de ses huit voisins : pas de fantôme.
+   qui passe, ce qu'on découvre) est ramené aux couleurs de ses voisins : pas de fantôme.
    L'ORDINATEUR QUI TIENT SES IMAGES seulement (ni ALLEGE ni téléphone : leur programme de sortie ne change pas d'un caractère) ; le pilote de qualité peut le couper (LISSE.coupe). Il remplace le FXAA.
    ?sans=lisse = l'avant · console : dbgLissage({on,a,g,net}) */
 if(!TEL_NATIF)try{const gl9=renderer.getContext(),r9=gl9.renderbufferStorage; /* la profondeur de la 3D : three r128 demande 16 bits ; sur une puce qui les prend au mot (Mac), deux surfaces à moins de 14 m se mélangent à 300 m. 24 bits partout sur ordinateur */
@@ -18548,14 +18548,14 @@ if(LISSE.permis)try{(function(){
       'void main(){ivec2 ip=ivec2(gl_FragCoord.xy),tm=textureSize(tC,0)-1;vec3 c0=max(texelFetch(tC,ip,0).rgb,0.);',
       ' if(uRaz>.5){gl_FragColor=vec4(c0,1.);return;}',
       ' vec3 cc=yc(tn(c0)),m1=cc,m2=cc*cc,mn=cc,mx=cc;float dm=texelFetch(tD,ip,0).r;ivec2 dp=ivec2(0);',
-      ' for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){if(x==0&&y==0)continue;ivec2 o=ivec2(x,y),q=clamp(ip+o,ivec2(0),tm);vec3 s=yc(tn(max(texelFetch(tC,q,0).rgb,0.)));m1+=s;m2+=s*s;mn=min(mn,s);mx=max(mx,s);',
-      '  if(x*y!=0){float d=texelFetch(tD,q,0).r;if(d<dm){dm=d;dp=o;}}}', /* le plus proche des voisins donne le mouvement : le bord d'un objet suit l'objet */
+      ' for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){if(x==0&&y==0)continue;ivec2 o=ivec2(x,y),q=clamp(ip+o,ivec2(0),tm);if(x*y!=0){float d=texelFetch(tD,q,0).r;if(d<dm){dm=d;dp=o;}continue;}vec3 s=yc(tn(max(texelFetch(tC,q,0).rgb,0.)));m1+=s;m2+=s*s;mn=min(mn,s);mx=max(mx,s);}', /* la profondeur aux quatre coins, la couleur en croix : 5 + 5 lectures au lieu de 9 + 5 (mesuré sur Intel HD P530 à 1080p : -2,7 ms par image, clignotement 1,95 contre 1,85 pour mille) */
+      /* le plus proche des voisins donne le mouvement : le bord d'un objet suit l'objet */
       ' vec2 uv=(vec2(ip)+.5)*uPx,n=(vec2(ip+dp)+.5)*uPx*2.-1.-uJ;vec4 q4;',
       ' if(dm>=1.)q4=uM*vec4(n*uPr.xy,-1.,0.);', /* le ciel : une direction */
       ' else{float z=2.*uPr.z*uPr.w/(uPr.w+uPr.z-(dm*2.-1.)*(uPr.w-uPr.z));vec4 P=vec4(n*uPr.xy*z,-z,1.);q4=uM*P;vec3 k=(uVc*P).xyz;if(all(greaterThan(k,uB0))&&all(lessThan(k,uB1)))q4=uMc*vec4(k,1.);}',
       ' vec2 v=(q4.xy/q4.w-n)*.5,hu=uv+v;',
       ' if(q4.w<=0.||any(lessThan(hu,vec2(0.)))||any(greaterThan(hu,vec2(1.)))){gl_FragColor=vec4(c0,1.);return;}',
-      ' vec3 mu=m1/9.,sg=sqrt(max(m2/9.-mu*mu,0.))*uG,lo=max(mn,mu-sg),hi=min(mx,mu+sg),h=yc(tn(hist(hu)));h=clamp(h,min(lo,cc),max(hi,cc));',
+      ' vec3 mu=m1/5.,sg=sqrt(max(m2/5.-mu*mu,0.))*uG,lo=max(mn,mu-sg),hi=min(mx,mu+sg),h=yc(tn(hist(hu)));h=clamp(h,min(lo,cc),max(hi,cc));',
       ' float a=mix(uA,min(uA*2.2,.5),clamp(length(v/uPx)/40.,0.,1.));vec3 r=dt(cy(mix(h,cc,a)));',
       ' gl_FragColor=vec4(r.r>=0.&&r.g>=0.&&r.b>=0.?r:c0,1.);}'].join('\n')});
   const pass=L.pass=new THREE.Pass();pass.needsSwap=false;pass.enabled=false;pass.material=mat;pass.fsQuad=new THREE.FullScreenQuad(mat);
@@ -38568,6 +38568,31 @@ function finDiff(A,B){if(!B.length||!A.length)return A.length?A:FIN_VIDE;const o
   return o;}
 function finInter(A,B){if(!A.length||!B.length)return FIN_VIDE;const o=[];let i=0,j=0;
   while(i<A.length&&j<B.length){const a=Math.max(A[i],B[j]),b=Math.min(A[i+1],B[j+1]);if(a<b)o.push(a,b);if(A[i+1]<B[j+1])i+=2;else j+=2;}return o;}
+/* ===== LES CUBES FINS ENVOYÉS PAR MORCEAUX (24/12/2026, Sacha : « ça bugue beaucoup, elle clignote » — les à-coups des montagnes chinoises) =====
+   MESURÉ (course filmée, 1080p, chaque envoi à la carte graphique relevé) : un gabarit se taille bien quelques ms par image, mais sa fin tombait d'un bloc — listes converties deux fois, relues,
+   puis JUSQU'À 17 Mo envoyés dans l'image où l'on arrive au pied de la montagne (451 000 triangles) : 130 ms puis 262 ms figées. Ici la fin passe aussi en tranches : les tampons sont réservés, puis
+   remplis 16 384 sommets à la fois (FIN_ENV morceaux par image au plus) ; la montagne ne passe aux cubes fins qu'une fois tout arrivé. Positions et normales sur QUATRE composantes : à trois, le pilote
+   de Windows (D3D11) recopie tout le modèle à son premier dessin. L'ombre, constante (.92), tient sur un octet. Contexte perdu : la page se recharge (rendu/palier-appareil.js).
+   Ordinateur seulement (FIN n'existe pas au téléphone). `?sans=finenvoi` : d'un bloc, comme avant. */
+const FIN_TR=!TEL_NATIF&&renderer.capabilities.isWebGL2&&typeof THREE.GLBufferAttribute==='function'&&!/[?&]sans=([^&]*,)?finenvoi(,|&|$)/.test(location.search),FIN_ENV=4;
+function* finEnvoiG(P,Nm,Ma,I){
+  const gl=renderer.getContext(),nv=P.length/3,ni=I.length,PAS=16384,PI9=49152,CW=gl.COPY_WRITE_BUFFER,EL=gl.ELEMENT_ARRAY_BUFFER,TI=nv>65535?Uint32Array:Uint16Array,oI=TI.BYTES_PER_ELEMENT;
+  const neuf=function(oct){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,oct,gl.STATIC_DRAW);return b;};
+  const bP=neuf(nv*8);yield 'env';const bN=neuf(nv*4),bM=neuf(nv),bA=neuf(nv);yield 'env';
+  const bI=gl.createBuffer(),va=gl.getParameter(gl.VERTEX_ARRAY_BINDING); /* l'index appartient à l'objet de sommets courant : on se met à l'écart pour ne pas toucher au sien */
+  gl.bindVertexArray(null);gl.bindBuffer(EL,bI);gl.bufferData(EL,ni*oI,gl.STATIC_DRAW);gl.bindBuffer(EL,null);gl.bindVertexArray(va);yield 'env';
+  const p=new Int16Array(PAS*4),n=new Int8Array(PAS*4),m=new Uint8Array(PAS),a=new Uint8Array(PAS).fill(235),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(let v0=0;v0<nv;v0+=PAS){const k9=Math.min(PAS,nv-v0);
+    for(let k=0;k<k9;k++){const s=(v0+k)*3,d=k*4;for(let c=0;c<3;c++){const x=P[s+c];p[d+c]=x;n[d+c]=Nm[s+c];if(x<mn[c])mn[c]=x;if(x>mx[c])mx[c]=x;}m[k]=Ma[v0+k];}
+    gl.bindBuffer(CW,bP);gl.bufferSubData(CW,v0*8,p,0,k9*4);gl.bindBuffer(CW,bN);gl.bufferSubData(CW,v0*4,n,0,k9*4);
+    gl.bindBuffer(CW,bM);gl.bufferSubData(CW,v0,m,0,k9);gl.bindBuffer(CW,bA);gl.bufferSubData(CW,v0,a,0,k9);gl.bindBuffer(CW,null);yield 'env';}
+  const t=new TI(PI9);
+  for(let i0=0;i0<ni;i0+=PI9){const k9=Math.min(PI9,ni-i0);for(let k=0;k<k9;k++)t[k]=I[i0+k];gl.bindBuffer(CW,bI);gl.bufferSubData(CW,i0*oI,t,0,k9);gl.bindBuffer(CW,null);yield 'env';}
+  const at=function(b,ty,co,oc,nb,no){const x=new THREE.GLBufferAttribute(b,ty,co,oc,nb);x.normalized=!!no;x.array={byteLength:nb*co*oc};return x;},g=new THREE.BufferGeometry(); /* array : sa taille seule, pour les compteurs de mémoire (dbgJadeMem) */
+  g.setAttribute('position',at(bP,gl.SHORT,4,2,nv));g.setAttribute('normal',at(bN,gl.BYTE,4,1,nv));g.setAttribute('aM',at(bM,gl.UNSIGNED_BYTE,1,1,nv));g.setAttribute('aAO',at(bA,gl.UNSIGNED_BYTE,1,1,nv,true));
+  g.index=at(bI,nv>65535?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,1,oI,ni);
+  g.boundingSphere=new THREE.Sphere(new THREE.Vector3((mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2),Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2);
+  return g;}
 function* voxPilierFin(T9){ // un GÉNÉRATEUR : il rend la main après chaque couche (finTravail le fait avancer quelques ms par image)
   const K=FIN.k,N=T9.N*K,rg=mulberry32((T9.graine^0xF1E5)>>>0),HbF=T9.Hb*K,FMIN9=T9.fmin||-Infinity; /* (2026-11-14, LES FORMES) le plancher du contour d'une forme de voxFormeG ; aucun pour un gabarit d'avant */
   const fh=[];for(let k=7;k<=12;k++)fh.push([k,.006+rg()*.012,rg()*6.283]); // le contour FIN (en plus de celui du gabarit)
@@ -38626,6 +38651,7 @@ function* voxPilierFin(T9){ // un GÉNÉRATEUR : il rend la main après chaque c
     yield;}
   ferme(y);
   if(prev)plaque(prev.j0,prev.j0+prev.R.length,function(j){return row(prev,j);},y,1,JM.herbe); // le sommet
+  if(FIN_TR){yield;return yield* finEnvoiG(P,Nm,Ma,I);} /* LES CUBES FINS ENVOYÉS PAR MORCEAUX */
   const g=new THREE.BufferGeometry(),nv=P.length/3;
   g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nm,3));
   g.setAttribute('aM',new THREE.Float32BufferAttribute(Ma,1));g.setAttribute('aAO',new THREE.Float32BufferAttribute(new Float32Array(nv).fill(.92),1));
@@ -41107,7 +41133,7 @@ function finFamille(t){const T9=JADE.geos.p[t],cap=FIN.cap&&FIN.cap[t];if(!T9||!
   const im=mk(M9.vr,3),im2=mk(M9.vrX,2),im3=mk(M9.vrP,2.5);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im2.instanceMatrix=im.instanceMatrix;im3.instanceMatrix=im.instanceMatrix;
   FIN.fam[t]={t:t,im:im,im2:im2,im3:im3,aJ:aJ,cap:cap,tri:T9.fin.index.count/3};}
 function finTravail(budget){ // (v8) les gabarits fins se bâtissent À LA VOLÉE, quelques ms par image (le départ n'attend pas) — d'abord ceux qu'on approche
-  if(!FIN.on||!JADE.geos||!JADE.root)return;const P9=JADE.geos.p,t0=performance.now();
+  if(!FIN.on||!JADE.geos||!JADE.root)return;const P9=JADE.geos.p,t0=performance.now();let env=0;
   while(performance.now()-t0<budget){
     if(!FIN.job){let t=-1;for(const k of FIN.veut)if(P9[k]&&!P9[k].fin&&!P9[k].finX){t=k;break;}
       if(t<0)for(let k=0;k<P9.length;k++)if(P9[k]&&!P9[k].fin&&!P9[k].finX&&FIN.cap&&FIN.cap[k]){t=k;break;}
@@ -41115,7 +41141,8 @@ function finTravail(budget){ // (v8) les gabarits fins se bâtissent À LA VOLÉ
     const j9=FIN.job,a9=performance.now();let r;
     try{r=j9.it.next();}catch(e){P9[j9.t].finX=1;FIN.job=null;console.warn('cubes fins',e);continue;}
     j9.ms+=performance.now()-a9;
-    if(r.done){P9[j9.t].fin=jadeGeoCompacte(r.value); /* (2026-11-14) en entiers, comme les gabarits */P9[j9.t].finMs=Math.round(j9.ms);FIN.job=null;finFamille(j9.t);JADE.sig=0;}}}
+    if(r.done){P9[j9.t].fin=jadeGeoCompacte(r.value); /* (2026-11-14) en entiers, comme les gabarits */P9[j9.t].finMs=Math.round(j9.ms);FIN.job=null;finFamille(j9.t);if(FIN_TR)JADE.sale=true;else JADE.sig=0;} /* (24/12/2026) sale : seules les familles dont la liste change se réécrivent (sig=0 renvoyait TOUS les tampons, les 60 000 arbres compris) */
+    else if(r.value==='env'&&++env>=FIN_ENV&&!paused)return;}}
 function finMat(pi){let m=FIN.mats.get(pi);if(m)return m;const q=JADE.col.P[pi],T9=JADE.geos.p[q[5]],K=FIN.k;
   if(q.inv){m=new Float32Array(new THREE.Matrix4().makeTranslation(q[0],q[4],q[1]).multiply(new THREE.Matrix4().makeRotationX(Math.PI)).multiply(new THREE.Matrix4().makeRotationY(q[6]*Math.PI/2)).multiply(new THREE.Matrix4().makeScale(VX/K*(q.sc||1),VX/K*(q.sc||1),VX/K*(q.sc||1))).multiply(new THREE.Matrix4().makeTranslation(-T9.M*K,0,-T9.M*K)).elements);FIN.mats.set(pi,m);return m;} /* la renversée (voir jadeMatPilier) */
   m=new Float32Array(new THREE.Matrix4().makeTranslation(q[0],q[3],q[1]).multiply(new THREE.Matrix4().makeRotationY(q[6]*Math.PI/2)).multiply(new THREE.Matrix4().makeScale(VX/K*(q.sc||1),VX/K*(q.sc||1),VX/K*(q.sc||1))).multiply(new THREE.Matrix4().makeTranslation(-T9.M*K,0,-T9.M*K)).elements);
