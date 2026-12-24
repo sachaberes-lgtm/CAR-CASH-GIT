@@ -221,11 +221,16 @@ function clePose(){ /* fin de spawnPickups : AU PLUS une clé par zone, et seule
     for(const p of pickups)if(p.pow&&Math.abs(p.s-c9)<60){ok=false;break;}if(ok)ss=c9;}
   if(ss<0)return;
   cleMet(ss,(Math.random()*2-1)*(ROAD_HALF-5));COFFRE.pose++;}
+/* ===== LES CLÉS, NEUF AU PLUS (24/12/2026, relecture : « au-delà de 9 clés, le gain annoncé est perdu en silence ») =====
+   Le seul endroit qui ajoute des clés gagnées : rend ce qui est VRAIMENT entré. Le tableau plein, l'écran dit « 9 CLÉS MAX » au lieu d'un « +1 CLÉ » qui n'existe pas. `?sans=clesvraies` = avant. */
+const CLES_MAX=9,CLES_VRAIES=!/[?&]sans=[^&]*clesvraies/.test(location.search);
+Object.assign(I18N,{'9 CLÉS MAX':'9 KEYS MAX'});
+function clesAjoute(n){const a=Math.min(CLES_MAX,Math.max(0,SAVE.d.spinJ|0)),b=Math.min(CLES_MAX,a+Math.max(0,n|0));SAVE.d.spinJ=b;SAVE.mark();return CLES_VRAIES?b-a:n|0;}
 function clePrend(p){ /* le ramassage (boucle) : la jumelle de l'autre face part, la clé entre dans la SAUVEGARDE */
   for(const q of pickups)if(q.cle&&q!==p&&!q.taken&&q.s===p.s){q.taken=true;scene.remove(q.mesh);}
-  SAVE.d.spinJ=Math.min(9,(SAVE.d.spinJ|0)+1);SAVE.mark();
+  const g=clesAjoute(1);
   try{if(SONV2)sfx('cle.prise');}catch(e){}hap([14,40,22]);
-  try{toast(lotIco(5,'mini')+' '+sansAcc(TR('CLÉ DE COFFRE'))+' ×'+SAVE.d.spinJ,true);}catch(e){}}
+  try{toast(lotIco(5,'mini')+' '+(g?sansAcc(TR('CLÉ DE COFFRE'))+' ×'+SAVE.d.spinJ:sansAcc(TR('9 CLÉS MAX'))),true);}catch(e){}}
 
 /* ===== LE HASARD ===== */
 function coffreTire(){ /* UN coffre : la table, et rien d'autre. Aucun argument, exprès : il ne sait ni quelle voiture, ni quelle place, ni ce que le joueur touche */

@@ -363,7 +363,11 @@
            (constaté : app du jeu v1393, latest.json du 3/11 = v1087) la téléchargeait et repartait 300 versions en arrière au lancement
            suivant. Les deux fichiers portent leur date de fabrication (maj.json : preparer-www.js ; latest.json : publier-maj.js, daté du
            jour de la publication, donc un retour en arrière VOULU reste possible : il suffit de le publier). */
-        if(der.date&&ici.date&&Date.parse(der.date)<=Date.parse(ici.date)){dit('maj : '+der.version+' est plus ancienne que cette app, ignorée');return null;}
+        /* (2026-12-24, équipe APP) SANS DATE LISIBLE, ON NE BOUGE PAS. La garde ne jouait que si les DEUX dates existaient : un maj.json illisible (ici = {}) la sautait, et l'app téléchargeait alors
+           la publication en ligne, qui est encore celle du 13/12 — l'ancien jeu, avec sa machine à sous. Une date qui manque d'un côté ou de l'autre = rien à faire. */
+        var dI=Date.parse(ici.date||''),dD=Date.parse(der.date||'');
+        if(!ici.version||!(dI>0)||!(dD>0)){dit('maj : version ou date illisible, rien');return null;}
+        if(dD<=dI){dit('maj : '+der.version+' est plus ancienne que cette app, ignorée');return null;}
         if(refus().indexOf(der.version)>=0){dit('maj : '+der.version+' a déjà échoué ici, ignorée');return null;}
         if(der.natifMin&&!vSup(natif,der.natifMin)){dit('maj : demande une app plus récente',der.natifMin,natif);return null;}
         return U.list().then(function(l){

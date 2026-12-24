@@ -36,6 +36,7 @@ async function lanceChrome(port, prof, w, h) {
   const ch = cp.spawn(CHROME, ['--headless=new', ...(process.platform === 'win32' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : []), ...(process.env.CHROME_OPTIONS ? process.env.CHROME_OPTIONS.split(/\s+/).filter(Boolean) : []), '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--no-first-run',
     '--remote-debugging-port=' + port, '--user-data-dir=' + prof, `--window-size=${w},${h}`, 'about:blank'], { stdio: 'ignore', detached: true });
   priorite(ch.pid);
+  jeter(prof);
   for (let i = 0; i < 240; i++) {
     await new Promise(r => setTimeout(r, 500));
     try { const t = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); const pg = t.find(x => x.type === 'page'); if (pg) return { ch, pg }; } catch (e) {}
@@ -57,4 +58,9 @@ class CDP {
 
 /* tuer Chrome et ses fils : kill du groupe (Mac/Linux), taskkill /T (Windows) */
 function tueChrome(ch) { try { if (process.platform === 'win32') cp.execSync('taskkill /pid ' + ch.pid + ' /T /F', { stdio: 'ignore' }); else process.kill(-ch.pid); } catch (e) { try { ch.kill(); } catch (_) {} } }
-module.exports = { serveur, portLibre, lanceChrome, tueChrome, CDP, dormir: ms => new Promise(r => setTimeout(r, ms)), tmp: () => fs.mkdtempSync(path.join(os.tmpdir(), 'banc-trainees-')) };
+/* (24/12/2026) LES PROFILS JETÉS : chaque passe laissait son profil Chrome (25 à 85 Mo) dans le dossier temporaire — 27 dossiers, 1,6 Go en une soirée. À la sortie du banc, le profil part, mais
+   seulement s'il sort de tmp() ci-dessous : un profil donné par le banc (gardé d'une passe à l'autre) reste. BANC_GARDE_PROFIL=1 garde tout. */
+const NES = new Set(), A_JETER = new Set();
+function tmp() { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'banc-trainees-')); NES.add(d); return d; }
+function jeter(prof) { if (!NES.has(prof) || process.env.BANC_GARDE_PROFIL) return; if (!A_JETER.size) process.on('exit', () => { for (const d of A_JETER) try { fs.rmSync(d, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 }); } catch (e) {} }); A_JETER.add(prof); }
+module.exports = { serveur, portLibre, lanceChrome, tueChrome, CDP, dormir: ms => new Promise(r => setTimeout(r, ms)), tmp };

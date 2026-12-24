@@ -349,7 +349,7 @@ function tutoFin(passe){
   TUTO.on=false;EC.gen++;document.body.classList.remove('coOn');
   ecRetire(); /* le calque quitte le document : plus rien ne tourne */
   /* (2026-09-28) L'AIRTIME PRÊTÉ PAR LA LEÇON s'arrête avec elle, sans bruit (il ressortait après le permis en « AIR MAX »). En l'air, la jauge repart neuve. */
-  if(TUTO.pa){TUTO.pa=0;if(pwrAirT>0){pwrAirT=0;if(mode==='fall'){fallT=0;fallTR=0;airFlash=.6;}}}
+  if(TUTO.pa){TUTO.pa=0;if(pwrAirT>0){pwrAirT=0;if(mode==='fall'){fallTR=0;airFlash=.6;}}} /* (24/12/2026) comme dans la boucle : la durée du vol n'est plus effacée */
   SAVE.d.tuto=1;
   if(!passe){const paye=!SAVE.d.permis; /* (2026-09-28) la prime du permis ne se verse qu'UNE fois : REVOIR L'AUTO-ÉCOLE ne doit pas devenir un robinet à 500 */
     if(paye){SAVE.d.permis=1;SAVE.d.bank=Math.min(1e30,bank()+500);gagneAjoute(500);bankMaxMaj();}

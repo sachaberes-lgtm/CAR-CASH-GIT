@@ -1,0 +1,142 @@
+<style id="passeEcrans">
+/* ===== LA PASSE DES ÉCRANS (2026-12-24, Sacha : « tu regardes tous les écrans, toutes les langues » · « que tout soit parfait ») =====
+   Tous les écrans photographiés en français et en anglais, du petit téléphone (375 × 667) au grand écran (2560 × 1440) avec outils/banc-ecrans/tour.cjs ;
+   ici les retouches de mise en page que ces photos ont demandées. Dernière feuille de la page : elle passe après toutes les autres.
+   Chaque retouche a son interrupteur : `?sans=<nom>` rend l'écran d'avant, `?sans=ecrans` les coupe toutes (classe `sans-<nom>` sur <html>, posée au
+   début du jeu par interface/icones-fenetre.js). */
+
+/* 1. LA CONFIDENTIALITÉ (ecrconf) — le titre RÉGLAGES transparaissait derrière la page ; sur un grand écran le texte tenait tout à gauche ; FERMER était un cadre
+   blanc de 108 × 38 px qu'aucun autre écran n'a. Fond plein, colonne centrée, et la touche du jeu (laque, liseré cyan) à 52 px de haut. */
+html:not(.sans-ecrconf) #confFen{background:#07050f}
+html:not(.sans-ecrconf) #confFen>*{max-width:560px;margin-left:auto;margin-right:auto}
+html:not(.sans-ecrconf) #confFen p{color:#dcd6f2}
+html:not(.sans-ecrconf) #confFen .confX{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:52px;margin-top:26px;margin-bottom:8px;padding:0 18px;font-size:var(--f2);letter-spacing:1px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--neoC) 26%,transparent),transparent 26%),linear-gradient(180deg,var(--k4),var(--k2));box-shadow:inset 3px 0 0 var(--neoC),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px var(--fil)}
+html:not(.sans-ecrconf) #confFen .confX:active{translate:0 2px}
+html:not(.sans-ecrconf) #confFen .confX:focus-visible{outline:2px solid var(--neoC);outline-offset:4px}
+
+/* 2. LE BAS DU PROFIL (ecrprofil) — RETOUR et CHANGER MA PLAQUE reposaient sur un rectangle d'encre au bord net, plus étroit que l'écran : un fondu, d'un bord à l'autre */
+@media (orientation:portrait){
+  html:not(.sans-ecrprofil) #prof .pfBas{padding-top:18px;background:none;box-shadow:none}
+  html:not(.sans-ecrprofil) #prof .pfBas::before{content:'';position:absolute;z-index:-1;left:-40px;right:-40px;top:0;bottom:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,8,24,0),rgba(10,8,24,.94) 18px,#0a0818)}
+}
+
+/* 3. L'ÉCRAN DE FIN DEBOUT (ecrmort) — le compte (deux lignes) était calé à gauche sous un titre et une somme centrés */
+@media (orientation:portrait),(orientation:landscape) and (min-height:541px){
+  html:not(.sans-ecrmort) body #mob #mDead.m5 .mCashL>small{text-align:center}
+}
+
+/* 4. LA PAUSE (ecrpause) — RECOMMENCER (11 lettres) : son icône touchait le liseré cyan. Sans l'espacement des lettres il a 14 px d'air de chaque côté */
+html:not(.sans-ecrpause) #tPanel#tPanel#tPanel #tpIn>.tpRow>.tp{letter-spacing:0;gap:8px}
+
+/* 5. LE GARAGE (ecrinv) — de 386 à 429 px de large (iPhone 12 à 17, Pro), INVENTAIRE fait 90 px dans une touche de 94 : elle prend 6 px à MISSIONS (72 px dans 94) */
+@media (orientation:portrait) and (min-width:386px) and (max-width:429px){
+  html:not(.sans-ecrinv):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>#gvCof{margin-right:-6px!important}
+  html:not(.sans-ecrinv):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>#gvMis{margin-left:6px!important}
+}
+
+/* 6. BOUTIQUE → FIGURES (ecrfig) — « ARRIERE » (56 px à 8 px) collait l'hexagone de COTES de 390 à 429 px de large (finition-ecrans.css § 19 l'avait réglé jusqu'à 389) :
+   7 px, 3 px d'écart, l'hexagone un peu plus petit */
+@media (orientation:portrait) and (min-width:390px) and (max-width:429px){
+  html.bqA:not(.sans-ecrfig) body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsHex .fsJoy{gap:3px}
+  html.bqA:not(.sans-ecrfig) body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsHex .fsJoy>b{font-size:7px}
+  html.bqA:not(.sans-ecrfig) body #garage #gBqPan.bqaB.bqFigOn #bqFigSel .fsCase{width:40px;height:34px}
+}
+
+/* 7. LA FIN DU SURVIVANT (ecrfin) — debout, la carte RÉSULTAT cédait avec le classement : « ENCORE 23 PTS » était tranché par son bord. Elle garde sa hauteur entière, la
+   vitrine de la caisse rend la place et le classement montre ses huit pilotes. Le mot du 1er (SURVIVANT, EN TÊTE) se range à droite comme les autres. En anglais,
+   « PLAY AGAIN » (10 lettres) sortait de l'écran de 28 px : un corps plus petit. */
+@media (orientation:portrait){
+  html:not(.sans-ecrfin) #multi #muFin>.muGrille>.muRes{flex:0 0 auto}
+  html:not(.sans-ecrfin) #multi #muFin>.muGrille>.muCl{flex:1 1 0;min-height:150px}
+  html:not(.sans-ecrfin) #multi .muResSc{height:clamp(56px,calc(100vh - var(--sT,0px) - var(--sB,0px) - 690px),118px)}
+  @supports (height:100dvh){html:not(.sans-ecrfin) #multi .muResSc{height:clamp(56px,calc(100dvh - var(--sT,0px) - var(--sB,0px) - 690px),118px)}}
+}
+html:not(.sans-ecrfin) #multi .muLg.muGagne .muSous{margin-left:auto}
+@media (max-width:999px){html:lang(en):not(.sans-ecrfin) #multi #muFin .muFin2>#muRejouer{min-width:0;padding-left:10px;padding-right:10px;font-size:var(--f6);letter-spacing:1px}}
+
+/* 8. LE PRIX D'UNE CLASSE (ecrprix) — « 1ER PRIX » touchait la somme écrite dessous */
+@media (orientation:portrait) and (min-height:640px){html:not(.sans-ecrprix) #multi .muRecP{row-gap:8px}} /* les deux lignes (le prix, la durée) se touchaient sur les petits téléphones */
+@media (orientation:portrait) and (min-height:761px){
+  html:not(.sans-ecrprix) #multi .muFi{row-gap:5px}
+  html:not(.sans-ecrprix) #multi .muFi>:is(small,b){line-height:1.2}
+}
+
+/* 9. ABANDONNER ? (ecraband) — le rouge plein faisait concurrence au lingot CONTINUER ; il prend le contour rouge de toutes les autres fenêtres (ux8.css, § 2) */
+html:not(.sans-ecraband) #multi #muAband .modB{gap:20px}
+html:not(.sans-ecraband) #multi #muAband .modB>.pb-red{--nc:var(--neoR);color:var(--neoR);min-height:48px;background:transparent;text-shadow:none;box-shadow:inset 0 0 0 2px var(--neoR)}
+html:not(.sans-ecraband) #multi #muAband .modB>.pb-red:is(:active,.appui){transform:skewX(var(--sk)) translateY(2px);box-shadow:inset 0 0 0 2px var(--neoR),inset 0 0 26px rgba(255,74,100,.45)}
+
+/* 10. LES MISSIONS SUR LES PETITS TÉLÉPHONES (ecrmis) — sous 390 px de large, JOUER et ses trois chevrons remplissaient tout le lingot (3 px de marge à gauche, 0 à droite) :
+   l'écart entre le mot et les chevrons se resserre, et sous 375 px les chevrons prennent leur petite taille (celle du JOUER de l'inventaire) */
+@media (orientation:portrait) and (max-width:389px){
+  html:not(.sans-ecrmis):not(.sansGarJouer) #gMis #gmBas .gmJouer{gap:4px}
+  html:not(.sans-ecrmis):not(.sansGarJouer) #gMis #gmBas .gmJouer .mChev{margin-left:0}
+}
+@media (orientation:portrait) and (max-width:374px){
+  html:not(.sans-ecrmis):not(.sansGarJouer) #gMis #gmBas .gmJouer .mChev .pxi{--pxs:2}
+  html:not(.sans-ecrmis):not(.sansGarJouer) #gMis #gmBas .gmJouer .mChev .pxi+.pxi{margin-left:-5px}
+}
+
+/* 11. LA SÉRIE DE JOURS SUR LES PETITS TÉLÉPHONES (ecrserie) — 375 × 667 : le jour où le gain porte aussi une clé, la page faisait 21 px de trop et le bas de CONTINUER
+   sortait de l'écran. Des écarts plus serrés, la vitrine du 7e jour un peu plus basse ; et dans Safari (553 px visibles), tout d'un cran plus petit */
+@media (orientation:portrait) and (max-height:700px){
+  html:not(.sans-ecrserie) #serieW :is(.swBloc,.swG,.swD){gap:8px}
+  html:not(.sans-ecrserie) #serieW .swPh{max-height:86px}
+}
+@media (orientation:portrait) and (max-height:600px){
+  html:not(.sans-ecrserie) #serieW :is(.swBloc,.swG,.swD){gap:6px}
+  html:not(.sans-ecrserie) #serieW .swHd b{font-size:var(--f7)}
+  html:not(.sans-ecrserie) #serieW .swHd b .pxi{--pxs:3}
+  html:not(.sans-ecrserie) #serieW .swJ{padding:4px 4px 4px;gap:2px}
+  html:not(.sans-ecrserie) #serieW .swIco{height:24px}
+  html:not(.sans-ecrserie) #serieW .swPh{max-height:50px}
+  html:not(.sans-ecrserie) #serieW .swGain{font-size:var(--f6)}
+}
+
+/* 12. BOUTIQUE → FIGURES, LES NOMS (ecrnoms) — la carte garde 10 px de texte (8 px d'air au-dessus) : un nom plus large qu'elle passait à la ligne et sa seconde ligne était tranchée
+   (TIRE-BOUCHON à 375 ; DOUBLE TONNEAU, VRILLE PENCHEE, SALTO COSMIQUE jusqu'à 429). Le nom reste sur UNE ligne et rapetisse d'un cran : c'est bqNomsAjuste (interface/revue-interfaces.js) qui
+   mesure et pose .lg puis .lg2, il ne manquait que les tailles. Et le fondu de droite de la bande (« ça défile ») ne passe plus sur le sélecteur : TONNEAU s'y effaçait. */
+html.bqA:not(.sans-ecrnoms) body #garage #gBq #gBqPan.bqaB.bqFigOn .bqRail .bqK.hab.hab .bqKn.lg{font-size:7px!important}
+html.bqA:not(.sans-ecrnoms) body #garage #gBq #gBqPan.bqaB.bqFigOn .bqRail .bqK.hab.hab .bqKn.lg2{font-size:7px!important;letter-spacing:-.4px!important;padding-left:5px;padding-right:3px}
+@media (max-width:359px){html.bqA:not(.sans-ecrnoms) body #garage #gBq #gBqPan.bqaB.bqFigOn .bqRail .bqK.hab.hab .bqKn.lg2{font-size:6px!important}}
+html.bqA:not(.sans-ecrnoms) body #garage #gBq #gBqPan.bqaB.bqFigOn #bqFigSel{position:relative;z-index:5}
+
+/* 13. LE NOM AU GARAGE (ecrnom) — un nom long rapetisse (« THE DISGRACE » : 20 px au lieu de 25) et sa ligne avec lui : le filet, le rang et tout l'inventaire dessous remontaient de 9 px
+   d'une caisse ou d'un onglet à l'autre. La ligne garde la hauteur du plus grand corps, plus rien ne bouge. */
+@media (orientation:portrait){html:not(.sans-ecrnom) body #garage:not(.menu) #gName{line-height:calc(1.2*clamp(20px,6.8vw,28px))}}
+
+/* 14. LES RÉGLAGES (ecrregl) — EFFACER MA PROGRESSION fait la largeur des cartes au-dessus de lui (320 px en anglais, 360 en français : il dépassait ou rentrait selon la langue et l'écran) */
+@media (orientation:portrait) and (max-width:599px){html:not(.c6):not(.sans-ecrregl) #mSet .c6Efface.c6Efface{max-width:none}}
+
+/* 15. LE NOM À LA RÉVÉLATION (ecrrev) — « L'INDESTRUCTIBLE » (la voiture de la ligue B) : un seul mot de 16 lettres à 28 px, 448 px de large, il sortait des deux côtés de tout téléphone
+   debout. Le mot le plus long tient dans l'écran (--nM : son nombre de lettres, écrit par missions/ecran-revelation.js) ; les autres noms ne changent pas. */
+@media (orientation:portrait){html:not(.sans-ecrrev) #m2Rev .m2RvNom{font-size:min(var(--f7),calc((100vw - 32px)/var(--nM,10)))}}
+
+/* 16. LES PHRASES CENTRÉES (ecrbal) — une phrase centrée finissait par un mot tout seul (« ELLES NE SE / VENDENT PAS », « THEY ARE NEVER / SOLD », « over the / road », « PROMOTION / ZONE ») :
+   ses lignes se partagent la longueur */
+html:not(.sans-ecrbal) :is(#coffreM .cfCh p,#ecole .e3Ph,#ecole .e3RPh,#ecole .e3FPh,#multi .muJgEn){text-wrap:balance}
+
+/* 17. LA FENÊTRE D'ACHAT COUCHÉE (ecroffre) — « OFFRE DE L'HIVER » n'avait pas de case dans la grille : il tombait sous ANNULER, seul. Il se range à droite de la rareté */
+@media (orientation:landscape) and (max-height:540px){html:not(.sans-ecroffre) .spCarte>.spOffre{grid-area:rare;justify-self:end;align-self:center;margin:0}}
+
+/* 18. LA BOUTIQUE SUR ORDINATEUR (ecrrayons) — les cinq rayons n'étaient que des pictogrammes (88 px de large chacun, il y a la place) : à la souris rien ne disait lequel ouvre quoi.
+   Le mot sous l'icône. Le téléphone couché garde l'icône seule (66 px). */
+html.pcClavier.bqA:not(.sans-ecrrayons) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button{flex-direction:column!important;justify-content:center!important;gap:5px!important}
+html.pcClavier.bqA:not(.sans-ecrrayons) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button span{display:block!important;font-size:8px!important;line-height:1!important;letter-spacing:0!important}
+html.pcClavier.bqA:not(.sans-ecrrayons) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button .pxi{--pxs:2}
+
+/* 19. BOUTIQUE, LA CARTE CHOISIE SUR LES PETITS TÉLÉPHONES (ecrcarte) — 375 × 667 : la bande a sa hauteur plancher (136 px), la carte en demandait 128 plus son cadre : le bas du cadre
+   était tranché. Le nom et le prix se rapprochent de la boîte (6 px), le cadre se ferme. */
+@media (orientation:portrait) and (max-height:790px){
+  html.vtOn.bqA:not(.sans-ecrcarte) body #gBq #gBqPan.bqaB .bqK.vo.vo .bqKn{margin-top:calc(var(--bh) + 10px)}
+  html.vtOn.bqA:not(.sans-ecrcarte) body #gBq #gBqPan.bqaB .bqK.vo.vo .bqKp{margin-top:4px;height:19px}
+}
+
+/* 20. LA BOUTIQUE CLAIRE, LES GRIS TROP PÂLES (ecrgris) — la rareté au-dessus du nom, le prix d'une caisse encore trop chère, « VIDE » et « rien ici » : 8 px en #9a95ad sur blanc cassé,
+   contraste 2,5 pour 1. Le gris des textes de la boutique (#6b6587) : 4,8 pour 1 ; un prix à portée reste, lui, à l'encre. */
+html.bqA:not(.sans-ecrgris) body #gBq :is(#gBqNom,#gBqTete) .bqRar,
+html.bqA:not(.sans-ecrgris) body #gBq #bqFigSel .fsHex.vide .fsNom,
+html.bqA:not(.sans-ecrgris) body #gBq #gBqPan :is(.bqVide,.bqRail .bqSec em){color:var(--bqGris,#6b6587)}
+html.vtOn.bqA:not(.sans-ecrgris) body #gBq #gBqPan .bqK.vo.vo.trop .bqKp.pc{color:var(--bqGris,#6b6587)}
+</style>

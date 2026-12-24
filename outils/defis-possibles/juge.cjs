@@ -85,6 +85,7 @@ function sourcesDe(re, filtre) {
    La seule partie écrite à la main : le NOM de la variable que lit chaque mesure (missions/defis-moteur.js, m2Val ; economie/boutique-vitrine.js, peintDefVal).
    Le juge vérifie que chaque écriture existe dans le code ; les exigences de carte / météo, il les LIT dans le code. */
 const ECRIT = {
+  ligue: /\bex\.classe=/, /* (24/12/2026) les ligues du multijoueur (voitures/classes-atelier.js, ligueAtteinte) */
   fig: /\br\.fig=/, airP: /\br\.airP=/, parf: /\br\.parf=/, frenT: /\br\.frenT=|frenRec=/, kmh: /\br\.kmh=|\bex\.kmh=/, vie: /\br\.vie=/, tours: /\br\.tours=/,
   cartesP: /cartesP\.push\(/, cartes: /c\.cartes\.push\(/, aura: /auraMax=/, gagne: /c\.gagne=/, eng: /\bex\.eng=/, morts: /c\.morts=/, jours: /c\.jours=/,
   vol: /\br\.vol=/, lac: /\br\.lac=/, rejoue: /\br\.rejoue=/, prof: /\br\.prof=/, pu: /\bc\.pu=/, nitS: /c\.nitS=/, nmaxS: /c\.nmaxS=/, figs: /c\.figs=/, airS: /c\.airS=/,
@@ -124,6 +125,8 @@ function juge(R) {
   function defi(d, f, cat) {
     if (!f) return { ok: true };
     if (f.k === 'serie') return { ok: true, raison: '7 jours de suite' };
+    /* (24/12/2026) LE GRADE EXIGÉ EXISTE-T-IL ENCORE ? une pose DIVINE (g>=2) ne se donne que pendant `fever`, que plus rien n'allume hors console : OR ROSE était impossible sans que le juge le voie */
+    if (f.k === 'b' && FICHIERS.some(F => new RegExp("g>=2&&[^;]*secGagne\\('" + d.id + "'\\)").test(F.t))) return { ok: false, raison: 'demande une pose DIVINE, grade que plus rien ne donne' };
     if (f.k === 'b') { const S = secDe(d.id); if (d.id === 'cameleon') return { ok: atteint(S) && nbMaps >= 4, raison: nbMaps >= 4 ? nbMaps + ' maps au tirage' : 'moins de 4 maps au tirage' }; return { ok: atteint(S), raison: atteint(S) ? '' : pourquoi(S) }; }
     if (f.k.indexOf('sc:') === 0) { const S = scDe(f.k.slice(3)); return { ok: atteint(S), raison: atteint(S) ? '' : pourquoi(S) }; }
     const k = { gagne: 'gagne', jours: 'jours', kmh: 'kmh', frenT: 'frenT', tours: 'tours', fig: 'fig', parf: 'parf', prof: 'prof', eng: 'eng', aura: 'aura' }[f.k];

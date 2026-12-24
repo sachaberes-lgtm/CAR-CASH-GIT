@@ -508,13 +508,13 @@ function prebAttendTravailleur(){try{return !!(GRW.cur&&!GRW.cur.fini&&!GRW.cur.
 function prebRetient(tok,suite,vol){ /* le passage du portail : le travail d'avance n'est pas fini → il se poursuit par tranches DERRIÈRE LE VOILE (la caisse est tenue, PORTV.att), puis `suite` fait le passage */
   if(!PREBFIN||!PREB.W||PREB.fait||PREB.dep||PREB.echecs>=3)return false;
   if(GV_PORT){const zn9=Math.max(0,(runStats.zones|0)-(LVL.tutoZ|0));if(SF.tirage[zn9]!==PREB.t||PREB.z!==(runStats.zones|0))return false;} /* (2026-11-12) on n'attend que le travail que CE portail va prendre — la règle de prebGraine (le portail a déjà compté sa zone) ; un tirage changé en route serait jeté au passage */
-  const t0=performance.now();PREB.tenu=(PREB.tenu|0)+1;let ser=false;const carte=PREB.carte;
+  const t0=performance.now();PREB.tenu=(PREB.tenu|0)+1;PVE.tient=tok;let ser=false;const carte=PREB.carte;
   const fin=function(){PREB.tenuMs=Math.round(performance.now()-t0);PVE.attT0=t0;PVE.attFin=performance.now(); /* (lot portv) la construction étalée qui suit compte son voile depuis t0 (une seule borne : voir pveMax) */if(ser){PORTV.ser=false;voileSerpent(false);PVE.serT=performance.now();} /* (lot portv) serT : la construction qui suit garde le serpent */
     if(GV_PORT&&TEL_NATIF&&PREB.tenuMs>300)try{window.__ccNote('portail','attente '+PREB.tenuMs+' ms sous le voile',(vol?'vol':'sol')+' · '+carte+(PREB.fait?'':' · pas fini'));}catch(e){}};
   const pas=function(){ if(PORTV.att!==tok){if(ser&&PORTV.ser){PORTV.ser=false;voileSerpent(false);}return;} /* un passage abandonné (mort, seconde chance…) */
     if(!PREB.W){fin();suite();return;}
     const dt9=performance.now()-t0;
-    if(GV_PORT&&!ser&&dt9>PREBF.serpent*1000){ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}}
+    if(GV_PORT&&!ser&&dt9>PREBF.serpent*1000){ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}}
     const tw9=performance.now();prebTravaille(tw9+(PORTV_ON?PVE.tr:ser?PREBF.voileGros:PREBF.voile)); /* (lot portv) sous le voile, des tranches de PVE.tr ms (22) comme la construction : aucune image de plus de ~30 ms au banc ×10 */const dw9=performance.now()-tw9;
     const max9=(GV_PORT&&prebAttendTravailleur()?PREBF.voileTrav:PREBF.voileMax)*1000;
     if(!PREB.W||PREB.fait||performance.now()-t0>max9){fin();suite();return;}
@@ -650,11 +650,11 @@ window.dbgPortv=function(r){if(r){PVM.trMx=0;PVM.trL.length=0;PVM.l.length=0;}re
    Le monde est le même : mêmes générateurs, mêmes tirages, dans le même ordre ; seule la place des pauses change. Un newTrack venu d'ailleurs pendant l'étalement
    (rejouer, banc) finit d'abord celui en cours d'un trait (pveFinit). Une attente qui dure montre le voile du serpent, comme l'attente du pré-bâti (prebRetient). */
 const PVE={ph:0,apres:[],g:null,tok:0,so:null,t0:0,tr:22,n:0,mx:0,act:0,ser:false,serT:0,prem:false,lib:[],libT:0,libN:0,dedans:false,ms:[],Q:null,i:0,chN:0,chMs:0,
-  ann:[],annJette:false,mort:false,v0:0,attT0:0,attFin:0,tz:0,sus:0,susMs:0,regles:[],
+  ann:[],annJette:false,mort:false,tient:0,v0:0,attT0:0,attFin:0,tz:0,sus:0,susMs:0,regles:[],
   chauffe:!/[?&]sans=[^&]*\bportvchauffe\b/.test(location.search)};
 function portvPorte(tok,so){PVE.pb=0;PVE.tok=tok;PVE.so=so;PVE.mort=false;PVE.ann.length=0;PVE.annJette=false;PVE.tz=0;PVE.g=newTrackG();PVE.ph=1;PVE.t0=performance.now();
   PVE.v0=(PVE.attFin&&PVE.t0-PVE.attFin<80)?PVE.attT0:PVE.t0; /* le voile est posé depuis l'attente du pré-bâti, s'il y en a eu une juste avant */PVE.n=0;PVE.mx=0;PVE.act=0;PVE.prem=true;PVE.chN=0;PVE.chMs=0;
-  PVE.ser=false;if(GV_PORT&&PVE.serT&&PVE.t0-PVE.serT<80){PVE.ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}} /* l'attente du pré-bâti avait le serpent : il reste (pas de clignement) */
+  PVE.ser=false;if(GV_PORT&&PVE.serT&&PVE.t0-PVE.serT<80){PVE.ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}} /* l'attente du pré-bâti avait le serpent : il reste (pas de clignement) */
 }
 function pvePas(lim){ /* une tranche de la construction jusqu'à l'échéance lim ; vrai : finie */
   const g=PVE.g;let r=null;const pr=PVE.prem;PVE.prem=false;const l0=JF.lim;PVE.dedans=true;
@@ -710,14 +710,21 @@ function pveSort(){const tok=PVE.tok,so=PVE.so;PVE.g=null;PVE.so=null;PVE.ph=0;P
      (PVE.mort) : la fin de newTrack0G pose la caisse au départ de la piste neuve (le monde reste cohérent pour l'écran de fin et la réanimation) mais ne touche plus à l'état de la
      partie — ni mode='drive', ni vitesse, ni sons de course, ni campDebut — et les annonces du niveau sont jetées ;
    · NOUVELLE COURSE (resetGame, REJOUER, RECOMMENCER) ou tout autre newTrack : celui en cours se finit d'abord d'un trait (pveFinit), ses annonces jetées, puis la piste neuve se bâtit (état propre). */
+/* (24/12/2026, session gameplay : « ni mort injuste ») L'ATTENTE DU PRÉ-BÂTI GÈLE LA BOUCLE COMME LA CONSTRUCTION. La caisse était « tenue » mais la partie courait encore derrière l'écran
+   couvert : au couloir du canyon la paroi la tuait, un double-tap la faisait décoller et tomber, et les pouvoirs, la nitro, la frénésie et le bouclier s'usaient (jusqu'à 25 s, 60 s à la
+   grotte). PVE.tient = le jeton du passage qui attend (prebRetient) : tant que c'est lui, l'image ne fait rien. La pause, la mort et la fin de partie gardent leur boucle, et
+   l'image à recopier (PCV.copie) est dessinée d'abord. `?sans=portgel` = comme avant. */
+const PORT_GEL=!/[?&]sans=[^&]*\bportgel\b/.test(location.search);
+/* (24/12/2026, demande de la session principale) PAS EN COURSE À PLUSIEURS : les rivaux et le serveur n'attendent pas, et les poses envoyées tomberaient de 15 à 10 par seconde (le filet de MULTI) — le Survivant garde l'attente d'avant */
+function pveTient(){return PORT_GEL&&!MULTI.on&&PORTV.att>0&&PVE.tient===PORTV.att&&!paused&&started&&!gameOver&&mode!=='boom'&&!PCV.copie;}
 function pveTick(now){ /* (loop) vrai : cette image est celle de la construction */
-  if(!PVE.ph)return false;
+  if(!PVE.ph)return pveTient();
   const t00=performance.now(),mort=!started||gameOver||mode==='boom';if(mort)PVE.mort=true;
   if(PVE.ph===4){if(mort||!(MULTI&&MULTI.PF&&MULTI.PF.attend()))pveSort();return true;} /* (2026-12-13, LE PORTAIL À TROIS FEUX du multi, multi/multi-portail.js) la construction est finie : la boucle reste gelée et la caisse tenue jusqu'aux 3 s communes à tous */
   if(!mort&&(paused||document.hidden)){if(!PVE.tz)PVE.tz=t00;return true;} /* suspendu */
   if(PVE.tz){const d9=t00-PVE.tz;PVE.tz=0;PVE.t0+=d9;PVE.v0+=d9;PVE.sus++;PVE.susMs+=d9;}
   const pr9=PVE.ph===1&&PVE.prem&&pvePrebReste(),t0=performance.now(),lim=t0+(pr9&&PVE.ser?PREBF.voileGros:PVE.tr); /* le reste du pré-bâti sous le serpent (rien ne se dessine) : des tranches de 45 ms, comme l'attente d'avant (prebRetient) */
-  if(GV_PORT&&!PVE.ser&&t0-PVE.t0>PREBF.serpent*1000){PVE.ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}}
+  if(GV_PORT&&!PVE.ser&&t0-PVE.t0>PREBF.serpent*1000){PVE.ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}}
   let fini=false;
   if(pr9){prebTravaille(lim);PVE.pb=(PVE.pb||0)+1;} /* le pré-bâti pas fini (attente coupée, passage en vol…) : son reste en tranches ICI, jamais d'un trait dans prebGraine */
   else if(PVE.ph===1){if(pvePas(lim)){if(PVE.chauffe&&PORTV.att===PVE.tok){PVE.ph=2;pveChauffePrep();}else fini=true;}}
