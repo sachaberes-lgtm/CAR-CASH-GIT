@@ -38,7 +38,7 @@ const RELEVE=require('./releve.cjs');
     const ferme=()=>js("for(const b of [...document.querySelectorAll('#modale.on .modB .pbtn')].slice(-1))b.click()",500);
     const accueil=async()=>{await js("window.__mGo&&__mGo('home')",1000);};
     const B={ev,js,tap,prend,at,defile,ferme,accueil,touche,charge,call,w,h,I,lg,dort:N.dort,g,ORDI,cle,portrait:h>w};
-    const G=require('./tour-ecrans.cjs');
+    const G=require(A.plan?path.resolve(A.plan):'./tour-ecrans.cjs'); /* --plan <fichier> : d'autres groupes que le tour complet */
     for(const nom of Object.keys(G)){if(GR&&!GR.includes(nom))continue;const t0=Date.now();if(!(await charge())){console.log(cle,nom,'PAS PRÊT');continue;}await N.dort(700);
       try{await G[nom](B);}catch(e){console.log(cle,'groupe',nom,'ÉCHEC',e.message.slice(0,200));}
       console.log(cle,nom,Math.round((Date.now()-t0)/1000)+'s');
