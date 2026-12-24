@@ -374,9 +374,11 @@ if(CAN_POST){ try{
      puce à tuiles, la passe qui n'a fait qu'effacer est fermée (écrite en mémoire) puis rouverte en relisant. Ici, sous profil et sur demande : plus d'effacement avant render() ;
      c'est le fond de three qui efface (autoClear le temps du render), APRÈS le ciel et l'ombre, juste avant le premier objet ; puis la profondeur de la cible, que personne ne
      relit (le halo et l'ACES ne lisent que la couleur), est déclarée jetable (invalidateFramebuffer). Image quasi identique, PAS au bit près (banc, Jade N2 : 62 px écartés de ≤ 3/255) ;
-     gain NON mesuré (à faire sur le 13 Pro). Aucune allocation par image : l'enveloppe d'onBeforeRender et les listes d'attachements sont faites une fois. */
-  if(PRF.on&&/[?&]plus=[^&]*\beffacetard\b/.test(location.search)&&renderer.capabilities.isWebGL2)try{const rp9=composer.passes[composer.passes.length-1];
-    if(rp9.overrideMaterial===undefined&&!rp9.clearColor){rp9.clear=false;window.__ccEffaceTard=0;const r0=rp9.render;let et=true;
+     COMPTÉ le 24/12/2026 (outils/banc-fluidite/ab.cjs, Jade, 13 Pro simulé) : une passe de moins par image, celle qui n'écrivait qu'un effacement (585 × 1266 en demi-flottant, 6 Mo), image identique.
+     MESURÉ le même soir sur le 13 Pro (canyon et ville, deux passages alternés chacun) : aucune différence de temps lisible. Il reste donc éteint ; `dbgEffaceTard(1)` l'allume en direct pour
+     le comparer à chaleur égale. Aucune allocation par image : l'enveloppe d'onBeforeRender et les listes d'attachements sont faites une fois. */
+  if(PRF.on&&renderer.capabilities.isWebGL2)try{const rp9=composer.passes[composer.passes.length-1];
+    if(rp9.overrideMaterial===undefined&&!rp9.clearColor){const r0=rp9.render;let et=/[?&]plus=[^&]*\beffacetard\b/.test(location.search);rp9.clear=!et;window.__ccEffaceTard=0;
       window.dbgEffaceTard=function(on){if(on!=null){et=!!on;rp9.clear=!et;}return {on:et,invalidations:window.__ccEffaceTard};}; /* (banc) bascule sur la même image */
       /* autoClear n'est vrai QUE pour le fond de la scène : les rendus du ciel lancés dans onBeforeRender le voient faux, comme avant (ciel2.js efface lui-même sa cible) */
       const gl9=renderer.getContext(),atD=[gl9.DEPTH_ATTACHMENT],atDS=[gl9.DEPTH_STENCIL_ATTACHMENT];let ob9=null,rd9=null;
