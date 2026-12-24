@@ -56,12 +56,12 @@ const MU_EN={
 const MU_ORD=function(n){n|=0;const d=n%100;return n+(d>10&&d<14?'th':n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th');};
 const MU_EUR=function(n){return '€'+String(n).replace(/\s/g,',');};
 const MU_RX=[
- [/^([+−-]?)(\d[\d ]*) €$/,(m,s,n)=>s+MU_EUR(n)],
+ [/^([+−-]?)€ ?(\d[\d ]*)$/,(m,s,n)=>s+MU_EUR(n)],
  [/^(\d+)(?:er|e)$/i,(m,n)=>MU_ORD(n)],
  [/^(\d)E ([^ ].*)$/,(m,n,a)=>MU_ORD(n).toUpperCase()+' '+a], /* le bas du podium : « 4E LILOU_77 » */
  [/^CLASSE ([A-S])$/,'CLASS $1'],[/^CLASSE ([A-S]) !$/,'CLASS $1!'],[/^A GAGNER EN CLASSE ([A-S])$/,'WIN IT IN CLASS $1'],
  [/^(\d[\d ]*) EN LIGNE$/,(m,n)=>n.replace(/ /g,',')+' ONLINE'],[/^(\d[\d ]*) PILOTES EN LIGNE$/,(m,n)=>n.replace(/ /g,',')+' DRIVERS ONLINE'],[/^(\d+) PILOTES$/,'$1 DRIVERS'],
- [/^DEFIS DU JOUR · (\d[\d ]*) € CHACUN$/,(m,n)=>'DAILY GOALS · '+MU_EUR(n)+' EACH'],
+ [/^DEFIS DU JOUR · € ?(\d[\d ]*) CHACUN$/,(m,n)=>'DAILY GOALS · '+MU_EUR(n)+' EACH'],
  [/^TOP (\d) : TU GAGNES DES POINTS$/,'TOP $1: YOU EARN POINTS'],[/^MATCH DE MONTEE : CLASSE ([A-S]) · SA PRIME SI TU FINIS SUR LE PODIUM$/,'PROMOTION RACE: CLASS $1 · ITS PRIZE IF YOU MAKE THE PODIUM'],
  [/^MATCH DE MONTEE · CLASSE ([A-S])$/,'PROMOTION RACE · CLASS $1'],[/^CLASSE ([A-S]) · TOUT LE MONDE EST LA$/,'CLASS $1 · EVERYONE IS HERE'],[/^CLASSE ([A-S]) · PARTIE CLASSEE$/,'CLASS $1 · RANKED RACE'],
  [/^COURSES?$/,m=>m==='COURSES'?'RACES':'RACE'],[/^VICTOIRES?$/,m=>m==='VICTOIRES'?'WINS':'WIN'],[/^PODIUMS?$/,m=>m],

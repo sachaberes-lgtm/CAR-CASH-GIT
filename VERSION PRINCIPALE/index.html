@@ -3651,6 +3651,9 @@ html body.touch #airPie{width:78px!important;height:78px!important;filter:none;i
   html .modIn{max-width:520px;padding:20px 22px 18px;gap:10px}
   html .modB{flex-direction:row-reverse;gap:16px;margin-top:6px}
   html .modB .pbtn{flex:1}
+  /* (25/12/2026, VU : « pourquoi signaler ce pilote ? ») quatre boutons sur une ligne débordaient, ANNULER sortait rogné à gauche : deux par deux */
+  html .modB{flex-wrap:wrap}
+  html .modB>.pbtn:first-child:nth-last-child(n+4),html .modB>.pbtn:first-child:nth-last-child(n+4)~.pbtn{flex:1 1 40%}
 }
 /* (2026-09-30, Léo : « la voiture est toujours pas cadrée ») LE GARAGE EN COLONNE vaut aussi pour l'écran d'ORDI pas très haut (large, ≤ 820 px) :
    à 1000 × 570 les commandes empilées en bas mangeaient la moitié de l'écran et la fiche le haut — la caisse, coincée entre les deux, passait
@@ -108959,12 +108962,12 @@ const MU_EN={
 const MU_ORD=function(n){n|=0;const d=n%100;return n+(d>10&&d<14?'th':n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th');};
 const MU_EUR=function(n){return '€'+String(n).replace(/\s/g,',');};
 const MU_RX=[
- [/^([+−-]?)(\d[\d ]*) €$/,(m,s,n)=>s+MU_EUR(n)],
+ [/^([+−-]?)€ ?(\d[\d ]*)$/,(m,s,n)=>s+MU_EUR(n)],
  [/^(\d+)(?:er|e)$/i,(m,n)=>MU_ORD(n)],
  [/^(\d)E ([^ ].*)$/,(m,n,a)=>MU_ORD(n).toUpperCase()+' '+a], /* le bas du podium : « 4E LILOU_77 » */
  [/^CLASSE ([A-S])$/,'CLASS $1'],[/^CLASSE ([A-S]) !$/,'CLASS $1!'],[/^A GAGNER EN CLASSE ([A-S])$/,'WIN IT IN CLASS $1'],
  [/^(\d[\d ]*) EN LIGNE$/,(m,n)=>n.replace(/ /g,',')+' ONLINE'],[/^(\d[\d ]*) PILOTES EN LIGNE$/,(m,n)=>n.replace(/ /g,',')+' DRIVERS ONLINE'],[/^(\d+) PILOTES$/,'$1 DRIVERS'],
- [/^DEFIS DU JOUR · (\d[\d ]*) € CHACUN$/,(m,n)=>'DAILY GOALS · '+MU_EUR(n)+' EACH'],
+ [/^DEFIS DU JOUR · € ?(\d[\d ]*) CHACUN$/,(m,n)=>'DAILY GOALS · '+MU_EUR(n)+' EACH'],
  [/^TOP (\d) : TU GAGNES DES POINTS$/,'TOP $1: YOU EARN POINTS'],[/^MATCH DE MONTEE : CLASSE ([A-S]) · SA PRIME SI TU FINIS SUR LE PODIUM$/,'PROMOTION RACE: CLASS $1 · ITS PRIZE IF YOU MAKE THE PODIUM'],
  [/^MATCH DE MONTEE · CLASSE ([A-S])$/,'PROMOTION RACE · CLASS $1'],[/^CLASSE ([A-S]) · TOUT LE MONDE EST LA$/,'CLASS $1 · EVERYONE IS HERE'],[/^CLASSE ([A-S]) · PARTIE CLASSEE$/,'CLASS $1 · RANKED RACE'],
  [/^COURSES?$/,m=>m==='COURSES'?'RACES':'RACE'],[/^VICTOIRES?$/,m=>m==='VICTOIRES'?'WINS':'WIN'],[/^PODIUMS?$/,m=>m],
@@ -113478,7 +113481,7 @@ MULTI.choix=null;
       const vi=E.voitureDe(c); let a=false; try{ a=vi>=0&&carOwned(vi); }catch(e){}
       el('muFiche').innerHTML=(vi>=0?'<span class="muRecPh">'+E.phHtml(vi,E.couleurCar(vi))+'</span>':'')+'<span class="muRecTx">'+
         (vi>=0?'<span class="muRecN">'+E.nomV(vi)+'</span><span class="muRecE'+(a?' muOk':'')+'">'+(a?'DEJA DANS TON GARAGE':'A GAGNER EN CLASSE '+c)+'</span>':'<span class="muRecN">CLASSE '+c+'</span>')+
-        '<span class="muRecP"><span class="muFi"><small>1ER PRIX</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
+        '<span class="muRecP"><span class="muFi"><small>1ER PRIX</small><b class="muFiOr">€ '+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+'</b></span>'+
         '<span class="muFi"><small>COURSE</small><b>'+mn+' MIN'+(sc?' '+sc:'')+'</b><i>MAX</i></span></span></span>';
       if(vi>=0)E.phDemande(vi);
     }catch(e){ el('muFiche').innerHTML=''; }
@@ -113501,7 +113504,7 @@ MULTI.choix=null;
          le vide et rend le blason du dessous, sobrement ; « BOUCLIER » quand il a évité la descente ; la prime en or. En S : les points seuls.
      window.dbgJauge({c0:0,p0:60,c:0,p:82,d:22,saut:0,prime:20000}) la joue sans courir. */
   const P_MONTEE=function(){ try{ return PILOTE.MONTEE||100; }catch(e){ return 100; } },P_ZONE=function(){ try{ return PILOTE.ZONE||75; }catch(e){ return 75; } };
-  const euros=function(n){ return (LANG==='fr'?'€ ':'€')+String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») */
+  const euros=function(n){ return '€ '+String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») ; l'anglais (€1,500) se fait dans multi-langue.js, qui lit CETTE forme */
   E.jaugePose=function(H,o){
     if(!H.firstChild)H.innerHTML='<span class="muJgG"></span><div class="muJgM"><div class="muJgH"><b class="muJgP"></b><span class="muJgD"></span></div>'+
       '<div class="muJgR"><i class="muJgF"></i><i class="muJgV"></i><i class="muJgZ"></i><i class="muJgC"></i></div><span class="muJgI"></span></div><span class="muJgDr"></span>';
@@ -115881,9 +115884,9 @@ if(MULTI.D&&typeof MULTI.D.nom==='function'){ const nom0=MULTI.D.nom; MULTI.D.no
 Object.assign(I18N,{'LES REGLES DU MODE EN LIGNE':'ONLINE RULES',"J'ACCEPTE":'I AGREE','ANNULER':'CANCEL','FERMER':'CLOSE','SIGNALER':'REPORT','BLOQUER':'BLOCK','DEBLOQUER':'UNBLOCK',
   'PSEUDO INSULTANT':'OFFENSIVE NAME','TRICHE':'CHEATING','AUTRE':'OTHER','POURQUOI LE SIGNALER ?':'WHY REPORT THIS DRIVER?','SIGNALEMENT ENVOYE':'REPORT SENT','PILOTES BLOQUES':'BLOCKED DRIVERS',
   'Que veux-tu faire ?':'What do you want to do?',
-  'Merci. Le signalement est arrivé : il est examiné sous 24 h, et ce pilote est bloqué sur ton téléphone.':'Thank you. Your report was received: it is reviewed within 24 hours, and this driver is now blocked on your phone.',
-  'Ce pilote ne s\'affichera plus que sous le nom BLOQUE sur ton téléphone.':'This driver will only be shown as BLOCKED on your phone.',
-  'La partie est fermée : le signalement n\'a pas pu partir. Ce pilote est bloqué sur ton téléphone.':'The race is closed: the report could not be sent. This driver is blocked on your phone.',
+  'Merci. Le signalement est arrivé : il est examiné sous 24 h, et ce pilote est bloqué sur cet appareil.':'Thank you. Your report was received: it is reviewed within 24 hours, and this driver is now blocked on this device.',
+  'Ce pilote ne s\'affichera plus que sous le nom BLOQUE sur cet appareil.':'This driver will only be shown as BLOCKED on this device.',
+  'La partie est fermée : le signalement n\'a pas pu partir. Ce pilote est bloqué sur cet appareil.':'The race is closed: the report could not be sent. This driver is blocked on this device.',
   'Aucun pilote bloqué.':'No blocked drivers.'});
 MODER.texteRegles=function(){
   const EN=typeof LANG!=='undefined'&&LANG==='en';
@@ -115937,7 +115940,7 @@ MODER.pilote=function(id){
   const E=MULTI.E,j=(E&&E.salle&&E.salle.joueurs||[]).find(function(x){ return x.id===id; })||(MULTI.classement||[]).find(function(x){ return x.id===id; })||(MULTI.autres&&MULTI.autres[id])||{}, /* (24/12) le classement garde les noms quand la salle s'est fermée */
     p=j.vraiPseudo||(MULTI.autres&&MULTI.autres[id]&&MULTI.autres[id].pseudo)||j.pseudo||'?',vu=E&&E.pn?E.pn(Object.assign({id:id},j)):p,bloque=MODER.ids.has(id);
   MODER.fenetre({titre:vu,texte:'Que veux-tu faire ?',boutons:[{l:'SIGNALER',v:'sig',cls:'pb-red'},{l:bloque?'DEBLOQUER':'BLOQUER',v:'blo'},{l:'ANNULER',v:0}]}).then(function(v){
-    if(v==='blo'){ if(bloque){ MODER.debloquerId(id,p); } else { MODER.bloquer(id,p); MODER.fenetre({titre:'BLOQUER',texte:'Ce pilote ne s\'affichera plus que sous le nom BLOQUE sur ton téléphone.',boutons:[{l:'FERMER',v:0}]}); } MODER.redessine(); return; }
+    if(v==='blo'){ if(bloque){ MODER.debloquerId(id,p); } else { MODER.bloquer(id,p); MODER.fenetre({titre:'BLOQUER',texte:'Ce pilote ne s\'affichera plus que sous le nom BLOQUE sur cet appareil.',boutons:[{l:'FERMER',v:0}]}); } MODER.redessine(); return; }
     if(v!=='sig')return;
     return MODER.fenetre({titre:'POURQUOI LE SIGNALER ?',boutons:[{l:'PSEUDO INSULTANT',v:'pseudo'},{l:'TRICHE',v:'triche'},{l:'AUTRE',v:'autre'},{l:'ANNULER',v:0}]}).then(function(r){
       if(!r)return;
@@ -115945,8 +115948,8 @@ MODER.pilote=function(id){
       const joint=MULTI.etatLien==='ouvert'&&!!MULTI.moi;
       if(joint)try{ MULTI.dire({t:'signaler',id:id,raison:r}); MODER.envoyes++; }catch(e){}
       MODER.bloquer(id,p); MODER.redessine();
-      if(!joint)return MODER.fenetre({titre:'BLOQUER',texte:'La partie est fermée : le signalement n\'a pas pu partir. Ce pilote est bloqué sur ton téléphone.',boutons:[{l:'FERMER',v:0}]});
-      return MODER.fenetre({titre:'SIGNALEMENT ENVOYE',texte:'Merci. Le signalement est arrivé : il est examiné sous 24 h, et ce pilote est bloqué sur ton téléphone.',boutons:[{l:'FERMER',v:0}]});
+      if(!joint)return MODER.fenetre({titre:'BLOQUER',texte:'La partie est fermée : le signalement n\'a pas pu partir. Ce pilote est bloqué sur cet appareil.',boutons:[{l:'FERMER',v:0}]});
+      return MODER.fenetre({titre:'SIGNALEMENT ENVOYE',texte:'Merci. Le signalement est arrivé : il est examiné sous 24 h, et ce pilote est bloqué sur cet appareil.',boutons:[{l:'FERMER',v:0}]});
     });
   });
 };
@@ -116028,7 +116031,7 @@ MULTI.GAINS={racine:null,el:null,lignes:[],fin:0,duree:0,etat:null};
   const THEME={1:['#ffd75e','#8a4a00','rgba(255,190,40,.55)'],2:['#e6ecff','#3a4566','rgba(160,220,255,.5)'],3:['#ffb27a','#6a2c08','rgba(255,140,70,.5)'],0:['#00eaff','#0a3a55','rgba(0,234,255,.4)']};
   const leger=function(){ try{ return !!ALLEGE; }catch(e){ return false; } };
   const dire=function(etape,o){ try{ MULTI.appel('podium',Object.assign({etape:etape},o||{})); }catch(e){} };
-  const euros=function(n){ return (LANG==='fr'?'€ ':'€')+String(Math.max(0,Math.round(n))).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») */
+  const euros=function(n){ return '€ '+String(Math.max(0,Math.round(n))).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») ; l'anglais (€1,500) se fait dans multi-langue.js, qui lit CETTE forme */
   const esc=function(s){ return String(s).replace(/[&<>"']/g,function(c){ return '&#'+c.charCodeAt(0)+';'; }); };
   const borne=function(u){ return u<0?0:u>1?1:u; };
   const sortie=function(u){ u=borne(u); return 1-Math.pow(1-u,3); };
@@ -116150,10 +116153,10 @@ MULTI.GAINS={racine:null,el:null,lignes:[],fin:0,duree:0,etat:null};
     let h='<div class="mpGh"><span>TES GAINS</span><span class="mpBq"><i class="mpCo"></i><b>'+euros(D.banque0)+'</b></span></div>';
     L.forEach(function(x,i){
       h+='<div class="mpGl'+(x.or?' mpOr':'')+(x.vert?' mpVert':'')+'" data-i="'+i+'">'+(x.med?'<i class="mpMed">'+x.med+'</i>':x.ico?'<i class="mpCo"></i>':'')+
-        '<span class="mpGt">'+esc(x.t)+(x.sous?'<small>'+esc(x.sous)+'</small>':'')+'</span>'+(x.x2?'<em class="mpX2">×2</em>':'')+'<b class="mpGv">+0 €</b></div>';
+        '<span class="mpGt">'+esc(x.t)+(x.sous?'<small>'+esc(x.sous)+'</small>':'')+'</span>'+(x.x2?'<em class="mpX2">×2</em>':'')+'<b class="mpGv">+€ 0</b></div>';
     });
     const avecTot=L.length>=2;
-    if(avecTot)h+='<div class="mpGl mpTot"><span class="mpGt">TOTAL</span><b class="mpGv">+0 €</b></div>';
+    if(avecTot)h+='<div class="mpGl mpTot"><span class="mpGt">TOTAL</span><b class="mpGv">+€ 0</b></div>';
     const P=D.pil;
     if(P){
       const c0=Math.max(0,Math.min(5,P.c0|0));
@@ -116621,7 +116624,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     /* TES GAINS : la scène glisse vers la gauche (couché) ou vers le haut (debout), le panneau prend la place libérée */
     const g=P.gDuree>0?lisse((t-T.gains)/.8):0;
     if(C.fov!==fov){ C.fov=fov; C.updateProjectionMatrix(); }
-    if(g>0){ const W=P.W||1,Hh=P.H||1; C.setViewOffset(W,Hh,cou?W*.21*g:0,cou?0:Hh*.075*g,W,Hh); } /* (25/12/2026) debout : .17 → .075, l'étiquette TOI et la médaille montaient sur « 1ER SUR 8 » alors que le bas des marches était vide */
+    if(g>0){ const W=P.W||1,Hh=P.H||1; const z9=cou?1+.16*g:1; C.setViewOffset(W,Hh,cou?W*.216*g:0,cou?-Hh*.115*g:Hh*.075*g,W*z9,Hh*z9); } /* (25/12/2026) debout : .17 → .075, l'étiquette TOI et la médaille montaient sur « 1ER SUR 8 » alors que le bas des marches était vide ; couché, elle frôlait le sous-titre, et le panneau cachait la moitié de la 3e marche (MA voiture quand je finis 3e) : la scène recule de 16 % (z9) et descend un peu */
     else if(C.view&&C.view.enabled)C.clearViewOffset();
   };
   /* une marche touche son sommet à tHaut ; la mienne (heros) fait le grand moment de ma place */

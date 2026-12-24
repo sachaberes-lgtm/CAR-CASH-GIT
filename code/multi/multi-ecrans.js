@@ -130,7 +130,7 @@ MULTI.choix=null;
       const vi=E.voitureDe(c); let a=false; try{ a=vi>=0&&carOwned(vi); }catch(e){}
       el('muFiche').innerHTML=(vi>=0?'<span class="muRecPh">'+E.phHtml(vi,E.couleurCar(vi))+'</span>':'')+'<span class="muRecTx">'+
         (vi>=0?'<span class="muRecN">'+E.nomV(vi)+'</span><span class="muRecE'+(a?' muOk':'')+'">'+(a?'DEJA DANS TON GARAGE':'A GAGNER EN CLASSE '+c)+'</span>':'<span class="muRecN">CLASSE '+c+'</span>')+
-        '<span class="muRecP"><span class="muFi"><small>1ER PRIX</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
+        '<span class="muRecP"><span class="muFi"><small>1ER PRIX</small><b class="muFiOr">€ '+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+'</b></span>'+
         '<span class="muFi"><small>COURSE</small><b>'+mn+' MIN'+(sc?' '+sc:'')+'</b><i>MAX</i></span></span></span>';
       if(vi>=0)E.phDemande(vi);
     }catch(e){ el('muFiche').innerHTML=''; }
@@ -153,7 +153,7 @@ MULTI.choix=null;
          le vide et rend le blason du dessous, sobrement ; « BOUCLIER » quand il a évité la descente ; la prime en or. En S : les points seuls.
      window.dbgJauge({c0:0,p0:60,c:0,p:82,d:22,saut:0,prime:20000}) la joue sans courir. */
   const P_MONTEE=function(){ try{ return PILOTE.MONTEE||100; }catch(e){ return 100; } },P_ZONE=function(){ try{ return PILOTE.ZONE||75; }catch(e){ return 75; } };
-  const euros=function(n){ return (LANG==='fr'?'€ ':'€')+String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») */
+  const euros=function(n){ return '€ '+String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») ; l'anglais (€1,500) se fait dans multi-langue.js, qui lit CETTE forme */
   E.jaugePose=function(H,o){
     if(!H.firstChild)H.innerHTML='<span class="muJgG"></span><div class="muJgM"><div class="muJgH"><b class="muJgP"></b><span class="muJgD"></span></div>'+
       '<div class="muJgR"><i class="muJgF"></i><i class="muJgV"></i><i class="muJgZ"></i><i class="muJgC"></i></div><span class="muJgI"></span></div><span class="muJgDr"></span>';

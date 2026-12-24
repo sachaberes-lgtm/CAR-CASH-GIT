@@ -108,9 +108,9 @@ if(MULTI.D&&typeof MULTI.D.nom==='function'){ const nom0=MULTI.D.nom; MULTI.D.no
 Object.assign(I18N,{'LES REGLES DU MODE EN LIGNE':'ONLINE RULES',"J'ACCEPTE":'I AGREE','ANNULER':'CANCEL','FERMER':'CLOSE','SIGNALER':'REPORT','BLOQUER':'BLOCK','DEBLOQUER':'UNBLOCK',
   'PSEUDO INSULTANT':'OFFENSIVE NAME','TRICHE':'CHEATING','AUTRE':'OTHER','POURQUOI LE SIGNALER ?':'WHY REPORT THIS DRIVER?','SIGNALEMENT ENVOYE':'REPORT SENT','PILOTES BLOQUES':'BLOCKED DRIVERS',
   'Que veux-tu faire ?':'What do you want to do?',
-  'Merci. Le signalement est arrivé : il est examiné sous 24 h, et ce pilote est bloqué sur ton téléphone.':'Thank you. Your report was received: it is reviewed within 24 hours, and this driver is now blocked on your phone.',
-  'Ce pilote ne s\'affichera plus que sous le nom BLOQUE sur ton téléphone.':'This driver will only be shown as BLOCKED on your phone.',
-  'La partie est fermée : le signalement n\'a pas pu partir. Ce pilote est bloqué sur ton téléphone.':'The race is closed: the report could not be sent. This driver is blocked on your phone.',
+  'Merci. Le signalement est arrivé : il est examiné sous 24 h, et ce pilote est bloqué sur cet appareil.':'Thank you. Your report was received: it is reviewed within 24 hours, and this driver is now blocked on this device.',
+  'Ce pilote ne s\'affichera plus que sous le nom BLOQUE sur cet appareil.':'This driver will only be shown as BLOCKED on this device.',
+  'La partie est fermée : le signalement n\'a pas pu partir. Ce pilote est bloqué sur cet appareil.':'The race is closed: the report could not be sent. This driver is blocked on this device.',
   'Aucun pilote bloqué.':'No blocked drivers.'});
 MODER.texteRegles=function(){
   const EN=typeof LANG!=='undefined'&&LANG==='en';
@@ -164,7 +164,7 @@ MODER.pilote=function(id){
   const E=MULTI.E,j=(E&&E.salle&&E.salle.joueurs||[]).find(function(x){ return x.id===id; })||(MULTI.classement||[]).find(function(x){ return x.id===id; })||(MULTI.autres&&MULTI.autres[id])||{}, /* (24/12) le classement garde les noms quand la salle s'est fermée */
     p=j.vraiPseudo||(MULTI.autres&&MULTI.autres[id]&&MULTI.autres[id].pseudo)||j.pseudo||'?',vu=E&&E.pn?E.pn(Object.assign({id:id},j)):p,bloque=MODER.ids.has(id);
   MODER.fenetre({titre:vu,texte:'Que veux-tu faire ?',boutons:[{l:'SIGNALER',v:'sig',cls:'pb-red'},{l:bloque?'DEBLOQUER':'BLOQUER',v:'blo'},{l:'ANNULER',v:0}]}).then(function(v){
-    if(v==='blo'){ if(bloque){ MODER.debloquerId(id,p); } else { MODER.bloquer(id,p); MODER.fenetre({titre:'BLOQUER',texte:'Ce pilote ne s\'affichera plus que sous le nom BLOQUE sur ton téléphone.',boutons:[{l:'FERMER',v:0}]}); } MODER.redessine(); return; }
+    if(v==='blo'){ if(bloque){ MODER.debloquerId(id,p); } else { MODER.bloquer(id,p); MODER.fenetre({titre:'BLOQUER',texte:'Ce pilote ne s\'affichera plus que sous le nom BLOQUE sur cet appareil.',boutons:[{l:'FERMER',v:0}]}); } MODER.redessine(); return; }
     if(v!=='sig')return;
     return MODER.fenetre({titre:'POURQUOI LE SIGNALER ?',boutons:[{l:'PSEUDO INSULTANT',v:'pseudo'},{l:'TRICHE',v:'triche'},{l:'AUTRE',v:'autre'},{l:'ANNULER',v:0}]}).then(function(r){
       if(!r)return;
@@ -172,8 +172,8 @@ MODER.pilote=function(id){
       const joint=MULTI.etatLien==='ouvert'&&!!MULTI.moi;
       if(joint)try{ MULTI.dire({t:'signaler',id:id,raison:r}); MODER.envoyes++; }catch(e){}
       MODER.bloquer(id,p); MODER.redessine();
-      if(!joint)return MODER.fenetre({titre:'BLOQUER',texte:'La partie est fermée : le signalement n\'a pas pu partir. Ce pilote est bloqué sur ton téléphone.',boutons:[{l:'FERMER',v:0}]});
-      return MODER.fenetre({titre:'SIGNALEMENT ENVOYE',texte:'Merci. Le signalement est arrivé : il est examiné sous 24 h, et ce pilote est bloqué sur ton téléphone.',boutons:[{l:'FERMER',v:0}]});
+      if(!joint)return MODER.fenetre({titre:'BLOQUER',texte:'La partie est fermée : le signalement n\'a pas pu partir. Ce pilote est bloqué sur cet appareil.',boutons:[{l:'FERMER',v:0}]});
+      return MODER.fenetre({titre:'SIGNALEMENT ENVOYE',texte:'Merci. Le signalement est arrivé : il est examiné sous 24 h, et ce pilote est bloqué sur cet appareil.',boutons:[{l:'FERMER',v:0}]});
     });
   });
 };

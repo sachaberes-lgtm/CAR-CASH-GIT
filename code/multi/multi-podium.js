@@ -322,7 +322,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     /* TES GAINS : la scène glisse vers la gauche (couché) ou vers le haut (debout), le panneau prend la place libérée */
     const g=P.gDuree>0?lisse((t-T.gains)/.8):0;
     if(C.fov!==fov){ C.fov=fov; C.updateProjectionMatrix(); }
-    if(g>0){ const W=P.W||1,Hh=P.H||1; C.setViewOffset(W,Hh,cou?W*.21*g:0,cou?0:Hh*.075*g,W,Hh); } /* (25/12/2026) debout : .17 → .075, l'étiquette TOI et la médaille montaient sur « 1ER SUR 8 » alors que le bas des marches était vide */
+    if(g>0){ const W=P.W||1,Hh=P.H||1; const z9=cou?1+.16*g:1; C.setViewOffset(W,Hh,cou?W*.216*g:0,cou?-Hh*.115*g:Hh*.075*g,W*z9,Hh*z9); } /* (25/12/2026) debout : .17 → .075, l'étiquette TOI et la médaille montaient sur « 1ER SUR 8 » alors que le bas des marches était vide ; couché, elle frôlait le sous-titre, et le panneau cachait la moitié de la 3e marche (MA voiture quand je finis 3e) : la scène recule de 16 % (z9) et descend un peu */
     else if(C.view&&C.view.enabled)C.clearViewOffset();
   };
   /* une marche touche son sommet à tHaut ; la mienne (heros) fait le grand moment de ma place */
