@@ -135,7 +135,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
       // point de respawn sûr
       if(side>0&&F.n.y>.5&&Math.abs(lat)<ROAD_HALF-2&&Math.abs(psi)<.5)safeS=s;
       // BORD : si la voiture dépasse le côté de la route, elle bascule et tombe dans le vide.
-      if((cyCouloirIci()||villeCouloirIci())&&Math.abs(lat)>ROAD_HALF-1.15){murCote(dt,'paroi');} /* (2026-11-13) + LES COULOIRS DE LA VILLE (le tunnel dans la tour, le nœud) */ // (2026-10-14, CANYON) LE COULOIR des Étroits : les parois touchent la route — même mur que Paris
+      if(!PORTV.att&&(cyCouloirIci()||villeCouloirIci())&&Math.abs(lat)>ROAD_HALF-1.15){murCote(dt,'paroi');} /* (2026-11-13) + LES COULOIRS DE LA VILLE (le tunnel dans la tour, le nœud) */ // (2026-10-14, CANYON) LE COULOIR des Étroits : les parois touchent la route — même mur que Paris
       else if(banqOk())bkCongere(dt); // (2026-10-18, GLACIER) LA CONGÈRE : au-delà de la glace, la neige profonde — on s'enfonce, on ralentit, on ne meurt pas (était : le mur murCote, où la caisse restait collée)
       else if(Math.abs(lat)>ROAD_HALF){
         const out=Math.sign(lat);
