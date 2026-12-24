@@ -27,11 +27,17 @@ LA PREMIÈRE VISITE (2026-12-24) : sans adresse, lent.cjs sert lui-même le jeu 
   node outils/banc-pc/lent.cjs --q=carte=nuages --duree=30 --tag=apres                      (le dossier tel qu'il est)
   --lots="carte=jade;carte=canyon" : plusieurs adresses dans le même Chrome · --visites=2 : une deuxième visite · --luid=haut,bas : la carte graphique, sur un PC qui en a deux (Get-Counter '\GPU Engine(*)' montre
   les luid et qui les occupe) · --fige=5,7,5,7 : le coût d'une image à chaque cran, processeur et carte · --cles=1 : chaque image dans le JSON · --attend=60 : minutes d'attente d'une place de navigateur.
+  AVANT ET APRÈS DANS LE MÊME CHROME : --lots="carte=nuages;@56b9705b4 carte=nuages" (@commit : l'index.html de ce commit, sur sa propre origine : rien d'appris de l'autre). Une option par lot après un # :
+  #cpux=4 (processeur 4 fois plus lent) #duree=30 #fige=0,7 #passes=1 #montre=26. Un seul Chrome pour tout : une place sur les trois de la machine, et le cache des programmes déjà chaud pour tous.
+  --calme=40 (avec --luid) : la part de la carte prise par les AUTRES programmes est relevée pendant chaque course ; au-dessus de 15 %, la course est rejouée à la fin (deux fois au plus). Deux bancs sur la même carte
+  ne mesurent que l'autre : le résultat donne « nous X %, les autres Y % », et une course à plus de 15 % ne vaut que comparée à une course de l'autre version prise juste après, dans le même partage.
+  --passes=1 : ce que chaque dessin de l'image coûte à la carte graphique, au chronomètre de la carte (EXT_disjoint_timer_query), la médiane sur 40 images · --montre=26 : les 26 plus chers.
+  --script=fichier.js : une expression jouée dans une page vide avant les lots (un essai de la carte seule), son résultat est imprimé.
   Il imprime les secondes INJOUABLES (médiane > 40 ms), HACHÉES (plus d'une image sur cinq dure 1,5 fois la médiane), chaque changement de réglage daté, et la charge du PC. Une durée seule ne prouve rien quand le PC
   travaille à côté : alterner avant / après, et relever la charge.
 
 LE BANC DU PILOTE (2026-12-24) : outils/banc-pc/pilote.cjs — SANS navigateur, une dizaine de secondes. Le vrai code du pilote (moteur/poste-juge.js, la sonde et les crans de rendu/nettete-qualite.js, moteur/cadence.js)
-sur une horloge simulée : écran, processeur, carte graphique, et ce qui les dérange. 44 machines, chacune avec son exigence (jamais un réglage touché sur un PC qui tient ; corrigé en tant de secondes ; pas de va-et-vient).
+sur une horloge simulée : écran, processeur, carte graphique, et ce qui les dérange. 50 machines, chacune avec son exigence (jamais un réglage touché sur un PC qui tient ; corrigé en tant de secondes ; pas de va-et-vient).
   node outils/banc-pc/pilote.cjs [mot] [--journal] [--trace] [--graines=8] [--avant]       À LANCER après toute retouche de ces fichiers : sortie 1 si une exigence casse.
 
 LANCER (Node ≥ 22, Chrome installé) :
