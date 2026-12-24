@@ -215,13 +215,13 @@ const renderer=renderer9;
    grésillaient, et chaque carte avait ses rustines. Sous WebGL2 la cible de la scène passe à 24 bits (0,1 m d'écart à 400 m). Les cartes d'ombre (carrées, vues à plat) restent à 16.
    LES DÉCALAGES RESTENT LES MÊMES : `polygonOffsetUnits` se compte en pas de profondeur, 256 fois plus petits à 24 bits. Multipliés d'autant, les lignes, marquages, ombres et traces posés
    sur la route gardent au millimètre l'avance qu'ils avaient. Coût : 1,5 Mo de plus sur l'iPhone, aucun appel, aucun programme. `?sans=prof24` = avant ; `dbgProf24()` décrit. */
-const PROF24={on:!/[?&]sans=[^&]*\bprof24\b/.test(location.search)&&!!renderer.capabilities.isWebGL2,n:0,der:''};
+const PROF24={on:!/[?&]sans=[^&]*\bprof24\b/.test(location.search)&&!!renderer.capabilities.isWebGL2,n:0,der:'',coupe:false};
 if(PROF24.on)try{const gl9=renderer.getContext(),st9=gl9.renderbufferStorage,sm9=gl9.renderbufferStorageMultisample,po9=gl9.polygonOffset,
-  f9=function(f,w,h){if(f!==gl9.DEPTH_COMPONENT16||w===h)return f;PROF24.n++;PROF24.der=w+'x'+h;return gl9.DEPTH_COMPONENT24;};
+  f9=function(f,w,h){if(f!==gl9.DEPTH_COMPONENT16||w===h||PROF24.coupe)return f;PROF24.n++;PROF24.der=w+'x'+h;return gl9.DEPTH_COMPONENT24;};
   gl9.renderbufferStorage=function(t,f,w,h){st9.call(gl9,t,f9(f,w,h),w,h);};
   if(sm9)gl9.renderbufferStorageMultisample=function(t,n,f,w,h){sm9.call(gl9,t,n,f9(f,w,h),w,h);};
-  gl9.polygonOffset=function(f,u){po9.call(gl9,f,u*256);};}catch(e){PROF24.on=false;}
-window.dbgProf24=function(){return {on:PROF24.on,cibles:PROF24.n,derniere:PROF24.der};};
+  gl9.polygonOffset=function(f,u){po9.call(gl9,f,PROF24.coupe?u:u*256);};}catch(e){PROF24.on=false;}
+window.dbgProf24=function(v){if(v!==undefined)PROF24.coupe=!v; /* 0 | 1 : la bascule en direct (les cibles la prennent quand elles se refont : changer la taille de l'image) */return {on:PROF24.on&&!PROF24.coupe,cibles:PROF24.n,derniere:PROF24.der};};
 const TOILE1=!/[?&]toile1=0\b/.test(location.search); /* (2026-11-05, passe perf mobile 2, A2.c) UNE seule allocation de la toile : sa taille se pose plus bas, une fois DPR_CAP connu (`?toile1=0` = l'ancien ordre : taille puis rapport de pixels) */
 if(!TOILE1)renderer.setSize(innerWidth,innerHeight);
 document.body.appendChild(renderer.domElement);
