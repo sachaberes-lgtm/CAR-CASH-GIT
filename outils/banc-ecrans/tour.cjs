@@ -15,7 +15,7 @@ const SAVE={bank:48500,aura:1200,auraMax:3000,owned:[92,51],ex:{runs:12},plq:{m:
 const RELEVE=require('./releve.cjs');
 (async()=>{
   const [w0,h0]=FMT[0].split('x').map(Number);
-  const g=await N.ouvre({w:w0,h:h0,dpr:ORDI?1:2,multi:true,ordi:ORDI,save:SAVE,delai:30000,q:A.q||''}),{ev,call}=g;let bilan={};
+  const g=await N.ouvre({w:w0,h:h0,dpr:ORDI?1:2,multi:true,ordi:ORDI,save:SAVE,delai:ORDI?90000:40000,q:(A.q||'')}),{ev,call}=g;let bilan={};
   let base0=null;const base=async u=>base0||(base0=u);
   const at=async(e,ms)=>{const t0=Date.now();while(Date.now()-t0<(ms||10000)){try{if(await ev(e))return true;}catch(x){}await N.dort(120);}return false;};
   try{for(const f of FMT)for(const lg of LANGS){
@@ -23,14 +23,14 @@ const RELEVE=require('./releve.cjs');
     await call('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:ORDI?1:2,mobile:!ORDI,screenWidth:w,screenHeight:h});
     try{await call('Emulation.setSafeAreaInsetsOverride',{insets:{top:I.top,topMax:I.top,left:I.left,leftMax:I.left,bottom:I.bottom,bottomMax:I.bottom,right:I.right,rightMax:I.right}});}catch(e){console.log('marges non simulées',e.message);}
     const charge=async(lang,sansQ)=>{for(let essai=0;essai<3;essai++)try{
-      const u=await base(base0||await ev('location.href'));
+      const u=await base(base0||await g.evH('location.href'));
       /* une page sans jeu (/sante) entre les deux : sinon le jeu qu'on quitte réécrit sa sauvegarde après l'effacement, et la visite suivante hérite de ses gains */
       await call('Page.navigate',{url:new URL('/sante',u).href});await N.dort(500);
       await ev("localStorage.clear();localStorage.setItem('ccLang','"+(lang||lg)+"');localStorage.setItem('cashcarMultiRegles','1');sessionStorage.clear();1");
       await call('Page.navigate',{url:sansQ?u.replace(sansQ,''):u});await N.dort(1500);
-      const t0=Date.now();while(Date.now()-t0<50000){let ok=false;try{ok=await ev("!!window.__imagesJeu&&!document.getElementById('splash')&&!window.__introPause&&document.getElementById('overlay').getAttribute('data-ecran')==='home'");}catch(e){}if(ok)return true;await touche(w/2,h*.45);await N.dort(350);}
+      const t0=Date.now();while(Date.now()-t0<(ORDI?150000:70000)){let ok=false;try{ok=await ev("!!window.__imagesJeu&&!document.getElementById('splash')&&!window.__introPause&&document.getElementById('overlay').getAttribute('data-ecran')==='home'");}catch(e){}if(ok)return true;await touche(w/2,h*.45);await N.dort(350);}
       }catch(e){console.log(cle,'page rechargée :',e.message);}return false;};
-    const touche=async(x,y)=>{if(ORDI){for(const t of ['mouseMoved','mousePressed','mouseReleased'])await call('Input.dispatchMouseEvent',{type:t,x,y,button:t==='mouseMoved'?'none':'left',clickCount:t==='mouseMoved'?0:1});}else await g.touche(x,y);};
+    const touche=async(x,y)=>{if(ORDI){const K=JSON.parse(await g.evH("(function(){var f=document.getElementById('colonne');if(!f)return '[0,0,1]';var b=f.getBoundingClientRect();return JSON.stringify([b.left,b.top,b.width/((f.contentWindow&&f.contentWindow.innerWidth)||b.width)])})()"));x=K[0]+x*K[2];y=K[1]+y*K[2];for(const t of ['mouseMoved','mousePressed','mouseReleased'])await call('Input.dispatchMouseEvent',{type:t,x,y,button:t==='mouseMoved'?'none':'left',clickCount:t==='mouseMoved'?0:1});}else await g.touche(x,y);};
     const tap=async(sel,ms,fx,fy)=>{const r=JSON.parse(await ev(`(function(){for(const e of document.querySelectorAll(${JSON.stringify(sel)})){const b=e.getBoundingClientRect();if(b.width<2||b.height<2)continue;return JSON.stringify([b.left+b.width*${fx||.5},b.top+b.height*${fy||.5}]);}return 'null'})()`));if(!r){console.log(cle,'introuvable',sel);return false;}await touche(r[0],r[1]);await N.dort(ms||1200);return true;};
     const prend=async(nom,opt)=>{opt=opt||{};if(SEUL&&!SEUL.some(x=>nom.indexOf(x)===0))return;try{await g.photo(path.join(OUT,cle+'-'+nom+'.jpg'));const r=JSON.parse(await ev(RELEVE+'('+JSON.stringify(I)+')'));r.erreurs=g.err.slice(n0);n0=g.err.length;rap[nom]=r;}catch(e){console.log(cle,nom,'ÉCHEC',e.message.slice(0,120));rap[nom]={echec:e.message};}};
     const js=async(e,ms)=>{try{await ev('(function(){'+e+'})();1');}catch(x){console.log(cle,'js',e.slice(0,60),x.message.slice(0,140));}await N.dort(ms==null?900:ms);};
@@ -42,7 +42,7 @@ const RELEVE=require('./releve.cjs');
     for(const nom of Object.keys(G)){if(GR&&!GR.includes(nom))continue;const t0=Date.now();if(!(await charge())){console.log(cle,nom,'PAS PRÊT');continue;}await N.dort(700);
       try{await G[nom](B);}catch(e){console.log(cle,'groupe',nom,'ÉCHEC',e.message.slice(0,200));}
       console.log(cle,nom,Math.round((Date.now()-t0)/1000)+'s');}
-    fs.writeFileSync(path.join(OUT,'rapport-'+cle+'.json'),JSON.stringify(rap,null,1));bilan[cle]=Object.keys(rap).length;
+    fs.writeFileSync(path.join(OUT,'rapport-'+cle+(GR?'-'+GR[0]:'')+'.json'),JSON.stringify(rap,null,1));bilan[cle]=Object.keys(rap).length;
     const er=[...new Set(Object.values(rap).flatMap(r=>r.erreurs||[]))];if(er.length)console.log(cle,'ERREURS',er.slice(0,8));
   }}catch(e){console.log('ÉCHEC',e.message);}finally{console.log(JSON.stringify(bilan));g.ferme();process.exit(0);}
 })();
