@@ -217,7 +217,7 @@ const GRT_SOL=[[.42,.28,.15],[.24,.56,.16],[.26,.22,.40],[.68,.48,.28],[.24,.11,
 const GRT_ACCORD=!/[?&]sans=([^&]*,)?grtaccord(,|&|$)/.test(location.search);
 function grtDs(c,k){const l=.3*c[0]+.59*c[1]+.11*c[2];return c.map(function(v){return v+(l-v)*k;});} /* une couleur k plus près de son gris (même luminance) */
 if(GRT_ACCORD){GRT_MUR[2]=grtDs(GRT_MUR[2],.35);GRT_SOL[2]=grtDs(GRT_SOL[2],.35);GRT_SOL[1]=[.26,.52,.22];
-  GRT_AMB[1]=[.15,.35,.25];GRT_AMB[2]=grtDs(GRT_AMB[2],.35);GRT_AMB[4]=[.27,.11,.075];} /* (banc du 3/11 au soir : décalé vers l'INDIGO, le boyau sortait d'un bleu-violet ÉLECTRIQUE — l'ACES sature le bleu ; il garde donc sa teinte et perd un tiers de sa saturation) */
+  GRT_AMB[1]=[.15,.35,.25];GRT_AMB[2]=grtDs(GRT_AMB[2],.35);GRT_AMB[4]=[.27,.11,.075];if(GRT_FOND){GRT_AMB[5]=[.085,.32,.42];GRT_AMB[2]=GRT_AMB[2].map(function(v){return v*1.25;});}} /* (banc du 3/11 au soir : décalé vers l'INDIGO, le boyau sortait d'un bleu-violet ÉLECTRIQUE — l'ACES sature le bleu ; il garde donc sa teinte et perd un tiers de sa saturation) */
 /* ===== LA ROCHE TAILLÉE (24/12/2026, Sacha : « les plus beaux graphismes possibles […] super fluide et très peu de chauffe ») =====
    VU en course (téléphone, graine 7, s 700 et 1400) : la paroi proche est faite de triangles de 12 m d'une seule couleur — de près, du plastique lisse. Découper plus fin coûterait des triangles partout.
    LE REMÈDE : UNE image de 256 × 256, calculée une fois au chargement (aucun fichier) — des ÉCLATS de roche, chacun un plan penché au hasard à sa propre hauteur, en deux tailles (~11 m et ~5 m),
@@ -260,6 +260,9 @@ const GRT_SCULK=GRT_TAILLE&&!/[?&]sans=([^&]*,)?grtsculk(,|&|$)/.test(location.s
      retirait DEUX FOIS ce qui était voulu. La lumière cuite est rangée à moitié (aL : ×127,5 sur 255, rendue par le « 2.* » de la fin), l'air qu'on lui retire (GRT_AMB × GRV.amb) ne l'était pas : au fond,
      90 % de l'air partait au lieu des 45 % de GRT_DSC.eteint. Même unité maintenant : la salle a de nouveau des parois, et le NOIR COMPLET (lieu × ,55) reste une nuit. */
 const GRT_AIR=!/[?&]sans=([^&]*,)?grtair(,|&|$)/.test(location.search);
+/* · grtdoux (vu en MAGMA et en CRISTAUX, graine 11, 420 m dans la lave) : les piliers au-dessus du lac et la bouche près des torches étaient des aplats orange purs — la lumière cuite montait à 3, l'image la coupait,
+     la roche n'avait plus ni facette ni éclat. Au-dessus de 1, elle s'arrondit (2 → 1,3 ; 3 → 1,4) : le relief reste lisible, la teinte ne bouge pas. */
+const GRT_DOUX=!/[?&]sans=([^&]*,)?grtdoux(,|&|$)/.test(location.search);
 const GRT_LEVRE=!/[?&]sans=([^&]*,)?grtlevre(,|&|$)/.test(location.search),GRT_GIVRE=!/[?&]sans=([^&]*,)?grtgivre(,|&|$)/.test(location.search),GRT_JOINT=!/[?&]sans=([^&]*,)?grtjoint(,|&|$)/.test(location.search);
 const GRT_U={...HLW_U,uPhR:{value:1.5},uTime:{value:0},uTorch:{value:1},uLieu:{value:1},uAmb:{value:new THREE.Color(.05,.05,.06)},uEmi:{value:1},uLav:{value:1},uFlam:{value:1},uLant:{value:1},uVein:{value:1},uGlint:{value:1},uIce:{value:0},uLacW:{value:new THREE.Vector2(-1e5,-1e5)},uProf:{value:new THREE.Vector4(0,1,.11,0)},uJour:{value:new THREE.Color(0,0,0)},uTaille:{value:null},uGr:{value:0},
   uTorchC:{value:new THREE.Color(1.5,.86,.42)},uLantC:{value:new THREE.Color(1.05,.95,.82)},uLantP:{value:new THREE.Vector3(0,-1e5,0)},
@@ -270,7 +273,7 @@ const GRT_U={...HLW_U,uPhR:{value:1.5},uTime:{value:0},uTorch:{value:1},uLieu:{v
 function grtV3(c,k){k=k||1;return 'vec3('+c.map(function(v){return (+(v*k).toFixed(4)).toString().replace(/^(-?\d+)$/,'$1.');}).join(',')+')';}
 const GRT_COUCHES=!GRT_DSC.strates?'':'if(uProf.x>uProf.y){float hb=vW.y/'+GRT_DSC.couche.toFixed(1)+(GRT_JOINT&&GRT_TAILLE?'+(tg.w-.5)*.10':'')+',ib=floor(hb),fb=hb-ib,hs=fh2(vec2(ib,7.3)),wd=(1.-up);'+
   'float dq=clamp((uProf.x-(ib+.5)*'+GRT_DSC.couche.toFixed(1)+')/max(1.,uProf.x-uProf.y),0.,1.)*3.;'+
-  'vec3 geo=dq<1.?mix(vec3(.62,.43,.27),vec3(.60,.56,.48),dq):dq<2.?mix(vec3(.60,.56,.48),vec3(.35,.37,.42),dq-1.):mix(vec3(.35,.37,.42),vec3(.17,.18,.24),dq-2.);'+
+  'vec3 geo=dq<1.?mix(vec3(.62,.43,.27),vec3(.60,.56,.48),dq):dq<2.?mix(vec3(.60,.56,.48),vec3(.35,.37,.42),dq-1.):mix(vec3(.35,.37,.42),'+(GRT_FOND?'vec3(.33,.34,.43)':'vec3(.17,.18,.24)')+',dq-2.);'+
   'geo*=mix(vec3(1.),vMur/max(.05,dot(vMur,vec3(.3333))),.35)*(mod(ib,2.)<.5?1.08:.84)*(.9+.2*hs)*(.88+.2*fc);'+
   'alb=mix(alb,geo,.62*wd);'+(GRT_JOINT?'float w9=(abs(dx9.y)+abs(dy9.y))/'+GRT_DSC.couche.toFixed(1)+';gs=wd*(1.-smoothstep(.12,.3,w9))*(.40*(1.-smoothstep(.003,.012+w9*1.5,min(fb,1.-fb)))+.24*smoothstep(.74,1.,fb));}'
   :'float w9=fwidth(hb);gs=.38*wd*(1.-smoothstep(.02,.05+w9*1.5,min(fb,1.-fb)))*(1.-smoothstep(.12,.3,w9));}');
@@ -360,7 +363,7 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   /* (LA DESCENTE SE VOIT) L'AIR S'ÉTEINT : on retire de la lumière du lieu une part de l'AIR de la salle (GRT_AMB, cuit avec elle) qui grandit avec la profondeur — les torches, la lave, les baies, les capteurs, les gemmes restent entiers.
      LE JOUR DE LA BOUCHE : une lumière froide d'en haut (uJour, selon le temps) sur les premiers mètres de la descente. */
   '  vec3 lv=vL.yzw;if(uProf.w>.001){vec3 air=sal<.5?'+grtV3(GRT_AMB[0])+':sal<1.5?'+grtV3(GRT_AMB[1],GRV.amb)+':sal<2.5?'+grtV3(GRT_AMB[2],GRV.amb)+':sal<3.5?'+grtV3(GRT_AMB[3],GRV.amb)+':sal<4.5?'+grtV3(GRT_AMB[4],GRV.amb)+':'+grtV3(GRT_AMB[5],GRV.amb)+';lv=max(lv-air*(uProf.w*dp'+(GRT_AIR?'*.5':'')+'),lv*.25);}',
-  '  vec3 col=alb*(((uAmb*(1.-.5*uProf.w*dp)+uTorchC*(vL.x*uTorch)+mix(lv,vec3(dot(lv,vec3(.34)))*vec3(.9,1.0,1.12),uIce)*(2.*uLieu))*key+Lc)*ao);',
+  '  vec3 li=uAmb*(1.-.5*uProf.w*dp)+uTorchC*(vL.x*uTorch)+mix(lv,vec3(dot(lv,vec3(.34)))*vec3(.9,1.0,1.12),uIce)*(2.*uLieu);'+(GRT_DOUX?'li/=max(1.,.45+.55*max(li.r,max(li.g,li.b)));':'')+'vec3 col=alb*((li*key+Lc)*ao);',
   '  col+=alb*uJour*(1.-smoothstep(0.,uProf.z,dp))*(.3+.7*max(0.,n.y))*ao;',
   /* (2026-11-03, passe maps cohérentes) PLUS D'ÉCLAT QUI SURGIT AU BOUT DE LA BRUME : les éclats percent la brume (45 % au-delà de son fond), mais un tronçon n'est dessiné
      qu'à moins de « fond de brume + 170 m » de la caméra (grotteTick) — la lave, les cristaux, les gemmes d'un tronçon qui entrait APPARAISSAIENT d'un coup à ~1 km. Ils
