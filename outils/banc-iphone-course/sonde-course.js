@@ -1,0 +1,35 @@
+/* (24/12/2026) SONDE DE COURSE — CC BANC seulement, `sondecourse=1` : une ligne par seconde (images, pire, travail JS, chaleur, DPR, qualité, nombre d'appels), une photo de la 3D de temps en temps, les erreurs de shader. */
+(function(){if(!/[?&]sondecourse=1/.test(location.search))return;/* une sauvegarde de banc (CC BANC a la sienne), sans aucun son, déjà passée par l'accueil */
+  try{var s9=JSON.parse(localStorage.getItem('cashcarSave')||'{}');s9.sfx=false;s9.mus=false;s9.vox=false;s9.tuto=1;s9.permis=1;s9.facile=1;s9.lang='fr';s9.v=s9.v||2;s9.plq=s9.plq||{m:0,x:'BANC 01',ok:1};localStorage.setItem('cashcarSave',JSON.stringify(s9));localStorage.setItem('cashcarMultiRegles','1');}catch(e){}
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(AC)AC.prototype.resume=function(){return Promise.resolve();};HTMLMediaElement.prototype.play=function(){return Promise.resolve();};}catch(e){}
+  var q=function(k,d){var m=new RegExp('[?&]'+k+'=([\\w.]+)').exec(location.search);return m?m[1]:d;};
+  var dit=function(o){try{console.log('SDEM '+JSON.stringify(o));}catch(e){}},pn=performance.now.bind(performance);
+  var ce=console.error;console.error=function(){try{dit({ev:'cerr',m:Array.prototype.map.call(arguments,String).join(' ').slice(0,300)});}catch(e){}return ce.apply(console,arguments);};
+  addEventListener('unhandledrejection',function(e){dit({ev:'rejet',m:String(e.reason&&e.reason.stack||e.reason).slice(0,300)});});
+  var raf=window.requestAnimationFrame.bind(window),l=pn(),n=0,pire=0,gros=0,d0=pn(),js=0,L=0;
+  var prend=null,ph9='';setInterval(function(){var o=etat();if(o.ou!==ph9){dit({ev:'phase',de:ph9,a:o.ou,t:Math.round(pn()),th:o.th});ph9=o.ou;}},100);
+  var r0=window.requestAnimationFrame;window.requestAnimationFrame=function(f){return r0.call(window,function(t){var a=pn();dess=0;try{f(t);}finally{js+=pn()-a;if(prend&&dess){var g9=prend;prend=null;g9();l=pn();}}});};
+  var photoA=+q('sdphoto','0'),nP=0;
+  var T0=null,GLS=[],dess=0,gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k){var c=gc.apply(this,arguments);if(c&&/webgl/.test(k)&&GLS.indexOf(this)<0){GLS.push(this);T0=null;}return c;};
+  var P0=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype;if(P0){var cl=P0.clear;P0.clear=function(){if(this.canvas===T0)dess++;return cl.apply(this,arguments);};}
+  function toile(){if(T0&&T0.isConnected&&T0.clientWidth>200)return T0;T0=null;var m=0;GLS.forEach(function(c){var a=c.isConnected?c.clientWidth*c.clientHeight:0;if(a>m){m=a;T0=c;}});return T0;}
+  /* le pilote : la boule de l'intro touchée seule ; en course (solo `sdsolo=1` ou SURVIVANT), la conduite automatique, sans mort */
+  var prA=0,parti=0;setInterval(function(){try{var n9=pn(),I=window.__ccIntroAuto;if(I&&I.pret()&&!I.fini()){if(!prA){prA=n9;dit({ev:'boule prête',t:Math.round(n9)});}else if(n9-prA>600)I.tapBoule();}
+    var m=window.dbgMulti&&window.dbgMulti();if(m&&m.on&&m.jeu&&m.jeu.parti&&!m.jeu.fini){if(q('sdmortel','0')==='0')window.dbgImmortel(true);if(m.jeu.mode==='drive'||m.jeu.mode==='fly')window.dbgAuto(true,0,{vol:true,nit:2});}
+    if(q('sdsolo','0')==='1'&&I&&I.fini()&&window.__intro==null){if(!parti){parti=n9;}else if(parti>0&&n9-parti>2500){parti=-1;window.dbgJouer();dit({ev:'solo',t:Math.round(n9)});}else if(parti===-1){var e=window.dbgState();if(e.started&&!e.gameOver){window.dbgImmortel(true);window.dbgAuto(true,0,{vol:true});}}}
+  }catch(e){if(!prA||Math.random()<.02)dit({ev:'pilote-ko',m:String(e).slice(0,160)});}},300);
+  function etat(){var m=null,e=null,G=null,o={};try{m=window.dbgMulti&&window.dbgMulti();}catch(x){}try{e=window.dbgState();}catch(x){}
+    o.ou=m&&m.on?(m.jeu?(m.jeu.parti?(m.jeu.fini?'mu-fin':'mu-course'):'mu-attente'):'mu-salle'):(e&&e.started?(e.gameOver?'mort':'solo'):'menu');
+    if(e){o.mode=e.mode;o.v=Math.round(e.vA);}
+    try{var T=toile();o.dpr=T?T.width+'x'+T.height:null;}catch(x){}
+    try{var P=window.dbgPiloteQualite();o.pil='K'+P.K+' N'+P.niveau;o.per=P.per;o.vrai=P.vrai;}catch(x){}
+    o.th=window.__ccThermique;return o;}
+  function tour(){var a=pn(),d=a-l;l=a;n++;if(d>pire)pire=d;if(d>45)gros++;
+    if(a-d0>=1000){var o=etat();o.ev='s';o.t=Math.round(a);o.ips=+(n*1000/(a-d0)).toFixed(1);o.pire=Math.round(pire);o.gros=gros;o.js=+(js/n).toFixed(1);dit(o);n=0;pire=0;gros=0;js=0;d0=pn();
+      if(photoA&&o.ou!=='menu'&&++L%photoA===0&&nP<14)photo(o.ou);l=pn();}
+    raf(tour);}
+  raf(tour);
+  function photo(ou){try{var T=toile(),c=document.createElement('canvas'),h=300;c.height=h;c.width=Math.round(h*T.width/T.height);nP++;
+    var f=function(){try{c.getContext('2d').drawImage(T,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',.55);for(var i=0,k=0;i<u.length;i+=3000,k++)console.log('SDEM '+JSON.stringify({ev:'photo',n:nP,k:k,ou:ou,d:u.slice(i,i+3000)}));}catch(e){dit({ev:'photo-ko',m:String(e)});}};
+    prend=f;}catch(e){dit({ev:'photo-ko',m:String(e)});}}
+})();
