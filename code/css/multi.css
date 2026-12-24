@@ -143,6 +143,13 @@ html body.muVerdictOn :is(#hud,#touchCtl,#nitroWrap,#pwrChip,#tSet){opacity:0!im
 html[data-reduced-motion="1"] #multi *{animation:none!important;transition:none!important}
 /* (2026-12-12, session ESTHÉTIQUE, MESURÉ) le choix de la PLAQUE (voitures/plaque.js, plqGuette) s'ouvre sur l'accueil resté DERRIÈRE la salle du Survivant, puis recouvrait toute la course : caché tant qu'on court à plusieurs (il revient après) */
 body.muEnCourse #plq{display:none!important}
+/* (24/12/2026) LE LOGO DU DÉPART SOLO (#launchLogo, boost-depart.js : CASH CAR en grand au milieu, son halo doré) s'allumait aussi au SURVIVANT : une fraction de seconde par-dessus
+   « EN ATTENTE DES AUTRES » et la grille, avant que le titre SURVIVANT ne le remplace. Ce mode a son titre à lui. */
+html body.muEnCourse #launchLogo,html body.muEnCourse #launchGlow{display:none!important}
+/* (24/12/2026) L'ÉCRAN DE CHARGEMENT D'UNE SALLE est vitré : il laisse voir la grille, une fois la piste bâtie. Avant, c'est l'ACCUEIL qu'on voyait derrière « CONSTRUCTION DE LA
+   PISTE » (le logo, la caisse, GARAGE, ACHAT) : opaque tant que la partie n'est pas en place. Et la nitro ne dépasse plus sous la liste des pilotes. */
+body.muAttend:not(.muEnCourse) #multi #muCharge{background:linear-gradient(180deg,#14102a 0,#0c0a1c 60%,#080613 100%)}
+html body.muAttend #touchCtl,html body.muAttend #pcTouches{opacity:0!important;visibility:hidden!important}
 /* (2026-12-12, session ÉCRANS) un panneau ouvert passe AU-DESSUS des étiquettes des autres voitures et de l'habillage du départ (#muEtiq, #muDepart, plus bas dans la page) */
 #multi .muP{z-index:5}
 /* le chargement d'une salle privée : la carte et la grille des pilotes (multi-depart.js : D.charge) sous le titre */

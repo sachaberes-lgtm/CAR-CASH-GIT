@@ -490,6 +490,17 @@ const SHB_GRAND=IMG_TEL?720:1200; /* (2026-12-10, passe debug Vercel) L'OFFRE NE
 function shBoiteVt(){return typeof VITM!=='undefined'&&VITM.on;}
 function shBoiteCle(i,big){return shBoiteVt()?vitrineCle(i,false,carOwned(i),big?SHB_GRAND:0):i;} /* la clé de l'image de la boîte dans PHOTO.cache (une caisse À TOI : sa vitrine « sortie de sa boîte ») */
 function shBoiteImg(i,big){const u=PHOTO.cache[shBoiteCle(i,big)];return u?'<img class="shBxI" src="'+u+'" alt="" draggable="false">':'';}
+/* (24/12/2026, grande optimisation) LA VITRINE N'EST PLUS VIDE EN ATTENDANT SA BOÎTE. MESURÉ : à la 1re ouverture de la page ACHAT, les socles restaient vides plus de 5 s (la boîte de verre se rend
+   sur place, et elle attend au guichet que la puce ait fini ses programmes), l'offre à la une la dernière — sur la page qui vend. La PHOTO LIVRÉE de la caisse (photos-livrees.js, un petit fichier déjà
+   dans l'app) se pose tout de suite sur le socle ; la boîte la remplace en fondu quand elle arrive (.shBxA, achat-boites.css). `?sans=vitrineattend` = avant. */
+const SHB_ATT=!/[?&]sans=[^&]*vitrineattend/.test(location.search);
+function shopAttend(){if(!SHB_ATT||!shBoiteVt())return;const sc=document.getElementById('mShop');if(!sc)return;
+  sc.querySelectorAll('[data-car] .shBx:not(.vt)').forEach(function(b){const c=b.closest('[data-car]'),i=c?+c.getAttribute('data-car'):-1,big=b.classList.contains('big');if(!(i>=0)||b.querySelector('.shBxA'))return;
+    const photo=function(){const pose=function(u){if(!u||!b.isConnected||b.classList.contains('vt'))return;const im=document.createElement('img');im.className='shBxA';im.alt='';im.draggable=false;im.onload=function(){b.classList.add('at');};b.appendChild(im);im.src=u;};
+      if(PHOTO.cache[i])pose(PHOTO.cache[i]);else if(photoLivree(i))photoLivreeVa(i,pose);};
+    if(!vitLivree(i,false,VTLIV.larg)){photo();return;} /* la boîte LIVRÉE (photos-livrees.js) d'abord ; pas livrée ou pas lue : la photo de la caisse sur son socle */
+    vitLivreeVa(i,false,vitrineCle(i,false,false,big?VTLIV.larg:0),function(u){if(!u){photo();return;}if(!b.isConnected||b.querySelector('.shBxI'))return;
+      const im=document.createElement('img');im.className='shBxI';im.alt='';im.draggable=false;im.onload=function(){b.classList.add('vt');};b.appendChild(im);im.src=u;});});}
 function shopRender(){
   const une=document.getElementById('shUne'),gr=document.getElementById('shGrille');if(!une||!gr)return;
   let hU='',hG='',n=0;
@@ -508,5 +519,6 @@ function shopRender(){
       +'<span class="shBxPl"><b class="shBxN'+(lg?' lg':'')+'">'+nom+'</b>'+(i===chatPackI()&&!a?'<i class="shBxArc">'+insec(sansAcc(TR('+ TRAÎNÉE ARC-EN-CIEL')))+'</i>':'')
       +'<span class="shBxP">'+px+'</span></span></div>';});
   une.innerHTML=hU;gr.innerHTML=hG;if(!hU)une.removeAttribute('data-car');
+  shopAttend();
   {const ms=document.getElementById('mShop');if(ms)ms.classList.toggle('sansUne',!hU);} /* (2026-11-13, passe des détails) plus d'offre à la une (le CHAT POP-TART n'est plus en vente) : couché, les légendaires prennent toute la largeur (finition-ecrans.css) */
 }

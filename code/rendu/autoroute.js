@@ -185,7 +185,7 @@ function arZoneMat(P,ilot){ /* les chevrons de l'îlot (blancs) ou les sillons d
   m.onBeforeCompile=function(sh){sh.uniforms.uArC={value:col};sh.uniforms.uArTrav=AR_U.uTrav;sh.uniforms.uArNuit=AR_U.uNuit;
     sh.vertexShader='attribute vec4 aI;varying highp vec4 vArI;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvArI=aI;');
     sh.fragmentShader='uniform vec3 uArC;uniform float uArTrav,uArNuit;varying highp vec4 vArI;\n'+AR_GLSL_F+sh.fragmentShader.replace('#include <color_fragment>',ilot?
-      '{float xm=vArI.x*vArI.y;highp float t=(vArI.z-abs(xm))/7.;float c=arPulse(t,0.,.07,max(fwidth(t),uArTrav/7.));'+ /* des chevrons à 45°, la pointe vers la caisse */
+      '{float xm=vArI.x*vArI.y;highp float t=(vArI.z-abs(xm))/7.;float c=arPulse(t,0.,.07,max(fwidth(t),uArTrav/7.))'+(/[?&]sans=[^&]*chevronpres/.test(location.search)?'':'*(1.-.8*smoothstep(1.4,3.6,uArTrav)*(1.-smoothstep(12.,55.,1./gl_FragCoord.w)))')+';'+ /* (24/12/2026) ?sans=chevronpres : voir arpMotifMat */ /* des chevrons à 45°, la pointe vers la caisse */
       'diffuseColor=vec4(uArC*(1.-.4*uArNuit),c*vArI.w*(.84+.16*arH(floor(t))));}':
       '{highp float t=vArI.z/.55;float c=arPulse(t,0.,.5,max(fwidth(t),uArTrav/.55));diffuseColor=vec4(uArC,c*vArI.w);}');};
   m.customProgramCacheKey=function(){return ilot?'arIlot':'arGronde';};

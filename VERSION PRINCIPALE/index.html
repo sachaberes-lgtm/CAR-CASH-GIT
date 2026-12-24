@@ -12378,6 +12378,11 @@ html #mShop .shGrille .shCase.shBoite{display:flex;flex-direction:column;gap:0;p
 #mShop .shBx::after{content:"";position:absolute;left:16%;width:68%;bottom:13%;height:15%;border-radius:2px;transform:skewX(-14deg);pointer-events:none;
   background:linear-gradient(180deg,#2a2e38,#0b0c10);box-shadow:0 0 0 1px color-mix(in srgb,var(--rc) 40%,transparent);transition:opacity .2s;animation:shAtt 1.1s var(--ease) infinite alternate}
 #mShop .shBx.vt::after{opacity:0;animation:none}
+/* (24/12/2026) la photo livrée de la caisse, posée sur le socle en attendant sa boîte de verre ; elle s'efface sous la boîte qui arrive */
+#mShop .shBx .shBxA{position:absolute;left:9%;bottom:-5%;width:82%;height:auto;aspect-ratio:720/440;object-fit:contain;z-index:1;pointer-events:none;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .18s ease-out}
+#mShop .shBx.at .shBxA{opacity:1}
+#mShop .shBx.vt .shBxA{opacity:0;transition-delay:.14s}
+#mShop .shBx.at::after{animation:none}
 
 /* LA PLAQUE : le nom (deux lignes au plus), puis le prix, posé en bas ; le filet du dessous à la couleur de la rareté */
 #mShop .shBxPl{position:relative;flex:1;display:flex;flex-direction:column;gap:6px;padding:8px 2px 0;background:none;box-shadow:none}
@@ -12659,10 +12664,12 @@ html #mShop .shGrille .shBxP{align-self:center;margin-top:0;padding:0;font-size:
 html #mShop .shGrille .shBxN{min-height:0;text-align:center;font-size:10px}
 html #mShop .shGrille .shBoite.aToi .shBxP{background:none;box-shadow:none}
 html #mShop .shUneBoite .shUneBas{justify-content:center;gap:22px}
+html #mShop .shUneBoite .shUneBas :is(s,em){white-space:nowrap} /* (24/12/2026) iPhone 8 couché : « 0,99 € » se coupait en deux, le € seul à la ligne */
+@media (orientation:landscape) and (max-width:740px){html #mShop .shUneBoite .shUneBas{gap:12px;flex-wrap:nowrap}html #mShop .shUneBoite .shUneBas em{font-size:var(--f5,20px)}html #mShop .shUneBoite .shUneBas .shBtn{padding-left:10px;padding-right:10px}}
 html #mShop .shUneBoite .shUneTx{text-align:center;align-items:center}
 /* l'offre à la une : sans cadre */
 html #mShop #shUne{background:none;clip-path:none;padding:0;box-shadow:none}
-html #mShop #shUne .shUneCadre{background:none;clip-path:none;box-shadow:none;padding:4px 0 0}
+html #mShop #shUne .shUneCadre{background:none;clip-path:none;box-shadow:none;padding:4px 0 0;overflow:visible} /* (24/12/2026) le cadre n'existe plus : il rognait encore le coin penché d'ACHETER et du bandeau de l'offre */
 html #mShop .shUneBoite .shBx.big{background:none}
 html #mShop .shUneBoite .shBx.big::before{opacity:.55}
 @media (orientation:landscape) and (max-height:540px){html #mShop>.shGrille{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -13510,6 +13517,13 @@ html body.muVerdictOn :is(#hud,#touchCtl,#nitroWrap,#pwrChip,#tSet){opacity:0!im
 html[data-reduced-motion="1"] #multi *{animation:none!important;transition:none!important}
 /* (2026-12-12, session ESTHÉTIQUE, MESURÉ) le choix de la PLAQUE (voitures/plaque.js, plqGuette) s'ouvre sur l'accueil resté DERRIÈRE la salle du Survivant, puis recouvrait toute la course : caché tant qu'on court à plusieurs (il revient après) */
 body.muEnCourse #plq{display:none!important}
+/* (24/12/2026) LE LOGO DU DÉPART SOLO (#launchLogo, boost-depart.js : CASH CAR en grand au milieu, son halo doré) s'allumait aussi au SURVIVANT : une fraction de seconde par-dessus
+   « EN ATTENTE DES AUTRES » et la grille, avant que le titre SURVIVANT ne le remplace. Ce mode a son titre à lui. */
+html body.muEnCourse #launchLogo,html body.muEnCourse #launchGlow{display:none!important}
+/* (24/12/2026) L'ÉCRAN DE CHARGEMENT D'UNE SALLE est vitré : il laisse voir la grille, une fois la piste bâtie. Avant, c'est l'ACCUEIL qu'on voyait derrière « CONSTRUCTION DE LA
+   PISTE » (le logo, la caisse, GARAGE, ACHAT) : opaque tant que la partie n'est pas en place. Et la nitro ne dépasse plus sous la liste des pilotes. */
+body.muAttend:not(.muEnCourse) #multi #muCharge{background:linear-gradient(180deg,#14102a 0,#0c0a1c 60%,#080613 100%)}
+html body.muAttend #touchCtl,html body.muAttend #pcTouches{opacity:0!important;visibility:hidden!important}
 /* (2026-12-12, session ÉCRANS) un panneau ouvert passe AU-DESSUS des étiquettes des autres voitures et de l'habillage du départ (#muEtiq, #muDepart, plus bas dans la page) */
 #multi .muP{z-index:5}
 /* le chargement d'une salle privée : la carte et la grille des pilotes (multi-depart.js : D.charge) sous le titre */
@@ -20045,6 +20059,11 @@ N8_U.uLav={value:new THREE.Vector3(.72,.78,.97)}; // (2026-10-14, passe graphism
    route qui se tord), on ne voyait plus que ça. Le bord devient une TRAME ordonnée (Bayer 4 × 4) : chaque fragment est opaque ou jeté — l'ordre
    de dessin ne compte plus. Les nuages en instances seulement (le nuage du titre garde son fondu). `?nuages=fondus` = avant. */
 const N8_TRAME=!/[?&]nuages=fondus\b/.test(location.search);
+/* (24/12/2026, grande optimisation, Sacha : « des petits bugs de lumière, des visuels ») LE NUAGE LOINTAIN SE DISSOUT DANS LE CIEL, IL NE DEVIENT PLUS UNE SILHOUETTE. Par temps bouché la brume finit
+   près (orage 660 m, pluie 1,9 km) et elle a SA couleur, qui n'est pas celle du ciel derrière : un nuage passé la moitié de la brume était un aplat bleu vif (orage) ou rouge (pluie), sans aucun
+   relief, collé sur un ciel lilas ; et il disparaissait d'un coup en passant derrière elle (rendu/brume-loin.js). Il perd maintenant ses points (la trame) à mesure que la brume le mange :
+   plus rien au moment où il serait un aplat. Des points jetés, donc moins de travail pour la puce. Rien ne change quand la brume finit au-delà de 2,6 km (tous les beaux temps). `?sans=nubrume` = avant. */
+const N8_BRUME=/[?&]sans=[^&]*nubrume/.test(location.search)?'':['#ifdef USE_FOG','  a*=1.-smoothstep(.42,.82,smoothstep(fogNear,fogFar,fogDepth))*(1.-smoothstep(2000.,2600.,fogFar));','#endif'].join('\n');
 function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
   const U=THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);for(const k in N8_U)U[k]=N8_U[k];
   U.uSunC.value=sun.color;U.uSky.value=hemi.color;U.uGnd.value=hemi.groundColor;
@@ -20107,6 +20126,7 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       '  float a=(1.-pow(fr,6.)*.45*uK.w*(1.-pn))*uFondu*(1.-min(1.,uDed*1.7)*(1.-smoothstep(18.,55.,dd)));', /* (2026-11-15) DEDANS un grand nuage, les dalles du corps à moins de 18-55 m (ce qui reste entre les trouées : des planches blanches à arêtes droites, photographiées) se dissolvent dans la trame ; uDed = 0 ailleurs : a inchangé */
       ...(N8_VAP?['  col*=mix(1.,.955+.09*nz,kq*uVapK.y*(1.-e9));','  a*=mix(1.,smoothstep(e9*.9-.15,e9*.9+.15,nz),e9*uVapK.x);']:[]), /* (coton-blanc) le grain du cœur (±4,5 %), puis le bord qui s effiloche : plus on va vers la silhouette, plus la vapeur doit être dense pour rester */
       N8_VAP?'  a*=1.-tr9*tr9*clamp(.3+nz,0.,1.);':'  a*=1.-tr9*tr9*.8;',                              /* (2026-11-14) … et s effiloche */
+      N8_BRUME,
       '#ifdef NUAGE8_INST',
       '  a*=uMood.x*smoothstep(uNearF.x,uNearF.y,length(vW-cameraPosition));',
       ...(N8_TRAME?['  {vec2 q9=floor(gl_FragCoord.xy),h9=floor(q9*.5);float b9=fract(h9.x*.5+h9.y*h9.y*.75)*.25+fract(q9.x*.5+q9.y*q9.y*.75);if(uIgn>.5)b9=fract(52.9829189*fract(dot(q9,vec2(.06711056,.00583715))))*.9375;if(a<=b9+.03125||(vNvF<0.?-vNvF<=b9+.03125:vNvF>b9+.03125))discard;a=1.;}']:['  a*=vNvF<0.?-vNvF:1.-vNvF;']), /* (2026-10-15 soir) LE BORD EN TRAME : opaque ou rien (voir N8_TRAME) */ /* (2026-10-18, LE FONDU) la v8 (part ≥ 0) cède ces points-là ; le corps rentré d'un fantôme (part < 0) les prend */
@@ -20200,7 +20220,7 @@ function nuVitVS(k){ // k : 0 écailles · 1 cœur · 2 peau
     '#ifdef USE_INSTANCING_COLOR','  vT=instanceColor;','#endif',
     '  vA=color;vPh=fract(ph*3.7);vec4 wp=modelMatrix*vec4(tr,1.);vW=wp.xyz;vN=normalize(mat3(modelMatrix)*nn);',...(k===0?['  vG=normalize(mat3(modelMatrix)*gg);']:[]),
     '  vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');}
-const NV_TRAME=['#ifdef NUAGE8_INST','  a*=smoothstep(uNearF.x,uNearF.y,length(vW-cameraPosition));','#endif',
+const NV_TRAME=[N8_BRUME,'#ifdef NUAGE8_INST','  a*=smoothstep(uNearF.x,uNearF.y,length(vW-cameraPosition));','#endif',
   '  {vec2 q9=floor(gl_FragCoord.xy),h9=floor(q9*.5);float b9=fract(h9.x*.5+h9.y*h9.y*.75)*.25+fract(q9.x*.5+q9.y*q9.y*.75);if(a<=b9+.03125)discard;}'].join('\n'); // opaque ou jeté (la trame de la v8 : l ordre de dessin ne compte pas)
 function nuVitFS(k){
   const tete=['#include <common>','#include <fog_pars_fragment>',nuVitGLSL(),'varying vec3 vN,vW,vA,vT;varying float vPh,vNvF;',...(k===0?['varying vec3 vG,vL;varying float vH;']:[])];
@@ -20218,7 +20238,7 @@ function nuVitFS(k){
   return tete.concat(['void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);float fr,lit;vec3 base=n8lum(N,V,vA,vT,fr,lit);',
     '  vec3 rf=reflect(-V,N),sky=mix(uGnd*.85,uSky*1.15,smoothstep(-.3,.5,rf.y));float sc=n8onde(vA.b,vPh);',
     '  vec3 col=mix(base,sky,.18*fr)+uSunC*pow(max(dot(rf,uSunW),0.),220.)*1.6+(.5+.5*cos(6.2832*(fr*1.4+vW.y*.004+vec3(0.,.33,.67))))*fr*.05+n8glow()*sc*.25;', // le ciel au bord, l éclat, le film irisé
-    '  float a=min(1.,mix(uCoqA0,uCoqA1,pow(fr,1.5))*(1.-uBordC*.55*smoothstep(.8,1.,fr))+sc*.1)*uFondu*vNvF;',
+    '  float a=min(1.,mix(uCoqA0,uCoqA1,pow(fr,1.5))*(1.-uBordC*.55*smoothstep(.8,1.,fr))+sc*.1)*uFondu*vNvF;',N8_BRUME,
     '#ifdef NUAGE8_INST','  a*=smoothstep(uNearF.x,uNearF.y,length(vW-cameraPosition));','#endif',
     '  gl_FragColor=vec4(col,a);','#include <fog_fragment>','}']).join('\n');}
 /* (2026-10-18, Léo : « le même rendu avec moins de RAM ») LES FANTÔMES EN TEXTURE (`NUF_TEX`, WebGL2) : MESURÉ, les cubes fantômes coûtaient
@@ -20254,7 +20274,7 @@ function nuFantFS(){return ['#include <common>','#include <fog_pars_fragment>',n
   '  col*=mix(vec3(1.),mix(froid,chaud,smoothstep(.12,.62,lit)),uPeint)*1.05;col*=.95+.1*fract(r*7.3);',
   '  vec2 e=abs(vUv);float ed=max(e.x,e.y);col*=(1.-.14*smoothstep(.55,1.,ed))*(1.+.035*(vUv.y-vUv.x));',  // le cube minuscule : un biseau, la lumière d en haut
   '  float sc=n8onde(vA.b,vPh);col+=n8glow()*sc*.2;',
-  '  float a=vQ.y*uFant*uFondu*(1.-smoothstep(.88,1.,ed));',
+  '  float a=vQ.y*uFant*uFondu*(1.-smoothstep(.88,1.,ed));',N8_BRUME,
   '#ifdef NUAGE8_INST','  a*=smoothstep(uNearF.x,uNearF.y,length(vW-cameraPosition));','#endif',
   '  if(a<.004)discard;gl_FragColor=vec4(col,a);','#include <fog_fragment>','}'].join('\n');}
 /* (2026-10-24, passe perf 3e tour) LES FANTÔMES CONVERTIS DANS LE TRAVAILLEUR : la toile des cubes fantômes (3 texels demi-précision par cube,
@@ -25168,7 +25188,7 @@ function arZoneMat(P,ilot){ /* les chevrons de l'îlot (blancs) ou les sillons d
   m.onBeforeCompile=function(sh){sh.uniforms.uArC={value:col};sh.uniforms.uArTrav=AR_U.uTrav;sh.uniforms.uArNuit=AR_U.uNuit;
     sh.vertexShader='attribute vec4 aI;varying highp vec4 vArI;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvArI=aI;');
     sh.fragmentShader='uniform vec3 uArC;uniform float uArTrav,uArNuit;varying highp vec4 vArI;\n'+AR_GLSL_F+sh.fragmentShader.replace('#include <color_fragment>',ilot?
-      '{float xm=vArI.x*vArI.y;highp float t=(vArI.z-abs(xm))/7.;float c=arPulse(t,0.,.07,max(fwidth(t),uArTrav/7.));'+ /* des chevrons à 45°, la pointe vers la caisse */
+      '{float xm=vArI.x*vArI.y;highp float t=(vArI.z-abs(xm))/7.;float c=arPulse(t,0.,.07,max(fwidth(t),uArTrav/7.))'+(/[?&]sans=[^&]*chevronpres/.test(location.search)?'':'*(1.-.8*smoothstep(1.4,3.6,uArTrav)*(1.-smoothstep(12.,55.,1./gl_FragCoord.w)))')+';'+ /* (24/12/2026) ?sans=chevronpres : voir arpMotifMat */ /* des chevrons à 45°, la pointe vers la caisse */
       'diffuseColor=vec4(uArC*(1.-.4*uArNuit),c*vArI.w*(.84+.16*arH(floor(t))));}':
       '{highp float t=vArI.z/.55;float c=arPulse(t,0.,.5,max(fwidth(t),uArTrav/.55));diffuseColor=vec4(uArC,c*vArI.w);}');};
   m.customProgramCacheKey=function(){return ilot?'arIlot':'arGronde';};
@@ -25460,6 +25480,7 @@ function arpMotifMat(){ /* chevrons et hachures : aI = (travers ±1, demi-largeu
     sh.vertexShader='attribute vec4 aI;attribute vec4 aC;attribute vec4 aZ;varying highp vec4 vArI;varying vec4 vArC;varying vec4 vArZ;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvArI=aI;vArC=aC;vArZ=aZ;');
     sh.fragmentShader='uniform float uArTrav,uArNuit;varying highp vec4 vArI;varying vec4 vArC;varying vec4 vArZ;\n'+AR_GLSL_F+sh.fragmentShader.replace('#include <color_fragment>',
       '{float xm=vArI.x*vArI.y;highp float t=(vArI.z-(vArZ.x<.5?abs(xm):xm)*vArZ.w)/vArZ.y;float c=arPulse(t,0.,vArZ.z/vArZ.y,max(fwidth(t),uArTrav/vArZ.y));'+
+      (/[?&]sans=[^&]*chevronpres/.test(location.search)?'':'c*=1.-.8*smoothstep(1.4,3.6,uArTrav)*(1.-smoothstep(12.,55.,1./gl_FragCoord.w));')+ /* (24/12/2026, grande optimisation, Sacha : « des petits bugs de lumière ») VU au détecteur d'éclairs : à pleine vitesse, un chevron de 15 m de long ne reste que 2 ou 3 images devant la caisse, un grand triangle clair qui apparaît et disparaît. De près et vite, il s'efface ; au loin et à allure normale, rien ne change. `?sans=chevronpres` */
       'float e=1.-smoothstep(1.-1.5*fwidth(vArI.x),1.,abs(vArI.x));'+ /* les rives du motif, sans escalier */
       'diffuseColor=vec4(vArC.rgb*(1.-.4*uArNuit),c*e*vArI.w*(.84+.16*arH(floor(t))));}');};
   m.customProgramCacheKey=function(){return 'arpMotif';};return m;}
@@ -53605,7 +53626,7 @@ W:{g:'l',c:0xfff3d6},L:{g:'l',c:0xff1f2e},O:{g:'l',c:0xffa21a}});
       const m=new THREE.Mesh(em.geometry,em2);m.position.set(q[0],q[1],q[2]);m.renderOrder=3;
       m.userData.ph=et.length*2.39;m.userData.r=1.3+(et.length*.37)%1.1;m.userData.s=.8+(et.length%3)*.25;eg.add(m);et.push(m);}
     if(typeof BLING==='object'&&BLING)BLING.s=et;
-    return {hl:[.78,.44,2.34],tl:[.78,.86,-2.28],wx:.82,wzF:ZF,wzR:-ZR,pots:[[.11,.31,-2.32],[-.11,.31,-2.32]],
+    return {plq:{y:.985,z:-2.25},hl:[.78,.44,2.34],tl:[.78,.86,-2.28],wx:.82,wzF:ZF,wzR:-ZR,pots:[[.11,.31,-2.32],[-.11,.31,-2.32]],
             lpw:{R:R,w:.26,style:'multi',n:10,jante:0xd8f3ff,accent:0xd8f3ff,pneu:0x0e1a24}};
   },
 /* LA FOURNAISE (2026-10-10, Léo : « une voiture FLAMME — vas-y dur ; une autre technique ; une forme de voiture originale, associée au feu »
@@ -62632,7 +62653,7 @@ function carDejaBatie(spec){if(!CAISSE_GARDEE||(SHCH&&SHCH.on)||!buildCar._sig||
      tôle la plus reculée, hors verre, hors feux et hors néons ; on garde la hauteur la plus proche de celle d'une vraie plaque (40 % de la
      caisse derrière, 30 % devant), où la surface fait face et où deux rayons de côté retrouvent la tôle (la plaque ne pend pas dans le vide).
      Elle s'y colle, penchée comme la tôle (`plqCherche`). Le résultat se garde par caisse (`PLQ.pos`) : la rafale de photos du garage ne
-     relance pas les rayons. Un gabarit peut trancher : `plq:0` dans sa fiche d'ancrages (pas de plaque).
+     relance pas les rayons. Un gabarit peut trancher : `plq:0` dans sa fiche d'ancrages (pas de plaque), ou `plq:{y,z}` (sa place).
    · UNE toile, UNE texture, DEUX matières partagées par toutes les caisses (la face peinte, le cadre) : changer la plaque repeint la toile
      (`needsUpdate`) ; aucune matière ne naît, aucun programme ne se compile en course. buildCar ne les libère jamais (`userData.plq`).
    · LE PROFIL (`profOuvre`, le petit TROPHÉE du garage) : la plaque en grand, CHANGER MA PLAQUE, et les chiffres du compte (temps de jeu,
@@ -62819,7 +62840,9 @@ function plqCherche(sd,W9,H9,L9,y0,pw,exclus,verre){
     const z=sd<0?Math.min(c.h.q.z,g.q.z,dr.q.z):Math.max(c.h.q.z,g.q.z,dr.q.z);
     return {y:c.y,z:z,ny:c.h.ny,nz:c.h.nz,src:souple?'souple':'rayons'};}
   if(C.length)return {y:C[0].y,z:C[0].h.q.z,ny:C[0].h.ny,nz:C[0].h.nz,src:'centre'}; // aucune hauteur assez large : la meilleure au centre
-  const b=new THREE.Box3();for(const m of cib)b.expandByObject(m);if(!b.isEmpty())b.applyMatrix4(Mi); // rien de franc : au ras de la boîte de la caisse
+  /* rien de franc : au ras de la boîte de la caisse. (24/12/2026) la boîte se mesure DANS LE REPÈRE DE LA CAISSE : prise dans celui du monde puis ramenée, elle gonflait avec
+     l'angle de la caisse au moment où on la bâtit (le menu la tourne) — la plaque de L'ICEBERG flottait 1,4 m derrière elle, au menu, au garage et en course */
+  const b=new THREE.Box3(),b1=new THREE.Box3(),M1=new THREE.Matrix4();for(const m of cib){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();if(m.geometry.boundingBox.isEmpty())continue;b.union(b1.copy(m.geometry.boundingBox).applyMatrix4(M1.multiplyMatrices(Mi,m.matrixWorld)));}
   return {y:y0+H9*f0,z:b.isEmpty()?sd*L9/2:(sd<0?b.min.z:b.max.z),ny:0,nz:sd,src:'boite'};}
 /* LA PLAQUE DÉJÀ DESSINÉE (17/10, LES POUPES REFAITES) : des gabarits refaits posent une plaque blanche éclairée dans leur pare-chocs
    (une boîte du kit en famille `l`, presque blanche, quatre fois plus large que haute, au milieu). La nôtre se pose PILE dessus, un peu
@@ -62834,7 +62857,7 @@ function plqPose(lvl,A,W9,H9,L9,y0,exclus,verre,prims){ // appelée par buildCar
   const pw=Math.max(.5,Math.min(.64,W9*.32)),ph=pw*.25;
   carGroup.updateMatrixWorld(true);
   let P=PLQ.pos[lvl];
-  if(!P||P.L!==L9||P.W!==W9){const t9=performance.now();P=PLQ.pos[lvl]={L:L9,W:W9,ar:plqDessinee(-1,prims)||plqCherche(-1,W9,H9,L9,y0,pw,exclus,verre)};P.ms=Math.round((performance.now()-t9)*10)/10;} // `ms` : le prix des rayons (dbgPlaque('pos'))
+  if(!P||P.L!==L9||P.W!==W9){const t9=performance.now();P=PLQ.pos[lvl]={L:L9,W:W9,ar:(A&&A.plq&&A.plq.y?{y:A.plq.y,z:A.plq.z,ny:0,nz:-1,src:'fiche'}:null)||plqDessinee(-1,prims)||plqCherche(-1,W9,H9,L9,y0,pw,exclus,verre)};P.ms=Math.round((performance.now()-t9)*10)/10;} // `ms` : le prix des rayons (dbgPlaque('pos'))
   for(const sd of [-1]){const q=P.ar;if(!q)continue; // (2026-10-17, Sacha : « pas de plaque d'immatriculation à l'avant ») : l'arrière seul — plus de rayons tirés vers le nez
     const a=Math.max(-.3,Math.min(.7,Math.atan2(q.ny,Math.abs(q.nz)||1e-3))); // la pente de la tôle (vers le haut = la plaque regarde un peu le ciel)
     const nx9=0,ny9=Math.sin(a),nz9=sd*Math.cos(a);
@@ -67419,8 +67442,9 @@ function phdbAttend(){return !PHDB.lu&&(!PHDB.t0||performance.now()-PHDB.t0<4000
 function phdbEcrit(ck,b,sig){if(!PHDB.db||!b)return;try{PHDB.db.transaction('p','readwrite').objectStore('p').put({s:sig,b:b},String(ck));}catch(e){}}
 setTimeout(function(){try{phdbOuvre();}catch(e){}},700);
 // une photo de STUDIO : ailes de vol rentrées, ni halos, ni flaques de phares, ni plumes de réacteur — la carrosserie, les roues, point
+const GLACE_PHOTO=!/[?&]sans=[^&]*glacephoto/.test(location.search); /* (24/12/2026) L'ICEBERG ÉTAIT PHOTOGRAPHIÉ SANS SA GLACE : le ménage retire les halos et les effets transparents, et sa carrosserie est un maillage transparent (matière `ice`, gamme-6.js) — il ne restait que la neige, les roues et le plancher, à la boutique comme sur l'offre de l'hiver. `?sans=glacephoto` = avant */
 function photoPropre(){if(carWingL){carWingL.visible=false;carWingR.visible=false;}
-  carGroup.traverse(o=>{if(o.isSprite||(o.isMesh&&!(o.userData&&o.userData.lp)&&o.material&&(o.material.transparent||o.material.blending===THREE.AdditiveBlending)))o.visible=false;});}
+  carGroup.traverse(o=>{if(o.isSprite||(o.isMesh&&!(o.userData&&o.userData.lp)&&o.material&&!(o.material.userData&&o.material.userData.g==='ice'&&GLACE_PHOTO)&&(o.material.transparent||o.material.blending===THREE.AdditiveBlending)))o.visible=false;});}
 /* LE STUDIO PHOTO v2 (2026-09-30, Sacha, capture de la boutique : « pourquoi ces photos sont aussi moches ») — MESURÉ sur l'ancien : la caisse
    était tournée PILE face à l'objectif (rotation .72 pour une caméra à .70 d'azimut : on la voyait de face, écrasée), photographiée en
    360 × 220 puis affichée deux fois plus grand sur un écran Retina (flou, escaliers), sous une ambiance à 1,25 et une clé à 1,3 que la
@@ -67923,6 +67947,17 @@ const SHB_GRAND=IMG_TEL?720:1200; /* (2026-12-10, passe debug Vercel) L'OFFRE NE
 function shBoiteVt(){return typeof VITM!=='undefined'&&VITM.on;}
 function shBoiteCle(i,big){return shBoiteVt()?vitrineCle(i,false,carOwned(i),big?SHB_GRAND:0):i;} /* la clé de l'image de la boîte dans PHOTO.cache (une caisse À TOI : sa vitrine « sortie de sa boîte ») */
 function shBoiteImg(i,big){const u=PHOTO.cache[shBoiteCle(i,big)];return u?'<img class="shBxI" src="'+u+'" alt="" draggable="false">':'';}
+/* (24/12/2026, grande optimisation) LA VITRINE N'EST PLUS VIDE EN ATTENDANT SA BOÎTE. MESURÉ : à la 1re ouverture de la page ACHAT, les socles restaient vides plus de 5 s (la boîte de verre se rend
+   sur place, et elle attend au guichet que la puce ait fini ses programmes), l'offre à la une la dernière — sur la page qui vend. La PHOTO LIVRÉE de la caisse (photos-livrees.js, un petit fichier déjà
+   dans l'app) se pose tout de suite sur le socle ; la boîte la remplace en fondu quand elle arrive (.shBxA, achat-boites.css). `?sans=vitrineattend` = avant. */
+const SHB_ATT=!/[?&]sans=[^&]*vitrineattend/.test(location.search);
+function shopAttend(){if(!SHB_ATT||!shBoiteVt())return;const sc=document.getElementById('mShop');if(!sc)return;
+  sc.querySelectorAll('[data-car] .shBx:not(.vt)').forEach(function(b){const c=b.closest('[data-car]'),i=c?+c.getAttribute('data-car'):-1,big=b.classList.contains('big');if(!(i>=0)||b.querySelector('.shBxA'))return;
+    const photo=function(){const pose=function(u){if(!u||!b.isConnected||b.classList.contains('vt'))return;const im=document.createElement('img');im.className='shBxA';im.alt='';im.draggable=false;im.onload=function(){b.classList.add('at');};b.appendChild(im);im.src=u;};
+      if(PHOTO.cache[i])pose(PHOTO.cache[i]);else if(photoLivree(i))photoLivreeVa(i,pose);};
+    if(!vitLivree(i,false,VTLIV.larg)){photo();return;} /* la boîte LIVRÉE (photos-livrees.js) d'abord ; pas livrée ou pas lue : la photo de la caisse sur son socle */
+    vitLivreeVa(i,false,vitrineCle(i,false,false,big?VTLIV.larg:0),function(u){if(!u){photo();return;}if(!b.isConnected||b.querySelector('.shBxI'))return;
+      const im=document.createElement('img');im.className='shBxI';im.alt='';im.draggable=false;im.onload=function(){b.classList.add('vt');};b.appendChild(im);im.src=u;});});}
 function shopRender(){
   const une=document.getElementById('shUne'),gr=document.getElementById('shGrille');if(!une||!gr)return;
   let hU='',hG='',n=0;
@@ -67941,6 +67976,7 @@ function shopRender(){
       +'<span class="shBxPl"><b class="shBxN'+(lg?' lg':'')+'">'+nom+'</b>'+(i===chatPackI()&&!a?'<i class="shBxArc">'+insec(sansAcc(TR('+ TRAÎNÉE ARC-EN-CIEL')))+'</i>':'')
       +'<span class="shBxP">'+px+'</span></span></div>';});
   une.innerHTML=hU;gr.innerHTML=hG;if(!hU)une.removeAttribute('data-car');
+  shopAttend();
   {const ms=document.getElementById('mShop');if(ms)ms.classList.toggle('sansUne',!hU);} /* (2026-11-13, passe des détails) plus d'offre à la une (le CHAT POP-TART n'est plus en vente) : couché, les légendaires prennent toute la largeur (finition-ecrans.css) */
 }
 /* ===== LES PHOTOS LIVRÉES AVEC LE JEU (24/12/2026, grande optimisation, Sacha : « il y a des freezes quand on a des récompenses ») =====
@@ -67952,7 +67988,7 @@ function shopRender(){
    publiée, allégée, donne la même). Une caisse retouchée ou neuve n'a plus la bonne signature : le jeu reprend sa photo comme avant, jusqu'à ce qu'on relance
    l'outil. Un fichier absent ou un réseau coupé : pareil. Les photos en HABIT (peinture, ailes), les vitrines et les poses de la ronde ne changent pas.
    `?sans=photoslivrees` : comme avant. `dbgPhotosLivrees()` : qui est servie, qui ne l'est plus. */
-const PHOTOS_LIVREES={/*@PHOTOS@*/0:'1et7des',1:'ucllcr',4:'1ljmtxm',5:'1lkttud',7:'1f3ete0',8:'1avgqrc',11:'1venjik',15:'ka8b0m',18:'hy0wi2',26:'13h6byi',31:'1yjyyvc',32:'nwvfgi',33:'1aacy4m',39:'wdqqli',40:'18yey6u',42:'68gtem',43:'1w78gqi',47:'1qmbny',48:'1jguk51',49:'10ozqje',52:'xur8e5',54:'h48cl4',55:'1cu7a1t',56:'mhps8k',57:'1fsx13f',58:'1chcpeo',59:'5xvfuu',60:'ruiita',61:'1bn71aq',62:'ve5bsi',64:'1h8wmvv',68:'5bkgin',69:'2jgto4',70:'70vu7b',72:'16ddcn6',76:'1j17gdi',83:'m9gomh',84:'8vbclh',85:'1v5gd64',87:'6jiaeo',89:'1j3vyxk',90:'1b8ewvk',91:'1qg9nac',92:'avhm9y',93:'1xgujqv',94:'wfsp3o',95:'3buctl',96:'ts5r6o',97:'13cbxtu'/*@FIN@*/};
+const PHOTOS_LIVREES={/*@PHOTOS@*/0:'1et7des',1:'ucllcr',4:'1ljmtxm',5:'1lkttud',7:'1f3ete0',8:'1avgqrc',11:'1venjik',15:'ka8b0m',18:'hy0wi2',26:'13h6byi',31:'1yjyyvc',32:'nwvfgi',33:'1aacy4m',39:'wdqqli',40:'18yey6u',42:'68gtem',43:'1w78gqi',47:'1qmbny',48:'1jguk51',49:'10ozqje',52:'xur8e5',54:'h48cl4',55:'1cu7a1t',56:'mhps8k',57:'1fsx13f',58:'1chcpeo',59:'5xvfuu',60:'ruiita',61:'1bn71aq',62:'ve5bsi',64:'1h8wmvv',68:'5bkgin',69:'2jgto4',70:'70vu7b',72:'10zmrmg',76:'1j17gdi',83:'m9gomh',84:'8vbclh',85:'1v5gd64',87:'6jiaeo',89:'1j3vyxk',90:'1b8ewvk',91:'1qg9nac',92:'avhm9y',93:'1xgujqv',94:'wfsp3o',95:'3buctl',96:'ts5r6o',97:'13cbxtu'/*@FIN@*/};
 const PHLIV={on:!/[?&]sans=[^&]*photoslivrees/.test(location.search),ok:{},vol:{},rate:{},n:0};
 function photoLivreeSig(i){const c=CARS[i],f=c&&SHAPES[c.shape];if(!c||c.retire||typeof f!=='function')return '';
   const o={};for(const k in c)if(!/^(name|desc|maxKmh|accel|turn|rar|revenue)$/.test(k))o[k]=c[k];
@@ -67971,7 +68007,35 @@ function photoLivreeVa(i,cb){ /* la lit et la range dans PHOTO.cache ; cb(adress
   try{const x=new XMLHttpRequest();x.open('GET','assets/photos/'+i+'.webp');x.responseType='blob';
     x.onload=function(){const b=x.response;if((x.status&&x.status!==200)||!b||b.size<500){fin(null);return;}let u=null;try{u=URL.createObjectURL(b.type?b:new Blob([b],{type:'image/webp'}));}catch(e){}fin(u);};
     x.onerror=function(){fin(null);};x.send();}catch(e){fin(null);}}
-window.dbgPhotosLivrees=function(sig){const o={on:PHLIV.on,servies:PHLIV.n,livrees:[],perimees:[],ratees:Object.keys(PHLIV.rate)};if(sig)o.sig={};
+/* ===== LES BOÎTES LIVRÉES AVEC LE JEU (24/12/2026, grande optimisation) =====
+   MESURÉ : la boutique ouverte, ses boîtes de verre restaient VIDES plus de 5 s (iPhone couché, puce au repos), puis se remplissaient une par une : chacune bâtit la caisse, la
+   dessine deux fois, relit la puce et monte l'image. La boîte d'une caisse est la même chez tout le monde : elle est donc prise une fois pour toutes (node outils/photos-livrees.cjs,
+   720 × 440, assets/vitrines/<index>.webp, <index>s.webp pour la silhouette d'une secrète) et posée telle quelle. Signature : celle de la caisse, plus l'objectif, le style et la
+   version de la vitrine (VITM) et la couleur de la rareté — l'un d'eux change, le jeu refait la boîte lui-même, comme avant. Sur l'ordinateur la grande boîte de l'offre (1200)
+   reste prise sur place, la livrée l'attend. `?sans=vitrineslivrees` : comme avant. */
+const VITRINES_LIVREES={/*@VITRINES@*/0:'1gfefg0',1:'c7w8uo',4:'18wpr8p',5:'1gfkei7',7:'noqyc1',8:'14fu7bk',11:'agxqo1',15:'7mizf9',18:'1s1pm7y',26:'gefr1t',31:'1p16zji',32:'1mw2ov6',33:'1q37rh9',39:'mh5atr',40:'8z5jpc',42:'1jwr7h6',43:'aozyll',47:'lwurwg',48:'volrco',49:'81i59h',52:'s1fwc9',54:'18q28vr',55:'12e8jp0',56:'289phb',57:'1x1ltni',58:'11pljt9',59:'1qlocld',60:'18ls17e',61:'1d6lug5',62:'k8vlim',64:'153vgop',68:'83znze',69:'7cv6k0',70:'1he87pt',72:'o98isi',76:'18sr4zt',83:'wjtiv7',84:'1g65tj4',85:'zpqwx0',87:'6713b6',89:'ry8n8s',90:'ejlejm',91:'1pym1ge',92:'15hv0tf',93:'3e4m35',94:'ltea2o',95:'g07up1',96:'c9xmcb',97:'4x7oq0','7s':'1yiwud5','8s':'vidstk','11s':'8pohtr','26s':'1vz18kv','49s':'1qbmf1f','64s':'gl5uas','76s':'rq1fhw'/*@FINV@*/};
+const VTLIV={on:PHLIV.on&&!/[?&]sans=[^&]*vitrineslivrees/.test(location.search),ok:{},rate:{},vol:{},q:[],nb:0,n:0,larg:720};
+function vitSecrete(i){try{const m=m2DeCaisse(i);return !!(m&&m.f==='secret');}catch(e){return false;}} /* sa boîte existe aussi en silhouette */
+function vitLivreeSig(i,sec){const s=photoLivreeSig(i);if(!s||typeof VITM==='undefined')return '';let h=2166136261;const c=sec?'#ff3ec8':(rarInfo(carRar(i)).c||'#b9c4d6'),
+    t=[s,sec?'s':'',c,VITM.ver,VITM.style,VITM.az,VITM.el,VITM.fov,VITM.L,VITM.P,VITM.Hc,VITM.ph,VITM.po,VITM.remp].join('|');
+  for(let q=0;q<t.length;q++){h^=t.charCodeAt(q);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+function vitLivree(i,sec,w){ /* la boîte livrée de la caisse i sert-elle à la largeur w ? */
+  const k=i+(sec?'s':'');if(!VTLIV.on||VTLIV.rate[k]||(w||0)>VTLIV.larg)return false;
+  if(VTLIV.ok[k]===undefined){let v=false;try{v=!!VITRINES_LIVREES[k]&&VITRINES_LIVREES[k]===vitLivreeSig(i,sec);}catch(e){}VTLIV.ok[k]=v;}
+  return VTLIV.ok[k];}
+function vitLivreeVa(i,sec,ck,cb){ /* la lit et la range sous ck dans PHOTO.cache ; cb(adresse), ou cb(null) si le fichier ne vient pas — six lectures à la fois */
+  if(PHOTO.cache[ck]){cb(PHOTO.cache[ck]);return;}
+  const V=VTLIV.vol;if(V[ck]){V[ck].push(cb);return;}V[ck]=[cb];VTLIV.q.push([i+(sec?'s':''),ck]);vitLivreeTour();}
+function vitLivreeTour(){while(VTLIV.nb<6&&VTLIV.q.length){const e=VTLIV.q.shift(),k=e[0],ck=e[1];VTLIV.nb++;let fait=false;
+    const fin=function(b){if(fait)return;fait=true;VTLIV.nb--;const L=VTLIV.vol[ck]||[];delete VTLIV.vol[ck];let u=null;
+      if(b)try{u=PHOTO.cache[ck]||URL.createObjectURL(b.type?b:new Blob([b],{type:'image/webp'}));}catch(x){}
+      if(!u)VTLIV.rate[k]=1;else if(!PHOTO.cache[ck]){PHOTO.cache[ck]=u;VTLIV.n++;photoGarde(ck,u,b.size);}
+      for(const f of L)try{f(u);}catch(x){console.warn('vitrine livrée',x);}vitLivreeTour();};
+    setTimeout(function(){fin(null);},5000);
+    try{const x=new XMLHttpRequest();x.open('GET','assets/vitrines/'+k+'.webp');x.responseType='blob';
+      x.onload=function(){const b=x.response;fin((x.status&&x.status!==200)||!b||b.size<900?null:b);};x.onerror=function(){fin(null);};x.send();}catch(x){fin(null);}}}
+window.dbgPhotosLivrees=function(sig){const o={on:PHLIV.on,servies:PHLIV.n,livrees:[],perimees:[],ratees:Object.keys(PHLIV.rate),vitrines:VTLIV.n,vPerimees:[]};if(sig){o.sig={};o.vsig={};
+    for(let i=0;i<CARS.length;i++){if(!CARS[i]||CARS[i].retire||!CARS[i].shape)continue;for(const s9 of (vitSecrete(i)?[0,1]:[0])){const k=i+(s9?'s':''),s=vitLivreeSig(i,!!s9);o.vsig[k]=s;if(VITRINES_LIVREES[k]!==s)o.vPerimees.push(k);}}}
   for(let i=0;i<CARS.length;i++){if(!CARS[i]||CARS[i].retire||!CARS[i].shape)continue;const s=photoLivreeSig(i);if(sig)o.sig[i]=s;(PHOTOS_LIVREES[i]===s?o.livrees:o.perimees).push(i);}return o;};
 /* LA FENÊTRE D'ACHAT (2026-10-01, Sacha : « il faut que la fenêtre de la voiture sorte de la page en mode pop-up pour valider la
    transaction »). Toucher une caisse de la vitrine la fait SORTIR de la grille : sa carte quitte sa place (un trou reste dans la
@@ -68229,19 +68293,20 @@ function shopPhotoTour(){
   if(BQGEL&&!MENU_MAX&&couvLit()==='shop'){ /* LA BOUTIQUE SANS À-COUPS : une tranche par passage */
     const j=0,e=SHQ.q[j],t=typeof e==='string'?e[0]:'',i=t?+e.slice(1):e,big=t==='u',vt=shBoiteVt(),k=shBoiteCle(i,big);
     SHQ.q.splice(j,1);
-    if(t==='p'){if(!PHOTO.cache[i])try{shopChainePrend(function(){carPhoto(i,function(){});});}catch(_){}requestAnimationFrame(function(){setTimeout(shopPhotoTour,0);});return;}
+    if(t==='p'){if(!PHOTO.cache[i])try{if(photoLivree(i))carPhoto(i,function(){});else shopChainePrend(function(){carPhoto(i,function(){});});}catch(_){}requestAnimationFrame(function(){setTimeout(shopPhotoTour,0);});return;}
     const pose=function(u){if(!u)return;
-      sc.querySelectorAll((big?'#shUne':'#shGrille ')+'[data-car="'+i+'"] .shBx').forEach(function(b){let im=b.querySelector('img');if(im&&im.getAttribute('src')===u)return;
+      sc.querySelectorAll((big?'#shUne':'#shGrille ')+'[data-car="'+i+'"] .shBx').forEach(function(b){let im=b.querySelector('img.shBxI');if(im&&im.getAttribute('src')===u)return;
         if(!im){im=document.createElement('img');im.className='shBxI';im.alt='';im.draggable=false;b.appendChild(im);}
         im.onload=function(){b.classList.add('vt');};im.src=u;if(im.complete&&im.naturalWidth)b.classList.add('vt');});
       if(vt&&!PHOTO.cache[i])shopPhotoVeut('p'+i);};
-    if(PHOTO.cache[k])pose(PHOTO.cache[k]);else try{if(vt){shopChainePrend(function(){vitrinePhoto({i:i,own:carOwned(i),w:big?SHB_GRAND:0},pose);});if(!PHOTO.cache[i]&&SHQ.q.indexOf('p'+i)<0)SHQ.q.unshift('p'+i);}else shopChainePrend(function(){carPhoto(i,pose);});}catch(_){} /* (2) la boîte ; sa photo de catalogue tout de suite derrière, sur la même caisse */
+    if(PHOTO.cache[k])pose(PHOTO.cache[k]);else try{if(vt&&vitLivree(i,false,big?SHB_GRAND:vitLarg()))vitrinePhoto({i:i,own:carOwned(i),w:big?SHB_GRAND:0},pose); /* (24/12/2026) la boîte livrée : pas de caisse à bâtir, donc pas de chaîne */
+      else if(vt){shopChainePrend(function(){vitrinePhoto({i:i,own:carOwned(i),w:big?SHB_GRAND:0},pose);});if(!PHOTO.cache[i]&&SHQ.q.indexOf('p'+i)<0)SHQ.q.unshift('p'+i);}else shopChainePrend(function(){carPhoto(i,pose);});}catch(_){} /* (2) la boîte ; sa photo de catalogue tout de suite derrière, sur la même caisse */
     requestAnimationFrame(function(){setTimeout(shopPhotoTour,0);});return;}
   const e=SHQ.q.shift(),t=typeof e==='string'?e[0]:'',i=t?+e.slice(1):e;
   if(t==='p'){if(!PHOTO.cache[i])try{carPhoto(i,function(){});}catch(_){}setTimeout(shopPhotoTour,40);return;}
   const big=t==='u',vt=shBoiteVt(),k=shBoiteCle(i,big);
   const pose=function(u){if(!u)return;
-    sc.querySelectorAll((big?'#shUne':'#shGrille ')+'[data-car="'+i+'"] .shBx').forEach(function(b){let im=b.querySelector('img');if(im&&im.getAttribute('src')===u)return;
+    sc.querySelectorAll((big?'#shUne':'#shGrille ')+'[data-car="'+i+'"] .shBx').forEach(function(b){let im=b.querySelector('img.shBxI');if(im&&im.getAttribute('src')===u)return;
       if(!im){im=document.createElement('img');im.className='shBxI';im.alt='';im.draggable=false;b.appendChild(im);}
       im.onload=function(){b.classList.add('vt');};im.src=u;if(im.complete&&im.naturalWidth)b.classList.add('vt');}); /* la boîte n'apparaît qu'une fois l'image décodée (fondu, voir achat-boites.css) */
     if(vt&&!PHOTO.cache[i])shopPhotoVeut('p'+i);};
@@ -96120,6 +96185,7 @@ const VITM={on:!/[?&]vitrine=0\b/.test(location.search),style:/[?&]vitrine=sacha
 function vitLarg(){let t=false;try{t=IMG_TEL;}catch(e){try{t=ALLEGE;}catch(e2){}}return t?480:640;} /* (2026-11-14, PROFIL) IMG_TEL : 640 sur l'image PC du profil ; ALLEGE au bit près sinon */
 function vitrineCle(i,sec,own,w){return 'vt'+VITM.ver+({leo:'L',route:'R'}[VITM.style]||'')+'_'+(w||vitLarg())+'_'+i+(sec?'s':'');} /* s : la silhouette d'une SECRÈTE · o : une caisse À TOI, sortie de sa boîte · w : une largeur à part (2026-11-07, la grande boîte de la page ACHAT : 720, voir shopRender) */
 function vitrineFile(i,sec,own,cb,el,vieux){const k=vitrineCle(i,sec,own);if(PHOTO.cache[k]){cb(PHOTO.cache[k]);return;}
+  if(vitLivree(i,!!sec,vitLarg())){vitLivreeVa(i,!!sec,k,function(u){if(u)cb(u);else vitrineFile(i,sec,own,cb,el,vieux);});return;} /* (24/12/2026) la boîte livrée avec le jeu (photos-livrees.js) : rien à bâtir, pas de file */
   PHQ.q.push([k,cb,{vt:1,i:i,sec:!!sec,own:!!own,k:k,vieux:!!vieux},el]);if(!PHQ.on){PHQ.on=true;requestAnimationFrame(photoTour);}}
 /* les huit coins d'une boîte [x0,x1]×[y0,y1]×[z0,z1] */
 function vitCoins(x0,x1,y0,y1,z0,z1){const C=[];for(let k=0;k<8;k++)C.push(new THREE.Vector3(k&1?x1:x0,k&2?y1:y0,k&4?z1:z0));return C;}
@@ -96306,6 +96372,7 @@ function vitMontage(W,H,cam,sec,own,rc,cvB,cvR,cvC,sz,s){const u=W/240;
     return cv;}
 function vitrinePhoto(o,cb){const i=o.i|0,sec=!!o.sec,own=false,ck=vitrineCle(i,sec,own,o.w); /* (2026-11-07, Sacha : « certaines voitures n'ont pas de vitres, c'est lamentable ») TOUTES les boîtes ont leur verre, à toi ou pas : `own` n'enlève plus rien */ /* o.w : la largeur de l'image (par défaut vitLarg) */
   if(PHOTO.cache[ck]){if(cb)cb(PHOTO.cache[ck]);return PHOTO.cache[ck];}
+  if(cb&&vitLivree(i,sec,o.w||vitLarg())){vitLivreeVa(i,sec,ck,function(u){if(u)cb(u);else vitrinePhoto(o,cb);});return null;} /* (24/12/2026) la boîte livrée avec le jeu */
   if(started&&!gameOver){if(cb)cb(null);return null;}
   if(cb&&PHOTO.att&&PHOTO.att[ck]){PHOTO.att[ck].push(cb);return null;}
   photoHorsChaine(); /* (2026-11-19, boutiquegel) la caisse du menu d'abord, si la chaîne de la boutique tient une autre caisse */
@@ -96395,7 +96462,7 @@ window.dbgVitrine=function(o){
   if(o&&typeof o==='object'){Object.assign(VITM,o);VITM.fit=null;for(const k in PHOTO.cache)if(/^vt/.test(k))delete PHOTO.cache[k];return {az:VITM.az,el:VITM.el,fov:VITM.fov,L:VITM.L,P:VITM.P,Hc:VITM.Hc,ph:VITM.ph,po:VITM.po,remp:VITM.remp};}
   if(o==='cartes'){const L=[];document.querySelectorAll('#gBqPan .bqK.vo').forEach(function(k){L.push({k:k.getAttribute('data-k'),vt:k.classList.contains('vt')});});return L;}
   if(o==='mesure')return VITM.ms||null;
-  const i=o|0,own=arguments[1]==='o';delete PHOTO.cache[vitrineCle(i,false,own)];const u=vitrinePhoto({i:i,own:own});return {url:u,ms:VITM.ms};}; /* dbgVitrine(i, 'o') : la même, sortie de sa boîte */
+  const i=o|0,own=arguments[1]==='o',sec=arguments[1]==='s',w9=arguments[2]|0;delete PHOTO.cache[vitrineCle(i,sec,own,w9)];const u=vitrinePhoto({i:i,own:own,sec:sec,w:w9});delete PHOTO.cache[vitrineCle(i,sec,own,w9)];return {url:u,ms:VITM.ms};}; /* dbgVitrine(i, 'o') : la même, sortie de sa boîte */
 /* ===== L'OMBRE DE LA CAISSE QUI SAUTE (2026-10-23, Léo : « il y a une ombre plate qui suit la voiture pendant que ça saute, ce qui n'est pas réaliste ») =====
    Au GARAGE, l'ombre de contact (`contactShadow`, rendu/triptyque-bloom.js) était posée SOUS la caisse (sa position + sa normale) : pendant une
    figure elle montait avec elle, à plat, et basculait avec son assiette — une feuille noire collée au ventre (MESURÉ au banc : elle suivait
@@ -103324,7 +103391,7 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
     }
     if(MG.on)mgSt('b4 lumières (caisse, phares)');carLight.position.copy(carGroup.position);carLight.position.y+=3;carLight.distance=12;carLight.decay=2; // ⚠ le menu la passe à 60 : on la reprend à chaque image de course
     if(SURV.last&&!gameOver){carLight.color.setHex(Math.sin(t*18)>0?0xff3030:0x7a1010);carLight.intensity=1.6+Math.sin(t*18)*.9;} // DERNIER : la caisse clignote rouge
-    else if(fever>0){carLight.color.setHex(0xffd75e);carLight.intensity=.9+Math.sin(t*12)*.45;}
+    else if(fever>0){carLight.color.setHex(0xffd75e);carLight.intensity=.9+Math.sin(t*12)*(lampePartagee(dt)?.45*LAMPE9.k:.45);} /* (24/12/2026) voir lampePartagee, multi-suivi.js : ma lampe ne fait plus clignoter en doré la rivale d'à côté */
     else{carLight.color.setHex(0xfff2ea);carLight.intensity=1;}
     // PHARES : le spot suit le nez de la caisse et pose sa flaque chaude 30 m devant (éteint quand la caisse explose)
     carGroup.getWorldDirection(hsF);
@@ -109208,6 +109275,15 @@ MULTI.montrer=function(t){
   }
 };
 }
+/* MA LAMPE ET LA CAISSE D'À CÔTÉ (24/12/2026, grande optimisation, Sacha : « des fois ils clignotent ») : la lampe de carrosserie (carLight, 12 m de portée) bat en doré deux fois par seconde
+   pendant ma frénésie, et three.js éclaire TOUT ce qui est à portée : la rivale qui roulait à côté de moi clignotait en doré avec moi. Quand une rivale est à moins de 15 m, le battement
+   s'éteint en douceur (ma caisse reste dorée, sans battre). `?sans=lampe` : comme avant. */
+const LAMPE9={k:1,on:!/[?&]sans=[^&]*\blampe\b/.test(location.search)};
+function lampePartagee(dt){
+  if(!LAMPE9.on||!MULTI.on)return false;
+  let pres=false; const p=carGroup.position; for(const id in MULTI.autres){ const a=MULTI.autres[id].vu&&MULTI.autres[id].aff; if(a&&(a[0]-p.x)*(a[0]-p.x)+(a[1]-p.y)*(a[1]-p.y)+(a[2]-p.z)*(a[2]-p.z)<225){ pres=true; break; } }
+  LAMPE9.k+=((pres?0:1)-LAMPE9.k)*Math.min(1,dt*6); return true;
+}
 /* ===== LE MULTIJOUEUR, LES CHOCS ENTRE VOITURES (2026-12-10, jalon 5 — Sacha : « vraies collisions ») — COUPÉS PAR DÉFAUT =====
    C'est le SERVEUR qui dit si une salle a des chocs (REGLAGES.chocs, donné dans « depart »). Sans lui rien ici ne tourne : les caisses se traversent.
 
@@ -110588,12 +110664,16 @@ MULTI.D=(function(){
   const zDe=function(id){ return Z0-((D.rangs&&D.rangs[id])||0)*D.RANG; };
   /* l'ordre compte : le plan large, les deux rivaux, toi de face (6 s) — puis, s'il reste du temps avant les feux, les pare-chocs, le drone, toi de dos ;
      la présentation boucle ensuite sans repasser le plan large. 12 s entre « tout le monde est prêt » et le GO (serveur : decompteMs) : 6 s au moins de plans. */
+  /* (24/12/2026, grande optimisation, Sacha : « des petits bugs de lumière, des visuels ») LE PLAN DES PARE-CHOCS PARTAIT DANS LE POTEAU du portique (31 m sur le côté, le poteau est à
+     R+1,2 = 29,2 m et son socle à 27,7 m) : à chaque départ de SURVIVANT, un pan bleu couvrait la moitié de l'image pendant une image ou deux (vu au détecteur d'éclairs, trois
+     cartes sur trois). Il part maintenant de l'intérieur de la grille, 3 m avant le socle. `?sans=poteau` = avant. */
+  const pcX=function(){ return /[?&]sans=[^&]*poteau/.test(location.search)?31:Math.min(31,(typeof ROAD_HALF!=='undefined'?ROAD_HALF:28)-3.3); }; /* relu à chaque image : la largeur de la route change avec la carte */
   const PLANS=[
     {d:2.0,titre:1,cam:function(u,L){ return mel(L?{p:[0,24,-52],v:[0,4,24]}:{p:[0,36,-74],v:[0,4,24]},L?{p:[0,19,-42],v:[0,3,24]}:{p:[0,29,-61],v:[0,3,24]},u); }},
     {d:1.3,carte:0,cam:function(u,L,la){ return mel({p:[la-5.5,.45,Z+6],v:[la,1.0,Z+.6],r:.1},{p:[la-3.2,.9,Z+7.8],v:[la,.9,Z+.8],r:.03},u); }},
     {d:1.3,carte:1,cam:function(u,L,la,lb){ return mel({p:[lb+4.8,.5,Z+7],v:[lb,1.1,Z],r:-.05},{p:[lb+3.5,.7,Z+5.7],v:[lb,1.0,Z],r:-.02},u); }},
     {d:1.3,carte:2,cam:function(u,L,la,lb,lm){ return mel({p:[lm,.55,Z+8.4],v:[lm,.8,Z],r:0},{p:[lm-1.4,.75,Z+6.6],v:[lm,.95,Z],r:-.06},u); }},
-    {d:1.0,cam:function(u){ const x=lerp(31,-19,u); return {p:[x,.72,Z+6.6],v:[x-7,.95,Z],r:.08}; }},
+    {d:1.0,cam:function(u){ const x=lerp(pcX(),-19,u); return {p:[x,.72,Z+6.6],v:[x-7,.95,Z],r:.08}; }},
     {d:1.0,cam:function(u,L){ const a=lerp(-.95,-.3,u), R=L?30:37; return {p:[-Math.sin(a)*R,lerp(22,15,u),-(Math.cos(a)*R+4)],v:[0,7.5,-1],r:0}; }},
     {d:.9,cam:function(u,L,la,lb,lm){ return mel({p:[lm-1.9,.5,Z-7.6],v:[lm+.4,1.5,Z+45],r:0},{p:[lm-1.1,.68,Z-5.5],v:[lm+.2,1.5,Z+45],r:0},u); }}
   ];
@@ -112791,7 +112871,7 @@ MULTI.choix=null;
     if(id&&id!==E.ouvert){ E.ouvT=Date.now(); try{ uiGarde(350); }catch(e){} /* (13/12, DEBUG MULTI 3) le 2e toucher d'un double toucher ne tombe pas sur le panneau qui arrive (JOUER sous SURVIVANT, ANNULER sous REJOUER) */
       const P0=el(id); try{ P0.scrollTop=0; }catch(e){} P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
     el('muEntree').classList.remove('muDefOuv');
-    E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id);
+    E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id); document.body.classList.toggle('muAttend',id==='muCharge'); /* (24/12/2026) css/multi.css : ni l'accueil ni les boutons de course ne se voient derrière « CONSTRUCTION DE LA PISTE » */
     if(id!=='muEntree')E.feuille(false);
     if(id&&id!=='muCharge')E.verdict(null);
     if(id!=='muRecherche')E.rechStop();

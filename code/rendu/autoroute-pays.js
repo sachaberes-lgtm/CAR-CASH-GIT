@@ -77,6 +77,7 @@ function arpMotifMat(){ /* chevrons et hachures : aI = (travers ±1, demi-largeu
     sh.vertexShader='attribute vec4 aI;attribute vec4 aC;attribute vec4 aZ;varying highp vec4 vArI;varying vec4 vArC;varying vec4 vArZ;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvArI=aI;vArC=aC;vArZ=aZ;');
     sh.fragmentShader='uniform float uArTrav,uArNuit;varying highp vec4 vArI;varying vec4 vArC;varying vec4 vArZ;\n'+AR_GLSL_F+sh.fragmentShader.replace('#include <color_fragment>',
       '{float xm=vArI.x*vArI.y;highp float t=(vArI.z-(vArZ.x<.5?abs(xm):xm)*vArZ.w)/vArZ.y;float c=arPulse(t,0.,vArZ.z/vArZ.y,max(fwidth(t),uArTrav/vArZ.y));'+
+      (/[?&]sans=[^&]*chevronpres/.test(location.search)?'':'c*=1.-.8*smoothstep(1.4,3.6,uArTrav)*(1.-smoothstep(12.,55.,1./gl_FragCoord.w));')+ /* (24/12/2026, grande optimisation, Sacha : « des petits bugs de lumière ») VU au détecteur d'éclairs : à pleine vitesse, un chevron de 15 m de long ne reste que 2 ou 3 images devant la caisse, un grand triangle clair qui apparaît et disparaît. De près et vite, il s'efface ; au loin et à allure normale, rien ne change. `?sans=chevronpres` */
       'float e=1.-smoothstep(1.-1.5*fwidth(vArI.x),1.,abs(vArI.x));'+ /* les rives du motif, sans escalier */
       'diffuseColor=vec4(vArC.rgb*(1.-.4*uArNuit),c*e*vArI.w*(.84+.16*arH(floor(t))));}');};
   m.customProgramCacheKey=function(){return 'arpMotif';};return m;}

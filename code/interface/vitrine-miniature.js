@@ -26,6 +26,7 @@ const VITM={on:!/[?&]vitrine=0\b/.test(location.search),style:/[?&]vitrine=sacha
 function vitLarg(){let t=false;try{t=IMG_TEL;}catch(e){try{t=ALLEGE;}catch(e2){}}return t?480:640;} /* (2026-11-14, PROFIL) IMG_TEL : 640 sur l'image PC du profil ; ALLEGE au bit près sinon */
 function vitrineCle(i,sec,own,w){return 'vt'+VITM.ver+({leo:'L',route:'R'}[VITM.style]||'')+'_'+(w||vitLarg())+'_'+i+(sec?'s':'');} /* s : la silhouette d'une SECRÈTE · o : une caisse À TOI, sortie de sa boîte · w : une largeur à part (2026-11-07, la grande boîte de la page ACHAT : 720, voir shopRender) */
 function vitrineFile(i,sec,own,cb,el,vieux){const k=vitrineCle(i,sec,own);if(PHOTO.cache[k]){cb(PHOTO.cache[k]);return;}
+  if(vitLivree(i,!!sec,vitLarg())){vitLivreeVa(i,!!sec,k,function(u){if(u)cb(u);else vitrineFile(i,sec,own,cb,el,vieux);});return;} /* (24/12/2026) la boîte livrée avec le jeu (photos-livrees.js) : rien à bâtir, pas de file */
   PHQ.q.push([k,cb,{vt:1,i:i,sec:!!sec,own:!!own,k:k,vieux:!!vieux},el]);if(!PHQ.on){PHQ.on=true;requestAnimationFrame(photoTour);}}
 /* les huit coins d'une boîte [x0,x1]×[y0,y1]×[z0,z1] */
 function vitCoins(x0,x1,y0,y1,z0,z1){const C=[];for(let k=0;k<8;k++)C.push(new THREE.Vector3(k&1?x1:x0,k&2?y1:y0,k&4?z1:z0));return C;}
@@ -212,6 +213,7 @@ function vitMontage(W,H,cam,sec,own,rc,cvB,cvR,cvC,sz,s){const u=W/240;
     return cv;}
 function vitrinePhoto(o,cb){const i=o.i|0,sec=!!o.sec,own=false,ck=vitrineCle(i,sec,own,o.w); /* (2026-11-07, Sacha : « certaines voitures n'ont pas de vitres, c'est lamentable ») TOUTES les boîtes ont leur verre, à toi ou pas : `own` n'enlève plus rien */ /* o.w : la largeur de l'image (par défaut vitLarg) */
   if(PHOTO.cache[ck]){if(cb)cb(PHOTO.cache[ck]);return PHOTO.cache[ck];}
+  if(cb&&vitLivree(i,sec,o.w||vitLarg())){vitLivreeVa(i,sec,ck,function(u){if(u)cb(u);else vitrinePhoto(o,cb);});return null;} /* (24/12/2026) la boîte livrée avec le jeu */
   if(started&&!gameOver){if(cb)cb(null);return null;}
   if(cb&&PHOTO.att&&PHOTO.att[ck]){PHOTO.att[ck].push(cb);return null;}
   photoHorsChaine(); /* (2026-11-19, boutiquegel) la caisse du menu d'abord, si la chaîne de la boutique tient une autre caisse */
@@ -301,4 +303,4 @@ window.dbgVitrine=function(o){
   if(o&&typeof o==='object'){Object.assign(VITM,o);VITM.fit=null;for(const k in PHOTO.cache)if(/^vt/.test(k))delete PHOTO.cache[k];return {az:VITM.az,el:VITM.el,fov:VITM.fov,L:VITM.L,P:VITM.P,Hc:VITM.Hc,ph:VITM.ph,po:VITM.po,remp:VITM.remp};}
   if(o==='cartes'){const L=[];document.querySelectorAll('#gBqPan .bqK.vo').forEach(function(k){L.push({k:k.getAttribute('data-k'),vt:k.classList.contains('vt')});});return L;}
   if(o==='mesure')return VITM.ms||null;
-  const i=o|0,own=arguments[1]==='o';delete PHOTO.cache[vitrineCle(i,false,own)];const u=vitrinePhoto({i:i,own:own});return {url:u,ms:VITM.ms};}; /* dbgVitrine(i, 'o') : la même, sortie de sa boîte */
+  const i=o|0,own=arguments[1]==='o',sec=arguments[1]==='s',w9=arguments[2]|0;delete PHOTO.cache[vitrineCle(i,sec,own,w9)];const u=vitrinePhoto({i:i,own:own,sec:sec,w:w9});delete PHOTO.cache[vitrineCle(i,sec,own,w9)];return {url:u,ms:VITM.ms};}; /* dbgVitrine(i, 'o') : la même, sortie de sa boîte */

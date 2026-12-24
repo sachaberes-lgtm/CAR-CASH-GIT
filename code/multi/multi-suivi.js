@@ -168,3 +168,12 @@ MULTI.montrer=function(t){
   }
 };
 }
+/* MA LAMPE ET LA CAISSE D'À CÔTÉ (24/12/2026, grande optimisation, Sacha : « des fois ils clignotent ») : la lampe de carrosserie (carLight, 12 m de portée) bat en doré deux fois par seconde
+   pendant ma frénésie, et three.js éclaire TOUT ce qui est à portée : la rivale qui roulait à côté de moi clignotait en doré avec moi. Quand une rivale est à moins de 15 m, le battement
+   s'éteint en douceur (ma caisse reste dorée, sans battre). `?sans=lampe` : comme avant. */
+const LAMPE9={k:1,on:!/[?&]sans=[^&]*\blampe\b/.test(location.search)};
+function lampePartagee(dt){
+  if(!LAMPE9.on||!MULTI.on)return false;
+  let pres=false; const p=carGroup.position; for(const id in MULTI.autres){ const a=MULTI.autres[id].vu&&MULTI.autres[id].aff; if(a&&(a[0]-p.x)*(a[0]-p.x)+(a[1]-p.y)*(a[1]-p.y)+(a[2]-p.z)*(a[2]-p.z)<225){ pres=true; break; } }
+  LAMPE9.k+=((pres?0:1)-LAMPE9.k)*Math.min(1,dt*6); return true;
+}

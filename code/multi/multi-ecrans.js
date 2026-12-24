@@ -433,7 +433,7 @@ MULTI.choix=null;
     if(id&&id!==E.ouvert){ E.ouvT=Date.now(); try{ uiGarde(350); }catch(e){} /* (13/12, DEBUG MULTI 3) le 2e toucher d'un double toucher ne tombe pas sur le panneau qui arrive (JOUER sous SURVIVANT, ANNULER sous REJOUER) */
       const P0=el(id); try{ P0.scrollTop=0; }catch(e){} P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
     el('muEntree').classList.remove('muDefOuv');
-    E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id);
+    E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id); document.body.classList.toggle('muAttend',id==='muCharge'); /* (24/12/2026) css/multi.css : ni l'accueil ni les boutons de course ne se voient derrière « CONSTRUCTION DE LA PISTE » */
     if(id!=='muEntree')E.feuille(false);
     if(id&&id!=='muCharge')E.verdict(null);
     if(id!=='muRecherche')E.rechStop();

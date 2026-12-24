@@ -864,12 +864,16 @@ MULTI.D=(function(){
   const zDe=function(id){ return Z0-((D.rangs&&D.rangs[id])||0)*D.RANG; };
   /* l'ordre compte : le plan large, les deux rivaux, toi de face (6 s) — puis, s'il reste du temps avant les feux, les pare-chocs, le drone, toi de dos ;
      la présentation boucle ensuite sans repasser le plan large. 12 s entre « tout le monde est prêt » et le GO (serveur : decompteMs) : 6 s au moins de plans. */
+  /* (24/12/2026, grande optimisation, Sacha : « des petits bugs de lumière, des visuels ») LE PLAN DES PARE-CHOCS PARTAIT DANS LE POTEAU du portique (31 m sur le côté, le poteau est à
+     R+1,2 = 29,2 m et son socle à 27,7 m) : à chaque départ de SURVIVANT, un pan bleu couvrait la moitié de l'image pendant une image ou deux (vu au détecteur d'éclairs, trois
+     cartes sur trois). Il part maintenant de l'intérieur de la grille, 3 m avant le socle. `?sans=poteau` = avant. */
+  const pcX=function(){ return /[?&]sans=[^&]*poteau/.test(location.search)?31:Math.min(31,(typeof ROAD_HALF!=='undefined'?ROAD_HALF:28)-3.3); }; /* relu à chaque image : la largeur de la route change avec la carte */
   const PLANS=[
     {d:2.0,titre:1,cam:function(u,L){ return mel(L?{p:[0,24,-52],v:[0,4,24]}:{p:[0,36,-74],v:[0,4,24]},L?{p:[0,19,-42],v:[0,3,24]}:{p:[0,29,-61],v:[0,3,24]},u); }},
     {d:1.3,carte:0,cam:function(u,L,la){ return mel({p:[la-5.5,.45,Z+6],v:[la,1.0,Z+.6],r:.1},{p:[la-3.2,.9,Z+7.8],v:[la,.9,Z+.8],r:.03},u); }},
     {d:1.3,carte:1,cam:function(u,L,la,lb){ return mel({p:[lb+4.8,.5,Z+7],v:[lb,1.1,Z],r:-.05},{p:[lb+3.5,.7,Z+5.7],v:[lb,1.0,Z],r:-.02},u); }},
     {d:1.3,carte:2,cam:function(u,L,la,lb,lm){ return mel({p:[lm,.55,Z+8.4],v:[lm,.8,Z],r:0},{p:[lm-1.4,.75,Z+6.6],v:[lm,.95,Z],r:-.06},u); }},
-    {d:1.0,cam:function(u){ const x=lerp(31,-19,u); return {p:[x,.72,Z+6.6],v:[x-7,.95,Z],r:.08}; }},
+    {d:1.0,cam:function(u){ const x=lerp(pcX(),-19,u); return {p:[x,.72,Z+6.6],v:[x-7,.95,Z],r:.08}; }},
     {d:1.0,cam:function(u,L){ const a=lerp(-.95,-.3,u), R=L?30:37; return {p:[-Math.sin(a)*R,lerp(22,15,u),-(Math.cos(a)*R+4)],v:[0,7.5,-1],r:0}; }},
     {d:.9,cam:function(u,L,la,lb,lm){ return mel({p:[lm-1.9,.5,Z-7.6],v:[lm+.4,1.5,Z+45],r:0},{p:[lm-1.1,.68,Z-5.5],v:[lm+.2,1.5,Z+45],r:0},u); }}
   ];

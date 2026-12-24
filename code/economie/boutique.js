@@ -254,19 +254,20 @@ function shopPhotoTour(){
   if(BQGEL&&!MENU_MAX&&couvLit()==='shop'){ /* LA BOUTIQUE SANS À-COUPS : une tranche par passage */
     const j=0,e=SHQ.q[j],t=typeof e==='string'?e[0]:'',i=t?+e.slice(1):e,big=t==='u',vt=shBoiteVt(),k=shBoiteCle(i,big);
     SHQ.q.splice(j,1);
-    if(t==='p'){if(!PHOTO.cache[i])try{shopChainePrend(function(){carPhoto(i,function(){});});}catch(_){}requestAnimationFrame(function(){setTimeout(shopPhotoTour,0);});return;}
+    if(t==='p'){if(!PHOTO.cache[i])try{if(photoLivree(i))carPhoto(i,function(){});else shopChainePrend(function(){carPhoto(i,function(){});});}catch(_){}requestAnimationFrame(function(){setTimeout(shopPhotoTour,0);});return;}
     const pose=function(u){if(!u)return;
-      sc.querySelectorAll((big?'#shUne':'#shGrille ')+'[data-car="'+i+'"] .shBx').forEach(function(b){let im=b.querySelector('img');if(im&&im.getAttribute('src')===u)return;
+      sc.querySelectorAll((big?'#shUne':'#shGrille ')+'[data-car="'+i+'"] .shBx').forEach(function(b){let im=b.querySelector('img.shBxI');if(im&&im.getAttribute('src')===u)return;
         if(!im){im=document.createElement('img');im.className='shBxI';im.alt='';im.draggable=false;b.appendChild(im);}
         im.onload=function(){b.classList.add('vt');};im.src=u;if(im.complete&&im.naturalWidth)b.classList.add('vt');});
       if(vt&&!PHOTO.cache[i])shopPhotoVeut('p'+i);};
-    if(PHOTO.cache[k])pose(PHOTO.cache[k]);else try{if(vt){shopChainePrend(function(){vitrinePhoto({i:i,own:carOwned(i),w:big?SHB_GRAND:0},pose);});if(!PHOTO.cache[i]&&SHQ.q.indexOf('p'+i)<0)SHQ.q.unshift('p'+i);}else shopChainePrend(function(){carPhoto(i,pose);});}catch(_){} /* (2) la boîte ; sa photo de catalogue tout de suite derrière, sur la même caisse */
+    if(PHOTO.cache[k])pose(PHOTO.cache[k]);else try{if(vt&&vitLivree(i,false,big?SHB_GRAND:vitLarg()))vitrinePhoto({i:i,own:carOwned(i),w:big?SHB_GRAND:0},pose); /* (24/12/2026) la boîte livrée : pas de caisse à bâtir, donc pas de chaîne */
+      else if(vt){shopChainePrend(function(){vitrinePhoto({i:i,own:carOwned(i),w:big?SHB_GRAND:0},pose);});if(!PHOTO.cache[i]&&SHQ.q.indexOf('p'+i)<0)SHQ.q.unshift('p'+i);}else shopChainePrend(function(){carPhoto(i,pose);});}catch(_){} /* (2) la boîte ; sa photo de catalogue tout de suite derrière, sur la même caisse */
     requestAnimationFrame(function(){setTimeout(shopPhotoTour,0);});return;}
   const e=SHQ.q.shift(),t=typeof e==='string'?e[0]:'',i=t?+e.slice(1):e;
   if(t==='p'){if(!PHOTO.cache[i])try{carPhoto(i,function(){});}catch(_){}setTimeout(shopPhotoTour,40);return;}
   const big=t==='u',vt=shBoiteVt(),k=shBoiteCle(i,big);
   const pose=function(u){if(!u)return;
-    sc.querySelectorAll((big?'#shUne':'#shGrille ')+'[data-car="'+i+'"] .shBx').forEach(function(b){let im=b.querySelector('img');if(im&&im.getAttribute('src')===u)return;
+    sc.querySelectorAll((big?'#shUne':'#shGrille ')+'[data-car="'+i+'"] .shBx').forEach(function(b){let im=b.querySelector('img.shBxI');if(im&&im.getAttribute('src')===u)return;
       if(!im){im=document.createElement('img');im.className='shBxI';im.alt='';im.draggable=false;b.appendChild(im);}
       im.onload=function(){b.classList.add('vt');};im.src=u;if(im.complete&&im.naturalWidth)b.classList.add('vt');}); /* la boîte n'apparaît qu'une fois l'image décodée (fondu, voir achat-boites.css) */
     if(vt&&!PHOTO.cache[i])shopPhotoVeut('p'+i);};

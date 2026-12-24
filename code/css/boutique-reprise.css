@@ -154,10 +154,12 @@ html #mShop .shGrille .shBxP{align-self:center;margin-top:0;padding:0;font-size:
 html #mShop .shGrille .shBxN{min-height:0;text-align:center;font-size:10px}
 html #mShop .shGrille .shBoite.aToi .shBxP{background:none;box-shadow:none}
 html #mShop .shUneBoite .shUneBas{justify-content:center;gap:22px}
+html #mShop .shUneBoite .shUneBas :is(s,em){white-space:nowrap} /* (24/12/2026) iPhone 8 couché : « 0,99 € » se coupait en deux, le € seul à la ligne */
+@media (orientation:landscape) and (max-width:740px){html #mShop .shUneBoite .shUneBas{gap:12px;flex-wrap:nowrap}html #mShop .shUneBoite .shUneBas em{font-size:var(--f5,20px)}html #mShop .shUneBoite .shUneBas .shBtn{padding-left:10px;padding-right:10px}}
 html #mShop .shUneBoite .shUneTx{text-align:center;align-items:center}
 /* l'offre à la une : sans cadre */
 html #mShop #shUne{background:none;clip-path:none;padding:0;box-shadow:none}
-html #mShop #shUne .shUneCadre{background:none;clip-path:none;box-shadow:none;padding:4px 0 0}
+html #mShop #shUne .shUneCadre{background:none;clip-path:none;box-shadow:none;padding:4px 0 0;overflow:visible} /* (24/12/2026) le cadre n'existe plus : il rognait encore le coin penché d'ACHETER et du bandeau de l'offre */
 html #mShop .shUneBoite .shBx.big{background:none}
 html #mShop .shUneBoite .shBx.big::before{opacity:.55}
 @media (orientation:landscape) and (max-height:540px){html #mShop>.shGrille{grid-template-columns:repeat(2,minmax(0,1fr))}}

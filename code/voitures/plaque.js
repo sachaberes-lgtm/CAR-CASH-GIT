@@ -12,7 +12,7 @@
      tôle la plus reculée, hors verre, hors feux et hors néons ; on garde la hauteur la plus proche de celle d'une vraie plaque (40 % de la
      caisse derrière, 30 % devant), où la surface fait face et où deux rayons de côté retrouvent la tôle (la plaque ne pend pas dans le vide).
      Elle s'y colle, penchée comme la tôle (`plqCherche`). Le résultat se garde par caisse (`PLQ.pos`) : la rafale de photos du garage ne
-     relance pas les rayons. Un gabarit peut trancher : `plq:0` dans sa fiche d'ancrages (pas de plaque).
+     relance pas les rayons. Un gabarit peut trancher : `plq:0` dans sa fiche d'ancrages (pas de plaque), ou `plq:{y,z}` (sa place).
    · UNE toile, UNE texture, DEUX matières partagées par toutes les caisses (la face peinte, le cadre) : changer la plaque repeint la toile
      (`needsUpdate`) ; aucune matière ne naît, aucun programme ne se compile en course. buildCar ne les libère jamais (`userData.plq`).
    · LE PROFIL (`profOuvre`, le petit TROPHÉE du garage) : la plaque en grand, CHANGER MA PLAQUE, et les chiffres du compte (temps de jeu,
@@ -199,7 +199,9 @@ function plqCherche(sd,W9,H9,L9,y0,pw,exclus,verre){
     const z=sd<0?Math.min(c.h.q.z,g.q.z,dr.q.z):Math.max(c.h.q.z,g.q.z,dr.q.z);
     return {y:c.y,z:z,ny:c.h.ny,nz:c.h.nz,src:souple?'souple':'rayons'};}
   if(C.length)return {y:C[0].y,z:C[0].h.q.z,ny:C[0].h.ny,nz:C[0].h.nz,src:'centre'}; // aucune hauteur assez large : la meilleure au centre
-  const b=new THREE.Box3();for(const m of cib)b.expandByObject(m);if(!b.isEmpty())b.applyMatrix4(Mi); // rien de franc : au ras de la boîte de la caisse
+  /* rien de franc : au ras de la boîte de la caisse. (24/12/2026) la boîte se mesure DANS LE REPÈRE DE LA CAISSE : prise dans celui du monde puis ramenée, elle gonflait avec
+     l'angle de la caisse au moment où on la bâtit (le menu la tourne) — la plaque de L'ICEBERG flottait 1,4 m derrière elle, au menu, au garage et en course */
+  const b=new THREE.Box3(),b1=new THREE.Box3(),M1=new THREE.Matrix4();for(const m of cib){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();if(m.geometry.boundingBox.isEmpty())continue;b.union(b1.copy(m.geometry.boundingBox).applyMatrix4(M1.multiplyMatrices(Mi,m.matrixWorld)));}
   return {y:y0+H9*f0,z:b.isEmpty()?sd*L9/2:(sd<0?b.min.z:b.max.z),ny:0,nz:sd,src:'boite'};}
 /* LA PLAQUE DÉJÀ DESSINÉE (17/10, LES POUPES REFAITES) : des gabarits refaits posent une plaque blanche éclairée dans leur pare-chocs
    (une boîte du kit en famille `l`, presque blanche, quatre fois plus large que haute, au milieu). La nôtre se pose PILE dessus, un peu
@@ -214,7 +216,7 @@ function plqPose(lvl,A,W9,H9,L9,y0,exclus,verre,prims){ // appelée par buildCar
   const pw=Math.max(.5,Math.min(.64,W9*.32)),ph=pw*.25;
   carGroup.updateMatrixWorld(true);
   let P=PLQ.pos[lvl];
-  if(!P||P.L!==L9||P.W!==W9){const t9=performance.now();P=PLQ.pos[lvl]={L:L9,W:W9,ar:plqDessinee(-1,prims)||plqCherche(-1,W9,H9,L9,y0,pw,exclus,verre)};P.ms=Math.round((performance.now()-t9)*10)/10;} // `ms` : le prix des rayons (dbgPlaque('pos'))
+  if(!P||P.L!==L9||P.W!==W9){const t9=performance.now();P=PLQ.pos[lvl]={L:L9,W:W9,ar:(A&&A.plq&&A.plq.y?{y:A.plq.y,z:A.plq.z,ny:0,nz:-1,src:'fiche'}:null)||plqDessinee(-1,prims)||plqCherche(-1,W9,H9,L9,y0,pw,exclus,verre)};P.ms=Math.round((performance.now()-t9)*10)/10;} // `ms` : le prix des rayons (dbgPlaque('pos'))
   for(const sd of [-1]){const q=P.ar;if(!q)continue; // (2026-10-17, Sacha : « pas de plaque d'immatriculation à l'avant ») : l'arrière seul — plus de rayons tirés vers le nez
     const a=Math.max(-.3,Math.min(.7,Math.atan2(q.ny,Math.abs(q.nz)||1e-3))); // la pente de la tôle (vers le haut = la plaque regarde un peu le ciel)
     const nx9=0,ny9=Math.sin(a),nz9=sd*Math.cos(a);

@@ -353,8 +353,9 @@ function phdbAttend(){return !PHDB.lu&&(!PHDB.t0||performance.now()-PHDB.t0<4000
 function phdbEcrit(ck,b,sig){if(!PHDB.db||!b)return;try{PHDB.db.transaction('p','readwrite').objectStore('p').put({s:sig,b:b},String(ck));}catch(e){}}
 setTimeout(function(){try{phdbOuvre();}catch(e){}},700);
 // une photo de STUDIO : ailes de vol rentrées, ni halos, ni flaques de phares, ni plumes de réacteur — la carrosserie, les roues, point
+const GLACE_PHOTO=!/[?&]sans=[^&]*glacephoto/.test(location.search); /* (24/12/2026) L'ICEBERG ÉTAIT PHOTOGRAPHIÉ SANS SA GLACE : le ménage retire les halos et les effets transparents, et sa carrosserie est un maillage transparent (matière `ice`, gamme-6.js) — il ne restait que la neige, les roues et le plancher, à la boutique comme sur l'offre de l'hiver. `?sans=glacephoto` = avant */
 function photoPropre(){if(carWingL){carWingL.visible=false;carWingR.visible=false;}
-  carGroup.traverse(o=>{if(o.isSprite||(o.isMesh&&!(o.userData&&o.userData.lp)&&o.material&&(o.material.transparent||o.material.blending===THREE.AdditiveBlending)))o.visible=false;});}
+  carGroup.traverse(o=>{if(o.isSprite||(o.isMesh&&!(o.userData&&o.userData.lp)&&o.material&&!(o.material.userData&&o.material.userData.g==='ice'&&GLACE_PHOTO)&&(o.material.transparent||o.material.blending===THREE.AdditiveBlending)))o.visible=false;});}
 /* LE STUDIO PHOTO v2 (2026-09-30, Sacha, capture de la boutique : « pourquoi ces photos sont aussi moches ») — MESURÉ sur l'ancien : la caisse
    était tournée PILE face à l'objectif (rotation .72 pour une caméra à .70 d'azimut : on la voyait de face, écrasée), photographiée en
    360 × 220 puis affichée deux fois plus grand sur un écran Retina (flou, escaliers), sous une ambiance à 1,25 et une clé à 1,3 que la
