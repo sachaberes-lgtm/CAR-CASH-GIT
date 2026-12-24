@@ -43,6 +43,10 @@ const jouer=function(nom,query){
   const T=P.map(function(p){return ev('MT('+JSON.stringify(p)+')');});
   R.anglais={ok:n.j3==='BLOCKED'&&n.j2==='PLAYER'&&T.every(function(t,i){return t!==P[i]&&!/[éèêà]|pts de/.test(t);}),vu:[n,T],toujours:true};ev('LANG="fr";MU_L.m.clear();1');
 
+  /* 5 bis. un rival nommé TOI (un joueur, ou un bot du serveur en ligne) : le mot que le jeu garde pour moi */
+  neuf();bienvenue('j1','EEEF',[['j1','TOI'],['j2','TOI'],['j3','moi'],['j4','TOITOI']]);n=noms();
+  R.rivalToi={ok:n.j1==='TOI'&&n.j2==='JOUEUR'&&n.j3==='JOUEUR'&&n.j4==='TOITOI',vu:n};
+
   /* 6. ANNULER parti dans une prise morte : redit à la reprise, et l'écran de recherche n'est pas relancé */
   neuf();bienvenue('j1','FFFF',[['j1','MOI']]);ev('window.__salles=0;window.__ss=MULTI.sur.salle;MULTI.sur.salle=function(){window.__salles++;};MULTI.annuler();window.__dits=[];1');
   ev('MULTI.recu('+JSON.stringify({t:'bienvenue',id:'j1',jeton:'xFFFF',reprise:true,salle:salle('FFFF',[['j1','MOI']])})+');1');
@@ -74,9 +78,9 @@ const jouer=function(nom,query){
   R.tueeEnArrierePlan={ok:!!(S.pose&&S.bank===3000&&S.top.length===1&&S.auraMax===100&&S.moy.n===3&&V.top&&V.top.length===2&&V.auraMax===5000&&V.moy.n===4),vu:{survivant:S,solo:V},toujours:true};
   return R;
 };
-const auj=jouer('aujourd\'hui',''),av=jouer('avant','&sans=blocageid,redireannule,placeperdue,clesvraies');
+const auj=jouer('aujourd\'hui',''),av=jouer('avant','&sans=blocageid,redireannule,placeperdue,clesvraies,toirival');
 const LIB={idsDUneSalleALAutre:'un pilote bloqué ne masque pas un innocent dans la salle suivante',joueurBloqueSeul:'bloquer un JOUEUR n\'en bloque qu\'un, et il le reste à la reprise',moiJamaisBloque:'je ne me masque jamais moi-même (JOUEUR bloqué, salle neuve)',
-  vieilleCleIgnoree:'une clé JOUEUR gardée par une version d\'avant est ignorée',debloquerRendLeNom:'débloqué, son nom revient tout de suite',anglais:'BLOCKED, PLAYER et les cinq phrases en anglais',annulerRedit:'ANNULER pendant une coupure est redit au serveur à la reprise',
+  vieilleCleIgnoree:'une clé JOUEUR gardée par une version d\'avant est ignorée',debloquerRendLeNom:'débloqué, son nom revient tout de suite',anglais:'BLOCKED, PLAYER et les cinq phrases en anglais',rivalToi:'un rival nommé TOI s\'affiche JOUEUR, moi je garde mon nom',annulerRedit:'ANNULER pendant une coupure est redit au serveur à la reprise',
   placePerdue:'place perdue pendant la construction : la course ne part pas',cles:'série : le vrai gain, et 9 CLES MAX',cleRamassee:'clé ramassée : ×9, puis 9 CLES MAX',tueeEnArrierePlan:'Survivant tué en arrière-plan : argent plafonné versé, ni Top 10 ni records d\'aura (le solo, si)'};
 for(const k in LIB){const a=auj[k],b=av[k];const bon=a.ok&&(a.toujours||!b.ok);if(!bon)ko++;
   console.log((bon?'  ✔ ':'  ✘ ')+LIB[k]+(a.toujours?'':b.ok?'  [le jeu d\'avant réussit aussi : rien n\'est prouvé]':'  [le jeu d\'avant : raté, défaut reproduit]'));

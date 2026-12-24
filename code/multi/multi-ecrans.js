@@ -1032,6 +1032,18 @@ MULTI.choix=null;
     if(E.ouvert==='muRecherche'||E.ouvert==='muCharge'){ clearInterval(E.minuterie); E.classee=false; MULTI.quitter(); E.montre('muEntree'); }
     texte(E.errZone(),t);
   };
+  /* (24/12/2026, serveur coupé au banc) AU TÉLÉPHONE LE MESSAGE NE SE VOYAIT PAS : `#msg` y est masqué (l'écran nu, css/socle-2-menu.css) et le fil du bas se tait. Les sept rivaux, la bombe et la place
+     disparaissaient d'un coup, sans un mot. Une plaque du Survivant le dit 4,5 s, en haut au centre ; elle part d'elle-même si la partie finit. `?sans=ditsolo` = avant */
+  E.DIT_SOLO=!/[?&]sans=[^&]*ditsolo/.test(location.search);
+  E.ditSolo=function(){
+    try{ if(!E.DIT_SOLO||!document.body.classList.contains('touch'))return false;
+      let d=document.getElementById('muSolo'); if(!d){ d=document.createElement('div'); d.id='muSolo'; d.setAttribute('role','status');
+        d.style.cssText='position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:max-content;max-width:86vw;padding:8px 13px;background:rgba(12,9,25,.8);box-shadow:inset 3px 0 0 #ff4a64;color:#ffd0d6;font:10px/1.6 var(--pix,ui-monospace,monospace);text-align:center;pointer-events:none'; document.body.appendChild(d); }
+      d.textContent=MT('CONNEXION PERDUE · TU CONTINUES EN SOLO'); d.style.display='block'; const fin=Date.now()+4500; clearInterval(E.soloT);
+      E.soloT=setInterval(function(){ if(Date.now()<fin&&started&&!gameOver&&!MULTI.on)return; clearInterval(E.soloT); d.style.display='none'; },200);
+      return true;
+    }catch(e){ return false; }
+  };
   MULTI.sur.perdu=function(c){
     /* (24/12/2026, grande optimisation) LE RÉSULTAT RESTE À L'ÉCRAN : la course est finie et jugée, la salle peut se fermer ; REJOUER cherche une nouvelle partie */
     if(E.finVue&&!MULTI.on&&!(started&&!gameOver)&&(E.attendFin||E.ouvert==='muFin'||(MULTI.PODIUM&&MULTI.PODIUM.on))){ clearInterval(E.minuterie); E.attente=false; E.salle=null; if(E.ouvert==='muFin')E.boutonRejouer(); return; }
@@ -1045,7 +1057,7 @@ MULTI.choix=null;
        et le gaz automatique du Survivant reste jusqu'à la fin de CETTE partie (rendu par resetGame / endGame : MULTI.gazRend). */
     if(started&&!gameOver){
       E.montre(null);
-      try{ showMsg('CONNEXION PERDUE — TU CONTINUES EN SOLO'); }catch(e){}
+      if(!E.ditSolo())try{ showMsg('CONNEXION PERDUE — TU CONTINUES EN SOLO'); }catch(e){}
       if(!AUTO_GAS&&MULTI._gazFin==null){ MULTI._gazFin=AUTO_GAS; AUTO_GAS=true; }
       return;
     }
