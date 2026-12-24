@@ -616,7 +616,7 @@ MULTI.choix=null;
     const moi9=MULTI.moi&&MULTI.moi.id,ici={}; for(const j of m.joueurs)ici[j.id]=1;
     if(X.noms&&!X.trouve)for(const id in X.noms){ if(!ici[id]&&id!==moi9){ E.rechQ(X.noms[id]+' A QUITTE'); break; } }
     X.noms={}; for(const j of m.joueurs)if(j.id!==moi9)X.noms[j.id]=E.pn(j);
-    if(+m.enLigne>0)E.enLigne=Math.round(+m.enLigne);
+    E.enLigne=+m.enLigne>=20?Math.round(+m.enLigne):0; /* (24/12/2026) le vrai nombre d'humains connectés ; sous 20, la pastille dit seulement EN LIGNE */
     if(!X.trouve&&m.joueurs.length>=m.max){ X.trouve=true; E.conseil(); }
     E.dessineRecherche();
   };

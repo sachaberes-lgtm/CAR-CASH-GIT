@@ -30,6 +30,8 @@ const tierDe=n=>{let t=0;for(let i=0;i<ENGINE_TIERS.length;i++)if(n>=ENGINE_TIER
 // le relevement tel que le jeu l'ecrit (ECOD) — lu si present, sinon ancien jeu
 const ecoK=/const ECOD=\{coup:([\d.]+)/.exec(SRC);
 const ECOD_K=arg('k')!=null?+arg('k'):(ecoK?+ecoK[1]:1);
+/* (24/12/2026) les peintures vivent dans PEINT_CAT et se gagnent par défi ; celles à l'argent du jeu ont le prix de PEINT_PRIX_JEU. COSM.peinture n'a plus de prix : on y remet la moins chère. */
+if(!COSM.peinture.some(d=>d.p>0)){const m=/PEINT_PRIX_JEU=\{commun:(\d+)/.exec(SRC);COSM.peinture.push({id:'jeu',n:'PEINTURE COMMUNE',p:m?+m[1]:60000});}
 const ECOD_PRIX=(function(){const l=COSM.peinture.filter(d=>d.p>0).sort((a,b)=>a.p-b.p)[0];return l.p;})(); // peinture la moins chere (champ `p`, jamais modifie)
 const PEINTURE_MIN=COSM.peinture.filter(d=>d.p>0).sort((a,b)=>a.p-b.p)[0];
 const OBJET_MIN=Math.min(...['peinture','aile','trainee'].flatMap(c=>COSM[c].filter(d=>d.p>0).map(d=>d.p)),2000); // + figures.js SHIMMY 2 000 (note eco.md)

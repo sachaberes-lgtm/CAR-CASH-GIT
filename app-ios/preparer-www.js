@@ -258,9 +258,17 @@ une('<meta name="twitter:image" content="https://car-cash-git.vercel.app/jouer/a
    (60 000 par euro) sont ôtées. RESTE, par prudence, l'article du pack LA PALETTE : le pack n'est plus vendu (PALETTE_PACK, aucun produit) ;
    un article « pack » encore posé dirait 0,99 € sans rien à acheter, il dit SECRÈTE (la coupe est sans effet si plus aucun article n'est un pack). */
 une("d.pack?eurTxt(PALETTE_PACK.eur):","d.pack?sansAcc(TR('SECRÈTE')):",'prix du pack LA PALETTE sur ses articles');
-/* (2026-10-24) la fenêtre ENTRER UN CODE ne parle plus de « code secret » (le code COUSIN est coupé plus haut) : elle restaure une sauvegarde. */
-toutes('Colle un code de sauvegarde, ou un code secret.','Colle un code de sauvegarde.',2,'fenêtre ENTRER UN CODE (texte + clé de traduction)');
-une('Paste a save code, or a secret code.','Paste a save code.','fenêtre ENTRER UN CODE en anglais');
+/* (2026-12-24, passe de sortie) PLUS AUCUN « CODE » DANS L'APP. Apple a refusé la 1.1.0 (21/12) en demandant, règle 2.1 : « how and where do users obtain a code? What does the code unlock? ».
+   La ligne s'appelait ENTER A CODE, avec un cadenas, alors qu'elle ne sait plus que rendre la sauvegarde copiée une ligne plus haut (le code COUSIN et le code TEST sont coupés plus haut).
+   Elle dit maintenant ce qu'elle fait, et les deux codes cachés qui marchaient encore (« classe d/b/a », « uhd ») sont coupés aussi : une fonction cachée est un motif de refus (2.3.1). */
+une('<div class="mLigne lien" data-m="code"><i class="pxi pxi-verrou" aria-hidden="true"></i><span class="tpL" data-fr="ENTRER UN CODE">ENTRER UN CODE</span></div>',
+    '<div class="mLigne lien" data-m="code"><i class="pxi pxi-importer" aria-hidden="true"></i><span class="tpL" data-fr="RESTAURER MA SAUVEGARDE">RESTAURER MA SAUVEGARDE</span></div>','ligne ENTRER UN CODE des réglages');
+une("modale({titre:'ENTRER UN CODE',texte:'Colle un code de sauvegarde, ou un code secret.',","modale({titre:'RESTAURER MA SAUVEGARDE',texte:'Colle ici le texte donné par COPIER MA SAUVEGARDE : ta progression revient.',",'fenêtre ENTRER UN CODE');
+une("TR('CODE INCONNU')); }); }","TR('SAUVEGARDE NON RECONNUE')); }); }",'refus de ENTRER UN CODE');
+une("'Garde ce code : il restaure toute ta progression.',champ","'Garde ce texte : il te rend toute ta progression.',champ",'fenêtre MA SAUVEGARDE');
+une("Object.assign(I18N,{'ENTRER UN CODE':'ENTER A CODE',","Object.assign(I18N,{'RESTAURER MA SAUVEGARDE':'RESTORE MY SAVE','SAUVEGARDE NON RECONNUE':'SAVE NOT RECOGNISED','Colle ici le texte donné par COPIER MA SAUVEGARDE : ta progression revient.':'Paste the text given by COPY MY SAVE: your progress comes back.','Garde ce texte : il te rend toute ta progression.':'Keep this text: it brings back all your progress.',",'traductions de la restauration');
+une("const m=/^classe([dba])$/.exec(k); if(!m)return '';","return ''; /* (app iOS) pas de code de classe */ const m=null;",'code CLASSE (saisie)');
+une("if(k!=='uhd'&&k!=='hud')return 0;","return 0; /* (app iOS) pas de code uhd */",'code UHD (saisie)');
 /* (2026-11-05 → 2026-11-23) LES COUPES « PUB / AD » (décision D1 : « pas un mot PUB dans l'app ») sont ÔTÉES : l'app montre de vraies pubs (AdMob,
    décision de Sacha du 23/11). Les textes de CONTINUER ▶ PUB, ×2 ▶ PUB, PAS DE PUB passent tels quels ; leurs témoins sont plus haut (« TÉMOINS DE LA PUB »). */
 /* (2026-11-07) la page OFFRES et ses portes ne sont plus masquées ici : c'est le jeu qui décide (ACHAT_EUR, icones-fenetre.js : allumée avec le pont ccAchat,

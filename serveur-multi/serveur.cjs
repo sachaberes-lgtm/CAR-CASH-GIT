@@ -211,14 +211,11 @@ function demarrer(options){
     const L=j.mes&&j.mes.rtt; if(!L||!L.length)return null;
     const D=L.slice(-15).sort(function(a,b){ return a-b; }); return Math.round(D[D.length>>1]);
   }
-  /* (piste 51) LES PILOTES EN LIGNE : un nombre plausible qui suit l'heure de Paris (creux la nuit, pic le soir), ondule doucement, plus les vrais humains connectés */
-  const COURBE=[620,430,280,190,150,140,160,210,260,320,380,450,560,600,560,540,620,820,1050,1280,1400,1350,1150,880];
+  /* (piste 51 ; 24/12/2026, passe de sortie) LES PILOTES EN LIGNE : les VRAIS humains connectés, rien d'autre. Le nombre inventé d'avant (une courbe selon l'heure de Paris)
+     trompait le joueur, et Apple refuse ce qui trompe (règle 2.3.1). Le jeu ne l'affiche qu'à partir de 20 (E.enLignePose, multi-ecrans.js). */
   function enLigne(){
-    const d=new Date(); let h=d.getUTCHours()+1,mn=d.getUTCMinutes();
-    try{ const f=new Intl.DateTimeFormat('fr-FR',{hour:'numeric',minute:'numeric',hour12:false,timeZone:'Europe/Paris'}).formatToParts(d); h=+f.find(function(x){ return x.type==='hour'; }).value; mn=+f.find(function(x){ return x.type==='minute'; }).value; }catch(e){}
-    h=((h%24)+24)%24; const a=COURBE[h],b=COURBE[(h+1)%24],t=Date.now(),base=a+(b-a)*mn/60;
     let vrais=0; salles.forEach(function(S){ S.joueurs.forEach(function(j){ if(!j.bot&&j.connecte)vrais++; }); });
-    return Math.round(base*(1+.05*Math.sin(t/97000)+.025*Math.sin(t/23000+1.3)))+vrais;
+    return vrais;
   }
   /* LES ÉVÉNEMENTS PLANIFIÉS D'UNE SALLE (emotes et réactions de bots, déconnexions simulées) : rejoués par tick(), oubliés si la course a changé */
   function planifier(S,dans,fn){ (S.planifs=S.planifs||[]).push({a:Date.now()+dans,n:S.nCourse|0,fn:fn}); }
