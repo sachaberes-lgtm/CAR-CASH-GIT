@@ -292,6 +292,9 @@ if(HCC.ok)try{document.documentElement.classList.add('hudCouches');}catch(e){}
 /* LES VOILES AU TIERS (2026-11-17, qualité · voiles) : les voiles plein écran en dégradé (vignette de vitesse, voile du haut, annonce, nuage) peints au tiers et agrandis ×3 (css/interface-opti.css §7). Vrai téléphone ; ?sans=voiles */
 if(TEL_NATIF&&!/[?&]sans=[^&]*voiles/.test(location.search))try{document.documentElement.classList.add('voiles');}catch(e){}
 if(TEL_NATIF&&!/[?&]sans=[^&]*hudglisse/.test(location.search))try{document.documentElement.classList.add('hudGlisse');}catch(e){} /* (2026-12-13, AUDIT-PERF-SOLO piste 3) le reflet de la barre nitro glisse en transform : socle-3-hud.css */
+if(TEL_NATIF&&!/[?&]sans=[^&]*nbglisse/.test(location.search))try{const f9=/[?&]plus=[^&]*nbfile/.test(location.search),pose9=function(id,cl){const i9=document.createElement('i');i9.className=cl;i9.setAttribute('aria-hidden','true');document.getElementById(id).appendChild(i9);};
+  if(f9){pose9('nitroR','nbRy');pose9('nitroX','nbRy');document.documentElement.classList.add('nbFile');}pose9('nitroR','nbBt');
+  document.documentElement.classList.add('nbGlisse');}catch(e){} /* (24/12/2026, session fluidité) la barre de boost ne repeint plus à chaque cran ; ?plus=nbfile : ses rayures filent : ux-nitro-aura.css */
 if(TEL_NATIF&&/[?&]plus=[^&]*voilesombres/.test(location.search))try{document.documentElement.classList.add('voilesOmbres');}catch(e){} /* les lueurs en ombre interne au tiers : écart 6-9/255 sur leur flou, éteint (?plus=voilesombres) */
 const VOILES_GL=TEL_NATIF&&/[?&]plus=[^&]*voilesgl/.test(location.search); /* piste d : la vignette de vitesse dans la passe de sortie WebGL (boucle-6-hud.js, triptyque-bloom.js) ; ÉTEINT : elle passe sous les traits de vitesse */
 /* peut-on voiler e ? (pt : contrôler aussi qu'il ne prend aucun toucher — seulement à la pose : pointer-events ne change pas l'image) */
@@ -299,9 +302,6 @@ function hccPourquoi(e,pt){HCC.gcs++;const c=getComputedStyle(e);if(c.display===
   if(/\b(all|visibility)\b/.test(c.transitionProperty)&&/[1-9]/.test(c.transitionDuration))return 'transition:'+c.transitionProperty;
   const an=e.getAnimations?e.getAnimations():[];
   for(let i=0;i<an.length;i++){const a=an[i];if(a.playState==='finished'||a.playState==='idle')continue;if(!a.animationName)return 'transition en cours'; /* une transition en cours (de l'opacité ou d'autre chose) : on attend */
-if(TEL_NATIF&&!/[?&]sans=[^&]*nbglisse/.test(location.search))try{const f9=/[?&]plus=[^&]*nbfile/.test(location.search),pose9=function(id,cl){const i9=document.createElement('i');i9.className=cl;i9.setAttribute('aria-hidden','true');document.getElementById(id).appendChild(i9);};
-  if(f9){pose9('nitroR','nbRy');pose9('nitroX','nbRy');document.documentElement.classList.add('nbFile');}pose9('nitroR','nbBt');
-  document.documentElement.classList.add('nbGlisse');}catch(e){} /* (24/12/2026, session fluidité) la barre de boost ne repeint plus à chaque cran ; ?plus=nbfile : ses rayures filent : ux-nitro-aura.css */
     let k=[];try{k=a.effect.getKeyframes();}catch(x){return 'images-clés';}for(let j=0;j<k.length;j++)if('opacity' in k[j])return 'animation d\'opacité '+a.animationName;}
   if(pt){if(c.pointerEvents!=='none')return 'toucher';const d=e.getElementsByTagName('*');for(let i=0;i<d.length;i++){HCC.gcs++;if(getComputedStyle(d[i]).pointerEvents!=='none')return 'toucher dedans';}}
   return '';}
