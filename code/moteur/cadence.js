@@ -100,6 +100,7 @@ function cadFin(now){ // en fin de loop (avant la sonde, qui attend la puce) : l
   if(paused)return; // en pause : l'état reste tel quel
   if(!CAD.crs){CAD.crs=true;CAD.lT=0;CAD.essT=0;if((PAL.b('cadenceDepart',0)||(MOB_GOUV&&mobChaud()))&&!loop._r30)cadPose(true,now,(MOB_GOUV&&mobChaud())?'chaud':'depart');return;} // le départ de la course (2026-10-25 : et d'une course qui démarre déjà chaude — gouverneur thermique)
   if(MOB_GOUV&&!CAD.on&&!loop._r30&&mobChaud()){CAD.essT=0;cadPose(true,now,'chaud');return;} /* (2026-10-25) la course devient chaude (dose ou état iOS) : calage immédiat, sans attendre les images ratées */
+  if(pcActif())return; /* (2026-12-24) l'ordinateur : l'entrée et la sortie de la cadence sont à son pilote (PCP, moteur/poste-juge.js) ; `?sans=detectpc` ou IMAGE = HAUTE : la règle ci-dessous */
   if(!CAD.calme||QL.essai){CAD.lT=0;CAD.calT=now;return;}
   if(!CAD.on){const ess9=CAD.essT>0&&now-CAD.essT<10000;
     CAD.lT=QLR.p75>19?CAD.lT+d:0;

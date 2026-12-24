@@ -594,10 +594,49 @@ const POSTE_BANC=[7,10]; /* le banc du processeur (ms) : au-delà du 1er seuil l
    seule quand la marge revient), puis la cadence stable (30 i/s régulières plutôt que 22 hachées). Le JUGE compte : à bout de leviers et toujours lent, ou calé sur 30 la moitié de la course →
    un régime plus bas à la prochaine visite ; une course entière avec de la marge → un régime plus haut (un régime qui a échoué est un MUR : 1 jour, puis 2, 4, 8, 14).
    `?poste=max` = le jeu d'avant (rien ne s'adapte) ; `dbgPoste()` décrit ; `dbgPoste('oubli')` efface ce qui a été appris. Le téléphone (TEL_NATIF) n'est pas concerné : POSTE.auto y est faux. */
+/* ===== LA CARTE GRAPHIQUE SE MESURE DÈS LA PREMIÈRE VISITE (2026-12-24, Sacha : « chaque ordinateur, ça détecte l'ordinateur automatiquement et ça booste le jeu dans les plus belles performances possibles, aucun lag ») =====
+   LE TROU : à la 1re visite la carte n'était connue que par son NOM. Un nom inconnu (une AMD FirePro W4100 de 2014) ou masqué par le navigateur (Firefox, Safari) partait au MAXIMUM ; une puce Intel « HD », ALLÉGÉE,
+   restait trop lourde. MESURÉ (outils/banc-pc/lent.cjs, 1920×1080, nuages, première course) : 48 secondes sur 49 sous 25 images/s pour la première, 24 sur 31 pour la seconde.
+   · `posteForte` : les familles qui tiennent le maximum à coup sûr ne sont jamais mesurées, rien ne change pour elles ;
+   · `posteCarte` : les autres (connues comme faibles, inconnues, masquées) dessinent pendant ~0,1 s, sous l'écran d'attente, une toile de 512×512 que personne ne voit, avec le genre de travail du jeu (des lectures de
+     texture enchaînées, un mélange additif) : des ms par million de pixels. Rien si l'onglet est caché ou si le navigateur arrondit son horloge ;
+   · `postePrevoit` en tire l'image de départ : tous les pixels, ou ce qu'il en faut pour tenir 60 images/s, ou 30 régulières. Le pilote de course (moteur/poste-juge.js) corrige ensuite, dans les deux sens.
+   La mesure se refait aux trois premières visites et la MEILLEURE est gardée (un autre programme occupait peut-être la carte). Ce que la course a appris passe avant elle.
+   UN PORTABLE À DEUX PUCES : `powerPreference` demande la puissante, mais c'est le système qui choisit (sous Windows, Chrome tourne tout entier sur une seule carte, réglée par « Paramètres graphiques » ou par la batterie).
+   Le nom de la puce est donc relu à CHAQUE visite (~5 ms), et ce qui est appris est rangé PAR PUCE (`autres`) : la visite sur la puce Intel ne dégrade plus celle sur la GeForce.
+   `?sans=detectpc` = tout comme avant (ici, les crans de rendu/nettete-qualite.js, le pilote de moteur/poste-juge.js). `dbgPoste()` décrit. Le téléphone n'est pas concerné. */
+const POSTE_NEUF=!TEL_NATIF&&!/[?&]sans=[^&]*\bdetectpc\b/.test(location.search);
+const POSTE_FORTES=/\bRTX\b|GeForce GTX (1[06]\d\d|9[5-8]0(?! ?M)|TITAN)|\bTITAN (X|V)\b|Quadro (P[2-6]\d{3}|GV)|Radeon(\(TM\))? RX (4[78]0|5[6-9]0|5[5-7]\d\d|6[4-9]\d\d|7\d{3}|9\d{3}|Vega (?!(3|6|7|8|9|10|11)\b))|Radeon Pro (W?[5-7]\d{3}|Vega|5[6-8]\d\b)|Radeon VII|Arc(\(TM\))? [AB]\d{3}|Apple M\d/i;
+function posteForte(p){return POSTE_FORTES.test(p)&&!/, or similar$/.test(p);} /* « , or similar » : Firefox range toute une génération sous un seul nom (« GeForce GTX 980 » = toute NVIDIA depuis 2014, les plus petites comprises) : on mesure */
+function posteCarte(g,max){ /* g : un contexte WebGL 2 jetable. Rend des ms par million de pixels, ou null si rien de sûr */
+  try{if(!g||!g.createVertexArray)return null;const now=function(){return performance.now();},T0=now();let gr=0;for(let i=0;i<4e5&&!gr;i++)gr=now()-T0;if(!(gr>0)||gr>3)return null; /* l'horloge arrondie à 16 ou 100 ms (Firefox, « résister au pistage ») : aucune mesure */
+    const N=512,V='#version 300 es\nout vec2 v;void main(){v=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;gl_Position=vec4(v*2.-1.,0.,1.);}',
+      F='#version 300 es\nprecision highp float;uniform sampler2D t;uniform float u;in vec2 v;out vec4 o;void main(){vec3 c=vec3(u);vec2 p=v*3.;for(int i=0;i<24;i++){vec4 a=textureLod(t,p,0.);p+=a.xy*.013+vec2(.017,.011);c+=a.rgb*(.5+.5*sin(p.x*3.+a.a));}o=vec4(c/240.,1.);}'; /* textureLod : avec texture(), Direct3D déroule la boucle et compile en 0,45 s au lieu de 0,06 */
+    const p=g.createProgram();for(const q of [[g.VERTEX_SHADER,V],[g.FRAGMENT_SHADER,F]]){const x=g.createShader(q[0]);g.shaderSource(x,q[1]);g.compileShader(x);g.attachShader(p,x);}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return null;
+    const b=new Uint8Array(262144);let h=7;for(let i=0;i<b.length;i++){h=(Math.imul(h,1103515245)+12345)|0;b[i]=h>>>16;}
+    const tex=function(w,d){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,w,0,g.RGBA,g.UNSIGNED_BYTE,d);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);return t;};
+    const bruit=tex(256,b),cible=tex(N,null);g.bindFramebuffer(g.FRAMEBUFFER,g.createFramebuffer());g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,cible,0);
+    g.bindTexture(g.TEXTURE_2D,bruit);g.useProgram(p);g.viewport(0,0,N,N);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE); /* additif : une puce à tuiles ne peut pas jeter les couches recouvertes */
+    const u=g.getUniformLocation(p,'u'),px=new Uint8Array(4),tour=function(n){const t=now();for(let i=0;i<n;i++){g.uniform1f(u,i*1e-4);g.drawArrays(g.TRIANGLES,0,3);}g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);return now()-t;};
+    tour(1);let base=1e9;for(let i=0;i<3;i++)base=Math.min(base,tour(0));
+    const seuil=Math.max(4,gr*8);let n=1,m=1e9,t=0;for(;;){t=tour(n)-base;if(t>=seuil||n>=256||now()-T0>400)break;n*=t<seuil*.25?4:2;}m=t;
+    const T1=now();let mieux=T1;for(let k=0;k<40;k++){const a=now();if(a-T1>(max||60)&&a-mieux>40||a-T1>250)break;t=tour(n)-base;if(t<m*.95)mieux=now();if(t<m)m=t;} /* une puce au repos met jusqu'à 0,1 s à prendre sa vitesse : on continue tant que les tours raccourcissent */
+    return m>0?+(m/n/(N*N/1e6)).toFixed(2):null;}catch(e){return null;}}
+/* ce que la carte tiendra en course, d'après sa mesure m. LE MODÈLE, calé au banc (coût d'une image de course contre m, nuages, 1920×1080) : coût ≈ 1,2 × m × (0,6 + Mpx) — les 0,6 sont ce qui ne dépend pas de la résolution (ombre, sommets, halo).
+   Rend { r : régime, mpx : pixels de départ en millions (0 = tous), per : cadence en ms (0 = 60 images/s) }. Près de la limite, on part au maximum : le pilote vérifie en deux secondes, il ne faut rien retirer à une machine qui tient. */
+function postePrevoit(m){const e=innerWidth*innerHeight*Math.pow(devicePixelRatio||1,2)/1e6,px=e>=4.5?2:Math.min(e,3.2),s=1.2*m,p60=13.5/s-.6,p30=28/s-.6;
+  if(p60>=.8*px)return {r:3,mpx:0,per:0};
+  if(p60>=.41*px)return {r:3,mpx:+p60.toFixed(2),per:0};
+  if(p30>=.41*px)return {r:m>16?1:2,mpx:p30>=px?0:+p30.toFixed(2),per:33.3};
+  return {r:m>30?0:1,mpx:+Math.max(.2,p30).toFixed(2),per:33.3};}
+function postePuce(a,p){ /* la puce de cette visite n'est pas celle de la dernière : on range ce qui était appris sous son nom, on reprend ce qu'on savait de celle-ci */
+  if(!a||!p||!a.puce||a.puce===p)return a;const A=a.autres||{},v={};for(const k in a)if(k!=='autres'&&k!=='v'&&k!=='t')v[k]=a[k];
+  const n=Object.assign({v:1,puce:p,banc:a.banc,bv:a.bv},A[p]||{});delete A[p];A[a.puce]=v;const C=Object.keys(A);while(C.length>3)delete A[C.shift()];n.autres=A;n.t=Date.now();
+  try{localStorage.setItem('cashcarPoste',JSON.stringify(n));}catch(e){}return n;}
 function posteLit(){try{const a=JSON.parse(localStorage.getItem('cashcarPoste')||'null');return a&&a.v===1?a:null;}catch(e){return null;}}
 function posteEcrit(o){try{const a=Object.assign(posteLit()||{v:1},o,{t:Date.now()});localStorage.setItem('cashcarPoste',JSON.stringify(a));return a;}catch(e){return null;}}
 const POSTE=(function(){
-  const P={pc:!TEL_NATIF,auto:false,r:3,pal:2,allege:false,src:'défaut',puce:'',logiciel:false,faible:false,coeurs:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,banc:null,appris:null,k0:0};
+  const P={pc:!TEL_NATIF,auto:false,r:3,pal:2,allege:false,src:'défaut',puce:'',logiciel:false,faible:false,coeurs:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,banc:null,appris:null,k0:0,carte:null,mpx0:0,per0:0};
   const q=location.search;
   if(!P.pc){P.src='téléphone';return P;}
   if(/[?&]poste=max\b/.test(q)){P.src='?poste=max';return P;}
@@ -605,11 +644,12 @@ const POSTE=(function(){
   P.auto=true;
   /* (2026-11-11, Sacha : « mon Mac a eu 15 Go de RAM utilisés par Vercel, ça a crashé ») macOS : la résolution ne change JAMAIS en course (aucune réallocation de la toile ni des cibles à chaud — non vérifiable sur Mac depuis le banc, et c'est le seul travail à chaud du régime qui alloue de la mémoire graphique). Le Mac s'adapte par le régime choisi au chargement, les crans sans réallocation (ombre en vol) et la cadence stable. `?postefixe=0|1` force. */
   P.fixe=/[?&]postefixe=1/.test(q)||(!/[?&]postefixe=0/.test(q)&&(/Mac/i.test(navigator.platform||'')||/Macintosh|Mac OS X/i.test(navigator.userAgent||'')));
-  const a=posteLit();P.appris=a;
+  let a=posteLit(),ctx=null;P.appris=a;
   /* la carte graphique : retenue d'une visite à l'autre (palPuce la relit sur le vrai contexte et corrige) ; à la 1re visite, un contexte d'une ligne, rendu aussitôt */
-  let puce=(a&&a.puce)||'';
+  let puce=POSTE_NEUF?'':(a&&a.puce)||''; /* (2026-12-24) relue à chaque visite : voir UN PORTABLE À DEUX PUCES */
   if(!puce){try{const c=document.createElement('canvas');c.width=c.height=1;const o={powerPreference:'high-performance'},g=c.getContext('webgl2',o)||c.getContext('webgl',o);
-    if(g){const ff9=/Firefox\//.test(navigator.userAgent),x=ff9?null:g.getExtension('WEBGL_debug_renderer_info');puce=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):ff9?String(g.getParameter(g.RENDERER)||''):''; /* (2026-12-10, passe debug Vercel) Firefox : RENDERER rend la même puce, sans l'avertissement « WEBGL_debug_renderer_info is deprecated in Firefox » */const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();}}catch(e){}}
+    if(g){const ff9=/Firefox\//.test(navigator.userAgent),x=ff9?null:g.getExtension('WEBGL_debug_renderer_info');puce=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):ff9?String(g.getParameter(g.RENDERER)||''):''; /* (2026-12-10, passe debug Vercel) Firefox : RENDERER rend la même puce, sans l'avertissement « WEBGL_debug_renderer_info is deprecated in Firefox » */if(POSTE_NEUF)ctx=g;else{const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();}}}catch(e){}}
+  if(POSTE_NEUF)P.appris=a=postePuce(a,puce);
   P.puce=puce;
   P.logiciel=/SwiftShader|llvmpipe|softpipe|Software|Basic Render|WARP/i.test(puce);
   P.faible=/Intel[^,]*\b(HD|UHD) Graphics|\bGMA \d|Mali-|Adreno|PowerVR|VideoCore|Radeon\(?T?M?\)? (HD|R[2-5]) |GeForce (GT|GTS)? ?[2-7]\d\d\b/i.test(puce)&&!(/, or similar$/.test(puce)&&/Intel\(R\) HD Graphics(?! \d)|Radeon HD 3200 Graphics/.test(puce)); /* (2026-12-10, passe debug Vercel) FIREFOX ASSAINIT LA PUCE (nom suivi de « , or similar ») : une Intel sans numéro après « Graphics » (Iris Xe, Iris Plus d'Ice Lake, mais aussi les vieilles HD 2000-4600) y devient « Intel(R) HD Graphics », et une AMD sans numéro (« AMD Radeon(TM) Graphics » des Ryzen) « Radeon HD 3200 Graphics ». Ces portables partaient ALLÉGÉ sous Firefox et au MAX sous Chrome : ces deux classes ambiguës laissent décider le banc du processeur et le juge de course */
@@ -627,21 +667,25 @@ const POSTE=(function(){
   else if(P.logiciel){P.r=0;P.src='rendu logiciel (pas de carte graphique)';}
   else if(a&&a.src==='mesure'&&a.r>=0&&a.r<=3){P.r=a.r;P.src='appris en course';P.banc=a.banc!=null?a.banc:null;}
   else{
-    P.banc=(a&&a.banc!=null&&a.bv===2)?a.banc:banc(); /* (2026-12-09) bv:2 = mesuré par le banc à 60 ms : les postes classés par l'ancien banc refont la mesure UNE fois */
+    P.banc=(a&&a.banc!=null&&a.bv===2)?a.banc:POSTE_NEUF&&document.hidden?null:banc(); /* (2026-12-09) bv:2 = mesuré par le banc à 60 ms : les postes classés par l'ancien banc refont la mesure UNE fois */
     let r=3,pq=[];
-    if(P.faible){r=2;pq.push('puce intégrée');}
+    let m=null,nc=(a&&a.nc)|0;if(POSTE_NEUF&&!posteForte(puce)){m=a&&a.carte>0?a.carte:null;if(nc<3&&!document.hidden){const x=posteCarte(ctx,60);if(x>0){m=m?Math.min(m,x):x;nc++;}}}
+    if(m){const v=postePrevoit(m);P.carte=m;r=v.r;P.mpx0=v.mpx;P.per0=v.per;pq.push('carte '+m+' ms/Mpx');}
+    else if(P.faible){r=2;pq.push('puce intégrée');}
     if(P.coeurs&&P.coeurs<=2){r=Math.min(r,1);pq.push(P.coeurs+' cœurs');}
     else if(P.coeurs&&P.coeurs<=4&&P.mem&&P.mem<=4&&!navigator.brave){r=Math.min(r,2);pq.push(P.coeurs+' cœurs, '+P.mem+' Go');} /* (2026-12-10, passe debug Vercel) BRAVE (boucliers par défaut) tire au hasard, à chaque session, les cœurs entre 4 et le vrai nombre et la mémoire entre 4 Go et la vraie : un PC de 8 cœurs et 8 Go tombait sur « 4 cœurs, 4 Go » une session sur dix et partait ALLÉGÉ. Sous Brave, le banc du processeur et la puce décident seuls */
     if(P.banc!=null&&P.banc>=POSTE_BANC[1]){r=Math.min(r,1);pq.push('banc '+P.banc+' ms');}
     else if(P.banc!=null&&P.banc>=POSTE_BANC[0]){r=Math.min(r,2);pq.push('banc '+P.banc+' ms');}
     P.r=r;P.src=pq.length?pq.join(' · '):'poste récent';
-    posteEcrit({r:r,src:'depart',puce:puce,banc:P.banc,bv:2});}
+    posteEcrit(Object.assign({r:r,src:'depart',puce:puce},P.banc==null&&POSTE_NEUF?{}:{banc:P.banc,bv:2},m?{carte:m,nc:nc}:{}));}
+  if(ctx)try{const l=ctx.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}
   P.pal=[0,1,2,2][P.r];P.allege=P.r<=2;
-  if(a&&a.k>0&&a.kr===P.r)P.k0=a.k|0; /* le cran où l'échelle s'était posée à la dernière course de ce régime : on en repart, sans les secondes de saccades du début */
+  if(POSTE_NEUF){if(a&&a.mr===P.r&&!force){P.mpx0=+a.mpx||0;P.per0=+a.per||0;P.k0=Math.max(0,Math.min(5,a.ke|0));}} /* (2026-12-24) ce que le pilote a tenu à la dernière course, dans ce régime, sur cette puce : on en repart */
+  else if(a&&a.k>0&&a.kr===P.r)P.k0=a.k|0; /* le cran où l'échelle s'était posée à la dernière course de ce régime : on en repart, sans les secondes de saccades du début */
   try{document.documentElement.dataset.poste=String(P.r);}catch(e){}
   return P;})();
 function posteVu(r){ /* (appelé par palPuce) la carte graphique du VRAI contexte : si elle contredit celle retenue, on la note pour la prochaine visite */
-  if(!POSTE.auto||!r||r===POSTE.puce)return;POSTE.puceVraie=r;posteEcrit({puce:r});}
+  if(!POSTE.auto||!r||r===POSTE.puce)return;POSTE.puceVraie=r;if(!POSTE_NEUF)posteEcrit({puce:r});}
 const ALLEGE=!/[?&]allege=0\b/.test(location.search)&&(TEL_NATIF||POSTE.allege||/[?&](tel|mobile|allege)=1\b/.test(location.search)); /* (2026-11-10) + l'ordinateur qui ne tient pas le maximum : voir POSTE */
 /* ===== LES VAO DES MAILLAGES INSTANCIÉS (2026-11-13, gpu-base) ===== three r128 (`vendor/three.min.js`, WebGLBindingStates.setup) réécrivait TOUS les attributs d'un InstancedMesh à chaque appel de
    dessin (`isInstancedMesh → updateBuffers=true`), alors que son VAO les garde déjà. MESURÉ (banc 390×844, ?tel=1, ville de nuit en course) : 1 866 appels WebGL par image, dont 402 `vertexAttribPointer` et 336
