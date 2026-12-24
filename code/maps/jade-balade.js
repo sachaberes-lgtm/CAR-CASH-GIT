@@ -94,7 +94,7 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
   if(DZ&&DZ.neon&&(CR||villeRose()))for(let i=0;i<5;i++)NEON[i].setHex(DZ.neon[i]); // (DZ) la PALETTE des néons tirée (la teinte de la ville la remappe ensuite)
   if(!VI){const T9=vtCur();if(T9)for(let i=0;i<6;i++)vtCol(NEON[i],T9);} // (2026-10-16) LES TEINTES DE LA VILLE : magenta et rose des enseignes → la couleur de la ville (le cyan et le rouge des balises restent ; accC l'est déjà)
   if(VV9)VV.acc.copy(NEON[CR?6:0]); /* (2026-11-05) le jour de CRYPTO CITY : l'OR de ses couronnes */ // (NÉON ET VERRE) les filets, les logos et le parapet du verre : le néon de la teinte
-  let nT=0,vbDer=null; /* vbDer : les volumes de la dernière tour bâtie (voir « ADOSSÉES ») */
+  CITY.descend=CITY.pendues=0;let nT=0,vbDer=null; /* vbDer : les volumes de la dernière tour bâtie (voir « ADOSSÉES ») */
   // UNE TOUR : (cx,cz) son centre, d sa distance à l'axe, yN l'altitude du tronçon qu'elle BORDE, yLo le plus bas de ce tronçon
   /* L'ENTRÉE SURÉLEVÉE (voir VILLE_ENTREE) : `eEnt(i)` vaut 1 le long de la droite, glisse à 0 au pied de la rampe. Les tours qui bordent
      ces tronçons ont leurs toits ramenés SOUS la route (de `toit` à `toit`+`etage` m plus bas, les plus hautes restant les plus hautes) : sans aucun
@@ -131,7 +131,7 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
     if(VI&&VIT_PLAFOND&&t>yN)t=yN+(VIT_HC-40)*(1-Math.exp(-(t-yN)/(VIT_HC-40))); // (VILLE VITRÉE) la hauteur AU-DESSUS de la route se tasse en douceur sous le plafond (jamais plus de 110 m) : la route passe ENTRE les deux villes, chaque reflet pend au-dessus de sa tour
     let b=VS?GS-3:Math.min(yLo,yN)-330-vr()*120;if(!VS&&t-b>1000)b=t-1000;
     if(AIRZ.length&&!VS){for(const a9 of AIRZ){const ex=cx-a9.x,ez=cz-a9.z,rr=a9.r+hd;if(ex*ex+ez*ez<rr*rr&&t>a9.y-60)t=a9.y-60;}if(t-b<40)return;} /* (LA DESCENTE DES VILLES) sous l'air d'un saut : le toit rabattu, ou pas de tour */
-    const bt=VS?(routePres(cx,cz,hd)?null:[b,t]):(ancPres(cx,cz,hd)?null:tourLibre(cx,cz,hd,b,t));if(!bt)return;b=bt[0];t=bt[1];
+    const bt=VS?(routePres(cx,cz,hd)?null:[b,t]):(ancPres(cx,cz,hd)?null:tourLibre(cx,cz,hd,b,t));if(!bt)return;const pendue=VIL_PIED&&!VS&&bt[0]>b+1;b=bt[0];t=bt[1];
     if(VS)chevPose(cx,cz,hd);
     const H=t-b,km=(b+t)/2;nT++;
     const GV=VV9&&(DZ&&DZ.verre?villeVerreTourD(cx,cz,t-yN,canyon,DZ.verre):villeVerreTour(cx,cz,t-yN,canyon)),VIt=VI||GV;gvDer=GV;if(VV9){VV.n++;if(GV)VV.nv++;} // (NÉON ET VERRE) une GÉANTE DE VERRE : bâtie comme dans la ville vitrée (VIt) — aucun tirage `vr` de plus ni de moins
@@ -177,8 +177,14 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
       if(canyon&&CITY.ens.length<24)CITY.ens.push([cx+(fx?sg*(w9/2+1.2):0),ys9,cz+(fx?0:sg*(p9/2+1.2)),fx?sg:0,fx?0:sg,hs9]);}} // (dev) quelques enseignes à photographier (dbgEnseigne)
     }
     // (CRYPTOCITY) la tour tombe sur un site réservé : bâtie (ses tirages ont eu lieu), puis retirée — (2026-11-05) sa géante de verre aussi (VTW)
+    /* (24/12/2026) LES TOURS DESCENDENT AUSSI BAS QUE LA ROUTE VOISINE : le pied se noyait 330 à 450 m sous le tronçon que la tour BORDE ; quand la piste plonge plus bas tout près (la spirale, les
+       raccourcis), on voyait le pied par en dessous — une géante coupée net, pendue au-dessus de la route (graine 7, s 2 500 et 6 000). Les volumes qui partent du pied sont prolongés jusqu'à 260 m
+       sous la route la plus basse à moins de 700 m, sans couper aucune route (tourLibre sur la partie ajoutée). Mêmes tirages `vr`, mêmes volumes, mêmes appels. ?sans=vilpied = l'avant */
+    if(VIL_PIED&&!VS&&!pendue){let yR=1e9;proches(cx,cz,700,function(i){const p=pts[i],dx=p.x-cx,dz=p.z-cz;if(p.y<yR&&dx*dx+dz*dz<490000)yR=p.y;});
+      const bx=Math.max(yR-260,t-1900),b2=bx<b-20?tourLibre(cx,cz,hd,bx,b+60):null;
+      if(b2&&b2[1]>=b+59&&b2[0]<b-20){const e9=b-b2[0];for(let i=l0;i<corps.length;i+=6)if(Math.abs(corps[i+1]-corps[i+4]/2-b)<.05){corps[i+1]-=e9/2;corps[i+4]+=e9;}CITY.descend=(CITY.descend|0)+1;}}
     vbDer=vb;
-    if(CR&&cryptoTour(cx,cz,hd,b,t,canyon)){vbDer=null;if(VTW.length>lv&&GV){VV.nv--;gvDer=false;}if(VV9)VV.n--;VTW.length=lv;corps.length=l0;genre.length=lg;tqC.length=lq;neon.length=ln;neonC.length=lnc;tqN.length=lqn;CITY.ens.length=le;}
+    if((CR&&cryptoTour(cx,cz,hd,b,t,canyon))||pendue){if(pendue)CITY.pendues=(CITY.pendues|0)+1; /* (24/12/2026) une tour au pied RELEVÉ au-dessus d'une route basse flottait dans le ciel, son dessous plat bien en vue : bâtie (ses tirages), puis retirée — 3 sur 356 */vbDer=null;if(VTW.length>lv&&GV){VV.nv--;gvDer=false;}if(VV9)VV.n--;VTW.length=lv;corps.length=l0;genre.length=lg;tqC.length=lq;neon.length=ln;neonC.length=lnc;tqN.length=lqn;CITY.ens.length=le;}
   };
   /* LE CANYON, BÂTI LE LONG DU RUBAN — et non par cases au sol : la piste de la ville descend en SPIRALE sur 7 à 9 km, plusieurs
      étages de route se superposent à la verticale d'un même point ; une grille horizontale ne voyait que l'étage le plus proche,

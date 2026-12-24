@@ -15608,6 +15608,7 @@ const skyDome=(function(){
       '  m=mix(mix(F,creux,.4),m,exp(-t/9000.));',                       // la perspective aérienne : le lointain bleuit
       '  return mix(m,F,smoothstep(-.055,-.004,y));}',                   // …et SEULE la ligne d horizon rejoint la brume
   ];
+  const CI_HORIZ=!/[?&]sans=([^&]*,)?cihoriz(,|&|$)/.test(location.search); /* (24/12/2026) la couture de l'horizon des NUAGES, voir merArc et cielMer */
   const ETO_ANC=/[?&]etoiles=ancien\b/.test(location.search); // (2026-10-22) `?etoiles=ancien` : le ciel étoilé de l'orbite d'avant (grains d'un pixel, une seule taille) — pour comparer ; voir `pous`
   const COUCHES={
     /* LES PICS DE JADE (2026-10-09, Léo) — le ciel d un rouleau peint : horizon crème, lavis jade vers le zénith, un soleil pâle, des
@@ -15686,8 +15687,10 @@ const skyDome=(function(){
       (/[?&]sans=([^&]*,)?jadefini(,|&|$)/.test(location.search)?'':/[?&]jadenuit=0\b/.test(location.search)?'   ve=mix(ve,vec3(.80,.86,.98),uJdK.w);c=mix(c,ve,(1.-dk)*.96*uJdK.x);c+=mix(vec3(.50,.16,.08),vec3(.20,.24,.34),uJdK.w)*pow(sv9,120.)*.22*dk*uJdK.x;}':'   ve=mix(ve,mix(uJdS,vec3(1.),.55),uJdK.w);c=mix(c,ve,(1.-dk)*.97*uJdK.x);c+=mix(vec3(.52,.24,.06)*pow(sv9,120.)*.13,uJdS*(pow(sv9,120.)*.18+pow(sv9,16.)*.05),uJdK.w)*dk*uJdK.x;}')+
       (!/[?&]sans=([^&]*,)?jadefini(,|&|$)/.test(location.search)?'':/[?&]jadenuit=0\b/.test(location.search)?'   ve=mix(ve,vec3(.80,.86,.98),uJdK.w);c=mix(c,ve,(1.-dk)*.96*uJdK.x);c+=mix(vec3(.50,.16,.08),vec3(.20,.24,.34),uJdK.w)*pow(sv9,120.)*.22*dk*uJdK.x;}'
        :'   ve=mix(ve,mix(uJdS,vec3(1.),.40),uJdK.w);c=mix(c,ve,(1.-dk)*.96*uJdK.x);c+=mix(vec3(.50,.16,.08)*pow(sv9,120.)*.22,uJdS*(pow(sv9,120.)*.26+pow(sv9,16.)*.07),uJdK.w)*dk*uJdK.x;}'), /* (2026-11-13, LA NUIT DE JADE) la LUNE prend la teinte de jdS (ivoire doré) et un halo large, au lieu d un disque lavande codé en dur sans lueur ; le jour (uJdK.w = 0) : le même calcul qu avant ; `?jadenuit=0` = l ancienne ligne */
-      '  for(int i=0;i<4;i++){float fi=float(i),hc=.020+fi*.062+.014*sin(az*1.3+fi*2.1),th=.010+.005*fi;',                   // (v17 bis) les KASUMI : bandes d or couchées
-      '    float on=smoothstep(.42,.58,vn(vec2(az*(1.1+fi*.35)+fi*7.3,fi*3.1)));float b=(1.-smoothstep(th*.55,th,abs(y-hc)))*on;',
+      /* (24/12/2026) LE RACCORD DES KASUMI : leur découpe se lisait le long de l'azimut (1,1 à 2,15 fois az), qui saute de +π à −π — les quatre bandes étaient tranchées net, à la verticale,
+         toujours au même cap. Le bruit se lit maintenant sur le CERCLE de l'horizon (même rayon, donc mêmes longueurs de bande) : plus de bout, plus de raccord. ?sans=cihoriz = l'avant */
+      '  '+(CI_HORIZ?'vec2 kq=normalize(d.xz+vec2(1e-5));':'')+'for(int i=0;i<4;i++){float fi=float(i),hc=.020+fi*.062+.014*sin(az*'+(CI_HORIZ?'1.':'1.3')+'+fi*2.1),th=.010+.005*fi;',                   // (v17 bis) les KASUMI : bandes d or couchées
+      '    float on=smoothstep(.42,.58,vn('+(CI_HORIZ?'kq*(1.1+fi*.35)+vec2(fi*7.3+4.5,fi*3.1+2.5)':'vec2(az*(1.1+fi*.35)+fi*7.3,fi*3.1)')+'));float b=(1.-smoothstep(th*.55,th,abs(y-hc)))*on;',
       '    vec3 kg=mix(vec3(.99,.86,.58),vec3(1.,.94,.80),.5+.5*sin(az*3.+fi));c=mix(c,kg,b*.82*uJdK.y);}',
       '  vec3 B=uJdB;float azq=az;',                                         // (v3, Léo : « que du ciel et de la mer ») : plus de monts posés sur l horizon — au fond aussi, ils FLOTTENT
       // (v12) les quatre rangées de piliers peints sur l horizon sont RETIRÉES : devant le lointain elles faisaient une frise de bosses blanches
@@ -15730,8 +15733,8 @@ const skyDome=(function(){
       '    float ci=smoothstep(.45,.85,vfbm(vec2(p.x/5200.,p.y/900.)+7.))*exp(-t/40000.)*.55*uCyK.y;',
       '    float li=.5+.5*dot(normalize(vec3(d.x,0.,d.z)+1e-4),normalize(vec3(uSunDir.x,0.,uSunDir.z)+1e-4));',
       '    float sh9=0.;if(uCyW.y>0.){vec2 sv=normalize(uSunDir.xz+1e-4)*.16;float n2=vfbm((p+sv*1500.)/1500.+.5*vec2(vn(p/2800.+3.7),vn(p/2800.-5.1)));sh9=clamp((n-n2)*3.2,-.5,.5)*uCyW.y;}vec3 cc=mix(uCyD,uCyC,clamp(li*.7+.6*(n-.5)+pow(sdp,4.)*.5+sh9,0.,1.));c=mix(c,cc,cov*.92);c=mix(c,mix(uCyC,c,.35),ci);}',
-      '  if(uCyN.w>.001){float t=900./max(y,.02);vec2 p=d.xz*t+uCam.xz+vec2(uTime*9.,uTime*3.);float n=vfbm(p/700.+.6*vec2(vn(p/1300.),vn(p/1300.+4.)));',
-      '    vec3 pl=mix(uCyD,uCyC,smoothstep(.3,.8,n))+vec3(.75,.78,.95)*uCyF*(.5+.8*smoothstep(.4,.8,n));c=mix(c,pl,uCyN.w*smoothstep(-.02,.06,y));}',
+      '  if(uCyN.w>.001){float t=900./max(y,.02);vec2 p=d.xz*t+uCam.xz+vec2(uTime*9.,uTime*3.);float n=vfbm(p/700.+.6*vec2(vn(p/1300.),vn(p/1300.+4.)));'+(CI_HORIZ?'n=mix(.5,n,smoothstep(.03,.30,y));':''), /* (24/12/2026) LE PLAFOND DE PLUIE ET D'ORAGE se fond avant l'horizon : vu en rasant, son bruit (900/y) s'étirait en stries verticales, coupées net au ras des mesas (g11, s 2 500) */
+      '    vec3 pl=mix(uCyD,uCyC,smoothstep(.3,.8,n))+vec3(.75,.78,.95)*uCyF*(.5+.8*smoothstep(.4,.8,n));c=mix(c,pl,uCyN.w*'+(CI_HORIZ?'smoothstep(-.02,.20,y)':'smoothstep(-.02,.06,y)')+');}',
       '  {float ds=smoothstep('+'.99955-.00035*uCyN.y,.99975-.00035*uCyN.y,sd);c=mix(c,mix(vec3(1.,.97,.9),vec3(.92,.94,1.),uCyK.w)*uCyN.z*(1.+1.2*(1.-uCyK.w)),ds*(1.-uCyN.w*.92));',
       '   if(uCyK.w>.5&&ds>0.){vec3 e1=normalize(cross(uSunDir,vec3(0.,1.,0.)));vec2 q=vec2(dot(d,e1),d.y-uSunDir.y)*90.;c-=vec3(.10,.09,.07)*smoothstep(.45,.7,vn(q*3.+2.))*ds;}}',
       '  if(uCyK.z>.001&&y>-.02){vec3 G=normalize(vec3(.42,.55,.72));float b=dot(d,G),mw=exp(-b*b/.022)*smoothstep(-.02,.15,y);vec2 q=vec2(atan(d.z,d.x)*3.,b*14.);if(mw>.004){', /* (2026-11-03, passe maps cohérentes) les deux bruits de la VOIE LACTÉE seulement DANS sa bande : MESURÉ (ordi, nuit du canyon) elle coûtait 3,6 ms de puce sur 11 — hors de la bande sa part est < 1/500 de niveau (même image) */
@@ -15777,7 +15780,7 @@ const skyDome=(function(){
     mer:[
       'void cielMer(inout vec3 col,float y,float sd){',
       '  if(uMer>.001&&y<.02){vec3 mz=uJour>.001?merZ(vDir,y,sd):vec3(0.);vec3 mo=uJour<.999?merNuages(vDir,y,sd):mz;', // (2026-09-30) la mer du JOUR D ALTITUDE (merZ), mélangée par uJour
-      '    col=mix(col,mix(mo,mz,uJour),uMer*(1.-smoothstep(-.016,.012,y))*(1.-uSpace));}', // NUAGES : la mer de nuages sous l horizon (voir merNuages)
+      '    col=mix(col,mix(mo,mz,uJour),uMer*(1.-smoothstep(-.016,.012,y))*(1.-uSpace)'+(CI_HORIZ?'*(1.-uSym*(1.-uMr.x))':'')+');}', /* (24/12/2026) ciel REPLIÉ (nuit, pluie, orage) : pas de dessous, donc pas de mer — sa brume traçait un trait sombre sur l'horizon */ // NUAGES : la mer de nuages sous l horizon (voir merNuages)
       '}',
     ],
     /* LE CIEL DE L'ÉCRAN TITRE v4 (2026-10-06, Sacha : « le ciel est toujours moche dans l'écran d'accueil — refonte visuelle totale,
@@ -15795,7 +15798,12 @@ const skyDome=(function(){
          soleil du jeu (la pente, l ombre portée de trois pas vers lui, les plis à l ombre), des trouées vers l abîme là où le relief
          descend sous la couverture, le liseré d argent à contre-jour, et la perspective aérienne qui rejoint l horizon DE LA PHOTO à la
          même direction (pas de couture entre la mer et le ciel). Les mips de la carte font l anticrénelage du lointain. */
+      /* (24/12/2026) LA COUTURE DE L'HORIZON (matin, midi, soir) : la mer rejoint l'air de la photo à y = 0, mais juste au-dessus la passe lisse portait encore le dégradé PEINT, que la photo
+         ne couvre en plein qu'à y = .004 — un trait en escalier (la passe lisse est à demi-résolution) barrait tout le ciel. L'air de la photo monte maintenant de 1° au-dessus de l'horizon :
+         le trait n'a plus rien à montrer. L'air (`far`) se lit AVANT toute branche sur y, et un peu plus haut que la bande où il sert : lu de part et d'autre d'un `if`, les dérivées des
+         carrés de 2 × 2 pixels à cheval sur l'horizon étaient fausses et la photo y prenait sa mip la plus floue — un pointillé. ?sans=cihoriz = l'avant */
       'void merArc(inout vec3 c,vec3 d,float y,float sd){',
+      CI_HORIZ?'  vec3 far=uPh.x>.001?phCiel(normalize(vec3(d.x,.008,d.z))):uTHor;if(y>=0.){c=mix(far,c,smoothstep(.010,.018,y));return;}':'',
       '  float yy=min(y,-.0006),t=uMr.y/(-yy);',
       '  vec2 p=d.xz*t+uCam.xz+vec2(uTime*7.,uTime*3.),q=p/uMr.z;',
       '  mat2 R=mat2(.80,-.60,.60,.80);vec2 q2=R*q*3.1+vec2(.37,.11);',
@@ -15809,7 +15817,7 @@ const skyDome=(function(){
       '  float sh=1.;for(int i=1;i<4;i++){float fi=float(i)*.028;float hs=texture2D(uMrT,q+sx*fi).r*.7+texture2D(uMrT,q2+R*sx*fi*3.1).r*.3;sh=min(sh,clamp(1.-(hs-h-fi*tg*12.)*7.,0.,1.));}', // l ombre portée des dômes voisins
       '  sh=mix(1.,sh,uMr2.w);float ao=mix(A.a,1.,.2)*mix(B.a,1.,.4);',
       '  float cw9=max(uMr.w,uTapis);float cov=smoothstep(cw9-.07,cw9+.05,h),epa=smoothstep(cw9,cw9+.3,h);',                   // la couverture ; l épaisseur (les bords des trouées s amincissent)
-      '  vec3 far=uPh.x>.001?phCiel(normalize(vec3(d.x,.008,d.z))):uTHor;',                              // l air : l horizon de la PHOTO, à cette direction
+      CI_HORIZ?'':'  vec3 far=uPh.x>.001?phCiel(normalize(vec3(d.x,.008,d.z))):uTHor;',                              // l air : l horizon de la PHOTO, à cette direction
       '  vec3 lit=mix(uTMerO,uTMerH,dif*mix(.3,1.,sh));',
       '  lit*=mix(.7,1.,ao)*mix(.82,1.,epa);',
       '  lit+=uTMerH*.22*pow(max(nl,0.),5.)*sh;',                                                          // l éclat des sommets au soleil
@@ -15835,7 +15843,7 @@ const skyDome=(function(){
          par sa pente côté soleil ET ombré par les sommets voisins : quatre pas vers le soleil, bas sur l'horizon, et toute crête plus haute que
          le rayon y projette son ombre — les longues ombres bleues des levers de soleil au-dessus des nuages. Les octaves trop fines pour le
          pixel s'effacent (tH). La lisière des sommets prend la lumière (le rebord translucide), et tout se noie dans l'air vers l'horizon. */
-      '  if(y<0.&&uMr.x>.5)merArc(c,d,y,sd);else',
+      CI_HORIZ?'  if(uMr.x>.5&&y<(uPh.x>.001?.04:0.)){merArc(c,d,y,sd);}else':'  if(y<0.&&uMr.x>.5)merArc(c,d,y,sd);else',
       '  if(y<0.){float yy=min(y,-.0008),t=700./(-yy);',
       '    vec2 p=d.xz*t+uCam.xz+vec2(uTime*5.,uTime*2.),q=p/1500.;',
       '    float fp=t*.0016/max(-yy,.02)/1500.*MER_FPK;',
@@ -35846,10 +35854,15 @@ const VILLE_TRI='#ifdef USE_INSTANCING\n'+
   'if(-c9.z-r9>fogFar)loin9=true;'+ // AU-DELÀ DU BROUILLARD : couleur de brume au bit près, la lumière n'y peut rien
   '\n#endif\n}\n#endif\n';
 const VT={QC:320,H:120,M:60,G:256,K:.3,lum:true,avAr:true,fr:new THREE.Frustum(),pv:new THREE.Matrix4(),pl:new Float64Array(24),lp:new THREE.Vector3(),ord:[],n:0,nu:0,ko:0,ms:0,im:0}; // le tri par QUARTIERS (villeTri) : cube de 320 m, hystérésis brouillard H / champ M, compteur de remontées
+const VIL_PIED=!/[?&]sans=([^&]*,)?vilpied(,|&|$)/.test(location.search);
 const villePied=Q=> // APRÈS le brouillard de three — partagé par les tours PRÈS et les tours AU LOIN (villeMatToursLoin) : le même code, au caractère près
   // LE PIED DANS LA BRUME : fondu vers la couleur du brouillard sur 280 m, et la lueur des rues qui monte — (passe perf) au-dessus de 280 m
   // du pied (mb = 1 : presque toute tour vue de la route) le mélange rendait la couleur telle quelle, il ne se calcule plus
-  '#ifdef USE_FOG\n{float mb=smoothstep(10.,280.,vB9);if('+Q('vB9<280.')+'){vec3 mc=fogColor+uPiedC9*uPied9*(1.-smoothstep(0.,160.,vB9));'+
+  /* (24/12/2026) LE PIED VU D'EN DESSOUS : quand la route plonge ou se couche, le pied des tours de l'étage du dessus passe AU-DESSUS de l'œil (la règle d'or le relève à 44 m d'une route basse) ;
+     la lueur violette « qui monte des rues » y devenait une grande plaque violette, unie, collée sur le ciel sombre. Au-dessus de l'horizon la lueur s'éteint et le pied prend la teinte du plafond
+     (F × 0,62 dans ses trouées, villeLisse : plus sombre que le ciel, jamais plus clair) : la tour se dissout dans la pluie. ?sans=vilpied = l'avant */
+  '#ifdef USE_FOG\n{float mb=smoothstep(10.,280.,vB9);if('+Q('vB9<280.')+'){'+(VIL_PIED?'vec3 q9=vW9-cameraPosition;float hp9=smoothstep(-.06,.10,q9.y/max(length(q9),1.));':'')+
+  'vec3 mc=fogColor'+(VIL_PIED?'*mix(1.,.62,hp9)':'')+'+uPiedC9*uPied9*(1.-smoothstep(0.,160.,vB9))'+(VIL_PIED?'*(1.-hp9)':'')+';'+
   'gl_FragColor.rgb=mix(mc,gl_FragColor.rgb,mb);}'+
   /* L'AIR DE LA PLUIE (2026-09-26) : le brouillard du biome ne commence qu'à 320 m — les trois rangs du canyon (55-330 m) avaient
      TOUS le même contraste, un seul plan plat. Sous la pluie, l'air s'épaissit dès 40 m : chaque rang un peu plus noyé que le
@@ -36201,6 +36214,12 @@ window.dbgVilleAudit=function(){
   if(CRYPTO.sites){const S=CRYPTO.sites,cl={};const mesure=function(nom,x,y,z,r){let m=1e9,sm=0;for(let i=0;i<NP;i+=2){const p=pts[i],d=Math.hypot(p.x-x,p.y-y,p.z-z)-r;if(d<m){m=d;sm=i;}}
       if(!cl[nom]||m<cl[nom].min)cl[nom]={min:Math.round(m),s:Math.round(sm*dsA)};};
     for(const p of S.pieces)mesure('pièces',p.x,p.y,p.z,p.r);for(const d of S.diam)mesure('diamants',d.x,d.y,d.z,d.r*1.45);for(const d of S.dirig)mesure('dirigeables',d.x,d.y,d.z,60);out.ciel=cl;}
+  /* (24/12/2026) `pendus` : les tours dont on voit le PIED par en dessous — rien sous elles, et le pied à moins de 60 m sous la route la plus basse à 500 m à la ronde (ou au-dessus) */
+  out.pendus=0;out.exPendus=[];out.descend=CITY.descend|0;out.retirees=CITY.pendues|0;
+  for(let k=0;k<C.length/6;k++){if(G[k]!==0)continue;const o=k*6,y0=C[o+1]-C[o+4]/2,x=C[o],z=C[o+2];let pose=false,yR=1e9,sR=0;
+    for(let j=0;j<C.length/6&&!pose;j++){if(j===k||G[j]!==0)continue;const q=j*6;if(Math.abs(C[q]-x)<(C[q+3]+C[o+3])/2&&Math.abs(C[q+2]-z)<(C[q+5]+C[o+5])/2&&C[q+1]-C[q+4]/2<y0-1&&C[q+1]+C[q+4]/2>y0-30)pose=true;}
+    if(pose)continue;for(let i=0;i<NP;i+=2){const p=pts[i],dx=p.x-x,dz=p.z-z;if(dx*dx+dz*dz<250000&&p.y<yR){yR=p.y;sR=i*dsA;}}
+    if(yR<1e8&&y0>yR-60){out.pendus++;if(out.exPendus.length<14)out.exPendus.push([Math.round(x),Math.round(y0),Math.round(z),Math.round(C[o+3]),Math.round(C[o+4]),'route '+Math.round(yR)+' s '+Math.round(sR)]);}}
   out.ms=Math.round(performance.now()-t0);out.n=CITY.n;return out;}; /* n : le relevé de buildVoxCity (tours, volumes, temps de construction en ms) */
 /* ===== LE RECENSEMENT DES CADRES AU-DESSUS DE LA ROUTE (2026-11-14, Sacha : « enlève les portails chelou dans la ville … les RECTANGLES AUTOUR DES ROUTES ») =====
    Lecture seule, pour le banc : chaque pièce de la ville (volume, néon, réclame, portique des scènes) dont l'emprise couvre l'axe de la dalle
@@ -41179,7 +41198,7 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
   if(DZ&&DZ.neon&&(CR||villeRose()))for(let i=0;i<5;i++)NEON[i].setHex(DZ.neon[i]); // (DZ) la PALETTE des néons tirée (la teinte de la ville la remappe ensuite)
   if(!VI){const T9=vtCur();if(T9)for(let i=0;i<6;i++)vtCol(NEON[i],T9);} // (2026-10-16) LES TEINTES DE LA VILLE : magenta et rose des enseignes → la couleur de la ville (le cyan et le rouge des balises restent ; accC l'est déjà)
   if(VV9)VV.acc.copy(NEON[CR?6:0]); /* (2026-11-05) le jour de CRYPTO CITY : l'OR de ses couronnes */ // (NÉON ET VERRE) les filets, les logos et le parapet du verre : le néon de la teinte
-  let nT=0,vbDer=null; /* vbDer : les volumes de la dernière tour bâtie (voir « ADOSSÉES ») */
+  CITY.descend=CITY.pendues=0;let nT=0,vbDer=null; /* vbDer : les volumes de la dernière tour bâtie (voir « ADOSSÉES ») */
   // UNE TOUR : (cx,cz) son centre, d sa distance à l'axe, yN l'altitude du tronçon qu'elle BORDE, yLo le plus bas de ce tronçon
   /* L'ENTRÉE SURÉLEVÉE (voir VILLE_ENTREE) : `eEnt(i)` vaut 1 le long de la droite, glisse à 0 au pied de la rampe. Les tours qui bordent
      ces tronçons ont leurs toits ramenés SOUS la route (de `toit` à `toit`+`etage` m plus bas, les plus hautes restant les plus hautes) : sans aucun
@@ -41216,7 +41235,7 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
     if(VI&&VIT_PLAFOND&&t>yN)t=yN+(VIT_HC-40)*(1-Math.exp(-(t-yN)/(VIT_HC-40))); // (VILLE VITRÉE) la hauteur AU-DESSUS de la route se tasse en douceur sous le plafond (jamais plus de 110 m) : la route passe ENTRE les deux villes, chaque reflet pend au-dessus de sa tour
     let b=VS?GS-3:Math.min(yLo,yN)-330-vr()*120;if(!VS&&t-b>1000)b=t-1000;
     if(AIRZ.length&&!VS){for(const a9 of AIRZ){const ex=cx-a9.x,ez=cz-a9.z,rr=a9.r+hd;if(ex*ex+ez*ez<rr*rr&&t>a9.y-60)t=a9.y-60;}if(t-b<40)return;} /* (LA DESCENTE DES VILLES) sous l'air d'un saut : le toit rabattu, ou pas de tour */
-    const bt=VS?(routePres(cx,cz,hd)?null:[b,t]):(ancPres(cx,cz,hd)?null:tourLibre(cx,cz,hd,b,t));if(!bt)return;b=bt[0];t=bt[1];
+    const bt=VS?(routePres(cx,cz,hd)?null:[b,t]):(ancPres(cx,cz,hd)?null:tourLibre(cx,cz,hd,b,t));if(!bt)return;const pendue=VIL_PIED&&!VS&&bt[0]>b+1;b=bt[0];t=bt[1];
     if(VS)chevPose(cx,cz,hd);
     const H=t-b,km=(b+t)/2;nT++;
     const GV=VV9&&(DZ&&DZ.verre?villeVerreTourD(cx,cz,t-yN,canyon,DZ.verre):villeVerreTour(cx,cz,t-yN,canyon)),VIt=VI||GV;gvDer=GV;if(VV9){VV.n++;if(GV)VV.nv++;} // (NÉON ET VERRE) une GÉANTE DE VERRE : bâtie comme dans la ville vitrée (VIt) — aucun tirage `vr` de plus ni de moins
@@ -41262,8 +41281,14 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
       if(canyon&&CITY.ens.length<24)CITY.ens.push([cx+(fx?sg*(w9/2+1.2):0),ys9,cz+(fx?0:sg*(p9/2+1.2)),fx?sg:0,fx?0:sg,hs9]);}} // (dev) quelques enseignes à photographier (dbgEnseigne)
     }
     // (CRYPTOCITY) la tour tombe sur un site réservé : bâtie (ses tirages ont eu lieu), puis retirée — (2026-11-05) sa géante de verre aussi (VTW)
+    /* (24/12/2026) LES TOURS DESCENDENT AUSSI BAS QUE LA ROUTE VOISINE : le pied se noyait 330 à 450 m sous le tronçon que la tour BORDE ; quand la piste plonge plus bas tout près (la spirale, les
+       raccourcis), on voyait le pied par en dessous — une géante coupée net, pendue au-dessus de la route (graine 7, s 2 500 et 6 000). Les volumes qui partent du pied sont prolongés jusqu'à 260 m
+       sous la route la plus basse à moins de 700 m, sans couper aucune route (tourLibre sur la partie ajoutée). Mêmes tirages `vr`, mêmes volumes, mêmes appels. ?sans=vilpied = l'avant */
+    if(VIL_PIED&&!VS&&!pendue){let yR=1e9;proches(cx,cz,700,function(i){const p=pts[i],dx=p.x-cx,dz=p.z-cz;if(p.y<yR&&dx*dx+dz*dz<490000)yR=p.y;});
+      const bx=Math.max(yR-260,t-1900),b2=bx<b-20?tourLibre(cx,cz,hd,bx,b+60):null;
+      if(b2&&b2[1]>=b+59&&b2[0]<b-20){const e9=b-b2[0];for(let i=l0;i<corps.length;i+=6)if(Math.abs(corps[i+1]-corps[i+4]/2-b)<.05){corps[i+1]-=e9/2;corps[i+4]+=e9;}CITY.descend=(CITY.descend|0)+1;}}
     vbDer=vb;
-    if(CR&&cryptoTour(cx,cz,hd,b,t,canyon)){vbDer=null;if(VTW.length>lv&&GV){VV.nv--;gvDer=false;}if(VV9)VV.n--;VTW.length=lv;corps.length=l0;genre.length=lg;tqC.length=lq;neon.length=ln;neonC.length=lnc;tqN.length=lqn;CITY.ens.length=le;}
+    if((CR&&cryptoTour(cx,cz,hd,b,t,canyon))||pendue){if(pendue)CITY.pendues=(CITY.pendues|0)+1; /* (24/12/2026) une tour au pied RELEVÉ au-dessus d'une route basse flottait dans le ciel, son dessous plat bien en vue : bâtie (ses tirages), puis retirée — 3 sur 356 */vbDer=null;if(VTW.length>lv&&GV){VV.nv--;gvDer=false;}if(VV9)VV.n--;VTW.length=lv;corps.length=l0;genre.length=lg;tqC.length=lq;neon.length=ln;neonC.length=lnc;tqN.length=lqn;CITY.ens.length=le;}
   };
   /* LE CANYON, BÂTI LE LONG DU RUBAN — et non par cases au sol : la piste de la ville descend en SPIRALE sur 7 à 9 km, plusieurs
      étages de route se superposent à la verticale d'un même point ; une grille horizontale ne voyait que l'étage le plus proche,
@@ -45562,7 +45587,7 @@ window.dbgEtatLum=function(){ /* (2026-10-14, passe graphismes · hasard-bugs) b
   T('fond',function(){return {bg:scene.background&&scene.background.isColor?n(scene.background):!!scene.background,env:!!scene.environment,dome:skyDome.visible};});return r;};
 paintEnv(BIOMES.golden.env,BIOMES.golden.eS1,BIOMES.golden.eS2); // premier reflet = golden hour (la vitrine du menu)
 const carGroup=new THREE.Group();scene.add(carGroup);SCENE_TOUJOURS.add(carGroup); // (2026-09-27) sa matrice monde est LUE même cachée (voir scene.updateMatrixWorld)
-const carLight=new THREE.PointLight(0xfff2ea,1,12,2);scene.add(carLight); // (2026-09-25) blanc NEUTRE (le rosé 0xffe6f4 rosissait tout), portée courte en décroissance quadratique : elle éclaire la CARROSSERIE, plus la route (c'était la tache rose)
+const carLight=new THREE.PointLight(0xfff2ea,1,12,2);scene.add(carLight);const LAMPE_H=new THREE.Vector3(0,1,0),LAMPE_TOIT=!/[?&]sans=([^&]*,)?lampetoit(,|&|$)/.test(location.search); /* (24/12/2026) le côté où elle se tient : voir la boucle (b4) */  // (2026-09-25) blanc NEUTRE (le rosé 0xffe6f4 rosissait tout), portée courte en décroissance quadratique : elle éclaire la CARROSSERIE, plus la route (c'était la tache rose)
 // PHARES RÉELS (la nuit tombe) : UN spot chaud qui balaie le bitume devant la caisse — ajouté à l init, jamais togglé (zéro recompilation)
 const headSpot=new THREE.SpotLight(0xffd9a0,1.2,72,PHS_ON?PHS_ANG:.5,.6,1.2); /* (2026-11-09) PHS_ANG : la forme du faisceau (voir bitume-beton) */
 headSpot.position.set(0,4,0);scene.add(headSpot);scene.add(headSpot.target);
@@ -103374,7 +103399,12 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
       if(k9.life<.6)k9.m.material.opacity=Math.max(0,k9.life/.6);
       if(k9.life<=0){scene.remove(k9.m);k9.m.material.dispose();skulls.splice(i9,1);}
     }
-    if(MG.on)mgSt('b4 lumières (caisse, phares)');carLight.position.copy(carGroup.position);carLight.position.y+=3;carLight.distance=12;carLight.decay=2; // ⚠ le menu la passe à 60 : on la reprend à chaque image de course
+    if(MG.on)mgSt('b4 lumières (caisse, phares)');
+    /* (24/12/2026) LA LAMPE RESTE AU-DESSUS DU TOIT : posée 3 m plus haut DANS LE MONDE, elle passait SOUS la dalle dès que la route se retourne (vrilles, loopings) — la caisse devenait noire
+       (jade, orage, s 2 500). Sur la route elle suit le dessus de la caisse ; en l'air elle revient, en douceur, à la verticale du monde (une figure garde son modelé). ?sans=lampetoit = l'avant */
+    if(LAMPE_TOIT){hsU.set(0,1,0);if(mode==='drive')hsU.applyQuaternion(carGroup.quaternion);LAMPE_H.lerp(hsU,1-Math.exp(-dt*10));if(LAMPE_H.lengthSq()<.02)LAMPE_H.copy(hsU);LAMPE_H.normalize();carLight.position.copy(carGroup.position).addScaledVector(LAMPE_H,3);}
+    else{carLight.position.copy(carGroup.position);carLight.position.y+=3;}
+    carLight.distance=12;carLight.decay=2; // ⚠ le menu la passe à 60 : on la reprend à chaque image de course
     if(SURV.last&&!gameOver){carLight.color.setHex(Math.sin(t*18)>0?0xff3030:0x7a1010);carLight.intensity=1.6+Math.sin(t*18)*.9;} // DERNIER : la caisse clignote rouge
     else if(fever>0){carLight.color.setHex(0xffd75e);carLight.intensity=.9+Math.sin(t*12)*(lampePartagee(dt)?.45*LAMPE9.k:.45);} /* (24/12/2026) voir lampePartagee, multi-suivi.js : ma lampe ne fait plus clignoter en doré la rivale d'à côté */
     else{carLight.color.setHex(0xfff2ea);carLight.intensity=1;}

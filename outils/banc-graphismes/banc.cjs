@@ -10,7 +10,7 @@
        elle ne dépend ni de la route ni du pilote, et elle voit un shader plus cher que la synchro verticale cacherait.
    node outils/banc-maps/serveur.cjs 8231            (dans un terminal à part : sert le dépôt)
    node outils/banc-graphismes/banc.cjs --out=<dossier> --cartes=nuages:matin,jade:soir [--graine=7] [--tel=1] [--q=a=b&c=d] [--pause=320]
-        [--port=8231] [--cdp=9431] [--profil=graph] [--n=120] [--sansmesure=1] [--bilan=nom] [--jsfile=essai.js]
+        [--port=8231] [--cdp=9431] [--profil=graph] [--n=120] [--sansmesure=1] [--bilan=nom] [--jsfile=essai.js] [--vues=pas:400]
    Sortie : <out>/<carte>-<meteo>[-tel]-{jeu,caisse,decorA,decorB}.png et <out>/bilan[-tel].json (une entrée par couple). */
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const CHROME=process.env.CHROME||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'google-chrome');
@@ -77,6 +77,11 @@ async function couple(cm){const [c,m,teinte]=cm.split(':');const tag=c+(m?'-'+m:
     await p.ev('('+MASQUE+')()');await p.ev('('+SONDE+')()');
     if(opt.jsfile)r.js=await p.ev(fs.readFileSync(opt.jsfile,'utf8')); /* --jsfile=chemin : une expression évaluée au départ de la course (un réglage à chaud par les crochets dbg*) */
     /* la course : jusqu'à l'abscisse de la pause (ou la mort, ou 30 s) */
+    /* (24/12/2026) --course=pas:500[:75] : une VRAIE course au pilote, une photo à chaque pas d'abscisse (<tag>-c00500.jpg), 75 s au plus — le décor se construit autour de la voiture, une caméra seule (--vues) ne le prouve pas */
+    if(opt.course){const [,pas,duree]=opt.course.split(':').map(Number),t1=Date.now();let suiv=pas,e=null;r.photos=0;
+      while(Date.now()-t1<(duree||75)*1000){e=await p.ev('(function(){const s=dbgState(),R=dbgRoute();return {go:s.gameOver,s:Math.round(R.s||0)};})()');if(e.go){r.mortA=e.s;break;}
+        if(e.s>=suiv){const q=await p.call('Page.captureScreenshot',{format:'jpeg',quality:88});fs.writeFileSync(path.join(OUT,tag+'-c'+String(e.s).padStart(5,'0')+'.jpg'),Buffer.from(q.data,'base64'));r.photos++;suiv=(Math.floor(e.s/pas)+1)*pas;if(opt.jsfin&&e.s>=+(opt.arret||0)){r.fin=await p.ev(fs.readFileSync(opt.jsfin,'utf8'));break;}}await dort(50);} /* --jsfin=chemin --arret=2500 : une expression évaluée (d'un bloc : la course ne bouge pas) à la première photo après cette abscisse, puis fin */
+      r.s=e&&e.s;r.err=p.err.slice(0,6);log(JSON.stringify(r));try{ws.close();}catch(x){}try{await getJson('http://127.0.0.1:'+CDP+'/json/close/'+t.id);}catch(x){}return r;}
     const tc=Date.now();let etat=null;while(Date.now()-tc<30000){etat=await p.ev('(function(){const s=dbgState(),R=dbgRoute();return {go:s.gameOver,s:Math.round(R.s||0)};})()');if(etat.go||etat.s>=PAUSE)break;await dort(60);}
     r.s=etat.s;r.mort=!!etat.go;
     r.jeu=path.basename(await p.photo(path.join(OUT,tag+'-jeu.png')));
@@ -84,6 +89,9 @@ async function couple(cm){const [c,m,teinte]=cm.split(':');const tag=c+(m?'-'+m:
     const C=await p.ev('('+CADRES+')('+(PAUSE+60)+','+(PAUSE+480)+')');r.L=C.L;
     await p.ev('dbgView('+C.ang+',6.4,1.9)');await p.ev("(function(){try{dbgFlou({s:0});}catch(e){}})()"); /* en pause la boucle rend encore, avec le flou de vitesse resté de la course : on le coupe (dbgFlou) pour des photos nettes */await dort(350);await p.ev('dbgView('+C.ang+',6.4,1.9)');await dort(250);r.caisse=path.basename(await p.photo(path.join(OUT,tag+'-caisse.png')));
     for(const k of ['A','B']){const o=JSON.stringify(C[k]);await p.ev("dbgAudit('vue',"+o+")");await dort(450);await p.ev("dbgAudit('vue',"+o+")");await dort(250);r['decor'+k]=path.basename(await p.photo(path.join(OUT,tag+'-decor'+k+'.png')));}
+    /* (24/12/2026) --vues=600,1200,… (ou --vues=pas:400) : le tour de la carte, une photo par abscisse à l'œil du joueur (<tag>-v00600.png) */
+    if(opt.vues){const V=/^pas:/.test(opt.vues)?Array.from({length:Math.floor((C.L-300)/+opt.vues.slice(4))},(x,i)=>200+i*+opt.vues.slice(4)):opt.vues.split(',').map(Number);
+      for(const v of V){const D=await p.ev('('+CADRES+')('+v+','+v+')'),o=JSON.stringify(D.A);await p.ev("dbgAudit('vue',"+o+")");await dort(300);await p.ev("dbgAudit('vue',"+o+")");await dort(120);await p.photo(path.join(OUT,tag+'-v'+String(v).padStart(5,'0')+'.png'));}}
     if(opt.sansmesure!=='1'){r.figee=await p.ev('('+FIGEE+')('+JSON.stringify(C.A)+','+N+')',180000);r.figee2=await p.ev('('+FIGEE+')('+JSON.stringify(C.A)+','+N+')',180000);}
     await p.ev("dbgAudit('vue',"+JSON.stringify(C.A)+")");r.releve=await p.ev('('+RELEVE+')()');
   }catch(e){r.erreur=String(e.message||e);}

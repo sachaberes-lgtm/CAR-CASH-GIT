@@ -338,7 +338,7 @@ window.dbgEtatLum=function(){ /* (2026-10-14, passe graphismes · hasard-bugs) b
   T('fond',function(){return {bg:scene.background&&scene.background.isColor?n(scene.background):!!scene.background,env:!!scene.environment,dome:skyDome.visible};});return r;};
 paintEnv(BIOMES.golden.env,BIOMES.golden.eS1,BIOMES.golden.eS2); // premier reflet = golden hour (la vitrine du menu)
 const carGroup=new THREE.Group();scene.add(carGroup);SCENE_TOUJOURS.add(carGroup); // (2026-09-27) sa matrice monde est LUE même cachée (voir scene.updateMatrixWorld)
-const carLight=new THREE.PointLight(0xfff2ea,1,12,2);scene.add(carLight); // (2026-09-25) blanc NEUTRE (le rosé 0xffe6f4 rosissait tout), portée courte en décroissance quadratique : elle éclaire la CARROSSERIE, plus la route (c'était la tache rose)
+const carLight=new THREE.PointLight(0xfff2ea,1,12,2);scene.add(carLight);const LAMPE_H=new THREE.Vector3(0,1,0),LAMPE_TOIT=!/[?&]sans=([^&]*,)?lampetoit(,|&|$)/.test(location.search); /* (24/12/2026) le côté où elle se tient : voir la boucle (b4) */  // (2026-09-25) blanc NEUTRE (le rosé 0xffe6f4 rosissait tout), portée courte en décroissance quadratique : elle éclaire la CARROSSERIE, plus la route (c'était la tache rose)
 // PHARES RÉELS (la nuit tombe) : UN spot chaud qui balaie le bitume devant la caisse — ajouté à l init, jamais togglé (zéro recompilation)
 const headSpot=new THREE.SpotLight(0xffd9a0,1.2,72,PHS_ON?PHS_ANG:.5,.6,1.2); /* (2026-11-09) PHS_ANG : la forme du faisceau (voir bitume-beton) */
 headSpot.position.set(0,4,0);scene.add(headSpot);scene.add(headSpot.target);

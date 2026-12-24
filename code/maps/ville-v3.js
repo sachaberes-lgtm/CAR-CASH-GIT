@@ -106,10 +106,15 @@ const VILLE_TRI='#ifdef USE_INSTANCING\n'+
   'if(-c9.z-r9>fogFar)loin9=true;'+ // AU-DELÀ DU BROUILLARD : couleur de brume au bit près, la lumière n'y peut rien
   '\n#endif\n}\n#endif\n';
 const VT={QC:320,H:120,M:60,G:256,K:.3,lum:true,avAr:true,fr:new THREE.Frustum(),pv:new THREE.Matrix4(),pl:new Float64Array(24),lp:new THREE.Vector3(),ord:[],n:0,nu:0,ko:0,ms:0,im:0}; // le tri par QUARTIERS (villeTri) : cube de 320 m, hystérésis brouillard H / champ M, compteur de remontées
+const VIL_PIED=!/[?&]sans=([^&]*,)?vilpied(,|&|$)/.test(location.search);
 const villePied=Q=> // APRÈS le brouillard de three — partagé par les tours PRÈS et les tours AU LOIN (villeMatToursLoin) : le même code, au caractère près
   // LE PIED DANS LA BRUME : fondu vers la couleur du brouillard sur 280 m, et la lueur des rues qui monte — (passe perf) au-dessus de 280 m
   // du pied (mb = 1 : presque toute tour vue de la route) le mélange rendait la couleur telle quelle, il ne se calcule plus
-  '#ifdef USE_FOG\n{float mb=smoothstep(10.,280.,vB9);if('+Q('vB9<280.')+'){vec3 mc=fogColor+uPiedC9*uPied9*(1.-smoothstep(0.,160.,vB9));'+
+  /* (24/12/2026) LE PIED VU D'EN DESSOUS : quand la route plonge ou se couche, le pied des tours de l'étage du dessus passe AU-DESSUS de l'œil (la règle d'or le relève à 44 m d'une route basse) ;
+     la lueur violette « qui monte des rues » y devenait une grande plaque violette, unie, collée sur le ciel sombre. Au-dessus de l'horizon la lueur s'éteint et le pied prend la teinte du plafond
+     (F × 0,62 dans ses trouées, villeLisse : plus sombre que le ciel, jamais plus clair) : la tour se dissout dans la pluie. ?sans=vilpied = l'avant */
+  '#ifdef USE_FOG\n{float mb=smoothstep(10.,280.,vB9);if('+Q('vB9<280.')+'){'+(VIL_PIED?'vec3 q9=vW9-cameraPosition;float hp9=smoothstep(-.06,.10,q9.y/max(length(q9),1.));':'')+
+  'vec3 mc=fogColor'+(VIL_PIED?'*mix(1.,.62,hp9)':'')+'+uPiedC9*uPied9*(1.-smoothstep(0.,160.,vB9))'+(VIL_PIED?'*(1.-hp9)':'')+';'+
   'gl_FragColor.rgb=mix(mc,gl_FragColor.rgb,mb);}'+
   /* L'AIR DE LA PLUIE (2026-09-26) : le brouillard du biome ne commence qu'à 320 m — les trois rangs du canyon (55-330 m) avaient
      TOUS le même contraste, un seul plan plat. Sous la pluie, l'air s'épaissit dès 40 m : chaque rang un peu plus noyé que le
@@ -461,6 +466,12 @@ window.dbgVilleAudit=function(){
   if(CRYPTO.sites){const S=CRYPTO.sites,cl={};const mesure=function(nom,x,y,z,r){let m=1e9,sm=0;for(let i=0;i<NP;i+=2){const p=pts[i],d=Math.hypot(p.x-x,p.y-y,p.z-z)-r;if(d<m){m=d;sm=i;}}
       if(!cl[nom]||m<cl[nom].min)cl[nom]={min:Math.round(m),s:Math.round(sm*dsA)};};
     for(const p of S.pieces)mesure('pièces',p.x,p.y,p.z,p.r);for(const d of S.diam)mesure('diamants',d.x,d.y,d.z,d.r*1.45);for(const d of S.dirig)mesure('dirigeables',d.x,d.y,d.z,60);out.ciel=cl;}
+  /* (24/12/2026) `pendus` : les tours dont on voit le PIED par en dessous — rien sous elles, et le pied à moins de 60 m sous la route la plus basse à 500 m à la ronde (ou au-dessus) */
+  out.pendus=0;out.exPendus=[];out.descend=CITY.descend|0;out.retirees=CITY.pendues|0;
+  for(let k=0;k<C.length/6;k++){if(G[k]!==0)continue;const o=k*6,y0=C[o+1]-C[o+4]/2,x=C[o],z=C[o+2];let pose=false,yR=1e9,sR=0;
+    for(let j=0;j<C.length/6&&!pose;j++){if(j===k||G[j]!==0)continue;const q=j*6;if(Math.abs(C[q]-x)<(C[q+3]+C[o+3])/2&&Math.abs(C[q+2]-z)<(C[q+5]+C[o+5])/2&&C[q+1]-C[q+4]/2<y0-1&&C[q+1]+C[q+4]/2>y0-30)pose=true;}
+    if(pose)continue;for(let i=0;i<NP;i+=2){const p=pts[i],dx=p.x-x,dz=p.z-z;if(dx*dx+dz*dz<250000&&p.y<yR){yR=p.y;sR=i*dsA;}}
+    if(yR<1e8&&y0>yR-60){out.pendus++;if(out.exPendus.length<14)out.exPendus.push([Math.round(x),Math.round(y0),Math.round(z),Math.round(C[o+3]),Math.round(C[o+4]),'route '+Math.round(yR)+' s '+Math.round(sR)]);}}
   out.ms=Math.round(performance.now()-t0);out.n=CITY.n;return out;}; /* n : le relevé de buildVoxCity (tours, volumes, temps de construction en ms) */
 /* ===== LE RECENSEMENT DES CADRES AU-DESSUS DE LA ROUTE (2026-11-14, Sacha : « enlève les portails chelou dans la ville … les RECTANGLES AUTOUR DES ROUTES ») =====
    Lecture seule, pour le banc : chaque pièce de la ville (volume, néon, réclame, portique des scènes) dont l'emprise couvre l'axe de la dalle

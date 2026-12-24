@@ -45,7 +45,12 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
       if(k9.life<.6)k9.m.material.opacity=Math.max(0,k9.life/.6);
       if(k9.life<=0){scene.remove(k9.m);k9.m.material.dispose();skulls.splice(i9,1);}
     }
-    if(MG.on)mgSt('b4 lumières (caisse, phares)');carLight.position.copy(carGroup.position);carLight.position.y+=3;carLight.distance=12;carLight.decay=2; // ⚠ le menu la passe à 60 : on la reprend à chaque image de course
+    if(MG.on)mgSt('b4 lumières (caisse, phares)');
+    /* (24/12/2026) LA LAMPE RESTE AU-DESSUS DU TOIT : posée 3 m plus haut DANS LE MONDE, elle passait SOUS la dalle dès que la route se retourne (vrilles, loopings) — la caisse devenait noire
+       (jade, orage, s 2 500). Sur la route elle suit le dessus de la caisse ; en l'air elle revient, en douceur, à la verticale du monde (une figure garde son modelé). ?sans=lampetoit = l'avant */
+    if(LAMPE_TOIT){hsU.set(0,1,0);if(mode==='drive')hsU.applyQuaternion(carGroup.quaternion);LAMPE_H.lerp(hsU,1-Math.exp(-dt*10));if(LAMPE_H.lengthSq()<.02)LAMPE_H.copy(hsU);LAMPE_H.normalize();carLight.position.copy(carGroup.position).addScaledVector(LAMPE_H,3);}
+    else{carLight.position.copy(carGroup.position);carLight.position.y+=3;}
+    carLight.distance=12;carLight.decay=2; // ⚠ le menu la passe à 60 : on la reprend à chaque image de course
     if(SURV.last&&!gameOver){carLight.color.setHex(Math.sin(t*18)>0?0xff3030:0x7a1010);carLight.intensity=1.6+Math.sin(t*18)*.9;} // DERNIER : la caisse clignote rouge
     else if(fever>0){carLight.color.setHex(0xffd75e);carLight.intensity=.9+Math.sin(t*12)*(lampePartagee(dt)?.45*LAMPE9.k:.45);} /* (24/12/2026) voir lampePartagee, multi-suivi.js : ma lampe ne fait plus clignoter en doré la rivale d'à côté */
     else{carLight.color.setHex(0xfff2ea);carLight.intensity=1;}

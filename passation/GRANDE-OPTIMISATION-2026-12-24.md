@@ -59,3 +59,19 @@ Demande de Sacha : « il y a toujours plusieurs bugs dans la map canyon […] su
 Mesuré : fentes par balayage 417 → 0 (g3, téléphone), 366 → 0 (g5), 354 → 0 (g11), 232 → 0 (g5, ordinateur) ; lames 0 → 0 ; triangles identiques.
 Génération : `lot.mjs` 15 graines (1-15) sans défaut de géométrie. Pas encore mesuré sur l'iPhone.
 Sauvegarde : `integrite.cjs`, 20 cas verts (le 20e avait échoué parce que deux bancs partageaient un port ; relancé seul, il passe).
+
+## v1788 — les autres cartes, relues en vraie course
+
+Méthode : `outils/banc-graphismes/banc.cjs --course=pas:500[:75]` (le pilote roule, une photo tous les 500 m) sur nuages, ville, jade, canyon, grotte, espace,
+plusieurs météos et graines. `--jsfin=<fichier> --arret=<m>` évalue une expression à un endroit précis (qui dessine quoi, audits).
+
+| Défaut vu | Cause | Correction | L'avant |
+|---|---|---|---|
+| Nuages : ligne en escalier à l'horizon, trait sombre la nuit | la mer et la photo du ciel ne se rejoignaient pas ; brume de mer sur un ciel replié | l'air de la photo est lu avant toute branche ; plus de brume sur un ciel replié | `?sans=cihoriz` |
+| Jade : bandes dorées coupées net dans le dos du départ | motif lu sur l'azimut, non périodique | motif lu sur le cercle | `?sans=cihoriz` |
+| Canyon, pluie et orage : stries au ras des mesas | plafond de nuages vu en rasant | il se fond avant l'horizon | `?sans=cihoriz` |
+| Ville : blocs unis pendus au-dessus de la route | 3 à 9 tours par ville au pied relevé au-dessus d'une route basse | bâties (mêmes tirages) puis retirées ; 45 à 63 tours voisines prolongées vers le bas | `?sans=vilpied` |
+| Voiture noire quand la route se retourne | la lampe de carrosserie, posée « plus haut dans le monde », passait sous la dalle | elle suit le toit sur la route, revient à la verticale en l'air | `?sans=lampetoit` |
+
+`dbgVilleAudit()` rend en plus `pendus` (tours dont on voit le pied), `retirees`, `descend`. Graines 3, 7, 11, 21 : aucune tour pendue, 0 volume dans la route, 0 frôlement.
+Reste au plus un plancher de hall (4 m d'épaisseur) sous la route, voulu.
