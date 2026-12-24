@@ -6,6 +6,17 @@
    (le moyen plan bleuit et s'éclaircit avant de se fondre dans la brume). Que de l'arithmétique sur des valeurs déjà lues (fv, st, vAO) :
    aucune texture, aucun appel de dessin. JMAT par palier : 0 = la matière d'avant · 1 = strates + veines + rebond · 2 = tout (fils d'or, perspective). */
 PAL.B.jadeMatiere=[0,1,2];const JMAT=PAL.b('jadeMatiere',2);
+/* ===== LES FENTES ENTRE LES CUBES (2026-12-24, l'équipe Jade : « elles clignotent ») =====
+   Le maillage fusionne les faces des cubes en grands rectangles : là où le coin d'un petit rectangle tombe au milieu du bord d'un grand, l'arrondi de l'écran laisse un pixel que ni l'un ni
+   l'autre ne couvre. Au travers on voit le ciel (montagne opaque) ou le fond non assombri (verre) : des points clairs semés le long des arêtes, à d'autres places à chaque image.
+   Chaque rectangle déborde donc d'un vingtième de pixel, dans son plan : les trois mailleurs écrivent ses coins dans le même ordre (u0v0, u1v0, u1v1, u0v1 ; u et v suivent l'axe de la
+   normale), le rang du sommet dit où pousser. La passe de lumière n'y touche pas (elle s'ajoute : un recouvrement ferait un trait clair). Ni triangle ni appel de plus.
+   ÉTEINT PAR DÉFAUT : écrit le 24/12, jamais essayé dans une page (ni l'effet ni la cause ne sont prouvés). `?jadefentes=1` l'allume (n = dix-millièmes de la distance). */
+const JADE_FENTES=(function(){const m=/[?&]jadefentes=([\d.]+)/.exec(location.search);return m?Math.min(20,+m[1]):0;})();
+const JADE_FENTES_GLSL=JADE_FENTES?['#if __VERSION__>=300&&(defined(OPAQUE)||defined(PASSE_M)||defined(PREPASS))',
+  '  {int k9=gl_VertexID&3;float a9=k9==1||k9==2?1.:-1.,b9=k9>1?1.:-1.;vec3 n9=abs(normal),d9=n9.x>.5?vec3(0.,a9,b9):n9.y>.5?vec3(b9,0.,a9):vec3(a9,b9,0.);',
+  '   wp.xyz+=normalize(mat3(mw)*d9)*distance(wp.xyz,cameraPosition)*'+(JADE_FENTES*1e-4).toFixed(7)+';}',
+  '#endif'].join('\n'):'';
 const JADE_VR_VS=[
   'attribute float aM,aAO;attribute vec4 aJ;varying vec3 vW,vO,vN,vNo;varying float vM,vAO;varying vec4 vJ;',
   '#include <fog_pars_vertex>',
@@ -16,6 +27,7 @@ const JADE_VR_VS=[
   '  mat4 mw=modelMatrix;',
   '#endif',
   '  vec4 wp=mw*vec4(position,1.);vW=wp.xyz;vO=position;vNo=normal;vN=normalize(mat3(mw)*normal);vM=aM;vAO=aAO;vJ=aJ;',
+  JADE_FENTES_GLSL,
   '  vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;',
   '#include <fog_vertex>',
   (JADE_PLEIN?'#ifdef OPAQUE\n  if(aM>9.5&&aM<10.5)gl_Position=vec4(2.,2.,2.,1.);\n#endif':''), /* (2026-12-24, LA MONTAGNE OPAQUE EST PLEINE, jade-1.js) les faces intérieures ne passent pas dans l'opaque */

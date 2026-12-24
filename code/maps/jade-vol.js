@@ -201,6 +201,10 @@ const JADE_NUVOX_M=(function(){const m=new THREE.ShaderMaterial({transparent:tru
     '  c=mix(c,uFogC,smoothstep(1500.,7500.,vD)*.55);',
     '  gl_FragColor=vec4(c,.88*smoothstep(80.,320.,vD)*(1.-smoothstep(7800.,9400.,vD)));}'].join('\n')});m.dispose=function(){};return m;})();
 /* ---- CHAQUE IMAGE : les lumières du niveau dans la matière (une Lambert les lirait d'elle-même), l'horloge, la brume ---- */
+/* LES MONTAGNES SOUS L'ORAGE (2026-12-24, l'équipe Jade) : la lumière de l'orage, multipliée par la pierre sombre puis par l'opacité du verre, ne laissait que des taches noires sans arête
+   ni relief. La lumière du CIEL (pas le soleil, pas la route, pas le ciel lui-même) compte davantage pour les seules montagnes et leurs arbres : les blocs, la mousse et les strates se relisent,
+   l'orage reste sombre. Trois couleurs déjà envoyées à chaque image : aucun coût. ÉTEINT PAR DÉFAUT : l'avant/après n'a pas été photographié. `?jadeorage=2` l'allume (2 = le réglage essayé). */
+const JADE_ORAGE_K=(function(){const m=/[?&]jadeorage=([\d.]+)/.exec(location.search);return m?Math.max(.5,Math.min(5,+m[1])):1;})();
 function jadeTick(dt){
   {const on=!!JADE.root&&LVL.cur&&LVL.cur.id==='jade'&&!JADE_SOBRE;if(JADE_ESPRITS.visible!==on)JADE_ESPRITS.visible=on;if(on){const u=JADE_ESPRITS.material.uniforms;u.uCam.value.copy(camera.position);u.uPx.value=renderer.getPixelRatio();u.uK.value=Math.min(1,u.uK.value+dt*.5);}}
   if(!JADE.root)return;
@@ -228,6 +232,7 @@ function jadeTick(dt){
   {const rc=JADE_RAYON_M.uniforms.uCol.value,v9=JADE_U.uSunC.value,m9=Math.max(v9.r,v9.g,v9.b,1e-3),k9=Math.min(1,.5+.5*m9)/m9;rc.setRGB(v9.r*k9,v9.g*k9,v9.b*k9);} /* (2026-10-21, embellie) les rais prennent la couleur du soleil du moment (doré au soir, bleu pâle la nuit) — trois flottants, rien d'alloué */
   JADE_U.uSky.value.copy(hemi.color).multiplyScalar(hemi.intensity);JADE_U.uGnd.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity);
   JADE_U.uFillC.value.copy(fill.color).multiplyScalar(fill.intensity);JADE_U.uFillD.value.copy(fill.position).normalize().negate();
+  if(JADE_ORAGE_K!==1&&LVL.cur&&LVL.cur.meteo==='orage'){JADE_U.uSky.value.multiplyScalar(JADE_ORAGE_K);JADE_U.uGnd.value.multiplyScalar(JADE_ORAGE_K);JADE_U.uFillC.value.multiplyScalar(JADE_ORAGE_K);}
   JADE_U.uMist.value.fromArray(BIO.cur.jdB||[.86,.87,.82]);
   {const b=JADE_U.uMist.value,fc=scene.fog&&scene.fog.color;if(fc)b.lerp(fc,.25);}
   {const h=BIO.cur.jdH||[.9,.9,.85],z=BIO.cur.jdZ||[.48,.66,.8];JADE_VIT_U.uCielH.value.setRGB(h[0],h[1],h[2]);JADE_VIT_U.uCielZ.value.setRGB(z[0],z[1],z[2]);} // (v10) le ciel qui se reflète dans la peau de verre
