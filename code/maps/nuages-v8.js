@@ -76,10 +76,13 @@ function nuage8Calc(B, base, top, N, opt) {
       if (i < 0 || j < 0 || k < 0 || i >= NRX || j >= NRY || k >= NRZ) return false;
       const st = rstate(i, j, k); if (st === 1) return false; if (st === 2) return true;
       const l = RL[i + NRX * (j + NRY * k)], s = hv * (1 << l); return cellSolid(l, Math.floor((x - gx0) / s), Math.floor((y - gy0) / s), Math.floor((z - gz0) / s)); };
-    const VP = [], VN = [], VC = [], VI = [], VQ = [], DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], QQ = [[-1, -1], [1, -1], [1, 1], [-1, 1]], eps = hv * .25, co = (VX.co || 0) * hv, OG = [gx0, gy0, gz0], gri = function (P) { if (co) for (let a = 0; a < 3; a++) P[a] = OG[a] + Math.round((P[a] - OG[a]) / hv) * hv; }; /* (24/12/2026) co : ce dont une face déborde sur ses voisines ; gri : le coin posé sur la grille */
+    const VP = [], VN = [], VC = [], VI = [], VQ = [], DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], QQ = [[-1, -1], [1, -1], [1, 1], [-1, 1]], eps = hv * .25, dm = hv * .5, oc = VX.oc || 0, co = (VX.co || 0) * hv, OG = [gx0, gy0, gz0], gri = function (P) { if (co) for (let a = 0; a < 3; a++) P[a] = OG[a] + Math.round((P[a] - OG[a]) / hv) * hv; }; /* (24/12/2026) co : ce dont une face déborde sur ses voisines ; gri : le coin posé sur la grille */
     const quad = function (cx, cy, cz, ax, sg, hs9, cu, cw, hu, hw, nn, md) { const u = (ax + 1) % 3, w = (ax + 2) % 3, b0 = VP.length / 3;
-      for (const q of QQ) { const P = [cx, cy, cz]; P[ax] += sg * hs9; P[u] += cu + q[0] * hu; P[w] += cw + q[1] * hw; gri(P); P[u] += q[0] * co; P[w] += q[1] * co; VP.push(P[0], P[1], P[2]); VN.push(nn[0], nn[1], nn[2]); VC.push(md[0], md[1], md[2]); VQ.push(ax, sg); }
-      if (sg > 0) VI.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3); else VI.push(b0, b0 + 2, b0 + 1, b0, b0 + 3, b0 + 2); };
+      const O9 = []; for (const q of QQ) { const P = [cx, cy, cz]; P[ax] += sg * hs9; P[u] += cu + q[0] * hu; P[w] += cw + q[1] * hw; gri(P); let o = 1;
+        if (oc) { const D = P.slice(); D[ax] += sg * dm; D[u] += q[0] * dm; D[w] -= q[1] * dm; const a = solidAt(D[0], D[1], D[2]); D[u] -= 2 * q[0] * dm; D[w] += 2 * q[1] * dm; const b = solidAt(D[0], D[1], D[2]); D[u] += 2 * q[0] * dm; o = 1 - oc * (a && b ? 3 : a + b + solidAt(D[0], D[1], D[2])); } /* (24/12/2026) LES CREUX (N8_CREUX) : ce coin est-il au pied d'un cube voisin ? */
+        O9.push(o); P[u] += q[0] * co; P[w] += q[1] * co; VP.push(P[0], P[1], P[2]); VN.push(nn[0], nn[1], nn[2]); VC.push(md[0] * o, md[1], md[2]); VQ.push(ax, sg); }
+      const d9 = O9[0] + O9[2] < O9[1] + O9[3] ? 1 : 0, i1 = b0 + d9, i2 = b0 + 1 + d9, i3 = b0 + 2 + d9, i4 = b0 + (3 + d9) % 4; /* la diagonale passe par les deux coins clairs : l'ombre reste dans son coin */
+      if (sg > 0) VI.push(i1, i2, i3, i1, i3, i4); else VI.push(i1, i3, i2, i1, i4, i3); };
     const e1 = hv * .6;
     for (let k = 0; k < NRZ; k++) for (let j = 0; j < NRY; j++) for (let i = 0; i < NRX; i++) {
       if (rstate(i, j, k) !== 3) continue;
@@ -469,6 +472,10 @@ const N8_PEAUF=!/[?&]sans=[^&]*\bnupeaufond\b/.test(location.search);
 /* ===== LE BORD NET (24/12/2026, même passe) ===== Vu : des rangées de points sur les faces des cubes proches. Le bord « vaporeux » jetait jusqu'à 45 % des points d'une face vue de biais (et la vapeur du palier 2
    en rongeait d'autres) : fait pour une ouate lisse, il trouait des cubes qui sont pleins. Les cumulus en cubes gardent leur bord entier ; les fondus (objectif, brume, trouées) restent. `?sans=nubordnet` = avant. */
 const N8_BORDNET=!/[?&]sans=[^&]*\bnubordnet\b/.test(location.search);
+/* ===== L'OMBRE AU PIED DES CUBES (24/12/2026, même passe, « les plus beaux graphismes possibles ») ===== Le nuage en cubes se lisait en mosaïque plate : chaque face d'un seul ton. Chaque coin de face sait maintenant
+   s'il est au pied d'un cube voisin (un, deux ou trois : la règle des jeux en cubes) et s'assombrit d'autant ; la carte graphique étale le dégradé. Les marches se creusent, le chou-fleur a du volume.
+   Tout est cuit par l'ouvrier dans la couleur des sommets : mêmes sommets, mêmes triangles, rien de plus par image. `?sans=nucreux` = avant. */
+const N8_CREUX=/[?&]sans=[^&]*\bnucreux\b/.test(location.search)?0:+((/[?&]creux=([0-9.]+)/.exec(location.search)||[0,.2])[1]);
 N8_U.uSk={value:new THREE.Vector4(.2,.45,.06,0)}; /* le vernis : base · bord · voile (dbgSkin) */
 function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
   const U=THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);for(const k in N8_U)U[k]=N8_U[k];
