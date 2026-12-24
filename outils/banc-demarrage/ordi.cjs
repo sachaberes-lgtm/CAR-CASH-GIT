@@ -31,7 +31,7 @@ const AVANT = `(function(){try{if(!localStorage.cashcarSave)localStorage.setItem
   var B=window.__BD={notes:[],rev:0};document.addEventListener('cc:revele',function(){if(!B.rev){B.rev=performance.now();performance.mark('cc:menu');}});
   var f=null;try{Object.defineProperty(window,'__ccNote',{configurable:true,get:function(){return f;},set:function(v){f=function(g,m){try{B.notes.push([Math.round(performance.now()),g,String(m).slice(0,300)]);if(/prêt en/.test(m))performance.mark('cc:pret');}catch(e){}return v.apply(this,arguments);};}});}catch(e){}})();`;
 (async () => {
-  for (let i = 0; fs.existsSync(VERROU); i++) { if (i > 240) throw new Error('verrou pris'); await dormir(5000); } fs.mkdirSync(VERROU);
+  for (let i = 0; fs.existsSync(VERROU); i++) { if (i > 240) throw new Error('verrou pris'); await dormir(5000); } fs.mkdirSync(VERROU, { recursive: true }); await require('../banc-clignote/places.cjs').prendre();
   let ch, srv, c; const libere = () => { try { c && c.close(); } catch (e) {} try { ch && tueChrome(ch); } catch (e) {} try { srv && srv.close(); } catch (e) {} try { fs.rmdirSync(VERROU); } catch (e) {} };
   process.on('SIGINT', () => { libere(); process.exit(1); }); setTimeout(() => { console.log('délai'); libere(); process.exit(2); }, 360000).unref();
   const R = { url: A.url || 'copie locale', profil: A.profil || 'neuf', q: A.q || '', err: [], http: [] }, RES = {};

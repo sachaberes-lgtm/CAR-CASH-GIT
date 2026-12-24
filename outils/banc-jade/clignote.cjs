@@ -10,7 +10,7 @@ const carte = A.carte || 'jade', S = (A.s || '300,900,1500').split(',').map(Numb
 const SAVE = { v: 2, sfx: false, mus: false, vox: false, tuto: 1, permis: 1, bank: 48500, owned: [0, 1, 2, 3], ex: { runs: 12 }, plq: { m: 'fr', x: 'BANC', ok: 1 } };
 const MESURE = `(async function(s,N,PAS,SEUIL,img){
   const R=dbgRoute(),i=Math.max(1,Math.min(R.NP-2,Math.round(s/R.L*(R.NP-1)))),p=R.pts[i],t=R.T[i],n=R.Nn[i];
-  let cv=null;for(const c of document.querySelectorAll('canvas'))if(!cv||c.width*c.height>cv.width*cv.height)cv=c;
+  const cv=dbgScene().rdr.domElement;/* (24/12, PC) LA toile du jeu : la plus grande de la page en était une autre, vide, d'où un faux 0 */
   const w=cv.width,h=cv.height,c2=document.createElement('canvas');c2.width=w;c2.height=h;const g=c2.getContext('2d',{willReadFrequently:true}),I=[],heat=new Uint8Array(w*h);let nb=0,url=null;
   const pose=k=>{const a=-12+k*PAS;return {p:[p.x+t.x*a+n.x*5,p.y+t.y*a+n.y*5,p.z+t.z*a+n.z*5],c:[p.x+t.x*(a+80)+n.x*9,p.y+t.y*(a+80)+n.y*9,p.z+t.z*(a+80)+n.z*9],fov:72};};
   dbgAudit('vue',pose(0));await new Promise(r=>setTimeout(r,1500));

@@ -31,6 +31,7 @@ function priorite(pid) {
 }
 const CHROME = process.env.CHROME || (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'); /* (2026-11-07) Windows aussi */
 async function lanceChrome(port, prof, w, h) {
+  await require('../banc-clignote/places.cjs').prendre(); /* (2026-12-24) au plus trois Chrome de banc à la fois sur la machine */
   /* (2026-12-14, demarrage-iphone-fable) Windows : `--ignore-gpu-blocklist` — sur un PC dont la carte est en liste noire (vieux pilote), Chrome sans fenêtre refuse WebGL (« Error creating WebGL context ») et le banc ne mesure rien.
      `CHROME_OPTIONS="--a --b"` : des options en plus. */
   const ch = cp.spawn(CHROME, ['--headless=new', '--disable-component-update', '--disable-features=OptimizationGuideModelDownloading,OptimizationHints,OptimizationTargetPrediction', /* (2026-12-24) sans eux chaque profil neuf telecharge ~42 Mo de modeles de Chrome : le disque du Mac s'est rempli */ ...(process.platform === 'win32' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : []), ...(process.env.CHROME_OPTIONS ? process.env.CHROME_OPTIONS.split(/\s+/).filter(Boolean) : []), '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--no-first-run',
