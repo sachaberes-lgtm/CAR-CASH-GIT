@@ -8,6 +8,7 @@
      node …/oeil.cjs roule  --cdp 9721 --s 9000 [--n 6 --ms 500 --lat 0] --out dossier --tag x   la vraie course et la vraie caméra (pilote automatique) : une photo toutes les ms
      node …/oeil.cjs mesure --cdp 9721 --s 300,900 [--n 10 --pas .4 --seuil 10 --out dossier --tag x --haut monde|dalle]   le clignotement : la formule de banc-clignote/labo.cjs, au pixel près
      node …/oeil.cjs couleur --cdp 9721 --s 300,900 [--out dossier --tag x]      la part de roche GRISE et FROIDE, clarté et couleur moyennes de la roche (Lab) ; essai --quoi couleur : la même chose par variante
+     node …/oeil.cjs paires --cdp 9721 --f liste.json --out planche.jpg         une planche AVANT | APRÈS : [{titre, av, ap}, …]
      node …/oeil.cjs gpu --cdp 9721 --s 300,900 [--n 12]                        le temps de la carte graphique par image (médiane, quart bas) ; à alterner avant/après par « recharge »
      node …/oeil.cjs essai  --cdp 9721 --s 300,900 --f variantes.json [--noms jeu,a,b --out dossier --tag x]   le clignotement de la ROCHE pour des variantes du shader posées à chaud : { "nom": [["ancien","nouveau"]] }
      node …/oeil.cjs cout   --cdp 9721 --s 300,900                          appels de dessin et triangles de chaque vue
@@ -115,6 +116,8 @@ const num = (v, d) => v == null ? d : +v, vue = s => ({ s: +s, ht: num(A.ht, 5),
     await c.ev(PAGE); const cols = +(A.cols || 3), larg = +(A.larg || 640), tag = A.tag || 'x', out = A.out || '.';
     if (cmd === 'piste') { const r = await piste(c, A.graine || 7, A.meteo || 'matin'); console.log('graine', A.graine || 7, 'ok', r[1], r[2], JSON.stringify(await c.ev('__oeil.resume()'))); return sort(0); }
     if (A.graine) await piste(c, A.graine, A.meteo || 'matin');
+    if (cmd === 'vues' && A.separe) { /* une photo par vue : {nom, g, m, s, ht, haut, …} ; la graine et la météo changent sur place quand la vue les nomme */
+      let ici = ''; for (const v of JSON.parse(fs.readFileSync(A.f, 'utf8'))) { const cle = (v.g || '') + (v.m || ''); if (v.g && cle !== ici) { await piste(c, v.g, v.m || A.meteo || 'matin'); ici = cle; } const f = path.join(out, `${tag}-${v.nom}.jpg`); ecrit(f, await c.ev(`__oeil.photo(${JSON.stringify(Object.assign({ ht: 5, av: 80, rec: -12, haut: 'dalle', fov: 72 }, v))})`, 60000)); console.log(f); } return sort(0); }
     if (cmd === 'vues') { const V = JSON.parse(fs.readFileSync(A.f, 'utf8')); const f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(V)},${cols},${larg})`, 120000)); console.log(f); return sort(0); }
     if (cmd === 'ouvrages') { const V = await c.ev(`__oeil.ouvrages(${JSON.stringify(A.quoi || '')})`), f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(V)},${cols},${larg})`, 120000)); console.log(f, V.length + ' vues'); return sort(0); }
     if (cmd === 'roule') { /* la vraie course, la vraie caméra : la caisse posée à s, le pilote automatique, une photo toutes les --ms */
@@ -125,6 +128,14 @@ const num = (v, d) => v == null ? d : +v, vue = s => ({ s: +s, ht: num(A.ht, 5),
     if (cmd === 'photo') { if (A.separe || S.length === 1) for (const s of S) { const f = path.join(out, `${tag}-s${s}.jpg`); ecrit(f, await c.ev(`__oeil.photo(${JSON.stringify(vue(s))})`, 60000)); console.log(f); }
       else { const f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(S.map(vue))},${cols},${larg})`, 120000)); console.log(f); } return sort(0); }
     if (cmd === 'cout') { for (const s of S) R.push(await c.ev(`__oeil.cout(${JSON.stringify(vue(s))})`, 60000)); console.log(tag.padEnd(14), R.map(r => `s${r.s} ${r.appels} appels ${r.tri} tri`).join(' · ')); return sort(0); }
+    if (cmd === 'paires') { /* une planche AVANT | APRÈS : --f liste.json = [{titre, av:'a.jpg', ap:'b.jpg'}, …] --out planche.jpg [--larg 960 --cols 1] ; les images passent dans le Chrome ouvert */
+      const L9 = JSON.parse(fs.readFileSync(A.f, 'utf8')), la = +(A.larg || 960), co = +(A.cols || 1); await c.ev('window.__pa=[];1');
+      for (const p of L9) for (const k of ['av', 'ap']) await c.ev('window.__pa.push(' + JSON.stringify('data:image/jpeg;base64,' + fs.readFileSync(p[k]).toString('base64')) + ');1', 30000);
+      const u = await c.ev(`(async function(){const T=${JSON.stringify(L9.map(p => p.titre))},I=await Promise.all(window.__pa.map(function(u){return new Promise(function(r){const i=new Image();i.onload=function(){r(i);};i.src=u;});}));window.__pa=null;
+        const la=${la},co=${co},ha=Math.round(la*I[0].height/I[0].width),C=document.createElement('canvas');C.width=la*2*co;C.height=ha*Math.ceil(T.length/co);const g=C.getContext('2d');g.imageSmoothingQuality='high';
+        T.forEach(function(t,n){const x=(n%co)*la*2,y=((n/co)|0)*ha;[0,1].forEach(function(k){g.drawImage(I[n*2+k],x+k*la,y,la,ha);const e=(k?'APRÈS':'AVANT')+' · '+t;g.font='bold 18px Segoe UI';g.fillStyle=k?'rgba(0,70,20,.78)':'rgba(90,0,0,.78)';g.fillRect(x+k*la,y,g.measureText(e).width+16,27);g.fillStyle='#fff';g.fillText(e,x+k*la+8,y+20);});g.fillStyle='#000';g.fillRect(x+la-1,y,2,ha);});
+        return C.toDataURL('image/jpeg',.88);})()`, 60000);
+      ecrit(A.out, u); console.log(A.out); return sort(0); }
     if (cmd === 'gpu') { const r = await c.ev(`__oeil.gpu(${JSON.stringify(S.map(vue))},${A.n || 12})`, 110000); if (typeof r === 'string') { console.log(r); return sort(1); }
       console.log(tag.padEnd(14), 'carte graphique, ms par image :', r.map(q => 's' + q.s + ' ' + q.med + ' (' + q.bas + ')').join(' · '), '| moyenne', (r.reduce((t, q) => t + q.med, 0) / r.length).toFixed(2)); return sort(0); }
     if (cmd === 'couleur') { for (const s of S) { const r = await c.ev(`__oeil.couleur(${JSON.stringify(vue(s))},${A.out ? 1 : 0})`, 60000); if (A.out) ecrit(path.join(out, `${tag}-s${s}.jpg`), r.url); R.push(r); } const P9 = R.reduce((t, r) => t + r.part, 0) || 1, moy = k => (R.reduce((t, r) => t + r[k] * r.part, 0) / P9).toFixed(1);
