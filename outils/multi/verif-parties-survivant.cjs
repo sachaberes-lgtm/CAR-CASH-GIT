@@ -1,7 +1,8 @@
 /* ===== DE VRAIES PARTIES SURVIVANT, DU MENU AU MENU (24/12/2026, avant la sortie) =====
    Le vrai jeu dans un Chrome sans fenêtre et muet (outils/nav.cjs), le vrai serveur sur ce poste. Rien ne sort du Mac.
-     node outils/multi/verif-parties-survivant.cjs [--carte=espace] [--classe=E] [--duree=250] [--mort=rien|abandon|vol|chute] [--mortA=45] [--lang=fr|en] [--debout=1] [--photos=<dossier>] [--q=<plus>] [--rejoue=1]
+     node outils/multi/verif-parties-survivant.cjs [--carte=espace] [--classe=E] [--duree=250] [--mort=rien|abandon|vol|chute] [--mortA=45] [--lang=fr|en] [--debout=1] [--photos=<dossier>] [--q=<plus>] [--rejoue=1] [--coupe=20]
    --carte : une course d'essai sur cette carte (sinon la partie publique complète : JOUER, recherche, grille). --mort=vol : ABANDONNER pendant un vol ; =abandon : au sol ; =chute : la caisse saute.
+   --coupe=20 : le serveur ne répond plus à 20 s de course, pour de bon : la partie doit continuer « en solo », puis finir sur l'écran de mort, sans ×2 par pub.
    Rend : le fil des états, le relevé des rivaux (hauteur, largeur, téléportations, gels, invisibles), la bombe (écart à la caisse qui la porte), le classement et les gains, les erreurs de la page. */
 'use strict';
 const N=require('../nav.cjs'),fs=require('fs'),path=require('path');
@@ -9,7 +10,7 @@ const opt={};for(const a of process.argv.slice(2)){const m=/^--([a-zA-Z0-9]+)=(.
 const DUREE=+(opt.duree||250),MORT=opt.mort||'rien',MORTA=+(opt.mortA||45),PH=opt.photos;if(PH)fs.mkdirSync(PH,{recursive:true});
 const debout=opt.debout==='1',c50=function(a,p){if(!a.length)return null;const b=a.slice().sort(function(x,y){return x-y;});return +b[Math.min(b.length-1,Math.floor(p*b.length))].toFixed(2);};
 (async()=>{
-  const p=await N.ouvre({multi:true,w:debout?390:844,h:debout?844:390,dpr:2,save:{bank:48500,owned:[0,1,2,3],ex:{runs:12},reglesMulti:1},avant:"try{localStorage.setItem('cashcarMultiRegles','1');}catch(e){}",
+  const p=await N.ouvre({multi:true,relais:!!opt.coupe,w:debout?390:844,h:debout?844:390,dpr:2,save:{bank:48500,owned:[0,1,2,3],ex:{runs:12},reglesMulti:1},avant:"try{localStorage.setItem('cashcarMultiRegles','1');}catch(e){}",
     q:'bots=7'+(opt.carte?'&essai=1&palier=1&carte='+opt.carte+(opt.classe?'&classe='+opt.classe:''):(opt.classe?'&classe='+opt.classe:''))+(opt.lang?'&lang='+opt.lang:'')+(opt.q?'&'+opt.q:'')});
   const L=[],T0=Date.now(),s0=()=>((Date.now()-T0)/1000).toFixed(1),note=s=>{const l=s0()+' '+s;L.push(l);console.log(l.slice(0,700));};let nPh=0;
   const photo=async n=>{if(PH)try{await p.photo(path.join(PH,String(++nPh).padStart(2,'0')+'-'+n+'.jpg'));}catch(e){}};
@@ -44,16 +45,20 @@ const debout=opt.debout==='1',c50=function(a,p){if(!a.length)return null;const b
           else{await p.ev("(dbgMultiEcran('muAband'),1)");await N.dort(120);await p.ev("(document.getElementById('muAbandOui').click(),1)");}
           for(let i=0;i<8;i++){await N.dort(250);await suis();}await photo('apres-'+MORT);
         }
+        if(opt.coupe&&t>+opt.coupe){await p.reseau('coupe');note('>>> LE SERVEUR NE RÉPOND PLUS');break;}
         if(e.ec==='muFin'){finVue=true;break;}
         if(e.ec==='muPerdu'){echec='CONNEXION PERDUE';break;}
         await N.dort(200);
       }
+      if(opt.coupe){ if(e.on)await attend(x=>!x.on,90000);note('LIEN PERDU '+cle(e));await photo('perdu');await N.dort(4000);await suis();await photo('en-solo');note('en solo : roule '+(e.parti&&!e.fini)+', argent '+e.money);
+        await p.ev("(dbgExplo('chute'),1)");await attend(x=>x.home==='dead',30000);await N.dort(5000);await photo('mort-solo');note('×2 PAR PUB '+await p.ev('JSON.stringify(dbgDouble())')+' · niveau de pilote '+await p.ev('JSON.stringify((function(){var d=dbgPilote();return {classe:d.classe,points:d.points,courses:d.courses,dernier:d.dernier&&{rang:d.dernier.rang,d:d.dernier.d,prime:d.dernier.prime}}})())'));
+        await p.ev("(function(){var b=[].filter.call(document.querySelectorAll('.pbtn,button'),function(x){var r=x.getBoundingClientRect();return r.height>8&&/^(MENU|ACCUEIL|HOME|RETOUR|PASSER|SKIP)/.test(x.innerText.trim())})[0];if(b)b.click();return b?b.innerText:''})()");await N.dort(2500);await photo('apres-mort-solo');break; }
       if(!finVue&&!echec){note('durée atteinte, la caisse saute');await p.ev("(dbgExplo('chute'),1)");finVue=!!await attend(x=>x.ec==='muFin',30000);}
       await N.dort(1500);await photo('fin1');await N.dort(4500);await photo('fin2');await suis();
       note('FIN '+await p.ev("(function(){var t=function(i){var x=document.getElementById(i);return x?x.innerText.replace(/\\s+/g,' ').trim():''};return [t('muFinT'),t('muFinS'),t('muClassement').slice(0,420),t('muGains').slice(0,300)].join(' || ')})()"));note('banque '+e.bank+' argent de course '+e.money);
       if(tour===0&&opt.rejoue==='1'){await p.ev("(document.getElementById('muRejouer').click(),1)");await N.dort(1200);await photo('rejouer');note('REJOUER');}
     }
-    await p.ev("(document.getElementById('muMenu').click(),1)");const m=await attend(x=>x.home==='home'&&!x.on&&!x.ec,9000);note(m?'MENU retrouvé, banque '+m.bank:'MENU NON RETROUVÉ '+cle(e));await N.dort(900);await photo('menu-retour');await N.dort(2600);await photo('menu-retour2');await N.dort(4000);await photo('menu-retour3');note('AU MENU '+await p.ev("(function(){var t=[].filter.call(document.querySelectorAll('button,.pbtn,h1,h2,b'),function(e){var r=e.getBoundingClientRect();return r.height>4&&r.width>4&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden'&&+getComputedStyle(e).opacity>.2}).map(function(e){return e.innerText.replace(/\\s+/g,' ').trim()}).filter(Boolean);return t.slice(0,16).join(' | ')})()"));
+    if(!opt.coupe)await p.ev("(document.getElementById('muMenu').click(),1)");const m=await attend(x=>x.home==='home'&&!x.on&&!x.ec,9000);note(m?'MENU retrouvé, banque '+m.bank:'MENU NON RETROUVÉ '+cle(e));await N.dort(900);await photo('menu-retour');await N.dort(2600);await photo('menu-retour2');await N.dort(4000);await photo('menu-retour3');note('AU MENU '+await p.ev("(function(){var t=[].filter.call(document.querySelectorAll('button,.pbtn,h1,h2,b'),function(e){var r=e.getBoundingClientRect();return r.height>4&&r.width>4&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden'&&+getComputedStyle(e).opacity>.2}).map(function(e){return e.innerText.replace(/\\s+/g,' ').trim()}).filter(Boolean);return t.slice(0,16).join(' | ')})()"));
     const reste=await p.ev("(function(){var m=dbgMulti();return JSON.stringify({on:m.on,autres:Object.keys(m.autres).length,lien:m.lien,phase:m.phase||null,pause:m.jeu.pause,classes:document.body.className})})()");note('APRÈS '+reste);
   }catch(er){echec=er.message;note('ÉCHEC '+er.message);await photo('echec');}
   /* ----- le relevé des rivaux ----- */
