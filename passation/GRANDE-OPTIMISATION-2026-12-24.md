@@ -75,3 +75,18 @@ plusieurs météos et graines. `--jsfin=<fichier> --arret=<m>` évalue une expre
 
 `dbgVilleAudit()` rend en plus `pendus` (tours dont on voit le pied), `retirees`, `descend`. Graines 3, 7, 11, 21 : aucune tour pendue, 0 volume dans la route, 0 frôlement.
 Reste au plus un plancher de hall (4 m d'épaisseur) sous la route, voulu.
+
+## v1789 — le départ du Survivant, sans le gros gel
+
+Mesure iPhone (13 Pro, app d'essai) : en course, 60 i/s et 3 à 6 images longues, presque toutes dans les deux premières secondes (413 ms au départ du Survivant). Le profil
+(`banc-iphone-survivant.cjs --cpuprofil menu:course --brut f`, lu par `outils/multi/gel-profil.py`) : les 7 rivales, les billets et la piste bâtis d'un seul bloc.
+Les rivales et les billets se bâtissent maintenant une tâche par image sous l'écran de chargement (`D.avantPiste`), la piste ensuite, d'un trait (sa route doit rester la même
+au bit près chez tous). `?sans=rivalesetalees` = l'avant.
+
+| (Mac) | avant | après |
+|---|---|---|
+| plus long blocage au départ | 856 ms | 140 ms |
+| processeur ralenti ×3, nuages / ville | 1 056 / 1 095 ms | 707 / 743 ms |
+
+Contrôles : `banc-rivales-etalees.cjs` (même graine, même route, 7 rivales, ma caisse visible ; quitter en plein milieu rend ma caisse), `verif-route-vierge` 5/5,
+`banc-coupures` grille et recherche : reprises sans erreur. À refaire sur l'iPhone.

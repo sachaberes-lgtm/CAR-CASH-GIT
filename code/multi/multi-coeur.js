@@ -445,7 +445,12 @@ MULTI.recu=function(m){
       MULTI.appel('depart',m);
       if(m.t0>0)MULTI.appel('feu',{t:'feu',t0:m.t0}); /* (13/12, DEBUG MULTI 2) un départ rattrapé à la reprise porte déjà son heure : le « feu » ne viendra plus */
       };
-      if(typeof MULTI.sur.chargement==='function'){ MULTI.appel('chargement',m); setTimeout(bati9,80); } else bati9();
+      if(typeof MULTI.sur.chargement==='function'){ MULTI.appel('chargement',m);
+        /* (24/12/2026) d'abord les rivales, une par image (D.avantPiste, multi-depart.js), puis la piste ; un départ annulé entre deux rend ma caisse et s'arrête là */
+        setTimeout(function(){ let T=[]; if(MULTI.course===m)try{ T=(MULTI.D&&MULTI.D.avantPiste)?MULTI.D.avantPiste():[]; }catch(e){ T=[]; }
+          const rendre=function(){ if(T.rendre)try{ T.rendre(); }catch(e){} };
+          const pas=function(){ if(MULTI.course!==m){ rendre(); return; } const f=T.shift(); if(!f){ rendre(); setTimeout(bati9,T.rendre?16:0); return; } try{ f(); }catch(e){} setTimeout(pas,16); };
+          pas(); },80); } else bati9();
       return;
     }
     /* (13/12/2026, pistes SURVIVANT 22/34, 23) les emotes et le lien d'un pilote : multi-emotes.js et multi-ecrans.js s'y abonnent */

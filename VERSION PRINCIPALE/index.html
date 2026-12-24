@@ -108708,7 +108708,12 @@ MULTI.recu=function(m){
       MULTI.appel('depart',m);
       if(m.t0>0)MULTI.appel('feu',{t:'feu',t0:m.t0}); /* (13/12, DEBUG MULTI 2) un départ rattrapé à la reprise porte déjà son heure : le « feu » ne viendra plus */
       };
-      if(typeof MULTI.sur.chargement==='function'){ MULTI.appel('chargement',m); setTimeout(bati9,80); } else bati9();
+      if(typeof MULTI.sur.chargement==='function'){ MULTI.appel('chargement',m);
+        /* (24/12/2026) d'abord les rivales, une par image (D.avantPiste, multi-depart.js), puis la piste ; un départ annulé entre deux rend ma caisse et s'arrête là */
+        setTimeout(function(){ let T=[]; if(MULTI.course===m)try{ T=(MULTI.D&&MULTI.D.avantPiste)?MULTI.D.avantPiste():[]; }catch(e){ T=[]; }
+          const rendre=function(){ if(T.rendre)try{ T.rendre(); }catch(e){} };
+          const pas=function(){ if(MULTI.course!==m){ rendre(); return; } const f=T.shift(); if(!f){ rendre(); setTimeout(bati9,T.rendre?16:0); return; } try{ f(); }catch(e){} setTimeout(pas,16); };
+          pas(); },80); } else bati9();
       return;
     }
     /* (13/12/2026, pistes SURVIVANT 22/34, 23) les emotes et le lien d'un pilote : multi-emotes.js et multi-ecrans.js s'y abonnent */
@@ -110287,6 +110292,22 @@ MULTI.D=(function(){
     ids.forEach(function(x,i){ if(CARS[x.v]&&!CARS[x.v].retire&&VRAIES[cles[i]]===undefined){ D.vraie(x.v,x.h); n++; } });
     if(n)try{ buildCar(CARS[level]); }catch(e){}
   };
+  /* ===== LES RIVALES BÂTIES UNE PAR UNE, SOUS L'ÉCRAN DE CHARGEMENT (24/12/2026, grande optimisation, Sacha : « il y a des freezes ») =====
+     MESURÉ (iPhone 13 Pro) : au départ, les 7 modèles, les billets de la pluie d'argent et la piste se bâtissaient d'UN SEUL bloc (413 ms sans une image ; profil du banc : 57 % pour les
+     modèles, 8 % pour les billets). multi-coeur.js joue ces tâches une par image avant de bâtir la piste ; D.prepare trouve ensuite tout prêt. Ma caisse est cachée le temps des échanges
+     (buildCar bâtit dans carGroup), puis rebâtie. Même tri du cache que D.vraies. ?sans=rivalesetalees = l'avant */
+  D.listeVoit=function(){ const ordre=((MULTI.course&&MULTI.course.ordre)||[]).slice(0,8), moi=MULTI.moi&&MULTI.moi.id, S=MULTI.salle;
+    return ordre.filter(function(id){ return id!==moi; }).map(function(id){ const j=S&&S.joueurs?S.joueurs.find(function(x){ return x.id===id; }):null; return j&&j.bot?{v:D.voitureBot(id),h:D.habit(id)}:{v:(j?j.voiture:-1),h:null}; }); };
+  D.avantPiste=function(){
+    if(SILH||/[?&]sans=[^&]*rivalesetalees/.test(location.search))return [];
+    const L=D.listeVoit(), cles=L.map(function(x){ return MULTI.cleHabit(x.v,x.h); }), T=[], vu={}; let vis=null;
+    { const k9=Object.keys(VRAIES); if(k9.length>(VIDE.on?0:12))k9.forEach(function(k){ if(cles.indexOf(k)<0)oublier(k); }); }
+    T.push(function(){ plaInit(); });
+    L.forEach(function(x,i){ if(!CARS[x.v]||CARS[x.v].retire||VRAIES[cles[i]]!==undefined||vu[cles[i]])return; vu[cles[i]]=1;
+      T.push(function(){ if(vis===null){ vis=carGroup.visible; carGroup.visible=false; } D.vraie(x.v,x.h); }); });
+    T.rendre=function(){ if(vis===null)return; const v=vis; vis=null; try{ buildCar(CARS[level]); }catch(e){} carGroup.visible=v; };
+    return T; };
+  window.dbgMultiAnnule=function(){ try{ MULTI.quitter(); return 'quitté'; }catch(e){ return String(e).slice(0,120); } }; /* (banc-rivales-etalees.cjs) quitter pendant que les rivales se bâtissent */
   MULTI.maille=function(A){
     const id=A.bot?D.voitureBot(A.id):A.voiture, cle=MULTI.cleHabit(id,A.bot?D.habit(A.id):null), T=VRAIES[cle];
     if(!T){ A.pivot=null; return silhouette(A); }
@@ -110696,7 +110717,7 @@ MULTI.D=(function(){
     s=D.moiS; lat=D.moiLat; psi=0; vL=0; vA=0; try{ RAILS.t=0; }catch(e){}
     poser(carGroup,s,lat); D.baseP=carGroup.position.clone(); D.baseQ=carGroup.quaternion.clone();
     /* les autres : leur caisse, posée sur leur case ; les bots partent de leur trace (le même point pour tous), décalés (D.GLISSE) */
-    try{ D.vraies(ordre.filter(function(id){ return id!==moi; }).map(function(id){ const j=S&&S.joueurs?S.joueurs.find(function(x){ return x.id===id; }):null; return j&&j.bot?{v:D.voitureBot(id),h:D.habit(id)}:{v:(j?j.voiture:-1),h:null}; })); }catch(e){}
+    try{ D.vraies(D.listeVoit()); }catch(e){}
     let ib=0;
     ordre.forEach(function(id){ if(id===moi)return; const j=S&&S.joueurs?S.joueurs.find(function(x){ return x.id===id; }):null, A=MULTI.autre(id);
       if(j){ A.pseudo=j.pseudo; A.bot=j.bot; if(!(A.bot&&A.classe))A.voiture=j.voiture; } /* un bot à classe garde la voiture choisie par multi-coeur */

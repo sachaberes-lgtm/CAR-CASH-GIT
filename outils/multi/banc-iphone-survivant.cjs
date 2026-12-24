@@ -25,7 +25,7 @@ const SONDE = `(function(){var B=window.__BD={notes:[]};var f=null;Object.define
 const HZ = A.hz !== undefined ? +A.hz : 60; /* (lot A) --hz 60 : requestAnimationFrame à 60 Hz quel que soit l'écran du PC (--hz 0 : la cadence de l'écran) — voir puce-iphone.cjs, CADENCE */
 const PUCE = A.puce === '0' ? '' : PI(PI.options(A)), PC_REF = PI.refPC(); /* (lot A) la vitesse du PC au moment du passage */
 /* (lot 7) --cpuprofil "menu:depart" : le profil du processeur entre l'entrée dans une phase et l'entrée dans une autre (ou la fin) — les 30 fonctions les plus chères en temps propre */
-function hautProfil(pr) { const N = new Map(); for (const n of pr.nodes) N.set(n.id, n); const T = new Map(); let tot = 0; for (let i = 0; i < pr.samples.length; i++) { const d = (pr.timeDeltas[i] || 0) / 1000; tot += d; T.set(pr.samples[i], (T.get(pr.samples[i]) || 0) + d); }
+function hautProfil(pr) { if (A.brut) fs.writeFileSync(A.brut, JSON.stringify(pr)); /* (24/12/2026) --brut fichier : le profil entier, pour lire ce qui tourne PENDANT un gel (outils/multi/gel-profil.py) */ const N = new Map(); for (const n of pr.nodes) N.set(n.id, n); const T = new Map(); let tot = 0; for (let i = 0; i < pr.samples.length; i++) { const d = (pr.timeDeltas[i] || 0) / 1000; tot += d; T.set(pr.samples[i], (T.get(pr.samples[i]) || 0) + d); }
   const F = new Map(); for (const [id, ms] of T) { const cf = N.get(id).callFrame, k = (cf.functionName || '(anonyme)') + (cf.lineNumber >= 0 ? ' :' + (cf.lineNumber + 1) : ''); F.set(k, (F.get(k) || 0) + ms); }
   return { total_ms: Math.round(tot), haut: [...F].sort((a, b) => b[1] - a[1]).slice(0, 30).map(x => Math.round(x[1]) + ' ms · ' + x[0]) }; }
 const enfants = [];
