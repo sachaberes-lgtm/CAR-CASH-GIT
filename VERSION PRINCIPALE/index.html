@@ -6954,6 +6954,44 @@ html body.touch #nitroBar.inf #nitroR,html body.touch #nitroBar.inf #nitroX{back
 /* le bout qui brûle : le curseur crépite (deux crans, de l'éclat) */
 html body.touch #nitroBar.boost #nitroR::after,html body.touch #nitroBar.inf #nitroR::after{animation:nbBout .14s steps(2) infinite}
 @keyframes nbBout{50%{box-shadow:0 0 14px #fff1c8,0 0 26px var(--nP);background:#fff}}
+/* ===== LA BARRE DE BOOST NE REPEINT PLUS POUR RIEN (24/12/2026, session fluidité : « moins de chauffe, à image égale ») =====
+   · LES RAYURES : nbRaye anime background-position, mais `body.touch #nitroR{background:…!important}` (socle-3-hud.css) fixe cette position en !important, et un !important l'emporte sur une
+     animation : les rayures n'ont JAMAIS bougé (mesuré : décalage 0 px à 0, 40, 75, 110, 200 et 290 ms). L'animation tournait donc pour rien : coupée, l'image est la même.
+     `?plus=nbfile` les fait VRAIMENT filer, comme l'annonce le titre de cette section : .nbRy (enfant de #nitroR et #nitroX, posé par moteur/cadence.js) coupe la boîte, ses rayures (::before, la même
+     tuile de 19,8 px, une tuile de plus en largeur) glissent en translateX, peintes une seule fois ; la lèvre de laque (::after) reste au-dessus. C'est un changement d'image : à juger.
+   · LE BOUT : nbBout (box-shadow, background) repeignait la barre à chaque cran pendant tout le boost. .nbBt (à la place exacte du curseur #nitroR::after) = le trait plein et deux lueurs peintes
+     une fois, qui se croisent en opacité : les mêmes quatre crans (steps(2) de part et d'autre de 50 %), écrits en paliers — un steps() n'est pas confié au compositeur par WebKit.
+     En nitro infinie la lueur ne battait pas (hud-da.css l'impose) : pareil ici.
+   Vrai téléphone (TEL_NATIF → html.nbGlisse) ; « Réduire les animations » : tout s'arrête, les rayures restent. `?sans=nbglisse` = avant. */
+#nitroBar .nbRy,#nitroBar .nbBt{display:none}
+html.nbGlisse body.touch #nitroBar.boost #nitroR,html.nbGlisse body.touch #nitroBar.bleu #nitroX,html.nbGlisse body.touch #nitroBar.inf #nitroR,html.nbGlisse body.touch #nitroBar.inf #nitroX{animation:none!important}
+html.nbGlisse body.touch #nitroBar.boost #nitroR::after,html.nbGlisse body.touch #nitroBar.inf #nitroR::after{visibility:hidden;animation:none}
+html.nbGlisse body.touch #nitroBar.boost #nitroR>.nbBt,html.nbGlisse body.touch #nitroBar.inf #nitroR>.nbBt{display:block;position:absolute;right:-2px;top:-3px;bottom:-3px;width:6px;background:var(--au0);pointer-events:none}
+html.nbGlisse body.touch #nitroBar #nitroR[style*="width: 0%"]>.nbBt{display:none}
+html.nbGlisse #nitroBar .nbBt::before,html.nbGlisse #nitroBar .nbBt::after{content:'';position:absolute;inset:0;will-change:opacity}
+html.nbGlisse #nitroBar .nbBt::before{box-shadow:0 0 10px #ffb35c,0 0 18px var(--nS);animation:nbBoutA .14s linear infinite}
+html.nbGlisse #nitroBar .nbBt::after{box-shadow:0 0 14px #fff1c8,0 0 26px var(--nP);background:#fff;opacity:0;animation:nbBoutB .14s linear infinite}
+html.nbGlisse body.touch #nitroBar.inf #nitroR>.nbBt{box-shadow:0 0 10px var(--vP),0 0 18px var(--vS)}
+html.nbGlisse body.touch #nitroBar.inf #nitroR>.nbBt::before{display:none}
+html.nbGlisse body.touch #nitroBar.inf #nitroR>.nbBt::after{box-shadow:none}
+@keyframes nbBoutA{0%,24.9%{opacity:1}25%,49.9%{opacity:.5}50%,74.9%{opacity:0}75%,100%{opacity:.5}}
+@keyframes nbBoutB{0%,24.9%{opacity:0}25%,49.9%{opacity:.5}50%,74.9%{opacity:1}75%,100%{opacity:.5}}
+/* `?plus=nbfile` (html.nbFile) : les rayures en calque, qui filent */
+html.nbFile body.touch #nitroBar.boost #nitroR,html.nbFile body.touch #nitroBar.bleu #nitroX,html.nbFile body.touch #nitroBar.inf #nitroR,html.nbFile body.touch #nitroBar.inf #nitroX{
+  background-size:100% 100%!important;background-repeat:no-repeat!important}
+html.nbFile body.touch #nitroBar.boost #nitroR{background-image:linear-gradient(180deg,var(--nL) 0 3px,var(--nP) 3px 50%,var(--nS) 50% calc(100% - 3px),var(--nO) calc(100% - 3px))!important;
+  --nbY:rgba(255,246,220,.55) 0 4px,rgba(255,236,190,.22) 4px 6px;--nbV:rgba(255,255,255,.42) 0 2px,rgba(255,255,255,.12) 2px 5px}
+html.nbFile body.touch #nitroBar.bleu #nitroX{background-image:linear-gradient(180deg,var(--bL) 0 3px,var(--bP) 3px 50%,var(--bS) 50% calc(100% - 3px),var(--bO) calc(100% - 3px))!important;
+  --nbY:rgba(236,242,255,.55) 0 4px,rgba(210,222,255,.22) 4px 6px;--nbV:rgba(255,255,255,.42) 0 2px,rgba(255,255,255,.12) 2px 5px}
+html.nbFile body.touch #nitroBar.inf #nitroR,html.nbFile body.touch #nitroBar.inf #nitroX{background-image:linear-gradient(var(--bandes4),var(--vL) 0 3px,var(--vP) 3px 50%,var(--vS) 50% calc(100% - 3px),var(--vO) calc(100% - 3px))!important;
+  --nbY:rgba(250,240,255,.6) 0 4px,rgba(236,214,255,.25) 4px 6px;--nbV:rgba(255,255,255,.45) 0 2px,rgba(255,255,255,.14) 2px 5px}
+html.nbFile body.touch #nitroBar.boost #nitroR>.nbRy,html.nbFile body.touch #nitroBar.bleu #nitroX>.nbRy,html.nbFile body.touch #nitroBar.inf #nitroR>.nbRy,html.nbFile body.touch #nitroBar.inf #nitroX>.nbRy{
+  display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+html.nbFile #nitroBar .nbRy::before{content:'';position:absolute;left:0;top:0;bottom:0;width:calc(100% + 19.8px);will-change:transform;
+  background:repeating-linear-gradient(-45deg,var(--nbY),transparent 6px 14px) 0 0/19.8px 100% repeat-x;animation:nbRayeT .3s linear infinite}
+html.nbFile #nitroBar .nbRy::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,var(--nbV),transparent 5px)}
+@keyframes nbRayeT{from{transform:translateX(0)}to{transform:translateX(-19.8px)}}
+@media (prefers-reduced-motion:reduce){html.nbFile #nitroBar .nbRy::before,html.nbGlisse #nitroBar .nbBt::before,html.nbGlisse #nitroBar .nbBt::after{animation:none}}
 /* ---- 2. LA JAUGE D'AURA = la barre flow d'origine ---- */
 #ajVols{display:none}
 /* ---- 3. LE FLOW, juste dessous (toute sa logique intacte) — (2026-10-24, Sacha : « la barre de flow est trop discrète ») : 11 px au lieu de 6, icône 17 px, nom du palier réaffiché, halo ---- */
@@ -18083,9 +18121,11 @@ if(CAN_POST){ try{
      puce à tuiles, la passe qui n'a fait qu'effacer est fermée (écrite en mémoire) puis rouverte en relisant. Ici, sous profil et sur demande : plus d'effacement avant render() ;
      c'est le fond de three qui efface (autoClear le temps du render), APRÈS le ciel et l'ombre, juste avant le premier objet ; puis la profondeur de la cible, que personne ne
      relit (le halo et l'ACES ne lisent que la couleur), est déclarée jetable (invalidateFramebuffer). Image quasi identique, PAS au bit près (banc, Jade N2 : 62 px écartés de ≤ 3/255) ;
-     gain NON mesuré (à faire sur le 13 Pro). Aucune allocation par image : l'enveloppe d'onBeforeRender et les listes d'attachements sont faites une fois. */
-  if(PRF.on&&/[?&]plus=[^&]*\beffacetard\b/.test(location.search)&&renderer.capabilities.isWebGL2)try{const rp9=composer.passes[composer.passes.length-1];
-    if(rp9.overrideMaterial===undefined&&!rp9.clearColor){rp9.clear=false;window.__ccEffaceTard=0;const r0=rp9.render;let et=true;
+     COMPTÉ le 24/12/2026 (outils/banc-fluidite/ab.cjs, Jade, 13 Pro simulé) : une passe de moins par image, celle qui n'écrivait qu'un effacement (585 × 1266 en demi-flottant, 6 Mo), image identique.
+     MESURÉ le même soir sur le 13 Pro (canyon et ville, deux passages alternés chacun) : aucune différence de temps lisible. Il reste donc éteint ; `dbgEffaceTard(1)` l'allume en direct pour
+     le comparer à chaleur égale. Aucune allocation par image : l'enveloppe d'onBeforeRender et les listes d'attachements sont faites une fois. */
+  if(PRF.on&&renderer.capabilities.isWebGL2)try{const rp9=composer.passes[composer.passes.length-1];
+    if(rp9.overrideMaterial===undefined&&!rp9.clearColor){const r0=rp9.render;let et=/[?&]plus=[^&]*\beffacetard\b/.test(location.search);rp9.clear=!et;window.__ccEffaceTard=0;
       window.dbgEffaceTard=function(on){if(on!=null){et=!!on;rp9.clear=!et;}return {on:et,invalidations:window.__ccEffaceTard};}; /* (banc) bascule sur la même image */
       /* autoClear n'est vrai QUE pour le fond de la scène : les rendus du ciel lancés dans onBeforeRender le voient faux, comme avant (ciel2.js efface lui-même sa cible) */
       const gl9=renderer.getContext(),atD=[gl9.DEPTH_ATTACHMENT],atDS=[gl9.DEPTH_STENCIL_ATTACHMENT];let ob9=null,rd9=null;
@@ -18803,6 +18843,22 @@ window.dbgLoupe=function(o){if(o){if('on' in o)LOUPE.force=o.on==null?null:(o.on
   return {ok:LOUPE.ok,on:LOUPE.on,k:LOUPE.k,tout:LOUPE.tout,toile:LOUPE.on?[LOUPE.bw,LOUPE.bh]:(cv?[cv.width,cv.height]:null),scene:LOUPE.rt?[LOUPE.rt.width,LOUPE.rt.height]:null,
     disque:LOUPE.U?LOUPE.U.uC.value.toArray().map(Math.round):null,pxDisque:LOUPE.U&&LOUPE.on?Math.round(Math.PI*Math.pow(LOUPE.U.uC.value.z,2)):0,segRubans:LOUPE.lg.n,pxRubans:LOUPE.on?LOUPE.lg.px:0,kq:+LOUPE.kq.toFixed(2),horsDpr:LOUPE.horsDpr,images:LOUPE.n,bascules:LOUPE.bascules,chaud:loupeChaud(),
     rb:LOUPE.rb,ar:LOUPE.ar,arete:LOUPE.U&&LOUPE.U.uAr?LOUPE.U.uAr.value.x:0,seuil:LOUPE.seuil,te:LOUPE.te,cible:LOUPE.rt?(LOUPE.rt.texture.type===THREE.HalfFloatType?'f16':'8 bits'):null,fsLong:LOUPE.fs.length};};
+/* ===== LES PROFONDEURS JETÉES (24/12/2026, session fluidité : « moins de travail pour la puce, à image égale ») =====
+   Une puce de téléphone dessine par tuiles, puis RÉÉCRIT en mémoire chaque couche de la cible à la fin de la passe, sauf celles qu'on déclare jetables. COMPTÉ (outils/banc-fluidite,
+   13 Pro simulé) : la profondeur de la TOILE, à la taille de l'écran (1170 × 2532 en course, 11 Mo par image), n'est lue par personne — la loupe, l'ACES et le vent n'y testent rien,
+   le moteur du HUD non plus — et celle de la CARTE D'OMBRE (1024²) non plus : le soleil ne relit que la couleur. Les deux sont déclarées jetables, la toile juste avant
+   l'envoi à la puce (flushTot, moteur/flushtot.js), la carte à la fin de sa passe. `depth:false` à la création de la toile irait plus loin, mais le rendu de repli (sans post) en a besoin.
+   Pas un pixel ne change ; aucune allocation par image. Le gain ne se lit que sur l'iPhone. Téléphone seulement ; `?sans=profjet` = comme avant ; `dbgProfJet(0|1)`. */
+const PROFJET={on:ALLEGE&&!/[?&]sans=[^&]*\bprofjet\b/.test(location.search),toile:0,ombre:0};
+if(PROFJET.on)try{const gl9=renderer.getContext(),ca9=gl9.getContextAttributes()||{};
+  if(renderer.capabilities.isWebGL2&&typeof gl9.invalidateFramebuffer==='function'){
+    const atT=[];if(ca9.depth)atT.push(gl9.DEPTH);if(ca9.stencil)atT.push(gl9.STENCIL);
+    const f9=flushTot;if(atT.length)flushTot=function(){if(PROFJET.on&&renderer.getRenderTarget()===null)try{gl9.invalidateFramebuffer(gl9.FRAMEBUFFER,atT);PROFJET.toile++;}catch(e){PROFJET.on=false;}f9();};
+    const sm9=renderer.shadowMap,r9=sm9.render,atO=[gl9.DEPTH_ATTACHMENT];
+    sm9.render=function(l9){const fait=PROFJET.on&&this.enabled&&(this.autoUpdate||this.needsUpdate)&&l9.length>0;r9.apply(this,arguments);
+      if(fait)try{const c9=renderer.getRenderTarget();for(let i=0;i<l9.length;i++){const m9=l9[i].shadow&&l9[i].shadow.map;if(!m9||m9.stencilBuffer)continue;renderer.setRenderTarget(m9);gl9.invalidateFramebuffer(gl9.FRAMEBUFFER,atO);PROFJET.ombre++;}renderer.setRenderTarget(c9);}catch(e){PROFJET.on=false;}};}
+  else PROFJET.on=false;}catch(e){PROFJET.on=false;}
+window.dbgProfJet=function(v){if(v!=null)PROFJET.on=!!v&&ALLEGE;return {on:PROFJET.on,toile:PROFJET.toile,ombre:PROFJET.ombre};};
 /* ==========================================================================
    LE PORTAIL DE CUBES (2026-10-17, Léo : « que les portails qui t'emmènent à la prochaine map soient une accumulation de cubes bien
    disposés, stylés, une sorte de portail au bout de la route, avec un peu de transparence, mais qui te laisse comprendre que tu vas
@@ -33984,10 +34040,15 @@ const GRT_VG={
    · LE SEUIL (`seuil`, dans `piece`) : en entrant dans une salle, la route arrive sur un REBORD presque plat, le fond s'ouvre en grand sous elle (un vide plus profond que la salle), puis elle PLONGE
      dans la salle (jusqu'à +0,2 de pente) : on voit d'en haut où l'on va, les torches de la route en contrebas. Pas après le saut ni le gouffre (ils sont déjà la chute).
    `?sans=descente` = tout comme avant · `?sans=strates`, `?sans=lumiere`, `?sans=seuil`, `?sans=ordreprof` : un levier seul. Banc : `node outils/banc-routes/grotte-vertige.cjs 0 1-12`. */
+/* ===== LE FOND SE LIT (24/12/2026, Sacha : « les plus beaux graphismes possibles », « aucun bug visible ») =====
+   VU en TORCHES (graine 7) : du boyau à l'arrivée (4 km sur 12), la salle du fond était un vide noir. Trois assombrissements s'empilaient : l'air éteint de 45 % (en fait 90 % : voir grtair dans grottes-2.js),
+   la roche de basalte à 17 % de clarté, et l'air des abysses déjà au tiers des autres. Le fond reste le plus sombre de la grotte, mais ses parois et sa voûte se lisent : air éteint de 10 %, basalte à 34 %,
+   air des abysses × 2,1 et du boyau × 1,25 (premier essai à 22 %, 27 %, × 1,7 : encore trop sombre en image). Des nombres seulement : rien de plus à calculer. `?sans=grtfond` = l'avant. */
+const GRT_FOND=!/[?&]sans=([^&]*,)?grtfond(,|&|$)/.test(location.search);
 const GRT_DSC=(function(){const q=location.search,sans=n=>new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(q),on=!sans('descente');
   return {on:on,ordre:on&&!sans('ordreprof'),strates:on&&!sans('strates'),seuil:on&&!sans('seuil'),lumiere:on&&!sans('lumiere'),
     couche:23,          /* la hauteur d'une couche de roche (m) : à 10 % de pente et 140 km/h, une couche passe toutes les ~6 s ; dans un plongeon, toutes les 2 s */
-    eteint:.45,         /* la part de l'AIR des salles éteinte au fond (0 = rien, 1 = le noir) */
+    eteint:GRT_FOND?.10:.45,         /* la part de l'AIR des salles éteinte au fond (0 = rien, 1 = le noir) */
     jour:.11,           /* la part de la descente où le jour de la bouche s'éteint */
     seuilL:[0.9,3.0],   /* le rebord, puis le plongeon (× vw : s de croisière) */
     seuilA:.26,         /* la pente en plus au cœur du plongeon (÷ KV) : ~36 % en tout */
@@ -35457,7 +35518,7 @@ const GRT_SOL=[[.42,.28,.15],[.24,.56,.16],[.26,.22,.40],[.68,.48,.28],[.24,.11,
 const GRT_ACCORD=!/[?&]sans=([^&]*,)?grtaccord(,|&|$)/.test(location.search);
 function grtDs(c,k){const l=.3*c[0]+.59*c[1]+.11*c[2];return c.map(function(v){return v+(l-v)*k;});} /* une couleur k plus près de son gris (même luminance) */
 if(GRT_ACCORD){GRT_MUR[2]=grtDs(GRT_MUR[2],.35);GRT_SOL[2]=grtDs(GRT_SOL[2],.35);GRT_SOL[1]=[.26,.52,.22];
-  GRT_AMB[1]=[.15,.35,.25];GRT_AMB[2]=grtDs(GRT_AMB[2],.35);GRT_AMB[4]=[.27,.11,.075];} /* (banc du 3/11 au soir : décalé vers l'INDIGO, le boyau sortait d'un bleu-violet ÉLECTRIQUE — l'ACES sature le bleu ; il garde donc sa teinte et perd un tiers de sa saturation) */
+  GRT_AMB[1]=[.15,.35,.25];GRT_AMB[2]=grtDs(GRT_AMB[2],.35);GRT_AMB[4]=[.27,.11,.075];if(GRT_FOND){GRT_AMB[5]=[.085,.32,.42];GRT_AMB[2]=GRT_AMB[2].map(function(v){return v*1.25;});}} /* (banc du 3/11 au soir : décalé vers l'INDIGO, le boyau sortait d'un bleu-violet ÉLECTRIQUE — l'ACES sature le bleu ; il garde donc sa teinte et perd un tiers de sa saturation) */
 /* ===== LA ROCHE TAILLÉE (24/12/2026, Sacha : « les plus beaux graphismes possibles […] super fluide et très peu de chauffe ») =====
    VU en course (téléphone, graine 7, s 700 et 1400) : la paroi proche est faite de triangles de 12 m d'une seule couleur — de près, du plastique lisse. Découper plus fin coûterait des triangles partout.
    LE REMÈDE : UNE image de 256 × 256, calculée une fois au chargement (aucun fichier) — des ÉCLATS de roche, chacun un plan penché au hasard à sa propre hauteur, en deux tailles (~11 m et ~5 m),
@@ -35500,6 +35561,9 @@ const GRT_SCULK=GRT_TAILLE&&!/[?&]sans=([^&]*,)?grtsculk(,|&|$)/.test(location.s
      retirait DEUX FOIS ce qui était voulu. La lumière cuite est rangée à moitié (aL : ×127,5 sur 255, rendue par le « 2.* » de la fin), l'air qu'on lui retire (GRT_AMB × GRV.amb) ne l'était pas : au fond,
      90 % de l'air partait au lieu des 45 % de GRT_DSC.eteint. Même unité maintenant : la salle a de nouveau des parois, et le NOIR COMPLET (lieu × ,55) reste une nuit. */
 const GRT_AIR=!/[?&]sans=([^&]*,)?grtair(,|&|$)/.test(location.search);
+/* · grtdoux (vu en MAGMA et en CRISTAUX, graine 11, 420 m dans la lave) : les piliers au-dessus du lac et la bouche près des torches étaient des aplats orange purs — la lumière cuite montait à 3, l'image la coupait,
+     la roche n'avait plus ni facette ni éclat. Au-dessus de 1, elle s'arrondit (2 → 1,3 ; 3 → 1,4) : le relief reste lisible, la teinte ne bouge pas. */
+const GRT_DOUX=!/[?&]sans=([^&]*,)?grtdoux(,|&|$)/.test(location.search);
 const GRT_LEVRE=!/[?&]sans=([^&]*,)?grtlevre(,|&|$)/.test(location.search),GRT_GIVRE=!/[?&]sans=([^&]*,)?grtgivre(,|&|$)/.test(location.search),GRT_JOINT=!/[?&]sans=([^&]*,)?grtjoint(,|&|$)/.test(location.search);
 const GRT_U={...HLW_U,uPhR:{value:1.5},uTime:{value:0},uTorch:{value:1},uLieu:{value:1},uAmb:{value:new THREE.Color(.05,.05,.06)},uEmi:{value:1},uLav:{value:1},uFlam:{value:1},uLant:{value:1},uVein:{value:1},uGlint:{value:1},uIce:{value:0},uLacW:{value:new THREE.Vector2(-1e5,-1e5)},uProf:{value:new THREE.Vector4(0,1,.11,0)},uJour:{value:new THREE.Color(0,0,0)},uTaille:{value:null},uGr:{value:0},
   uTorchC:{value:new THREE.Color(1.5,.86,.42)},uLantC:{value:new THREE.Color(1.05,.95,.82)},uLantP:{value:new THREE.Vector3(0,-1e5,0)},
@@ -35510,7 +35574,7 @@ const GRT_U={...HLW_U,uPhR:{value:1.5},uTime:{value:0},uTorch:{value:1},uLieu:{v
 function grtV3(c,k){k=k||1;return 'vec3('+c.map(function(v){return (+(v*k).toFixed(4)).toString().replace(/^(-?\d+)$/,'$1.');}).join(',')+')';}
 const GRT_COUCHES=!GRT_DSC.strates?'':'if(uProf.x>uProf.y){float hb=vW.y/'+GRT_DSC.couche.toFixed(1)+(GRT_JOINT&&GRT_TAILLE?'+(tg.w-.5)*.10':'')+',ib=floor(hb),fb=hb-ib,hs=fh2(vec2(ib,7.3)),wd=(1.-up);'+
   'float dq=clamp((uProf.x-(ib+.5)*'+GRT_DSC.couche.toFixed(1)+')/max(1.,uProf.x-uProf.y),0.,1.)*3.;'+
-  'vec3 geo=dq<1.?mix(vec3(.62,.43,.27),vec3(.60,.56,.48),dq):dq<2.?mix(vec3(.60,.56,.48),vec3(.35,.37,.42),dq-1.):mix(vec3(.35,.37,.42),vec3(.17,.18,.24),dq-2.);'+
+  'vec3 geo=dq<1.?mix(vec3(.62,.43,.27),vec3(.60,.56,.48),dq):dq<2.?mix(vec3(.60,.56,.48),vec3(.35,.37,.42),dq-1.):mix(vec3(.35,.37,.42),'+(GRT_FOND?'vec3(.33,.34,.43)':'vec3(.17,.18,.24)')+',dq-2.);'+
   'geo*=mix(vec3(1.),vMur/max(.05,dot(vMur,vec3(.3333))),.35)*(mod(ib,2.)<.5?1.08:.84)*(.9+.2*hs)*(.88+.2*fc);'+
   'alb=mix(alb,geo,.62*wd);'+(GRT_JOINT?'float w9=(abs(dx9.y)+abs(dy9.y))/'+GRT_DSC.couche.toFixed(1)+';gs=wd*(1.-smoothstep(.12,.3,w9))*(.40*(1.-smoothstep(.003,.012+w9*1.5,min(fb,1.-fb)))+.24*smoothstep(.74,1.,fb));}'
   :'float w9=fwidth(hb);gs=.38*wd*(1.-smoothstep(.02,.05+w9*1.5,min(fb,1.-fb)))*(1.-smoothstep(.12,.3,w9));}');
@@ -35600,7 +35664,7 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   /* (LA DESCENTE SE VOIT) L'AIR S'ÉTEINT : on retire de la lumière du lieu une part de l'AIR de la salle (GRT_AMB, cuit avec elle) qui grandit avec la profondeur — les torches, la lave, les baies, les capteurs, les gemmes restent entiers.
      LE JOUR DE LA BOUCHE : une lumière froide d'en haut (uJour, selon le temps) sur les premiers mètres de la descente. */
   '  vec3 lv=vL.yzw;if(uProf.w>.001){vec3 air=sal<.5?'+grtV3(GRT_AMB[0])+':sal<1.5?'+grtV3(GRT_AMB[1],GRV.amb)+':sal<2.5?'+grtV3(GRT_AMB[2],GRV.amb)+':sal<3.5?'+grtV3(GRT_AMB[3],GRV.amb)+':sal<4.5?'+grtV3(GRT_AMB[4],GRV.amb)+':'+grtV3(GRT_AMB[5],GRV.amb)+';lv=max(lv-air*(uProf.w*dp'+(GRT_AIR?'*.5':'')+'),lv*.25);}',
-  '  vec3 col=alb*(((uAmb*(1.-.5*uProf.w*dp)+uTorchC*(vL.x*uTorch)+mix(lv,vec3(dot(lv,vec3(.34)))*vec3(.9,1.0,1.12),uIce)*(2.*uLieu))*key+Lc)*ao);',
+  '  vec3 li=uAmb*(1.-.5*uProf.w*dp)+uTorchC*(vL.x*uTorch)+mix(lv,vec3(dot(lv,vec3(.34)))*vec3(.9,1.0,1.12),uIce)*(2.*uLieu);'+(GRT_DOUX?'li/=max(1.,.45+.55*max(li.r,max(li.g,li.b)));':'')+'vec3 col=alb*((li*key+Lc)*ao);',
   '  col+=alb*uJour*(1.-smoothstep(0.,uProf.z,dp))*(.3+.7*max(0.,n.y))*ao;',
   /* (2026-11-03, passe maps cohérentes) PLUS D'ÉCLAT QUI SURGIT AU BOUT DE LA BRUME : les éclats percent la brume (45 % au-delà de son fond), mais un tronçon n'est dessiné
      qu'à moins de « fond de brume + 170 m » de la caméra (grotteTick) — la lave, les cristaux, les gemmes d'un tronçon qui entrait APPARAISSAIENT d'un coup à ~1 km. Ils
@@ -36182,7 +36246,7 @@ const GRT_CRIS_D=[.6,1,1.8,1,.55,1]; // (SUR LES PAROIS) le boyau (la 3e salle) 
    La lumière cuite est donc divisée par la couleur de la roche qu'elle éclaire (la salle et la couche de roche à cette profondeur : les mêmes nombres que GRT_COUCHES), bornée, à clarté égale :
    la paroi renvoie enfin le rose, le violet, l'azur du cristal. Un calcul par grappe, rien par image. `?sans=grtteinte` = l'avant. */
 const GRT_TEINTE=!/[?&]sans=([^&]*,)?grtteinte(,|&|$)/.test(location.search);
-function grtTeinte(c,sal,y){const P=GRT_U.uProf.value,m=GRT_MUR[sal]||GRT_MUR[0],G9=[[.62,.43,.27],[.60,.56,.48],[.35,.37,.42],[.17,.18,.24]],d=GRT_DSC.strates&&P.x>P.y?Math.max(0,Math.min(2.999,(P.x-y)/Math.max(1,P.x-P.y)*3)):-1,i=Math.max(0,d|0),f=d-i,mm=Math.max(.05,(m[0]+m[1]+m[2])/3),o=[0,0,0];
+function grtTeinte(c,sal,y){const P=GRT_U.uProf.value,m=GRT_MUR[sal]||GRT_MUR[0],G9=[[.62,.43,.27],[.60,.56,.48],[.35,.37,.42],GRT_FOND?[.33,.34,.43]:[.17,.18,.24]],d=GRT_DSC.strates&&P.x>P.y?Math.max(0,Math.min(2.999,(P.x-y)/Math.max(1,P.x-P.y)*3)):-1,i=Math.max(0,d|0),f=d-i,mm=Math.max(.05,(m[0]+m[1]+m[2])/3),o=[0,0,0];
   for(let k=0;k<3;k++){const g=d<0?m[k]:(G9[i][k]+(G9[i+1][k]-G9[i][k])*f)*(1+(m[k]/mm-1)*.35);o[k]=m[k]+(g-m[k])*(d<0?0:.62);}
   const l=.3*o[0]+.59*o[1]+.11*o[2],r=[0,0,0];for(let k=0;k<3;k++)r[k]=c[k]*Math.max(.5,Math.min(2.2,l/Math.max(.02,o[k])));
   const a=.3*c[0]*o[0]+.59*c[1]*o[1]+.11*c[2]*o[2],b=.3*r[0]*o[0]+.59*r[1]*o[1]+.11*r[2]*o[2],q=Math.min(1.35,a/Math.max(.001,b));return [r[0]*q,r[1]*q,r[2]*q];}
@@ -101165,6 +101229,13 @@ const GDX_GEL=!/[?&]sans=[^&]*gouvdoux/.test(location.search),GDX_G={malT:0,lent
 window.dbgGouvLent=function(ms){GDX_G.lent=Math.max(0,Math.min(200,+ms||0));GDX_G.ref=Math.max(.5,curDPR);return GDX_G.lent;}; /* (banc) un téléphone LENT dont le coût suit les pixels : ms × (DPR / DPR au moment de l'appel)² de travail par image de course */
 function gdxGel(now){let s=19;try{s=PAL.bT('imgQlP75',24,'f');}catch(e){}if(QLR.p75>s)GDX_G.malT=now;
   return now-Math.max(GDX_G.malT,QL.kT||0)<QL_DOUX.tenu;} /* vrai : l'échelle reste gelée (pas encore 20 s tenues) */
+/* ===== LA LIGNE DE DÉPART DU SURVIVANT À LA CADENCE DE LA COURSE (24/12/2026, session fluidité : « moins de travail pour la puce, à image égale ») =====
+   LU sur l'iPhone 13 Pro (relevés v1790-mu-*, 24/12) : la présentation et les 5 feux tournaient à 60 images/s pendant 12 à 14 s, les 8 voitures en gros plan, puis la course à 30. Le
+   multi tient la grille avec `paused` (MULTI._retenue) et cadFin rendait la main en pause : le calage « chaud » n'arrivait qu'au GO. Désormais la grille se cale dès sa 1re image, par
+   LA MÊME règle et le même état que la course (CAD : la durée des images est ramenée à une image d'écran, l'échelle QL ne s'y trompe pas), et le GO ne change plus de cadence.
+   Un téléphone qui vise 60 (profil à 60, froid) garde ses 60 : la règle réactive ne joue pas sur la grille. Les feux, le compte et la caméra suivent l'horloge, pas les images.
+   Vrai téléphone (TEL_NATIF) seulement. `?sans=grille30` = 60 sur la grille, comme avant. */
+const GRILLE30=TEL_NATIF&&!/[?&]sans=[^&]*grille30/.test(location.search);
 function cadFin(now){ // en fin de loop (avant la sonde, qui attend la puce) : le travail de l'image, puis la décision
   const w=performance.now()-QLR.t0;if(PIL_ON)pilCout(w); /* (2026-11-17, LE PILOTE, GELS ≠ CHARGE) le coût vrai de cette image : un tic raté derrière une image légère est un gel hors boucle, pas une charge */CAD.w=CAD.w*.9+w*.1;CAD.wh=CAD.wh*.97+(w>CAD.wMax?1:0); // wh : compteur fuyant, ≥ 3 ≈ plus d'une image sur dix au-dessus de wMax
   const d=Math.min(100,now-CAD.vu);CAD.vu=now; if(HUD_SOBRE&&now-(CAD.hsT||0)>500){CAD.hsT=now;let h=false;try{h=TEL_NATIF&&started&&running&&!gameOver&&!paused&&!garageOn&&mobChaud()&&!(BV.on&&BV.lev!=='base');}catch(e){}if(h!==!!CAD.hs){CAD.hs=h;document.body.classList.toggle('hudSobre',h);try{if(h&&BV.c)BV.c.hs=1;}catch(e){}}} /* LE HUD SOBRE : téléphone chaud, en course — voir css/hud-da.css ; dans un build de mesure, une course à levier garde son levier */
@@ -101176,7 +101247,7 @@ function cadFin(now){ // en fin de loop (avant la sonde, qui attend la puce) : l
   if(GDX_G.lent>0&&started&&running&&!gameOver&&!paused&&!garageOn){const f=performance.now()+GDX_G.lent*Math.pow(curDPR/GDX_G.ref,2);while(performance.now()<f){}} /* (banc, dbgGouvLent) */
   if(CAD.on&&GDX_GEL&&gdxOn())CAD.gel=gdxGel(now); /* (2026-11-14, LE GOUVERNEUR DOUX) calé, l'échelle remonte quand même — après 20 s tenues (voir gdxGel) */
   if(!(started&&running&&!gameOver&&!garageOn)){CAD.crs=false;CAD.lT=0;if(CAD.on){cadPose(false,now);CAD.sorties--;}return;} // hors course : jamais calé (et ce n'est pas une « sortie »)
-  if(paused)return; // en pause : l'état reste tel quel
+  if(paused&&(CAD.crs||!(GRILLE30&&MULTI.on&&MULTI._retenue&&(PAL.b('cadenceDepart',0)||(MOB_GOUV&&mobChaud())))))return; // en pause : l'état reste tel quel — (24/12/2026) sauf à la 1re image de la ligne de départ du SURVIVANT : voir GRILLE30
   if(!CAD.crs){CAD.crs=true;CAD.lT=0;CAD.essT=0;if((PAL.b('cadenceDepart',0)||(MOB_GOUV&&mobChaud()))&&!loop._r30)cadPose(true,now,(MOB_GOUV&&mobChaud())?'chaud':'depart');return;} // le départ de la course (2026-10-25 : et d'une course qui démarre déjà chaude — gouverneur thermique)
   if(MOB_GOUV&&!CAD.on&&!loop._r30&&mobChaud()){CAD.essT=0;cadPose(true,now,'chaud');return;} /* (2026-10-25) la course devient chaude (dose ou état iOS) : calage immédiat, sans attendre les images ratées */
   if(!CAD.calme||QL.essai){CAD.lT=0;CAD.calT=now;return;}
@@ -101364,6 +101435,9 @@ if(HCC.ok)try{document.documentElement.classList.add('hudCouches');}catch(e){}
 /* LES VOILES AU TIERS (2026-11-17, qualité · voiles) : les voiles plein écran en dégradé (vignette de vitesse, voile du haut, annonce, nuage) peints au tiers et agrandis ×3 (css/interface-opti.css §7). Vrai téléphone ; ?sans=voiles */
 if(TEL_NATIF&&!/[?&]sans=[^&]*voiles/.test(location.search))try{document.documentElement.classList.add('voiles');}catch(e){}
 if(TEL_NATIF&&!/[?&]sans=[^&]*hudglisse/.test(location.search))try{document.documentElement.classList.add('hudGlisse');}catch(e){} /* (2026-12-13, AUDIT-PERF-SOLO piste 3) le reflet de la barre nitro glisse en transform : socle-3-hud.css */
+if(TEL_NATIF&&!/[?&]sans=[^&]*nbglisse/.test(location.search))try{const f9=/[?&]plus=[^&]*nbfile/.test(location.search),pose9=function(id,cl){const i9=document.createElement('i');i9.className=cl;i9.setAttribute('aria-hidden','true');document.getElementById(id).appendChild(i9);};
+  if(f9){pose9('nitroR','nbRy');pose9('nitroX','nbRy');document.documentElement.classList.add('nbFile');}pose9('nitroR','nbBt');
+  document.documentElement.classList.add('nbGlisse');}catch(e){} /* (24/12/2026, session fluidité) la barre de boost ne repeint plus à chaque cran ; ?plus=nbfile : ses rayures filent : ux-nitro-aura.css */
 if(TEL_NATIF&&/[?&]plus=[^&]*voilesombres/.test(location.search))try{document.documentElement.classList.add('voilesOmbres');}catch(e){} /* les lueurs en ombre interne au tiers : écart 6-9/255 sur leur flou, éteint (?plus=voilesombres) */
 const VOILES_GL=TEL_NATIF&&/[?&]plus=[^&]*voilesgl/.test(location.search); /* piste d : la vignette de vitesse dans la passe de sortie WebGL (boucle-6-hud.js, triptyque-bloom.js) ; ÉTEINT : elle passe sous les traits de vitesse */
 /* peut-on voiler e ? (pt : contrôler aussi qu'il ne prend aucun toucher — seulement à la pose : pointer-events ne change pas l'image) */
@@ -114221,11 +114295,12 @@ MULTI.choix=null;
     texte(E.errZone(),t);
   };
   /* (24/12/2026, serveur coupé au banc) AU TÉLÉPHONE LE MESSAGE NE SE VOYAIT PAS : `#msg` y est masqué (l'écran nu, css/socle-2-menu.css) et le fil du bas se tait. Les sept rivaux, la bombe et la place
-     disparaissaient d'un coup, sans un mot. Une plaque du Survivant le dit 4,5 s, en haut au centre ; elle part d'elle-même si la partie finit. `?sans=ditsolo` = avant */
+     disparaissaient d'un coup, sans un mot. Une plaque du Survivant le dit 4,5 s, en haut au centre ; elle part d'elle-même si la partie finit. `?sans=ditsolo` = avant.
+     ⚠ Son nom est `muSoloDit` : `muSolo` est le bouton SOLO du choix de mode (page/ecrans-multi.html), la 1re version écrivait dedans et l'effaçait */
   E.DIT_SOLO=!/[?&]sans=[^&]*ditsolo/.test(location.search);
   E.ditSolo=function(){
     try{ if(!E.DIT_SOLO||!document.body.classList.contains('touch'))return false;
-      let d=document.getElementById('muDitSolo'); if(!d){ d=document.createElement('div'); d.id='muDitSolo'; /* un nom à elle : #muSolo est le BOUTON SOLO du choix — la plaque l'effaçait */ d.setAttribute('role','status');
+      let d=document.getElementById('muSoloDit'); if(!d){ d=document.createElement('div'); d.id='muSoloDit'; d.setAttribute('role','status');
         d.style.cssText='position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:max-content;max-width:86vw;padding:8px 13px;background:rgba(12,9,25,.8);box-shadow:inset 3px 0 0 #ff4a64;color:#ffd0d6;font:10px/1.6 var(--pix,ui-monospace,monospace);text-align:center;pointer-events:none'; document.body.appendChild(d); }
       d.textContent=MT('CONNEXION PERDUE · TU CONTINUES EN SOLO'); d.style.display='block'; const fin=Date.now()+4500; clearInterval(E.soloT);
       E.soloT=setInterval(function(){ if(Date.now()<fin&&started&&!gameOver&&!MULTI.on)return; clearInterval(E.soloT); d.style.display='none'; },200);
