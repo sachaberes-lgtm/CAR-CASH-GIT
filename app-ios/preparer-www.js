@@ -269,6 +269,50 @@ une("'Garde ce code : il restaure toute ta progression.',champ","'Garde ce texte
 une("Object.assign(I18N,{'ENTRER UN CODE':'ENTER A CODE',","Object.assign(I18N,{'RESTAURER MA SAUVEGARDE':'RESTORE MY SAVE','SAUVEGARDE NON RECONNUE':'SAVE NOT RECOGNISED','Colle ici le texte donné par COPIER MA SAUVEGARDE : ta progression revient.':'Paste the text given by COPY MY SAVE: your progress comes back.','Garde ce texte : il te rend toute ta progression.':'Keep this text: it brings back all your progress.',",'traductions de la restauration');
 une("const m=/^classe([dba])$/.exec(k); if(!m)return '';","return ''; /* (app iOS) pas de code de classe */ const m=null;",'code CLASSE (saisie)');
 une("if(k!=='uhd'&&k!=='hud')return 0;","return 0; /* (app iOS) pas de code uhd */",'code UHD (saisie)');
+/* (2026-12-24, équipe APP, soir) PLUS UN MOT DES CODES, MÊME DANS LES TEXTES QUE PERSONNE N'AFFICHE. Relevé dans le www/ du jour : la fenêtre de SECOURS de COPIER MA SAUVEGARDE (quand la copie échoue)
+   disait encore « Sélectionne le code », et le dictionnaire portait « code secret », « CODE TEST », « ENTER A SECRET CODE »… Le premier se voyait, les autres se lisent dans le fichier de l'app.
+   Les branches mortes des codes cachés (classe, test, uhd, cousin) partent avec leurs textes ; ce qui reste dit SAUVEGARDE. Le témoin « NI CODE NI MACHINE » (plus bas) garde la porte. */
+une("texte:'Sélectionne le code et copie-le à la main.'","texte:'Sélectionne le texte et copie-le à la main.'",'fenêtre de secours de COPIER MA SAUVEGARDE');
+une("'Sélectionne le code et copie-le à la main.':'Select the code and copy it by hand.'","'Sélectionne le texte et copie-le à la main.':'Select the text and copy it by hand.'",'traduction de la fenêtre de secours');
+une("{const cc9=typeof codeClasse==='function'?codeClasse(r.texte):'';if(cc9){toast(pxi('coche')+' '+TR('CODE CLASSE : PILOTE CLASSE')+' '+cc9,true);hap([20,40,20]);return;}}","",'branche du code CLASSE');
+une("{const ct9=codeTest(r.texte);if(ct9){toast(pxi('coche')+' '+TR(ct9===1?'CODE TEST : MOTEUR 15 AU DÉPART':'CODE TEST ÉTEINT'),true);hap([20,40,20]);return;}}","",'branche du code TEST');
+une('"CODE TEST : MOTEUR 15 AU DÉPART":"TEST CODE: ENGINE 15 AT START","CODE TEST ÉTEINT":"TEST CODE OFF","CODE CLASSE : PILOTE CLASSE":"CLASS CODE: DRIVER CLASS",','','traductions des codes TEST et CLASSE');
+une(",'Colle un code de sauvegarde, ou un code secret.':'Paste a save code, or a secret code.'","",'traduction de ENTRER UN CODE');
+une("'CODE INCONNU':'UNKNOWN CODE',","",'traduction de CODE INCONNU');
+une('<span class="tpL">RESTAURER UN CODE</span>','<span class="tpL">RESTAURER MA SAUVEGARDE</span>','ligne RESTAURER UN CODE (déjà masquée)');
+une(' Restaurer un code</button>',' Restaurer ma sauvegarde</button>','bouton du vieux panneau (déjà masqué)');
+une('"Restaurer un code": "Restore a code"','"Restaurer ma sauvegarde": "Restore my save"','traduction du vieux panneau');
+une('"Copie ce code :": "Copy this code:", "Colle ton code de sauvegarde :": "Paste your save code:"','"Copie ce texte :": "Copy this text:", "Colle ta sauvegarde :": "Paste your save:"','traductions du vieux panneau (copier, coller)');
+toutes("TR('Copie ce code :')","TR('Copie ce texte :')",2,'vieux panneau (copier)');
+une("TR('Colle ton code de sauvegarde :')","TR('Colle ta sauvegarde :')",'vieux panneau (coller)');
+une("TR('CODE INVALIDE')","TR('SAUVEGARDE NON RECONNUE')",'vieux panneau (refus)');
+une('"RESTAURER UN CODE": "RESTORE A CODE", ','','traduction de RESTAURER UN CODE');
+une('"Garde ce code : il restaure toute ta progression.": "Keep this code: it restores all your progress.", ','','traduction de l\'ancienne fenêtre MA SAUVEGARDE');
+une('"Colle ton code de sauvegarde.": "Paste your save code.", ','','traduction de l\'ancienne fenêtre RESTAURER');
+une('"CODE INVALIDE": "INVALID CODE", ','','traduction de CODE INVALIDE');
+/* (même soir) LES RESTES DE LA MACHINE À SOUS ET DES CARTES : deux entrées du dictionnaire (« Final spin », « Levier ») et les trois enseignes de cartes (carreau, cœur, trèfle : des formes de
+   l'ancien magasin) ne sont plus lues par aucun écran. Rien ne s'affiche en moins. */
+une('"Final spin":"Final spin","Levier":"Lever",','','traductions de la machine à sous');
+une('"CARREAU": "DIAMOND", "CŒUR": "HEART", "TRÈFLE": "CLUB", ','','traductions des enseignes de cartes');
+/* (même soir) LE SERVEUR DU PC DE SACHA (ws://localhost:8787) restait dans l'app comme adresse de secours du mode en ligne. L'app n'a qu'une adresse (MULTI.ADRESSE) ; sans elle, pas de mode en ligne. */
+une("if(MULTI.pagePublique())return MULTI.ADRESSE||'ws://localhost:8787';","if(MULTI.pagePublique())return MULTI.ADRESSE;",'adresse de secours du mode en ligne');
+une("location.host)?location.host:'localhost:8787');","location.host)?location.host:'');",'adresse de secours du mode en ligne (page locale)');
+/* (2026-12-24, équipe APP, soir) NI ALCOOL NI TABAC DANS L'APP. La fiche répond « Alcool, tabac, drogues : Aucun » (note attendue : 9+), or la voiture du menu, tapée du doigt, crachait des bouteilles de
+   champagne et de vin (« GRAND CRU CLASSE 1982 ») et des cigares, et la peinture L'APÉRITIF disait « un verre à la main, un virage à fond ». Une réponse fausse au questionnaire est un motif de refus (2.3.6).
+   Ici, dans l'app seulement : ces deux objets ne sont plus tirés (les 20 autres restent, mêmes chances entre eux) et la phrase change. Le site garde tout. CC_VINS=1 rend les bouteilles, les cigares et la
+   phrase : il faut alors répondre « Rare / légère » à cette question, et la note passe à 13+. */
+if(process.env.CC_VINS)console.log('⚠ CC_VINS=1 : bouteilles, cigares et « un verre à la main » gardés — répondre « Alcool, tabac : Rare / légère » dans App Store Connect (13+)');
+else{
+  une('fleur:9,champagne:2}}','fleur:9}}','gerbe petite : sans bouteille');
+  une('w:{cles:2,cigare:1,bague:2,','w:{cles:2,bague:2,','gerbe bonne : sans cigare');
+  une('liasse:6,champagne:7,chaine:3,','liasse:6,chaine:3,','gerbe bonne : sans bouteille');
+  une('w:{cles:4,cigare:3,bague:4,','w:{cles:4,bague:4,','gerbe grosse : sans cigare');
+  une('liasse:8,champagne:9,chaine:6,crane:2,','liasse:8,chaine:6,crane:2,','gerbe grosse : sans bouteille');
+  une('w:{cles:5,cigare:5,bague:6,','w:{cles:5,bague:6,','gerbe énorme : sans cigare');
+  une('liasse:8,champagne:11,chaine:6,crane:4,','liasse:8,chaine:6,crane:4,','gerbe énorme : sans bouteille');
+  toutes('"Trois rayures, un verre à la main, un virage à fond. La plus classique des livrées de course, servie bien frais."','"Trois rayures, un numéro 33, un virage à fond. La plus classique des livrées de course."',2,'peinture L\'APÉRITIF (texte)');
+  une('"Three stripes, a drink in hand, a corner flat out. The most classic racing livery, served chilled."','"Three stripes, a number 33, a corner flat out. The most classic racing livery."','peinture L\'APÉRITIF (texte anglais)');
+}
 /* (2026-11-05 → 2026-11-23) LES COUPES « PUB / AD » (décision D1 : « pas un mot PUB dans l'app ») sont ÔTÉES : l'app montre de vraies pubs (AdMob,
    décision de Sacha du 23/11). Les textes de CONTINUER ▶ PUB, ×2 ▶ PUB, PAS DE PUB passent tels quels ; leurs témoins sont plus haut (« TÉMOINS DE LA PUB »). */
 /* (2026-11-07) la page OFFRES et ses portes ne sont plus masquées ici : c'est le jeu qui décide (ACHAT_EUR, icones-fenetre.js : allumée avec le pont ccAchat,
@@ -306,6 +350,12 @@ if(!process.env.COMPLET){const ix=fs.readFileSync(path.join(WWW,'index.html'),'u
     const PD=path.join(WWW,'assets','portail');let np=0;
     if(fs.existsSync(PD))for(const x of fs.readdirSync(PD))if(/^foret-.*\.webp$/.test(x)){of+=fs.statSync(path.join(PD,x)).size;fs.rmSync(path.join(PD,x));np++;}
     console.log('  forêt retirée : '+nf+' données de sons, '+np+' cartes postales ('+(of/1048576).toFixed(1)+' Mo)');}}
+/* (2026-12-24, équipe APP) LES NOTES D'ATELIER DE LA BANQUE DE SONS (champ `dit` : 245 fiches, 21 Ko, dont « 777 : la sonnette de la machine du FINAL SPIN ») ne servent qu'à CCSON.liste(), une commande
+   de console : retirées de l'app. Les sons, leurs réglages et leur ordre ne bougent pas. */
+if(!process.env.COMPLET){const FB=path.join(WWW,'sons-banque.js'),src9=fs.readFileSync(FB,'utf8'),w9={};new Function('window',src9)(w9);const B9=w9.CCSON_BANQUE,ent=src9.indexOf('window.CCSON_BANQUE=');
+  if(!B9||!B9.m||ent<0)meurt('sons-banque.js : forme inattendue, les notes d\'atelier ne peuvent pas être retirées');
+  let n=0;for(const k of Object.keys(B9.m))if('dit' in B9.m[k]){delete B9.m[k].dit;n++;}
+  fs.writeFileSync(FB,src9.slice(0,ent)+'window.CCSON_BANQUE='+JSON.stringify(B9)+';\n');console.log('  banque de sons : '+n+' notes d\'atelier retirées');}
 /* ---- LA COPIE ALLÉGÉE, COMME LE SITE (2026-11-05, Opus : jury IOS-11, SON-01, SON-07, ECO-17) ----
    Les mêmes outils que vercel-build.sh, dans le même ordre, sur www/ : les fichiers d'atelier du son (outils/retraits-publies.cjs), la banque de sons
    en deux moitiés (scinde-banque : le démarrage n'attend que la 1re), seulement l'audio que le jeu peut demander (publie-audio : ~83 → ~30 Mo), puis
@@ -376,15 +426,29 @@ if(process.argv.includes('--jeu-fichier')){
   const f=d=>{for(const x of fs.readdirSync(d)){const p=path.join(d,x);if(fs.statSync(p).isDirectory())f(p);else if(/\.(html|js|css|json)$/i.test(x)&&!/^sons-banque/.test(x)){const t=fs.readFileSync(p,'utf8'),m=t.match(MARQUES);if(m)vus.push(path.relative(WWW,p)+' : « '+t.slice(Math.max(0,m.index-40),m.index+40).replace(/\s+/g,' ')+' »');}}};f(WWW);
   if(vus.length)meurt('marques d\'autrui dans le texte livré :\n  '+vus.join('\n  '));}
 
+/* (2026-12-24, équipe APP) LE TÉMOIN « NI CODE NI MACHINE » : les mots du refus du 21/12 (jeu d'argent simulé ; codes) ne doivent plus se lire dans AUCUN texte de www/, même dans une traduction que
+   personne n'affiche. Un mot qui revient (un écran refait, une fusion) = l'arrêt, avec le fichier et la phrase. Exception : JACKPOT dans les titres de morceaux du générateur de musique (jamais affichés). */
+if(!process.env.COMPLET){const vus=[],
+  MOTS=/entrer un code|enter a code|code secret|secret code|code inconnu|unknown code|code cadeau|gift code|code promo|promo code|restaurer un code|restore a code|code de sauvegarde|save code|code test|test code|machine à sous|slot.?machine|final.?spin|tout ou rien|double or nothing|quitte ou double|casino|jackpot|blackjack|\bpoker\b|["']trèfle["']|[♠♣♥♦🎰🎲🃏]/iu,TITRES=/(^|\/)musique-(moteur\.json|trente-[^/]*)$/;
+  const f=d=>{for(const x of fs.readdirSync(d)){const p=path.join(d,x);if(fs.statSync(p).isDirectory()){f(p);continue;}if(!/\.(html|js|css|json|txt|svg)$/i.test(x)||/^sons-banque-2/.test(x))continue;
+    const r=path.relative(WWW,p).split(path.sep).join('/'),s=fs.readFileSync(p,'utf8'),re=new RegExp(MOTS.source,'giu');let m;
+    while((m=re.exec(s))){if(TITRES.test(r)&&/^jackpot$/i.test(m[0]))continue;vus.push(r+' : « '+s.slice(Math.max(0,m.index-50),m.index+m[0].length+50).replace(/\s+/g,' ')+' »');}}};f(WWW);
+  if(vus.length)meurt('mots du refus Apple (codes, machine à sous) dans le texte livré :\n  '+vus.slice(0,20).join('\n  '));
+  console.log('  témoin « ni code ni machine » : 0 mot');}
+
 // ---- l'inventaire : plus aucune adresse réseau ----
 const TEXTE=/\.(html|js|mjs|css|json|webmanifest|svg|txt)$/i, W3C=/^https?:\/\/www\.w3\.org\//;
 // (une adresse dans un COMMENTAIRE de licence ne se charge pas : elle est tolérée, et listée)
+/* (2026-12-24, équipe APP) l'inventaire ne cherchait que http(s) : le serveur du mode en ligne (wss) passait sans être vu, et l'adresse du PC de Sacha (ws://localhost) avec lui. ws(s) est cherché aussi ;
+   une seule adresse est permise, celle que le jeu déclare (MULTI.ADRESSE, code/multi/multi-coeur.js), et la page de confidentialité la nomme (Render, Francfort). */
+const SALLES=(h.match(/ADRESSE:'(wss:\/\/[a-z0-9.-]+)'/)||[])[1]||null,salles=[];
 const trouve=[],notes=[],permis=[];
 const fouille=d=>{for(const n of fs.readdirSync(d)){const p=path.join(d,n),s=fs.statSync(p);
   if(s.isDirectory()){fouille(p);continue;}if(!TEXTE.test(n))continue;
-  const t=fs.readFileSync(p,'utf8'),re=/https?:\/\/[^\s"'`)<>\\]+|=\s*["']\/\/[a-z0-9-]+\.[^\s"']+/gi;let m;
+  const t=fs.readFileSync(p,'utf8'),re=/(?:https?|wss?):\/\/[^\s"'`)<>\\]+|=\s*["']\/\/[a-z0-9-]+\.[^\s"']+/gi;let m;
   while((m=re.exec(t))){const u=m[0];if(W3C.test(u))continue;
     if(n==='natif.js'&&u===MAJ){permis.push('natif.js : '+u);continue;} // l'adresse des mises à jour en direct, et elle seule
+    if(SALLES&&u===SALLES){salles.push(path.relative(WWW,p));continue;} // le serveur de courses du mode SURVIVANT
     const ligne=t.slice(t.lastIndexOf('\n',m.index)+1,m.index);
     const inerte=/\.txt$/i.test(n)||/^\s*(\*|\/\/|\/\*|<!--)/.test(ligne)||/(^|[\s;,(){}])\/\/\s/.test(ligne); // texte de licence, ou commentaire
     (inerte?notes:trouve).push(path.relative(WWW,p)+' : '+u);}}};
@@ -403,4 +467,4 @@ const version=ver+'-'+emp.digest('hex').slice(0,10);
 /* (2026-11-13, finition · COMPLET) une fabrication COMPLET=1 (jeu non coupé, app de mesure) le dit dans maj.json : publier-maj.js et archiver.sh refusent de la livrer */
 fs.writeFileSync(path.join(WWW,'maj.json'),JSON.stringify(Object.assign({version,jeu:ver,date:new Date().toISOString()},process.env.COMPLET?{complet:true}:{}))+'\n');nFic++;
 console.log((ESSAI?'✓ ESSAI réussi (www/ non touché) : ':'✓ www/ prêt : ')+nFic+' fichiers, '+(nOct/1048576).toFixed(1)+' Mo · jeu '+ver+' · version '+version+
-  ' · natif.js en tête, achats.js juste après · 0 adresse réseau hors la lecture des mises à jour ('+MAJ+')');
+  ' · natif.js en tête, achats.js juste après · 0 adresse réseau hors la lecture des mises à jour ('+MAJ+')'+(salles.length?' et le serveur du mode en ligne ('+SALLES+')':''));
