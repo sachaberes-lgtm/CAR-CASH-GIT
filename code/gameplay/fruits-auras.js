@@ -391,7 +391,7 @@ function raisinAiles(){ // la paire d'ailes (une géométrie, trois rangs de plu
 function raisinAilesBoom(){ // les ailes explosent en plumes : un flash blanc, une secousse, une gerbe qui part des épaules
   try{shake=Math.max(shake,.9);flashEcran('rgba(255,255,255,.75)');hap([20,40,30]);
     const p=crV1.copy(carGroup.position);p.y+=1.6;sparkBurst(sparkGold,p,26,13);sparkBurst(sparkBlue,p,16,9);
-    if(SONV2)sfx('pwr.bouclierCasse');}catch(e){}
+    if(SONV2)sfx('fruit.ailes'); /* (24/12) le son du bouclier, appelé ici, avait quitté la banque : les ailes éclataient en silence */}catch(e){}
   RAI.vis=false;if(RAI.wings)RAI.wings.visible=false;
 }
 function raisinTick(dt){

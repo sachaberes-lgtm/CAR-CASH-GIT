@@ -17,10 +17,10 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
         // ⚠ LA FACE D'EN DESSOUS NE SE DESSINE PAS AU SOL (2026-09-25) : chaque pickup existe en miroir sous la
         // route, invisible derrière la dalle mais DESSINÉ quand même — la moitié des appels de dessin pour rien.
         const near9=Math.abs(pk.s-cS)<lodR||(pk.air&&pk.mesh.position.distanceToSquared(carGroup.position)<640000);
-        if(CALG.ok&&(pk.nitro||pk.pow||pk.spin)&&near9){const c9=pk.face===1; /* (garde du calme) les compteurs ne voient qu'une face (le jumeau du dessous suit) */
+        if(CALG.ok&&(pk.nitro||pk.pow||pk.cle)&&near9){const c9=pk.face===1; /* (garde du calme) les compteurs ne voient qu'une face (le jumeau du dessous suit) */
           if(CALG.entree){pk.cok=CALG.id;if(c9)CALG.vus++;} // déjà là : reste, se ramasse
           else if(CALG.sortie&&pk.cok!==CALG.id&&!pk.cgo){if(pk.s-cS>CALG.pres){pk.cap=0;if(c9)CALG.neufs++;}else{pk.cgo=1;if(c9)CALG.perdus++;}}} // arrivé pendant le calme : il grandit ; seul le TRÈS proche (moins de 0,5 s de route, CALG_PRES) ne vient plus
-        let vis=near9&&(mode==='fall'||pk.face===side)&&(!pk.ci||pk.s>=cS-pieceArr)&&!(CALG.ok?calmeCache(pk):HUD_CALME.on&&(pk.nitro||pk.pow||pk.spin)); /* (2026-11-13, Sacha) HUD calme : les fruits et pouvoirs de la route s'effacent, et reviennent dès qu'on reprend le nitro · (2026-11-14, Sacha : « en HUD calme réactive le ramassage de pièces ») LES PIÈCES, elles, restent à l'écran */ /* (LES SENTIERS DE LUCIOLES) le fil se voit de 800 m, quelle que soit la dalle la plus proche */
+        let vis=near9&&(mode==='fall'||pk.face===side)&&(!pk.ci||pk.s>=cS-pieceArr)&&!(CALG.ok?calmeCache(pk):HUD_CALME.on&&(pk.nitro||pk.pow||pk.cle)); /* (2026-11-13, Sacha) HUD calme : les fruits et pouvoirs de la route s'effacent, et reviennent dès qu'on reprend le nitro · (2026-11-14, Sacha : « en HUD calme réactive le ramassage de pièces ») LES PIÈCES, elles, restent à l'écran */ /* (LES SENTIERS DE LUCIOLES) le fil se voit de 800 m, quelle que soit la dalle la plus proche */
         if(vis&&mode==='fall'&&!jumVu(pk)){vis=false;JUM.n++;} /* (2026-11-19, astuces-chauffe) en vol, le jumeau que la dalle cache ne part plus au dessin — voir jumVu (pouvoirs-grisants.js), ?sans=jumeaux */
         if(pk.mesh.visible!==vis)pk.mesh.visible=vis;
         if(!vis)continue; // hors couloir : on ne l'anime même pas (une pièce instanciée n'est tout simplement pas rangée)

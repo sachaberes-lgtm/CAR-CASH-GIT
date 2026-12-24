@@ -17,7 +17,7 @@
 // remonte   : (4e tour) courses courtes (--s 20) sans rechargement, K2 posé : la marge BLEU se cumule, K revient à 0
 // critgel   : (4e tour) critical, 0 raté, 3 gels/s, vrai 8 ms, --s s : nUrg 0, aucune toile refaite en course
 // gelchaud  : S2, gels simulés (dbgPiloteSim gels) : ni BLEU ni remontée ; gels soutenus à serious = ORANGE (dette)
-// spin      : M4, un jeton de machine à sous : la mort ne paie pas tant que la machine peut venir ; sans jeton, la mort paie après 1,5 s
+// spin      : M4, une clé de coffre : la mort ne paie pas tant que les coffres peuvent venir ; sans clé, la mort paie après 1,5 s
 // (5e tour, 17/11)
 // pic / vraipic : S1, libre N2 : un pic d'une seconde (30 % de ratés / une sonde à 40 ms) ne pose aucun mur (2 lancements, @modèle)
 // critmort / serigel : S2, critical / serious, 0 raté, 3 gels/s, vrai 6 ms, --n 5 courses : le cran de table tenu, jamais SURVIE
@@ -61,7 +61,7 @@ const PIL = `(function(){try{var p=dbgPilote();return JSON.stringify({on:p.on,K:
   const voile = async () => { await ev("(function(){var s=document.getElementById('splash');if(!s)return 0;try{s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));s.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));s.click();}catch(e){}return 1})()"); await dormir(2500); };
   const enCourse = async () => !!(await ev("(function(){var s=dbgState();return !!(s.started&&s.running&&!s.gameOver)})()"));
   const lance = async () => { let ok = false; for (let i = 0; i < 120 && !ok; i++) { if (i % 16 === 0) await ev('dbgJouer()'); await dormir(500); ok = await enCourse(); } if (ok) await ev('dbgAuto(1,0,{nit:1});1'); return ok; };
-  const mort = async () => { if (MODE !== 'spin') await ev('dbgSpin(0);1'); /* (M4) un jeton de la série retiendrait la mort jusqu'à la machine à sous : hors du mode spin, aucun jeton */ await ev("dbgJuge('fin')"); await dormir(2500); for (let i = 0; i < 20; i++) { if (await ev('!dbgPilote().on||dbgPilote().mortP')) break; await dormir(500); } }; /* (corrections) la mort paie quand l'offre de seconde chance est close */
+  const mort = async () => { if (MODE !== 'spin') await ev('dbgCoffre(0);1'); /* (M4) une clé de la série retiendrait la mort jusqu'aux coffres : hors du mode spin, aucune clé */ await ev("dbgJuge('fin')"); await dormir(2500); for (let i = 0; i < 20; i++) { if (await ev('!dbgPilote().on||dbgPilote().mortP')) break; await dormir(500); } }; /* (corrections) la mort paie quand l'offre de seconde chance est close */
   /* une course tenue s secondes : relancée si elle meurt (le pilote auto peut tomber) ; un portail au milieu si demandé ; relevé toutes les 5 s */
   const tient = async (s, tag, portail, suivi) => { const t0 = Date.now(); let p = false, morts = 0;
     while (Date.now() - t0 < s * 1000) { await dormir(1000);
@@ -362,7 +362,7 @@ const PIL = `(function(){try{var p=dbgPilote();return JSON.stringify({on:p.on,K:
       } else if (MODE === 'premiere') {
         /* (8e tour, mineur 3) la 1re course après un chargement : --s s de marge, puis la mort ; toutes les 500 ms pendant 25 s : mortP, ce qui retient la mort (offre, machine…), la mémoire écrite */
         await ev('dbgPiloteSim({vrai:8,rates:0,gels:0});1'); await tient(SEC, 'p', false, suivi); const f = await pil();
-        if (A.spin !== '1') await ev('dbgSpin(0);1'); await ev("dbgJuge('fin')"); const T = [];
+        if (A.spin !== '1') await ev('dbgCoffre(0);1'); await ev("dbgJuge('fin')"); const T = [];
         for (let j = 0; j < 50; j++) { await dormir(500); const o = JSON.parse(await ev("JSON.stringify((function(p){var s=dbgState();return {mortP:p.mortP,mort:p.mort,rep:p.reprise,go:s.gameOver,st:s.started,mem:!!localStorage.getItem('cashcarPilote')}})(dbgPilote()))")); T.push((j / 2) + ' ' + JSON.stringify(o)); if (o.mem && j > 6) break; }
         R.premiere = { avant: { K: f.K, n: f.niveau, seg: f.seg }, suivi: T, mem: JSON.parse(await ev("localStorage.getItem('cashcarPilote')")), jr: (JSON.parse(await ev("JSON.stringify(dbgPilote().journal)")) || []).filter(x => /mémoire|mort|fin/.test(x)) };
       } else if (MODE === 'quitte') {
@@ -375,7 +375,7 @@ const PIL = `(function(){try{var p=dbgPilote();return JSON.stringify({on:p.on,K:
           await dormir(500); const d = await pil(); const m0 = JSON.parse(await ev("localStorage.getItem('cashcarPilote')"));
           await ev('dbgPiloteSim({vrai:8,rates:0,gels:0});1'); await tient(+(A.s || 40), 'q' + i, false, suivi);
           const f = JSON.parse(await ev("JSON.stringify(dbgPilote())"));
-          await ev('dbgSpin(1);1'); await ev("dbgJuge('fin')"); await dormir(2500); const mp = await ev('dbgPilote().mortP');
+          await ev('dbgCoffre(1);1'); await ev("dbgJuge('fin')"); await dormir(2500); const mp = await ev('dbgPilote().mortP');
           if (i === 0) { await ev('dbgJouer()'); await dormir(3000); if (!(await enCourse())) await lance(); else await ev('dbgAuto(1,0,{nit:1});1'); await dormir(1000); }
           const m = JSON.parse(await ev("localStorage.getItem('cashcarPilote')"));
           R.courses.push({ i, depart: 'N' + d.niveau + ' K' + d.K + ' ' + d.src, memAvant: m0, mortPayee: mp, fin: { n: f.niveau, K: f.K, vise: f.vise, seg: f.seg }, memApres: m, jr: (JSON.parse(await ev("JSON.stringify(dbgPilote().journal)")) || []).filter(x => /mémoire|départ|fin/.test(x)) });
@@ -406,11 +406,11 @@ const PIL = `(function(){try{var p=dbgPilote();return JSON.stringify({on:p.on,K:
         for (const k of ['gels', 'apresSaut', 'chaud', 'sansGels']) { const o = R[k]; R[k] = { K: o.K, vise: o.vise, zone: o.zone, geleux: o.geleux, glS: o.glS }; }
       } else if (MODE === 'spin') {
         /* (M4) 1) un jeton de machine à sous, une dette (K2, visé K9) : la mort ne paie pas tant que la machine peut venir, ni pendant qu'elle est ouverte ; 2) sans jeton : la mort paie après 1,5 s */
-        const suit = async (n) => { const a = []; for (let j = 0; j < n; j++) { await dormir(500); const o = JSON.parse(await ev("JSON.stringify({p:dbgPilote(),s:dbgSpin(),go:dbgState().gameOver})")); a.push([j / 2, o.p.K, o.p.mortP ? 'payé' : '-', o.s.ouvert ? 'machine' : '', o.s.jetons].join(' ')); } return a; };
+        const suit = async (n) => { const a = []; for (let j = 0; j < n; j++) { await dormir(500); const o = JSON.parse(await ev("JSON.stringify({p:dbgPilote(),s:dbgCoffre(),go:dbgState().gameOver})")); a.push([j / 2, o.p.K, o.p.mortP ? 'payé' : '-', o.s.ouvert ? 'coffres' : '', o.s.cles].join(' ')); } return a; };
         await tient(6, 'calme', false, suivi);
-        await ev("dbgSpin(1);dbgPiloteSim({K:2,Kv:9});1"); await dormir(1500); await ev("dbgChance('mort')"); R.avecJeton = await suit(20);
+        await ev("dbgCoffre(1);dbgPiloteSim({K:2,Kv:9});1"); await dormir(1500); await ev("dbgChance('mort')"); R.avecJeton = await suit(20);
         await ev('dbgJouer()'); await dormir(3000); if (!(await enCourse())) await lance(); await ev('dbgAuto(1,0,{nit:1});1'); await dormir(4000);
-        await ev("dbgSpin(0);dbgPiloteSim({K:2,Kv:9});1"); await dormir(1500); await ev("dbgChance('mort')"); R.sansJeton = await suit(10);
+        await ev("dbgCoffre(0);dbgPiloteSim({K:2,Kv:9});1"); await dormir(1500); await ev("dbgChance('mort')"); R.sansJeton = await suit(10);
       } else if (MODE === 'compteurs') {
         /* (M5) sous ?sans=pilote ou sur ordinateur : une course, une piste refaite, une mort : tous les compteurs du pilote restent à zéro */
         await tient(15, 'course', false, suivi); await ev('dbgSaut();1'); await dormir(3000); await mort();

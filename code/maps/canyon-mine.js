@@ -282,7 +282,7 @@ window.dbgCanyon=function(k,a,b,c){
   if(k==='reprendre'){if(paused)togglePause();return 'ok';}
   if(k==='h')return CY.on?cyHauteur(a,b):null; /* (2026-11-17, banc du canyon final) la hauteur du relief en (x, z) */
   if(k==='heurt'){if(!CY.on)return null;CY_BQ.set(a,b,c);return canyonHeurt(CY_BQ);} /* (banc) la collision du vol en (x, y, z) : '' = libre, sinon la cause — relief, monuments, tunnels, tubes, ouvrages */
-  if(k==='objets')return pickups.map(function(q){const m=q.mesh&&q.mesh.position;return [+q.s.toFixed(1),+(q.lat||0).toFixed(2),q.face||1,q.nitro?'f':q.pow?'p':q.spin?'s':'c',m?+m.x.toFixed(2):null,m?+m.y.toFixed(2):null,m?+m.z.toFixed(2):null,q.air?1:0];}); /* (banc) chaque ramassable : abscisse, écart, face, nature, position monde, en l'air */
+  if(k==='objets')return pickups.map(function(q){const m=q.mesh&&q.mesh.position;return [+q.s.toFixed(1),+(q.lat||0).toFixed(2),q.face||1,q.nitro?'f':q.pow?'p':q.cle?'s':'c',m?+m.x.toFixed(2):null,m?+m.y.toFixed(2):null,m?+m.z.toFixed(2):null,q.air?1:0];}); /* (banc) chaque ramassable : abscisse, écart, face, nature, position monde, en l'air */
   if(k==='frag'){if(!CY.mat)return 'pas de matière';if(typeof a==='string'){CY.mat.fragmentShader=a;CY.mat.needsUpdate=true;}return CY.mat.fragmentShader;} /* (banc) la matière du relief relue / remplacée à chaud */
   if(k==='raccourcis')return CY.rac||[];
   if(k==='pieces'){const r=[],vu=o=>{const g=o&&o.geometry;if(!g)return;const n=(g.index?g.index.count:g.attributes.position.count)/3,q=o.isInstancedMesh?o.count:1;r.push([o.name||o.type,Math.round(n),q,Math.round(n*q),o.visible,o.frustumCulled]);}; /* (2026-11-03, banc) le coût de chaque pièce du décor : [nom, triangles, instances, total, visible, coupée hors champ] */

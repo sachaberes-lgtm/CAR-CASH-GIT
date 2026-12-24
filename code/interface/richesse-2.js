@@ -60,7 +60,7 @@ function richTexCarte(){return richCv(512,656,function(x){ // la carte NOIRE : r
       x.font='18px "Press Start 2P",monospace';x.fillStyle='rgba(0,0,0,.8)';x.fillText('4000 1234 5678 9010',38,y0+218);x.fillStyle='#d9dce4';x.fillText('4000 1234 5678 9010',36,y0+215); // en RELIEF
       x.font='9px "Press Start 2P",monospace';x.fillStyle='#b9bec8';x.fillText('L. CASH',38,y0+272);x.fillText('12/99',250,y0+272);
       x.globalAlpha=.9;x.fillStyle='#d9a63a';x.beginPath();x.arc(420,y0+266,24,0,6.2832);x.fill();x.fillStyle='#c9ccd4';x.beginPath();x.arc(450,y0+266,24,0,6.2832);x.fill();x.globalAlpha=1;}
-    else{x.fillStyle='#232328';x.fillRect(0,y0+30,512,58);x.fillStyle='#ddd8cb';x.fillRect(36,y0+120,300,40);x.font='11px "Press Start 2P",monospace';x.fillStyle='#444';x.fillText('777',300,y0+142);
+    else{x.fillStyle='#232328';x.fillRect(0,y0+30,512,58);x.fillStyle='#ddd8cb';x.fillRect(36,y0+120,300,40);x.font='11px "Press Start 2P",monospace';x.fillStyle='#444';x.fillText('161',300,y0+142);
       const H=x.createLinearGradient(380,0,470,0);H.addColorStop(0,'#ff9ad8');H.addColorStop(.5,'#8ffcff');H.addColorStop(1,'#fff08a');x.fillStyle=H;x.globalAlpha=.75;x.beginPath();x.arc(425,y0+250,34,0,6.2832);x.fill();x.globalAlpha=1;}};
   face(0,false);face(334,true);});}
 function richCarteGeo(){const g=new THREE.BoxGeometry(1,.63,.018),uv=g.attributes.uv;
@@ -295,19 +295,6 @@ function richMontreGeo(){ // la MONTRE fermée : le boîtier (cadran sur le dess
     [bande,new THREE.Matrix4(),function(u,v){return [u,.02+v*.2];}]];                                // le bracelet : les maillons courent le long
   for(const sx of [-.5,.5])for(const sz of [-1.02,1.02])L.push([new THREE.BoxGeometry(.24,.28,.36),M(sx,-.04,sz),OR]); // les cornes
   return richFusionUV(L);}
-function richTexJeton(col,val){return richCv(512,288,function(x){ // un JETON : ses deux faces (0-256) et sa tranche (260-288)
-  x.fillStyle=col;x.fillRect(0,0,512,288);
-  for(const cx of [128,384]){x.fillStyle=col;x.beginPath();x.arc(cx,128,127,0,6.2832);x.fill();
-    x.fillStyle='#f4f1ea';for(let k=0;k<8;k++){x.save();x.translate(cx,128);x.rotate(k/8*6.2832);x.fillRect(-13,-127,26,26);x.restore();} // les plots blancs du bord
-    x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.arc(cx,128,84,0,6.2832);x.fill();
-    x.strokeStyle='#f4f1ea';x.lineWidth=4;x.setLineDash([10,8]);x.beginPath();x.arc(cx,128,80,0,6.2832);x.stroke();x.setLineDash([]);
-    x.fillStyle='#fff';x.font=(val.length>3?22:28)+'px "Press Start 2P",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(val,cx,120);
-    x.font='8px "Press Start 2P",monospace';x.fillStyle='rgba(255,255,255,.85)';x.fillText('CASH CAR',cx,160);}
-  x.fillStyle='#f4f1ea';for(let k=0;k<8;k++)x.fillRect(k*64+25,260,14,28);});} // la tranche : les mêmes plots
-function richJetonGeo(){const g=new THREE.CylinderGeometry(1,1,.17,32,1),uv=g.attributes.uv; // Ø 39 mm × 3,3 mm
-  for(const G9 of g.groups)for(let k=G9.start;k<G9.start+G9.count;k++){const i=g.index.getX(k),u=uv.getX(i),v=uv.getY(i);
-    if(G9.materialIndex===0)uv.setXY(i,u,v*.097);else if(G9.materialIndex===1)uv.setXY(i,u*.5,.111+v*.889);else uv.setXY(i,.5+u*.5,.111+v*.889);}
-  g.clearGroups();return g;}
 /* (2026-12-15, retour-iphone-fable, lot B) LA PLUIE DE RICHESSE SE BÂTIT EN TRANCHES SOUS LE SERPENT. MESURÉ au banc ralenti (--cpu 5, profil du processeur) : richInit tenait 1,19 s
    dans la PREMIÈRE vraie image du menu (garageRender → chuteRender → chuteEntre → chuteMonte), une image de 2,4 s. La fabrique est un générateur (richInitG) : au téléphone, une étape du
    chargement le mène par tranches (chargeTranches « richesse », posée par garAccueil — missions/atelier.js) AVANT la première image du menu ; chuteMonte appelle toujours richInit, qui
@@ -333,7 +320,6 @@ function* richInitG(){
   M.rubis=richMat(RICH_FS_GEMME,{uTint:{value:new THREE.Color(1,.06,.16)}});M.emeraude=richMat(RICH_FS_GEMME,{uTint:{value:new THREE.Color(.08,.9,.38)}}); // les gemmes de couleur : le programme du diamant, teinté
   yield; M.montre=metal(richTexMontre(),150);M.montreArg=metal(richTexMontreArg(),230);M.argent=metal(richTexUni('#dfe4ec'),230);M.cigare=metal(richTexUni('#5a3418'),35);M.cendre=metal(richTexUni('#8d8a85'),12); // (2026-10-21, Léo : « une montre argentée, Rolex ») la même montre en acier, cadran argent soleillé, bracelet Oyster — une sur deux
   M.cranes=[['#fbf9ff',[1,1,1]]].map(function(P){const m9=metal(richTexUni(P[0]),190);m9.userData.gc=P[1];return m9;}); // (2026-10-21, Léo : « enlève les crânes colorés, garde la blanche, plus stylée ») UN SEUL crâne : blanc nacré, vernis serré — plus de pastels
-  yield; M.jetons=[['#c61b2c','5'],['#1d8f3a','25'],['#18181d','100'],['#6a2a9a','500'],['#e09a12','1000']].map(function(J){return richMat(RICH_FS_SOUPLE,{uMap:{value:richTexJeton(J[0],J[1])},uSheen:{value:new THREE.Color(1,1,1)},uSheenK:{value:.28},uBend:{value:0}},{SOUPLE:1},THREE.DoubleSide);}); // la terre cuite des jetons : mate, un peu de lustre
   yield; M.carte=metal(richTexCarte(),130);M.champagne=metal(richTexChampagne(),90);M.vins=[M.champagne].concat(RICH_VINS.map(function(V9){return metal(richTexVin(V9),V9.shin||100);})); /* (2026-10-16) les vins : le programme du métal, comme le champagne (0 compilé de plus) */
   M.noir=metal(richTexUni('#16121c'),60); /* (2026-12-09, passe debug Vercel) sortie du commentaire // qui l'avalait : les creux des crânes prenaient la matière blanche par défaut de three */
   yield; M.liasse=richMat(RICH_FS_SOUPLE,{uMap:{value:richTexLiasse()},uSheen:{value:new THREE.Color(.49,1,.62)},uSheenK:{value:.2},uBend:{value:0}},{SOUPLE:1},THREE.DoubleSide); // la liasse ne plie pas
@@ -344,7 +330,7 @@ function* richInitG(){
     blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,fog:false,lights:false}); // (2026-10-16) les pétales (voir RICH_FS_FLEUR)
   yield; M.aura=new THREE.SpriteMaterial({map:richCv(64,64,function(x){const G=x.createRadialGradient(32,32,0,32,32,32);G.addColorStop(0,'rgba(255,215,228,.46)');G.addColorStop(.42,'rgba(255,170,200,.2)');G.addColorStop(1,'rgba(255,140,180,0)');x.fillStyle=G;x.fillRect(0,0,64,64);}),
     transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}); // l'aura des cœurs : un halo blanc rosé additif (2026-10-16 : rouge ET blanc) (le programme des éclats : 0 compilé de plus)
-  yield; Gm.carte=richCarteGeo();yield;Gm.liasse=richLiasseGeo();yield;Gm.champagne=richChampagneGeo();Gm.vins=[Gm.champagne].concat(RICH_VINS.map(function(V9){return richVinGeo(V9.p);}));yield;Gm.emeraude=richEmeraude();yield;Gm.crane=richCraneGeo();yield;Gm.montre=richMontreGeo();yield;Gm.jeton=richJetonGeo();yield;Gm.coeur=richCoeurCubes();yield;Gm.fleurs=richFleurs();
+  yield; Gm.carte=richCarteGeo();yield;Gm.liasse=richLiasseGeo();yield;Gm.champagne=richChampagneGeo();Gm.vins=[Gm.champagne].concat(RICH_VINS.map(function(V9){return richVinGeo(V9.p);}));yield;Gm.emeraude=richEmeraude();yield;Gm.crane=richCraneGeo();yield;Gm.montre=richMontreGeo();yield;Gm.coeur=richCoeurCubes();yield;Gm.fleurs=richFleurs();
   yield; Gm.or=[richPepite(1),richPepite(2),richPepite(3)];yield;Gm.lingot=richLingot();yield;Gm.diamant=richDiamant();yield;Gm.bague=richBagueGeo();yield;Gm.cigare=richCigareGeo();yield;Gm.cles=richClesGeo();
   yield; RICH.M=M;RICH.G=Gm;
   for(const k9 in M)for(const m9 of [].concat(M[k9]))if(m9&&m9.uniforms)for(const u9 in m9.uniforms){const v9=m9.uniforms[u9].value;if(v9&&v9.isCanvasTexture)texLibere(v9);} // (2026-10-14, passe perf mobile) les ~30 toiles de la pluie de richesse (pièces, billets, jetons, carte, montre, liasse : ~14 Mo), peintes UNE fois ici et plus jamais relues (la liasse a déjà recopié son billet) : rendues après l'envoi (paliers 0-1)
@@ -358,7 +344,6 @@ function* richInitG(){
         m.traverse(function(c){c.frustumCulled=false;c.castShadow=c.receiveShadow=false;});}
       else if(t==='crane'){m=new THREE.Group();m.add(new THREE.Mesh(Gm.crane.or,M.cranes[i%M.cranes.length]),new THREE.Mesh(Gm.crane.noir,M.noir)); // le crâne : les os (pastel), les creux (sombres)
         m.traverse(function(c){c.frustumCulled=false;c.castShadow=c.receiveShadow=false;});}
-      else if(t==='jeton')m=new THREE.Mesh(Gm.jeton,M.jetons[i%M.jetons.length]);
       else if(t==='coeur'){m=new THREE.Mesh(Gm.coeur,new THREE.ShaderMaterial({uniforms:Object.assign({},M.coeur.uniforms,{uPop:{value:0},uRouge:{value:new THREE.Color(.95,.1+.1*((i*.381)%1),.26+.16*((i*.618)%1))},uFuch:{value:new THREE.Color(1,.34+.12*((i*.447)%1),.7+.1*((i*.231)%1))}}) /* (2026-10-30, Léo : « un peu plus rose ») du rose-rouge au fuchsia clair, chaque cœur sa nuance */,vertexShader:RICH_VS_COEUR,fragmentShader:RICH_FS_COEUR, // (2026-10-16) chaque cœur sa matière (son pop à lui) : les mêmes réglages, le même programme
         transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,fog:false,lights:false}));}
       else if(t==='fleur'){m=new THREE.Mesh(Gm.fleurs[i%Gm.fleurs.length],M.fleur);const a9=new THREE.Sprite(M.aura);a9.scale.setScalar(1.6);a9.renderOrder=4;m.add(a9);m.renderOrder=5;} // (2026-10-16) la fleur et son aura

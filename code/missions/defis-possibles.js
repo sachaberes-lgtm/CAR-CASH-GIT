@@ -2,7 +2,7 @@
    notamment les missions. Par exemple, le blanc de neige, il faut que tu le remettes payant parce qu'il n'y a plus de niveau sur les glaciers ») =====
    (banc) dbgDefisPossibles() rend TOUT ce qui se débloque, se gagne ou se demande, tel que le jeu l'a construit sur CET appareil : les voitures (CAR_UNLOCK après les patchs
    des missions), les missions (M2, avec m2Dispo), les habillages (COSM : défi, prix en dollars, prix en euros, mission, pack, série), le pass (inerte sans ?pass=1),
-   la semaine de série, la machine du FINAL SPIN, et les maps / météos que JOUER tire ici (SF_CARTES moins SF_HORS, poids 0 exclus). Rien n'est écrit.
+   la semaine de série, les trois coffres, et les maps / météos que JOUER tire ici (SF_CARTES moins SF_HORS, poids 0 exclus). Rien n'est écrit.
    Le juge vit hors du jeu (outils/defis-possibles/juge.cjs) : il croise ce relevé avec les compteurs que le code alimente encore. */
 window.dbgDefisPossibles=function(){const J=function(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return null;}};
   const cartes={};for(const k of Object.keys(SF_CARTES)){const M=SF_CARTES[k].m||{},m={};for(const x of Object.keys(M))m[x]=M[x].p==null?1:M[x].p;cartes[k]={hors:!!SF_HORS[k],map:sfMapDe(k),m:m};}
@@ -13,7 +13,7 @@ window.dbgDefisPossibles=function(){const J=function(o){try{return JSON.parse(JS
     p:d.p||0,pk:d.pk||0,eur:d.eur||'',def:J(d.def||null),exDef:J(d.exDef||null),mis:d.mis||0,mis2:d.mis2||'',pack:d.pack||'',sec:d.sec||'',serie:!!d.serie,ind:d.ind||'',d:d.d||''};});}
   let pass=null;try{pass={on:PASS_ON,pool:J(PASS_POOL_DEF)};}catch(e){}
   let serie=null;try{serie={lots:J(SERIE7.lots),sac:J(SERIE7.sac)};}catch(e){}
-  let spin=null;try{spin={lots:J(SPIN.lots),epiques:(function(){const mis=spinEpiqueMis(),L=[];for(let i=0;i<CARS.length;i++)if(spinEpiqueOk(i,mis))L.push(i);return L;})()};}catch(e){}
+  let spin=null;try{spin={lots:J(COFFRE.lots),epiques:(function(){const mis=spinEpiqueMis(),L=[];for(let i=0;i<CARS.length;i++)if(spinEpiqueOk(i,mis))L.push(i);return L;})()};}catch(e){}
   let bdj=null;try{bdj=bqCles();}catch(e){}
   let ecoMin=null;try{ecoMin=ecoDebutPrix();}catch(e){}
   let src=null;try{src={peinture:J(DEF_SOURCES),missions:J(M2_CARTES),prix:J(PEINT_PRIX_JEU),actif:DEF_POSSIBLES};}catch(e){}

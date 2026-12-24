@@ -1,0 +1,133 @@
+<style id="coffres">
+/* ===== LES TROIS COFFRES (24/12/2026) ===== l'écran de fin où une clé ouvre un coffre (economie/coffres.js ; maquette : maquettes/coffres/). Trois voitures de dos dans un garage.
+   coffreMesure() donne --c (largeur d'une voiture), --h, --bas (leurs roues), --zp et --dy (la voiture choisie). États sur #coffreM : libre · choisi · montre · bilan · fini · encore. */
+.lotIco{display:inline-block;flex:none;width:28px;height:28px;background:center/contain no-repeat;image-rendering:pixelated;font-style:normal}
+.lotIco.mini{width:20px;height:20px;vertical-align:-5px}
+#coffreM{position:fixed;inset:0;z-index:250;display:none;flex-direction:column;overflow:hidden;background:var(--k0);opacity:0;transition:opacity .38s var(--ease);
+  font-family:var(--pix);color:var(--tx);text-align:center;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  --gd:max(18px,calc(var(--sR) + 6px));--gg:max(18px,calc(var(--sL) + 6px));--pb:max(16px,calc(var(--sB) + 2px));--okH:60px}
+#coffreM.on{display:flex}#coffreM.vu{opacity:1}
+#coffreM canvas{image-rendering:pixelated}
+#coffreM .cfFond,#coffreM .cfPart{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#coffreM .cfFond{z-index:0}#coffreM .cfPart{z-index:9}
+#coffreM .cfOmbre{position:absolute;inset:0;z-index:2;background:radial-gradient(70% 50% at 50% 56%,transparent 0,rgba(7,5,15,.86) 100%);opacity:0;transition:opacity .35s;pointer-events:none}
+#coffreM.choisi .cfOmbre{opacity:1}
+#coffreM .cfEclair{position:absolute;inset:0;z-index:9;background:var(--au0);opacity:0;pointer-events:none}
+/* l'enseigne et la consigne */
+#coffreM .cfHaut{position:relative;z-index:6;flex:none;padding:max(22px,calc(var(--sT) + 12px)) var(--gd) 0 var(--gg)}
+#coffreM .cfEns{display:inline-block;padding:14px 18px 12px;background:linear-gradient(180deg,var(--k3),var(--k0));box-shadow:inset 0 0 0 2px var(--auE),inset 0 0 0 4px var(--k0),0 0 0 3px var(--au2),0 6px 0 var(--k0)}
+#coffreM .cfEns b{display:block;font-weight:400;font-size:min(20px,calc((100vw - 84px)/15.2));line-height:1;white-space:nowrap;color:var(--au1);text-shadow:0 3px 0 var(--auE)}
+#coffreM .cfDit{height:16px;margin-top:22px;font-size:var(--f3);line-height:16px;white-space:nowrap;text-shadow:0 2px 0 var(--k0),2px 0 0 var(--k0),-2px 0 0 var(--k0)}
+#coffreM .cfDit.bat{animation:cfBat 1.2s steps(2,end) infinite}@keyframes cfBat{50%{opacity:.5}}
+/* les voitures */
+#coffreM .cfRang{position:relative;z-index:4;flex:1 1 0;min-height:0}
+#coffreM.choisi .cfRang{z-index:5}
+#coffreM .cfCar{position:absolute;left:50%;bottom:var(--bas);width:var(--c);height:var(--h);margin-left:calc(var(--c)/-2);outline:0;transform:translateX(calc(var(--i)*var(--c)*1.04));transform-origin:50% 94%;transition:transform .38s cubic-bezier(.3,1.35,.5,1),filter .3s}
+#coffreM .cfSec{position:absolute;inset:0;z-index:2}
+#coffreM .cfSec canvas{position:absolute;inset:0;width:100%;height:100%}
+#coffreM .cfSol{position:absolute;z-index:0;left:6%;right:6%;bottom:2%;height:9%;background:#07050f;opacity:.55}
+#coffreM.libre .cfCar{cursor:pointer}
+#coffreM.libre .cfSec{animation:cfRalenti 1.5s steps(2,end) infinite;animation-delay:calc(var(--i)*.35s)}
+@keyframes cfRalenti{50%{transform:translateY(-2px)}}
+@media (hover:hover){#coffreM.libre .cfCar:hover{filter:brightness(1.18)}}
+#coffreM.libre .cfCar:active{filter:brightness(1.25)}
+#coffreM.libre .cfCar:focus-visible .cfSec{outline:3px solid var(--au1);outline-offset:4px}
+#coffreM .cfCar.arrive .cfSec{animation:cfArrive .52s cubic-bezier(.16,.9,.3,1.08) var(--at) both}
+#coffreM .cfCar.arrive .cfSol{animation:cfOmbreA .3s linear calc(var(--at) + .2s) both}
+@keyframes cfArrive{0%{transform:translateY(46%) scale(1.55);opacity:0}18%{opacity:1}72%{transform:translateY(-2%) scale(.985)}100%{transform:none;opacity:1}}
+@keyframes cfOmbreA{from{opacity:0}}
+#coffreM .cfGaz{position:absolute;z-index:3;left:18%;bottom:3%;width:9%;aspect-ratio:1;background:#8f86b8;opacity:0}
+#coffreM .cfGaz.g2{left:auto;right:18%}
+#coffreM.libre .cfGaz{animation:cfGaz 1.6s steps(6,end) infinite;animation-delay:calc(var(--i)*.4s + .3s)}
+#coffreM.libre .cfGaz.g2{animation-delay:calc(var(--i)*.4s + .9s)}
+#coffreM.libre .k0 .cfGaz.g2{display:none} /* le tacot n'a qu'un pot */
+@keyframes cfGaz{0%{opacity:.5;transform:scale(.5)}100%{opacity:0;transform:translateY(-120%) scale(1.7)}}
+#coffreM .cfCar.pris{transform:translate(0,var(--dy)) scale(var(--zp));z-index:5}
+#coffreM .cfCar.loin{filter:brightness(.36) saturate(.6);transform:translateX(calc(var(--s)*var(--c)*1.12)) scale(.8)}
+/* la lumière du coffre */
+#coffreM .cfLum{position:absolute;z-index:1;left:50%;bottom:36%;width:150%;height:150%;transform:translateX(-50%);opacity:0;transition:opacity .25s;pointer-events:none;background:linear-gradient(0deg,var(--lc,#ffc72a) 0,transparent 92%);clip-path:polygon(34% 100%,66% 100%,100% 0,0 0);mix-blend-mode:screen}
+#coffreM .cfCar.ouvert .cfLum{opacity:1}#coffreM .cfCar.autre.ouvert .cfLum{opacity:.55}
+#coffreM .cfRayons{position:absolute;z-index:1;left:50%;top:14%;width:240%;aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;pointer-events:none;background:repeating-conic-gradient(var(--lc,#ffc72a) 0 9deg,transparent 9deg 24deg);-webkit-mask-image:radial-gradient(circle,#000a 0,transparent 60%);mask-image:radial-gradient(circle,#000a 0,transparent 60%)}
+#coffreM .cfCar.gain .cfRayons{opacity:.55;animation:cfTour 16s linear infinite}
+@keyframes cfTour{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* le lot qui bondit */
+#coffreM .cfLot{position:absolute;z-index:3;left:50%;top:62%;width:44%;height:auto;aspect-ratio:1;margin-left:-22%;opacity:0;pointer-events:none}
+#coffreM .cfLot.sort{animation:cfSort .62s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes cfSort{0%{transform:translateY(0) scale(.2);opacity:0}15%{opacity:1}55%{transform:translateY(-150%) scale(1.25)}100%{transform:translateY(-122%) scale(1);opacity:1}}
+#coffreM .cfLot.flotte{opacity:1;transform:translateY(-122%);animation:cfFlot 1.4s steps(4,end) infinite alternate}
+@keyframes cfFlot{to{transform:translateY(-132%)}}
+#coffreM .cfFanion{position:absolute;z-index:4;left:50%;top:calc(100% + 6px);transform:translateX(-50%);padding:6px 6px 4px;font-weight:400;font-size:var(--f0);line-height:1;white-space:nowrap;color:#2a1200;background:var(--au2);box-shadow:0 0 0 2px var(--k0);opacity:0;transition:opacity .25s;pointer-events:none}
+#coffreM.bilan .cfCar.elu .cfFanion{opacity:1}
+#coffreM .cfCle{position:absolute;z-index:8;width:56px;height:56px;transform:translate(-50%,-50%);opacity:0;pointer-events:none;filter:drop-shadow(0 0 8px var(--au2))}
+/* l'écran du gain */
+#coffreM .cfEcran{position:relative;z-index:6;flex:none;box-sizing:border-box;height:72px;margin:0 calc(var(--gd) + 8px) 0 calc(var(--gg) + 8px);padding:4px 12px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;
+  background:linear-gradient(180deg,#05030c,#120b26);box-shadow:0 0 0 3px var(--auE),0 0 0 6px var(--au2),0 0 0 8px var(--k0);opacity:0;transform:translateY(10px);transition:opacity .25s var(--ease),transform .25s var(--ease)}
+#coffreM.montre .cfEcran{opacity:1;transform:none}
+#coffreM .cfEcran>.lotIco{width:42px;height:42px}
+#coffreM .cfEcran>div{min-width:0}
+#coffreM .cfEcran small{display:block;font-size:var(--f1);line-height:1.35;color:var(--au1)}
+#coffreM .cfEcran b{display:block;margin-top:5px;font-weight:400;font-size:var(--f6);line-height:1;color:var(--cash);text-shadow:0 2px 0 var(--cashO);font-variant-numeric:tabular-nums}
+#coffreM .cfEcran em{display:block;margin-top:5px;font-style:normal;font-size:var(--f0);line-height:1.4;color:var(--tx)}
+#coffreM .cfEcran.conso small{color:var(--tx2)}#coffreM .cfEcran.conso b{font-size:var(--f5)}
+/* le tableau des clés, PLUS TARD, le ? */
+#coffreM .cfPied{position:relative;z-index:6;flex:none;display:flex;align-items:center;justify-content:center;height:44px;margin:20px 0 14px}
+#coffreM .cfPlat{display:flex;gap:4px;align-items:center;box-sizing:border-box;height:36px;padding:4px 10px;background:linear-gradient(180deg,#120b26,var(--k0));box-shadow:inset 0 0 0 2px var(--auE),0 3px 0 var(--k0);transition:opacity .25s}
+#coffreM .cfPlat .lotIco{width:24px;height:24px}#coffreM .cfPlat b{font-weight:400;font-size:var(--f3);color:var(--au1);margin-left:4px}
+#coffreM .cfPlat.vide{opacity:0}
+#coffreM .cfTard{position:absolute;left:calc(var(--gg) - 8px);top:0;height:44px;padding:0 8px;display:flex;align-items:center;font-size:var(--f0);color:var(--tx2);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s;text-shadow:0 2px 0 var(--k0)}
+#coffreM.libre .cfTard,#coffreM.fini.encore .cfTard{opacity:1;pointer-events:auto}
+#coffreM .cfInfo{position:absolute;z-index:7;right:var(--gd);bottom:calc(var(--pb) + var(--okH) + 14px);width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:var(--f4);color:var(--au1);background:var(--k0);box-shadow:inset 0 0 0 2px var(--auE);cursor:pointer;opacity:.35;pointer-events:none;transition:opacity .25s}
+#coffreM.libre .cfInfo,#coffreM.fini .cfInfo{opacity:1;pointer-events:auto}
+#coffreM .cfInfo:active,#coffreM .cfTard:active{filter:brightness(1.4)}
+#coffreM .cfInfo:focus-visible,#coffreM .cfTard:focus-visible,#coffreM .cfChX:focus-visible{outline:2px solid var(--au1);outline-offset:2px}
+#coffreM .cfBas{position:relative;z-index:7;flex:none;padding:0 calc(var(--gd) + 8px) var(--pb) calc(var(--gg) + 8px)}
+#coffreM .cfOk{min-height:var(--okH);font-size:var(--f5);letter-spacing:1px;opacity:0;pointer-events:none;transition:opacity .25s}
+#coffreM.fini .cfOk{opacity:1;pointer-events:auto}
+/* TES CHANCES */
+#coffreM .cfChances{position:absolute;inset:0;z-index:20;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(7,5,15,.975);padding:max(16px,calc(var(--sT) + 6px)) var(--gd) var(--pb) var(--gg)}
+#coffreM .cfChances.on{display:flex}
+#coffreM .cfCh{margin:auto;width:100%;max-width:400px}
+#coffreM .cfCh h2{margin:0 0 10px;font-weight:400;font-size:var(--f5);line-height:1.3;color:var(--au1);text-shadow:0 3px 0 var(--auE)}
+#coffreM .cfCh p{margin:0;font-size:var(--f0);line-height:1.8;color:var(--tx2)}
+#coffreM .cfCh ul{list-style:none;margin:14px 0;padding:0}
+#coffreM .cfCh li{display:flex;align-items:center;gap:12px;padding:6px 10px;text-align:left;font-size:var(--f1);line-height:1.4}
+#coffreM .cfCh li:nth-child(odd){background:rgba(255,255,255,.05)}
+#coffreM .cfCh li .lotIco{width:32px;height:32px}
+#coffreM .cfCh li span{flex:1;min-width:0}#coffreM .cfCh li i{font-style:normal}#coffreM .cfCh li span i{display:block;font-size:var(--f0);color:var(--cash)}
+#coffreM .cfCh li b{font-weight:400;color:var(--au1);white-space:nowrap}
+#coffreM .cfChX{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;padding:0 22px;font-size:var(--f1);color:var(--au1);box-shadow:inset 0 0 0 2px var(--auE);cursor:pointer}
+/* LA VOITURE ÉPIQUE */
+#coffreM .cfGrand{position:absolute;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(75% 60% at 50% 48%,#3a2a10 0,#171008 55%,#07050a 100%);animation:cfFondu .2s linear both}
+@keyframes cfFondu{from{opacity:0}}
+#coffreM .cfGr{position:absolute;left:50%;top:50%;width:1600px;height:1600px;margin:-800px;background:repeating-conic-gradient(rgba(255,228,150,.2) 0 7deg,transparent 7deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 45%);mask-image:radial-gradient(circle,#000 0,transparent 45%);animation:cfTourne 26s linear infinite}
+@keyframes cfTourne{to{transform:rotate(360deg)}}
+#coffreM .cfGc{position:relative;box-sizing:border-box;width:100%;max-width:460px;padding:var(--sT) calc(var(--gd) + 8px) var(--pb) calc(var(--gg) + 8px);display:flex;flex-direction:column;align-items:center;gap:16px}
+#coffreM .cfGt{font-weight:400;font-size:min(28px,calc((100vw - 60px)/17));line-height:1.3;white-space:nowrap;color:var(--au1);text-shadow:0 4px 0 var(--auE);animation:cfTit .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes cfTit{from{transform:scale(2.6);opacity:0}}
+#coffreM .cfGp{display:flex;align-items:center;justify-content:center;width:100%;height:min(46vh,300px);animation:cfVient .7s cubic-bezier(.2,1.4,.4,1) .4s both}
+@keyframes cfVient{from{transform:translateY(60px) scale(.2);opacity:0}}
+#coffreM .cfGp img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 14px rgba(0,0,0,.55))}#coffreM .cfGp .lotIco{width:160px;height:160px}
+#coffreM .cfGn{font-weight:400;font-size:var(--f5);line-height:1.4;color:#d9a6ff}#coffreM .cfGc small{font-size:var(--f1);line-height:1.6;color:var(--tx2)}
+#coffreM .cfGo{min-height:var(--okH);margin-top:8px;font-size:var(--f5);letter-spacing:1px;opacity:0;pointer-events:none;transition:opacity .3s}
+#coffreM .cfGrand.pret .cfGo{opacity:1;pointer-events:auto}
+/* petits écrans debout */
+@media (orientation:portrait) and (max-height:700px){#coffreM{--okH:54px}#coffreM .cfHaut{padding-top:max(16px,calc(var(--sT) + 8px))}#coffreM .cfDit{margin-top:18px}#coffreM .cfEcran{height:66px}#coffreM .cfPied{margin:16px 0 10px}#coffreM .cfInfo{bottom:calc(var(--pb) + var(--okH) + 10px)}#coffreM .cfCh ul{margin:8px 0}#coffreM .cfCh li{padding:3px 10px}}
+/* COUCHÉ : l'écran du gain, les clés et le bouton sur une seule ligne en bas ; PLUS TARD et le ? dans les coins du haut */
+@media (orientation:landscape) and (max-height:540px){
+  #coffreM{--okH:50px;--pb:max(12px,calc(var(--sB) + 2px))}
+  #coffreM.on{display:grid;grid-template-columns:minmax(0,1.35fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  #coffreM .cfHaut{grid-column:1/-1;grid-row:1;padding-top:max(12px,calc(var(--sT) + 6px))}
+  #coffreM .cfEns{padding:10px 16px 8px}#coffreM .cfEns b{font-size:16px}#coffreM .cfDit{margin-top:14px}
+  #coffreM .cfRang{grid-column:1/-1;grid-row:2}
+  #coffreM .cfEcran{grid-column:1;grid-row:3;height:58px;margin:0 6px calc(var(--pb) + 2px) calc(var(--gg) + 6px)}
+  #coffreM .cfPied{grid-column:2;grid-row:3;position:static;height:50px;margin:0 14px var(--pb)}
+  #coffreM .cfBas{grid-column:3;grid-row:3;padding:0 calc(var(--gd) + 4px) var(--pb) 0}
+  #coffreM .cfOk{font-size:var(--f3)}#coffreM .cfFanion{top:calc(100% - 14px)}
+  #coffreM .cfTard{left:calc(var(--gg) - 8px);top:max(10px,var(--sT));z-index:7}
+  #coffreM .cfInfo{bottom:auto;top:max(10px,var(--sT))}
+  #coffreM .cfCh{max-width:620px}#coffreM .cfCh h2{margin-bottom:4px}#coffreM .cfCh ul{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin:8px 0}#coffreM .cfCh li:nth-child(odd){background:none}#coffreM .cfCh li{border-bottom:1px solid rgba(255,255,255,.08)}
+  #coffreM .cfGc{max-width:640px;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto auto auto auto;gap:10px 22px;align-items:center}
+  #coffreM .cfGp{grid-column:1;grid-row:1/5;height:min(70vh,280px)}#coffreM .cfGt{font-size:min(20px,calc((50vw - 60px)/16.5))}#coffreM .cfGt,#coffreM .cfGn,#coffreM .cfGc small,#coffreM .cfGo{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){#coffreM .cfSec,#coffreM .cfGaz,#coffreM .cfCar.gain .cfRayons,#coffreM .cfGr,#coffreM .cfLot.flotte,#coffreM .cfDit.bat,#coffreM .cfGt,#coffreM .cfGp{animation:none!important}#coffreM .cfLot.sort{animation:none;opacity:1;transform:translateY(-122%)}#coffreM .cfCar{transition:none}}
+</style>

@@ -1160,7 +1160,7 @@ function chauffeDivers(k){ // (2026-09-28, chasse aux gels) UNE étape par image
   function(){cielArcMonte();},function(){cielArcMonte();},function(){cielArcMonte();},function(){cielArcMonte();}, /* (2026-11-01) les photos du ciel et la mer de cumulus montent au GPU (voir cielArcMonte) */
   function(){orbiteChauffe();}, // (vague 3) la lune peinte et montée au GPU, lune + rochers compilés : rien ne naît au portail de l'orbite
   function(){if(!CITY.chaud){CITY.chaud=true;villeChauffe();}},
-  function(){if(SPIN.on){const m9=mkJeton(1);scene.add(m9);chauffeRendu([m9]);scene.remove(m9);}}, /* (2026-10-14) LE JETON DU FINAL SPIN : texture et matières montées au menu */
+  function(){if(COFFRE.on){const m9=mkCle(1);scene.add(m9);chauffeRendu([m9]);scene.remove(m9);}}, /* (24/12) LA CLÉ DES COFFRES : texture et matières montées au menu */
   function(){try{if(cyBruitsPas())CHAUFFE_R.encore=1;}catch(e){}}, /* (2026-11-01) les bruits du canyon et des dunes, un canal par image (voir cyBruitsPas) */
   function(){try{canyonChauffe();}catch(e){console.warn('canyonChauffe',e);}}, // (2026-10-14) LE CANYON DES GÉANTS : le relief et son ciel compilés au menu
   function(){try{dunesChauffe();}catch(e){console.warn('dunesChauffe',e);}}, // (2026-10-18) LES DUNES D'OR : le sable et ses décors compilés au menu
@@ -1190,7 +1190,7 @@ function chauffeDivers(k){ // (2026-09-28, chasse aux gels) UNE étape par image
 /* (2026-12-14, LES PAQUETS) LE PAQUET DE CHAQUE ÉTAPE DE chauffeDivers, DANS L'ORDRE DE SA LISTE `E` — ⚠ une étape ajoutée à E s'ajoute ICI à la même place (sinon paqOrdre garde l'ordre d'avant).
    'c' : la première course en a besoin, quelle que soit la map · 'r' : le reste · un nom de carte (ou plusieurs, séparés par des virgules) : « course » si c'est la map tirée pour la première course. */
 const CHAUFFE_PAQ=['r','r','r','r', /* les photos du ciel (×4) */
-  'espace,orbite' /* (lot 8, relecture) la carte EN ORBITE s'appelle « espace » (maps/niveaux.js) */,'ville,vitree','c' /* le jeton du final spin */,'canyon,dunes' /* leurs bruits */,'canyon','dunes','r' /* camp */,'c' /* l'autoroute vivante */,'crypto','ville,vitree','grotte','glacier,banquise',
+  'espace,orbite' /* (lot 8, relecture) la carte EN ORBITE s'appelle « espace » (maps/niveaux.js) */,'ville,vitree','c' /* la clé des coffres */,'canyon,dunes' /* leurs bruits */,'canyon','dunes','r' /* camp */,'c' /* l'autoroute vivante */,'crypto','ville,vitree','grotte','glacier,banquise',
   'c' /* les ailes de la caisse */,'r','r','r', /* la boutique (×3) */
   'c','c','c' /* le feu du burn-out, les traînées WOW et POP */,'c' /* la trace de gomme, le pigeon */,'c' /* les fruits, les pads */,'c','c','c','c','c','c','c', /* les premières fois (×7) */
   'jade','jade','jade','jade','c' /* la carte MOTEUR */,'c' /* la loupe */];

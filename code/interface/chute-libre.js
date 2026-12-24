@@ -250,7 +250,7 @@ function chuteRender(dt){
    de secours est −10 dB (il partait en 50 ms à −5 dBFS de crête). */
   try{chuteDoux(t,G?u:0);}catch(e){}
   if(G){
-    if(SONV2&&!CHUTE.snd&&t>(CHUTE.sndT||0)){CHUTE.sndT=t+1;try{CHUTE.snd=sfx('chute.vent',{loop:true,vol:-22});}catch(e){}}
+    if(SONV2&&!CHUTE.snd&&t>(CHUTE.sndT||0)){CHUTE.sndT=t+.15;try{CHUTE.snd=sfx('chute.vent',{loop:true,vol:-22});}catch(e){}}
     if(CHUTE.snd){CHUTE.snd.gain(2*u,.25);CHUTE.snd.rate(1+.2*u,.25);} // (2026-10-16) +2 dB au piqué (était +4), −22 (était −20)
     if(AC&&windG&&whG){try{CHUTE.vent=true;stt(windG.gain,.025+.02*u,AC.currentTime,.4);stt(windF.frequency,800+900*u,AC.currentTime,.4);stt(whG.gain,.008+.01*u,AC.currentTime,.4);}catch(e){}}} // (2026-10-16) le vent du piqué : .05→.10 / 900→3 300 Hz / sifflet .02→.07 avant
   // JOUER : le banc de nuage traversé (voile blanc), puis la course sous le voile

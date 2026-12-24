@@ -75,7 +75,7 @@ function jsgLance(R,type){ // la rencontre naît devant la caisse
   else E.lat=sl*Math.max(ROAD_HALF*.5,ROAD_HALF-6); // (mesuré) à mi-largeur, dans un virage, il tombait pile derrière la caisse à l'écran : près du bord
   if(type==='course'){const vt=JSG.vel.dot(F.t)*dir;E.vs=Math.max(8,.5*Math.max(20,vt));}
   JSG.cur=E;JSG.node.visible=true;o.nd.visible=true;o.S.e.t=0;
-  try{if(typeof sfx==='function')sfx('singe.coucou');}catch(e){} // (son à faire : nom posé)
+  try{if(typeof sfx==='function')sfx('singe.coucou');}catch(e){} // (24/12) fait : la banque ne l'avait pas
   return true;
 }
 function jsgCourse(E){ // le singe posé se LÈVE : la forme EN COURSE prend sa place (au premier bond, on ne voit pas le change)
@@ -83,7 +83,7 @@ function jsgCourse(E){ // le singe posé se LÈVE : la forme EN COURSE prend sa 
   E.mob=true;E.ech=jsgEch('course');E.pt=0;return true;}
 function jsgBond(E,lat1,vR){ // le bond PAR-DESSUS la route : sommet à JSG_HB, de son côté à lat1 ; il avance avec la caisse à ~55 % de sa vitesse
   E.vh=Math.sqrt(2*JSG_G*JSG_HB);const Tf=2*E.vh/JSG_G;E.vl=(lat1-E.lat)/Tf;E.vs=.55*vR;E.ph='saut';E.pt=0;E.air=1;
-  try{if(typeof sfx==='function')sfx('singe.saut');}catch(e){} // (son à faire : nom posé)
+  try{if(typeof sfx==='function')sfx('singe.saut');}catch(e){} // (24/12) fait : la banque ne l'avait pas
 }
 function jsgDSaut(vR){const Tf=2*Math.sqrt(2*JSG_G*JSG_HB)/JSG_G;return .45*Math.max(20,vR)*Tf*.55+6;} // l'écart caisse → singe où il s'élance : elle passe sous le haut du bond
 function jsgReveil(E,R,vR,dir){ // un singe POSÉ : sa réaction part quand la caisse arrive

@@ -111,11 +111,16 @@ function charge(){
       decode(c,b64,function(buf){enCours--;delete S.enFile[cle];
         if(buf){S.buf[cle]=buf;S.off[cle]=(B.m[cle.split('#')[0]]||{}).pcm?Math.max(0,tete-.0015):attaque(buf);S.nDec++;S.use[cle]=performance.now();if(S.amF&&!S.amT&&S.amF[cle.split('#')[0]]===0)amorceSuite();} // (2026-10-16) un son rangé en WAV (`pcm:1`, cuire.js PCM=1) n'a pas le retard de l'encodeur MP3 : son attaque est à la tête exacte, pas sur l'étalon
         if(!DEMANDE||garde(cle))B.d[cle]=null; // le texte base64 n'est plus utile : la mémoire est rendue (à la demande : gardé, pour refaire un son évincé)
-        const a=S.att[cle];if(a){delete S.att[cle];const ret9=Math.round(performance.now()-a.t);S.tardIds=S.tardIds||{};S.tardIds[a.id]=Math.max(S.tardIds[a.id]|0,ret9); /* (2026-11-10) qui part en retard, et de combien (ms) : `CCSON.etat().tardIds` — la liste à préchauffer */if(buf&&ret9<TARD){S.tard++;try{play(a.id,a.o);}catch(e){}}else S.perdus++;} // le son demandé part, un peu tard — ou se tait
+        const a=S.att[cle];if(a){delete S.att[cle];const ret9=Math.round(performance.now()-a.t);S.tardIds=S.tardIds||{};S.tardIds[a.id]=Math.max(S.tardIds[a.id]|0,ret9); /* (2026-11-10) qui part en retard, et de combien (ms) : `CCSON.etat().tardIds` — la liste à préchauffer */const du9=(a.o&&a.o.t>0?a.o.t*1000:0);if(buf&&ret9<TARD+du9){S.tard++;try{play(a.id,du9?Object.assign({},a.o,{t:Math.max(0,du9-ret9)/1000}):a.o);}catch(e){}}else S.perdus++;} /* (2026-12-24) un son programmé pour plus tard (o.t) a jusqu'à SON heure pour être prêt, et part à son heure */ // le son demandé part, un peu tard — ou se tait
         suivant();});
     }
   };
   S.demande=function(cle){if(!DEMANDE||S.buf[cle]||S.enFile[cle]||!B.d[cle])return false;S.enFile[cle]=1;file.push(cle);suivant();return true;};
+  /* (2026-12-24, passe de sortie) UN SON PRÉCHAUFFÉ, JOUÉ AVANT LA FIN DE SON DÉCODAGE, ÉTAIT PERDU : `demande` répondait « déjà en file », play() n'inscrivait donc personne à l'attente, et le son se
+     taisait alors qu'il était prêt 20 à 80 ms plus tard (vu à la sonde : les trois voitures des coffres se garaient en silence à la première ouverture ; tout son joué juste après sa chauffe était dans
+     ce cas). `presse` : la clé est en file ou en décodage → vrai, et elle passe DEVANT les autres. `?sans=sonpresse` : comme avant. */
+  const PRESSE=!/[?&]sans=[^&]*sonpresse/.test(location.search);
+  S.presse=function(cle){if(S.demande(cle))return true;if(!PRESSE||!S.enFile[cle])return false;const k=file.indexOf(cle);if(k>0){file.splice(k,1);file.unshift(cle);}return true;};
   /* (2026-11-07, chasse SONDE-N01) LA CHAUFFE : le jeu annonce les sons dont une course va avoir besoin (le départ, le nitro, les pouvoirs, la frénésie,
      l'explosion…) : ils passent en tête de file AVANT leur premier play(), au lieu de partir « tardifs » (23 ms à 2,7 s mesurés à la sonde) ou de se taire.
      fixe : gardés comme `pre:1` (jamais évincés). Un id inconnu est ignoré. Rend le nombre de tampons mis en file. */
@@ -239,7 +244,7 @@ function play(id,o){
   let v=0;if(o.var!=null)v=Math.max(0,Math.min(f.v-1,o.var|0));else if(f.v>1){v=Math.floor(Math.random()*f.v);if(v===S.dern[id])v=(v+1)%f.v;}
   let cle=id+'#'+v+'#'+base,ab=S.buf[cle];
   if(!ab){const voulu=cle;for(let k=0;k<f.v&&!ab;k++){cle=id+'#'+k+'#'+base;ab=S.buf[cle];}
-    if(!ab){if(S.demande&&S.demande(voulu)&&!o.loop)S.att[voulu]={id:id,o:o,t:performance.now()};return null;}} /* (2026-11-05, DEBUG-TOTAL, preuve-boucle-tardive.cjs) PAS de départ en retard pour une BOUCLE : l'appelant a reçu null, il n'aurait aucune poignée pour l'arrêter (le slide qui frotte pour toujours, les rouleaux du Final Spin) — le décodage est lancé quand même, l'appel suivant (tick, chien de garde) la trouvera prête */ // pas encore décodé : demandé en priorité, il partira s'il arrive à temps (LES SONS À LA DEMANDE) ; sinon on se tait plutôt que d'attendre
+    if(!ab){if(S.presse&&S.presse(voulu)&&!o.loop)S.att[voulu]={id:id,o:o,t:performance.now()};return null;}} /* (2026-11-05, DEBUG-TOTAL, preuve-boucle-tardive.cjs) PAS de départ en retard pour une BOUCLE : l'appelant a reçu null, il n'aurait aucune poignée pour l'arrêter (le slide qui frotte pour toujours, les rouleaux du Final Spin) — le décodage est lancé quand même, l'appel suivant (tick, chien de garde) la trouvera prête */ // pas encore décodé : demandé en priorité, il partira s'il arrive à temps (LES SONS À LA DEMANDE) ; sinon on se tait plutôt que d'attendre
   /* (2026-11-08, vitesse-fluide : « le son coûte +4 à +10 ms de processeur par image ») LA POLYPHONIE SOUS LA CHALEUR : `G.__ccPoly` est posé par le gouverneur thermique du jeu (moteur/gouverneur-paliers.js : `on` seulement en course,
      au palier 2 ou plus, sur téléphone récent ; `?mob_poly=0` = jamais). Allumé : un son de moins de `min` secondes (hors boucle, hors `force`) est IGNORÉ, et la polyphonie de chaque son est ramenée à `k` fois son `max` (au moins 1) —
      les plus anciennes voix s'effacent comme d'habitude. Éteint ou absent (ordinateur, froid, hors course) : le code d'avant, ligne pour ligne. */

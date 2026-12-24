@@ -173,7 +173,7 @@ const HUD_CALME={ok:HUD_CALME_CODE&&!/[?&]sans=[^&]*hudcalme/.test(location.sear
    · LE VOLANT (stSet, à chaque touchmove — moteur/mobile-tactile.js) : la transformation du bouton et --sl/--sr/--su/--sd ne s'écrivent que si elles changent. */
 const JSI={ok:!/[?&]sans=[^&]*jsimage/.test(location.search)};
 /* (2026-11-15, Sacha : « en HUD calme les fruits ARRÊTENT D'APPARAÎTRE, mais ceux qui sont déjà là, tu les ramasses ») LA GARDE DU CALME (?sans=calmegarde = comme avant : tout s'efface).
-   Concerne les objets que le calme cachait : les FRUITS de nitro (p.nitro, file de la ligne parfaite comprise), les POUVOIRS (p.pow) et les JETONS du final spin (p.spin) ; les pièces n'ont jamais été cachées.
+   Concerne les objets que le calme cachait : les FRUITS de nitro (p.nitro, file de la ligne parfaite comprise), les POUVOIRS (p.pow) et les CLÉS des coffres (p.cle) ; les pièces n'ont jamais été cachées.
    · à l'entrée du calme, ce qui est déjà dans le couloir de vue (boucle-4-effets.js) est photographié (p.cok = CALG.id) : cela RESTE et se ramasse normalement ;
    · pendant le calme, rien d'autre n'entre dans le couloir (ni ce qui arrive de l'horizon, ni ce qu'un portail vient de poser) ;
    · CALG.was suit le calme tel que la boucle des objets l'a vu (le ramassage peut passer avant elle dans l'image : rien ne surgit entre les deux) ; une partie neuve le remet à zéro (spawnPickups).
@@ -184,8 +184,8 @@ const JSI={ok:!/[?&]sans=[^&]*jsimage/.test(location.search)};
 const CALG={ok:!/[?&]sans=[^&]*calmegarde/.test(location.search),on:false,id:0,was:false,sortie:false,vus:0,caches:0,neufs:0,perdus:0,pres:0,ret:{f0:0,f1:0,p0:0,p1:0}};
 function CALG_PRES(){return Math.min(150,Math.max(60,.5*Math.abs(vA)));}
 function calgRaz(){CALG.on=false;CALG.was=false;}
-function calmeCache(p){return CALG.ok&&!!(p.nitro||p.pow||p.spin)&&(!!p.cgo||(CALG.was&&p.cok!==CALG.id));}
-window.dbgCalmeGarde=function(){let dev=0,cach=0,loin=0,pro=null;for(const p of pickups){if(p.taken||!(p.nitro||p.pow||p.spin)||p.face!==1)continue;const d9=p.s-s;if(d9<0||d9>700)continue;if(calmeCache(p)){cach++;if(d9>CALG_PRES())loin++;}else{dev++;if(pro==null||d9<pro)pro=d9;}}return {ok:CALG.ok,calme:HUD_CALME.on,garde:CALG.on,pres:CALG.pres,ret:CALG.ret,id:CALG.id,vus:CALG.vus,neufs:CALG.neufs,perdus:CALG.perdus,devantVisibles:dev,devantCaches:cach,cachesLoin:loin,prochainVu:pro==null?null:Math.round(pro),zones:runStats.zones|0,vA:Math.round(Math.abs(vA))};};
+function calmeCache(p){return CALG.ok&&!!(p.nitro||p.pow||p.cle)&&(!!p.cgo||(CALG.was&&p.cok!==CALG.id));}
+window.dbgCalmeGarde=function(){let dev=0,cach=0,loin=0,pro=null;for(const p of pickups){if(p.taken||!(p.nitro||p.pow||p.cle)||p.face!==1)continue;const d9=p.s-s;if(d9<0||d9>700)continue;if(calmeCache(p)){cach++;if(d9>CALG_PRES())loin++;}else{dev++;if(pro==null||d9<pro)pro=d9;}}return {ok:CALG.ok,calme:HUD_CALME.on,garde:CALG.on,pres:CALG.pres,ret:CALG.ret,id:CALG.id,vus:CALG.vus,neufs:CALG.neufs,perdus:CALG.perdus,devantVisibles:dev,devantCaches:cach,cachesLoin:loin,prochainVu:pro==null?null:Math.round(pro),zones:runStats.zones|0,vA:Math.round(Math.abs(vA))};};
 /* banc (outils/banc-hud/calme-garde.cjs) : dbgCalmeSuivi('pose',k,nom,ds) pose le pouvoir k à ds m et le suit sous `nom` ; ('fruit',nom) suit le premier fruit de la route devant (40-400 m) ; ('pause') bascule la pause ; ('oublie') vide la liste suivie ; ('etat') l'état des objets suivis */
 const CALG_S={};
 window.dbgCalmeSuivi=function(op,a,b,c){

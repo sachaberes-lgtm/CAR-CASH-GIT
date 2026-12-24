@@ -229,6 +229,7 @@ function cuireBrut(id,variante,sr,tel,base){
      jusqu'à 0,016 sur ui.erreur / ui.refus) — un « pop » à l'attaque et à la fin, et du grave inutile qui pompe le compresseur.
      Passe-haut 18 Hz sur tout (circulaire pour une boucle). */
   if(b.boucle)hpCirc(b,18);else filtre(b,'hp',18,.7071);
+  if(TELEPHONE[id]&&!b.boucle)renfort(b,TELEPHONE[id]);
   // normalisation : sonie de référence + le niveau de la fiche
   const L=sonie(b);if(isFinite(L)&&L>-90)gainT(b,Math.pow(10,(REF-L)/20));
   /* crête plafonnée à −2 dBFS (et non −1) : décodé, le MP3 DÉPASSE la crête d'origine sur les attaques sèches (nitro.vide et ui.appui
@@ -237,6 +238,24 @@ function cuireBrut(id,variante,sr,tel,base){
   // fondu de sortie de 6 ms : jamais de clic en fin de tampon (sauf une boucle : sa fin EST son début)
   if(!b.boucle)fondu(b,.006);
   return b;
+}
+/* ===== LE GRAVE QU'UN TÉLÉPHONE PEUT RENDRE (24/12/2026, passe de sortie) =====
+   MESURÉ (outils/banc-son/telephone.cjs : chaque son au casque, puis à travers un haut-parleur d'iPhone, qui ne rend presque rien sous 200 Hz) : une vingtaine de grands moments
+   perdaient 7 à 14 dB sans casque — l'explosion d'un pilote au couperet (−41 au lieu de −27), le choc entre deux voitures (−40), le tampon « À TOI ! » (−41), la bannière du verdict (−39).
+   Ils ne manquaient pas de volume, ils n'existaient que dans le grave. Le remède est celui des petites enceintes : on fabrique les harmoniques de ce grave (la bande sous 230 Hz, saturée ;
+   on n'en garde que ce qui dépasse 230 Hz) et l'oreille rebâtit la fondamentale absente. `TELEPHONE[id]` = la perte admise, en dB ; le dosage est cherché tout seul, la sonie au casque
+   ne change pas (le son est normalisé après). Les ambiances discrètes n'y sont pas, exprès. */
+const TELEPHONE={'explosion.loin':5,'cratere':5,'tonnerre':6,'pose.choc':4.5,'pose.lourde':4.5,'pose.travers':4.5,'ui.tampon':4.5,'ui.banniere':4,'ui.danger':4,'rival.boum':4.5,'triade.meurt':5,'pwr.n':4,'mort.police':4.5,'mort.air':4.5,
+  'orbite.sort':5,'riche.coup':4.5,'nuage.defonce':4.5,'explosion':5,'frenesie.entre':4.5,'garage.lacher':4.5,'flaque.huile':4.5,'banq.plouf':5,'depart.logo':4,'coffre.arrive':4.5};
+function renfort(b,cible){
+  const cop=function(x){return {L:x.L.slice(),R:x.R?x.R.slice():null,n:x.n,sr:x.sr,dur:x.dur};},h=cop(b);
+  filtre(h,'lp',230,.7071);filtre(h,'lp',230,.7071);const m=crete(h);if(!(m>1e-6))return;
+  for(const c of [h.L,h.R])if(c)for(let i=0;i<b.n;i++)c[i]=(Math.tanh(3.2*c[i]/m+.35)-Math.tanh(.35))*m;
+  filtre(h,'hp',230,.7071);filtre(h,'hp',230,.7071);filtre(h,'lp',1500,.7071);
+  const mele=function(g){const x=cop(b);for(const k of ['L','R'])if(x[k])for(let i=0;i<b.n;i++)x[k][i]+=h[k][i]*g;return x;},
+    perte=function(x){const t=cop(x);filtre(t,'hp',210,.7071);filtre(t,'hp',210,.7071);return sonie(x)-sonie(t);};
+  let g=0;for(let q=.25;q<=8;q*=1.25){g=q;if(perte(mele(q))<=cible)break;}
+  if(perte(b)<=cible)return;const x=mele(g);b.L=x.L;b.R=x.R;
 }
 G.CCSON_cuireBrut=cuireBrut;G.CCSON_sonie=sonie;G.CCSON_crete=crete;
 
@@ -537,6 +556,16 @@ D('singe.troupe',{fam:'figures',bus:'amb',dur:1.05,st:1,db:-6,max:1,cd:1,dit:'un
   r:function(b,R,o){for(let k=0;k<5;k++){const t=k*.09+R()*.05,f=330+R()*200,pan=(k-2)*.38;hou(b,R,t,f,.7,pan,.22);hou(b,R,t+.22,f*1.12,.6,pan,.2);if(k%2===0&&k<4)hou(b,R,t+.42,f*.95,.45,pan,.2);}
     for(let k=0;k<7;k++)haha(b,R,.42+k*.06+R()*.03,.33,R()*1.6-.8);
     for(let k=0;k<2;k++)osc(b,{f:1300+k*350,f1:2500+k*500,g:.14,w:'saw',t0:.3+k*.25,a:.012,h:.04,d:.16,v:.13,pan:k?.5:-.5,vib:[22,.03],fm:{r:1.5,i:1.2,d:.1},flt:['bp',2400,2800,.2,1.4]});}});
+/* (24/12/2026) LES DEUX SONS DU SINGE DE JADE : le jeu les appelait depuis octobre (« son à faire : nom posé »), la banque ne les avait pas — il faisait coucou et sautait en silence. */
+D('singe.coucou',{fam:'figures',bus:'amb',dur:.8,st:1,v:2,db:-2,max:1,cd:2,dit:'le singe de JADE te voit : « hou ? hou-hou ! » (un seul, rond et curieux)',
+  r:function(b,R,o){const f=o.v?372:336;hou(b,R,0,f,.55,-.12,.15);hou(b,R,.23,f*1.16,.7,.05,.14);hou(b,R,.4,f*1.3,.8,.12,.24);}});
+D('singe.saut',{fam:'figures',bus:'amb',dur:.75,st:1,v:2,db:0,max:2,cd:.3,dit:'le singe de JADE saute par-dessus la route : un cri qui monte, l’air qu’il fend',
+  r:function(b,R,o){const f=430+o.v*46;osc(b,{f:f,f1:f*1.85,g:.2,gc:.7,w:'saw',t0:0,a:.018,h:.12,d:.16,v:.34,vib:[17,.03],flt:['bp',f*2.6,f*4.2,.2,1.4]});osc(b,{f:f,f1:f*1.85,g:.2,gc:.7,t0:0,a:.018,h:.12,d:.16,v:.3,vib:[17,.03]});
+    haha(b,R,.3,.24,.1);haha(b,R,.38,.2,.2);wouom(b,R,.05,.55,260,1100,.34,-.5,.5);}});
+D('fruit.ailes',{fam:'fruits',bus:'fx',dur:1,st:1,key:1,db:+2,max:1,cd:.5,grp:'r',prio:4,dit:'LE RAISIN : la première jauge est vide, les ailes éclatent en plumes et te relancent (le souffle qui rattrape, le froissement, la note du sursis)',
+  r:function(b,R,o){doum(b,R,0,.75,108,48,.26,{corps:.08,fc:520,sat:2.2,lp:1300,toc:0});wouom(b,R,0,.5,240,1500,.5,-.35,.35);
+    for(let k=0;k<12;k++)bruit(b,{c:'r',t0:.03+k*.036+R()*.012,a:.008,d:.05,v:.2*(1-k*.06),ft:'bp',f:1500+R()*1500,q:1.1,pan:R()*1.6-.8},R);
+    marimba(b,R,nE(7),.1,.34,.4);marimba(b,R,nE(12),.19,.42,.55);basse(b,R,nE(-12),.19,.22,.4,0,.8);}});
 D('fig.bump',{fam:'figures',dur:.7,key:1,db:0,max:2,cd:.06,pre:1,bases:[0,12],grp:'r',prio:1,dit:'BUMP : la dalle qui rebondit (ressort caoutchouc) + la note (st)',
   r:function(b,R,o){osc(b,{f:220,f1:150,g:.25,t0:0,a:.002,d:.35,v:.4,vib:[22,.12]});clic(b,{t0:0,f:1500,d:.01,v:.3},R);pluck(b,R,nE(o.base),.02,.45,.4,.9);doum(b,R,0,.45,80,50,.2,{toc:0});}}); // (2026-10-15, Sacha : « plus de sons graves ») la note une octave plus bas, un doum sous le caoutchouc
 D('air.regain',{fam:'figures',dur:.4,key:1,db:-5,max:2,cd:.15,dit:'le chrono d’airtime se RECHARGE (nuage, bump) : un « whoop » qui remonte',
@@ -687,65 +716,78 @@ D('fig.slide.fin',{fam:'figures',bus:'fx',dur:.8,st:1,db:-6,max:1,cd:.15,dit:'le
 D('fig.slide.paye',{fam:'figures',dur:.7,key:1,db:-2,max:1,cd:.2,pre:1,dit:'le SLIDE est payé : un tchak doux + une clochette (l’aura encaissée)',
   r:function(b,R,o){bruit(b,{c:'b',t0:0,a:.0006,d:.03,v:.3,ft:'bp',f:1500,q:1},R);clic(b,{t0:0,f:2400,d:.004,v:.16},R);
     cloche(b,{f:nE(12),r:[1,2,2.76],m:[1,.25,.12],d:[.45,.18,.08],t0:.012,v:.24},R);doum(b,R,0,.35,84,52,.16,{toc:0});}}); // (2026-10-15) la clochette mi7 → mi5, sans poussière, un petit doum
-/* (2026-10-14, session SON ; la machine : IDEE) LE FINAL SPIN A SES SONS — une machine du FINAL SPIN d'ARCADE. Elle empruntait ceux du jeu
-   (ui.compteur pour les rouleaux, arret.tic, argent.*, fig.enorme) : ils disaient « menu » ou « course », pas « machine ». Ici, du
-   MÉCANIQUE : le levier qui descend sur son cliquet et claque en butée, le cran de chaque symbole qui passe (le cliquetis ralentit
-   avec les rouleaux, tout seul : un cran par symbole), le TCHONK du rouleau qui se verrouille (une note qui monte d'un rouleau à
-   l'autre), le tintement des pièces du compteur, deux gains, et le 777 : la sonnette d'alarme, la fanfare, la cascade de pièces. */
-D('spin.levier',{fam:'spin',bus:'fx',dur:.7,st:1,db:+1,max:1,cd:.2,dit:'FINAL SPIN : le LEVIER — il descend sur son cliquet (trois crans), claque en butée, le ressort vibre',
-  r:function(b,R,o){for(let k=0;k<3;k++){clic(b,{t0:k*.045,f:2600-k*300,d:.004,v:.3},R);bruit(b,{c:'b',t0:k*.045,a:.0005,d:.02,v:.18,ft:'bp',f:1700,q:2},R);}
-    coup(b,R,o,.15,.6,1100,150,60,.22);tole(b,R,.152,620,.12,.25);osc(b,{f:92,w:'tri',t0:.16,a:.003,d:.35,v:.12,vib:[11,.06]});}});
-D('spin.cran',{fam:'spin',bus:'fx',dur:.12,db:-4,max:4,cd:.03,v:2,dit:'FINAL SPIN : un CRAN de rouleau (un symbole qui passe) — le cliquetis ralentit avec les rouleaux',
-  r:function(b,R,o){clic(b,{t0:0,f:o.v?2900:2500,d:.003,v:.35},R);bruit(b,{c:'b',t0:0,a:.0004,d:.016,v:.25,ft:'bp',f:o.v?2100:1800,q:2.4},R);
-    osc(b,{f:o.v?760:690,w:'sin',t0:0,a:.0005,d:.03,v:.08});}});
-D('spin.arret',{fam:'spin',bus:'fx',dur:.6,key:1,db:+1,max:3,cd:.04,pre:1,dit:'FINAL SPIN : un rouleau se VERROUILLE — tchonk (le choc, le loquet de métal) + sa note (qui monte d’un rouleau à l’autre : st)',
+/* ================================ LES TROIS COFFRES (24/12/2026, Sacha : « fais tout le sound design autour de ce truc ») ================
+   Un garage la nuit : du MÉTAL, de l'AIR et du GRAVE ; l'argent garde ses pièces, et les cloches n'arrivent qu'avec un vrai lot. Un son par geste, dans l'ordre de l'écran :
+   les trois voitures se garent (arrive : 0 tacot · 1 berline · 2 bolide) → on en touche une (choisit) → la clé vole (cle), tourne, CLAC (serrure) → on force trois fois (force, plus
+   lourd à chaque coup, sous une tension qui monte) → le couvercle saute (eclot) et le lot dit son nom : sac · coeur · boost · encore · epique · rien → les deux autres (autres) → ferme.
+   ⚠ RIEN n'annonce le lot avant l'ouverture : la tension et les trois coups sont les MÊMES quel que soit le contenu. Et « rien » n'est jamais une moquerie : une pièce qui tourne au sol.
+   (Remplacent les 13 sons `spin.*` de l'ancienne machine, effacés avec elle.) */
+function verrou(b,R,o,t,v){clic(b,{t0:t,f:3600,d:.003,v:v*.6},R);bruit(b,{c:'b',t0:t,a:.0004,d:.03,v:v*.4,ft:'bp',f:2100,q:1.6},R);doum(b,R,t+.008,v*.7,96,54,.2,{corps:.05,fc:620,sat:2.6,lp:2200,toc:1500,vt:.4});tole(b,R,t+.008,430,v*.18,.16);} // un pêne qui claque : le K sec, la masse, la tôle
+D('coffre.arrive',{fam:'coffres',bus:'fx',dur:.85,st:1,v:3,db:-5,max:3,cd:.05,rj:.01,dit:'COFFRES : une voiture vient se garer — 0 le tacot (il tousse, il grince) · 1 la berline (elle glisse) · 2 le bolide (il gronde)',
+  r:function(b,R,o){
+    if(o.v===0){for(let k=0;k<7;k++){const t=k*.062*(1+k*.05);doum(b,R,t,.34*(1-k*.09),92-k*3,60,.07,{corps:.03,fc:520,sat:2.6,lp:1100,toc:0});if(k%3===1)bruit(b,{c:'n',t0:t+.02,a:.002,d:.04,v:.16,ft:'bp',f:900,q:.9},R);}
+      osc(b,{f:1180,f1:930,g:.16,w:'tri',t0:.36,a:.03,d:.13,v:.05,vib:[31,.02]});tole(b,R,.53,360,.13,.16);doum(b,R,.53,.28,84,52,.14,{corps:.05,fc:420,sat:2,lp:900,toc:0});}
+    else if(o.v===1){wouom(b,R,0,.55,220,620,.42,-.2,.1);osc(b,{f:118,f1:74,g:.45,w:'tri',t0:0,a:.05,h:.2,d:.3,v:.2});bruit(b,{c:'r',t0:.3,a:.05,d:.2,v:.12,ft:'bp',f:1500,f1:700,g:.2,q:1},R);doum(b,R,.52,.26,78,50,.16,{corps:.06,fc:380,sat:1.8,lp:800,toc:0});}
+    else{osc(b,{f:96,f1:58,g:.5,w:'saw',t0:0,a:.03,h:.22,d:.3,v:.24,flt:['lp',900,240,.5,1.1]});osc(b,{f:97.4,f1:58.6,g:.5,w:'saw',t0:0,a:.03,h:.22,d:.3,v:.2,flt:['lp',1200,300,.5,1],pan:.3});wouom(b,R,0,.6,180,900,.34,.3,-.2);
+      doum(b,R,.5,.4,88,46,.2,{corps:.06,fc:500,sat:2.4,lp:1200,toc:0});crepite(b,R,.56,.16,4,.18,300,900);}}});
+D('coffre.choisit',{fam:'coffres',bus:'fx',dur:.5,st:1,db:-2,max:1,cd:.15,dit:'COFFRES : la voiture choisie s’avance — une poussée d’air grave, la masse qui se pose',
+  r:function(b,R,o){clic(b,{t0:0,f:2400,d:.004,v:.3},R);wouom(b,R,0,.34,160,760,.5,-.25,.25);doum(b,R,.25,.5,104,52,.2,{corps:.07,fc:520,sat:2.3,lp:1300,toc:900,vt:.25});}});
+D('coffre.cle',{fam:'coffres',bus:'fx',dur:.62,st:1,key:1,db:-3,max:1,cd:.2,dit:'COFFRES : la clé vole du tableau à la serrure — elle fend l’air, l’anneau tinte',
+  r:function(b,R,o){bruit(b,{c:'r',t0:0,a:.22,d:.26,v:.34,ft:'bp',f:500,f1:2300,g:.4,q:1.3,pan:.5,pan1:0},R);
+    [0,.075,.17,.29,.4].forEach(function(t,i){cloche(b,{f:nE([19,16,21,19,24][i]),r:[1,2.32,4.25],m:[1,.45,.18],d:[.09,.05,.03],t0:t,v:.13+.02*i,pan:.5-i*.12,jit:.008},R);});
+    clic(b,{t0:.545,f:3000,d:.004,v:.35},R);}});
+D('coffre.serrure',{fam:'coffres',bus:'fx',dur:.72,st:1,db:+2,max:1,cd:.2,dit:'COFFRES : la serrure — la clé entre (trois goupilles), tourne sur son cliquet, et CLAC, le verrou lâche',
+  r:function(b,R,o){for(let k=0;k<3;k++){clic(b,{t0:k*.032,f:3300+k*350,d:.0025,v:.3},R);bruit(b,{c:'b',t0:k*.032,a:.0003,d:.012,v:.2,ft:'bp',f:2700,q:2.2},R);}
+    for(let k=0;k<5;k++){const t=.13+k*.03;clic(b,{t0:t,f:2300-k*120,d:.003,v:.16+k*.03,ft:'bp'},R);osc(b,{f:300+k*26,w:'tri',t0:t,a:.001,d:.022,v:.09});}
+    verrou(b,R,o,.3,.95);tole(b,R,.312,880,.1,.2);}});
+D('coffre.tension',{fam:'coffres',bus:'fx',dur:3,st:1,key:1,db:-9,max:1,cd:.4,dit:'COFFRES : la tension pendant qu’on force — un cœur grave qui accélère, une note qui monte et n’arrive pas ; coupée net à l’ouverture',
+  r:function(b,R,o){let t=0,k=0;while(t<2.75){const g=t/2.75;doum(b,R,t,.34+.22*g,70+18*g,48,.16,{corps:.03,fc:360,sat:2,lp:800,toc:0,pan:k%2?.15:-.15});t+=.34-.2*g;k++;}
+    osc(b,{f:nE(-24),f1:nE(-12),g:2.8,gc:1.3,w:'saw',t0:0,a:.5,h:2,d:.4,v:.2,flt:['lp',220,1300,2.7,1]});osc(b,{f:nE(-24)*1.006,f1:nE(-12)*1.006,g:2.8,gc:1.3,w:'saw',t0:0,a:.5,h:2,d:.4,v:.16,flt:['lp',220,1300,2.7,1],pan:.4});
+    bruit(b,{c:'r',t0:.2,a:1.9,d:.7,v:.12,ft:'bp',f:500,f1:2600,g:2.6,gc:1.4,q:1.2,pan:-.4,pan1:.4},R);}});
+D('coffre.force',{fam:'coffres',bus:'fx',dur:.6,st:1,v:3,db:+1,max:2,cd:.06,rj:.006,dit:'COFFRES : on force le couvercle — trois coups, chacun plus lourd et plus haut que le précédent (0 · 1 · 2)',
+  r:function(b,R,o){const k=o.v;doum(b,R,0,.62+k*.13,92+k*12,46+k*3,.22+k*.04,{corps:.07,fc:620+k*160,sat:2.4+k*.4,lp:1700+k*350,toc:1300,vt:.45});
+    tole(b,R,.004,300+k*62,.24+k*.05,.24+k*.05);tole(b,R,.05,760+k*120,.07+k*.03,.12);
+    osc(b,{f:250+k*60,f1:380+k*110,g:.14,w:'saw',t0:.03,a:.02,d:.14,v:.045+k*.012,vib:[37,.03],flt:['bp',900+k*250,1500+k*300,.14,2.2]}); /* la tôle qui grince en se tordant */
+    crepite(b,R,.03,.18,4+k*3,.16,500,1900);}});
+D('coffre.eclot',{fam:'coffres',bus:'fx',dur:.95,st:1,db:+4,max:1,cd:.3,dit:'COFFRES : le couvercle SAUTE — le verrou cède, l’air s’engouffre, la lumière sort, le couvercle bat en butée',
+  r:function(b,R,o){verrou(b,R,o,0,1);doum(b,R,.01,.9,118,44,.36,{corps:.1,fc:700,sat:2.8,lp:1900,toc:1100,vt:.3});
+    bruit(b,{c:'r',t0:.01,a:.12,d:.42,v:.42,ft:'bp',f:420,f1:3600,g:.26,gc:.6,q:.9,pan:-.5,pan1:.5},R);tole(b,R,.2,250,.2,.3);tole(b,R,.27,264,.09,.2);bruit(b,{c:'b',t0:.1,a:.05,d:.5,v:.07,ft:'hp',f:6000},R);}});
+D('coffre.sac',{fam:'coffres',dur:2.1,st:1,key:1,v:3,db:+2,max:1,cd:.3,dit:'COFFRES : un sac d’argent — 0 petit (trois notes, une poignée de pièces) · 1 le vert (l’arpège monte plus haut) · 2 le GROS (l’accord cuivré, la cascade)',
+  r:function(b,R,o){const N=[[0,4,7],[0,4,7,12,16],[0,4,7,12,16,19,24]][o.v];doum(b,R,0,[.35,.45,.6][o.v],98,50,.24,{corps:.06,fc:420,sat:2,lp:1000,toc:0});
+    N.forEach(function(st,i){marimba(b,R,nE(st+(o.v?0:0)+12),i*.066,.36,.42);basse(b,R,nE(st-12),i*.066,.14,.3,(i%2?.2:-.2),.7);});
+    pieces(b,R,.1,[.45,.8,1.35][o.v],[6,12,26][o.v],.2);if(o.v)stab(b,R,o.v===2?[0,7,12,16]:[7,12,16],N.length*.066,.08,o.v===2?1:.5,o.v===2?.42:.26,1);
+    if(o.v===2){grave(b,o,.44,104,48,.18,.5,.45);scintille(b,R,.5,1,12,.07,33,46);}}});
+D('coffre.coeur',{fam:'coffres',dur:1.7,st:1,key:1,db:+3,max:1,cd:.4,dit:'COFFRES : le CŒUR (une seconde chance) — il bat deux fois, puis l’accord chaud s’ouvre : tu repars',
+  r:function(b,R,o){for(const [t,v] of [[0,.8],[.17,.55],[.62,.95],[.79,.65]])doum(b,R,t,v,86,46,.2,{corps:.05,fc:380,sat:2.1,lp:900,toc:0});
+    nappe(b,R,[0,4,7,12],.1,.5,.25,.7,.3,1900);[12,16,19,24].forEach(function(st,i){marimba(b,R,nE(st),.62+i*.075,.34,.5);});stab(b,R,[12,16,19],.95,.08,.6,.2,.9);scintille(b,R,.95,.5,7,.06,31,43);}});
+D('coffre.boost',{fam:'coffres',dur:1.3,st:1,key:1,db:+2,max:1,cd:.4,dit:'COFFRES : l’ÉCLAIR (départ boosté) — l’arc électrique claque, le turbo prend ses tours, l’accord',
+  r:function(b,R,o){clic(b,{t0:0,f:5200,d:.004,v:.5},R);for(let k=0;k<9;k++)bruit(b,{c:'b',t0:k*.022+R()*.012,a:.0004,d:.016+R()*.02,v:.32*(1-k*.08),ft:'bp',f:1900+R()*2600,q:1.4,pan:R()*1.2-.6},R);
+    osc(b,{f:nE(-12),f1:nE(12),g:.5,gc:.8,w:'saw',t0:.06,a:.05,h:.32,d:.22,v:.2,flt:['lp',500,3600,.5,1.1]});osc(b,{f:nE(-12)*1.008,f1:nE(12)*1.008,g:.5,gc:.8,w:'saw',t0:.06,a:.05,h:.32,d:.22,v:.15,flt:['lp',500,3600,.5,1.1],pan:.4});
+    doum(b,R,.55,.7,108,50,.26,{corps:.06,fc:560,sat:2.5,lp:1400,toc:900,vt:.2});stab(b,R,[0,7,12,19],.55,.09,.55,.36,1.1);}});
+D('coffre.encore',{fam:'coffres',dur:1.1,st:1,key:1,db:+1,max:1,cd:.4,dit:'COFFRES : UNE CLÉ de plus — elle tinte en tournant sur son anneau, deux notes qui disent « encore »',
+  r:function(b,R,o){[0,.06,.13,.21,.3].forEach(function(t,i){cloche(b,{f:nE([21,24,19,24,26][i]),r:[1,2.32,4.25,6.1],m:[1,.5,.22,.1],d:[.22,.12,.06,.04],t0:t,v:.2,pan:-.3+i*.15,jit:.006},R);});
+    marimba(b,R,nE(7),.3,.42,.4);marimba(b,R,nE(12),.42,.5,.55);basse(b,R,nE(-12),.42,.26,.45,0,.8);verrou(b,R,o,.42,.3);}});
+D('coffre.epique',{fam:'coffres',dur:3.4,st:1,key:1,db:+5,max:1,cd:1,dit:'COFFRES : LA VOITURE ÉPIQUE — le moteur s’éveille et monte dans les tours, la fanfare ta-ta-TAAA, la cascade d’or',
+  r:function(b,R,o){for(const [f,p] of [[1,-.3],[1.007,.3]])osc(b,{f:52*f,f1:178*f,g:.62,gc:1.2,w:'saw',t0:0,a:.05,h:.45,d:.5,v:.34,pan:p,flt:['lp',420,2400,.6,1.2]});
+    bruit(b,{c:'n',t0:0,a:.4,d:.5,v:.3,ft:'lp',f:260,f1:1500,g:.6},R);stab(b,R,[0,4,7],.36,.05,.14,.34,1);stab(b,R,[0,4,7],.54,.05,.14,.36,1);
+    doum(b,R,.72,1,112,44,.42,{corps:.1,fc:640,sat:2.6,lp:1500,toc:900,vt:.2});stab(b,R,[0,7,12,16,19],.72,.5,1.5,.5,1.3);nappe(b,R,[0,7,12,16],.72,.2,.9,1.2,.24,2200);
+    grave(b,o,.72,98,41,.3,.8,.5);pieces(b,R,.8,1.9,34,.2);scintille(b,R,1,1.6,16,.08,33,48);}});
+D('coffre.rien',{fam:'coffres',dur:1.15,key:1,db:-4,max:1,cd:.4,dit:'COFFRES : LA PETITE MONNAIE — une seule pièce tombe au fond, tourne sur sa tranche et se couche (tendre, jamais moqueur)',
+  r:function(b,R,o){cloche(b,{f:nE(12),r:[1,2.01,3.01,5.43],m:[1,.35,.15,.1],d:[.35,.16,.08,.04],t0:0,v:.4,jit:.004},R);clic(b,{t0:0,f:3600,d:.003,v:.3},R);
+    let t=.2,p=.13;for(let k=0;k<13;k++){cloche(b,{f:nE(7)*(1+k*.006),r:[1,2.32],m:[1,.3],d:[.05,.03],t0:t,v:.17*(1-k*.055),jit:.01},R);clic(b,{t0:t,f:2600,d:.002,v:.09*(1-k*.05)},R);t+=p;p*=.8;}
+    doum(b,R,t+.01,.22,120,80,.08,{corps:.03,fc:700,sat:1.6,lp:1500,toc:0});}});
+D('coffre.piece',{fam:'coffres',dur:.26,key:1,db:-7,max:4,cd:.05,v:3,dit:'une PIÈCE du compteur qui monte (les coffres, la série de sept jours)',
+  r:function(b,R,o){clic(b,{t0:0,f:4600,d:.0015,v:.28},R);cloche(b,{f:nE(12+[0,4,7][o.v]),r:[1,2.01,3.01,5.43],m:[1,.35,.15,.08],d:[.17,.08,.05,.03],t0:0,v:.32,jit:.004},R);}});
+D('coffre.autres',{fam:'coffres',bus:'fx',dur:.75,st:1,db:-3,max:1,cd:.3,dit:'COFFRES : les deux autres s’ouvrent à leur tour — deux loquets, à gauche puis à droite, deux souffles',
+  r:function(b,R,o){[[0,-.5],[.075,.5]].forEach(function(x){clic(b,{t0:x[0],f:3000,d:.003,v:.32,pan:x[1]},R);doum(b,R,x[0]+.006,.42,104,56,.18,{corps:.05,fc:560,sat:2.2,lp:1500,toc:0,pan:x[1]});
+      bruit(b,{c:'r',t0:x[0]+.01,a:.09,d:.24,v:.2,ft:'bp',f:420,f1:1900,g:.2,q:1,pan:x[1]},R);});}});
+D('coffre.ferme',{fam:'coffres',bus:'fx',dur:.6,st:1,db:-5,max:1,cd:.4,dit:'COFFRES : on referme — le couvercle retombe, la lumière du garage s’éteint',
+  r:function(b,R,o){bruit(b,{c:'r',t0:0,a:.05,d:.12,v:.2,ft:'bp',f:1500,f1:480,g:.14,q:1},R);verrou(b,R,o,.13,.6);wouom(b,R,.12,.4,480,130,.24,.2,-.2);clic(b,{t0:.44,f:2600,d:.002,v:.1},R);}});
+D('cle.prise',{fam:'coffres',dur:1,st:1,key:1,db:+1,max:1,cd:.3,dit:'UNE CLÉ ramassée sur la route — le trousseau attrapé au vol, et trois notes qu’aucune pièce ne joue',
+  r:function(b,R,o){doum(b,R,0,.5,108,56,.18,{corps:.05,fc:560,sat:2.2,lp:1400,toc:1000,vt:.25});[0,.045,.1].forEach(function(t,i){cloche(b,{f:nE([19,24,21][i]),r:[1,2.32,4.25,6.1],m:[1,.5,.22,.1],d:[.2,.1,.05,.03],t0:t,v:.18,pan:-.3+i*.3,jit:.006},R);});
+    [0,7,12].forEach(function(st,i){marimba(b,R,nE(st+7),.12+i*.085,.44,.42);basse(b,R,nE(st-5),.12+i*.085,.18,.3,0,.8);});scintille(b,R,.34,.35,4,.05,31,41);}});
+D('chance.eclat',{fam:'jeu',bus:'fx',dur:.6,key:1,db:+1,max:3,cd:.04,pre:1,dit:'SECONDE CHANCE : un éclat de la caisse se reverrouille — tchonk (le choc, le loquet de métal) + sa note, qui monte d’un éclat à l’autre (st)',
   r:function(b,R,o){coup(b,R,o,0,.55,700,170,72,.18);tole(b,R,.004,880,.1,.18);clic(b,{t0:.003,f:3400,d:.004,v:.25},R);marimba(b,R,nE(12),.01,.32,.3);}});
-D('spin.piece',{fam:'spin',dur:.3,key:1,db:-5,max:4,cd:.05,v:3,dit:'FINAL SPIN : une PIÈCE qui tombe dans le bac (le compteur du gain qui monte)',
-  r:function(b,R,o){clic(b,{t0:0,f:6200,d:.0015,v:.3},R);cloche(b,{f:nE(24+[0,4,7][o.v]),r:[1,2.01,3.01,5.43],m:[1,.35,.15,.1],d:[.2,.09,.05,.03],t0:0,v:.3,jit:.004},R);}});
-D('spin.gain',{fam:'spin',dur:1.4,st:1,key:1,db:+2,max:1,cd:.3,v:2,pre:1,dit:'FINAL SPIN : un GAIN — 0 petit (paire, consolation : trois notes et quelques pièces) · 1 BRELAN (l’arpège qui monte plus haut, plus de pièces)',
-  r:function(b,R,o){const N=o.v?[0,4,7,12,16]:[0,4,7];N.forEach(function(st,i){marimba(b,R,nE(12+st),i*.07,.36,.4);});
-    pieces(b,R,.1,o.v?.8:.4,o.v?12:5,.22);if(o.v){stab(b,R,[12,16,19],.36,.06,.45,.3,.9);scintille(b,R,.36,.6,8,.08,36,48);}}});
-D('spin.sept',{fam:'spin',dur:3.2,st:1,key:1,db:+5,max:1,cd:1,pre:1,dit:'FINAL SPIN : le 777 — la sonnette qui s’affole, la fanfare, la cascade de pièces',
-  r:function(b,R,o){for(let k=0;k<20;k++)cloche(b,{f:k%2?nE(31):nE(28),r:[1,2.76,5.4],m:[1,.3,.1],d:[.09,.05,.03],t0:k*.06,v:.2,pan:k%2?.4:-.4},R);
-    stab(b,R,[0,4,7,12],.05,.12,.7,.42,1);stab(b,R,[7,12,16,19],.42,.12,.9,.42,1);
-    pieces(b,R,.3,2.2,46,.3);scintille(b,R,.4,1.6,18,.09,36,50);grave(b,o,.05,110,55,.1,.4,.4);}});
-/* (2026-10-15 soir, Sacha : « rajouter des sons pour la machine du FINAL SPIN ») LA MACHINE VIT ENTRE SES COUPS. Elle avait son levier, ses crans,
-   ses arrêts, ses pièces et ses gains ; il lui manquait tout ce qui se passe AUTOUR : elle s'ALLUME (le relais, le néon qui chauffe, les
-   ampoules en chenillard), le JETON tombe dans la fente et roule dans la goulotte, le MOTEUR des rouleaux ronronne tant qu'ils tournent
-   (une boucle que le jeu ralentit avec eux), le CLIQUET du levier tiré au doigt, le SUSPENSE quand deux symboles sont déjà pareils (le
-   roulement qui accélère), le PRESQUE quand le 3e tombe à côté, et elle S'ÉTEINT. Mécanique et tonale (pentatonique de mi, key:1). */
-D('spin.ouvre',{fam:'spin',dur:1.3,st:1,key:1,db:-2,max:1,cd:.5,pre:1,dit:'FINAL SPIN : la machine S’ALLUME — le relais claque, le néon bourdonne et chauffe, les ampoules s’allument en chenillard (une gamme qui monte)',
-  r:function(b,R,o){clic(b,{t0:0,f:2200,d:.006,v:.3},R);coup(b,R,o,0,.35,700,120,70,.2);
-    osc(b,{f:98,w:'saw',t0:.02,a:.25,h:.3,d:.5,v:.05,flt:['lp',300,1400,.5,.8],vib:[50,.004]});                       // le néon qui chauffe
-    wouom(b,R,.02,.6,180,900,.18,-.4,.4);
-    [0,4,7,9,12,16,19,21,24].forEach(function(st,i){const t=.12+i*.055,p=-.6+i*.15;clic(b,{t0:t,f:4200,d:.002,v:.08,pan:p},R);
-      cloche(b,{f:nE(12+st),r:[1,2.01,3.01],m:[1,.3,.1],d:[.3,.12,.06],t0:t,v:.16,pan:p},R);});
-    scintille(b,R,.55,.6,8,.06,36,48);}});
-D('spin.jeton',{fam:'spin',bus:'fx',dur:.9,st:1,db:-1,max:1,cd:.2,dit:'FINAL SPIN : le JETON tombe dans la fente — il tinte sur la lèvre, roule dans la goulotte, tombe dans la caisse',
-  r:function(b,R,o){cloche(b,{f:nE(14),r:[1,2.32,4.25,6.1],m:[1,.5,.25,.12],d:[.35,.18,.09,.05],t0:0,v:.3,jit:.006},R);clic(b,{t0:0,f:5200,d:.002,v:.25},R);
-    for(let k=0;k<6;k++){const t=.07+k*.05*(1+k*.18),p=.3-k*.08;clic(b,{t0:t,f:3600-k*250,d:.003,v:.16*(1-k*.1),pan:p},R);
-      cloche(b,{f:nE(21-k),r:[1,2.32,4.25],m:[1,.4,.2],d:[.06,.04,.02],t0:t,v:.07,pan:p},R);}
-    coup(b,R,o,.52,.4,800,140,70,.18);tole(b,R,.525,330,.08,.2);}});
-D('spin.roule',{fam:'spin',bus:'fx',dur:1.6,st:1,db:-9,max:1,cd:.1,dit:'FINAL SPIN : les ROULEAUX tournent (boucle) — le moteur ronronne, les bandes défilent (un frottement haché), la courroie siffle ; le jeu la ralentit avec eux',
-  r:function(b,R,o){bruit(b,{c:'n',t0:0,a:.001,h:1.6,d:.001,v:.5,ft:'lp',f:380,am:[25,.55]},R);
-    bruit(b,{c:'r',t0:0,a:.001,h:1.6,d:.001,v:.14,ft:'bp',f:1250,q:2,am:[25,.7],pan:-.25},R);
-    bruit(b,{c:'r',t0:0,a:.001,h:1.6,d:.001,v:.08,ft:'bp',f:2600,q:3,am:[12.5,.6],pan:.3},R);
-    osc(b,{f:110,w:'tri',t0:0,a:.001,h:1.6,d:.001,v:.08,vib:[2.5,.01]});osc(b,{f:220,w:'saw',t0:0,a:.001,h:1.6,d:.001,v:.03,flt:['lp',700,700,1,.7]});
-    O.boucle(b,.4);}});
-D('spin.cliquet',{fam:'spin',bus:'fx',dur:.12,db:-8,max:3,cd:.025,v:2,dit:'FINAL SPIN : le CLIQUET du levier tiré au doigt — un cran de métal à chaque palier de la course',
-  r:function(b,R,o){clic(b,{t0:0,f:o.v?3400:3000,d:.0025,v:.35},R);tole(b,R,0,o.v?1450:1300,.05,.05);bruit(b,{c:'b',t0:0,a:.0003,d:.012,v:.15,ft:'bp',f:2000,q:2},R);}});
-D('spin.tease',{fam:'spin',dur:2.6,st:1,key:1,db:-3,max:1,cd:.5,dit:'FINAL SPIN : le SUSPENSE — deux symboles pareils, le 3e rouleau tourne encore : un roulement qui accélère, une note qui monte, les ampoules qui s’affolent',
-  r:function(b,R,o){let t=0,k=0;while(t<2.3){const g=t/2.3;bruit(b,{c:'b',t0:t,a:.0008,d:.05,v:.1+.18*g,ft:'bp',f:2400,q:.9,pan:k%2?.25:-.25},R);clic(b,{t0:t,f:2800,d:.003,v:.06+.08*g},R);t+=.11-.075*g;k++;}
-    osc(b,{f:nE(-12),f1:nE(0),g:2.4,gc:.8,w:'saw',t0:0,a:.4,h:1.6,d:.5,v:.12,flt:['lp',400,2600,2.3,.9]});
-    osc(b,{f:nE(-5),f1:nE(7),g:2.4,gc:.8,w:'saw',t0:0,a:.4,h:1.6,d:.5,v:.08,flt:['lp',400,2600,2.3,.9],pan:.3});
-    for(let i=0;i<14;i++)cloche(b,{f:nE(24+[0,4,7][i%3]),r:[1,2.76],m:[1,.15],d:[.08,.04],t0:.3+i*.15,v:.035+.03*i/14,pan:i%2?.5:-.5},R);}});
-D('spin.presque',{fam:'spin',dur:1.1,key:1,db:-5,max:1,cd:.5,dit:'FINAL SPIN : PRESQUE ! — deux pareils et le 3e à côté : un « wouin-wouin » doux qui retombe (un regret, pas une moquerie)',
-  r:function(b,R,o){osc(b,{f:nE(7),f1:nE(4),g:.25,w:'sq',pw:.35,t0:0,a:.01,h:.12,d:.18,v:.12,flt:['lp',1600,900,.3,.8]});
-    osc(b,{f:nE(4),f1:nE(-1),g:.5,gc:1.4,w:'sq',pw:.35,t0:.32,a:.01,h:.2,d:.4,v:.13,flt:['lp',1500,500,.6,.8],vib:[6,.012]});
-    basse(b,R,nE(-12),.32,.25,.5,0,.4);}});
-D('spin.ferme',{fam:'spin',bus:'fx',dur:.8,db:-6,max:1,cd:.4,dit:'FINAL SPIN : la machine S’ÉTEINT — le relais retombe, le néon s’éteint (le bourdon qui descend), un dernier tic',
-  r:function(b,R,o){clic(b,{t0:0,f:1800,d:.006,v:.25},R);osc(b,{f:180,f1:55,g:.5,gc:1.5,w:'saw',t0:0,a:.005,d:.55,v:.08,flt:['lp',900,200,.5,.7]});
-    wouom(b,R,0,.5,700,160,.12,.3,-.3);clic(b,{t0:.6,f:3000,d:.002,v:.08},R);}});
 /* (2026-10-15 soir, Sacha : « les stalactites sous la route de montagne : qu'elles se brisent de manière satisfaisante quand on les traverse,
    avec un son de bris de verre ») LA STALACTITE BRISÉE — le CRAC du choc, l'éclatement en éclats de VERRE (modes 1 · 1,97 · 3,04 · 4,7,
    désaccordés : du verre, pas une cloche), leur pluie qui retombe, et un petit DOUM dessous (le poids, audible au téléphone). Trois variantes. */

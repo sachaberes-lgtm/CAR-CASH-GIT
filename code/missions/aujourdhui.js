@@ -7,7 +7,7 @@
       1 JETON · et au 7e jour UNE PEINTURE EXCLUSIVE (quatre, une par semaine : elles ne s'achètent pas, ni en boutique ni à la boutique du
       jour ; toutes à toi → 2 jetons). Le jour se gagne comme avant : la 1re partie COMPTÉE du jour (jourCommit, ≥ 15 s de course). Après le 7e,
       le calendrier repart au 1er jour (la série, elle, continue de se compter) ; un jour sauté le remet au 1er jour. Un jeton = un tirage de la
-      machine FINAL SPIN (≈ 1 700 $ d'espérance, la seconde chance, le départ boosté, le 777) : c'est lui qui donne envie.
+      coffres (l'argent, la seconde chance, le départ boosté, une voiture épique) : c'est elle qui donne envie.
       Mesuré au modèle de Sacha (outils/jour-modele.cjs) : un joueur moyen gagne 350 à 700 $ par jour ; la semaine pleine verse 1 400 $ + 2 jetons
       + la peinture, contre 375 $ avant. `?serie=ancien` rend la prime de Sacha (0 · 25 · … · 100, JOUR.prime, que le modèle lit toujours).
    2. LE DÉFI DU JOUR (`DJ`, SAVE.d.dj) — UN défi par jour, tiré au 1er regard du jour, gardé jusqu'à minuit (heure de l'appareil) :
@@ -17,7 +17,7 @@
       · LE SEUIL est calé sur TON meilleur (les records des missions, m2Etat().r) : égaler ton record pour les petits comptes (figures, poses),
         ~90 % pour le reste ; un plancher de débutant (2 figures, 3 s de vol, 45 s, 250 km/h, 1 500 d'aura, 2 poses, 8 s de frénésie).
       · Il se joue EN UNE PARTIE (les mesures de la course : m2ValCourse) ; réussi → +1 JETON tout de suite et la ligne du bas en course
-        (« DÉFI DU JOUR RÉUSSI · +1 JETON ») — la machine FINAL SPIN s'ouvre à l'écran de fin. Rien en balade, bac à sable, parc ni auto-école.
+        (« DÉFI DU JOUR RÉUSSI · +1 CLÉ ») — les trois coffres s'ouvrent à l'écran de fin. Rien en balade, bac à sable, parc ni auto-école.
    (2026-11-03 : la carte n'est plus dans MISSIONS — voir L'ÉCRAN DE SÉRIE plus bas) L'AFFICHAGE d'avant : la carte de la série (serieHtml, colonne de gauche de l'écran MISSIONS) — le titre (la série en cours), les sept cases (cochées, celle d'aujourd'hui
    qui bat, DEMAIN annoncé quand la case du jour est prise) et une phrase. L'écran de fin dit ce que la série a donné (jourFinTexte).
    (2026-10-22, Sacha : « enlève le défi du jour, je t'avais dit de l'enlever ») LE DÉFI DU JOUR EST ÉTEINT : `DJ.on` faux sauf `?defijour=1` — plus de tirage, de ligne
@@ -60,8 +60,8 @@ function serieApercu(k){const c=serieCase(k),L=serieLot(c);return {c:c,cash:L.ca
 function serieExcluTxt(L){if(typeof L.exclu!=='string'||!L.exclu)return L.coul?TR('UNE COULEUR'):'';const d=COSM.peinture.find(function(x){return x.id===L.exclu;});return d?TR(d.n):TR('UNE COULEUR');}
 function serieTrTxt(L){if(typeof L.tr!=='string'||!L.tr)return L.tr?TR('UNE TRAÎNÉE'):'';const d=COSM.trainee.find(function(x){return x.id===L.tr;});return d?TR(d.n):TR('UNE TRAÎNÉE');}
 function serieTrIco(L){let n='tr_hyper';try{const d=typeof L.tr==='string'&&COSM.trainee.find(function(x){return x.id===L.tr;});if(d){const k=d.ico||('tr_'+d.id);if(PXI_G[k])n=k;}}catch(e){}return n;}
-function serieLotTxt(L){ /* la pièce MAÎTRESSE du lot : « VOITURE ÉPIQUE » · « +€ 20 000 » · « +1 JETON » · « MATRICE » (la traînée) · « BRAISE FIDÈLE » */
-  if(L.voiture)return TR('VOITURE ÉPIQUE');if(L.cash)return '+'+fmtC(L.cash);if(L.jeton)return '+'+L.jeton+' '+TR(L.jeton>1?'JETONS':'JETON');
+function serieLotTxt(L){ /* la pièce MAÎTRESSE du lot : « VOITURE ÉPIQUE » · « +€ 20 000 » · « +1 CLÉ » · « MATRICE » (la traînée) · « BRAISE FIDÈLE » */
+  if(L.voiture)return TR('VOITURE ÉPIQUE');if(L.cash)return '+'+fmtC(L.cash);if(L.jeton)return '+'+L.jeton+' '+TR(L.jeton>1?'CLÉS':'CLÉ');
   if(L.tr)return serieTrTxt(L);return serieExcluTxt(L);}
 function serieVue(){ /* l'état du calendrier pour l'affichage : {c : la case du jour (1-7) · pris : la case du jour est déjà gagnée · faits : cases cochées · n : la série vivante} */
   const a=jourAuj();if(!a||!JOUR.on)return null;const e=jourEtat(a);
@@ -97,8 +97,8 @@ function djTick(dt){ /* m2Tick (chaque image de course, missions allumées) : le
   const D=djEtat();if(!D||D.ok)return;let v=0;try{v=m2ValCourse(djM(D))||0;}catch(e){return;}
   if(v>D.b){D.b=Math.min(D.v,D.k==='airP'||D.k==='vie'||D.k==='frenT'?Math.floor(v*10)/10:Math.floor(v));SAVE.mark();}
   if(v>=D.v){D.ok=1;D.b=D.v;SAVE.d.spinJ=Math.min(9,(SAVE.d.spinJ|0)+1);SAVE.flush();
-    try{if(m2EnC()){M2L.q.unshift({k:'dj',tx:sansAcc(TR('RÉUSSI')),p:'+1 '+TR('JETON')});if(!M2L.on)m2LigneSuit();} /* la ligne du bas, EN TÊTE de la file : jamais fondue dans « n MISSIONS RÉUSSIES » */
-      else toast(pxi('coche')+' '+TR('DÉFI DU JOUR RÉUSSI')+' · +1 '+TR('JETON'),true);}catch(e){}
+    try{if(m2EnC()){M2L.q.unshift({k:'dj',tx:sansAcc(TR('RÉUSSI')),p:'+1 '+TR('CLÉ')});if(!M2L.on)m2LigneSuit();} /* la ligne du bas, EN TÊTE de la file : jamais fondue dans « n MISSIONS RÉUSSIES » */
+      else toast(pxi('coche')+' '+TR('DÉFI DU JOUR RÉUSSI')+' · +1 '+TR('CLÉ'),true);}catch(e){}
     try{hap([12,40,18]);}catch(e){}}}
 /* (2026-11-05, jury HYG-12) djReste : fonction jamais appelée, retirée */ /* ms jusqu'à minuit (l'appareil) */
 
@@ -143,7 +143,7 @@ document.addEventListener('keydown',function(e){if(!MVW.on)return;if(e.code==='E
    1 s plus tard L'ÉCRAN DES MISSIONS CI-DESSUS, qui enchaîne sur cet écran (z-index 96) : l'œilleton s'ouvre, sept marches montent (150 → 1 300 $), la case du jour se
    remplit d'or et le gain s'égrène ; au 7e jour la marche est un PORTAIL vert d'où sort la voiture épique gagnée (silhouette qui se remplit, nom, rareté). (2026-11-22) Toucher
    avant la fin ne fait plus rien ; seul CONTINUER ferme (voir serieWFerme).
-   Il attend l'offre de seconde chance, la révélation d'une secrète et la machine FINAL SPIN (qui, elle, l'attend). Console : dbgSerie('ecran', n) l'ouvre sur le jour n sans rien verser. */
+   Il attend l'offre de seconde chance, la révélation d'une secrète et les coffres (qui, eux, l'attendent). Console : dbgSerie('ecran', n) l'ouvre sur le jour n sans rien verser. */
 const SERIEW={on:false,vu:null,t0:0,id:0,btT:0};
 function serieWAttend(){try{const f=JOUR.fin;return !!(SERIEW.on||MVW.on||(f&&f.s&&(SERIEW.vu!==f||MVW.vu!==f)&&started&&gameOver));}catch(e){return false;}}
 /* (2026-11-11, Sacha : « cet écran est minable, rends-le plus beau, plus fun, améliore les récompenses : une voiture épique après 7 jours, plus d'argent ») L'ÉCRAN DE SÉRIE REFAIT :
@@ -156,30 +156,26 @@ function swPile(n,t){ /* une pile de n billets, en pixels (24 × 26) : le billet
     r+='<rect x="2" y="'+y+'" width="20" height="7" fill="'+t[1]+'"/><rect x="2" y="'+y+'" width="20" height="6" fill="'+t[0]+'"/><rect x="2" y="'+y+'" width="20" height="1" fill="#fff" opacity=".5"/>';
     if(i===n-1)r+='<rect x="4" y="'+(y+2)+'" width="16" height="3" fill="#fff" opacity=".3"/><rect x="11" y="'+(y+1)+'" width="2" height="5" fill="'+t[1]+'"/><rect x="10" y="'+(y+2)+'" width="4" height="3" fill="'+t[1]+'"/>';}
   return '<svg class="swSv" viewBox="0 0 24 26" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';}
-function swPieces(n){ /* une pile de n jetons d'or, en pixels (24 × 26) */
-  let r='';for(let i=0;i<n;i++){const y=20-4*i,x=i%2?3:5;
-    r+='<rect x="'+(x-1)+'" y="'+(y-1)+'" width="18" height="7" fill="#4a2a00"/><rect x="'+x+'" y="'+y+'" width="16" height="5" fill="#c4861b"/><rect x="'+x+'" y="'+y+'" width="16" height="3" fill="#ffd34a"/><rect x="'+(x+2)+'" y="'+y+'" width="12" height="1" fill="#fff6c2"/>';}
-  return '<svg class="swSv" viewBox="0 0 24 26" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';}
 function swNbBillets(v){return v>=100000?5:v>=50000?4:v>=20000?2:1;}
-function swJetTxt(n){return n+' '+TR(n>1?'JETONS':'JETON');}
+function swJetTxt(n){return n+' '+TR(n>1?'CLÉS':'CLÉ');}
 function swPastilles(L){let h='';
-  if(L.cash&&L.jeton)h+='<u class="swPl jt">'+pxi('piece')+'<span>×'+L.jeton+'</span></u>';
+  if(L.cash&&L.jeton)h+='<u class="swPl jt">'+pxi('cle')+'<span>×'+L.jeton+'</span></u>';
   if(L.exclu||L.coul)h+='<u class="swPl pn">'+pxi('pinceau')+'</u>';return h;}
 function swCarte(k,c,L){const v=k===c?'auj':k<c?'fait':'futur',t=SW_T[k-1];let ico,lab;
   if(L.cash){ico=swPile(swNbBillets(L.cash),t);lab=fmtC(L.cash);}
-  else if(L.jeton){ico=swPieces(Math.min(5,L.jeton+1));lab=swJetTxt(L.jeton);}
+  else if(L.jeton){ico=cleSvg(L.jeton);lab=swJetTxt(L.jeton);}
   else if(L.tr){ico='<span class="swTr">'+pxi(serieTrIco(L))+'</span>';lab=TR('TRAÎNÉE');}
-  else{ico=swPieces(2);lab='';}
+  else{ico=cleSvg(1);lab='';}
   return '<i class="swJ '+v+'" style="--i:'+k+';--c1:'+t[0]+';--c2:'+t[1]+'"><em>'+(LANG==='en'?'D':'J')+k+'</em><span class="swIco">'+ico+'</span>'
     +'<b>'+sansAcc(lab)+'</b><span class="swBo">'+swPastilles(L)+'</span>'+(k<c?'<s class="swOk">'+pxi('coche')+'</s>':'')+'</i>';}
 function swBons(L){let h=''; /* ce qui vient EN PLUS de la pièce maîtresse (serieLotTxt) */
-  if(L.cash&&L.jeton)h+='<u class="swPl jt">'+pxi('piece')+'<span>+'+sansAcc(swJetTxt(L.jeton))+'</span></u>';
+  if(L.cash&&L.jeton)h+='<u class="swPl jt">'+pxi('cle')+'<span>+'+sansAcc(swJetTxt(L.jeton))+'</span></u>';
   if(L.tr&&!L.cash&&!L.jeton)h+='<u class="swPl tr">'+pxi(serieTrIco(L))+'<span>'+sansAcc(TR('NOUVELLE TRAÎNÉE'))+'</span></u>';
   if(L.exclu)h+='<u class="swPl pn">'+pxi('pinceau')+'<span>'+sansAcc(serieExcluTxt(L))+'</span></u>';return h;}
 function swMonte(el,V,id,fin){ /* le gain qui s'égrène : « + € 0 » → « + € V » en 1 s, une pièce tous les 70 ms */
   const T0=performance.now(),D=REDUCED_MOTION?1:1100;let last=0;
   (function m(now){if(!SERIEW.on||SERIEW.id!==id)return;const u=Math.min(1,(now-T0)/D),v=V*(1-Math.pow(1-u,3));el.textContent='+'+fmtC(u<1?v:V);
-    if(u<1&&now-last>70){last=now;try{if(SONV2)sfx('spin.piece');}catch(e){}}if(u<1)requestAnimationFrame(m);else fin();})(T0);}
+    if(u<1&&now-last>70){last=now;try{if(SONV2)sfx('coffre.piece');}catch(e){}}if(u<1)requestAnimationFrame(m);else fin();})(T0);}
 function serieWOuvre(fin){ // fin = ce que jourCommit a versé ({n, casse, s:{c,cash,jeton,car}}) ; sans paramètre : la dernière fin de partie
   const f=fin||JOUR.fin;if(!f||!f.s||SERIEW.on)return false;
   /* (13/12/2026, pistes SURVIVANT, VU au banc) en course à plusieurs, la fenêtre s'ouvrait par-dessus le SPECTATEUR et le classement : le lot est déjà versé (jourCommit),
@@ -247,7 +243,7 @@ document.addEventListener('click',function(e){const el=document.getElementById('
 document.addEventListener('keydown',function(e){if(!SERIEW.on)return;if(e.code==='Enter'||e.code==='Space'||e.code==='Escape'){e.preventDefault();e.stopPropagation();serieWFerme();}},true);
 setInterval(function(){try{ // le guetteur : l'écran de mort est là, la série du jour a été versée → 0,9 s plus tard, l'écran des missions, qui enchaîne sur celui de série
   const f=JOUR.fin;if(MVW.on||SERIEW.on||!f||!f.s||MVW.vu===f){MVW.t0=0;return;}
-  if(!(started&&gameOver)||garageOn||SANDBOX||!document.querySelector('#mDead.on')||M2REV.on||ecranWipe._on||(typeof chanceAttend==='function'&&chanceAttend())||(typeof SPIN!=='undefined'&&SPIN.ouvert)){MVW.t0=0;return;}
+  if(!(started&&gameOver)||garageOn||SANDBOX||!document.querySelector('#mDead.on')||M2REV.on||ecranWipe._on||(typeof chanceAttend==='function'&&chanceAttend())||(typeof COFFRE!=='undefined'&&COFFRE.ouvert)){MVW.t0=0;return;}
   /* (2026-12-13, session VERIF MULTI MOBILE : « vérifie que le multi marche bien au téléphone ») PAS PENDANT LE SURVIVANT : éliminé à la 1re partie du jour, l'écran de
      série s'ouvrait 0,9 s après la mort, PAR-DESSUS la vue spectateur (le classement en direct et la caisse qu'on regarde mêlés aux sept cases ; vu au simulateur
      iPhone et au banc à deux joueurs). Il attend l'écran de fin du Survivant (dessous, comme décidé le 12/12, voir MULTI.menage) ou le retour au menu. */
@@ -255,7 +251,7 @@ setInterval(function(){try{ // le guetteur : l'écran de mort est là, la série
   if(!MVW.t0)MVW.t0=performance.now();else if(performance.now()-MVW.t0>900){MVW.t0=0;mvwOuvre(f);}
 }catch(e){}},200);
 Object.assign(I18N,{'EN BONUS':'BONUS','DEMAIN !':'TOMORROW!','ENCORE {n} JOURS':'{n} MORE DAYS','SÉRIE DE CONNEXION':'LOGIN STREAK','REVIENS DEMAIN':'COME BACK TOMORROW','VOITURE ÉPIQUE':'EPIC CAR','TRAÎNÉE':'TRAIL','NOUVELLE TRAÎNÉE':'NEW TRAIL','UNE TRAÎNÉE':'A TRAIL','UNE COULEUR':'A PAINT'});
-Object.assign(I18N,{'DÉFI DU JOUR':'DAILY CHALLENGE','DÉFI DU JOUR RÉUSSI':'DAILY CHALLENGE DONE','JETON':'TOKEN','JETONS':'TOKENS','RÉUSSI':'DONE','MEILLEUR ESSAI':'BEST TRY',
+Object.assign(I18N,{'DÉFI DU JOUR':'DAILY CHALLENGE','DÉFI DU JOUR RÉUSSI':'DAILY CHALLENGE DONE','RÉUSSI':'DONE','MEILLEUR ESSAI':'BEST TRY',
   'NOUVEAU DÉFI DANS':'NEW CHALLENGE IN','NOUVEAU DANS':'NEW IN','AUJOURD\'HUI':'TODAY','DEMAIN':'TOMORROW','REVIENS DEMAIN':'COME BACK TOMORROW','JOUR':'DAY',
   'SÉRIE PERDUE · ON REPART AU 1ER JOUR':'STREAK LOST · BACK TO DAY 1','JOUE UNE PARTIE POUR LA CASE DU JOUR':'PLAY A RUN FOR TODAY\'S BOX','UNE PARTIE POUR LE RÉUSSIR':'ONE RUN TO DO IT',
   'FAIS {v} FIGURES DANS UN SEUL SAUT':'LAND {v} TRICKS IN A SINGLE JUMP','BRAISE FIDÈLE':'FAITHFUL EMBER','AURORE BORÉALE':'NORTHERN LIGHTS','LAGON INTERDIT':'FORBIDDEN LAGOON','NUIT ÉTOILÉE':'STARRY NIGHT',

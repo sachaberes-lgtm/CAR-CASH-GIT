@@ -8,7 +8,7 @@ Son `www/` est GÉNÉRÉ depuis `VERSION PRINCIPALE/` (`cd app-ios && npm run sy
 
 ## Quel fichier fait quoi
 - `VERSION PRINCIPALE/index.html` : le jeu que le navigateur charge. **Fabriqué à partir de `code/` : on ne l'édite pas.**
-- `code/ORDRE.txt` : les 206 morceaux, dans l'ordre, avec une ligne sur ce que contient chacun (la carte détaillée).
+- `code/ORDRE.txt` : les 389 morceaux, dans l'ordre, avec une ligne sur ce que contient chacun (la carte détaillée).
 - `code/assembler.cjs` : `node code/assembler.cjs` recolle index.html après une modif (et l'inverse si quelqu'un a touché index.html).
 - `code/page/` : le HTML (la tête, les écrans, les balises `<script src>`).
 - `code/css/` : tout le CSS, balises `<style>` comprises.
@@ -16,7 +16,7 @@ Son `www/` est GÉNÉRÉ depuis `VERSION PRINCIPALE/` (`cd app-ios && npm run sy
 - `code/maps/` : les maps (nuages, canyon, dunes, glacier, volcan, grottes, villes, Paris, Jade, orbite), biomes, niveaux.
   ⚠ (2026-11-10, Sacha) LA FORÊT a quitté main et l'app iOS : son code complet vit sur la branche `maj` (worktree `CASH-CAR-maj`), avec le glacier et les dunes remis au tirage. Le glacier et les dunes restent hors du tirage de main (`SF_HORS`). Le bruit GLSL et `PAL_B9` qui servaient à la forêt sont dans `maps/bruit-partage.js`.
 - `code/voitures/` : `cars.js` (LA TABLE), `deblocage.js` (prix, conditions), les dessins (`shapes-*`, `gamme-*`, un fichier par voiture récente), `buildcar.js`.
-- `code/economie/` : boutique (`SHOP`, `shopBuy`), achat (`carBuy`), contrats, argent de l'atelier, boutique du jour, final spin.
+- `code/economie/` : boutique (`SHOP`, `shopBuy`), achat (`carBuy`), contrats, argent de l'atelier, boutique du jour, `coffres.js` (LES TROIS COFFRES, qui ont remplacé la machine à sous le 24/12/2026 : même hasard dans les trois voitures, une clé ramassée = un coffre ; bancs `outils/banc-coffres/`).
 - `code/gameplay/` : flow, frénésie, pouvoirs, figures, impact, mort, caméra, aura, pose, seconde chance, ramassage.
 - `code/missions/` : la table, le moteur, l'écran, la révélation, les missions de l'atelier.
 - `code/son/` : musique, voix des moteurs, console et graphe audio, mute ; `moteur-vivant.js` = le second moteur (?moteurvivant=1, DSP dans `assets/audio/moteur-vivant/`, atelier d'écoute dans `atelier-son/moteur-vivant/`).
