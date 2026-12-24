@@ -715,7 +715,8 @@ function pveSort(){const tok=PVE.tok,so=PVE.so;PVE.g=null;PVE.so=null;PVE.ph=0;P
    grotte). PVE.tient = le jeton du passage qui attend (prebRetient) : tant que c'est lui, l'image ne fait rien. La pause, la mort et la fin de partie gardent leur boucle, et
    l'image à recopier (PCV.copie) est dessinée d'abord. `?sans=portgel` = comme avant. */
 const PORT_GEL=!/[?&]sans=[^&]*\bportgel\b/.test(location.search);
-function pveTient(){return PORT_GEL&&PORTV.att>0&&PVE.tient===PORTV.att&&!paused&&started&&!gameOver&&mode!=='boom'&&!PCV.copie;}
+/* (24/12/2026, demande de la session principale) PAS EN COURSE À PLUSIEURS : les rivaux et le serveur n'attendent pas, et les poses envoyées tomberaient de 15 à 10 par seconde (le filet de MULTI) — le Survivant garde l'attente d'avant */
+function pveTient(){return PORT_GEL&&!MULTI.on&&PORTV.att>0&&PVE.tient===PORTV.att&&!paused&&started&&!gameOver&&mode!=='boom'&&!PCV.copie;}
 function pveTick(now){ /* (loop) vrai : cette image est celle de la construction */
   if(!PVE.ph)return pveTient();
   const t00=performance.now(),mort=!started||gameOver||mode==='boom';if(mort)PVE.mort=true;
