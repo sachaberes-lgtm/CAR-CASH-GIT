@@ -514,7 +514,7 @@ function prebRetient(tok,suite,vol){ /* le passage du portail : le travail d'ava
   const pas=function(){ if(PORTV.att!==tok){if(ser&&PORTV.ser){PORTV.ser=false;voileSerpent(false);}return;} /* un passage abandonné (mort, seconde chance…) */
     if(!PREB.W){fin();suite();return;}
     const dt9=performance.now()-t0;
-    if(GV_PORT&&!ser&&dt9>PREBF.serpent*1000){ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}}
+    if(GV_PORT&&!ser&&dt9>PREBF.serpent*1000){ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}}
     const tw9=performance.now();prebTravaille(tw9+(PORTV_ON?PVE.tr:ser?PREBF.voileGros:PREBF.voile)); /* (lot portv) sous le voile, des tranches de PVE.tr ms (22) comme la construction : aucune image de plus de ~30 ms au banc ×10 */const dw9=performance.now()-tw9;
     const max9=(GV_PORT&&prebAttendTravailleur()?PREBF.voileTrav:PREBF.voileMax)*1000;
     if(!PREB.W||PREB.fait||performance.now()-t0>max9){fin();suite();return;}
@@ -654,7 +654,7 @@ const PVE={ph:0,apres:[],g:null,tok:0,so:null,t0:0,tr:22,n:0,mx:0,act:0,ser:fals
   chauffe:!/[?&]sans=[^&]*\bportvchauffe\b/.test(location.search)};
 function portvPorte(tok,so){PVE.pb=0;PVE.tok=tok;PVE.so=so;PVE.mort=false;PVE.ann.length=0;PVE.annJette=false;PVE.tz=0;PVE.g=newTrackG();PVE.ph=1;PVE.t0=performance.now();
   PVE.v0=(PVE.attFin&&PVE.t0-PVE.attFin<80)?PVE.attT0:PVE.t0; /* le voile est posé depuis l'attente du pré-bâti, s'il y en a eu une juste avant */PVE.n=0;PVE.mx=0;PVE.act=0;PVE.prem=true;PVE.chN=0;PVE.chMs=0;
-  PVE.ser=false;if(GV_PORT&&PVE.serT&&PVE.t0-PVE.serT<80){PVE.ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}} /* l'attente du pré-bâti avait le serpent : il reste (pas de clignement) */
+  PVE.ser=false;if(GV_PORT&&PVE.serT&&PVE.t0-PVE.serT<80){PVE.ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}} /* l'attente du pré-bâti avait le serpent : il reste (pas de clignement) */
 }
 function pvePas(lim){ /* une tranche de la construction jusqu'à l'échéance lim ; vrai : finie */
   const g=PVE.g;let r=null;const pr=PVE.prem;PVE.prem=false;const l0=JF.lim;PVE.dedans=true;
@@ -717,7 +717,7 @@ function pveTick(now){ /* (loop) vrai : cette image est celle de la construction
   if(!mort&&(paused||document.hidden)){if(!PVE.tz)PVE.tz=t00;return true;} /* suspendu */
   if(PVE.tz){const d9=t00-PVE.tz;PVE.tz=0;PVE.t0+=d9;PVE.v0+=d9;PVE.sus++;PVE.susMs+=d9;}
   const pr9=PVE.ph===1&&PVE.prem&&pvePrebReste(),t0=performance.now(),lim=t0+(pr9&&PVE.ser?PREBF.voileGros:PVE.tr); /* le reste du pré-bâti sous le serpent (rien ne se dessine) : des tranches de 45 ms, comme l'attente d'avant (prebRetient) */
-  if(GV_PORT&&!PVE.ser&&t0-PVE.t0>PREBF.serpent*1000){PVE.ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}}
+  if(GV_PORT&&!PVE.ser&&t0-PVE.t0>PREBF.serpent*1000){PVE.ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}}
   let fini=false;
   if(pr9){prebTravaille(lim);PVE.pb=(PVE.pb||0)+1;} /* le pré-bâti pas fini (attente coupée, passage en vol…) : son reste en tranches ICI, jamais d'un trait dans prebGraine */
   else if(PVE.ph===1){if(pvePas(lim)){if(PVE.chauffe&&PORTV.att===PVE.tok){PVE.ph=2;pveChauffePrep();}else fini=true;}}

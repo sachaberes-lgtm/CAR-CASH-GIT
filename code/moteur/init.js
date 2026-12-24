@@ -361,6 +361,7 @@ function busPlein(){busPlein.n=(busPlein.n|0)+1;clearTimeout(togglePause._t); /*
 function togglePause(){ if(!started||gameOver)return;
   if(mode==='boom'&&!paused)return; // (audit p12) PAS de pause pendant l'EXPLOSION (touche P au clavier) : elle figeait la boule de feu, coupait le son de mort et faisait refuser boomSkip — comme tous les chemins tactiles (visibilitychange, ⏸, P via __panBascule) ; la REPRISE (paused vrai) reste toujours possible
   paused=!paused; showMsg(paused?'PAUSE':'GO !');
+  if(PORTV.ser)try{portSerpent();}catch(e){} /* (24/12/2026) le voile du serpent s'efface devant la feuille PAUSE et revient à la reprise si le passage n'est pas fini — voir portSerpent (gameplay/portail-passage.js) */
   /* (2026-11-13, finition · verrou d'écran) la PAUSE rend le verrou d'écran, la reprise le reprend : téléphone posé en pause, l'écran peut s'éteindre */
   if(paused)wakeLache();else wakeAsk();
   if(!paused)try{cashReprise();}catch(e){} /* (2026-11-17, qualité · compteur) la reprise remesure l'argent (passe-textes.js) */
