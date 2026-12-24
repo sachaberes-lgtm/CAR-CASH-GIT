@@ -28,13 +28,17 @@ const surRoute=function(B,graine){
 /* deux poses de suite sont-elles séparées par un saut (portail, réapparition) ? même règle que presentsur, un peu plus large en vol */
 /* (24/12/2026, équipe survivant) LE VOL RAPIDE N'EST PAS UN SAUT : en vol, la vitesse annoncée e[9] n'est que la vitesse à plat. Un rival qui plonge ou monte à plus de 250 m/s passait
    pour une téléportation : figé une demi-pose, puis 17 à 30 m plus loin, à chaque pose. Entre deux poses EN VOL, le seuil est de 900 m/s (la plus grande vitesse en vol mesurée dans les
-   139 courses enregistrées : 730). `?sans=volrapide` : comme avant. */
+   139 courses enregistrées : 730). Au sol, une caisse qui glisse de côté annonce presque 0 : si elle va comme juste avant, ce n'est pas un saut non plus. `?sans=volrapide` : comme avant. */
 const VOL_RAPIDE=/[?&]sans=[^&]*volrapide/.test(location.search)?0:900;
 const saute=function(P,N){
   if(P.e[0]!==N.e[0])return true;
   const d=(N.ts-P.ts)/1000; if(!(d>.01))return true;
-  const va=Math.max(+P.e[9]||0,+N.e[9]||0),vl=(P.e[10]||N.e[10])?Math.min(1500,Math.max(P.e[10]&&N.e[10]&&VOL_RAPIDE||250,1.7*va+40)):1.25*va+20,dx=N.e[2]-P.e[2],dy=N.e[3]-P.e[3],dz=N.e[4]-P.e[4];
-  return dx*dx+dy*dy+dz*dz>vl*vl*d*d+4;
+  const va=Math.max(+P.e[9]||0,+N.e[9]||0),vl=(P.e[10]||N.e[10])?Math.min(1500,Math.max(P.e[10]&&N.e[10]&&VOL_RAPIDE||250,1.7*va+40)):1.25*va+20,dx=(N.e[2]-P.e[2])/d,dy=(N.e[3]-P.e[3])/d,dz=(N.e[4]-P.e[4])/d,v2=dx*dx+dy*dy+dz*dz;
+  if(!N.v0)N.v0=[dx,dy,dz]; /* son allure depuis la pose d'avant (des nombres, pas la pose : sinon chacune retiendrait toutes les précédentes) */
+  if(v2<=vl*vl+4/(d*d))return false;
+  /* la même allure que juste avant (à un tiers près) : une glissade de côté ou un tonneau, moteur presque à l'arrêt, pas un saut */
+  const w=VOL_RAPIDE?P.v0:null; if(w){ const ex=dx-w[0],ey=dy-w[1],ez=dz-w[2]; if(ex*ex+ey*ey+ez*ez<.12*v2)return false; }
+  return true;
 };
 /* la durée prolongée : telle quelle jusqu'à TENUE s, puis un freinage doux (jamais d'arrêt net). Sur la ROUTE (qui guide la caisse), on tient trois fois plus longtemps : un trou de réseau
    d'une seconde, courant en 4G, ne fige plus personne ; le ressort rattrape les quelques mètres d'écart au retour. */

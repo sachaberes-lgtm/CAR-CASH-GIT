@@ -38,7 +38,7 @@ const vraie=(p,t)=>{const e=brute(p,t);if(!e)return null;const u=Math.max(p.trac
 for(const p of P){const A=M.autre(p.id);A.bot=true;A.classe=p.trace.classe||'C';A.alea=1+P.indexOf(p);A.pseudo=p.id;}
 /* la simulation */
 const S={sol:{long:[],trav:[],haut:[],dist:[],rot:[],tremble:[],route:[],pas:[]},vol:{long:[],trav:[],haut:[],dist:[],rot:[],tremble:[],pas:[]}};let caches=0,montres=0,gele=0;
-const envois=[];let tTick=0;const T0=1e6; M.course={t0:T0};
+const PIRES=[];const envois=[];let tTick=0;const T0=1e6; M.course={t0:T0};
 const tImg0=T0+500;let proch=0,recuT=tImg0;
 for(let t=tImg0;t<T0+DUREE;t+=1000/IPS){
   while(tTick<t-T0){ /* le battement du serveur */
@@ -69,6 +69,7 @@ for(let t=tImg0;t<T0+DUREE;t+=1000/IPS){
     const Q=A.maille.quaternion,dq=Math.abs(Q.x*q[0]+Q.y*q[1]+Q.z*q[2]+Q.w*q[3])/(Math.hypot(...q)||1),rot=2*Math.acos(Math.min(1,dq))*180/Math.PI;
     const g=v[10]?S.vol:S.sol; g.long.push(Math.abs(lg));g.trav.push(tr);g.haut.push(Math.abs(ht));g.dist.push(Math.hypot(ex,ey,ez));g.rot.push(rot);
     if(!v[10]&&r&&rm&&r[2]<30)g.route.push(rm[1]-r[1]);
+    if(opt.pires)PIRES.push({t:+((t-T0-p.ret)/1000).toFixed(2),nom:p.trace.nom,vol:v[10],d:+Math.hypot(ex,ey,ez).toFixed(2),lg:+lg.toFixed(2),rot:+rot.toFixed(1),va:v[9]});
     const err=[ex,ey,ez];
     if(p.a&&p.b){ g.tremble.push(Math.hypot(err[0]-2*p.a[0]+p.b[0],err[1]-2*p.a[1]+p.b[1],err[2]-2*p.a[2]+p.b[2])); const pm=Math.hypot(A.aff[0]-p.der[0],A.aff[1]-p.der[1],A.aff[2]-p.der[2]);g.pas.push(pm);const pv=Math.hypot(v[2]-p.dv[0],v[3]-p.dv[1],v[4]-p.dv[2]);if(pv>.8&&pm<.15*pv)gele++; }
     p.b=p.a;p.a=err;p.der=A.aff.slice();p.dv=[v[2],v[3],v[4]];
@@ -83,4 +84,5 @@ else{ const l=(n,o)=>console.log('  '+n.padEnd(22)+(o?['med','p95','p99','max'].
   console.log(FICHIER+' · '+IPS+' i/s · avance '+AVANCE+' · gigue '+GIGUE+' · '+(opt.query||'par défaut')+' — '+montres+' caisses-images, '+caches+' cachées, '+gele+' figées');
   console.log(''.padEnd(24)+'     med      p95      p99      max');
   for(const k of ['sol','vol']){ console.log(k==='sol'?' AU SOL':' EN VOL'); l('écart total (m)',out[k].dist); l('  en long (m)',out[k].long); l('  en travers (m)',out[k].trav); l('  en hauteur (m)',out[k].haut); l('orientation (°)',out[k].rot); l('TREMBLÉ (m/image²)',out[k].tremble); if(k==='sol')l('haut. / vraie haut.',out[k].route); } }
+if(opt.pires){ const vus={}; for(const k of ['d','rot']){ console.log('  LES PIRES : '+(k==='d'?'écart de place':'orientation')); let n=0; for(const x of PIRES.slice().sort((a,b)=>b[k]-a[k])){ const c=k+x.nom+Math.floor(x.t); if(vus[c])continue; vus[c]=1; console.log('    '+JSON.stringify(x)); if(++n>=+opt.pires)break; } } } /* --pires=8 : les moments les plus faux, un par bot et par seconde */
 process.exit(0);

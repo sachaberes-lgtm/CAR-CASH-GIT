@@ -109,5 +109,9 @@ const image0=MULTI.image,arret0=MULTI.arreter;
 MULTI.image=function(nr){ image0(nr); try{ EM.image(); }catch(e){ console.warn('MULTI.EM.image',e); } };
 MULTI.arreter=function(){ try{ EM.vider(); }catch(e){} return arret0.apply(this,arguments); };
 window.dbgEmote=function(k,id){ k=EM.K[k]?k:'salut'; if(!id){ const A=Object.values(MULTI.autres).find(function(X){ return X.vu&&X.maille&&X.maille.visible; }); id=A?A.id:(MULTI.moi&&MULTI.moi.id); } EM.montrer(id,k); return id||null; };
-window.dbgEmotes=function(){ return {on:EM.on,ouvert:EM.ouvert,bouton:!!(btn&&btn._vu),bulles:Object.keys(EM.bulles).filter(function(id){ return Date.now()<EM.bulles[id].fin; }),bombe:bombeId,mes:Object.assign({},EM.mes)}; };
+window.dbgEmotes=function(){ return {on:EM.on,ouvert:EM.ouvert,bouton:!!(btn&&btn._vu),bulles:Object.keys(EM.bulles).filter(function(id){ return Date.now()<EM.bulles[id].fin; }),bombe:bombeId,
+  /* (24/12/2026, banc) px entre la bombe dessinée et la caisse qui la porte, vue par la caméra de CETTE image : 0 ou 1 quand elle est bien accrochée */
+  ecart:(function(){ try{ const o=bombeId?caisse(bombeId):null; if(!o||!bombe||bombe.style.display==='none')return null; camera.updateMatrixWorld(); const p=surEcran(o,2.7); if(!p)return null;
+    const h=EM.bulles[bombeId]&&Date.now()<EM.bulles[bombeId].fin?62:26; return +Math.hypot(p.x-bombe._x,p.y-h-bombe._y).toFixed(1); }catch(e){ return null; } })(),
+  mes:Object.assign({},EM.mes)}; };
 })();
