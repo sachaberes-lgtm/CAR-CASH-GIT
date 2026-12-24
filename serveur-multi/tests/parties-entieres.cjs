@@ -47,7 +47,7 @@ async function leger(){
 }
 
 function Jeu(url,nom){ const c={nom:nom,vues:{},n:0,rep:{},pannes:[],erreurs:[]};
-  c.p=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:url,nom:nom,ips:20,cartes:['nuages','ville','espace'],allege:true,cible:0,query:''})],{stdio:['ignore','ignore','ignore','ipc']});
+  c.p=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:url,nom:nom,ips:20,cartes:['nuages','ville','espace'],allege:true,cible:0,complet:true,query:''})],{stdio:['ignore','ignore','ignore','ipc']});
   c.p.on('message',function(m){ if(m.t==='ev'){ if(c.rep[m.n]){ c.rep[m.n](m.v); delete c.rep[m.n]; } return; } c.vues[m.t]=m; if(m.t==='panne')c.pannes.push(m.m); if(m.t==='erreur')c.erreurs.push(m.code); });
   c.ev=function(x){ return new Promise(function(ok,ko){ const n=++c.n; c.rep[n]=ok; c.p.send({c:'ev',x:x,n:n}); setTimeout(function(){ if(c.rep[n]){ delete c.rep[n]; ko(new Error(nom+' ne répond pas')); } },40000).unref(); }); };
   c.bilan=async function(){ return JSON.parse(await c.ev("JSON.stringify((function(){var P=PILOTE.etat();return {n:P.n|0,v:P.v|0,c:P.c|0,p:P.p|0,ec:!!P.ec,sus:!!SAVE.d.piloteEnCours,bank:Math.round(bank()),d:PILOTE.dernier?{rang:PILOTE.dernier.rang,n:PILOTE.dernier.n,d:PILOTE.dernier.d,du:PILOTE.dernier.prime+(PILOTE.dernier.survie|0)+(PILOTE.dernier.defis||[]).reduce(function(a,x){return a+x.r;},0)}:null,on:MULTI.on,fini:!!gameOver,vire:Math.round(commitExploits._vire||0)};})())")); };
@@ -58,10 +58,11 @@ async function reel(){
   const S=await demarrer({port:0,silence:true,maxVoitures:2,cartes:['nuages','ville','espace'],coeurMs:30000,chargeMaxMs:60000,repriseMs:3000,decompteMs:2500,publiqueAttenteMs:6000,publiqueAttenteAlea:0,publiquePleineMs:300,finApresHumainMs:1000}),url='ws://127.0.0.1:'+S.port;
   console.log('DEUX VRAIS JEUX, DU MENU AU MENU (port '+S.port+')'); const A=Jeu(url,'ALICE'); let B=Jeu(url,'BOB');
   await jusque(function(){ return A.vues.charge&&B.vues.charge; },180000); if(!B.vues.charge)throw new Error('les jeux ne se chargent pas');
-  for(const c of [A,B])await c.ev("MULTI.HORS=MULTI.HORS||{};SAVE.d.tuto=1;SAVE.d.bank=1000;SAVE.d.pilote={c:0,p:40,max:0,n:0,v:0,pod:0,b:0};SAVE.flush();MULTI.connecter('"+url+"');1");
-  const course=async function(nom){ await A.cherche(); await B.cherche(); await jusque(function(){ return A.vues.libere&&B.vues.libere; },90000); if(!A.vues.libere||!B.vues.libere)throw new Error(nom+' : la course ne part pas '+JSON.stringify([A.erreurs,B.erreurs,A.pannes,B.pannes]).slice(0,300)); await dormir(4000); };
+  for(const c of [A,B])await c.ev("MULTI.HORS=MULTI.HORS||{};SAVE.d.tuto=1;SAVE.d.bank=1000;SAVE.d.pilote={c:0,p:40,max:0,n:0,v:0,pod:0,b:0};SAVE.flush();MULTI.url='"+url+"';1");
+  const PARTIE="!!(MULTI.on&&!MULTI._retenue&&MULTI.course&&MULTI.course.t0>0&&MULTI.heure()>MULTI.course.t0)"; /* partie pour de vrai : l'heure du départ est passée, la caisse est lâchée */
+  const course=async function(nom){ await A.cherche(); await B.cherche(); let pa=false,pb=false; for(let i=0;i<180&&!(pa&&pb);i++){ await dormir(500); pa=pa||await A.ev(PARTIE); pb=pb||await B.ev(PARTIE); } if(!pa||!pb)throw new Error(nom+' : la course ne part pas '+JSON.stringify([A.erreurs,B.erreurs,A.pannes,B.pannes]).slice(0,300)); await dormir(4000); };
   /* 1. une course entière : BOB tombe, ALICE gagne */
-  await course('course 1'); const a0=await A.bilan(),b0=await B.bilan(); controle('course 1 partie : elle est « en cours » dans les deux sauvegardes, rien n\'est encore jugé',a0.ec&&b0.ec&&a0.n===0&&b0.n===0&&a0.on&&b0.on);
+  await course('course 1'); const a0=await A.bilan(),b0=await B.bilan(); controle('course 1 partie : elle est « en cours » dans les deux sauvegardes, rien n\'est encore jugé',a0.ec&&b0.ec&&a0.n===0&&b0.n===0&&a0.on&&b0.on,JSON.stringify([a0,b0,A.vues.mort,B.vues.mort]).slice(0,500));
   B.p.send({c:'mourir'}); await jusque(function(){ return A.vues.fin; },20000); await dormir(1500); let a1=await A.bilan(),b1=await B.bilan();
   controle('ALICE gagne : 1re, une course, une victoire, des points',a1.d&&a1.d.rang===1&&a1.n===1&&a1.v===1&&a1.p>40,JSON.stringify(a1));
   controle('BOB 2e sur 2 : une course, pas de victoire, pas de prime',b1.d&&b1.d.rang===2&&b1.n===1&&b1.v===0&&b1.d.du===0,JSON.stringify(b1));
@@ -79,7 +80,7 @@ async function reel(){
   B=Jeu(url,'BOB'); await jusque(function(){ return B.vues.charge; },120000);
   const b4=JSON.parse(await B.ev("SAVE.d=SAVE.san(JSON.parse("+JSON.stringify(disque||txt)+"));var r8=PILOTE.jugerAbsent(),r7=PILOTE.jugerAbsent();JSON.stringify({r:r8,encore:r7,n:PILOTE.etat().n,p:PILOTE.etat().p,bank:Math.round(bank()),sus:!!SAVE.d.piloteEnCours})"));
   controle('l\'appli de BOB relancée : la course perdue compte une fois (2e sur 2), sans argent en plus',b4.r&&b4.r.r===2&&b4.encore===null&&b4.n===b3.n+1&&b4.bank===b3.bank&&!b4.sus,JSON.stringify(b4)+(disque?' (lu sur le disque)':''));
-  controle('aucune panne ni erreur dans les jeux',!A.pannes.length&&!B.pannes.length&&!A.erreurs.length&&!B.erreurs.length,JSON.stringify([A.pannes,B.pannes,A.erreurs,B.erreurs]).slice(0,400));
+  controle('aucune panne ni erreur dans les jeux',!A.pannes.length&&!B.pannes.length&&![].concat(A.erreurs,B.erreurs).some(function(c){ return c!=='hors_salle'; }), /* hors_salle : le « quitter » d'avant la 1re recherche, sans salle */JSON.stringify([A.pannes,B.pannes,A.erreurs,B.erreurs]).slice(0,400));
   A.p.kill(); B.p.kill(); await S.fermer();
 }
 (async function(){ let casse=0; for(const [n,f] of [['leger',leger],['reel',reel]])if(quoi==='tout'||quoi===n)try{ await f(); }catch(e){ casse++; console.log('  RATÉ '+n+' : '+(e&&e.stack||e)); }

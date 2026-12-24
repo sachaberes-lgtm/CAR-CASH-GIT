@@ -93,10 +93,11 @@ function tour(){
   if(n<du-IPS/3)n=Math.floor(du);
 }
 
+const SUR0=Object.assign({},M.sur); /* (24/12/2026) A.complet : les rappels du JEU (écrans, jugement, sauvegarde) tournent aussi, avant ceux du test (parties-entieres.cjs) ; sans lui, comme avant, le test les remplace */
 M.sur.salle=function(m){ dire({t:'salle',code:m.code,id:M.moi&&M.moi.id,n:m.joueurs.length,phase:m.phase,hote:m.hote}); };
 M.sur.depart=function(m){
   J.ev('last=performance.now()');
-  t0r=Date.now(); n=0; horloge=setInterval(tour,8);
+  clearInterval(horloge); t0r=Date.now(); n=0; horloge=setInterval(tour,8);
   dire({t:'depart',msPartir:msPartir,empreinte:empreinte(),graine:m.graine,tuto:!!J.ev('TUTO.on'),pause:!!J.ev('paused')});
 };
 M.sur.feu=function(){ noter('feu'); };
@@ -107,6 +108,8 @@ M.sur.choc=function(m){ lignePause=Date.now()+1000; const c={a:M.heure(),avec:M.
 M.sur.fin=function(m){ dire({t:'fin',classement:m.classement.map(function(x){ return x.id; }).join(','),on:M.on}); };
 M.sur.erreur=function(c){ dire({t:'erreur',code:c}); };
 M.sur.perdu=function(c){ dire({t:'erreur',code:'perdu:'+c}); };
+
+if(A.complet)Object.keys(SUR0).forEach(function(k){ const f=SUR0[k],g=M.sur[k]; if(typeof f==='function'&&f!==g)M.sur[k]=function(){ try{ f.apply(this,arguments); }catch(e){ dire({t:'panne',m:'sur.'+k+' '+String(e&&e.stack||e).slice(0,300)}); } if(typeof g==='function')return g.apply(this,arguments); }; });
 
 process.on('message',function(c){
   if(c.c==='ev'){ let v; try{ v=J.ev(String(c.x)); }catch(e){ v='ERREUR '+(e&&e.message); } return dire({t:'ev',n:c.n,v:v}); } /* (2026-12-12, session POUVOIRS) lire ou faire une chose dans le jeu (tests/pouvoirs-reels.cjs) */
