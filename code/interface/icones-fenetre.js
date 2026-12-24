@@ -27,7 +27,7 @@ window.CC_DEV=DEV;window.CC_EN_APP=EN_APP;
    `sans-<nom>` sur <html> éteint les règles de css/passe-ecrans.css ; ecrSans('nom') sert au JS. */
 const ECR_OFF=(function(){const m=/[?&]sans=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
 function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0;}
-for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
+for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
 /* COUCHÉ, UNE SEULE DÉFINITION (2026-11-05, Opus : jury INT-26) : le CSS dit « couché » quand l'écran est en paysage ET bas (≤ 540 px), ou en
    paysage large (≥ 3/2) jusqu'à 820 px de haut ; le JS avait deux autres règles (ratio > 1,25 aux missions, > 1 au HUD des figures). estCouche()
    lit la MÊME requête que le CSS (et que GT_COUCHE du garage). `?couche=ancien` : les anciennes règles. */
@@ -104,6 +104,7 @@ Object.assign(PXI_G,{ // (2026-10-15, Sacha : « les traînées, les ailes et le
   fg_plat2:'............|............|............|............|.#..........|.#.######...|###......##.|#..........#|#..........#|.##....#..#.|...######...|.......#....',
   fg_demi:'............|............|............|............|............|...###......|.##.........|#...........|#...........|.##..#......|...####.....|.....#......'});
 /* (2026-11-01, Léo : « changer l'icône en haut aussi… oui, partout ») LA FLAMME REMPLACE L'ÉCLAIR dans toute l'interface (barre de boost, réglages, auto-école, orbe de vitesse…) ; l'éclair d'avant reste sous le nom `foudre` (la FOUDRE DIVINE) et revient partout avec ?boost=eclair */
+PXI_G.info='...###...|...###...|.........|..####...|...###...|...###...|...###...|..#####..|.........'; /* (24/12/2026, passe des écrans) les règles du Survivant : leur bouton portait un CADENAS, on le croyait verrouillé. `?sans=ecrregles` */
 PXI_G.foudre=PXI_G.eclair;if(!/[?&]boost=eclair/.test(location.search))PXI_G.eclair=PXI_G.flamme;
 (function(){
   let css='',vars='';
@@ -118,6 +119,7 @@ PXI_G.foudre=PXI_G.eclair;if(!/[?&]boost=eclair/.test(location.search))PXI_G.ecl
     if(w!==n)css+='.pxi.pxi-'+k+'{width:calc('+w+'px*var(--pxs,2));height:calc('+n+'px*var(--pxs,2))}';
   }
   const st=document.createElement('style');st.id='pxiCss';st.textContent=':root{'+vars+'}'+css;document.head.appendChild(st);
+  if(!ecrSans('ecrregles')){const r9=document.querySelector('#muRegles .pxi');if(r9)r9.className='pxi pxi-info';}
 })();
 function pxi(n){return '<i class="pxi pxi-'+n+'" aria-hidden="true"></i>';}
 /* LA FENÊTRE DU JEU (2026-09-24) : remplace prompt()/confirm() — les boîtes GRISES du navigateur cassaient l'immersion
@@ -196,7 +198,7 @@ function toast(h,muet){const t=document.getElementById('toast');if(!t)return;
      un seul système dit les choses sans prendre l'écran : le FIL, en bas au centre. Aux menus, au garage, sur l'ordinateur : le toast d'avant. */
   try{const B9=document.body.classList;if(B9.contains('touch')&&B9.contains('play')&&LEFIL.on&&!(LEFIL.muet&&paused)){ /* (2026-12-09, passe debug Vercel) EN PAUSE sous le HUD léger, le toast d'avant revient : le fil muet avalait COPIE !, CODE INCONNU… En course rien ne change */const x9=String(h).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
     if(x9&&fil(x9,/pxi-croix/.test(h)?'#ff5a6a':'#ffd75e',2)){try{if(SONV2&&!muet){if(/pxi-coche/.test(h))sfx('ui.ok');else if(/pxi-croix/.test(h))sfx('ui.erreur');}}catch(e){}return;}}}catch(e){}
-  const deja=t.classList.contains('on');t.innerHTML=colleTypo(h).replace(/ · /g,' · ');t.classList.add('on'); /* (2026-11-13, passe des détails) le « · » colle au mot d'avant : un toast sur deux lignes ne commence plus sa 2e ligne par un point (« PEINTURE GAGNEE / · VERT BILLET ») */
+  const deja=t.classList.contains('on');t.innerHTML=String(h).replace(/(^|>)([^<]+)/g,function(m,a9,b9){return a9+colleTypo(b9);}).replace(/ · /g,' · ');t.classList.add('on'); /* (2026-11-13, passe des détails) le « · » colle au mot d'avant : un toast sur deux lignes ne commence plus sa 2e ligne par un point (« PEINTURE GAGNEE / · VERT BILLET ») */
   if(deja&&!REDUCED_MOTION&&t.animate)try{t.animate([{translate:'0 -7px'},{translate:'0 0'}],{duration:180,easing:'ease-out'});}catch(e){} /* (2026-11-07) un 2e toast pendant que le 1er est visible : il re-claque au lieu de changer de texte sans bouger */
   try{if(SONV2&&!muet){if(/pxi-coche/.test(h))sfx('ui.ok');else if(/pxi-croix/.test(h))sfx('ui.erreur');}}catch(e){} /* (2026-09-28) session SON */ /* (2026-10-14, session SON) `muet` : l'appelant a DÉJÀ sonné ce que le toast dit (refus, déblocage, achat) — pas de 2e « non-non » ni de ui.ok sous une récompense */ clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},1900);}
 // une ligne de panneau : icône · libellé · pastille d'état (l'ÉTAT se lit dans la pastille, la plaque ne se grise plus)

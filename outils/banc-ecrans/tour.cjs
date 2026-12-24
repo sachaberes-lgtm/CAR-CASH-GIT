@@ -41,8 +41,9 @@ const RELEVE=require('./releve.cjs');
     const G=require('./tour-ecrans.cjs');
     for(const nom of Object.keys(G)){if(GR&&!GR.includes(nom))continue;const t0=Date.now();if(!(await charge())){console.log(cle,nom,'PAS PRÊT');continue;}await N.dort(700);
       try{await G[nom](B);}catch(e){console.log(cle,'groupe',nom,'ÉCHEC',e.message.slice(0,200));}
-      console.log(cle,nom,Math.round((Date.now()-t0)/1000)+'s');}
-    fs.writeFileSync(path.join(OUT,'rapport-'+cle+(GR?'-'+GR[0]:'')+'.json'),JSON.stringify(rap,null,1));bilan[cle]=Object.keys(rap).length;
+      console.log(cle,nom,Math.round((Date.now()-t0)/1000)+'s');
+      fs.writeFileSync(path.join(OUT,'rapport-'+cle+(GR?'-'+GR[0]:'')+'.json'),JSON.stringify(rap,null,1));} /* le relevé s'écrit à chaque groupe : un arrêt au bout du temps ne perd que le groupe en cours */
+    bilan[cle]=Object.keys(rap).length;
     const er=[...new Set(Object.values(rap).flatMap(r=>r.erreurs||[]))];if(er.length)console.log(cle,'ERREURS',er.slice(0,8));
   }}catch(e){console.log('ÉCHEC',e.message);}finally{console.log(JSON.stringify(bilan));g.ferme();process.exit(0);}
 })();

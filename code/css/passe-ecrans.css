@@ -56,6 +56,7 @@ html:not(.sans-ecrfin) #multi .muLg.muGagne .muSous{margin-left:auto}
 @media (max-width:999px){html:lang(en):not(.sans-ecrfin) #multi #muFin .muFin2>#muRejouer{min-width:0;padding-left:10px;padding-right:10px;font-size:var(--f6);letter-spacing:1px}}
 
 /* 8. LE PRIX D'UNE CLASSE (ecrprix) — « 1ER PRIX » touchait la somme écrite dessous */
+@media (orientation:portrait) and (min-height:640px){html:not(.sans-ecrprix) #multi .muRecP{row-gap:8px}} /* les deux lignes (le prix, la durée) se touchaient sur les petits téléphones */
 @media (orientation:portrait) and (min-height:761px){
   html:not(.sans-ecrprix) #multi .muFi{row-gap:5px}
   html:not(.sans-ecrprix) #multi .muFi>:is(small,b){line-height:1.2}
@@ -111,4 +112,31 @@ html.bqA:not(.sans-ecrnoms) body #garage #gBq #gBqPan.bqaB.bqFigOn #bqFigSel{pos
 /* 15. LE NOM À LA RÉVÉLATION (ecrrev) — « L'INDESTRUCTIBLE » (la voiture de la ligue B) : un seul mot de 16 lettres à 28 px, 448 px de large, il sortait des deux côtés de tout téléphone
    debout. Le mot le plus long tient dans l'écran (--nM : son nombre de lettres, écrit par missions/ecran-revelation.js) ; les autres noms ne changent pas. */
 @media (orientation:portrait){html:not(.sans-ecrrev) #m2Rev .m2RvNom{font-size:min(var(--f7),calc((100vw - 32px)/var(--nM,10)))}}
+
+/* 16. LES PHRASES CENTRÉES (ecrbal) — une phrase centrée finissait par un mot tout seul (« ELLES NE SE / VENDENT PAS », « THEY ARE NEVER / SOLD », « over the / road », « PROMOTION / ZONE ») :
+   ses lignes se partagent la longueur */
+html:not(.sans-ecrbal) :is(#coffreM .cfCh p,#ecole .e3Ph,#ecole .e3RPh,#ecole .e3FPh,#multi .muJgEn){text-wrap:balance}
+
+/* 17. LA FENÊTRE D'ACHAT COUCHÉE (ecroffre) — « OFFRE DE L'HIVER » n'avait pas de case dans la grille : il tombait sous ANNULER, seul. Il se range à droite de la rareté */
+@media (orientation:landscape) and (max-height:540px){html:not(.sans-ecroffre) .spCarte>.spOffre{grid-area:rare;justify-self:end;align-self:center;margin:0}}
+
+/* 18. LA BOUTIQUE SUR ORDINATEUR (ecrrayons) — les cinq rayons n'étaient que des pictogrammes (88 px de large chacun, il y a la place) : à la souris rien ne disait lequel ouvre quoi.
+   Le mot sous l'icône. Le téléphone couché garde l'icône seule (66 px). */
+html.pcClavier.bqA:not(.sans-ecrrayons) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button{flex-direction:column!important;justify-content:center!important;gap:5px!important}
+html.pcClavier.bqA:not(.sans-ecrrayons) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button span{display:block!important;font-size:8px!important;line-height:1!important;letter-spacing:0!important}
+html.pcClavier.bqA:not(.sans-ecrrayons) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button .pxi{--pxs:2}
+
+/* 19. BOUTIQUE, LA CARTE CHOISIE SUR LES PETITS TÉLÉPHONES (ecrcarte) — 375 × 667 : la bande a sa hauteur plancher (136 px), la carte en demandait 128 plus son cadre : le bas du cadre
+   était tranché. Le nom et le prix se rapprochent de la boîte (6 px), le cadre se ferme. */
+@media (orientation:portrait) and (max-height:790px){
+  html.vtOn.bqA:not(.sans-ecrcarte) body #gBq #gBqPan.bqaB .bqK.vo.vo .bqKn{margin-top:calc(var(--bh) + 10px)}
+  html.vtOn.bqA:not(.sans-ecrcarte) body #gBq #gBqPan.bqaB .bqK.vo.vo .bqKp{margin-top:4px;height:19px}
+}
+
+/* 20. LA BOUTIQUE CLAIRE, LES GRIS TROP PÂLES (ecrgris) — la rareté au-dessus du nom, le prix d'une caisse encore trop chère, « VIDE » et « rien ici » : 8 px en #9a95ad sur blanc cassé,
+   contraste 2,5 pour 1. Le gris des textes de la boutique (#6b6587) : 4,8 pour 1 ; un prix à portée reste, lui, à l'encre. */
+html.bqA:not(.sans-ecrgris) body #gBq :is(#gBqNom,#gBqTete) .bqRar,
+html.bqA:not(.sans-ecrgris) body #gBq #bqFigSel .fsHex.vide .fsNom,
+html.bqA:not(.sans-ecrgris) body #gBq #gBqPan :is(.bqVide,.bqRail .bqSec em){color:var(--bqGris,#6b6587)}
+html.vtOn.bqA:not(.sans-ecrgris) body #gBq #gBqPan .bqK.vo.vo.trop .bqKp.pc{color:var(--bqGris,#6b6587)}
 </style>
