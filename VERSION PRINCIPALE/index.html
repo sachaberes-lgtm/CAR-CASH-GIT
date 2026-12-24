@@ -15332,6 +15332,23 @@ const skyU={uEauT:{value:0}, // le temps de la houle (JADE_EAU_GLSL : les lacs d
    et le cyan de la guirlande. Leur valeur d'ORIGINE par défaut (toutes les maps, et la ville violette : la même image) ; remappées dans une ville teintée (vtPose). */
 const VT_FD0=[[.060,.080,.22],[.16,.13,.35],[.40,.22,.45],[.66,.28,.42],[.80,.36,.30],[.86,.50,.30],[.27,.15,.30],[.050,.045,.115]],VT_VC0=[[.06,.02,.06],[.5,.45,.75],[.9,.25,.6],[1,.35,.7],[1,.30,.62],[.36,.78,1]];
 skyU.uFd={value:VT_FD0.map(function(c){return new THREE.Vector3(c[0],c[1],c[2]);})};skyU.uVc={value:VT_VC0.map(function(c){return new THREE.Vector3(c[0],c[1],c[2]);})};
+/* ===== L'AIR DE JADE (24/12/2026, Sacha : « les montagnes chinoises sont très mal définies ») =====
+   Deux défauts, à l'ordinateur : (1) au-delà de 750 m la montagne passait du verre à une matière opaque « laiteuse » et se fondait dans UNE couleur de brume, bleu pâle, devant un horizon
+   orange : le lointain n'était que découpes bleu ciel ; (2) sous l'horizon, la mer de nuages s'éteignait à 22 km (la caméra est à 5 km au-dessus) : il restait une bande orange toute plate.
+   Désormais la brume d'une montagne est la COULEUR DU CIEL DERRIÈRE ELLE (jAir : le même dégradé que le dôme, sans ses nuages), elle garde sa roche jusqu'au fond et s'y dissout sans contour ;
+   la mer de nuages va jusqu'à l'horizon (un bruit dont l'échelle suit la distance, un flanc éclairé côté soleil) et le trait de l'horizon s'efface dans la brume.
+   L'ordinateur seul (le même test que TEL_NATIF, pas encore né ici) ; le téléphone garde son ciel au caractère près. ?sans=jadeair = l'avant. */
+const JADE_AIR=(function(){const q=location.search;if(/[?&]sans=([^&]*,)?jadeair(,|&|$)/.test(q)||/[?&](tel|mobile|allege)=1\b/.test(q))return false;
+  const mm=function(r){return !!(window.matchMedia&&matchMedia(r).matches);};return !((mm('(pointer:coarse)')||('ontouchstart'in window)||navigator.maxTouchPoints>0)&&(mm('(hover:none)')||Math.min(screen.width,screen.height)<600));})();
+const JADE_FOND_GLSL=['vec3 jFond9(vec3 d,float y){vec2 s9=normalize(uSunDir.xz+vec2(1e-4));float so=pow(max(dot(normalize(d.xz+vec2(1e-4)),s9),0.),3.);', /* l abîme sans ses nuages : la brume de l horizon (dorée du côté du soleil), le bleu profond dessous */
+  '  vec3 hz=mix(mix(uJdH,uFogCol,.62),uJdH,.75*so),dp=mix(uJdB,uJdZ,.5)*vec3(.58,.74,.84);',
+  '  vec3 a=mix(hz,dp,smoothstep(-.02,-.62,y));return a*mix(1.,uJdK.z,smoothstep(0.,-.2,y));}'].join('\n');
+const JADE_M9=JADE_AIR?'mix(vec3(dot(uJdM,vec3(.3,.59,.11))),uJdM,.66)':'uJdM'; /* le céladon du bas du ciel : un tiers moins saturé (l'étalonnage en faisait un turquoise fluo) */
+const JADE_AIR_GLSL=JADE_AIR?['uniform vec3 uJdZ,uJdH,uJdB,uJdS,uJdM,uJdL,uFogCol;uniform vec4 uJdK;',JADE_FOND_GLSL,
+  'vec3 jAir(vec3 d){float y=d.y,yy=max(y,0.),sd=max(dot(d,uSunDir),0.);', /* le ciel derrière un objet, dans la direction d : le dégradé de jadeCiel, sans voiles, sans monts peints, sans disque */
+  '  if(y<0.){vec3 a=jFond9(d,y);return mix(mix(a,mix(uJdH*1.1,vec3(1.),.4),.30*smoothstep(-.03,-.2,y)),uFogCol,(1.-smoothstep(0.,.05,-y))*.35);}',
+  '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,.08,yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
+  '  c+=uJdS*(pow(sd,6.)*.18)*(1.-.6*smoothstep(0.,.4,yy));return mix(mix(jFond9(d,0.),uFogCol,.35),c,smoothstep(0.,.11,yy));}'].join('\n'):'';
 const skyDome=(function(){
   /* LE CIEL EN DEUX TEMPS (2026-09-27, passe perf iPhone, tour 2) — le pourquoi et le mesuré sont dans CIEL2 (après chauffeDivers).
      Le shader est rangé en MORCEAUX — la tête, la ville, la mer, les COUCHES (une fonction par couche) et un `main` par programme :
@@ -15643,8 +15660,8 @@ const skyDome=(function(){
       '    vec3 m=mix(vec3(.60,.70,.79),vec3(.20,.31,.31),fi/4.);m=mix(m,uJdR,.15*fi/4.);',  // du gris-bleu du lointain au jade-encre du proche
       '    m*=.92+.16*smoothstep(top*.3,top,y);',
       '    {float lh9=dot(uJdH,vec3(.299,.587,.114));m*=clamp(lh9*1.25,.16,1.);m=mix(m,uJdH*dot(m,vec3(.333))/max(dot(uJdH,vec3(.333)),.05),.4*(1.-smoothstep(.6,.78,lh9)));}', /* …et par temps sombre ou gris (la nuit, la pluie, l orage) ils prennent la TEINTE de l horizon : plus de monts gris-bleu sur un ciel vert ; le jour, le matin et le soir ne bougent pas */ /* (2026-11-12, la nuit et la pluie) les monts peints suivent la lumière du ciel (la teinte de l horizon) : de jour, au soir et au matin rien ne change (plafond 1) ; la nuit, des silhouettes d encre — ils restaient gris-bleu clair, des monts de jour sous un ciel de nuit */                                // le haut des crêtes un peu plus clair (la lumière)
-      '    m=mix(m,B,smoothstep(top*.42,-.004,y)*.9);',                    // le pied dans la brume
-      '    o.rgb=mix(o.rgb,m,cv);o.a=max(o.a,cv);}',
+      JADE_AIR?'    m=mix(m,mix(uJdH,uFogCol,.62),smoothstep(top*.62,-.004,y)*.94);':'    m=mix(m,B,smoothstep(top*.42,-.004,y)*.9);',                    // le pied dans la brume
+      JADE_AIR?'    o.rgb=mix(o.a>0.?o.rgb:m,m,cv);o.a=max(o.a,cv);}':'    o.rgb=mix(o.rgb,m,cv);o.a=max(o.a,cv);}', /* (24/12/2026) la première crête partait du NOIR : un liseré sombre courait sur les monts peints */
       '  return o;}',
       /* (v13, Léo : « la mer, beaucoup plus de relief, plus réaliste… en cubes minuscules ») LA MER EN CUBES : des colonnes de cubes de JMS m
          qui montent et descendent (quatre houles qui se croisent + un bruit, en cubes entiers : ±20 m de relief) ; chaque rayon qui regarde
@@ -15653,6 +15670,15 @@ const skyDome=(function(){
       JADE_EAU_GLSL,
       /* (2026-11-12, Sacha : « plus de mer dans les pics de jade : juste des pics flottants comme Avatar, à couper le souffle ») L'ABÎME : sous l horizon, plus de fleuve —
          la brume qui s enfonce vers un bleu profond, et loin dessous (uJMerY : la parallaxe vraie) une MER DE NUAGES éclairée côté soleil, qui dérive lentement et se fond au loin. */
+      ...(JADE_AIR?[JADE_FOND_GLSL, /* (24/12/2026) LA MER DE NUAGES JUSQU'À L'HORIZON — voir L'AIR DE JADE */
+      'vec3 jNuee9(vec2 q,vec2 s){vec2 w=vec2(uTime*.0035,uTime*.0012);float n=vfbm(q*.00085+w),d=vfbm(q*.0034-vec2(uTime*.005,0.)+n*1.7),m=vfbm(q*.00085+w+s);return vec3(n*.72+d*.38,m*.72+d*.38,d);}', /* x : la densité · y : la même un pas plus près du soleil (le relief) · z : le grain */
+      'vec3 jAbime(vec3 d,float y,vec3 c){float t=(uCam.y-uJMerY)/max(-y,.0004);vec2 P=d.xz*t+uCam.xz;',
+      '  vec3 dp=mix(uJdB,uJdZ,.5)*vec3(.58,.74,.84),a=jFond9(d,y);',
+      '  float lo=max(log2(t/7000.),0.),l0=floor(lo),lf=lo-l0;vec2 P1=P*exp2(-l0),so9=normalize(uSunDir.xz+vec2(1e-4))*.16;', /* deux échelles fondues : le motif double de taille chaque fois que la distance double */
+      '  vec3 k9=jNuee9(P1,so9);if(lf>.001)k9=mix(k9,jNuee9(P1*.5,so9),lf);',
+      '  float cl=smoothstep(.35,.62,k9.x)*smoothstep(-.004,-.07,y),sl=pow(max(dot(normalize(vec3(d.x,.25,d.z)),uSunDir),0.),5.),lu9=clamp(dot(uJdH,vec3(.299,.587,.114))*1.25,0.,1.);',
+      '  float li=clamp(.52+(k9.x-k9.y)*4.2+(k9.z-.5)*.6,0.,1.);vec3 cc=mix(mix(dp,uJdB,.45)*.97,mix(uJdH*1.12,vec3(1.),.72*lu9)+uJdS*sl*(.15+.25*lu9),li);',
+      '  cc=mix(cc,a,exp2(y*9.)*.7);a=mix(a,cc,cl*.95);return mix(c,a,1.-smoothstep(-.012,0.,y));}']:[
       'vec3 jAbime(vec3 d,float y,vec3 c){float t=(uCam.y-uJMerY)/max(-y,.0004);vec2 P=d.xz*t+uCam.xz;',
       '  vec3 hz=mix(uJdH,uFogCol,.45),dp=mix(uJdB,uJdZ,.5)*vec3(.58,.74,.84);',
       '  vec3 a=mix(hz,dp,smoothstep(-.03,-.85,y));',
@@ -15662,14 +15688,14 @@ const skyDome=(function(){
       '  float lu9=clamp(dot(uJdH,vec3(.299,.587,.114))*1.25,0.,1.);vec3 cc=mix(dp*.92,mix(uJdH*1.2,vec3(1.),.6*lu9)+uJdS*sl*(.15+.25*lu9),smoothstep(.25,.85,n2));', /* (2026-11-12) la nuit : un argent sourd au clair de lune (uJdS), plus le gris clair d un ciel de jour */
       '  a=mix(a,cc,cl*.9);',
       '  a=mix(a,hz,pow(clamp(1.+y,0.,1.),12.)*.85);',
-      '  a*=uJdK.z;float hb=1.-smoothstep(-.16,-.002,y);return mix(c,a,hb*hb*(3.-2.*hb));}',
+      '  a*=uJdK.z;float hb=1.-smoothstep(-.16,-.002,y);return mix(c,a,hb*hb*(3.-2.*hb));}']),
       'vec3 jadeCiel(vec3 d){d=normalize(d);',                                // (v17 bis) vDir arrive interpolé entre les sommets du dôme : renormalisé, le soleil est un DISQUE (il sortait en goutte)
       '  float y=d.y,yy=max(y,0.),az=atan(d.x,-d.z),sd=max(dot(d,uSunDir),0.);',
       /* (v17 bis, Léo : « un ciel asiatique ») LE CIEL DES PARAVENTS ET DES ROULEAUX : un dégradé de SOIE (bleu doux en haut, céladon, crème,
          or pâle à l horizon : les quatre teintes jdZ/jdL/jdM/jdH), un grand SOLEIL VERMILLON bas sur l horizon (le disque plein, bord net
          adouci, sans halo de photo), et les KASUMI : des bandes de brume DORÉE couchées sur l horizon, aux bouts arrondis, qui coupent le
          lointain par endroits (les nuages d or des paravents japonais). */
-      '  vec3 c=mix(uJdH,uJdM,smoothstep(.0,.08,yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
+      '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,.08,yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
       '  c+=uJdS*(pow(sd,6.)*.18)*(1.-.6*smoothstep(0.,.4,yy));',
 
       '  if(y>.012&&y<.4){float t=1.0/y;vec2 p=d.xz*t*1.05+vec2(uTime*.003,0.);', // les voiles de lavis, étirés
@@ -15689,15 +15715,15 @@ const skyDome=(function(){
        :'   ve=mix(ve,mix(uJdS,vec3(1.),.40),uJdK.w);c=mix(c,ve,(1.-dk)*.96*uJdK.x);c+=mix(vec3(.50,.16,.08)*pow(sv9,120.)*.22,uJdS*(pow(sv9,120.)*.26+pow(sv9,16.)*.07),uJdK.w)*dk*uJdK.x;}'), /* (2026-11-13, LA NUIT DE JADE) la LUNE prend la teinte de jdS (ivoire doré) et un halo large, au lieu d un disque lavande codé en dur sans lueur ; le jour (uJdK.w = 0) : le même calcul qu avant ; `?jadenuit=0` = l ancienne ligne */
       /* (24/12/2026) LE RACCORD DES KASUMI : leur découpe se lisait le long de l'azimut (1,1 à 2,15 fois az), qui saute de +π à −π — les quatre bandes étaient tranchées net, à la verticale,
          toujours au même cap. Le bruit se lit maintenant sur le CERCLE de l'horizon (même rayon, donc mêmes longueurs de bande) : plus de bout, plus de raccord. ?sans=cihoriz = l'avant */
-      '  '+(CI_HORIZ?'vec2 kq=normalize(d.xz+vec2(1e-5));':'')+'for(int i=0;i<4;i++){float fi=float(i),hc=.020+fi*.062+.014*sin(az*'+(CI_HORIZ?'1.':'1.3')+'+fi*2.1),th=.010+.005*fi;',                   // (v17 bis) les KASUMI : bandes d or couchées
-      '    float on=smoothstep(.42,.58,vn('+(CI_HORIZ?'kq*(1.1+fi*.35)+vec2(fi*7.3+4.5,fi*3.1+2.5)':'vec2(az*(1.1+fi*.35)+fi*7.3,fi*3.1)')+'));float b=(1.-smoothstep(th*.55,th,abs(y-hc)))*on;',
+      '  '+(CI_HORIZ?'vec2 kq=normalize(d.xz+vec2(1e-5));':'')+'for(int i=0;i<4;i++){float fi=float(i),hc='+(JADE_AIR?'.052+fi*.058':'.020+fi*.062')+'+.014*sin(az*'+(CI_HORIZ?'1.':'1.3')+'+fi*2.1),th=.010+.005*fi;',                   // (v17 bis) les KASUMI : bandes d or couchées
+      '    float on=smoothstep(.42,.58,vn('+(CI_HORIZ?'kq*(1.1+fi*.35)+vec2(fi*7.3+4.5,fi*3.1+2.5)':'vec2(az*(1.1+fi*.35)+fi*7.3,fi*3.1)')+'));float b='+(JADE_AIR?'(1.-smoothstep(0.,1.,abs(y-hc)/(th*(.55+1.1*vn(normalize(d.xz+vec2(1e-5))*(2.3+fi*.4)+vec2(fi*5.1,fi*2.7))))))*on*.86':'(1.-smoothstep(th*.55,th,abs(y-hc)))*on')+';',
       '    vec3 kg=mix(vec3(.99,.86,.58),vec3(1.,.94,.80),.5+.5*sin(az*3.+fi));c=mix(c,kg,b*.82*uJdK.y);}',
       '  vec3 B=uJdB;float azq=az;',                                         // (v3, Léo : « que du ciel et de la mer ») : plus de monts posés sur l horizon — au fond aussi, ils FLOTTENT
       // (v12) les quatre rangées de piliers peints sur l horizon sont RETIRÉES : devant le lointain elles faisaient une frise de bosses blanches
       // (v8, Léo : « un dessous, que ce soit la mer — qui fasse penser au fleuve des peintures chinoises, mais bleu ») LE FLEUVE : le bleu
       // minéral des rouleaux (千里江山图) — un lavis bleu-vert, plus profond sous soi, et les LIGNES D EAU peintes au pinceau (fines, serrées,
       // qui ondulent et se cassent en traits), deux houles plus larges, un éclat de soleil sur les lignes ; au loin la brume le reprend.
-      '  if(y<0.)c=jAbime(d,y,c);', /* (2026-11-12) la mer peinte (le fleuve, la mer en cubes, l écume) est retirée : l abîme */
+      JADE_AIR?'  if(y<0.)c=jAbime(d,y,jFond9(d,0.));':'  if(y<0.)c=jAbime(d,y,c);', /* (2026-11-12) la mer peinte (le fleuve, la mer en cubes, l écume) est retirée : l abîme */
       '  c=mix(c,uFogCol,(1.-smoothstep(0.,.05,abs(y)))*.35);',              // l horizon rejoint la brume de three (les piliers 3D s y fondent)
       '  return c;}'],
     /* LE CANYON DES GÉANTS (2026-10-14, Sacha) — le ciel du désert : un dégradé sec (azur profond au zénith, horizon chaud et poudré), la
@@ -17658,7 +17684,7 @@ const ACESShader={
             uCtr:{value:new THREE.Vector2(.5,.5)},uSafe:{value:0},uRn:{value:1},uSfx:{value:0}}, // (2026-09-30, niveau 1 v2) le flou de vitesse part de la CAISSE et la garde nette (voir « LA CAISSE RESTE NETTE ») // (tour 2, post) uWB×uExposure et le contraste (pente, décalage) — posés par acesPass.render à chaque image
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader:['uniform sampler2D tDiffuse;uniform float uExposure,uSat,uContrast,uVivid,uSpeed,uJit,uVigK,uSharp;uniform vec3 uWB,uSh,uHi,uVigC,uWE;uniform vec2 uRes,uKC,uCtr;uniform float uSafe,uRn,uSfx;varying vec2 vUv;',
-    'uniform sampler2D uBc;uniform float uBa;', // (2026-09-27, passe perf iPhone) le BLOOM FUSIONNÉ — le halo déjà composé (voir « LE HALO COMPOSÉ » sous le compositeur) ; uBa = 0 : pas de halo
+    'uniform sampler2D uBc;uniform float uBa;'+(ALLEGE?'':'uniform float uLT;'), // (2026-09-27, passe perf iPhone) le BLOOM FUSIONNÉ — le halo déjà composé (voir « LE HALO COMPOSÉ » sous le compositeur) ; uBa = 0 : pas de halo
     'uniform vec4 uNit;uniform float uNitF;uniform float uTrame;', // (vague 3, NITRO) la couleur de la poussée sur les bords (rgb + part) et le coup d'allumage — posés par nfxTick
     // (2026-09-26, audit rendu) LES HAUTES LUMIÈRES ROULENT au lieu de s'écraser : en NUAGES, 98 % du haut de l'image avait un canal au
     // plafond (un aplat bleu électrique, des nuages brûlés). Le coude garde la TEINTE (on divise les trois canaux ensemble) : tout ce
@@ -17715,6 +17741,7 @@ const ACESShader={
     // CAS, dosée par le contraste LOCAL (elle ne s'emballe jamais sur les bords : ceux-là partent dans le FXAA juste en dessous) et
     // bornée par le voisinage (aucun halo possible). Ses 4 lectures sont CELLES du FXAA : coût nul. À pleine résolution uSharp = 0 :
     // l'image est identique au bit près.
+    (ALLEGE?'':'    if(uLT>0.){vec3 av=(cNW+cNE+cSW+cSE)*.25;x=clamp(cM+(cM-av)*uLT,min(cM,min(min(cNW,cNE),min(cSW,cSE))),max(cM,max(max(cNW,cNE),max(cSW,cSE))));}else\n')+ /* (24/12/2026) l'image arrive déjà lissée (rendu/lissage-temporel.js) : à la place du FXAA, le piqué que le mélange a pris, borné par les voisins */
     '    if(lMax-lMin<max(0.0312,lMax*0.125)){ x=cM;',
     '      if(uSharp>0.001){ vec3 av=(cNW+cNE+cSW+cSE)*0.25, mn=min(min(cNW,cNE),min(cSW,cSE)), mx=max(max(cNW,cNE),max(cSW,cSE));',
     '        x=clamp(cM+(cM-av)*uSharp*2.0,min(mn,cM),max(mx,cM)); }',
@@ -17769,7 +17796,7 @@ const ACESShader={
 };
 ACESShader.uniforms.uBc={value:null};ACESShader.uniforms.uBa={value:0}; // (posé sur acesPass APRÈS sa création : ShaderPass CLONE les uniforms, une texture clonée serait une autre texture)
 ACESShader.uniforms.uTL={value:new THREE.Vector2(0,/[?&]traits=0\b/.test(location.search)?0:1)}; // (2026-10-27) les traits de vitesse : horloge, force
-ACESShader.uniforms.uSharp={value:0}; // (tour 2) le piqué qui compense la résolution — posé par applyDPR
+ACESShader.uniforms.uLT={value:0};ACESShader.uniforms.uSharp={value:0}; // (tour 2) le piqué qui compense la résolution — posé par applyDPR
 ACESShader.uniforms.uTrame={value:1/255}; // (passe graphismes mobile) le tramage de sortie — 0 = l'ancienne sortie, voir dbgGfx
 ACESShader.uniforms.uNit={value:new THREE.Vector4(1,.478,.141,0)};ACESShader.uniforms.uNitF={value:0}; // (vague 3, NITRO) la poussée sur les bords — voir nfxTick
 /* ===== LE FOND À LA COULEUR DE LA BRUME (2026-11-13, supervision des routes — la charte, DA : « pas de noir pur : on devine toujours le lieu ») =====
@@ -18417,6 +18444,77 @@ const NEON_RAILS=[],NEON_GLOW=[];
 /* L'OVULE (portail d'arrivée) : géométrie et matériau PARTAGÉS, créés une fois — trackMeshes dispose géométrie ET matériau des
    meshes au rebuild, d'où les gardes `userData.garde` posées plus bas : ils survivent aux portails. */
 const PORTAL={c:new THREE.Vector3(),R:55,noy:null,halo:null,geo:null,mat:null};
+/* ===== LE LISSAGE TEMPOREL (24/12/2026, Sacha : « les montagnes chinoises sont mal définies, elles clignotent… il faut que ça soit magnifique ») =====
+   MESURÉ (outils/banc-clignote, Jade, 1920×1080, la caméra qui avance) : 22 à 38 pixels sur mille s'allument et s'éteignent d'une image à l'autre — arêtes de cubes, feuilles, barrières, fenêtres
+   plus fines qu'un pixel. Le FXAA ne lisse que l'image du moment : il ne sait pas qu'un détail existait à l'image d'avant ; le MSAA (×4) n'en retirait que 5 %.
+   Ici chaque image est décalée d'une fraction de pixel (huit positions), puis mêlée à la précédente REPLACÉE : la profondeur de la scène dit où était chaque point du décor à l'image d'avant (la
+   caisse suit sa propre matrice). En huit images chaque pixel a donc vu son contenu huit fois : bords nets et détails fins stables, à toute vitesse. Ce que la nouvelle image ne confirme pas (un objet
+   qui passe, ce qu'on découvre) est ramené aux couleurs de ses huit voisins : pas de fantôme.
+   L'ORDINATEUR QUI TIENT SES IMAGES seulement (ni ALLEGE ni téléphone : leur programme de sortie ne change pas d'un caractère) ; le pilote de qualité peut le couper (LISSE.coupe). Il remplace le FXAA.
+   ?sans=lisse = l'avant · console : dbgLissage({on,a,g,net}) */
+if(!TEL_NATIF)try{const gl9=renderer.getContext(),r9=gl9.renderbufferStorage; /* la profondeur de la 3D : three r128 demande 16 bits ; sur une puce qui les prend au mot (Mac), deux surfaces à moins de 14 m se mélangent à 300 m. 24 bits partout sur ordinateur */
+  if(renderer.capabilities.isWebGL2&&gl9.DEPTH_COMPONENT24)gl9.renderbufferStorage=function(t,f,w,h){return r9.call(gl9,t,f===gl9.DEPTH_COMPONENT16?gl9.DEPTH_COMPONENT24:f,w,h);};}catch(e){}
+const LISSE={permis:!!composer&&W2_POST&&!ALLEGE&&!TEL_NATIF&&FXAA_ON&&composer.renderTarget2.texture.type===THREE.HalfFloatType&&!/[?&]sans=([^&]*,)?lisse(,|&|$)/.test(location.search),
+  on:true,coupe:0,a:.09,g:1.15,net:.38,actif:false,raz:true,k:0,i:0,images:0,razs:0,jx:0,jy:0,h:null,pass:null,
+  suite:[[.5,1/3],[.25,2/3],[.75,1/9],[.125,4/9],[.625,7/9],[.375,2/9],[.875,5/9],[.0625,8/9]].map(function(p){return [p[0]-.5,p[1]-.5];}),
+  Pv:new THREE.Matrix4(),Cp:new THREE.Matrix4(),pos:new THREE.Vector3(),fov:0,t1:new THREE.Matrix4(),t2:new THREE.Matrix4()};
+if(LISSE.permis)try{(function(){
+  const L=LISSE,rt=composer.renderTarget2;
+  const mat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tC:{value:null},tD:{value:null},tH:{value:null},uM:{value:new THREE.Matrix4()},uMc:{value:new THREE.Matrix4()},uVc:{value:new THREE.Matrix4()},
+      uB0:{value:new THREE.Vector3()},uB1:{value:new THREE.Vector3()},uPr:{value:new THREE.Vector4()},uJ:{value:new THREE.Vector2()},uPx:{value:new THREE.Vector2()},uA:{value:.09},uG:{value:1.15},uRaz:{value:1}},
+    vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:['uniform sampler2D tC,tH;uniform highp sampler2D tD;uniform mat4 uM,uMc,uVc;uniform vec3 uB0,uB1;uniform vec4 uPr;uniform vec2 uJ,uPx;uniform float uA,uG,uRaz;',
+      'vec3 tn(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}vec3 dt(vec3 c){return c/max(1.-max(c.r,max(c.g,c.b)),.002);}', /* les hautes lumières tassées le temps du mélange : un reflet d'une seule image ne scintille pas */
+      'vec3 yc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}vec3 cy(vec3 c){float t=c.x-c.z;return vec3(t+c.y,c.x+c.z,t-c.y);}',
+      'vec3 hist(vec2 uv){vec2 p=uv/uPx,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w9=w1+w2,t0=(c-1.)*uPx,t3=(c+2.)*uPx,t9=(c+w2/w9)*uPx;', /* l'histoire relue en Catmull-Rom (5 lectures) : elle ne se floute pas d'une image à l'autre */
+      ' float a=w9.x*w0.y,b=w0.x*w9.y,m=w9.x*w9.y,e=w3.x*w9.y,g=w9.x*w3.y;',
+      ' return max((textureLod(tH,vec2(t9.x,t0.y),0.).rgb*a+textureLod(tH,vec2(t0.x,t9.y),0.).rgb*b+textureLod(tH,t9,0.).rgb*m+textureLod(tH,vec2(t3.x,t9.y),0.).rgb*e+textureLod(tH,vec2(t9.x,t3.y),0.).rgb*g)/(a+b+m+e+g),0.);}',
+      'void main(){ivec2 ip=ivec2(gl_FragCoord.xy),tm=textureSize(tC,0)-1;vec3 c0=max(texelFetch(tC,ip,0).rgb,0.);',
+      ' if(uRaz>.5){gl_FragColor=vec4(c0,1.);return;}',
+      ' vec3 cc=yc(tn(c0)),m1=cc,m2=cc*cc,mn=cc,mx=cc;float dm=texelFetch(tD,ip,0).r;ivec2 dp=ivec2(0);',
+      ' for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){if(x==0&&y==0)continue;ivec2 o=ivec2(x,y),q=clamp(ip+o,ivec2(0),tm);vec3 s=yc(tn(max(texelFetch(tC,q,0).rgb,0.)));m1+=s;m2+=s*s;mn=min(mn,s);mx=max(mx,s);',
+      '  if(x*y!=0){float d=texelFetch(tD,q,0).r;if(d<dm){dm=d;dp=o;}}}', /* le plus proche des voisins donne le mouvement : le bord d'un objet suit l'objet */
+      ' vec2 uv=(vec2(ip)+.5)*uPx,n=(vec2(ip+dp)+.5)*uPx*2.-1.-uJ;vec4 q4;',
+      ' if(dm>=1.)q4=uM*vec4(n*uPr.xy,-1.,0.);', /* le ciel : une direction */
+      ' else{float z=2.*uPr.z*uPr.w/(uPr.w+uPr.z-(dm*2.-1.)*(uPr.w-uPr.z));vec4 P=vec4(n*uPr.xy*z,-z,1.);q4=uM*P;vec3 k=(uVc*P).xyz;if(all(greaterThan(k,uB0))&&all(lessThan(k,uB1)))q4=uMc*vec4(k,1.);}',
+      ' vec2 v=(q4.xy/q4.w-n)*.5,hu=uv+v;',
+      ' if(q4.w<=0.||any(lessThan(hu,vec2(0.)))||any(greaterThan(hu,vec2(1.)))){gl_FragColor=vec4(c0,1.);return;}',
+      ' vec3 mu=m1/9.,sg=sqrt(max(m2/9.-mu*mu,0.))*uG,lo=max(mn,mu-sg),hi=min(mx,mu+sg),h=yc(tn(hist(hu)));h=clamp(h,min(lo,cc),max(hi,cc));',
+      ' float a=mix(uA,min(uA*2.2,.5),clamp(length(v/uPx)/40.,0.,1.));vec3 r=dt(cy(mix(h,cc,a)));',
+      ' gl_FragColor=vec4(r.r>=0.&&r.g>=0.&&r.b>=0.?r:c0,1.);}'].join('\n')});
+  const pass=L.pass=new THREE.Pass();pass.needsSwap=false;pass.enabled=false;pass.material=mat;pass.fsQuad=new THREE.FullScreenQuad(mat);
+  const cible=function(w,h){const t=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false});t.texture.generateMipmaps=false;return t;};
+  L.allume=function(){ /* la profondeur de la scène devient une texture ; les deux images d'histoire naissent à la première image lissée */
+    if(!rt.depthTexture){const d=new THREE.DepthTexture(rt.width,rt.height);d.type=THREE.UnsignedIntType;d.format=THREE.DepthFormat;rt.depthTexture=d;rt.dispose();}
+    if(!L.h){L.h=[cible(rt.width,rt.height),cible(rt.width,rt.height)];L.raz=true;}};
+  L.eteint=function(){if(rt.depthTexture){const d=rt.depthTexture;rt.depthTexture=null;rt.dispose();d.dispose();}if(L.h){L.h[0].dispose();L.h[1].dispose();L.h=null;}L.raz=true;}; /* 50 Mo rendus à la carte à 1080p */
+  pass.render=function(rd,wb,rb){
+    camera.projectionMatrix.elements[8]-=L.dx;camera.projectionMatrix.elements[9]-=L.dy;L.dx=L.dy=0; /* la projection juste, pour tout ce qui suit la 3D */
+    const w=rb.width,h=rb.height,U=mat.uniforms,p=camera.projectionMatrix.elements,H=L.h;
+    if(H[0].width!==w||H[0].height!==h){H[0].setSize(w,h);H[1].setSize(w,h);L.raz=true;}
+    const V=camera.matrixWorldInverse,W=camera.matrixWorld,x=W.elements,d2=(x[12]-L.pos.x)*(x[12]-L.pos.x)+(x[13]-L.pos.y)*(x[13]-L.pos.y)+(x[14]-L.pos.z)*(x[14]-L.pos.z);
+    if(d2>14400||Math.abs(camera.fov-L.fov)>12)L.raz=true; /* un saut de caméra (120 m) : une autre vue, l'histoire ne vaut plus rien */
+    U.tC.value=rb.texture;U.tD.value=rb.depthTexture;U.tH.value=H[L.k].texture;U.uPx.value.set(1/w,1/h);U.uJ.value.set(L.jx*2/w,L.jy*2/h);
+    U.uPr.value.set(1/p[0],1/p[5],camera.near,camera.far);U.uA.value=L.a;U.uG.value=L.g;U.uRaz.value=L.raz?1:0;
+    if(L.raz)L.razs++;
+    U.uM.value.multiplyMatrices(L.Pv,W);
+    const c=carGroup.matrixWorld,C=CARS[level]||{};L.t1.copy(c).invert();U.uVc.value.multiplyMatrices(L.t1,W);U.uMc.value.multiplyMatrices(L.Pv,L.Cp);
+    if(carGroup.visible){const a=(C.w||2)*.5+.45,b=(C.l||4.4)*.5+.55;U.uB0.value.set(-a,.05,-b);U.uB1.value.set(a,(C.h||1.4)+.9,b);}else U.uB1.value.copy(U.uB0.value);
+    L.k^=1;rd.setRenderTarget(H[L.k]);pass.fsQuad.render(rd);composer.readBuffer=H[L.k]; /* le halo et l'étalonnage lisent l'image lissée */
+    L.Pv.multiplyMatrices(camera.projectionMatrix,V);L.Cp.copy(c);L.pos.set(x[12],x[13],x[14]);L.fov=camera.fov;L.raz=false;L.images++;};
+  L.dx=L.dy=0;
+  composer.passes.splice(1,0,pass);
+  const r0=composer.render;
+  composer.render=function(){
+    composer.readBuffer=rt;
+    const on=L.on&&!L.coupe&&POST_ON&&!renderer.xr.isPresenting;
+    if(on!==L.actif){L.actif=on;pass.enabled=on;if(on)L.allume();else L.eteint();}
+    acesPass.uniforms.uLT.value=on?L.net:0;
+    if(!on)return r0.apply(this,arguments);
+    const s=L.suite[L.i=(L.i+1)&7],e=camera.projectionMatrix.elements;L.jx=s[0];L.jy=s[1];L.dx=-2*s[0]/rt.width;L.dy=-2*s[1]/rt.height;e[8]+=L.dx;e[9]+=L.dy;
+    try{return r0.apply(this,arguments);}finally{if(L.dx||L.dy){e[8]-=L.dx;e[9]-=L.dy;L.dx=L.dy=0;}composer.readBuffer=rt;}};
+  })();}catch(e){LISSE.permis=false;if(LISSE.pass){const i=composer.passes.indexOf(LISSE.pass);if(i>=0)composer.passes.splice(i,1);}}
+window.dbgLissage=function(o){if(o){for(const k of ['on','a','g','net','coupe'])if(o[k]!=null)LISSE[k]=o[k];if(o.raz)LISSE.raz=true;}return {permis:LISSE.permis,actif:LISSE.actif,on:LISSE.on,coupe:LISSE.coupe,a:LISSE.a,g:LISSE.g,net:LISSE.net,images:LISSE.images,razs:LISSE.razs};};
 /* ===== LA LOUPE : LA CAISSE NETTE À LA RÉSOLUTION DE L'ÉCRAN (2026-11-13, finition iPhone, Sacha : « la voiture EN JEU pourrait être plus belle et plus NETTE ») =====
    CE QUI RENDAIT LA CAISSE MOLLE (vu au banc, iPhone 13 Pro, zooms ×3) : ni le modèle ni les matières — l'AGRANDISSEMENT. La 3D est calculée à 1055×487 (DPR 1,25)
    puis c'est le NAVIGATEUR qui l'étire ×2,4 en bilinéaire sur les 2532×1170 de l'écran : chaque arête de cube devient une rampe de 3 à 5 pixels d'écran.
@@ -37686,6 +37784,7 @@ const JADE={root:null,Q:null,fam:[],col:null,porte:null,pont:null,brume:null,n:{
 const JADE_U={uSunDir:{value:SUN_DIR},uSunC:{value:new THREE.Color()},uSky:{value:new THREE.Color()},uGnd:{value:new THREE.Color()},
   uFillD:{value:new THREE.Vector3(0,-1,0)},uFillC:{value:new THREE.Color()},uMist:{value:new THREE.Color(.86,.87,.82)},
   uMerY:{value:-420},uSous:{value:0},uEauT:skyU.uEauT,uTime:{value:0},uCam:{value:new THREE.Vector3()},uY0:{value:0},uYH:{value:1},uGhost:{value:new THREE.Color(.70,.92,1.)},uRocT:{value:new THREE.Vector3(1,1,1)},uVerT:{value:new THREE.Vector3(1,1,1)}}; /* (2026-10-20, LE DÉCOR AU HASARD) uRocT, uVerT : la teinte de la roche et des verts de CETTE vallée (1 = celles d'avant) */
+if(JADE_AIR)for(const k9 of ['uJdZ','uJdH','uJdB','uJdS','uJdM','uJdL','uFogCol','uJdK'])JADE_U[k9]=skyU[k9]; /* (24/12/2026) L'AIR DE JADE (scene-ciel.js) : les teintes du ciel, partagées */
 const JADE_MODULES=typeof location==='undefined'||!/[?&]sans=([^&]*,)?jademodules(,|&|$)/.test(location.search); /* (2026-10-20) SIX MODULES (voir jCorniche) — `?sans=jademodules` = le paquet d'avant (lacets, épingle, double sommet) */
 const JADE_DECOR=typeof location==='undefined'||!/[?&]sans=([^&]*,)?jadedecor(,|&|$)/.test(location.search); /* (2026-10-20) LE DÉCOR AU HASARD (voir jadeDecoTire) — `?sans=jadedecor` = la vallée d'avant, au tirage près */
 /* LE DÉVERS DE JADE (2026-11-05, Sacha : « longues torsades, dans les virages la route s'incline légèrement comme les routes de NASCAR, pour frôler les montagnes — pas des torsades comme les nuages ou l'espace, des longues torsades beaucoup plus smooth »)
@@ -39503,6 +39602,93 @@ function jadeCascLibre(proches,c){
   const dt=Math.min(.05,5/Math.max(1,c[6])); /* un point tous les 5 m de chute au plus : la nappe est un ruban de la largeur r autour de son axe, quel que soit le regard (jadePanLibre : l'axe et 8 points du bord) */
   for(let t=0;t<=1.0001;t+=dt){const e=c[5]*.4+t*t*c[6]*.07,y=c[1]-t*c[6];if(!jadePanLibre(proches,c[0]+c[3]*e,c[2]+c[4]*e,c[5]*(.5+t*1.4)*.5,y-3,y+3))return false;}
   return true;}
+/* ===== LA FORÊT DE JADE, REPEINTE EN FIN (24/12/2026, Sacha : « les montagnes chinoises sont très mal définies, elles clignotent ») =====
+   MESURÉ (outils/banc-clignote, graine 7, midi, 1080p) : les deux tiers du clignotement de Jade, et 82 % de sa force, venaient des pins et surtout des LIANES —
+   des fils de 1,6 texel dans une case de 256, découpés net à alpha .45 : un à deux pixels noirs sur un ciel orange, qui sautaient d'une image à l'autre.
+   Sur l'ordinateur (le téléphone garde sa planche de 1024 × 512, au bit près) :
+   · une planche deux fois plus fine (2048 × 1536 : quatre pins, deux rideaux de lianes de 512 × 1024, deux touffes, les deux cristaux), peinte par TAMPONS — des bouquets
+     d'aiguilles et de feuilles posés du sombre au clair, la lumière d'en haut à gauche, comme les rouleaux ;
+   · en alpha PRÉMULTIPLIÉ : les bords ne tirent plus vers le noir ;
+   · deux passes : le CŒUR du feuillage (opaque, il écrit la profondeur) et sa LISIÈRE (fondue, sans profondeur, après le verre des montagnes) (JADE_M.arbL, jade-2.js ; ?sans=jadelisiere = une seule passe).
+   La pose, le hasard de la vallée et les nombres tirés ne bougent pas : seuls le dessin et les bords changent. ?sans=jadeforet = la planche d'avant. */
+const FORET={on:!TEL_NATIF&&!/[?&](tel|mobile|allege)=1\b/.test(location.search)&&!/[?&]sans=([^&]*,)?jadeforet(,|&|$)/.test(location.search),W:POSTE.r>=2?512:256,lis:false,fini:false,it:null,tex:null,ms:0};
+FORET.lis=FORET.on&&POSTE.r>=2&&!/[?&]sans=([^&]*,)?jadelisiere(,|&|$)/.test(location.search); /* la lisière fondue : MAX et ALLÉGÉ ; un poste LÉGER ou MINIMUM garde la planche neuve (deux fois moins fine), en une passe */
+/* la texture naît vide (un pixel) : les programmes se compilent au menu sans elle ; elle se peint par tranches dans le bâti de la vallée (jadeBatit), puis monte au GPU aussitôt */
+function foretTex(){if(FORET.tex)return FORET.tex;const v=document.createElement('canvas');v.width=v.height=1;const t=new THREE.CanvasTexture(v);t.premultiplyAlpha=true;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.minFilter=THREE.LinearMipmapLinearFilter;return FORET.tex=t;}
+function* foretG(){if(!FORET.on||FORET.fini)return;const t=foretTex();if(!FORET.it)FORET.it=jadeForetPeintG(FORET.W);
+  while(!FORET.fini){const t0=performance.now(),r=FORET.it.next();FORET.ms+=performance.now()-t0;
+    if(r.done){if(r.value&&!FORET.fini){t.image=r.value;t.needsUpdate=true;FORET.fini=true;FORET.it=null;texLibere(t);try{renderer.initTexture(t);}catch(e){}}break;}
+    yield;}}
+window.dbgForet=function(){return {on:FORET.on,lisiere:FORET.lis,case:FORET.W,peinte:FORET.fini,ms:Math.round(FORET.ms)};}; /* (banc) */
+function* jadeForetPeintG(W){
+  const cv=document.createElement('canvas');cv.width=W*4;cv.height=W*3;const c=cv.getContext('2d'),rg=mulberry32(0xF0E7),K=W/512,PI2=6.2832;
+  /* la palette : de l'ombre bleutée au vert tendre de la lumière (valeurs lues telles quelles par le shader, comme la planche d'avant) */
+  const P=[[13,24,22],[22,38,30],[36,56,36],[56,78,42],[82,104,52],[118,134,72],[150,158,98]];
+  const col=function(l,k){l=Math.max(0,Math.min(5.999,l));const i=l|0,f=l-i,a=P[i],b=P[i+1],v=k||1;return 'rgb('+Math.round((a[0]+(b[0]-a[0])*f)*v)+','+Math.round((a[1]+(b[1]-a[1])*f)*v)+','+Math.round((a[2]+(b[2]-a[2])*f)*v)+')';};
+  /* LES TAMPONS : 7 clartés × 4 dessins, en cases de 64 — les aiguilles (rangs 0-3) et les feuilles (rangs 4-7) */
+  const S=64,tp=document.createElement('canvas');tp.width=S*7;tp.height=S*8;const t=tp.getContext('2d');t.lineCap='round';
+  for(let l=0;l<7;l++)for(let v=0;v<4;v++){
+    t.save();t.translate(l*S+S/2,v*S+S*.74); /* un bouquet d'aiguilles : des brins en éventail, plus clairs au bout */
+    for(let q=0;q<17;q++){const a=-1.5708+(q/16-.5)*2.9+(rg()-.5)*.25,r=(17+rg()*12)*(1-.28*Math.abs(q/16-.5)),lv=l-.7+rg()*1.1;
+      t.strokeStyle=col(lv);t.lineWidth=2.5+rg()*1.5;t.beginPath();t.moveTo((rg()-.5)*9,(rg()-.5)*4);t.lineTo(Math.cos(a)*r,Math.sin(a)*r*.86);t.stroke();}
+    t.restore();
+    t.save();t.translate(l*S+S/2,(v+4)*S+S/2); /* un bouquet de feuilles : sept feuilles en pointe, une nervure de lumière sur les hautes */
+    for(let q=0;q<8;q++){const a=rg()*PI2,r=5+rg()*13,x=Math.cos(a)*r,y=Math.sin(a)*r*.9,d=1.5708+(rg()-.5)*1.5+(x>0?-.35:.35),L=11+rg()*8,w=L*(.30+rg()*.10),lv=l-.6+rg()*1.2-(y/40);
+      t.save();t.translate(x,y);t.rotate(d);t.fillStyle=col(lv);t.beginPath();t.moveTo(-L*.55,0);t.quadraticCurveTo(-L*.1,-w,L*.55,0);t.quadraticCurveTo(-L*.1,w,-L*.55,0);t.fill();
+      if(lv>2.4){t.strokeStyle=col(lv+1.1);t.lineWidth=1;t.beginPath();t.moveTo(-L*.35,0);t.lineTo(L*.38,0);t.stroke();}t.restore();}
+    t.restore();
+    if(performance.now()>JF.lim)yield;}
+  /* un tampon posé : genre 0 aiguilles · 1 feuilles ; l la clarté ; s la taille ; a l'angle ; ey l'écrasement vertical (les lianes sont étirées ensuite) */
+  const pose=function(g,l,x,y,s,a,ey){const li=Math.max(0,Math.min(6,Math.round(l))),v=(rg()*4)|0,m=rg()<.5?-1:1,ca=Math.cos(a||0),sa=Math.sin(a||0),e=s/S,f=ey||1;
+    c.setTransform(ca*e*m*K,sa*e*m*f*K,-sa*e*K,ca*e*f*K,ox+x*K,oy+y*K);c.drawImage(tp,li*S,(v+g*4)*S,S,S,-S/2,g?-S/2:-S*.74,S,S);};
+  let ox=0,oy=0;const ouvre=function(x,y,h){ox=x*W;oy=y*W;c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(ox+2,oy+2,W-4,(h||1)*W-(y+(h||1)>=3?0:4));c.clip();},ferme=function(){c.setTransform(1,0,0,1,0,0);c.restore();};
+  /* ---- LES QUATRE PINS du Huangshan : un tronc qui se tord, des plateaux d'aiguilles couchés comme des nuages ---- */
+  for(let n=0;n<4;n++){ouvre(n,0);
+    let x=256+(rg()-.5)*30,y=508;const pen=(n%2?1:-1)*(5+rg()*9),pts=[[x,y]],nb=11;
+    for(let k=0;k<nb;k++){x+=pen*(1-k/nb*.7)+(rg()-.5)*22;y-=33+rg()*5;pts.push([x,y]);}
+    const haut=pts[pts.length-1];
+    const tronc=function(off,l0,lw,al){c.setTransform(K,0,0,K,ox,oy);c.lineCap='round';c.lineJoin='round';c.strokeStyle=l0;c.globalAlpha=al;for(let k=0;k<pts.length-1;k++){c.lineWidth=Math.max(1.2,(17-k*1.25)*lw);c.beginPath();c.moveTo(pts[k][0]+off*(1-k/nb*.6),pts[k][1]);c.lineTo(pts[k+1][0]+off*(1-(k+1)/nb*.6),pts[k+1][1]);c.stroke();}c.globalAlpha=1;};
+    tronc(0,'#1f1712',1,1);tronc(-2.2,'#4a3526',.62,1);tronc(-4,'#8a6546',.24,.9); /* l'écorce : l'ombre, le corps, l'arête au soleil */
+    /* les plateaux, du fond vers l'avant : chacun sa branche, son dessous d'ombre, son dos de lumière */
+    const np=5+((rg()*2)|0),PL=[];for(let k=0;k<np;k++){const f=k/(np-1),b=pts[Math.round(3+f*(pts.length-5))],sg=(k+n)%2?1:-1,L=(58+rg()*46)*(1.15-.55*f);PL.push([b,b[0]+sg*L,b[1]-12-rg()*12,(74+rg()*34)*(1.12-.48*f),(19+rg()*8)*(1.1-.25*f)]);}
+    PL.push([haut,haut[0]+(rg()-.5)*16,haut[1]+2,58+rg()*20,24+rg()*6]);
+    for(const q of PL){const b=q[0],cx=q[1],cy=q[2],rx=q[3],ry=q[4];
+      c.setTransform(K,0,0,K,ox,oy);c.lineCap='round';c.strokeStyle='#2a1e16';c.lineWidth=6;c.beginPath();c.moveTo(b[0],b[1]);c.quadraticCurveTo((b[0]+cx)/2,b[1]+7,cx,cy+8);c.stroke();c.strokeStyle='#6b4d36';c.lineWidth=2;c.beginPath();c.moveTo(b[0],b[1]-1.5);c.quadraticCurveTo((b[0]+cx)/2,b[1]+5,cx,cy+6);c.stroke();
+      const N=Math.round(rx*1.05);for(let i=0;i<N;i++){const v=i/N,u=rg()*2-1,d=Math.sqrt(Math.max(0,1-u*u));
+        const px=cx+u*rx*(1-.08*v),py=cy+ry*.62-v*ry*(.35+1.45*d),l=.7+4.3*v-Math.max(0,u)*.9-(1-d)*.4+(rg()-.5)*1.1;pose(0,l,px,py,27+rg()*13,u*.55+(rg()-.5)*.5);}
+      if(performance.now()>JF.lim)yield;}
+    ferme();}
+  /* ---- LES DEUX TOUFFES : un dôme de feuillage aux bords rompus, l'ombre au pied, le soleil sur l'épaule gauche ---- */
+  for(let n=0;n<2;n++){ouvre(2+n,1);
+    const BO=[];for(let k=0;k<7+n;k++){const f=k/(6+n)-.5;BO.push([256+f*300+(rg()-.5)*30,508-(70+rg()*60)*(1.25-Math.abs(f)*1.5)-34,88-Math.abs(f)*40+rg()*30]);}
+    BO.sort(function(a,b){return a[1]-b[1];});
+    c.setTransform(K,0,0,K,ox,oy);c.fillStyle=col(.7);for(const b of BO){c.beginPath();c.ellipse(b[0],b[1]+8,b[2]*.80,b[2]*.66,0,0,PI2);c.fill();} /* le corps, plein : on ne voit pas le ciel à travers */
+    c.beginPath();c.moveTo(40,508);c.quadraticCurveTo(90,400,256,388);c.quadraticCurveTo(422,400,472,508);c.closePath();c.fill();
+    for(const b of BO){const N=Math.round(b[2]*1.35);for(let i=0;i<N;i++){const v=i/N,a=rg()*PI2,r=Math.sqrt(rg()),ux=Math.cos(a)*r,uy=Math.sin(a)*r;
+        const px=b[0]+ux*b[2],py=b[1]+uy*b[2]*.82;if(py>492)continue;const l=2.1-uy*2.1-ux*.7+v*1.0-(py>440?(py-440)*.02:0)+(rg()-.5)*1;pose(1,l,px,py,46+rg()*20,(rg()-.5)*1.2);}
+      if(performance.now()>JF.lim)yield;}
+    for(let i=0;i<46;i++)pose(1,.5+rg()*1.3,36+i/46*440+(rg()-.5)*14,494-rg()*26,44+rg()*14,(rg()-.5)*.8); /* le pied, au ras de la roche */
+    ferme();}
+  /* ---- LES DEUX RIDEAUX DE LIANES (512 × 1024, peints la tête en bas : le haut de la liane au BAS de la case) : une frange touffue sous la roche, puis des guirlandes
+     de feuilles qui s'effilent, larges à l'attache et fines au bout, quelques fils entre elles — des masses, plus des traits d'un pixel ---- */
+  for(let n=0;n<2;n++){ouvre(n,1,2);const H=1024;
+    const NG=10,G=[];for(let k=0;k<NG;k++){const f=(k+.5)/NG;G.push({x:52+f*408+(rg()-.5)*30,L:H*(.34+.60*Math.pow(rg(),.75))*(1-.45*Math.pow(Math.abs(f*2-1),2.2)),w:24+rg()*17,b:(rg()-.5)*54,p:rg()*PI2,z:rg()});}
+    G.sort(function(a,b){return a.z-b.z;});
+    const axe=function(g,u){return g.x+Math.sin(u*2.6+g.p)*g.b*u-Math.sin(g.p)*g.b*u*.3;},larg=function(g,u){return g.w*(1.3-u*1.12)*(.84+.16*Math.sin(u*g.L*.045+g.p));};
+    for(const g of G){
+      /* le corps de la guirlande, plein et sombre : entre deux feuilles on voit la liane, pas le ciel */
+      c.setTransform(K,0,0,K,ox,oy);c.fillStyle=col(.5+g.z*.9);c.beginPath();for(let i=0;i<=24;i++){const u=i/24,x=axe(g,u)-larg(g,u)*.72;if(i)c.lineTo(x,H-u*g.L);else c.moveTo(x,H);}for(let i=24;i>=0;i--){const u=i/24;c.lineTo(axe(g,u)+larg(g,u)*.72,H-u*g.L);}c.closePath();c.fill();
+      const N=Math.round(g.L/6.2);
+      for(let i=0;i<N;i++){const u=i/N,yy=u*g.L,o=(rg()*2-1)*(.75+.25*rg()),w=larg(g,u);
+        const l=.9+g.z*1.7+u*1.0-o*.95+(rg()-.5)*1.0;pose(1,l,axe(g,u)+o*w*.86,H-yy-6,(50-21*u)+rg()*10,(rg()-.5)*.6,1.3);}
+      if(performance.now()>JF.lim)yield;}
+    {const fr=[];for(let k=0;k<=16;k++)fr.push(96*(1-.5*Math.pow(Math.abs(k/8-1),2.6))*(.55+.75*rg())); /* la frange : une masse de feuillage sous la roche */
+     c.setTransform(K,0,0,K,ox,oy);c.fillStyle=col(.6);c.beginPath();c.moveTo(26,H);for(let k=0;k<=16;k++)c.lineTo(26+k/16*460,H-fr[k]*.9);c.lineTo(486,H);c.closePath();c.fill();
+     for(let i=0;i<230;i++){const v=i/230,x=26+rg()*460,q=(x-26)/460*16,e=fr[Math.min(16,q|0)],yy=(1-v)*e*(.25+.85*rg());pose(1,.5+1.5*(yy/110)+v*1.5+(rg()-.5)*1.1,x,H-yy-8,44+rg()*16,(rg()-.5)*.9,1.2);}}
+    ferme();if(performance.now()>JF.lim)yield;}
+  /* ---- LES CRISTAUX (jade-embellie.js) : les mêmes, deux fois plus fins ---- */
+  for(let v=0;v<2;v++){c.save();c.setTransform(1,0,0,1,(2+v)*W,2*W);c.beginPath();c.rect(2,2,W-4,W-2);c.clip();jadeCristalPeint(c,W,v);c.restore();}
+  return cv;}
 /* ---- LA MATIÈRE : des CUBES de pierre réaliste ---- */
 /* ===== LA PASSE D'EMBELLISSEMENT DE JADE (2026-10-21, Sacha : « chaque map un peu plus belle, sans que ce soit trop gourmand ») =====
    Dans la matière des cubes (le même programme, pas un de plus) : des STRATES de grès (bandes horizontales teintées), des VEINES de jade qui
@@ -39533,7 +39719,7 @@ const JADE_VR_FS=[
   'float rn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
   '  return mix(mix(mix(rh(i),rh(i+vec3(1,0,0)),f.x),mix(rh(i+vec3(0,1,0)),rh(i+vec3(1,1,0)),f.x),f.y),',
   '             mix(mix(rh(i+vec3(0,0,1)),rh(i+vec3(1,0,1)),f.x),mix(rh(i+vec3(0,1,1)),rh(i+vec3(1,1,1)),f.x),f.y),f.z);}',
-  JADE_ONDE,'uniform float uEauT;',JADE_EAU_GLSL,
+  JADE_ONDE,'uniform float uEauT;',JADE_EAU_GLSL,JADE_AIR_GLSL,
   'void main(){',
   '  float wl9=vW.y-(uMerY+jMerH(floor(vW.xz/JMS))*JMS);if(uSous<.5?wl9<0.:wl9>0.)discard;',     // (2026-10-13) l objectif SOUS l eau : le pied immergé, plus rien au-dessus (la peau de l eau le cache)     // (v17) SOUS L EAU, plus rien : la mer du ciel prend la place
   '#ifdef PREPASS',
@@ -39608,12 +39794,12 @@ const JADE_VR_FS=[
   '#ifdef USE_FOG','  col=mix(col,fogColor,fo);','#endif','  gl_FragColor=vec4(col,1.);',
   '#elif defined(OPAQUE)',                                                          // (v17) LE LOIN, en une passe : le verre deviné (le fond pris dans la brume)
   '  float oq=max(mix(opB,0.,hm*.85),fe9*.92);vec3 Tq=vec3(1.-oq)*mix(vec3(1.),vec3(.52,.78,.64),oq),bq=uMist;',
-  '#ifdef USE_FOG','  bq=fogColor;','#endif',
+  '#ifdef USE_FOG',JADE_AIR?'  vec3 ai9=jAir(-V);bq=ai9;':'  bq=fogColor;','#endif', /* (24/12/2026) la brume a la couleur du ciel DERRIÈRE la montagne (L'AIR DE JADE, scene-ciel.js) */
   '#ifdef OPAQUE_B1',                                                               // (2026-11-14) LA BANDE 1 OPAQUE DU TÉLÉPHONE : le verre en une passe, réglé sur le verre (voir JADE_B1U)
   '  Tq*=mix(vec3(1.),mix(vec3(1.),Tq,.8),uB1.x)*uB1.z;col*=uB1.y;',
   '#endif',
   '  vec3 cq=col*oq*.6+bq*Tq;',
-  '#ifdef USE_FOG','  cq=mix(cq,fogColor,fo);','#endif',
+  '#ifdef USE_FOG',JADE_AIR?'  cq=mix(cq,ai9,fo);':'  cq=mix(cq,fogColor,fo);','#endif',
   '  gl_FragColor=vec4(cq,1.);',
   '#elif defined(PASSE_M)',
   '  vec3 Tr=vec3(1.-op)*mix(vec3(1.),vec3(.52,.78,.64),op);', // ce qu on voit À TRAVERS : assombri, verdi
@@ -39641,10 +39827,11 @@ const JADE_BUMP={value:6};
    en trois passes multiplie le fond par la face avant ET la face arrière : l'opaque n'en comptait qu'une, d'où le « laiteux »), y = la lumière de la face, z = le fond.
    Mesuré par dbgJadeB1('ecart') (même image, verre puis opaque). */
 const JADE_B1U={value:new THREE.Vector4(1,.85,.8,0)}; /* réglé au banc (tél., midi/soir/nuit, 3 vallées, 5 abscisses chacune) : écart absolu moyen au verre 20-35 → 3-8 sur 255, luminance à ±3 % (l'opaque d'avant : +30 à +60 %) */
-const JADE_M={vrO:null,vrO1:null,vrOM:null,vr:null,vrM:null,vrX:null,vrXM:null,vrP:null,vrPM:null,col:null,arb:null,vit:null,vitM:null,peau:null,coeur:null};
+const JADE_M={vrO:null,vrO1:null,vrOM:null,vr:null,vrM:null,vrX:null,vrXM:null,vrP:null,vrPM:null,col:null,arb:null,arbL:null,vit:null,vitM:null,peau:null,coeur:null};
 function jadeMats(){if(!JADE_M.vr){JADE_M.vr=jadeVRMat('A');JADE_M.vrO=jadeVRMat('O');JADE_M.vrO1=jadeVRMat('O1');JADE_M.vrOM=jadeVRMat('O');JADE_M.vrM=jadeVRMat('A');JADE_M.vrX=jadeVRMat('M');JADE_M.vrXM=jadeVRMat('M');JADE_M.vrP=jadeVRMat('P');JADE_M.vrPM=jadeVRMat('P'); // vr : en instances · vrM : un maillage seul (la muraille, l'arche) — un programme chacun
     JADE_M.col=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),JADE_U),vertexShader:JADE_COL_VS,fragmentShader:JADE_COL_FS,fog:true});JADE_M.col.dispose=function(){};
-    JADE_M.arb=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),JADE_U,{uTex:{value:jadeArbresTex()}}),vertexShader:JADE_ARB_VS,fragmentShader:JADE_ARB_FS,fog:true,side:THREE.DoubleSide});JADE_M.arb.dispose=function(){};}
+    JADE_M.arb=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),JADE_U,{uTex:{value:FORET.on?foretTex():jadeArbresTex()}}),defines:FORET.on?(FORET.lis?{FORET:'',COEUR:''}:{FORET:''}):{},extensions:{derivatives:FORET.on},vertexShader:JADE_ARB_VS,fragmentShader:JADE_ARB_FS,fog:true,side:THREE.DoubleSide});JADE_M.arb.dispose=function(){};
+    if(FORET.lis){JADE_M.arbL=new THREE.ShaderMaterial({uniforms:JADE_M.arb.uniforms,defines:{FORET:'',LISIERE:''},extensions:{derivatives:true},vertexShader:JADE_ARB_VS,fragmentShader:JADE_ARB_FS,fog:true,side:THREE.DoubleSide,transparent:true,depthWrite:false});JADE_M.arbL.dispose=function(){};}} /* (24/12/2026) la LISIÈRE du feuillage : voir jade-foret.js */
   return JADE_M;}
 /* LES GABARITS : bâtis une fois par session — dix montagnes, trois rochers flottants (à la suite : `JADE_NTPL` les sépare), les temples */
 /* LES GABARITS TAILLÉS AU MENU (2026-10-14, session OPTIMISATION — passation perf n° 2 : « JOUER ~1,0-1,3 s : 1 280 ms de JavaScript dans le
@@ -39718,14 +39905,33 @@ const JADE_ARB_VS=['attribute vec4 aJ;uniform float uTime;varying vec2 vUv,vL;va
   '  float k=aJ.z,cr=step(7.5,k);k=cr>.5?(k<8.5?5.:7.):(abs(k-5.)<.5?4.:(abs(k-7.)<.5?6.:k));vCr=cr;', // (embellie) cases 8-9 = les cristaux (dessinés dans 5 et 7) ; 5 et 7 pour les arbres = 4 et 6
   '  float y=position.y+.5,sw=sin(uTime*.8+aJ.w*40.)*y*y*.04*aJ.y*(1.-cr);',
   '  vec3 wp=c+R*(position.x*aJ.x+sw)+U*y*aJ.y;vW=wp;',
+  '#ifdef FORET', /* (24/12/2026) la planche neuve (4 × 3 cases) : deux dessins de touffe et de liane, un exemplaire sur deux en miroir — tirés du hasard de l'instance (aJ.w) */
+  '  float v9=step(.5,fract(aJ.w*7.13)),mi=cr>.5||fract(aJ.w*13.7)<.5?1.:-1.;vec2 o9=vec2(k*.25,0.),s9=vec2(.25,1./3.);',
+  '  if(cr>.5)o9=vec2(k<5.5?.5:.75,2./3.);else if(k>5.5){o9=vec2(v9*.25,1./3.);s9.y=2./3.;}else if(k>3.5)o9=vec2(.5+v9*.25,1./3.);',
+  '  vUv=o9+mix(vec2(.006,.004),vec2(.994,.998),vec2(position.x*mi+.5,1.-y))*s9;vUv.y=1.-vUv.y;vL=vec2(y,aJ.w);',
+  '#else',
   '  vUv=(vec2(mod(k,4.),floor(k/4.))+vec2(position.x+.5,1.-y))*vec2(.25,.5);vUv.y=1.-vUv.y;vL=vec2(y,aJ.w);',
+  '#endif',
   '  vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');
-const JADE_ARB_FS=['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',
-  'void main(){vec4 t=texture2D(uTex,vUv);if(t.a<.45||vW.y<uMerY+1.)discard;',
+const JADE_ARB_FS=['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',JADE_AIR_GLSL,
+  'void main(){vec4 t=texture2D(uTex,vUv);',
+  '#ifdef FORET', /* (24/12/2026) LA COUVERTURE du pixel : de près le bord de la feuille est resserré sur un pixel, de loin l'alpha des mips EST la couverture ; cœur opaque au-delà de .8, lisière fondue en deçà */
+  '  vec2 dx9=dFdx(vUv)*vec2('+(FORET.W*4)+'.,'+(FORET.W*3)+'.),dy9=dFdy(vUv)*vec2('+(FORET.W*4)+'.,'+(FORET.W*3)+'.);float ro9=sqrt(max(dot(dx9,dx9),dot(dy9,dy9))),a9=clamp((t.a-.5)/clamp(ro9,.2,1.)+.5,0.,1.);',
+  '  a9=clamp(a9*(1.+.3*smoothstep(1.,5.,ro9)),0.,1.);t.rgb/=max(t.a,.02);',
+  '#ifdef LISIERE','  if(a9<.02||a9>=.8||vW.y<uMerY+1.)discard;',
+  '#elif defined(COEUR)','  if(a9<.8||vW.y<uMerY+1.)discard;',
+  '#else','  if(a9<.5||vW.y<uMerY+1.)discard;','#endif',
+  '#else',
+  '  if(t.a<.45||vW.y<uMerY+1.)discard;',
+  '#endif',
   '  if(vCr>.5){float fd9=1.-smoothstep(900.,1250.,length(vW-cameraPosition));if(fd9<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>fd9)discard;}', // (2026-11-05) les cristaux apparaissent en fondu tramé (voir la pose, jade-3.js)
+  '#ifdef FORET', /* (24/12/2026) moins fluo ; chaque plante sa nuance, du vert bleuté au vert doré */
+  '  t.rgb=mix(mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.24)*mix(vec3(.84,.92,.98),vec3(1.12,1.,.80),vL.y),t.rgb,vCr);',
+  '#endif',
   '  vec3 col=mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.15)*(.8+.25*vL.y)*(mix(uGnd,uSky,.35+.5*vL.x)*.9+uSunC*(.35+.4*vL.x));',
   '  col+=t.rgb*vCr*(.20+.60*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)))))*(.82+.18*sin(uTime*1.7+vL.y*50.));', // (embellie) les CRISTAUX luisent (un peu le jour, franchement la nuit) et scintillent chacun à son rythme
-  '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);','#include <fog_fragment>','}'].join('\n');
+  '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);',JADE_AIR?'#ifdef USE_FOG\n  gl_FragColor.rgb=mix(gl_FragColor.rgb,jAir(normalize(vW-cameraPosition)),smoothstep(fogNear,fogFar,fogDepth));\n#endif':'#include <fog_fragment>',
+  '#ifdef LISIERE','  gl_FragColor.a=a9;','#endif','}'].join('\n');
 /* ---- LES TEMPLES : la PAGODE (octogonale, cinq étages, avant-toits relevés) et le PAVILLON (un toit, huit colonnes) ---- */
 function jadeTempleGeo(etages){const P=[],C=[],add=(g,col)=>{const h=g.index?g.toNonIndexed():g,a=h.attributes.position.array;for(let i=0;i<a.length;i++)P.push(a[i]);for(let i=0;i<a.length/3;i++)C.push(col[0],col[1],col[2]);};
   const bois=[.32,.12,.08],mur=[.70,.66,.58],tuile=[.17,.19,.19],pierre=[.55,.53,.49],or=[.86,.66,.30];
@@ -39816,14 +40022,14 @@ function jadeEtatVide(){ // plus de carte en place (les valeurs que buildJade po
   NUVOX.L=null;NUVOX.ims=[];JADE.fam=[];FIN.fam=[];FIN.near.length=0;FIN.sig=0;FIN.mats=new Map();FIN.dans=new Set();JADE.col=null;JADE.porte=null;JADE.pont=null;JADE.brume=null;JADE.sig=0;JADE.root=null;JADE.monu=[];JADE.cle=null;JADE.quart=null;JADE.dz=null;JADE.deco=null;JADE.av=null;JCH.L=[];JCH.splash=null;JCH.sp=[];}
 function* jadeJetteG(m){ /* (2026-11-17, lot portv) jadeJette en tranches (au passage étalé, la jade qu'on quitte est libérée APRÈS, quelques ms par image : pveApres) — les mêmes libérations */
   for(const o of m.J.monu||[])if(o.loIt){try{o.loIt.return();}catch(e){}o.loIt=null;}
-  let n9=0;for(const F of m.J.fam.concat(m.F.fam.filter(Boolean))){F.im.dispose();if(F.im2&&F.im2!==F.im){F.im2.dispose();F.im3.dispose();}const g9=F.im.geometry;for(const k in g9.attributes)if(k!=='aJ')g9.deleteAttribute(k);g9.setIndex(null);g9.dispose();if((++n9&3)===0)yield;}
+  let n9=0;for(const F of m.J.fam.concat(m.F.fam.filter(Boolean))){F.im.dispose();if(F.imL)F.imL.dispose();if(F.im2&&F.im2!==F.im){F.im2.dispose();F.im3.dispose();}const g9=F.im.geometry;for(const k in g9.attributes)if(k!=='aJ')g9.deleteAttribute(k);g9.setIndex(null);g9.dispose();if((++n9&3)===0)yield;}
   if(m.J.root){const L9=[];m.J.root.traverse(function(o){L9.push(o);});n9=0;
     for(const o of L9){if(o.userData.jeter&&o.geometry)o.geometry.dispose();
       else if(o.userData.vue&&o.geometry){const g9=o.geometry;for(const k in g9.attributes)if(k!=='aJ')g9.deleteAttribute(k);g9.setIndex(null);g9.dispose();}
       if(o.isInstancedMesh)o.dispose();if((++n9&31)===0)yield;}}}
 function jadeJette(m){ // libère une carte : ses familles (tampons d'instances, sans toucher aux gabarits partagés), ses maillages à elle, les tampons de ses instances
   for(const o of m.J.monu||[])if(o.loIt){try{o.loIt.return();}catch(e){}o.loIt=null;} // (2026-10-14, passe perf mobile) le monument de loin en cours : la file fermée (VOXM rendu), rien n'est ajouté à la carte jetée
-  for(const F of m.J.fam.concat(m.F.fam.filter(Boolean))){F.im.dispose();if(F.im2&&F.im2!==F.im){F.im2.dispose();F.im3.dispose();}const g9=F.im.geometry;for(const k in g9.attributes)if(k!=='aJ')g9.deleteAttribute(k);g9.setIndex(null);g9.dispose();}
+  for(const F of m.J.fam.concat(m.F.fam.filter(Boolean))){F.im.dispose();if(F.imL)F.imL.dispose();if(F.im2&&F.im2!==F.im){F.im2.dispose();F.im3.dispose();}const g9=F.im.geometry;for(const k in g9.attributes)if(k!=='aJ')g9.deleteAttribute(k);g9.setIndex(null);g9.dispose();}
   if(m.J.root)m.J.root.traverse(function(o){if(o.userData.jeter&&o.geometry)o.geometry.dispose();
     else if(o.userData.vue&&o.geometry){const g9=o.geometry;for(const k in g9.attributes)if(k!=='aJ')g9.deleteAttribute(k);g9.setIndex(null);g9.dispose();} /* (2026-11-17) une vue sur un gabarit (les pierres des verbes) : son aJ seul, comme les familles */
     if(o.isInstancedMesh)o.dispose();});}
@@ -39867,7 +40073,7 @@ function jadeReprend(){const t0=performance.now(),m=JADE_GARDE.m;JADE_GARDE.m=nu
   jadeEtatEcrit(m);
   // ce que la partie d'avant a touché revient comme au sortir de buildJade
   jadeChuteRaz(); // les montagnes tombées remises debout, rendues aux chocs, l'écume vidée (le redémarrage du niveau, jadeRedemarre)
-  for(const F of JADE.fam){F.sig=undefined;F.sale=false;F.im.count=0;if(F.im2){F.im2.count=0;F.im3.count=0;}if(F.dst)F.dst.clear();} // jadeTri récrit tout (JADE.sig = 0)
+  for(const F of JADE.fam){F.sig=undefined;F.sale=false;F.im.count=0;if(F.imL)F.imL.count=0;if(F.im2){F.im2.count=0;F.im3.count=0;}if(F.dst)F.dst.clear();} // jadeTri récrit tout (JADE.sig = 0)
   for(const FF of FIN.fam)if(FF){FF.sig=undefined;FF.im.count=FF.im2.count=FF.im3.count=0;FF.im.visible=FF.im2.visible=FF.im3.visible=false;}
   FIN.near.length=0;FIN.sig=0;FIN.sale=false;FIN.mats=new Map();FIN.dans=new Set();if(FIN.stamp){FIN.stamp.fill(0);FIN.was.fill(0);}FIN.gen=0;
   NUVOX.sig=0;for(const im of NUVOX.ims||[]){im.count=0;im.visible=false;}for(const n of NUVOX.L||[])n.v=0;
@@ -39932,6 +40138,7 @@ function jadeDecoTire(seed){
   D.li=li;return D;}
 function* jadeBatit(seed,cle){
   const t00=performance.now(),M9=jadeMats(),G=jadeGabarits(),jr=mulberry32((seed^0x1ADE5EED)>>>0),Q=JADE.Q||{};
+  if(FORET.on&&!FORET.fini)yield* foretG(); /* (24/12/2026) la planche de la forêt (jade-foret.js), par tranches, une fois par session */
   if(JADE_FORMES)yield* jadeGabPalG(jadePalette(seed).t); /* (2026-11-14, LES FORMES) les gabarits de la palette de CETTE vallée, s'ils ne sont pas encore taillés */
   const DZ=JADE_DECOR?jadeDecoTire(seed):null;JADE.dz=DZ;JADE.deco=DZ?DZ.li:null;if(DZ&&JADE_AV&&JADE.avR&&JADE.avR.itin!=null)jadeAvDecoBiais(DZ,JADE.avR.itin); /* (2026-11-16, LES ITINÉRAIRES) le décor penche vers l'itinéraire de la vallée */ /* (LE DÉCOR AU HASARD) le tirage de cette vallée */
   const root=new THREE.Group();root.matrixAutoUpdate=false;JADE.root=root;
@@ -40111,6 +40318,7 @@ function* jadeBatit(seed,cle){
     F.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);F.im.count=0;root.add(F.im);JADE.fam.push(F);
     if(mat===M9.vr){F.im.renderOrder=3;F.im2=new THREE.InstancedMesh(g,M9.vrX,n);F.im2.instanceMatrix=F.im.instanceMatrix;F.im2.frustumCulled=false;F.im2.matrixAutoUpdate=false;F.im2.renderOrder=2;F.im2.count=0;root.add(F.im2); // la passe d'ABSORPTION jumelle (mêmes tampons)
       F.im3=new THREE.InstancedMesh(g,M9.vrP,n);F.im3.instanceMatrix=F.im.instanceMatrix;F.im3.frustumCulled=false;F.im3.matrixAutoUpdate=false;F.im3.renderOrder=2.5;F.im3.count=0;root.add(F.im3);} // …et celle de la PROFONDEUR
+    if(mat===M9.arb&&M9.arbL){F.imL=new THREE.InstancedMesh(g,M9.arbL,n);F.imL.instanceMatrix=F.im.instanceMatrix;F.imL.frustumCulled=false;F.imL.matrixAutoUpdate=false;F.imL.renderOrder=3.5;F.imL.count=0;F.imL.visible=false;root.add(F.imL);} /* (24/12/2026) la LISIÈRE du feuillage : les mêmes instances, fondues par-dessus le verre des montagnes */
     return F;};
   /* ===== JADE, BANDE 1 OPAQUE SUR TÉLÉPHONE (2026-11-14, optimiseur : « fluide d'abord » ; la variété des îlots coûtait +15 % d'appels sur téléphone) =====
      Sur ALLEGE seulement, les montagnes de 220 à 750 m (bande 1, cubes de 3,5 m) passent en UNE passe opaque, comme au-delà de 750 m :
@@ -40140,7 +40348,7 @@ function* jadeBatit(seed,cle){
   const sert=G.p.map(function(T9,t){return [true,!petit(t),true,!JADE_FAMG];}); /* les niveaux de détail qui ont une famille */
   const parT=G.p.map(function(){return [[],[],[],[]];});
   {PIL.forEach(function(q,pi){const o=qDe(q[0],q[1],q[9]);ext(o,q[0],q[3]-8,q[4]+25,q[1],q[2]);for(let k=0;k<4;k++)if(sert[q[5]][k])parT[q[5]][k].push({q:o,m:jadeMatPilier(q,k).toArray(),j:[q[7],q[8]<2000||q[8]===1e9?1:.85,0,0],pi:pi});});
-    for(let t=0;t<G.p.length;t++){if(!G.p[t])continue; /* (LES FORMES) un gabarit hors palette, pas taillé */if(performance.now()>JF.lim)yield;const Gt=G.p[t].geo,pt=petit(t);famille(Gt[0],M9.vr,parT[t][0],0,pt?1:0);if(performance.now()>JF.lim)yield;if(!pt)famille(Gt[1],JADE_B1O?JADE_B1M:M9.vr,parT[t][1],1,1);if(performance.now()>JF.lim)yield;famille(Gt[2],M9.vrO,parT[t][2],2,JADE_FAMG?5:4);if(performance.now()>JF.lim)yield;if(!JADE_FAMG)famille(Gt[3],M9.vrO,parT[t][3],5,5);}} // (v17) au-delà de 750 m : UNE passe opaque (le verre en trois passes coûtait 3× ses triangles)
+    for(let t=0;t<G.p.length;t++){if(!G.p[t])continue; /* (LES FORMES) un gabarit hors palette, pas taillé */if(performance.now()>JF.lim)yield;const Gt=G.p[t].geo,pt=petit(t);famille(Gt[0],M9.vr,parT[t][0],0,pt?1:0);if(performance.now()>JF.lim)yield;if(!pt)famille(Gt[1],JADE_B1O?JADE_B1M:M9.vr,parT[t][1],1,1);if(performance.now()>JF.lim)yield;famille(Gt[2],JADE_AIR?M9.vrO1:M9.vrO,parT[t][2],2,JADE_FAMG?5:4);if(performance.now()>JF.lim)yield;if(!JADE_FAMG)famille(Gt[3],M9.vrO,parT[t][3],5,5);}} // (v17) au-delà de 750 m : UNE passe opaque (le verre en trois passes coûtait 3× ses triangles)
   // (v8) LES CUBES MINUSCULES : une famille par gabarit, remplie à chaque image des montagnes proches (finProches) — elles quittent leur famille de 1,75 m
   if(performance.now()>JF.lim)yield;
   FIN.cap=parT.map(function(a){return Math.min(a[0].length,48);});FIN.vit=false;
@@ -40692,7 +40900,7 @@ function jadeTri(cam){
       /* (2026-10-14, passe mobile) VIDE = INVISIBLE. MESURÉ (dbgAppels, départ du Soleil de jade) : 47 des 269 appels de dessin de l'image
          étaient des familles à ZÉRO montagne — three les prépare quand même (programme, uniformes, tampons) et lance un dessin de 0 exemplaire :
          17 % du travail de rendu du processeur pour rien. Les cubes fins (FIN, plus bas) le faisaient déjà. F.coupe = les bancs dbgJadePoste. */
-      F.im.visible=w>0&&!F.coupe;if(F.im2)F.im2.visible=F.im3.visible=w>0&&!F.coupe&&!F.coupeV;
+      F.im.visible=w>0&&!F.coupe;if(F.imL){F.imL.count=w;F.imL.visible=F.im.visible;}if(F.im2)F.im2.visible=F.im3.visible=w>0&&!F.coupe&&!F.coupeV;
       if(w){F.im.instanceMatrix.updateRange.offset=0;F.im.instanceMatrix.updateRange.count=w*16;F.im.instanceMatrix.needsUpdate=true;F.aJ.updateRange.offset=0;F.aJ.updateRange.count=w*4;F.aJ.needsUpdate=true;}}
     for(const FF of FIN.fam){if(!FF)continue;let n=0,fs=7;for(const pi of FIN.dans)if(JADE.col.P[pi][5]===FF.t)fs=(Math.imul(fs,31)+pi+1)|0; // les CUBES MINUSCULES
       if(!tout&&!FIN.sale&&fs===FF.sig)continue;FF.sig=fs;const A=FF.im.instanceMatrix.array,J=FF.aJ.array;
@@ -40945,8 +41153,8 @@ function jadeChauffeNiveau(){ if(!JADE.root||!JADE.root.parent)return;
    libérée : libérer une matière peut détruire son programme). `dbgJadeProgs()` (banc) : attendus, compilés, manquants. */
 const JADE_CHP={fait:0,lam:null,m:new THREE.Matrix4(),v:new THREE.Vector3()};
 function jadeChauffeLots(){const M9=jadeMats();return [
-  [['vr','I',M9.vr],['vrX','I',M9.vrX],['vrP','I',M9.vrP],['vrO','I',M9.vrO]].concat(ALLEGE?[['vrO1','I',M9.vrO1]]:[]), /* (2026-11-14) la bande 1 opaque du téléphone (jade-3.js, JADE_B1O) */                  // les familles des montagnes (verre en trois passes ; opaque au loin) et les cubes fins
-  [['arb','I',M9.arb]].concat(JADE_V3?[]:[['vrM','M',M9.vrM],['vrXM','M',M9.vrXM],['vrPM','M',M9.vrPM]]), /* (2026-12-09, passe debug Vercel) la descente Alléluia (JADE_V3) ne bâtit ni la Porte ni le Pont du ciel : leurs programmes ne se compilent plus pour rien ; ?sans=jadev3 les garde */              // la forêt peinte ; la Porte du ciel et les monuments de près
+  [['vr','I',M9.vr],['vrX','I',M9.vrX],['vrP','I',M9.vrP],['vrO','I',M9.vrO]].concat(ALLEGE||JADE_AIR?[['vrO1','I',M9.vrO1]]:[]), /* (2026-11-14) la bande 1 opaque du téléphone (jade-3.js, JADE_B1O) */                  // les familles des montagnes (verre en trois passes ; opaque au loin) et les cubes fins
+  [['arb','I',M9.arb]].concat(M9.arbL?[['arbL','I',M9.arbL]]:[]).concat(JADE_V3?[]:[['vrM','M',M9.vrM],['vrXM','M',M9.vrXM],['vrPM','M',M9.vrPM]]), /* (2026-12-09, passe debug Vercel) la descente Alléluia (JADE_V3) ne bâtit ni la Porte ni le Pont du ciel : leurs programmes ne se compilent plus pour rien ; ?sans=jadev3 les garde */              // la forêt peinte ; la Porte du ciel et les monuments de près
   [['vrOM','M',M9.vrOM],['chute','M',JADE_CHUTE_M],['rayon','M',JADE_RAYON_M],['brume','I',JADE_BRUME_M]].concat(JADE_AV&&JADE_OPT?[['liane','M',JAV_MAT.liane()],['eau','M',JAV_MAT.eau()]]:[]), /* (2026-11-17, L'OPTIMISATION iPHONE) les deux matières des verbes (jade-avatar.js) : sans elles, leurs programmes naissaient au portail */ // le monument de loin, les cascades, les rayons, la brume
   [['grue','E',null]]];}                                                                          // la grue, l'écume des chutes (la mer est retirée)
 function jadeChauffeProgs(k,j){const lots=jadeChauffeLots();if(k>=lots.length)return false; /* (2026-11-09, les programmes d'en face en course, voir PLIE) `j` : UN morceau du lot (un élément, ou l'un des 4 morceaux de la mer) — absent : le lot entier, comme au menu ; rend vrai s'il reste un morceau après celui-ci */

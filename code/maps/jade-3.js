@@ -38,6 +38,7 @@ function jadeDecoTire(seed){
   D.li=li;return D;}
 function* jadeBatit(seed,cle){
   const t00=performance.now(),M9=jadeMats(),G=jadeGabarits(),jr=mulberry32((seed^0x1ADE5EED)>>>0),Q=JADE.Q||{};
+  if(FORET.on&&!FORET.fini)yield* foretG(); /* (24/12/2026) la planche de la forêt (jade-foret.js), par tranches, une fois par session */
   if(JADE_FORMES)yield* jadeGabPalG(jadePalette(seed).t); /* (2026-11-14, LES FORMES) les gabarits de la palette de CETTE vallée, s'ils ne sont pas encore taillés */
   const DZ=JADE_DECOR?jadeDecoTire(seed):null;JADE.dz=DZ;JADE.deco=DZ?DZ.li:null;if(DZ&&JADE_AV&&JADE.avR&&JADE.avR.itin!=null)jadeAvDecoBiais(DZ,JADE.avR.itin); /* (2026-11-16, LES ITINÉRAIRES) le décor penche vers l'itinéraire de la vallée */ /* (LE DÉCOR AU HASARD) le tirage de cette vallée */
   const root=new THREE.Group();root.matrixAutoUpdate=false;JADE.root=root;
@@ -217,6 +218,7 @@ function* jadeBatit(seed,cle){
     F.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);F.im.count=0;root.add(F.im);JADE.fam.push(F);
     if(mat===M9.vr){F.im.renderOrder=3;F.im2=new THREE.InstancedMesh(g,M9.vrX,n);F.im2.instanceMatrix=F.im.instanceMatrix;F.im2.frustumCulled=false;F.im2.matrixAutoUpdate=false;F.im2.renderOrder=2;F.im2.count=0;root.add(F.im2); // la passe d'ABSORPTION jumelle (mêmes tampons)
       F.im3=new THREE.InstancedMesh(g,M9.vrP,n);F.im3.instanceMatrix=F.im.instanceMatrix;F.im3.frustumCulled=false;F.im3.matrixAutoUpdate=false;F.im3.renderOrder=2.5;F.im3.count=0;root.add(F.im3);} // …et celle de la PROFONDEUR
+    if(mat===M9.arb&&M9.arbL){F.imL=new THREE.InstancedMesh(g,M9.arbL,n);F.imL.instanceMatrix=F.im.instanceMatrix;F.imL.frustumCulled=false;F.imL.matrixAutoUpdate=false;F.imL.renderOrder=3.5;F.imL.count=0;F.imL.visible=false;root.add(F.imL);} /* (24/12/2026) la LISIÈRE du feuillage : les mêmes instances, fondues par-dessus le verre des montagnes */
     return F;};
   /* ===== JADE, BANDE 1 OPAQUE SUR TÉLÉPHONE (2026-11-14, optimiseur : « fluide d'abord » ; la variété des îlots coûtait +15 % d'appels sur téléphone) =====
      Sur ALLEGE seulement, les montagnes de 220 à 750 m (bande 1, cubes de 3,5 m) passent en UNE passe opaque, comme au-delà de 750 m :
@@ -246,7 +248,7 @@ function* jadeBatit(seed,cle){
   const sert=G.p.map(function(T9,t){return [true,!petit(t),true,!JADE_FAMG];}); /* les niveaux de détail qui ont une famille */
   const parT=G.p.map(function(){return [[],[],[],[]];});
   {PIL.forEach(function(q,pi){const o=qDe(q[0],q[1],q[9]);ext(o,q[0],q[3]-8,q[4]+25,q[1],q[2]);for(let k=0;k<4;k++)if(sert[q[5]][k])parT[q[5]][k].push({q:o,m:jadeMatPilier(q,k).toArray(),j:[q[7],q[8]<2000||q[8]===1e9?1:.85,0,0],pi:pi});});
-    for(let t=0;t<G.p.length;t++){if(!G.p[t])continue; /* (LES FORMES) un gabarit hors palette, pas taillé */if(performance.now()>JF.lim)yield;const Gt=G.p[t].geo,pt=petit(t);famille(Gt[0],M9.vr,parT[t][0],0,pt?1:0);if(performance.now()>JF.lim)yield;if(!pt)famille(Gt[1],JADE_B1O?JADE_B1M:M9.vr,parT[t][1],1,1);if(performance.now()>JF.lim)yield;famille(Gt[2],M9.vrO,parT[t][2],2,JADE_FAMG?5:4);if(performance.now()>JF.lim)yield;if(!JADE_FAMG)famille(Gt[3],M9.vrO,parT[t][3],5,5);}} // (v17) au-delà de 750 m : UNE passe opaque (le verre en trois passes coûtait 3× ses triangles)
+    for(let t=0;t<G.p.length;t++){if(!G.p[t])continue; /* (LES FORMES) un gabarit hors palette, pas taillé */if(performance.now()>JF.lim)yield;const Gt=G.p[t].geo,pt=petit(t);famille(Gt[0],M9.vr,parT[t][0],0,pt?1:0);if(performance.now()>JF.lim)yield;if(!pt)famille(Gt[1],JADE_B1O?JADE_B1M:M9.vr,parT[t][1],1,1);if(performance.now()>JF.lim)yield;famille(Gt[2],JADE_AIR?M9.vrO1:M9.vrO,parT[t][2],2,JADE_FAMG?5:4);if(performance.now()>JF.lim)yield;if(!JADE_FAMG)famille(Gt[3],M9.vrO,parT[t][3],5,5);}} // (v17) au-delà de 750 m : UNE passe opaque (le verre en trois passes coûtait 3× ses triangles)
   // (v8) LES CUBES MINUSCULES : une famille par gabarit, remplie à chaque image des montagnes proches (finProches) — elles quittent leur famille de 1,75 m
   if(performance.now()>JF.lim)yield;
   FIN.cap=parT.map(function(a){return Math.min(a[0].length,48);});FIN.vit=false;
