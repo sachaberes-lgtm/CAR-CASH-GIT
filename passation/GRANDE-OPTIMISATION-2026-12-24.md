@@ -25,3 +25,18 @@ Worktree : `~/cash-car/grande-optimisation-multi`. Mesures iPhone : app **CC BAN
 
 ## Jamais écouté à l'oreille
 Tous les sons ont été vérifiés par mesure seulement.
+
+## v1786 — les points Apple et la passe de sortie (24/12, après-midi)
+
+**Fait et vérifié**
+- App iPhone : ENTRER UN CODE est devenu RESTAURER MA SAUVEGARDE. Les codes cousin, test, classe et uhd sont tous refusés, une vraie sauvegarde revient bien (essayé sur la page de l'app, français et anglais).
+- Plus de carreau, cœur ni trèfle au logo et à l'intro.
+- « N PILOTES EN LIGNE » était un nombre inventé par le serveur. Il compte maintenant les vrais humains, et le jeu ne l'affiche qu'à partir de 20. Les règles en ligne disent que l'ordinateur prend les places vides. Test du serveur : 22 sur 22.
+- Fiche App Store, questionnaire d'âge, note au testeur et brouillon de réponse au refus réécrits (`app-ios/fiche/FICHE-APP-STORE.md`, § 5, 6 et 8). RIEN n'est envoyé.
+- Fenêtres du jeu : jamais plus hautes que l'écran (les règles sortaient par le bas en 667×375).
+- Sauvegarde : `node outils/banc-sauvegarde/sortie.cjs`, 13 sur 13 (récompense versée une fois, effacement, sauvegardes abîmées).
+- Équilibrage : les coffres ont les taux et montants de l'ancienne machine, l'économie ne bouge pas.
+
+**Bancs périmés (pas le jeu)** : `jour-test.cjs` (ancien barème de série), `banc-sauvegarde/efface.cjs` (cas « onglet seul ») et `missions-recompense.cjs` (mission tr5 disparue).
+
+**Reste à faire, demande le Mac et l'iPhone branchés** : pousser les graphismes à performances égales, le tour sur la chauffe, puis les contrôles finaux et l'app d'essai sur l'iPhone.
