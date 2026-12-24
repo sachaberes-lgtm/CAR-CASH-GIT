@@ -55,12 +55,15 @@ MODER.debloquerId=function(id,p){ const k=MODER.idCle.get(id)||MODER.cle(p); if(
 MODER.reglesOk=function(){ try{ return localStorage.getItem('cashcarMultiRegles')==='1'; }catch(e){ return false; } };
 
 /* LES PSEUDOS REÇUS : masqués AVANT que le reste du jeu ne les lise (la salle, la grille, les étiquettes, le classement, les plaques) */
+/* (24/12/2026, partie jouée au banc : un rival s'appelait « TOI », le mot que le jeu pose sur MA carte et dans les annonces : « TOI 170 M » flottait sur une autre caisse, « 4e TOI » n'était pas moi)
+   un autre pilote nommé TOI, MOI, YOU ou ME s'affiche JOUEUR. `?sans=toirival` = avant */
+MODER.TOI_NET=!/[?&]sans=[^&]*toirival/.test(location.search);
 MODER.masqueJ=function(j){
   if(!j||typeof j!=='object'||typeof j.pseudo!=='string')return;
   if(LANG==='en'&&j.pseudo==='JOUEUR')j.pseudo='PLAYER'; /* (24/12/2026) le pseudo de qui n'a rien écrit, dans la langue du téléphone qui l'affiche */
   if(j.id===(MODER.PAR_ID&&MODER.moi?MODER.moi:MULTI.moi&&MULTI.moi.id))return;
   if(MODER.ids.has(j.id)||MODER.estBloque(j.pseudo)){ MODER.ids.add(j.id); if(!MODER.idCle.has(j.id))MODER.idCle.set(j.id,MODER.cle(j.pseudo)); j.vraiPseudo=j.pseudo; j.pseudo=MODER.MASQUE; return; }
-  if(MODER.sale(j.pseudo)){ j.pseudo=MT('JOUEUR'); }
+  if(MODER.sale(j.pseudo)||(MODER.TOI_NET&&/^\s*(TOI|MOI|YOU|ME)\s*$/i.test(j.pseudo))){ j.pseudo=MT('JOUEUR'); }
 };
 MODER.masque=function(m){
   const L=[m.joueurs,m.classement,m.ordre,m.salle&&m.salle.joueurs];

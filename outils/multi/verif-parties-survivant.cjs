@@ -10,7 +10,7 @@ const opt={};for(const a of process.argv.slice(2)){const m=/^--([a-zA-Z0-9]+)=(.
 const DUREE=+(opt.duree||250),MORT=opt.mort||'rien',MORTA=+(opt.mortA||45),PH=opt.photos;if(PH)fs.mkdirSync(PH,{recursive:true});
 const debout=opt.debout==='1',c50=function(a,p){if(!a.length)return null;const b=a.slice().sort(function(x,y){return x-y;});return +b[Math.min(b.length-1,Math.floor(p*b.length))].toFixed(2);};
 (async()=>{
-  const p=await N.ouvre({multi:true,relais:!!opt.coupe,w:debout?390:844,h:debout?844:390,dpr:2,save:{bank:48500,owned:[0,1,2,3],ex:{runs:12},reglesMulti:1},avant:"try{localStorage.setItem('cashcarMultiRegles','1');}catch(e){}",
+  const p=await N.ouvre({multi:true,relais:!!opt.coupe,w:debout?390:844,h:debout?844:390,dpr:2,save:{bank:48500,owned:[0,1,2,3],ex:{runs:12},reglesMulti:1,gamme:3,eco:3},avant:"try{localStorage.setItem('cashcarMultiRegles','1');"+(opt.lang?"localStorage.setItem('ccLang','"+(opt.lang==='en'?'en':'fr')+"');":'')+"}catch(e){}",
     q:'bots=7'+(opt.carte?'&essai=1&palier=1&carte='+opt.carte+(opt.classe?'&classe='+opt.classe:''):(opt.classe?'&classe='+opt.classe:''))+(opt.lang?'&lang='+opt.lang:'')+(opt.q?'&'+opt.q:'')});
   const L=[],T0=Date.now(),s0=()=>((Date.now()-T0)/1000).toFixed(1),note=s=>{const l=s0()+' '+s;L.push(l);console.log(l.slice(0,700));};let nPh=0;
   const photo=async n=>{if(PH)try{await p.photo(path.join(PH,String(++nPh).padStart(2,'0')+'-'+n+'.jpg'));}catch(e){}};
