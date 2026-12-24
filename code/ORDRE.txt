@@ -82,6 +82,7 @@ rendu/soleil-planete.js              # soleil 1.61, lueur d'horizon, rayons, la 
 rendu/palier-appareil.js             # PAL (palier de l'appareil), toiles 2D, fov du portrait
 rendu/guichet-puce.js                # le guichet de la puce (14/12) : au téléphone, UN seul endroit envoie les programmes à la puce (2 en vol) et lui pose des questions
 rendu/triptyque-bloom.js             # triptyque visuel : ACES, bloom, ombre de contact, caisse nette, flous, lumières de la caisse (pilote)
+rendu/lissage-temporel.js          # le lissage temporel (LISSE) : l'anticrénelage de l'ordinateur, chaque image mêlée à la précédente replacée ; profondeur 24 bits
 rendu/loupe-caisse.js                # LA LOUPE : la toile à la résolution de l'écran en course, la caisse reconstruite le long de ses arêtes (téléphone froid)
 rendu/portails.js                    # le portail de cubes, cartes postales, map d'en face
 rendu/nettete-qualite.js             # échelle de qualité QL, la sonde
