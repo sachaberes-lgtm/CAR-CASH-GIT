@@ -442,6 +442,8 @@ window.dbgChance=function(k){ // banc : dbgChance() l'état · ('mort') explose 
    versé, la plaque revient — on peut réessayer. Ce que les coffres verse après la mort n'est PAS doublé (RUNX.verse est figé à la mort).
    `?double=0` éteint tout. Banc : dbgDouble() l'état · ('joue') la touche. */
 const DBL={on:(!EN_APP||PUBR.app)&&!/[?&]double=0\b/.test(location.search),min:50,used:false,pub:false,v:0}; /* (2026-11-23) le ×2 revient dans l'app qui a AdMob */
+/* (24/12/2026) une course SURVIVANT finie « en solo » (le serveur perdu en route) reste une course à plusieurs : son argent est plafonné par la classe, le ×2 par pub la doublait. `?avec=doublemulti` = avant */
+const DBL_MU=/[?&]avec=[^&]*doublemulti/.test(location.search);
 function dblRaz(){DBL.used=false;DBL.pub=false;DBL.v=0;}
 /* ===== LE ×2 NE DOUBLE QUE LE GAIN DE LA COURSE (2026-11-05, Opus : jury ECO-08) =====
    RUNX.verse = tout ce que la fin de partie a mis au compte, prime de SÉRIE du jour (jourCommit) et missions comprises : le ×2 les doublait aussi.
@@ -451,7 +453,7 @@ function dblGain(){const b=commitExploits._vire;if(!DBL_ANCIEN&&typeof b==='numb
   return Math.max(0,Math.floor(RUNX.verse!=null?RUNX.verse:bank()-(RUNX.bank0||0)));}
 function dblEtat(){
   const v=dblGain();
-  const ok=!!(DBL.on&&!DBL.used&&!DBL.pub&&started&&gameOver&&!SANDBOX&&!TUTO.on&&!TUTO.quitte&&!PARK.on&&!SURV.on&&!BALADE&&v>=DBL.min&&
+  const ok=!!(DBL.on&&!DBL.used&&!DBL.pub&&started&&gameOver&&!SANDBOX&&!TUTO.on&&!TUTO.quitte&&!PARK.on&&!SURV.on&&!BALADE&&!(RUNX.multi&&!DBL_MU)&&v>=DBL.min&&
     overlay.style.display!=='none'&&!garageOn&&!MENUV.retour&&!chanceAttend()&&!COFFRE.ouvert&&!PUBR.on&&!ecranWipe._on&&document.querySelector('#mDead.on'));
   return {ok:ok,v:v,used:DBL.used,pub:DBL.pub,dispo:pubDispo()};
 }
@@ -610,7 +612,7 @@ function enCoursPose(){
     const rs9=(CHANCE.used&&CHANCE.rs)||{tr:0,ga:0,bu:0,sv:0}; // (2026-10-14) SECONDE CHANCE : la 1re fin a déjà versé sa part
     SAVE.d.enCours={v:Math.max(0,money-chanceBase()),a:Math.max(0,Math.round(auraRun)-(CHANCE.used?CHANCE.a0:0))+Math.max(0,g),e:engTier|0,
       tr:Math.max(0,(runStats.tricks|0)-rs9.tr),ga:Math.max(0,(runStats.gaps|0)-rs9.ga),bu:Math.max(0,(runStats.bumps|0)-rs9.bu),sv:Math.max(0,(runStats.surv|0)-rs9.sv),zo:runStats.zones|0,ch:runStats.chainMax|0,
-      km:Math.round(runStats.vmax)||0,s:Math.round(money),f:(FLOW.lv===4&&FREN.t>0)?Math.floor(FREN.t*10)/10:0,rprs:CHANCE.used?1:0,aTot:Math.max(0,Math.round(auraRun))+Math.max(0,g)}; /* (2026-12-09, passe debug Vercel) `rprs` : la partie est une REPRISE (seconde chance), déjà comptée à sa 1re fin (commitExploits : ex.runs et auraH.n) · `aTot` : l'aura de TOUTE la partie, pour le record (SAVE.load) */
+      km:Math.round(runStats.vmax)||0,s:Math.round(money),f:(FLOW.lv===4&&FREN.t>0)?Math.floor(FREN.t*10)/10:0,rprs:CHANCE.used?1:0,aTot:Math.max(0,Math.round(auraRun))+Math.max(0,g),mu:RUNX.multi?1:0}; /* (24/12/2026) `mu` : une course SURVIVANT, tuée en arrière-plan, ne touche ni au Top 10 ni aux records d'aura du solo (SAVE.load), comme à une vraie fin */ /* (2026-12-09, passe debug Vercel) `rprs` : la partie est une REPRISE (seconde chance), déjà comptée à sa 1re fin (commitExploits : ex.runs et auraH.n) · `aTot` : l'aura de TOUTE la partie, pour le record (SAVE.load) */
     /* (13/12, DEBUG MULTI 3) une course du SURVIVANT tuée en arrière-plan ne verse pas plus que son plafond (commitExploits : RUNX.plafond) : avant, l'instantané
        rendait tout l'argent ramassé au relancement */
     try{ if(typeof RUNX!=='undefined'&&RUNX.multi&&RUNX.plafond>0)SAVE.d.enCours.v=Math.min(RUNX.plafond,SAVE.d.enCours.v); }catch(e){}
