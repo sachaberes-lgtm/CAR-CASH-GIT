@@ -22,7 +22,7 @@ MULTI.GAINS={racine:null,el:null,lignes:[],fin:0,duree:0,etat:null};
   const THEME={1:['#ffd75e','#8a4a00','rgba(255,190,40,.55)'],2:['#e6ecff','#3a4566','rgba(160,220,255,.5)'],3:['#ffb27a','#6a2c08','rgba(255,140,70,.5)'],0:['#00eaff','#0a3a55','rgba(0,234,255,.4)']};
   const leger=function(){ try{ return !!ALLEGE; }catch(e){ return false; } };
   const dire=function(etape,o){ try{ MULTI.appel('podium',Object.assign({etape:etape},o||{})); }catch(e){} };
-  const euros=function(n){ return String(Math.max(0,Math.round(n))).replace(/\B(?=(\d{3})+$)/g,' ')+' €'; };
+  const euros=function(n){ return (LANG==='fr'?'€ ':'€')+String(Math.max(0,Math.round(n))).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») */
   const esc=function(s){ return String(s).replace(/[&<>"']/g,function(c){ return '&#'+c.charCodeAt(0)+';'; }); };
   const borne=function(u){ return u<0?0:u>1?1:u; };
   const sortie=function(u){ u=borne(u); return 1-Math.pow(1-u,3); };

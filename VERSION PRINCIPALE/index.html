@@ -29120,11 +29120,14 @@ const CY_FIN=!/[?&]sans=([^&]*,)?cyfin(,|&|$)/.test(location.search);
    Près d'une bouche seulement (uBo = la bouche la plus proche, w = son rayon, 0 ailleurs : un test et rien d'autre), quand la pente du TRIANGLE dessiné dit « paroi », c'est elle qui compte.
    Et la bouche elle-même : route couchée, un côté du creux est le BAS du monde, et les 60 premiers mètres recevaient sable et buissons (un côté beige taché de noir, l'autre rouge) : plus que la
    roche, la même des deux côtés et la même que dehors (g3 soir s 9312).
+   Et de NUIT, un rectangle plus sombre (ou plus clair) entourait l'entrée : même couleur, même ombre, mais trois pièces (le front du tube, le bouchon, la falaise) tournées un peu autrement,
+   donc trois lumières (mesuré, g1 s 5640 : la normale seule saute). Autour d'une ENTRÉE (uBn = la direction qui regarde celui qui arrive, w = 1), ce qui lui fait face prend la même
+   orientation et s'en éloigne en douceur, de 230 à 360 m de l'axe (le bouchon monte à 250 m).
    `?sans=cyjonc` = avant. */
 const CY_JONC=!/[?&]sans=([^&]*,)?cyjonc(,|&|$)/.test(location.search),CY_BOF={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
-function cyJonc(U){if(!CY_JONC)return;let b=-1,d=1800;const v=x=>{const e=x-s;if(e>-150&&Math.abs(e)<d){d=Math.abs(e);b=x;}}; /* la prochaine bouche (jusqu'à 1,8 km : on la voit de loin), ou celle qu'on vient de passer */
-  if(CY.vouT)for(let k=0;k<CY.vouT.length;k++){v(CY.vouT[k].s0);v(CY.vouT[k].s1);}if(CY.tunT&&CY.tunT.v2)v(CY.tunT.s0);
-  if(b<0){U.uBo.value.w=0;CY_BOF.s=-1;return;}if(CY_BOF.s!==b){CY_BOF.s=b;frameAt(b,CY_BOF);}U.uBo.value.set(CY_BOF.p.x,CY_BOF.p.y,CY_BOF.p.z,240);}
+function cyJonc(U){if(!CY_JONC)return;let b=-1,d=1800,en=0;const v=(x,E9)=>{const e=x-s;if(e>-150&&Math.abs(e)<d){d=Math.abs(e);b=x;en=E9;}}; /* la prochaine bouche (jusqu'à 1,8 km : on la voit de loin), ou celle qu'on vient de passer */
+  if(CY.vouT)for(let k=0;k<CY.vouT.length;k++){v(CY.vouT[k].s0,1);v(CY.vouT[k].s1,0);}if(CY.tunT&&CY.tunT.v2)v(CY.tunT.s0,0);
+  if(b<0){U.uBo.value.w=0;CY_BOF.s=-1;return;}if(CY_BOF.s!==b){CY_BOF.s=b;CY_BOF.e=en;frameAt(b,CY_BOF);}U.uBo.value.set(CY_BOF.p.x,CY_BOF.p.y,CY_BOF.p.z,240);U.uBn.value.set(-CY_BOF.t.x,-CY_BOF.t.y,-CY_BOF.t.z,CY_BOF.e?1:0);}
 const CY_BRU=!/[?&]sans=([^&]*,)?cybrume(,|&|$)/.test(location.search);
 /* (24/12/2026, passe de sortie — VU en portrait, graine 3, s 9000) LE FOND DES TUNNELS : vue du dehors, la roche du dedans d'un tube qui tourne était aussi claire que la falaise ; la bouche se lisait
    comme un BOUCHON de pierre brune. Au-delà de 50 m du regard, ce qui n'a pas de jour s'enfonce dans le noir (−66 % à 230 m) ; autour de la caisse rien ne change. `?sans=cyfond` = l'avant. */
@@ -29172,14 +29175,14 @@ if(CY_FINI&&CY_PISTE==='A')for(const k in CY_FINI_R)CY_LOOK.bio[k]=Object.assign
    traînées qui partaient en éventail dans les phares, la nuit. Elle se lit à plat, et reste 40 % plus sombre que la paroi d'à côté : elle ne voit que le sol. Le relief, lui, n'a aucune
    face vers le bas : rien ne change pour lui. `?sans=cyplafond` = avant. */
 const CY_PLAFOND=!/[?&]sans=([^&]*,)?cyplafond(,|&|$)/.test(location.search);
-function cyFS(CYD){return ['uniform sampler2D uNZ,uSTR;uniform vec3 uCam,uSunD,uSunC,uSky,uGnd,uFillC,uFillD,uBnc,uRkT,uWS,uWD,uSkH,uSkZ,uMist,uMud,uPhP,uPhD,uPhC;uniform vec4 uQ,uBo;uniform float uTime,uFlash,uWet;',
+function cyFS(CYD){return ['uniform sampler2D uNZ,uSTR;uniform vec3 uCam,uSunD,uSunC,uSky,uGnd,uFillC,uFillD,uBnc,uRkT,uWS,uWD,uSkH,uSkZ,uMist,uMud,uPhP,uPhD,uPhC;uniform vec4 uQ,uBo,uBn;uniform float uTime,uFlash,uWet;',
   'varying vec3 vW,vN;varying vec4 vA,vB;varying float vWL;','#ifdef CY_OCC','varying float vOc;','#define CY_JOUR vOc','#else','#define CY_JOUR 1.','#endif', /* CY_JOUR : le jour qui arrive là (1 dehors). L'ombre du dehors vire à l'ardoise et perd la moitié de sa couleur ; dans un tunnel tout est à l'ombre : la roche y sortait gris-beige à côté d'une paroi rouge */'#ifdef CY_LUM','varying vec3 vCol;','#endif','#include <fog_pars_fragment>',
   'float gCs;', /* (2026-10-25, Sacha : « retravaille les textures, inspire-toi de la forêt : des gros pixels, mais lisses ») LES GROS PIXELS DE LA ROCHE : gCs = la case sous ce pixel (~10 px d'écran, par paliers doublés fondus l'un dans l'autre) */
   'vec4 tl(sampler2D t,vec2 uv,float sh){return texture2DLodEXT(t,uv,max(log2(gCs*256.*sh),0.));}', /* une lecture au niveau de mip de la case : elle montre la MOYENNE de ce qu'elle couvre (pas de trait aux arêtes, pas de grésillement) */
   HLW_GLSL,'float dhc(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}',
   'vec4 twp(sampler2D t,vec3 w,float k,float sh,float sv){return mix(tl(t,vec2(w.x*sh,w.y*sv),sh),tl(t,vec2(w.z*sh,w.y*sv),sh),k);}', /* une paroi lue par ses deux plans fixes (x·y et z·y), mélangés selon la normale */
   'void main(){vec3 N=normalize(vN),Vv=uCam-vW;float dist=length(Vv);vec3 V=Vv/max(dist,.001);',
-  '  float wat=vA.x*(1.-smoothstep(1.5,5.,vW.y-vWL)),dep=vA.y,rk=clamp(vA.z,0.,1.),lit=clamp(vA.w,0.,1.),veg=vB.x,fo=vB.y,dk=clamp(vB.z,0.,1.),fl=vB.w,stp=clamp(1.-N.y,0.,1.);',...(CY_JONC?['#if __VERSION__>=300','  if(uBo.w>0.){vec3 Ng=cross(dFdx(vW),dFdy(vW));Ng*=(dot(Ng,V)<0.?-1.:1.)/max(length(Ng),1e-6);float kj=smoothstep(.12,.45,N.y-Ng.y)*(1.-smoothstep(uBo.w*.75,uBo.w,distance(vW,uBo.xyz)));N=normalize(mix(N,Ng,kj)+vec3(0.,1e-5,0.));stp=clamp(1.-N.y,0.,1.);rk=max(rk,kj);veg*=1.-kj;fo*=1.-kj;}','#endif']:[]),
+  '  float wat=vA.x*(1.-smoothstep(1.5,5.,vW.y-vWL)),dep=vA.y,rk=clamp(vA.z,0.,1.),lit=clamp(vA.w,0.,1.),veg=vB.x,fo=vB.y,dk=clamp(vB.z,0.,1.),fl=vB.w,stp=clamp(1.-N.y,0.,1.);',...(CY_JONC?['#if __VERSION__>=300','  if(uBo.w>0.){vec3 Ng=cross(dFdx(vW),dFdy(vW));Ng*=(dot(Ng,V)<0.?-1.:1.)/max(length(Ng),1e-6);float kj=smoothstep(.12,.45,N.y-Ng.y)*(1.-smoothstep(uBo.w*.75,uBo.w,distance(vW,uBo.xyz)));N=normalize(mix(N,Ng,kj)+vec3(0.,1e-5,0.));vec3 dB=vW-uBo.xyz;float hB=dot(dB,uBn.xyz),rB=length(dB-uBn.xyz*hB),kf=uBn.w*(1.-smoothstep(45.,95.,abs(hB)))*smoothstep(40.,64.,rB)*(1.-smoothstep(230.,360.,rB))*smoothstep(.12,.42,dot(N,uBn.xyz));N=normalize(mix(N,uBn.xyz,kf*.85));stp=clamp(1.-N.y,0.,1.);rk=max(rk,kj);veg*=1.-kj;fo*=1.-kj;}','#endif']:[]),
   '  float Lq=log2(max(dist*.012,.6)/.6),lq=floor(Lq),wq=Lq-lq,s0=.6*exp2(lq),wc='+(CY_FIN?'wq*wq':'wq')+';gCs=s0*(1.+wq);vec3 c0=floor(vW/s0),c1=floor(vW/(s0*2.)),Wq=mix((c0+.5)*s0,(c1+.5)*s0*2.,wc),Pc=Wq+(vW-Wq)*.3;', /* la position lue AU CENTRE de sa case (aux 3/10 près : lisse) ; deux grilles, la fine et la double, fondues */
   '  vec3 f0=fract(vW/s0),f1=fract(vW/(s0*2.)),e0=min(f0,1.-f0),e1=min(f1,1.-f1);float eg=mix(smoothstep(0.,.16,min(e0.x,min(e0.y,e0.z))),smoothstep(0.,.16,min(e1.x,min(e1.y,e1.z))),wc),hq=mix(dhc(c0),dhc(c1+57.),wc);', /* le bord de la case (un peu dans l'ombre) · sa nuance */
   '  float wX=abs(N.x)/(abs(N.x)+abs(N.z)+.001),wl=smoothstep(.10,.30,stp);',
@@ -29365,7 +29368,7 @@ function cyTerrain(){ if(CY.mesh)return;
   const z1=new THREE.DataTexture(new Float32Array([0,0,0,0]),1,1,THREE.RGBAFormat,THREE.FloatType);z1.needsUpdate=true;CY.z1=z1; /* (2026-11-03) la texture vide : les uniformes y reviennent quand on quitte le canyon (cyLiberer) */
   const U=Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{uTC:{value:z1},uTM:{value:CY.tRnd},uTZ:{value:z1},uTS:{value:z1},uRND:{value:CY.tRnd},uNZ:{value:CY.tNz},uSTR:{value:CY.tStr},
     uFD:{value:new THREE.Vector4(0,0,1,1)},uZD:{value:new THREE.Vector4(0,0,1,1)},uSD:{value:new THREE.Vector4(0,0,1,1)},uFN:{value:new THREE.Vector2(1,1)},uZN:{value:new THREE.Vector2(1,1)},uSN:{value:new THREE.Vector2(1,1)},
-    uTL:{value:z1},uLR:{value:Array.from({length:CY_LAMEP.nr},()=>new THREE.Vector4())},uLA:{value:Array.from({length:CY_LAMEP.nr},()=>new THREE.Vector4())},uLP:{value:new THREE.Vector3(CY_LAMEP.c0,CY_LAMEP.g,CY_LAMEP.w)},uCam:{value:new THREE.Vector3()},uG:{value:G},uR0:{value:CY.R0},uTime:{value:0},uFlash:{value:0},uWet:{value:0},uBo:{value:new THREE.Vector4()},uSunD:{value:SUN_DIR},
+    uTL:{value:z1},uLR:{value:Array.from({length:CY_LAMEP.nr},()=>new THREE.Vector4())},uLA:{value:Array.from({length:CY_LAMEP.nr},()=>new THREE.Vector4())},uLP:{value:new THREE.Vector3(CY_LAMEP.c0,CY_LAMEP.g,CY_LAMEP.w)},uCam:{value:new THREE.Vector3()},uG:{value:G},uR0:{value:CY.R0},uTime:{value:0},uFlash:{value:0},uWet:{value:0},uBo:{value:new THREE.Vector4()},uBn:{value:new THREE.Vector4()},uSunD:{value:SUN_DIR},
     uSunC:{value:new THREE.Color()},uSky:{value:new THREE.Color()},uGnd:{value:new THREE.Color()},uFillC:{value:new THREE.Color()},uFillD:{value:new THREE.Vector3(0,-1,0)},
     uBnc:{value:new THREE.Color()},uRkT:{value:new THREE.Color(1,1,1)},uWS:{value:new THREE.Color()},uWD:{value:new THREE.Color()},uSkH:{value:new THREE.Color()},uSkZ:{value:new THREE.Color()},
     uMist:{value:new THREE.Color()},uMud:{value:new THREE.Color(.42,.27,.17)},uQ:{value:new THREE.Vector4()},...HLW_U,uPhP:{value:new THREE.Vector3()},uPhD:{value:new THREE.Vector3(0,0,1)},uPhC:{value:new THREE.Color(0,0,0)}});
@@ -30461,9 +30464,9 @@ function cyVouteRoche(iv){
   for(let i=0;i<=n;i++){frameAt(iv[0]+len*i/n,F9);const d0=len*i/n,jour=Math.exp(-Math.min(d0,len-d0)/60),an=.5+.5*Math.sin(d0*6.2832/72),oc=.26+.62*jour+.10*an;
     for(let k=0;k<R;k++)creux(i,k,oc*(.93+.14*hsh(i>>1,k>>1)));if(i)bande((i-1)*R,i*R,false,true);}
   /* LE FRONT : de la lèvre du creux aux parois (et, dessous, de la dalle au bas de la gorge). Un linteau plus épais en haut, puis la roche recule et s'enfonce dans la montagne */
-  const U=[[4,2],[11,6],[20,8],[31,7],[45,2],[60,-6],[84,-24],[118,-58]]; /* les deux dernières rangées filent en arrière, dans la montagne : là où la gorge est plus large, une fente laissait voir le plateau derrière (graine 1, s 5760) */
+  const U=CY_JONC?[[4,2],[11,6],[20,8],[31,11],[45,12],[62,11],[84,-10],[118,-58]]:[[4,2],[11,6],[20,8],[31,7],[45,2],[60,-6],[84,-24],[118,-58]]; /* (25/12/2026) le front reste DEVANT la face du bouchon jusqu'à 110 m de l'axe : il plongeait derrière elle à ~95 m, juste où le bouchon s'arrête, et sa tranche (tournée vers le bas, noire) dessinait une fissure verticale à côté de la bouche */ /* les deux dernières rangées filent en arrière, dans la montagne : là où la gorge est plus large, une fente laissait voir le plateau derrière (graine 1, s 5760) */
   for(const e of [0,1]){const i9=e?n:0,sg=e?1:-1;frameAt(iv[0]+len*i9/n,F9);let b0=P.length/3;for(let k=0;k<R;k++)creux(i9,k,.86);
-    for(let r=0;r<U.length;r++){const b1=P.length/3,x=U[r];for(let k=0;k<R;k++){const y=ray[k],w=Math.min(1,r/2),j=(cyNz(k/R+e*.31,r*.17+.2,1)-.5)*(3+2.2*r),jf=(cyNz(k/R*2+e*.47,r*.23+.6,2)-.5)*(3+2.6*r),up=y.s>.35?10*(y.s-.35)*w:0,d=x[0]+up+j*w;
+    for(let r=0;r<U.length;r++){const b1=P.length/3,x=U[r];for(let k=0;k<R;k++){const y=ray[k],w=Math.min(1,r/2),j=(cyNz(k/R+e*.31,r*.17+.2,1)-.5)*(3+2.2*r),jf=(cyNz(k/R*2+e*.47,r*.23+.6,2)-.5)*(3+2.6*(CY_JONC&&r>1&&r<6?1.5:r)),up=y.s>.35?10*(y.s-.35)*w:0,d=x[0]+up+j*w;
         vtx((V.A+3+d)*y.c,V.hc+(V.B+3+d)*y.s,sg*(x[1]+jf*w),Math.min(1,.86+.05*r));}
       bande(b0,b1,!e,false);b0=b1;}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals(); /* les normales : vers l'axe au dedans, vers celui qui arrive sur le front */
@@ -81349,8 +81352,8 @@ function jourCommit(){ // appelée par commitExploits : la partie compte → le 
 function jourFinTexte(){ // (écran de fin) ce que le quotidien a donné à CETTE partie, à ajouter à la ligne « COMPTE : $ N » : « · ×2 DU JOUR · SÉRIE 3 +$ 40 » ('' si rien) — en capitales JS (accents gardés : la ligne est en police système)
   const f=JOUR.fin;if(!f)return '';
   let s=f.k>1?TR('×2 du jour'):'';
-  if(f.s){const L=f.s.car>=0?{voiture:1}:f.s.cash?{cash:f.s.cash}:f.s.jeton?{jeton:f.s.jeton}:f.s.tr?{tr:f.s.tr}:{exclu:f.s.exclu}; /* (2026-11-14) la traînée du 5e jour */ /* (2026-11-11) la voiture épique du 7e jour passe avant l'argent qui l'accompagne */s+=(s?' · ':'')+TR('Série {n}').replace('{n}',f.n)+' '+serieLotTxt(L);} /* (2026-10-20) la case de la série : argent, jeton ou peinture */
-  else if(f.p>0)s+=(s?' · ':'')+TR('Série {n}').replace('{n}',f.n)+' +'+fmtC(f.p);
+  if(f.s){const L=f.s.car>=0?{voiture:1}:f.s.cash?{cash:f.s.cash}:f.s.jeton?{jeton:f.s.jeton}:f.s.tr?{tr:f.s.tr}:{exclu:f.s.exclu}; /* (2026-11-14) la traînée du 5e jour */ /* (2026-11-11) la voiture épique du 7e jour passe avant l'argent qui l'accompagne */s+=(s?' · ':'')+TR('JOUR')+' '+f.n+(LANG==='fr'?' : ':': ')+serieLotTxt(L);} /* (25/12/2026) « SERIE 1 +1 CLE » ne se comprenait pas → « JOUR 1 : +1 CLE », le mot du calendrier */ /* (2026-10-20) la case de la série : argent, jeton ou peinture */
+  else if(f.p>0)s+=(s?' · ':'')+TR('JOUR')+' '+f.n+(LANG==='fr'?' : ':': ')+'+'+fmtC(f.p);
   return s?' · '+sansAcc(s.toUpperCase()):''; /* (2026-10-20) la ligne est en police PIXEL (pas de capitales accentuées : « SéRIE » s'affichait) */
 }
 function jourTexte(){ // la phrase du quotidien, déjà traduite ('' = rien à dire) : « Série 3 jours · ×2 sur ta 1re partie » / « Prochain ×2 demain ». Les mots sont en casse mixte (TR ne retire alors aucun accent) : la feuille met en capitales.
@@ -84164,7 +84167,7 @@ function m2ValCourse(m){try{switch(m.k){case 'aura':return Math.round(auraRun)||
 function m2Frac(m,v,t){return t>0?Math.max(0,Math.min(1,v/t)):0;}
 function m2Prog(m,v,t){v=Math.min(v,t); // « 3 / 5 », « 42 000 / 100 000 $ », « 4,2 / 5 S », « 1:12 / 5:00 »
   switch(m.u){case 's':return decFr(Math.floor(v*10)/10,1)+' / '+t+' S';case 'kmh':return m2Nb(v)+' / '+m2Nb(t)+' KM/H';case 'km':return m2Nb(Math.floor(v))+' / '+m2Nb(t)+' KM';
-    case '$':return LANG==='fr'?m2Nb(v)+' / '+m2Nb(t)+' '+CUR():CUR()+m2Nb(v)+' / '+CUR()+m2Nb(t); /* (2026-11-07, finition) en anglais le symbole passe devant, comme fmtSolde partout ailleurs */case 'aura':return fmtAura(v)+' / '+fmtAura(t);case 'mn':return m2Mn(v)+' / '+m2Mn(t);
+    case '$':return LANG==='fr'?CUR()+' '+m2Nb(v)+' / '+m2Nb(t):CUR()+m2Nb(v)+' / '+CUR()+m2Nb(t); /* (2026-11-07, finition) en anglais le symbole passe devant, comme fmtSolde partout ailleurs */case 'aura':return fmtAura(v)+' / '+fmtAura(t);case 'mn':return m2Mn(v)+' / '+m2Mn(t);
     case 'b':return v>=t?TR('FAIT'):TR('PAS ENCORE');}
   return m2Nb(v)+' / '+m2Nb(t);}
 function m2RecNom(m){const r=m.r||{};if(r.cash)return '+'+fmtC(r.cash);if(r.car)return TR(r.car);
@@ -113487,7 +113490,7 @@ MULTI.choix=null;
          le vide et rend le blason du dessous, sobrement ; « BOUCLIER » quand il a évité la descente ; la prime en or. En S : les points seuls.
      window.dbgJauge({c0:0,p0:60,c:0,p:82,d:22,saut:0,prime:20000}) la joue sans courir. */
   const P_MONTEE=function(){ try{ return PILOTE.MONTEE||100; }catch(e){ return 100; } },P_ZONE=function(){ try{ return PILOTE.ZONE||75; }catch(e){ return 75; } };
-  const euros=function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' ')+' €'; };
+  const euros=function(n){ return (LANG==='fr'?'€ ':'€')+String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») */
   E.jaugePose=function(H,o){
     if(!H.firstChild)H.innerHTML='<span class="muJgG"></span><div class="muJgM"><div class="muJgH"><b class="muJgP"></b><span class="muJgD"></span></div>'+
       '<div class="muJgR"><i class="muJgF"></i><i class="muJgV"></i><i class="muJgZ"></i><i class="muJgC"></i></div><span class="muJgI"></span></div><span class="muJgDr"></span>';
@@ -116014,7 +116017,7 @@ MULTI.GAINS={racine:null,el:null,lignes:[],fin:0,duree:0,etat:null};
   const THEME={1:['#ffd75e','#8a4a00','rgba(255,190,40,.55)'],2:['#e6ecff','#3a4566','rgba(160,220,255,.5)'],3:['#ffb27a','#6a2c08','rgba(255,140,70,.5)'],0:['#00eaff','#0a3a55','rgba(0,234,255,.4)']};
   const leger=function(){ try{ return !!ALLEGE; }catch(e){ return false; } };
   const dire=function(etape,o){ try{ MULTI.appel('podium',Object.assign({etape:etape},o||{})); }catch(e){} };
-  const euros=function(n){ return String(Math.max(0,Math.round(n))).replace(/\B(?=(\d{3})+$)/g,' ')+' €'; };
+  const euros=function(n){ return (LANG==='fr'?'€ ':'€')+String(Math.max(0,Math.round(n))).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») */
   const esc=function(s){ return String(s).replace(/[&<>"']/g,function(c){ return '&#'+c.charCodeAt(0)+';'; }); };
   const borne=function(u){ return u<0?0:u>1?1:u; };
   const sortie=function(u){ u=borne(u); return 1-Math.pow(1-u,3); };

@@ -95,9 +95,9 @@ function cyVouteRoche(iv){
   for(let i=0;i<=n;i++){frameAt(iv[0]+len*i/n,F9);const d0=len*i/n,jour=Math.exp(-Math.min(d0,len-d0)/60),an=.5+.5*Math.sin(d0*6.2832/72),oc=.26+.62*jour+.10*an;
     for(let k=0;k<R;k++)creux(i,k,oc*(.93+.14*hsh(i>>1,k>>1)));if(i)bande((i-1)*R,i*R,false,true);}
   /* LE FRONT : de la lèvre du creux aux parois (et, dessous, de la dalle au bas de la gorge). Un linteau plus épais en haut, puis la roche recule et s'enfonce dans la montagne */
-  const U=[[4,2],[11,6],[20,8],[31,7],[45,2],[60,-6],[84,-24],[118,-58]]; /* les deux dernières rangées filent en arrière, dans la montagne : là où la gorge est plus large, une fente laissait voir le plateau derrière (graine 1, s 5760) */
+  const U=CY_JONC?[[4,2],[11,6],[20,8],[31,11],[45,12],[62,11],[84,-10],[118,-58]]:[[4,2],[11,6],[20,8],[31,7],[45,2],[60,-6],[84,-24],[118,-58]]; /* (25/12/2026) le front reste DEVANT la face du bouchon jusqu'à 110 m de l'axe : il plongeait derrière elle à ~95 m, juste où le bouchon s'arrête, et sa tranche (tournée vers le bas, noire) dessinait une fissure verticale à côté de la bouche */ /* les deux dernières rangées filent en arrière, dans la montagne : là où la gorge est plus large, une fente laissait voir le plateau derrière (graine 1, s 5760) */
   for(const e of [0,1]){const i9=e?n:0,sg=e?1:-1;frameAt(iv[0]+len*i9/n,F9);let b0=P.length/3;for(let k=0;k<R;k++)creux(i9,k,.86);
-    for(let r=0;r<U.length;r++){const b1=P.length/3,x=U[r];for(let k=0;k<R;k++){const y=ray[k],w=Math.min(1,r/2),j=(cyNz(k/R+e*.31,r*.17+.2,1)-.5)*(3+2.2*r),jf=(cyNz(k/R*2+e*.47,r*.23+.6,2)-.5)*(3+2.6*r),up=y.s>.35?10*(y.s-.35)*w:0,d=x[0]+up+j*w;
+    for(let r=0;r<U.length;r++){const b1=P.length/3,x=U[r];for(let k=0;k<R;k++){const y=ray[k],w=Math.min(1,r/2),j=(cyNz(k/R+e*.31,r*.17+.2,1)-.5)*(3+2.2*r),jf=(cyNz(k/R*2+e*.47,r*.23+.6,2)-.5)*(3+2.6*(CY_JONC&&r>1&&r<6?1.5:r)),up=y.s>.35?10*(y.s-.35)*w:0,d=x[0]+up+j*w;
         vtx((V.A+3+d)*y.c,V.hc+(V.B+3+d)*y.s,sg*(x[1]+jf*w),Math.min(1,.86+.05*r));}
       bande(b0,b1,!e,false);b0=b1;}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals(); /* les normales : vers l'axe au dedans, vers celui qui arrive sur le front */
