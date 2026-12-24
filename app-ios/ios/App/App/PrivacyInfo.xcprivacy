@@ -1,20 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<!-- CASH CAR — le manifeste de confidentialité exigé par Apple.
-     Aucun pistage, aucune donnée collectée (le jeu est hors ligne, la sauvegarde reste sur le téléphone).
-     Une seule « API à raison déclarée » : UserDefaults, utilisée par le plugin Preferences pour la copie de la
-     sauvegarde — raison CA92.1 = lire et écrire des données de l'app elle-même.
-     (2026-10-14) Le module des mises à jour en direct (@capgo/capacitor-updater, sans manifeste à lui) en ajoute deux :
-     les métadonnées (taille) des fichiers qu'il télécharge dans le conteneur de l'app — C617.1 —, et la place libre avant
-     d'écrire une nouvelle version — E174.1. Toujours aucune donnée collectée : il ne fait que lire des fichiers publics.
-     (2026-11-23, Sacha : « mettre de la VRAIE pub dans l'app iPhone ») LA PUB ADMOB : le kit Google Mobile Ads collecte des données pour
-     choisir et compter les pubs. Déclarées ici d'après la page de Google (developers.google.com/admob/ios/privacy/data-disclosure) :
-     localisation approximative (tirée de l'adresse IP), identifiant de l'appareil (IDFA si le suivi est autorisé, sinon IDFV), interactions
-     (vues, touchers), données publicitaires (pubs vues), diagnostics (plantages, performances, autres) ; jamais liées à une identité (pas de
-     compte) ; l'identifiant et les données publicitaires servent au SUIVI (fenêtre ATT). NSPrivacyTracking reste à false ICI : le code de
-     l'app ne piste pas ; c'est le kit de Google qui piste, et SON manifeste (dans GoogleMobileAds) déclare le pistage et ses domaines ; Apple
-     les réunit dans le rapport de confidentialité. -->
+<!-- CASH CAR — le manifeste de confidentialité exigé par Apple (à tenir d'accord avec le tableau « Confidentialité de l'app » de fiche/FICHE-APP-STORE.md).
+     TROIS « API à raison déclarée » : UserDefaults, utilisée par le plugin Preferences pour la copie de la sauvegarde — raison CA92.1 = lire et
+     écrire des données de l'app elle-même ; et, pour le module des mises à jour en direct (@capgo/capacitor-updater, sans manifeste à lui), la taille
+     des fichiers qu'il télécharge dans le conteneur de l'app — C617.1 —, et la place libre avant d'écrire une nouvelle version — E174.1.
+     DONNÉES COLLECTÉES : (2026-12-15) le pseudo et les signalements du mode SURVIVANT, par notre serveur ; (2026-11-23) celles du kit de pub de Google
+     (AdMob), d'après sa page developers.google.com/admob/ios/privacy/data-disclosure et le manifeste livré DANS le kit.
+     (2026-12-24, équipe APP) « LIÉES À L'IDENTITÉ » : le manifeste du kit GoogleMobileAds 13.11.0 déclare Linked = true pour la localisation approximative,
+     l'identifiant de l'appareil, les interactions et les données publicitaires. Celui-ci disait false : deux manifestes de la même app se contredisaient.
+     Accordé ici ; les trois diagnostics restent non liés, comme chez Google. NSPrivacyTracking reste à false : le passer à true oblige à nommer au moins un
+     domaine de pistage (qu'iOS bloque alors sans l'accord du joueur) et Google n'en publie pas pour ce kit (son manifeste n'a ni la clé ni la liste).
+     Le suivi est dit par l'identifiant et les données publicitaires (Tracking = true), par la fenêtre ATT et par la fiche App Store. -->
 <dict>
 	<key>NSPrivacyTracking</key>
 	<false/>
@@ -39,7 +36,7 @@
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeCoarseLocation</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
@@ -52,7 +49,7 @@
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeDeviceID</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
@@ -65,7 +62,7 @@
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
@@ -78,7 +75,7 @@
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeAdvertisingData</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
