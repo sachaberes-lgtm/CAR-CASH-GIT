@@ -28,7 +28,7 @@ const JADE_VR_FS=[
   'float rn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
   '  return mix(mix(mix(rh(i),rh(i+vec3(1,0,0)),f.x),mix(rh(i+vec3(0,1,0)),rh(i+vec3(1,1,0)),f.x),f.y),',
   '             mix(mix(rh(i+vec3(0,0,1)),rh(i+vec3(1,0,1)),f.x),mix(rh(i+vec3(0,1,1)),rh(i+vec3(1,1,1)),f.x),f.y),f.z);}',
-  JADE_ONDE,'uniform float uEauT;',JADE_EAU_GLSL,
+  JADE_ONDE,'uniform float uEauT;',JADE_EAU_GLSL,JADE_AIR_GLSL,
   'void main(){',
   '  float wl9=vW.y-(uMerY+jMerH(floor(vW.xz/JMS))*JMS);if(uSous<.5?wl9<0.:wl9>0.)discard;',     // (2026-10-13) l objectif SOUS l eau : le pied immergé, plus rien au-dessus (la peau de l eau le cache)     // (v17) SOUS L EAU, plus rien : la mer du ciel prend la place
   '#ifdef PREPASS',
@@ -103,12 +103,12 @@ const JADE_VR_FS=[
   '#ifdef USE_FOG','  col=mix(col,fogColor,fo);','#endif','  gl_FragColor=vec4(col,1.);',
   '#elif defined(OPAQUE)',                                                          // (v17) LE LOIN, en une passe : le verre deviné (le fond pris dans la brume)
   '  float oq=max(mix(opB,0.,hm*.85),fe9*.92);vec3 Tq=vec3(1.-oq)*mix(vec3(1.),vec3(.52,.78,.64),oq),bq=uMist;',
-  '#ifdef USE_FOG','  bq=fogColor;','#endif',
+  '#ifdef USE_FOG',JADE_AIR?'  vec3 ai9=jAir(-V);bq=ai9;':'  bq=fogColor;','#endif', /* (24/12/2026) la brume a la couleur du ciel DERRIÈRE la montagne (L'AIR DE JADE, scene-ciel.js) */
   '#ifdef OPAQUE_B1',                                                               // (2026-11-14) LA BANDE 1 OPAQUE DU TÉLÉPHONE : le verre en une passe, réglé sur le verre (voir JADE_B1U)
   '  Tq*=mix(vec3(1.),mix(vec3(1.),Tq,.8),uB1.x)*uB1.z;col*=uB1.y;',
   '#endif',
   '  vec3 cq=col*oq*.6+bq*Tq;',
-  '#ifdef USE_FOG','  cq=mix(cq,fogColor,fo);','#endif',
+  '#ifdef USE_FOG',JADE_AIR?'  cq=mix(cq,ai9,fo);':'  cq=mix(cq,fogColor,fo);','#endif',
   '  gl_FragColor=vec4(cq,1.);',
   '#elif defined(PASSE_M)',
   '  vec3 Tr=vec3(1.-op)*mix(vec3(1.),vec3(.52,.78,.64),op);', // ce qu on voit À TRAVERS : assombri, verdi
@@ -222,7 +222,7 @@ const JADE_ARB_VS=['attribute vec4 aJ;uniform float uTime;varying vec2 vUv,vL;va
   '  vUv=(vec2(mod(k,4.),floor(k/4.))+vec2(position.x+.5,1.-y))*vec2(.25,.5);vUv.y=1.-vUv.y;vL=vec2(y,aJ.w);',
   '#endif',
   '  vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');
-const JADE_ARB_FS=['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',
+const JADE_ARB_FS=['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',JADE_AIR_GLSL,
   'void main(){vec4 t=texture2D(uTex,vUv);',
   '#ifdef FORET', /* (24/12/2026) LA COUVERTURE du pixel : de près le bord de la feuille est resserré sur un pixel, de loin l'alpha des mips EST la couverture ; cœur opaque au-delà de .8, lisière fondue en deçà */
   '  vec2 dx9=dFdx(vUv)*vec2('+(FORET.W*4)+'.,'+(FORET.W*3)+'.),dy9=dFdy(vUv)*vec2('+(FORET.W*4)+'.,'+(FORET.W*3)+'.);float ro9=sqrt(max(dot(dx9,dx9),dot(dy9,dy9))),a9=clamp((t.a-.5)/clamp(ro9,.2,1.)+.5,0.,1.);',
@@ -234,9 +234,12 @@ const JADE_ARB_FS=['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uS
   '  if(t.a<.45||vW.y<uMerY+1.)discard;',
   '#endif',
   '  if(vCr>.5){float fd9=1.-smoothstep(900.,1250.,length(vW-cameraPosition));if(fd9<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>fd9)discard;}', // (2026-11-05) les cristaux apparaissent en fondu tramé (voir la pose, jade-3.js)
+  '#ifdef FORET', /* (24/12/2026) moins fluo ; chaque plante sa nuance, du vert bleuté au vert doré */
+  '  t.rgb=mix(mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.24)*mix(vec3(.84,.92,.98),vec3(1.12,1.,.80),vL.y),t.rgb,vCr);',
+  '#endif',
   '  vec3 col=mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.15)*(.8+.25*vL.y)*(mix(uGnd,uSky,.35+.5*vL.x)*.9+uSunC*(.35+.4*vL.x));',
   '  col+=t.rgb*vCr*(.20+.60*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)))))*(.82+.18*sin(uTime*1.7+vL.y*50.));', // (embellie) les CRISTAUX luisent (un peu le jour, franchement la nuit) et scintillent chacun à son rythme
-  '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);','#include <fog_fragment>',
+  '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);',JADE_AIR?'#ifdef USE_FOG\n  gl_FragColor.rgb=mix(gl_FragColor.rgb,jAir(normalize(vW-cameraPosition)),smoothstep(fogNear,fogFar,fogDepth));\n#endif':'#include <fog_fragment>',
   '#ifdef LISIERE','  gl_FragColor.a=a9;','#endif','}'].join('\n');
 /* ---- LES TEMPLES : la PAGODE (octogonale, cinq étages, avant-toits relevés) et le PAVILLON (un toit, huit colonnes) ---- */
 function jadeTempleGeo(etages){const P=[],C=[],add=(g,col)=>{const h=g.index?g.toNonIndexed():g,a=h.attributes.position.array;for(let i=0;i<a.length;i++)P.push(a[i]);for(let i=0;i<a.length/3;i++)C.push(col[0],col[1],col[2]);};
