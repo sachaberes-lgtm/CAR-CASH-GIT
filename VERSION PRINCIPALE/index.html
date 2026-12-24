@@ -16666,6 +16666,7 @@ function* terrePinceau(x,W,H,rnd){
     TOUNDRA=[138,138,116],ROCHE=[148,126,102],NEIGE=[246,250,253],GLACE=[222,236,248];
   let R=0,G=0,Bc=0;
   const set=function(a){R=a[0];G=a[1];Bc=a[2];},to=function(a,t){R+=(a[0]-R)*t;G+=(a[1]-G)*t;Bc+=(a[2]-Bc)*t;};
+  const CU9=new Float32Array(W),SU9=new Float32Array(W);for(let q=0;q<W;q++){const a9=(q+.5)/W*Math.PI*2;CU9[q]=Math.cos(a9);SU9[q]=Math.sin(a9);}
   for(let y=0;y<H;y++){if(!(y&3))yield;const v=(y+.5)/H,lat=90-v*180,al=Math.abs(lat),
       base=.62-.34*Math.exp(-Math.pow((al-24)/9,2))+.14*Math.exp(-Math.pow(lat/8,2)),
       tTaiga=sm(48,58,al),tTundra=al,ligne=.68-.28*Math.min(1,al/66),trop=1-sm(8,58,al),glN=lat>0?77:64,
@@ -16698,7 +16699,7 @@ function* terrePinceau(x,W,H,rnd){
           k=sm(.02,.36,b2)*(.28+.5*trop),
           pr=pr0+bruit*7,pg=pg0+bruit*30,pb=pb0+bruit*45;
         r=pr+(sr-pr)*k;g=pg+(sg-pg)*k;b=pb+(sb-pb)*k;
-        if(al>glN-16){const glace=sm(0,1,(al-glN-(lit(GG,u,v)-.5)*16)/7);
+        if(al>glN-16){const glace=sm(0,1,(al-glN-(lit(GG,.9+(90-al)/200*CU9[q],.5+(90-al)/100*SU9[q])-.5)*16)/7); /* (25/12/2026) le bruit du bord se lit À PLAT autour du pôle : lu en longitude, il se pinçait avec les méridiens et la banquise dessinait une ÉTOILE */
           if(glace>0){r+=(236-r)*glace;g+=(244-g)*glace;b+=(250-b)*glace;}}
       }
       const o=i*4;D[o]=r<0?0:r>255?255:r;D[o+1]=g<0?0:g>255?255:g;D[o+2]=b<0?0:b>255?255:b;D[o+3]=255;}}
