@@ -545,7 +545,7 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       ...(N8_TRAME?['  {vec2 q9=floor(gl_FragCoord.xy),h9=floor(q9*.5);float b9=fract(h9.x*.5+h9.y*h9.y*.75)*.25+fract(q9.x*.5+q9.y*q9.y*.75);if(uIgn>.5)b9=fract(52.9829189*fract(dot(q9,vec2(.06711056,.00583715))))*.9375;if(a<=b9+.03125||(vNvF<0.?-vNvF<=b9+.03125:vNvF>b9+.03125))discard;a=1.;}']:['  a*=vNvF<0.?-vNvF:1.-vNvF;']), /* (2026-10-15 soir) LE BORD EN TRAME : opaque ou rien (voir N8_TRAME) */ /* (2026-10-18, LE FONDU) la v8 (part ≥ 0) cède ces points-là ; le corps rentré d'un fantôme (part < 0) les prend */
       '#endif',
       ...(N8_VAP?['  if(e9>.01&&a<.02)discard;']:[]), /* (coton-blanc) un bord effiloché n écrit pas sa profondeur : le lobe de derrière le remplit */
-      ...(NUVIT.vox&&N8_PEAUF?['  {float fp=1.-abs(dot(N0,V)),lp=smoothstep(uR.x,uR.y,dot(N0,uSunW));vec3 cp=mix(vec3(1.,.985,.96)*(.8+.2*lp),mix(ombre,soleil,lp),.3)+vec3(.9,.92,1.)*uSk.z;',
+      ...(NUVIT.vox&&N8_PEAUF?['  {float fp=max(0.,1.-abs(dot(N0,V))),lp=smoothstep(uR.x,uR.y,dot(N0,uSunW));vec3 cp=mix(vec3(1.,.985,.96)*(.8+.2*lp),mix(ombre,soleil,lp),.3)+vec3(.9,.92,1.)*uSk.z;',
         '  col=mix(col,cp,min(.85,uSk.x+uSk.y*pow(fp,2.2))*smoothstep(uNearF.x+uPeauP.x,uNearF.y+uPeauP.y,dd));}']:[]), /* (24/12/2026) voir N8_PEAUF : le vernis de la peau, au même pixel que le corps */
       '  gl_FragColor=vec4(col,a);',
       '#include <fog_fragment>',

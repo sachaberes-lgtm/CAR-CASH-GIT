@@ -14500,6 +14500,7 @@ html:not(.sans-ecrfin) #multi .muLg.muGagne .muSous{margin-left:auto}
 @media (max-width:999px){html:lang(en):not(.sans-ecrfin) #multi #muFin .muFin2>#muRejouer{min-width:0;padding-left:10px;padding-right:10px;font-size:var(--f6);letter-spacing:1px}}
 
 /* 8. LE PRIX D'UNE CLASSE (ecrprix) — « 1ER PRIX » touchait la somme écrite dessous */
+@media (orientation:portrait) and (min-height:640px){html:not(.sans-ecrprix) #multi .muRecP{row-gap:8px}} /* les deux lignes (le prix, la durée) se touchaient sur les petits téléphones */
 @media (orientation:portrait) and (min-height:761px){
   html:not(.sans-ecrprix) #multi .muFi{row-gap:5px}
   html:not(.sans-ecrprix) #multi .muFi>:is(small,b){line-height:1.2}
@@ -14555,6 +14556,33 @@ html.bqA:not(.sans-ecrnoms) body #garage #gBq #gBqPan.bqaB.bqFigOn #bqFigSel{pos
 /* 15. LE NOM À LA RÉVÉLATION (ecrrev) — « L'INDESTRUCTIBLE » (la voiture de la ligue B) : un seul mot de 16 lettres à 28 px, 448 px de large, il sortait des deux côtés de tout téléphone
    debout. Le mot le plus long tient dans l'écran (--nM : son nombre de lettres, écrit par missions/ecran-revelation.js) ; les autres noms ne changent pas. */
 @media (orientation:portrait){html:not(.sans-ecrrev) #m2Rev .m2RvNom{font-size:min(var(--f7),calc((100vw - 32px)/var(--nM,10)))}}
+
+/* 16. LES PHRASES CENTRÉES (ecrbal) — une phrase centrée finissait par un mot tout seul (« ELLES NE SE / VENDENT PAS », « THEY ARE NEVER / SOLD », « over the / road », « PROMOTION / ZONE ») :
+   ses lignes se partagent la longueur */
+html:not(.sans-ecrbal) :is(#coffreM .cfCh p,#ecole .e3Ph,#ecole .e3RPh,#ecole .e3FPh,#multi .muJgEn){text-wrap:balance}
+
+/* 17. LA FENÊTRE D'ACHAT COUCHÉE (ecroffre) — « OFFRE DE L'HIVER » n'avait pas de case dans la grille : il tombait sous ANNULER, seul. Il se range à droite de la rareté */
+@media (orientation:landscape) and (max-height:540px){html:not(.sans-ecroffre) .spCarte>.spOffre{grid-area:rare;justify-self:end;align-self:center;margin:0}}
+
+/* 18. LA BOUTIQUE SUR ORDINATEUR (ecrrayons) — les cinq rayons n'étaient que des pictogrammes (88 px de large chacun, il y a la place) : à la souris rien ne disait lequel ouvre quoi.
+   Le mot sous l'icône. Le téléphone couché garde l'icône seule (66 px). */
+html.pcClavier.bqA:not(.sans-ecrrayons) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button{flex-direction:column!important;justify-content:center!important;gap:5px!important}
+html.pcClavier.bqA:not(.sans-ecrrayons) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button span{display:block!important;font-size:8px!important;line-height:1!important;letter-spacing:0!important}
+html.pcClavier.bqA:not(.sans-ecrrayons) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button .pxi{--pxs:2}
+
+/* 19. BOUTIQUE, LA CARTE CHOISIE SUR LES PETITS TÉLÉPHONES (ecrcarte) — 375 × 667 : la bande a sa hauteur plancher (136 px), la carte en demandait 128 plus son cadre : le bas du cadre
+   était tranché. Le nom et le prix se rapprochent de la boîte (6 px), le cadre se ferme. */
+@media (orientation:portrait) and (max-height:790px){
+  html.vtOn.bqA:not(.sans-ecrcarte) body #gBq #gBqPan.bqaB .bqK.vo.vo .bqKn{margin-top:calc(var(--bh) + 10px)}
+  html.vtOn.bqA:not(.sans-ecrcarte) body #gBq #gBqPan.bqaB .bqK.vo.vo .bqKp{margin-top:4px;height:19px}
+}
+
+/* 20. LA BOUTIQUE CLAIRE, LES GRIS TROP PÂLES (ecrgris) — la rareté au-dessus du nom, le prix d'une caisse encore trop chère, « VIDE » et « rien ici » : 8 px en #9a95ad sur blanc cassé,
+   contraste 2,5 pour 1. Le gris des textes de la boutique (#6b6587) : 4,8 pour 1 ; un prix à portée reste, lui, à l'encre. */
+html.bqA:not(.sans-ecrgris) body #gBq :is(#gBqNom,#gBqTete) .bqRar,
+html.bqA:not(.sans-ecrgris) body #gBq #bqFigSel .fsHex.vide .fsNom,
+html.bqA:not(.sans-ecrgris) body #gBq #gBqPan :is(.bqVide,.bqRail .bqSec em){color:var(--bqGris,#6b6587)}
+html.vtOn.bqA:not(.sans-ecrgris) body #gBq #gBqPan .bqK.vo.vo.trop .bqKp.pc{color:var(--bqGris,#6b6587)}
 </style>
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
      Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css
@@ -14812,7 +14840,7 @@ window.CC_DEV=DEV;window.CC_EN_APP=EN_APP;
    `sans-<nom>` sur <html> éteint les règles de css/passe-ecrans.css ; ecrSans('nom') sert au JS. */
 const ECR_OFF=(function(){const m=/[?&]sans=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
 function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0;}
-for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
+for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
 /* COUCHÉ, UNE SEULE DÉFINITION (2026-11-05, Opus : jury INT-26) : le CSS dit « couché » quand l'écran est en paysage ET bas (≤ 540 px), ou en
    paysage large (≥ 3/2) jusqu'à 820 px de haut ; le JS avait deux autres règles (ratio > 1,25 aux missions, > 1 au HUD des figures). estCouche()
    lit la MÊME requête que le CSS (et que GT_COUCHE du garage). `?couche=ancien` : les anciennes règles. */
@@ -14889,6 +14917,7 @@ Object.assign(PXI_G,{ // (2026-10-15, Sacha : « les traînées, les ailes et le
   fg_plat2:'............|............|............|............|.#..........|.#.######...|###......##.|#..........#|#..........#|.##....#..#.|...######...|.......#....',
   fg_demi:'............|............|............|............|............|...###......|.##.........|#...........|#...........|.##..#......|...####.....|.....#......'});
 /* (2026-11-01, Léo : « changer l'icône en haut aussi… oui, partout ») LA FLAMME REMPLACE L'ÉCLAIR dans toute l'interface (barre de boost, réglages, auto-école, orbe de vitesse…) ; l'éclair d'avant reste sous le nom `foudre` (la FOUDRE DIVINE) et revient partout avec ?boost=eclair */
+PXI_G.info='...###...|...###...|.........|..####...|...###...|...###...|...###...|..#####..|.........'; /* (24/12/2026, passe des écrans) les règles du Survivant : leur bouton portait un CADENAS, on le croyait verrouillé. `?sans=ecrregles` */
 PXI_G.foudre=PXI_G.eclair;if(!/[?&]boost=eclair/.test(location.search))PXI_G.eclair=PXI_G.flamme;
 (function(){
   let css='',vars='';
@@ -14903,6 +14932,7 @@ PXI_G.foudre=PXI_G.eclair;if(!/[?&]boost=eclair/.test(location.search))PXI_G.ecl
     if(w!==n)css+='.pxi.pxi-'+k+'{width:calc('+w+'px*var(--pxs,2));height:calc('+n+'px*var(--pxs,2))}';
   }
   const st=document.createElement('style');st.id='pxiCss';st.textContent=':root{'+vars+'}'+css;document.head.appendChild(st);
+  if(!ecrSans('ecrregles')){const r9=document.querySelector('#muRegles .pxi');if(r9)r9.className='pxi pxi-info';}
 })();
 function pxi(n){return '<i class="pxi pxi-'+n+'" aria-hidden="true"></i>';}
 /* LA FENÊTRE DU JEU (2026-09-24) : remplace prompt()/confirm() — les boîtes GRISES du navigateur cassaient l'immersion
@@ -14981,7 +15011,7 @@ function toast(h,muet){const t=document.getElementById('toast');if(!t)return;
      un seul système dit les choses sans prendre l'écran : le FIL, en bas au centre. Aux menus, au garage, sur l'ordinateur : le toast d'avant. */
   try{const B9=document.body.classList;if(B9.contains('touch')&&B9.contains('play')&&LEFIL.on&&!(LEFIL.muet&&paused)){ /* (2026-12-09, passe debug Vercel) EN PAUSE sous le HUD léger, le toast d'avant revient : le fil muet avalait COPIE !, CODE INCONNU… En course rien ne change */const x9=String(h).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
     if(x9&&fil(x9,/pxi-croix/.test(h)?'#ff5a6a':'#ffd75e',2)){try{if(SONV2&&!muet){if(/pxi-coche/.test(h))sfx('ui.ok');else if(/pxi-croix/.test(h))sfx('ui.erreur');}}catch(e){}return;}}}catch(e){}
-  const deja=t.classList.contains('on');t.innerHTML=colleTypo(h).replace(/ · /g,' · ');t.classList.add('on'); /* (2026-11-13, passe des détails) le « · » colle au mot d'avant : un toast sur deux lignes ne commence plus sa 2e ligne par un point (« PEINTURE GAGNEE / · VERT BILLET ») */
+  const deja=t.classList.contains('on');t.innerHTML=String(h).replace(/(^|>)([^<]+)/g,function(m,a9,b9){return a9+colleTypo(b9);}).replace(/ · /g,' · ');t.classList.add('on'); /* (2026-11-13, passe des détails) le « · » colle au mot d'avant : un toast sur deux lignes ne commence plus sa 2e ligne par un point (« PEINTURE GAGNEE / · VERT BILLET ») */
   if(deja&&!REDUCED_MOTION&&t.animate)try{t.animate([{translate:'0 -7px'},{translate:'0 0'}],{duration:180,easing:'ease-out'});}catch(e){} /* (2026-11-07) un 2e toast pendant que le 1er est visible : il re-claque au lieu de changer de texte sans bouger */
   try{if(SONV2&&!muet){if(/pxi-coche/.test(h))sfx('ui.ok');else if(/pxi-croix/.test(h))sfx('ui.erreur');}}catch(e){} /* (2026-09-28) session SON */ /* (2026-10-14, session SON) `muet` : l'appelant a DÉJÀ sonné ce que le toast dit (refus, déblocage, achat) — pas de 2e « non-non » ni de ui.ok sous une récompense */ clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},1900);}
 // une ligne de panneau : icône · libellé · pastille d'état (l'ÉTAT se lit dans la pastille, la plaque ne se grise plus)
@@ -20283,7 +20313,7 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       ...(N8_TRAME?['  {vec2 q9=floor(gl_FragCoord.xy),h9=floor(q9*.5);float b9=fract(h9.x*.5+h9.y*h9.y*.75)*.25+fract(q9.x*.5+q9.y*q9.y*.75);if(uIgn>.5)b9=fract(52.9829189*fract(dot(q9,vec2(.06711056,.00583715))))*.9375;if(a<=b9+.03125||(vNvF<0.?-vNvF<=b9+.03125:vNvF>b9+.03125))discard;a=1.;}']:['  a*=vNvF<0.?-vNvF:1.-vNvF;']), /* (2026-10-15 soir) LE BORD EN TRAME : opaque ou rien (voir N8_TRAME) */ /* (2026-10-18, LE FONDU) la v8 (part ≥ 0) cède ces points-là ; le corps rentré d'un fantôme (part < 0) les prend */
       '#endif',
       ...(N8_VAP?['  if(e9>.01&&a<.02)discard;']:[]), /* (coton-blanc) un bord effiloché n écrit pas sa profondeur : le lobe de derrière le remplit */
-      ...(NUVIT.vox&&N8_PEAUF?['  {float fp=1.-abs(dot(N0,V)),lp=smoothstep(uR.x,uR.y,dot(N0,uSunW));vec3 cp=mix(vec3(1.,.985,.96)*(.8+.2*lp),mix(ombre,soleil,lp),.3)+vec3(.9,.92,1.)*uSk.z;',
+      ...(NUVIT.vox&&N8_PEAUF?['  {float fp=max(0.,1.-abs(dot(N0,V))),lp=smoothstep(uR.x,uR.y,dot(N0,uSunW));vec3 cp=mix(vec3(1.,.985,.96)*(.8+.2*lp),mix(ombre,soleil,lp),.3)+vec3(.9,.92,1.)*uSk.z;',
         '  col=mix(col,cp,min(.85,uSk.x+uSk.y*pow(fp,2.2))*smoothstep(uNearF.x+uPeauP.x,uNearF.y+uPeauP.y,dd));}']:[]), /* (24/12/2026) voir N8_PEAUF : le vernis de la peau, au même pixel que le corps */
       '  gl_FragColor=vec4(col,a);',
       '#include <fog_fragment>',
@@ -24694,9 +24724,10 @@ function vsMalusDecor(ctrl){
   let perdus=0;for(const p of vsReserve(V,true))if(!p.ok&&p.t!=='portes')perdus++;return perdus*3;}
 function vsBloque(cx,cz,hd){const L=CITY.vsP;if(!L)return false;for(const p of L)if(p.ok&&p.zone){const z=p.zone;if(cx+hd>z[0]-6&&cx-hd<z[1]+6&&cz+hd>z[2]-6&&cz-hd<z[3]+6)return true;}return false;}
 function vsZonesCrypto(){const out=[],L=CITY.vsP;if(!L)return out;for(const p of L)if(p.ok&&p.zone){const z=p.zone;out.push((z[0]+z[1])/2,(z[2]+z[3])/2,Math.hypot(z[1]-z[0],z[3]-z[2])/2+8);}return out;}
+const SCENE_PIED=!/[?&]sans=([^&]*,)?scenepied(,|&|$)/.test(location.search); /* (24/12/2026) voir vsBatirG : le pied des tours de scène */
 function vsBatir(V){return rythmeMene(vsBatirG(V));} /* (2026-11-17, lot portv) d'un trait : le même générateur */
 function* vsBatirG(V){const ech9=function(){return typeof JF!=='undefined'&&performance.now()>JF.lim;}; /* (lot portv) une pause possible (échéance JF.lim) entre deux scènes — mêmes volumes, même ordre */
-  const plans=CITY.vsP||[],hi=ROAD_HALF+14,HC=VS_HC,grp=[];let nV=0,nN=0;CITY.abris=[];CITY.couloirs=[];CITY.railN=[];
+  const plans=CITY.vsP||[],hi=ROAD_HALF+14,HC=VS_HC,grp=[];let nV=0,nN=0,nP=0;CITY.abris=[];CITY.couloirs=[];CITY.railN=[];
   const vol=function(x0,x1,y0,y1,z0,z1,g,sp,k){if(x1-x0<.5||y1-y0<.5||z1-z0<.5)return;V.corps.push((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0);V.genre.push(g);V.tqC.push(k[0],k[1],k[2]);
     const i=V.genre.length-1;if(sp)V.sp.push(i);k[3].push(i);nV++;};
   const lum=function(x0,x1,y0,y1,z0,z1,c,k){if(x1-x0<.3||y1-y0<.3||z1-z0<.3)return;V.neon.push((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0);V.neonC.push(c);V.tqN.push(k[0],k[1],k[2]);nN++;};
@@ -24715,30 +24746,37 @@ function* vsBatirG(V){const ech9=function(){return typeof JF!=='undefined'&&perf
     const Z=ax==='z'?[cx-hi,cx+hi,cz-demi,cz+demi]:[cx-demi,cx+demi,cz-hi,cz+hi];CITY.abris.push([Z[0],Z[1],yb-2,yc,Z[2],Z[3]]);};
   /* le sommet d'une tour de scène : la couronne (une fois sur deux), le mât et son feu */
   const sommet=function(cx,cz,dx,dz,top,k,h){if(h>.4)lum(cx-dx*.53,cx+dx*.53,top-1.4,top+1.4,cz-dz*.53,cz+dz*.53,6,k);const ha=36+h*44;vol(cx-1.2,cx+1.2,top,top+ha,cz-1.2,cz+1.2,2,true,k);lum(cx-2.25,cx+2.25,top+ha-2.25,top+ha+2.25,cz-2.25,cz+2.25,5,k);};
+  /* LES TOURS DES SCÈNES DESCENDENT AUSSI BAS QUE LA ROUTE VOISINE (24/12/2026, la demande : « sans défaut visible ») : la tour percée, les tours jumelles, la géante d'une boucle et le
+     toit-terrasse gardaient leur pied 330 m sous LEUR tronçon ; plus loin la piste plonge plus bas, et on voyait ce pied par en dessous — un immeuble coupé net dans le ciel (les tours
+     ordinaires, elles, descendent depuis `vilpied`). Le pied suit la même règle : 260 m sous la route la plus basse à moins de 700 m, si aucune route ne passe dans la partie ajoutée.
+     Mêmes volumes, mêmes appels, même tirage. ?sans=scenepied = l'avant */
+  const pied=function(x0,x1,z0,z1,b){if(!SCENE_PIED)return b;let yR=1e9;V.proches((x0+x1)/2,(z0+z1)/2,700,function(i){if(V.P[i].y<yR)yR=V.P[i].y;});
+    const bx=Math.max(yR-260,b-1400);if(bx<b-20&&vsLibre(V,x0,x1,bx,b-60,z0,z1,ROAD_HALF+14,null)){nP++;return bx;}return b;};
   for(const p of plans){if(ech9())yield;if(!p.ok)continue;const k=[p.cx,(p.b!=null?p.b:p.rue||0)+200,p.cz,[]];grp.push(k[3]);
+    const zP=p.zone,pb=zP&&p.b!=null&&p.t!=='passerelle'&&p.t!=='vrille'?pied(zP[0],zP[1],zP[2],zP[3],p.b):p.b; /* le pied PROLONGÉ de la scène (les deux tours d'une passerelle ou d'une vrille : chacune le sien) */
     if(p.t==='tunnel'){const ax=p.ax,L2=p.Lt/2,cx=p.cx,cz=p.cz,yc=p.y1+HC,fl=p.y0-6.5;
-      volA(ax,cx,cz,-L2,L2,-p.Hl,-hi,p.b,yc,0,false,k);volA(ax,cx,cz,-L2,L2,hi,p.Hl,p.b,yc,0,false,k); /* les deux murs, du pied au plafond (leur pied se noie avec la ville) */
-      volA(ax,cx,cz,-L2,L2,-hi,hi,p.b,fl,0,false,k);                                                          /* le socle sous la route, 6,5 m sous le bitume */
+      volA(ax,cx,cz,-L2,L2,-p.Hl,-hi,pb,yc,0,false,k);volA(ax,cx,cz,-L2,L2,hi,p.Hl,pb,yc,0,false,k); /* les deux murs, du pied au plafond (leur pied se noie avec la ville) */
+      volA(ax,cx,cz,-L2,L2,-hi,hi,pb,fl,0,false,k);                                                          /* le socle sous la route, 6,5 m sous le bitume */
       volA(ax,cx,cz,-L2,L2,-p.Hl,p.Hl,yc,p.top,0,true,k);                                                     /* la tour au-dessus du hall : elle FLOTTE (sans pied) */
       couloir(ax,cx,cz,L2,fl+6.5,yc,k);sommet(cx,cz,ax==='z'?2*p.Hl:2*L2,ax==='z'?2*L2:2*p.Hl,p.top,k,p.h);
       for(const e of [-1,1]){const s=e*(L2+1.2),la=(p.h-.5)*hi;lumA(ax,cx,cz,s-1.2,s+1.2,la-7,la+7,yc+10,yc+50,(Math.floor(p.h*50)+(e>0?2:0))%5,k);}} /* une enseigne verticale sur chaque façade, au-dessus de la bouche */
     else if(p.t==='noeud'){const cx=p.cx,cz=p.cz,ycL=p.yL[1]+HC,flL=p.yL[0]-6.5,flU=p.yU[0]-6.5,ycU=p.yU[1]+HC;
       const demi=function(ax){return ax==='z'?p.Hz:p.Hx;},lat=function(ax){return ax==='z'?p.Hx:p.Hz;}; /* le long d'un couloir : la demi-longueur de la tour sur son axe ; en travers : l'autre */
-      volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),-lat(p.axL),-hi,p.b,ycL,0,false,k);volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),hi,lat(p.axL),p.b,ycL,0,false,k); /* les murs du couloir BAS */
-      volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),-hi,hi,p.b,flL,0,false,k);                                                                         /* son socle */
+      volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),-lat(p.axL),-hi,pb,ycL,0,false,k);volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),hi,lat(p.axL),pb,ycL,0,false,k); /* les murs du couloir BAS */
+      volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),-hi,hi,pb,flL,0,false,k);                                                                         /* son socle */
       vol(cx-p.Hx,cx+p.Hx,ycL,flU,cz-p.Hz,cz+p.Hz,0,true,k);                                                                                        /* le bloc entre les deux couloirs */
       volA(p.axU,cx,cz,-demi(p.axU),demi(p.axU),-lat(p.axU),-hi,flU,ycU,0,true,k);volA(p.axU,cx,cz,-demi(p.axU),demi(p.axU),hi,lat(p.axU),flU,ycU,0,true,k); /* les murs du couloir HAUT */
       vol(cx-p.Hx,cx+p.Hx,ycU,p.top,cz-p.Hz,cz+p.Hz,0,true,k);                                                                                      /* la tour au-dessus */
       couloir(p.axL,cx,cz,demi(p.axL),flL+6.5,ycL,k);couloir(p.axU,cx,cz,demi(p.axU),flU+6.5,ycU,k);sommet(cx,cz,2*p.Hx,2*p.Hz,p.top,k,p.h);
       for(const e of [-1,1]){const s=e*(demi(p.axU)+1.2);lumA(p.axU,cx,cz,s-1.2,s+1.2,-7,7,ycU+12,ycU+56,(Math.floor(p.h*50)+(e>0?1:3))%5,k);}}
     else if(p.t==='passerelle'){const cx=p.cx,cz=p.cz,ax=p.ax,yr=p.y1;
-      for(const T of [p.tA,p.tB]){vol(T[0],T[1],p.b,p.top,T[2],T[3],0,false,k);const tx=(T[0]+T[1])/2,tz=(T[2]+T[3])/2;sommet(tx,tz,T[1]-T[0],T[3]-T[2],p.top,[tx,k[1],tz,k[3]],p.h);}
+      for(const T of [p.tA,p.tB]){vol(T[0],T[1],pied(T[0],T[1],T[2],T[3],p.b),p.top,T[2],T[3],0,false,k);const tx=(T[0]+T[1])/2,tz=(T[2]+T[3])/2;sommet(tx,tz,T[1]-T[0],T[3]-T[2],p.top,[tx,k[1],tz,k[3]],p.h);}
       const ponts=VILLE_SANS_CADRES?[]:p.deux?[30,96]:[30]; /* (plus de cadres) deux tours et un pont lumineux par-dessus la route : un portique — les tours restent, plus de pont */
       for(const yb of ponts){volA(ax,cx,cz,-8,8,-(p.D-p.hw),p.D-p.hw,yr+yb,yr+yb+7,0,true,k);              /* le pont de verre */
         lumA(ax,cx,cz,-8.6,-7.4,-(p.D-p.hw),p.D-p.hw,yr+yb-.7,yr+yb+.3,6,k);lumA(ax,cx,cz,7.4,8.6,-(p.D-p.hw),p.D-p.hw,yr+yb-.7,yr+yb+.3,6,k);}
       for(const e of [-1,1]){const l=e*(p.D-p.hw-1.1);lumA(ax,cx,cz,-6,6,l-1.1,l+1.1,yr+40,yr+40+70+p.h*40,(Math.floor(p.h*50)+(e>0?0:2))%5,k);}} /* une enseigne sur la face intérieure de chaque tour */
     else if(p.t==='facade'||p.t==='phare'||p.t==='boucle'){const cx=p.cx,cz=p.cz;
-      vol(cx-p.a1,cx+p.a1,p.b,p.top,cz-p.a2,cz+p.a2,0,false,k);vol(cx-p.a2,cx+p.a2,p.b,p.top-14,cz-p.a1,cz+p.a1,0,false,k); /* la croix : deux lames, l'une 14 m plus basse (pas de toits confondus) */
+      vol(cx-p.a1,cx+p.a1,pb,p.top,cz-p.a2,cz+p.a2,0,false,k);vol(cx-p.a2,cx+p.a2,pb,p.top-14,cz-p.a1,cz+p.a1,0,false,k); /* la croix : deux lames, l'une 14 m plus basse (pas de toits confondus) */
       sommet(cx,cz,2*p.a1,2*p.a2,p.top,k,p.h);
       if(p.t==='phare'){const r=p.a1+3;if(!VILLE_SANS_CADRES)for(let yb=p.y1+24;yb<p.top-30;yb+=Math.max(40,(p.top-p.y1)/5)){ /* les ANNEAUX de lumière autour du phare — seulement AU-DESSUS de la rampe : leurs coins débordent de la croix (audit : à 20 m de la route, à hauteur de caisse) */
           lum(cx-r,cx+r,yb,yb+2.2,cz-r,cz-r+1.6,6,k);lum(cx-r,cx+r,yb,yb+2.2,cz+r-1.6,cz+r,6,k);lum(cx-r,cx-r+1.6,yb,yb+2.2,cz-r+1.6,cz+r-1.6,6,k);lum(cx+r-1.6,cx+r,yb,yb+2.2,cz-r+1.6,cz+r-1.6,6,k);}}
@@ -24747,9 +24785,9 @@ function* vsBatirG(V){const ech9=function(){return typeof JF!=='undefined'&&perf
       const lgX=P9[1]-P9[0]>P9[3]-P9[2];if(p.v===1){const c9=lgX?[(P9[0]+P9[1])/2-30,(P9[0]+P9[1])/2+30,P9[2]-2.6,P9[3]+2.6]:[P9[0]-2.6,P9[1]+2.6,(P9[2]+P9[3])/2-30,(P9[2]+P9[3])/2+30];lum(c9[0],c9[1],p.yt,p.yt+5,c9[2],c9[3],(Math.floor(p.h*50)+1)%5,k);} /* le train du monorail, en lumière */
       if(lgX){lum(P9[0],P9[1],p.yb-.8,p.yb+.2,P9[2]-.6,P9[2]+.6,6,k);lum(P9[0],P9[1],p.yb-.8,p.yb+.2,P9[3]-.6,P9[3]+.6,6,k);lum(P9[0],P9[1],p.yt-.2,p.yt+.8,P9[2]-.6,P9[2]+.6,(Math.floor(p.h*50))%5,k);lum(P9[0],P9[1],p.yt-.2,p.yt+.8,P9[3]-.6,P9[3]+.6,(Math.floor(p.h*50)+2)%5,k);}
       else{lum(P9[0]-.6,P9[0]+.6,p.yb-.8,p.yb+.2,P9[2],P9[3],6,k);lum(P9[1]-.6,P9[1]+.6,p.yb-.8,p.yb+.2,P9[2],P9[3],6,k);lum(P9[0]-.6,P9[0]+.6,p.yt-.2,p.yt+.8,P9[2],P9[3],(Math.floor(p.h*50))%5,k);lum(P9[1]-.6,P9[1]+.6,p.yt-.2,p.yt+.8,P9[2],P9[3],(Math.floor(p.h*50)+2)%5,k);}} /* ses quatre arêtes de lumière : on les voit passer au-dessus de la tête */
-      for(const T of p.tours){vol(T[0],T[1],p.b,p.top,T[2],T[3],0,false,k);sommet((T[0]+T[1])/2,(T[2]+T[3])/2,T[1]-T[0],T[3]-T[2],p.top,[(T[0]+T[1])/2,k[1],(T[2]+T[3])/2,k[3]],p.h);}}
+      for(const T of p.tours){vol(T[0],T[1],pied(T[0],T[1],T[2],T[3],p.b),p.top,T[2],T[3],0,false,k);sommet((T[0]+T[1])/2,(T[2]+T[3])/2,T[1]-T[0],T[3]-T[2],p.top,[(T[0]+T[1])/2,k[1],(T[2]+T[3])/2,k[3]],p.h);}}
     else if(p.t==='toit'){const z=p.zone,top=p.top,h=p.h;
-      vol(z[0],z[1],p.b,top,z[2],z[3],0,false,k);                                                             /* la tour au toit-terrasse */
+      vol(z[0],z[1],pb,top,z[2],z[3],0,false,k);                                                             /* la tour au toit-terrasse */
       lum(z[0],z[1],top-1.4,top+.4,z[2],z[2]+1.4,6,k);lum(z[0],z[1],top-1.4,top+.4,z[3]-1.4,z[3],6,k);lum(z[0],z[0]+1.4,top-1.4,top+.4,z[2]+1.4,z[3]-1.4,6,k);lum(z[1]-1.4,z[1],top-1.4,top+.4,z[2]+1.4,z[3]-1.4,6,k); /* le liseré du toit */
       /* sur le toit, HORS de la bande de la route (la dalle passe 8 m au-dessus) : l'hélistation, des blocs techniques, des mâts */
       const horsRoute=function(x,z9,r){const ax=p.A.x,az=p.A.z,bx=p.B.x,bz=p.B.z,dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z9-az)*dz)/l2)),qx=ax+dx*t,qz=az+dz*t;return Math.hypot(x-qx,z9-qz)>ROAD_HALF+8+r;};
@@ -24761,7 +24799,8 @@ function* vsBatirG(V){const ech9=function(){return typeof JF!=='undefined'&&perf
         if(nb<5&&horsRoute(c[0],c[1],8)&&r9>.25){nb++;const w=V.snap(6+r9*8),hh=4+r9*6;vol(c[0]-w/2,c[0]+w/2,top,top+hh,c[1]-w/2,c[1]+w/2,0,true,k);}
         else if(r9<.18&&horsRoute(c[0],c[1],4)){const ha=24+r9*120;vol(c[0]-1.2,c[0]+1.2,top,top+ha,c[1]-1.2,c[1]+1.2,2,true,k);lum(c[0]-2.25,c[0]+2.25,top+ha-2.25,top+ha+2.25,c[1]-2.25,c[1]+2.25,5,k);}}}
     else if(p.t==='rue'){const ax=p.ax,cx=p.cx,cz=p.cz,L2=p.Lr/2,W=p.Wr,ru=p.rue,h=p.h;
-      volA(ax,cx,cz,-L2,L2,-W,W,ru-4,ru,0,true,k);                                                             /* la RUE : une dalle dure (on y meurt si on tombe) */
+      const bR=pied(zP[0],zP[1],zP[2],zP[3],ru-4),bl=bR<ru-4; /* (24/12/2026) vue d'un tronçon plus bas, la dalle flottait dans le ciel avec ses immeubles : elle devient le TOIT d'un bloc quand rien ne passe dessous */
+      volA(ax,cx,cz,-L2,L2,-W,W,bR,ru,0,!bl,k);                                                             /* la RUE : une dalle dure (on y meurt si on tombe) */
       for(const l of [-(ROAD_HALF+8),-(ROAD_HALF+34),ROAD_HALF+8,ROAD_HALF+34])lumA(ax,cx,cz,-L2+4,L2-4,l-.6,l+.6,ru,ru+.5,l<0?5:6,k); /* les files de la circulation */
       for(let s=-L2+18,q=0;s<L2-18;s+=22,q++){const r9=VS_H(cx+s,cz+q),l=(r9<.5?-1:1)*(ROAD_HALF+(r9*4%1<.5?8:34));lumA(ax,cx,cz,s-2.2,s+2.2,l-1.1,l+1.1,ru,ru+1.2,l<0?5:6,k);} /* les voitures : des lucioles rouges d'un côté, blanches de l'autre */
       /* LES MURS : de part et d'autre de l'avenue, des tours posées SUR la rue (sans pied : on voit leur base), à 16 m du bord de la dalle */
@@ -24782,7 +24821,7 @@ function* vsBatirG(V){const ech9=function(){return typeof JF!=='undefined'&&perf
       bar(-a.w/2,0,3.2,a.h);bar(a.w/2,0,3.2,a.h);bar(0,a.h/2,a.w+3.2,3);bar(0,-a.h/2,a.w+3.2,3);});
     im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;V.root.add(im);trackMeshes.push(im);CITY.vsIm=im;}
   CITY.vsG=grp;CITY.vs=plans.map(function(p){return {t:p.t,ok:p.ok,raison:p.raison||'',gene:p.gene||null,x:p.x!=null?Math.round(p.x):null,z:p.z!=null?Math.round(p.z):null,y:p.y1!=null?Math.round(p.y1):p.top!=null?Math.round(p.top):p.rue!=null?Math.round(p.rue):null};});
-  return {volumes:nV,neons:nN,portes:G9.length,poses:plans.filter(function(p){return p.ok;}).length,plans:plans.length};
+  return {volumes:nV,neons:nN,pieds:nP,portes:G9.length,poses:plans.filter(function(p){return p.ok;}).length,plans:plans.length};
 }
 /* LA PLUIE SOUS UN TOIT : 1 si la caméra est sous le plafond d'un couloir (à 2 m près), 0 sinon — pluieTick en éteint l'averse */
 /* DANS UN COULOIR (le tunnel, les couloirs du nœud) : les bords de la route sont des parois — la conduite y appelle murCote, comme aux couloirs du canyon */
@@ -26443,6 +26482,11 @@ const ROUTE_NEUTRE=/[?&]beton=bleu\b/.test(location.search)?0:.85,ROUTE_JOUR_T=[
    sa teinte mais sa chroma est ramenée (`cielSat` à la fin des programmes du ciel : plein, passe lisse, canyon) ; la nuit, l'orbite et le ciel de
    jade ne bougent pas. `?ciel=vif` = avant. */
 const CIEL_DESAT=/[?&]ciel=vif\b/.test(location.search)?0:.5;
+/* LES NÉONS DANS LA ROUTE MOUILLÉE (24/12/2026, la demande : « plus belle à coût égal ») — VU sur les trois teintes de CRYPTO CITY : à mi-distance l'eau renvoyait surtout la couleur
+   de la BRUME (`uSheenCol`), un voile laiteux qui délavait les traînées des enseignes. La brume n'y compte plus que pour 30 %, les enseignes ×1,6 : la chaussée se lit noire et mouillée,
+   les reflets verts, jaunes ou roses descendent jusqu'à la caisse. Deux NOMBRES d'uniformes, sous la pluie de la VILLE seulement (× LVL.pluie × LVL.ville, au fondu du portail) : aucun
+   programme, aucun appel, aucun triangle, aucun calcul de plus à la puce. ?sans=eauneon = l'avant */
+const EAU_NEON=/[?&]sans=([^&]*,)?eauneon(,|&|$)/.test(location.search)?null:{brume:.3,neon:1.6};
 function routeTick(){ // le bitume suit le NIVEAU (fondu du portail : LVL.route / LVL.sheen, voir lvlStep)
   renderer.getDrawingBufferSize(_px9);TRAIT_U.uPx.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,_px9.y); // la taille d'un pixel à 1 m (suit le FOV de vol et la résolution adaptative)
   const r=LVL.route;ROAD_U.uLift.value.setRGB(.010+.15*r,.009+.13*r,.016+.16*r); // (Paris) un gris d'asphalte NEUTRE, pas le violet de la nuit // ⚠ l'étalonnage de la pluie écrase le rouge et le vert : la clarté doit être NEUTRE et franche pour se lire (mesuré : (0,0,17) → (2,0,47) avec une clarté bleutée de .05)
@@ -26450,6 +26494,7 @@ function routeTick(){ // le bitume suit le NIVEAU (fondu du portail : LVL.route 
   ROAD_U.uGlace.value=GLACE.k*(GLACE.nuages*LVL.mer+GLACE.espace*LVL.espace+GLACE.jade*(LVL.jade||0)+GLACE.crypto*(LVL.crypto||0))*(1-LVL.pluie);
   {const j9=Math.max(LVL.mer,LVL.crypto||0)*skyU.uJour.value,jd9=LVL.jade||0;ROAD_U.uTeinte.value.setRGB((1+(ROUTE_JOUR[0]-1)*j9)*(1+(ROUTE_JADE[0]-1)*jd9),(1+(ROUTE_JOUR[1]-1)*j9)*(1+(ROUTE_JADE[1]-1)*jd9),(1+(ROUTE_JOUR[2]-1)*j9)*(1+(ROUTE_JADE[2]-1)*jd9));} // (2026-09-30) LE JOUR D'ALTITUDE : l'asphalte des NUAGES en gris d'anthracite (le violet de la nuit, sous un ciel turquoise, se lisait en encre violette) // (passe graphismes mobile) le bitume GLACÉ des routes sèches — voir roadMat
   ROAD_U.uSheenCol.value.copy(scene.fog.color).multiplyScalar(.9); // (2026-09-26) ×1,5 → ×0,9 : la brillance rasante blanchissait tout le lointain
+  if(EAU_NEON){const e9=Math.min(1,LVL.pluie||0)*Math.min(1,LVL.ville||0);if(e9>0){ROAD_U.uSheenCol.value.multiplyScalar(1+(EAU_NEON.brume-1)*e9);ROAD_U.uVil.value*=1+(EAU_NEON.neon-1)*e9;}} /* (24/12/2026) voir EAU_NEON */
   {let rk9=1;try{rk9=BIO.cur.rtK;if(rk9==null)rk9=1;}catch(e9){} /* (2026-10-14, passe graphismes · contrôle) CLARTÉ DU BÉTON PAR AMBIANCE : `rtK` (1 par défaut, voir BIO_ETAL0) multiplie la clarté de niveau ET la teinte — le béton de jour était à L* 50-60 (cible 32-45) */ const jr9=ROUTE_NEUTRE*(1-Math.min(1,LVL.nuit||0))*(1-Math.min(1,LVL.espace||0))*(1-Math.min(1,LVL.jade||0)); /* (2026-10-15 soir) LE BÉTON DE JOUR (voir ROUTE_NEUTRE) */
    for(let c9=0;c9<3;c9++)ROUTE_T9[c9]=BETON.t[c9]+(ROUTE_JOUR_T[c9]-BETON.t[c9])*jr9;
    skyU.uCiel2.value=contiMap()?1:0; // (continuité) le ciel continu sur les six maps
@@ -29924,7 +29969,7 @@ function cyVautourGeo(){const P=[],C=[],OK=CY_VAUOK,t=(a,b,c,col)=>{const f=(x,y
 /* ===== LES VAUTOURS NE TRAVERSENT PLUS LES PAROIS (2026-12-24, Sacha : « il y a toujours des problèmes d'oiseaux avec les parois et les oiseaux ») =====
    CAUSE (lue) : un vautour fait 42 à 63 m d'envergure et tournait sur un cercle de 55 à 135 m, centré jusqu'à ±0,8 demi-gorge de la route, sans jamais regarder le relief, les ponts
    de roche, la route ni les autres vautours. Un cercle n'est maintenant gardé que s'il est libre sur toute sa largeur (ailes comprises) : 24 m au-dessus de la roche en 108 points, hors
-   des ouvrages et des monuments, à plus de 40 m de la route, à l'écart des autres. Deux essais par image au plus, un oiseau à la fois ; il naît loin (500 à 1700 m) et grandit en
+   des ouvrages et des monuments, à plus de 40 m de la route, à l'écart des autres. Un essai par image au plus (mesuré : 0,8 à 1,1 ms l'essai), un oiseau à la fois ; il naît loin (500 à 1700 m) et grandit en
    1,5 s au lieu d'apparaître d'un coup ; il est rappelé devant dès qu'on l'a dépassé. `?sans=cyvautours` = l'avant ; `dbgVautours()` compte les vautours et ceux qui touchent. */
 const CY_VAUOK=!/[?&]sans=([^&]*,)?cyvautours(,|&|$)/.test(location.search);
 function cyVauLibre(cx,cy,cz,r,w,i,soi){const S=CY.S,q=CY_BQ;
@@ -29940,7 +29985,7 @@ function cyVauTire(i0){const S=CY.S,i=i0+Math.round((500+Math.random()*1200)/S.d
   return {cx:cx,cz:cz,cy:cy,r:r,a:Math.random()*6.28,w:(.16+Math.random()*.12)*(Math.random()<.5?-1:1),k:k,s:i*S.ds,g:0};}
 /* le battement : l'oiseau plane (les ailes en V, à peine mobiles) et donne trois coups d'aile de temps en temps — la hauteur des ailes seule change (l'échelle en y) */
 function cyVauAile(b){const c=((b.a*9.+b.k*37)%14+14)%14;return c<2.4?1+.95*Math.sin(c/2.4*Math.PI*6)*Math.sin(c/2.4*Math.PI):1+.12*Math.sin(c*1.3);}
-function cyVautoursLibres(dt){const V=CY_VAU,S=CY.S,cp=carGroup.position,i0=Math.max(0,Math.min(S.n-1,Math.round(s/S.ds)));let n=0,essais=2;
+function cyVautoursLibres(dt){const V=CY_VAU,S=CY.S,cp=carGroup.position,i0=Math.max(0,Math.min(S.n-1,Math.round(s/S.ds)));let n=0,essais=1;
   for(let k=0;k<V.n;k++){let b=V.L[k];
     if(b&&(s>b.s+420||s<b.s-3200||cp.distanceTo(V.v.set(b.cx,b.cy,b.cz))>2400))b=V.L[k]=null;
     while(!b&&essais>0){essais--;b=V.L[k]=cyVauTire(i0);}
@@ -36640,7 +36685,7 @@ window.dbgVilleAudit=function(){
       for(const o of a){if(vu.has(o))continue;vu.add(o);const dx=Math.max(C[o]-C[o+3]/2-x1,0,x0-C[o]-C[o+3]/2),dz=Math.max(C[o+2]-C[o+5]/2-z1,0,z0-C[o+2]-C[o+5]/2);if(Math.hypot(dx,dz)>m)continue;
         const c=Math.max(0,Math.min(y1,C[o+1]+C[o+4]/2)-Math.max(y0,C[o+1]-C[o+4]/2))/Math.max(.01,y1-y0);if(c>best)best=c;}}return best;};
   const flotte=function(b,nom){const c=adosse(b[0],b[1],b[2],b[3],b[4],b[5],3);if(c<.5){out.flotte++;out.flottes[nom]=(out.flottes[nom]||0)+1;if(out.exFlotte.length<12)out.exFlotte.push({nom:nom,x:Math.round((b[0]+b[1])/2),y:Math.round((b[2]+b[3])/2),z:Math.round((b[4]+b[5])/2),porte:+c.toFixed(2)});}};
-  for(let k=0;k<N.length/6;k++){if(NC[k]>=5)continue;const o=k*6;flotte([N[o]-N[o+3]/2,N[o]+N[o+3]/2,N[o+1]-N[o+4]/2,N[o+1]+N[o+4]/2,N[o+2]-N[o+5]/2,N[o+2]+N[o+5]/2],'enseigne');}
+  for(let k=0;k<N.length/6;k++){if(NC[k]>=5||RN9.has(k))continue;const o=k*6;flotte([N[o]-N[o+3]/2,N[o]+N[o+3]/2,N[o+1]-N[o+4]/2,N[o+1]+N[o+4]/2,N[o+2]-N[o+5]/2,N[o+2]+N[o+5]/2],'enseigne');}
   for(let k=0;k<P.length/6;k++)flotte(boitePub(k*6),'réclame');
   for(let k=0;k<C.length/6;k++){if(G[k]!==1)continue;const o=k*6;flotte([C[o]-C[o+3]/2,C[o]+C[o+3]/2,C[o+1]-C[o+4]/2,C[o+1]+C[o+4]/2,C[o+2]-C[o+5]/2,C[o+2]+C[o+5]/2],'lame');}
   /* le ciel de CRYPTO CITY : la plus courte distance au bitume, rayon déduit (le dirigeable : 16 m de rayon, 60 m de demi-longueur — compté 60) */
@@ -68645,12 +68690,12 @@ function shopPop(src){
   const i=+src.getAttribute('data-car'),u=CAR_UNLOCK[i];if(!u||u.k!=='premium'||!CARS[i])return;
   const el=shopPopEl();if(el.classList.contains('on')&&!el.classList.contains('sortant'))return; /* (2026-11-14, qualité boutique, INT-AUDIT 25) la fenêtre qui RENTRE (420 ms, la garde des taps n'en couvre que 320) ne refuse plus une autre vignette : elle se rouvre sur elle */
   clearTimeout(SPOP.t);transUI(600); /* (2026-11-13, transitions-ui) la fenêtre d'achat s'ouvre */
-  const a=carOwned(i),une=!!u.une,im=src.querySelector('.shPhoto img'),ph=PHOTO.cache[i]||(im?im.src:'');
+  const a=carOwned(i),une=!!u.une,im=src.querySelector('.shPhoto img'),ph=PHOTO.cache[i]||(im?im.src:'')||(ecrSans('ecrachat')?'':photoLivree(i)); /* (24/12/2026, passe des écrans) la photo LIVRÉE tout de suite : la fenêtre restait vide (une petite voiture grise) jusqu'à la 1re pose de la ronde ; même angle, la ronde la remplace sans saut. `?sans=ecrachat` : comme avant */
   const RAR={leg:'LÉGENDAIRE',epi:'ÉPIQUE',rar:'RARE'},rar=u.rar||'leg';
   const arc=shArcHtml(i,a).replace('class="shArc"','class="shArc spArc"'); // (2026-10-20) le chat : « + TRAÎNÉE ARC-EN-CIEL INCLUSE » sous son nom
   el.innerHTML='<div class="spCarte '+rar+(arc?' avecArc':'')+'" data-car="'+i+'">'
     +'<span class="spRare">'+sansAcc(TR(RAR[rar]))+'</span>'+promoBandeau(i,'spOffre') /* (2026-11-18) l'offre de l'hiver : son bandeau sous la rareté */
-    +'<div class="shPhoto big">'+(ph?'<img src="'+ph+'" alt="">':'<i class="pxi pxi-voiture shAttente"></i>')+'</div>'
+    +'<div class="shPhoto big">'+(ph?'<img src="'+ph+'" alt="" onerror="this.remove()">':'<i class="pxi pxi-voiture shAttente"></i>')+'</div>'
     +'<b class="spNom" id="spNom">'+insec(TR(CARS[i].name))+'</b>'+arc
     +'<span class="spDesc">'+(LANG==='fr'?CARS[i].desc:TR(CARS[i].desc))+'</span>'
     +(a?'<div class="spPrix aToi">'+pxi('coche')+'<b>'+sansAcc(TR('À TOI'))+'</b></div>'
@@ -70440,7 +70485,7 @@ function tutoFin(passe){
   TUTO.on=false;EC.gen++;document.body.classList.remove('coOn');
   ecRetire(); /* le calque quitte le document : plus rien ne tourne */
   /* (2026-09-28) L'AIRTIME PRÊTÉ PAR LA LEÇON s'arrête avec elle, sans bruit (il ressortait après le permis en « AIR MAX »). En l'air, la jauge repart neuve. */
-  if(TUTO.pa){TUTO.pa=0;if(pwrAirT>0){pwrAirT=0;if(mode==='fall'){fallT=0;fallTR=0;airFlash=.6;}}}
+  if(TUTO.pa){TUTO.pa=0;if(pwrAirT>0){pwrAirT=0;if(mode==='fall'){fallTR=0;airFlash=.6;}}} /* (24/12/2026) comme dans la boucle : la durée du vol n'est plus effacée */
   SAVE.d.tuto=1;
   if(!passe){const paye=!SAVE.d.permis; /* (2026-09-28) la prime du permis ne se verse qu'UNE fois : REVOIR L'AUTO-ÉCOLE ne doit pas devenir un robinet à 500 */
     if(paye){SAVE.d.permis=1;SAVE.d.bank=Math.min(1e30,bank()+500);gagneAjoute(500);bankMaxMaj();}
@@ -102949,7 +102994,7 @@ function loop(now){
     pwrSpdT=Math.max(0,pwrSpdT-dt);pwrSpdK+=((pwrSpdT>0?1:0)-pwrSpdK)*(1-Math.exp(-dt*6));if(pwrSpdT<=0&&pwrSpdK<.003)pwrSpdK=0; /* (2026-10-17) le ×2 de VITESSE se prend et se rend en douceur (voir pwrSpdK) */
     if(pn9&&pwrNitroT<=0)pwrFinSnd('n');else if(ps9&&pwrSpdT<=0)pwrFinSnd('v');} // (2026-09-26) la fin d'un pouvoir se dit aussi à l'oreille — (pouvoirs v2) avec sa clé (la session SON la lit)
     if(startBoostT>0)startBoostT=Math.max(0,startBoostT-dt); // LE BOOST DE DÉPART : décroît tout seul, même hors mode 'drive' ne l'arrête pas plus tôt que prévu
-    if(pwrAirT>0){pwrAirT-=dt*pwrAirK();if(pwrAirT<=0){pwrAirT=0;if(!TUTO.on)pwrFinSnd('a');if(mode==='fall'){fallT=0;fallTR=0;airFlash=.6;}}} // (2026-09-28) l'airtime PRÊTÉ par l'auto-école n'est pas un pouvoir : il finit sans bruit
+    if(pwrAirT>0){pwrAirT-=dt*pwrAirK();if(pwrAirT<=0){pwrAirT=0;if(!TUTO.on)pwrFinSnd('a');if(mode==='fall'){fallTR=0;airFlash=.6;}}} /* (24/12/2026) la JAUGE repart de zéro, pas la durée du vol : `fallT` effacé, une pose dans les 0,7 s qui suivaient n'avait ni verdict, ni PARFAIT, ni mission */ // (2026-09-28) l'airtime PRÊTÉ par l'auto-école n'est pas un pouvoir : il finit sans bruit
     pwrTick(dt); // (pouvoirs v2) aimant · aura ×2
     mortsTick(Math.min(.05,rawMs*.001)); // (2026-09-30) le temps de course par niveau — le temps RÉEL de l'image (le dt de sim passe au ralenti en frénésie)
     ligneTick(dt); // (2026-09-29) LA LIGNE PARFAITE s'allonge devant la caisse
@@ -114180,7 +114225,7 @@ MULTI.choix=null;
   E.DIT_SOLO=!/[?&]sans=[^&]*ditsolo/.test(location.search);
   E.ditSolo=function(){
     try{ if(!E.DIT_SOLO||!document.body.classList.contains('touch'))return false;
-      let d=document.getElementById('muSolo'); if(!d){ d=document.createElement('div'); d.id='muSolo'; d.setAttribute('role','status');
+      let d=document.getElementById('muDitSolo'); if(!d){ d=document.createElement('div'); d.id='muDitSolo'; /* un nom à elle : #muSolo est le BOUTON SOLO du choix — la plaque l'effaçait */ d.setAttribute('role','status');
         d.style.cssText='position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:max-content;max-width:86vw;padding:8px 13px;background:rgba(12,9,25,.8);box-shadow:inset 3px 0 0 #ff4a64;color:#ffd0d6;font:10px/1.6 var(--pix,ui-monospace,monospace);text-align:center;pointer-events:none'; document.body.appendChild(d); }
       d.textContent=MT('CONNEXION PERDUE · TU CONTINUES EN SOLO'); d.style.display='block'; const fin=Date.now()+4500; clearInterval(E.soloT);
       E.soloT=setInterval(function(){ if(Date.now()<fin&&started&&!gameOver&&!MULTI.on)return; clearInterval(E.soloT); d.style.display='none'; },200);

@@ -270,7 +270,7 @@ function cyVautourGeo(){const P=[],C=[],OK=CY_VAUOK,t=(a,b,c,col)=>{const f=(x,y
 /* ===== LES VAUTOURS NE TRAVERSENT PLUS LES PAROIS (2026-12-24, Sacha : « il y a toujours des problèmes d'oiseaux avec les parois et les oiseaux ») =====
    CAUSE (lue) : un vautour fait 42 à 63 m d'envergure et tournait sur un cercle de 55 à 135 m, centré jusqu'à ±0,8 demi-gorge de la route, sans jamais regarder le relief, les ponts
    de roche, la route ni les autres vautours. Un cercle n'est maintenant gardé que s'il est libre sur toute sa largeur (ailes comprises) : 24 m au-dessus de la roche en 108 points, hors
-   des ouvrages et des monuments, à plus de 40 m de la route, à l'écart des autres. Deux essais par image au plus, un oiseau à la fois ; il naît loin (500 à 1700 m) et grandit en
+   des ouvrages et des monuments, à plus de 40 m de la route, à l'écart des autres. Un essai par image au plus (mesuré : 0,8 à 1,1 ms l'essai), un oiseau à la fois ; il naît loin (500 à 1700 m) et grandit en
    1,5 s au lieu d'apparaître d'un coup ; il est rappelé devant dès qu'on l'a dépassé. `?sans=cyvautours` = l'avant ; `dbgVautours()` compte les vautours et ceux qui touchent. */
 const CY_VAUOK=!/[?&]sans=([^&]*,)?cyvautours(,|&|$)/.test(location.search);
 function cyVauLibre(cx,cy,cz,r,w,i,soi){const S=CY.S,q=CY_BQ;
@@ -286,7 +286,7 @@ function cyVauTire(i0){const S=CY.S,i=i0+Math.round((500+Math.random()*1200)/S.d
   return {cx:cx,cz:cz,cy:cy,r:r,a:Math.random()*6.28,w:(.16+Math.random()*.12)*(Math.random()<.5?-1:1),k:k,s:i*S.ds,g:0};}
 /* le battement : l'oiseau plane (les ailes en V, à peine mobiles) et donne trois coups d'aile de temps en temps — la hauteur des ailes seule change (l'échelle en y) */
 function cyVauAile(b){const c=((b.a*9.+b.k*37)%14+14)%14;return c<2.4?1+.95*Math.sin(c/2.4*Math.PI*6)*Math.sin(c/2.4*Math.PI):1+.12*Math.sin(c*1.3);}
-function cyVautoursLibres(dt){const V=CY_VAU,S=CY.S,cp=carGroup.position,i0=Math.max(0,Math.min(S.n-1,Math.round(s/S.ds)));let n=0,essais=2;
+function cyVautoursLibres(dt){const V=CY_VAU,S=CY.S,cp=carGroup.position,i0=Math.max(0,Math.min(S.n-1,Math.round(s/S.ds)));let n=0,essais=1;
   for(let k=0;k<V.n;k++){let b=V.L[k];
     if(b&&(s>b.s+420||s<b.s-3200||cp.distanceTo(V.v.set(b.cx,b.cy,b.cz))>2400))b=V.L[k]=null;
     while(!b&&essais>0){essais--;b=V.L[k]=cyVauTire(i0);}

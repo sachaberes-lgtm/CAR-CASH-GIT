@@ -1037,7 +1037,7 @@ MULTI.choix=null;
   E.DIT_SOLO=!/[?&]sans=[^&]*ditsolo/.test(location.search);
   E.ditSolo=function(){
     try{ if(!E.DIT_SOLO||!document.body.classList.contains('touch'))return false;
-      let d=document.getElementById('muSolo'); if(!d){ d=document.createElement('div'); d.id='muSolo'; d.setAttribute('role','status');
+      let d=document.getElementById('muDitSolo'); if(!d){ d=document.createElement('div'); d.id='muDitSolo'; /* un nom à elle : #muSolo est le BOUTON SOLO du choix — la plaque l'effaçait */ d.setAttribute('role','status');
         d.style.cssText='position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:max-content;max-width:86vw;padding:8px 13px;background:rgba(12,9,25,.8);box-shadow:inset 3px 0 0 #ff4a64;color:#ffd0d6;font:10px/1.6 var(--pix,ui-monospace,monospace);text-align:center;pointer-events:none'; document.body.appendChild(d); }
       d.textContent=MT('CONNEXION PERDUE · TU CONTINUES EN SOLO'); d.style.display='block'; const fin=Date.now()+4500; clearInterval(E.soloT);
       E.soloT=setInterval(function(){ if(Date.now()<fin&&started&&!gameOver&&!MULTI.on)return; clearInterval(E.soloT); d.style.display='none'; },200);
