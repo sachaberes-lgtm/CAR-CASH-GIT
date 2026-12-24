@@ -927,15 +927,15 @@
      DESSINÉ au moins 3 images depuis l'appui (`window.__imagesJeu`, voir boucle-6-hud.js) ; plafond 15 → 26 s (la liaison s'arrête à 20 s). */
   let imgBase=0;
   function ouvreQuandPret(){
-    let prev=performance.now(),calmes=0,tenu=false,tTenu=0;imgBase=window.__imagesJeu|0;
+    let prev=performance.now(),calmes=0,tenu=false,tTenu=0;imgBase=window.__imagesJeu|0;CHO.T.der=0;
     (function pas(now){
       if(fini||doux)return;
-      const d=now-prev;prev=now;calmes=(d<100&&(INTRO_AP||(window.__imagesJeu|0)-imgBase>=3))?calmes+1:0;
+      const d=now-prev-CHO.T.der;prev=now;calmes=(d<100&&(INTRO_AP||(window.__imagesJeu|0)-imgBase>=3))?calmes+1:0; /* (2026-12-24) CHO.T.der : la tranche de chargement que l'ordinateur vient de faire ici (0 ailleurs) */
       const s=(now-tLance)/1000-latV-tapT;
       if(!tenu&&s<PRES_FIN-.7){requestAnimationFrame(pas);return;} /* le texte ne commence à s'éteindre qu'à PRES_FIN − 0,7 : c'est là qu'on décide */
-      if(CHO.tenu&&!PAQ.on&&calmes<25){ /* (2026-12-24, l'ordinateur) le jeu ne calcule rien sous le film : attendre le calme ne servait à rien sur un PC lent. Ce qui reste de la chauffe se fait ici, puis le menu s'ouvre — voir tenuFilm (moteur/charge-ordi.js) */
+      if(CHO.tenu&&!PAQ.on&&(tTenu||calmes<25)){ /* (2026-12-24, l'ordinateur) le jeu ne calcule rien sous le film : attendre le calme ne servait à rien sur un PC lent. Ce qui reste de la chauffe avance ici, puis le menu s'ouvre : plus rien à faire, 25 images calmes, ou TENU_MAX — voir tenuFilm (moteur/charge-ordi.js) */
         if(!tTenu)tTenu=performance.now();
-        if(tenuFilm(tTenu)){if(!tenu){tenu=true;tenuJeu=true;presFin=1e9;}requestAnimationFrame(pas);return;}
+        if(tenuFilm(tTenu,calmes)){if(!tenu){tenu=true;tenuJeu=true;presFin=1e9;}requestAnimationFrame(pas);return;}
         if(!tenu){setTimeout(fonduDoux,Math.max(0,(PRES_FIN-s)*1000+80));return;}
         presFin=s+.7;setTimeout(fonduDoux,780);return;}
       if(!tenu){
@@ -1222,7 +1222,7 @@
     if(!noir&&(a-now>FILM_MS+6||FC.long)){const lg9=FC.long;FC.long=0;
       if((attend||avant)&&lg9&&FC.dernD>50){FC.sautees++;return;} /* un pas indécoupable vient de déborder de loin : cette image-ci reste libre, la boule tourne */
       if(!(attend||avant||(FILM_FAIM&&a-(FC.dernT||tLance)>FAIM_TROU))){FC.sautees++;return;}FC.faim=(FC.faim|0)+1;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
-    FILM_TR.fin=performance.now()+ms;try{froidFait(function(){prebTick(now);});}catch(x){}finally{FILM_TR.fin=0;}
+    FILM_TR.fin=performance.now()+ms;try{filmPiste(now);}catch(x){}finally{FILM_TR.fin=0;}
     const d=performance.now()-a;FC.dernT=a+d;FC.dernD=d;
     if(d>ms+6&&FC.longs.length<16)FC.longs.push([+tf.toFixed(2),Math.round(d),filmPhase()]); /* (3e passe) les tranches qui débordent : quand, combien, dans quelle phase du départ d'avance (dbgIntro.film().longs) */
     if(noir){FC.nN++;FC.msN+=d;}else{FC.n++;FC.ms+=d;if(d>FC.pire)FC.pire=d;if(d>ms+6)FC.long=1;FC.h[d<8?0:d<12?1:d<20?2:d<34?3:4]++;}
@@ -1291,7 +1291,7 @@
       window.__ccNote('chargement',ligneTient(['mode '+INTRO_AP+(manque?' · PLAFOND '+Math.round((PAQ.on&&manque==='lier'?paqPlafond():INTRO_PLAFOND)/1000)+' s, manque « '+manque+' »':'')+' · prêt en '+(Math.round(t/100)/10)+' s : lier '+(LIER.msDem|0)+' ms, chauffe '+(CHAUFFE_R.ms|0)+' ms, photos '+((typeof PHQ!=='undefined'&&PHQ.q)?PHQ.q.length:'-')+' restantes, étapes '+(CHARGEMENT.ms.length),touchRetenu?'toucher retenu':''].concat(introDetail())));}catch(x){}
   }
   function introPartir(manque){
-    if(lance||fini||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */try{paqFilmPart();}catch(e){}window.__ccFilmPart=true;introNote(manque);try{guichetNoteProg('prêt');}catch(e){} /* (2026-12-15, lot C) la ligne « programmes » : nés, envoyés, en file, par demandeur (rendu/guichet-puce.js) */ /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
+    if(lance||fini||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */try{paqFilmPart();}catch(e){}try{cielPleinLance();}catch(e){} /* (2026-12-24) le ciel complet, derrière tout le reste : voir cielApres (rendu/ciel2.js) */ window.__ccFilmPart=true;introNote(manque);try{guichetNoteProg('prêt');}catch(e){} /* (2026-12-15, lot C) la ligne « programmes » : nés, envoyés, en file, par demandeur (rendu/guichet-puce.js) */ /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
     if(CHARGE_ORDI&&sansGesteSon()){try{gomAvance(48000);}catch(e){}}else try{ouvrir();}catch(e){} /* (2026-12-14) sur l'ordinateur, personne n'a encore cliqué : le son attend le clic sur la boule (tapBoule), sinon Chrome le fait naître endormi et l'écrit dans la console */ /* le son du jeu (initAudio) se prépare ICI, sous le serpent : plus au toucher */
     if(FILM_CH&&FILM_BANQUE){try{if(window.CCSON&&window.CCSON.filmDebut)FC.banque=window.CCSON.filmDebut()?1:0;}catch(e){}} /* (2026-11-15, LE FILM CHARGE LE RESTE) la 2e banque de sons : son fichier est LU ici (l'arrêt d'avant-film, sous le serpent : rien d'autre ne travaille), le film n'aura qu'à relever ses sons, par tranches */
     /* LE JEU SE TAIT UN INSTANT AVANT LE FILM : sa boucle (donc ses rendus 3D, mis en file au processeur graphique) s'arrête INTRO_DRAIN ms avant que le film ne dessine sa 1re image — mesuré sur le Mac ×4 :

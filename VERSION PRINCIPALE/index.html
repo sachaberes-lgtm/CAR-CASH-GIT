@@ -17367,9 +17367,10 @@ const kick=new THREE.DirectionalLight(0xff3d9e,.20);kick.position.set(-520,260,4
    L'ordinateur n'est pas touché, même lent (ni l'enveloppe, ni la file : GUI.on est faux, les fonctions du contexte restent celles du navigateur ; voir TEL_PUCE). Sans KHR_parallel_shader_compile : rien non plus.
    `?sans=guichet` : comme avant. `?guichet=N` : N programmes en vol (1 à 8). `dbgGuichet()` : l'état. La boîte noire : ligne « guichet ». */
 /* (TEL_PUCE : le vrai téléphone, ou l'ordinateur qui le joue pour un banc — défini dans rendu/palier-appareil.js, avec la relance douce) */
-const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
-  K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
-  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
+const PAQ_ORDI=CHARGE_ORDI&&!TEL_PUCE&&/[?&]avec=([^&]*,)?menudabord(,|&|$)/.test(location.search); /* (2026-12-24) l'ordinateur prend les paquets du téléphone — voir LES PAQUETS À L'ORDINATEUR, moteur/charge-ordi.js */
+const GUI={on:(TEL_PUCE||PAQ_ORDI)&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
+  K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:PAQ_ORDI?8:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
+  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:PAQ_ORDI?40:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
   n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
@@ -17436,7 +17437,7 @@ const GUI_KFIXE=/[?&]guichet=\d\b/.test(location.search);
 function guichetK(){return GUI_KFIXE||!GUI.appris&&GUI.ms>=80?GUI.K:GUI.ms<50?Math.max(GUI.K,4):GUI.ms<80?Math.max(GUI.K,3):GUI.K;}
 function guichetPause(ms){GUI.pause=Math.max(GUI.pause,performance.now()+ms);guichetVeille();return !GUI.vol.length;} /* le guichet n'envoie plus rien pendant `ms` : ce qui est en vol finit, puis la puce est au repos — pour une LECTURE DE PIXELS (une photo : readPixels attend elle aussi la file de la puce ; MESURÉ au banc : 564 ms dans readRenderTargetPixels avec 2 programmes en vol). Rend vrai si plus rien n'est en vol */
 function guichetPompe(now){ /* envoyer ce qui attend, GUI.K en vol au plus — jamais tant qu'il reste une première lecture à faire (elle se fait la puce au repos) */
-  if(GUI.lire.length||now<GUI.pause)return;
+  if((GUI.lire.length&&!PAQ_ORDI)||now<GUI.pause)return; /* (2026-12-24) l'ordinateur compile à côté : une lecture n'y attend pas ce qui est en vol */
   let C=null;const rm=guichetRangMax(now),K=guichetK();
   while(GUI.vol.length<K&&GUI.file.length){let i=0,e9=-1;
     if(GUI.essD&&!GUI.ouvert)for(let k=0;k<GUI.file.length;k++){const q9=GUI.file[k].q;if(q9==='passes'||q9==='menu'){e9=k;break;}} /* (2026-12-16, lot H) avant le menu, l'INDISPENSABLE d'abord (guichetEssentiel) : sans cela, ce qu'une vraie image fait passer devant (guichetDevant : les nuages, les fruits) partait avant les passes et la caisse — MESURÉ au banc à 1 s par programme : le dernier indispensable était lié le dernier */
@@ -17519,7 +17520,7 @@ function guichetTic(){ /* (à chaque image de la boucle, et par sa propre veille
     if(GUI.vol.length)GUI.vol[0].t0=Math.max(GUI.vol[0].t0,Math.min(n2,x.t0+GUI.ms)); /* le suivant n'a commencé qu'à la fin de celui-ci (file unique) */
     if(d>4)break;}
   /* 2. la première lecture de ce qui est fini, la puce au repos : une par passage (12 ms de lectures rapides au plus) */
-  if(!GUI.vol.length&&GUI.lire.length&&!(douce&&performance.now()<GUI.tQ)){const a=performance.now();GUI.qDu=false;do{guichetLit(GUI.lire.shift());}while(GUI.lire.length&&performance.now()-a<12);} /* (lot J) pas de lecture non plus pendant un recul */
+  if((PAQ_ORDI||!GUI.vol.length)&&GUI.lire.length&&!(douce&&performance.now()<GUI.tQ)){const a=performance.now();GUI.qDu=false;do{guichetLit(GUI.lire.shift());}while(GUI.lire.length&&performance.now()-a<12);} /* (lot J) pas de lecture non plus pendant un recul */
   /* 3. les suivants */
   guichetPompe(performance.now());
   if(guichetRepos()){GUI.tTic=-1e9;GUI.qDu=false;if(GUI.n>GUI.note+8)guichetNote();}}
@@ -27653,7 +27654,7 @@ function* buildTrackG(seed){ // (2026-11-07, OPTI ULTIME) rend la main entre la 
    1. LE DÉPART DENSE (`departDense`). Le JOUER tapé avant la fin de la chauffe, le voile blanc attend (departAttend) ; dessous, la boucle redessinait à chaque image la scène 3D que le
       voile cache (~130 ms), la chauffe avançait d'UN pas par image, et la piste du départ ne commençait pas avant la fin de la chauffe (prebDepTick) : elle se bâtissait ensuite d'un bloc
       (2,5 s). Désormais, une fois le voile opaque, l'image ne dessine plus : elle prépare la course, DENSE_MS ms par image, et la piste se bâtit pendant que la puce lie.
-      `?sans=departdense` : comme avant.
+      `?sans=departplein` : comme avant (pas « departdense » : le motif large /sans=[^&]*dense/ couperait tout le chargement dense).
    2. LA POMPE (`pompePas`). Sous le serpent, chaque tranche attendait l'image suivante ; quand la carte graphique est prise ailleurs, l'image se fait attendre. Les tranches s'enchaînent
       maintenant par messages, l'une après l'autre ; les vraies images du menu, elles, restent dessinées à leur heure par la boucle. Le serpent ne bouge pas de la page (animation CSS que le
       compositeur fait glisser seul). `?sans=pompe` : une tranche par image, comme avant.
@@ -27661,13 +27662,23 @@ function* buildTrackG(seed){ // (2026-11-07, OPTI ULTIME) rend la main entre la 
       l'ordinateur le jeu ne calcule rien sous le film : cette attente ne servait à rien sur un PC lent. Elle finit maintenant ce qui reste de la chauffe et de la piste du départ, en tranches, TENU_MAX ms au
       plus, puis le menu s'ouvre. Un PC qui tient ses images : l'horaire d'avant. `?sans=tenufilm` : comme avant.
    4. LE SON RÉVEILLÉ D'AVANCE (`sonVeille`). Le 1er AudioContext attend que le navigateur ait démarré son service audio : le fil bloqué (2,1 s ici) en plein film. La liste des
-      périphériques, demandée sous le serpent, le démarre à côté ; elle ne demande aucune permission et rien n'en est gardé. `?sans=sonveille` : comme avant.
+      périphériques, demandée sous le serpent, le démarre à côté ; elle ne demande aucune permission et rien n'en est gardé. `?sans=sonreveil` : comme avant.
+   5. LES PLANÈTES PEINTES AU PROCESSEUR (`toilesCharge`). La Terre et la Lune se peignent en 2D puis se RELISENT (getImageData). Chrome tenait ces toiles sur la carte graphique : la relecture attendait
+      qu'elle ait compilé de quoi les peindre — 3,3 s d'un seul bloc à la 1re visite pour la Terre, 0,8 s pour la Lune au menu. Mars et Saturne, peintes juste après, tenaient la carte 1,5 et 1,3 s
+      pendant que le jeu attendait ses programmes. Pendant leur pinceau, une toile neuve naît côté processeur (willReadFrequently) : mêmes dessins, plus d'aller-retour. Une enveloppe, sans retouche dans maps/ ni dans le ciel. `?sans=toilescpu` : comme avant.
+   6. LE MOTEUR DE L'ÉCRAN DE FIN AU CALME (`vifCalme`). Sa petite toile WebGL à elle recevait ses pièces dès la 1re image du menu ; chaque envoi attendait la carte graphique, alors au plus chargé :
+      quatre gels de 310 à 460 ms. Sa file commence maintenant quand le menu respire (VIF_REPOS après l'ouverture, huit images de moins de 40 ms, ses programmes liés), au plus tard VIF_MAX ms après, et
+      ses extensions se demandent sous le serpent. À l'écran de fin : tout de suite, comme avant. `?sans=vifcalme` : comme avant.
+   7. LES REFLETS DU MENU FIGÉS SOUS LE VOILE (`voileFige`). Le menu vit déjà sous le serpent et sous le film ; ses boucles sans fin (reflet de JOUER, du titre, des icônes) faisaient repeindre la page à
+      chaque image, cachée : la carte graphique y passait ~20 ms par image pendant que le jeu attendait ses programmes. Elles s'arrêtent sous le voile par la classe de la veille (.ccVeilleP : la pause
+      seulement, rien ne rejoue) et repartent d'où elles étaient à l'ouverture. `?sans=voilefige` : comme avant.
    `dbgChargeOrdi()` : ce que chacun a fait. */
 const CHO=(function(){const sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(location.search);};
-  return {depart:CHARGE_ORDI&&!sans('departdense'),pompe:CHARGE_ORDI&&!sans('pompe'),tenu:CHARGE_ORDI&&!sans('tenufilm'),son:CHARGE_ORDI&&!sans('sonveille'),
-    dense:false,D:{n:0,img:0,ms:0,t0:0,duree:0,sortie:''},P:{on:false,n:0,ms:0,t0:0,tFin:0,sortie:''},T:{ms:0,img:0,travail:0,sortie:''},S:{t0:0,ms:-1}};})();
-const TENU_MAX=6000;
+  return {depart:CHARGE_ORDI&&!sans('departplein'),pompe:CHARGE_ORDI&&!sans('pompe'),tenu:CHARGE_ORDI&&!sans('tenufilm'),son:CHARGE_ORDI&&!sans('sonreveil'),toiles:CHARGE_ORDI&&!sans('toilescpu'),vif:CHARGE_ORDI&&!sans('vifcalme'),fige:CHARGE_ORDI&&!sans('voilefige'),carte:CHARGE_ORDI&&!sans('cartelibre'),
+    dense:false,D:{n:0,img:0,ms:0,t0:0,duree:0,sortie:''},P:{on:false,n:0,ms:0,t0:0,tFin:0,sortie:''},T:{ms:0,img:0,travail:0,der:0,sortie:''},K:{s:null,t:0,libre:0,n:0,ms:0,pire:0,calcul:0,refus:0},S:{t0:0,ms:-1},C:{n:0,terre:0,lune:0},V:{rev:0,der:0,calmes:0,t:0,n:0,sortie:''},B:{l:[],it:0,t0:0,n:0,ms:0,fin:0}};})();
+const TENU_MAX=2500,TENU_CALMES=25,VIF_REPOS=1500,VIF_MAX=12000,CARTE_MAX=4000,CARTE_IMG=4000;
 function ordiReste(){ /* vrai : la chauffe n'est pas finie (le même critère que departAttend) */
+  if(PAQ.on)return !SANS_CHAUFFE&&!PAQ.course;
   return !SANS_CHAUFFE&&!(engChaudI>ENGINE_TIERS.length&&CHAUFFE_R.fait&&(!LIER.att.length||lierPret()));}
 function ordiGabarit(){ /* un gabarit de la jade, sous le voile du départ aussi (jadeGabFond s'y refuse : GAR.go). Rend vrai s'il a avancé */
   if(JADE.geos||GAB_FOND.fini)return false;
@@ -27695,13 +27706,11 @@ function ordiFinit(now,lim){ /* ce qui reste de la chauffe et de la piste du dé
       if(ordiGabarit())continue;
       if(ordiPisteReste()){if(ordiPiste(now,lim))continue;}
       else if(chaud)return true;
-      if(!LIER.att.length)break; /* rien n'avance et rien n'est attendu : l'image suivante */
-      const t9=performance.now();while(performance.now()-t9<1.5); /* la puce n'est pas harcelée */
-      lierPret();}
+      if(!LIER.att.length||!lierPret())break;} /* rien n'avance, ou la carte lie encore : l'image suivante. MESURÉ : attendre ici en boucle prenait 2,7 s de processeur sous le film, volées à la compilation */
   }finally{CHO.dense=false;FD.np=np9;}
   return false;}
 function departDense(now){ /* (loop, avant tout dessin) vrai : le voile du départ couvre l'écran, cette image n'a fait que préparer la course */
-  if(!CHO.depart||PAQ.on||(started&&!gameOver))return false;
+  if(!CHO.depart||(started&&!gameOver))return false;
   const G=GAR.go||CHUTE.go;if(!G||!G.attend||!G.att0||CHAUFFE_R.t||ecranWipe._on)return false;
   const t0=performance.now(),d=t0-G.att0;
   if(d>20000||(!G.chute&&d<480))return false; /* 20 s : departAttend lâche la course quoi qu'il arrive · le piqué finit dans le nuage déjà blanc ; depuis l'atelier, le voile du serpent devient opaque d'abord */
@@ -27720,16 +27729,18 @@ function departPose(){ /* (chute-libre.js, garage-rendu.js : la course vient de 
 /* ---- LA POMPE ---- */
 function pompePas(){ /* une tranche du chargement, la même que la tête de loop(). Rend vrai tant qu'il en reste */
   const now=performance.now();
+  if(GUI.on)guichetTic();
   if(!CHARGEMENT.fini){chargementTick(now);return true;}
   if(window.__introCouvre||window.__ccFilmPart||started||!DENSE.ok)return false;
   if(LIER.dem!==2){
-    if(lierDemarrage(now)){if(froidLanceur())denseTick(now);else if(ORDI_ATT&&denseActif())ordiAttente(performance.now()+DENSE_MS);}
+    if(lierDemarrage(now)){if(froidLanceur()||PAQ.on)denseTick(now);else if(ORDI_ATT&&denseActif())ordiAttente(performance.now()+DENSE_MS);}
     return true;}
   if(!denseActif())return false;
-  if(now-DENSE.rendu>=DENSE_RENDU||PVE.ph)return true; /* une vraie image du menu est due : la boucle la dessine */
-  denseTick(now);return true;}
+  const d9=now-DENSE.rendu;if((d9>=(PAQ.on?(PAQ.stable>=2&&!LIER.attR[0]?DENSE_RENDU:LIER.attR[0]?250:60):DENSE_RENDU)&&(d9>=CARTE_IMG||carteLibre()))||PVE.ph)return true; /* une vraie image du menu est due : la boucle la dessine */
+  const r9=DENSE.rendu;DENSE.rendu=now;try{denseTick(now);}finally{DENSE.rendu=r9;} /* (rendu posé à maintenant : d'ici, jamais une vraie image) */
+  return true;}
 function pompe(){
-  const P=CHO.P;if(P.on||!CHO.pompe||PAQ.on||typeof MessageChannel==='undefined')return;
+  const P=CHO.P;if(P.on||!CHO.pompe||typeof MessageChannel==='undefined')return;
   P.on=true;P.t0=performance.now();
   const C=new MessageChannel(),fin=function(q){P.on=false;P.tFin=performance.now();P.sortie=q;C.port1.onmessage=null;try{C.port1.close();}catch(e){}};
   const suite=function(){if(document.hidden)setTimeout(suite,200);else C.port2.postMessage(0);}; /* page cachée : rien ne presse (la boucle, elle, est arrêtée) */
@@ -27742,19 +27753,85 @@ function pompe(){
     if(!encore){fin('fini');return;}
     if(performance.now()-a<4)setTimeout(suite,4);else suite();}; /* une tranche vide (elle attend la puce ou une vraie image) : un instant de repos */
   suite();}
+/* ---- LA CARTE EN RETARD ---- */
+function carteBarriere(){ /* une barrière derrière tout ce que la carte a reçu jusqu'ici */
+  const K=CHO.K,g=renderer.getContext();if(!CHO.carte||K.s||!g.fenceSync)return;
+  try{K.s=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();K.t=performance.now();}catch(e){K.s=null;}}
+function carteLibre(){ /* vrai : la carte a fini ce qu'elle avait reçu à la dernière barrière. Une question SANS attente (sa réponse change d'une tâche à l'autre) ; CARTE_MAX ms sans nouvelle : libre d'office */
+  const K=CHO.K;if(!K.s)return true;
+  const g=renderer.getContext(),d=performance.now()-K.t;let st=0;try{st=g.clientWaitSync(K.s,0,0);}catch(e){}
+  if(st===g.TIMEOUT_EXPIRED&&d<CARTE_MAX)return false;
+  try{g.deleteSync(K.s);}catch(e){}K.s=null;K.libre=performance.now();K.n++;K.ms+=d;if(d>K.pire)K.pire=d;return true;}
+function ordiCalcul(now,lim){ /* du calcul pur jusqu'à `lim` : les gabarits de la jade, la piste du prochain départ */
+  const a=performance.now();while(performance.now()<lim){if(ordiGabarit()||(ordiPisteReste()&&ordiPiste(now,lim)))continue;break;}CHO.K.calcul+=performance.now()-a;}
+function carteCharge(){ /* (desktop-banc.js, une fois) */
+  if(!CHO.carte||PAQ.on)return;const K=CHO.K,d9=denseTick,l9=lierPret;
+  denseTick=function(now){
+    if(!denseActif())return d9(now);
+    if(!carteLibre()&&now-DENSE.rendu<CARTE_IMG){DENSE.img++;ordiCalcul(now,performance.now()+DENSE_MS);return true;} /* la vraie image du menu due chaque seconde attend aussi (CARTE_IMG au plus) : elle est sous le voile */
+    const r=d9(now);carteBarriere();return r;};
+  lierPret=function(){ /* hors course : les programmes finis ne se lisent (LINK_STATUS, une question qui attend toute la file) que la carte libre */
+    if(!LIER.att.length||(started&&!gameOver))return l9();
+    if(K.s){if(!carteLibre()){K.refus++;return false;}}
+    else if(performance.now()-K.libre>DENSE_MS){carteBarriere();if(K.s)return false;}
+    return l9();};}
 /* ---- LE FILM ---- */
-function tenuFilm(t0){ /* (ouvreQuandPret) le texte du film est posé et il reste du travail : une tranche. Rend vrai s'il faut encore tenir */
-  const T=CHO.T,n9=performance.now();T.ms=Math.round(n9-t0);
+function filmPiste(now){ /* (filmTranche) une piste commencée sous le serpent se finit sous le film même si la chauffe n'est pas toute lancée (film parti à son plafond). MESURÉ : sans cela la boule attendait ses 20 s pour rien */
+  if(!CHO.carte||!PREB.W||CHAUFFE_R.fait){froidFait(function(){prebTick(now);});return;}
+  CHAUFFE_R.fait=true;try{prebTick(now);}finally{CHAUFFE_R.fait=false;}}
+function tenuFilm(t0,calmes){ /* (ouvreQuandPret) le texte du film est posé et il reste du travail : une tranche. Rend vrai s'il faut encore tenir. `calmes` : les images de suite sous 100 ms, tranches d'ici déduites (T.der) — jamais plus longtemps que la règle d'avant une fois le film calme */
+  const T=CHO.T,n9=performance.now();T.ms=Math.round(n9-t0);T.der=0;
   if(document.hidden||PAQ.on||!(ordiReste()||ordiPisteReste())){T.sortie='prêt';return false;}
+  if(calmes>=TENU_CALMES){T.sortie='calme';return false;}
   if(n9-t0>TENU_MAX){T.sortie='plafond';return false;}
   try{ordiFinit(n9,n9+DENSE_MS);}catch(e){console.warn('tenue du film',e);T.sortie='erreur';return false;}
-  T.img++;T.travail+=performance.now()-n9;return true;}
+  T.img++;T.der=performance.now()-n9;T.travail+=T.der;return true;}
 /* ---- LE SON ---- */
 function sonVeille(){
   const V=CHO.S;if(!CHO.son||V.t0||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
   V.t0=performance.now();try{navigator.mediaDevices.enumerateDevices().then(function(){V.ms=Math.round(performance.now()-V.t0);},function(){V.ms=-2;});}catch(e){V.ms=-2;}}
+/* ---- LES PLANÈTES ---- */
+function toilesCpu(f){ /* `f`, et toute toile 2D qui y naît sans réglage à elle vit côté processeur */
+  const P=HTMLCanvasElement.prototype,g9=P.getContext;
+  P.getContext=function(k,o){if(k==='2d'&&o===undefined){CHO.C.n++;return g9.call(this,k,{willReadFrequently:true});}return g9.apply(this,arguments);};
+  try{return f();}finally{P.getContext=g9;}}
+function toilesCharge(){ /* (desktop-banc.js, une fois) les pinceaux de la Terre, de la Lune, de Mars et de Saturne, chacun dans son enveloppe */
+  if(!CHO.toiles)return;
+  const U=planetGroup&&planetGroup.userData,C=CHO.C,t9=U&&U.terreAvance,l9=LUNE_ENT.avance;
+  if(t9)U.terreAvance=function(ms){const a=performance.now(),m=!window.__ccFilmPart&&document.getElementById('splash')?Math.max(ms,30):ms; /* sous le serpent, des tranches de 30 ms au lieu de 5 : la pompe les fait passer rarement, et Mars et Saturne (un bloc de ~90 ms chacune) tombaient en plein film */
+    try{return toilesCpu(function(){return t9(m);});}finally{C.terre=Math.max(C.terre,performance.now()-a);}};
+  const p9=planetesToile;planetesToile=function(nom){return PLANETES_TEX[nom]?PLANETES_TEX[nom]:toilesCpu(function(){return p9(nom);});};
+  LUNE_ENT.avance=function(){const a=performance.now();try{toilesCpu(l9);}finally{C.lune=Math.max(C.lune,performance.now()-a);}};}
+/* ---- LE MOTEUR DE L'ÉCRAN DE FIN ---- */
+function vifLie(){ /* ses programmes sont-ils tous liés ? Une question sans attente */
+  const r=ENG_VIVE.r,X=CHO.V.X;if(!r||!X)return true;const g=r.getContext(),P=r.info.programs||[];
+  for(let i=0;i<P.length;i++)if(P[i].program&&!g.getProgramParameter(P[i].program,X.COMPLETION_STATUS_KHR))return false;return true;}
+function vifCalme(){ /* vrai : sa file peut avancer sans geler le menu */
+  const V=CHO.V,now=performance.now(),dt=now-V.der;V.der=now;if(V.t||gameOver)return true;
+  if(window.__introCouvre)return false; /* sous le film : rien */
+  if(!V.rev)V.rev=now;V.calmes=dt<40?V.calmes+1:0;const d=now-V.rev;
+  if(d<VIF_MAX&&(d<VIF_REPOS||V.calmes<8||!vifLie()))return false;
+  V.t=now;V.sortie=(d<VIF_MAX?'calme':'délai')+' '+Math.round(d);return true;}
+function vifCharge(){ /* (desktop-banc.js, une fois) */
+  if(!CHO.vif)return;const f9=engViveFile,c9=engViveCree;
+  engViveFile=function(){if(vifCalme()){CHO.V.n++;f9();}};
+  engViveCree=function(){const neuf=!ENG_VIVE.r,ok=c9();
+    if(neuf&&ok)try{const r=ENG_VIVE.r;CHO.V.X=r.getContext().getExtension('KHR_parallel_shader_compile');r.extensions.has('EXT_texture_filter_anisotropic');}catch(e){}
+    return ok;};}
+/* ---- LES REFLETS DU MENU ---- */
+function voileRend(){const B=CHO.B;clearInterval(B.it);B.it=0;for(const t of B.l)t.classList.remove('ccVeilleP');B.l.length=0;if(!B.fin)B.fin=Math.round(performance.now());}
+function voileFige(){ /* (desktop-banc.js, une fois) un tour toutes les 400 ms tant que le voile est là : les boucles nées depuis s'arrêtent, celles qui portent une animation qui finit sont laissées */
+  const B=CHO.B;if(!CHO.fige||B.t0)return;B.t0=performance.now();
+  const pas=function(){const a=performance.now(),sp=document.getElementById('splash');if(!sp||a-B.t0>90000){voileRend();return;}
+    try{for(let i=B.l.length-1;i>=0;i--){const t=B.l[i];if(!t.isConnected||veilleBoucles(t)<0){t.classList.remove('ccVeilleP');B.l.splice(i,1);}}
+      const A=document.getAnimations(),vus=new Set();
+      for(let i=0;i<A.length;i++){const x=A[i],t=x.animationName!==undefined&&x.effect&&x.effect.target;if(!t||!t.classList||vus.has(t)||t.classList.contains('ccVeilleP')||sp.contains(t))continue;vus.add(t);
+        if(veilleBoucles(t)>0){t.classList.add('ccVeilleP');B.l.push(t);B.n++;}}
+    }catch(e){voileRend();}B.ms+=performance.now()-a;};
+  document.addEventListener('cc:revele',voileRend,{once:true});B.it=setInterval(pas,400);pas();}
 window.dbgChargeOrdi=function(){const D=CHO.D;return {depart:{on:CHO.depart,n:D.n,images:D.img,ms:Math.round(D.ms),duree:D.duree,sortie:D.sortie},pompe:{on:CHO.pompe,tranches:CHO.P.n,ms:Math.round(CHO.P.ms),duree:Math.round((CHO.P.tFin||performance.now())-CHO.P.t0),sortie:CHO.P.sortie},
-  tenue:Object.assign({on:CHO.tenu},CHO.T),son:Object.assign({on:CHO.son},CHO.S)};};
+  tenue:Object.assign({on:CHO.tenu},CHO.T),son:Object.assign({on:CHO.son},CHO.S),toiles:{on:CHO.toiles,n:CHO.C.n,pireTerre:Math.round(CHO.C.terre),pireLune:Math.round(CHO.C.lune)},vif:{on:CHO.vif,n:CHO.V.n,sortie:CHO.V.sortie},fige:{on:CHO.fige,n:CHO.B.n,ms:Math.round(CHO.B.ms),reste:CHO.B.l.length,fin:CHO.B.fin},
+  ciel:{on:CIELP.on,etat:CIELP.etat,lance:Math.round(CIELP.tL),pret:Math.round(CIELP.tP),coupes:CIELP.coupes},carte:{on:CHO.carte,barrieres:CHO.K.n,ms:Math.round(CHO.K.ms),pire:Math.round(CHO.K.pire),calcul:Math.round(CHO.K.calcul),refus:CHO.K.refus}};};
 /* ===== LE BRUIT GLSL ET LE PALIER, PARTAGÉS (2026-11-10, Sacha : « retire la map forêt du code de main et de ios ») =====
    Ces deux outils naquirent avec la forêt (foret-decor.js, foret-construction.js) mais le glacier (glacier-route.js, glacier-embelli.js) et les grottes
    (grottes-2.js, grottes-embellies.js) s'en servent aussi : ils restent ici quand la forêt quitte main (elle vit sur la branche foret-sauvee-2026-11-10).
@@ -63758,7 +63835,7 @@ function lierPasses(){ /* les matières des passes de l'image (bloom, ACES…), 
   geo.dispose();}
 function lierDemarrage(now){ /* (loop) vrai : cette image ne dessine pas, les programmes de la 1re image se lient encore */
   if(LIER.dem===2)return false;
-  if(LIER.dem===0){LIER.dem=1;lierInit();if(!LIER.X){LIER.dem=2;cielChauffe();return false;}
+  if(LIER.dem===0){LIER.dem=1;lierInit();cielApres();if(!LIER.X){LIER.dem=2;cielChauffe();return false;}
     LIER.t0=performance.now();
     if(PAQ.on){ /* (2026-12-14, LES PAQUETS) le paquet « menu » : les passes de l'image et la caisse (l'écran titre ne s'ouvre pas sans elle : audit P7), lancées ici ; le reste naît AU DESSIN des vraies images du menu,
          en doux (froidRendu) — donc seulement ce que le menu dessine vraiment : ni le caché, ni le hors-champ, ni ce que la première mise à jour de la boucle cache aussitôt */
@@ -63868,6 +63945,7 @@ const ORDI_ATT=CHARGE_ORDI&&!/[?&]sans=([^&]*,)?ordiattente(,|&|$)/.test(locatio
 function ordiAttente(lim){
   while(performance.now()<lim){
     if(!JADE.geos&&!GAB_FOND.fini){const f9=CHAUFFE_R.fait,n9=GAB_FOND.n;CHAUFFE_R.fait=true;try{jadeGabFond();}catch(e){}finally{CHAUFFE_R.fait=f9;}if(GAB_FOND.n===n9&&!lierPret()){break;}}
+    else if(CHO.pompe)return lierPret(); /* (2026-12-24, LA POMPE) elle redemande 4 ms plus tard : attendre ici en boucle volait le processeur à la compilation */
     else{const t9=performance.now();while(performance.now()-t9<1.5);} /* plus rien à calculer : la puce n'est pas harcelée */
     if(lierPret())return true;}
   return false;}
@@ -63978,7 +64056,7 @@ function paqMenuPret(){return PAQ.stable>=2&&lierPretRang(0);} /* (introPrete) l
 function paqChauffeTour(){ /* (engChauffe) vrai : une étape de chauffe peut tourner à cette image */
   const t=performance.now();
   if((!CHAUFFE_R.tMenu&&!!document.getElementById('splash'))||denseActif())return false; /* le menu n'est pas encore là : ni sous le serpent, ni pendant le film — (lot 8, filet) sans cc:revele mais le voile d'accueil retiré : le menu est là */
-  if(t-PAQ.tPas<PAQ_PAS)return false; /* une étape toutes les 100 ms au plus (chacune bâtit ses objets : du calcul) */
+  if(!CHO.dense&&t-PAQ.tPas<PAQ_PAS)return false; /* une étape toutes les 100 ms au plus (chacune bâtit ses objets : du calcul) */
   if(PAQ.course&&t-GUI.tTouche<GUI_REPOS)return false; /* le reste : au repos seulement */
   PAQ.tPas=t;PAQ.pas++;return true;}
 function paqOrdre(n){ /* l'ordre des étapes de chauffeDivers sous les paquets : d'abord ce que la première course demande (CHAUFFE_PAQ), puis le reste, dans l'ordre d'avant */
@@ -64314,8 +64392,8 @@ function photoInvVu(){try{const e=document.getElementById('gInv');return !!(e&&e
 window.__ccCharge=function(){return CHARGEMENT.fini;};window.__ccChargeTout=chargementTout;window.dbgChargement=function(){return {on:CHARGEMENT.on,fini:CHARGEMENT.fini,reste:CHARGEMENT.E.map(function(e){return e[0];}),ms:CHARGEMENT.ms};};
 /* (2026-12-24, chargement de l'ordinateur) UN PROGRAMME LIÉ LE RESTE. chauffeRendu redemandait à la puce, à chaque étape de chauffe, l'état de TOUS les programmes de la scène (~150). Chrome ne répond sans
    attendre que pour les derniers liés ; pour les autres, la question fait la queue derrière tout ce que la puce a à faire : 2,2 s au menu, 1,3 s sous le serpent (MESURÉ, PC chargé). La réponse « lié » est
-   gardée sur le programme (`__ccLie`) : elle ne change jamais. `?sans=dejalie` : tout redemander, comme avant. */
-const DEJA_LIE=!/[?&]sans=([^&]*,)?dejalie(,|&|$)/.test(location.search);
+   gardée sur le programme (`__ccLie`) : elle ne change jamais. L'ordinateur seulement (au téléphone, le guichet répond déjà sans rien demander). `?sans=dejalie` : tout redemander, comme avant. */
+const DEJA_LIE=CHARGE_ORDI&&!/[?&]sans=([^&]*,)?dejalie(,|&|$)/.test(location.search);
 function chauffeRendu(que){ try{ // `que` (chasse aux gels) : ne dessiner QUE ces sous-arbres, sous l'éclairage de la scène (l'atelier, au menu)
   if(!CHAUFFE_R.rt){const t9=(composer&&composer.renderTarget1)?composer.renderTarget1.texture.type:THREE.UnsignedByteType;
     CHAUFFE_R.rt=new THREE.WebGLRenderTarget(8,8,{format:THREE.RGBAFormat,type:t9,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});}
@@ -64449,6 +64527,7 @@ PAL.B.cielImg=[2,1,1]; /* (2026-11-05, C4) voir cielDeuxTemps : la passe lisse u
 const CIEL2={on:!/[?&]ciel=plein/.test(location.search),rt:null,sc:new THREE.Scene(),me:null,v:new THREE.Vector2(),mode:'',n:0};
 CIEL2.sc.autoUpdate=false; // la matrice du maillage est recopiée de celle du dôme (déjà à jour) : rien à recalculer
 CIEL2.me=new THREE.Mesh(skyDome.geometry,skyDome.userData.ciel.basN);CIEL2.me.frustumCulled=false;CIEL2.me.matrixAutoUpdate=false;CIEL2.sc.add(CIEL2.me);
+const CIELP={on:CHARGE_ORDI&&CIEL2.on&&!GUI.on&&!/[?&]sans=([^&]*,)?cielapres(,|&|$)/.test(location.search),etat:0,p:null,tL:0,tP:0,tQ:0,it:0,coupes:0,retard:(function(){const m=/[?&]cielretard=(\d+)/.exec(location.search);return m?m[1]*1000:0;})()}; /* (2026-12-24) LE CIEL COMPLET NE RETIENT PLUS LE CHARGEMENT : voir cielApres */
 const JADE_CIEL_F=(function(){const m=/[?&]jadeciel=([0-9.]+)/.exec(location.search);return m?Math.max(.25,Math.min(1,+m[1]||1)):ALLEGE?.5:1;})(); /* (2026-11-11) la part de résolution du ciel de Jade : ½ sur le téléphone, 1 (le programme direct, comme avant) sur l'ordi ; `?jadeciel=1` = avant, `?jadeciel=.7` pour comparer */
 const CIEL2_IMG0=/[?&]cielimg=0/.test(location.search); /* (2026-11-10) lu une fois, plus à chaque image */
 const cielType=()=>(composer&&composer.renderTarget1)?composer.renderTarget1.texture.type:THREE.UnsignedByteType;
@@ -64467,7 +64546,12 @@ function cielDeuxTemps(r9,cam){
   else
   if(U.uCanyon.value>.9999&&C.cy&&skyDome.visible&&!cielHorsCourse()){CIEL2.mode='C';if(skyDome.material!==C.cy)skyDome.material=C.cy;return;} // (2026-10-14) LE CANYON SEUL : son programme à lui
   CIEL2.mode=md;
-  if(!md){if(skyDome.material!==C.plein)skyDome.material=C.plein;return;}
+  if(!md){if(CIELP.on&&!skyDome.visible)return;if(!CIELP.on||cielPleinPret()){if(skyDome.material!==C.plein)skyDome.material=C.plein;return;}
+    /* (2026-12-24, voir cielApres) pas encore lié : le ciel de la carte la plus présente */
+    CIELP.coupes++;
+    const j9=U.uJade.value>=.5&&C.jd,k9=!j9&&U.uCanyon.value>=.5&&C.cy;
+    if(k9||(j9&&JADE_CIEL_F>=1)){const m9=k9?C.cy:C.jd;CIEL2.mode=k9?'C':'J';if(skyDome.material!==m9)skyDome.material=m9;return;}
+    CIEL2.mode=md=j9?'J':U.uVille.value>=.5?'V':'N';}
   r9.getDrawingBufferSize(CIEL2.v);
   const f9=md==='J'?JADE_CIEL_F:C.f,w=Math.max(1,Math.round(CIEL2.v.x*f9)),h=Math.max(1,Math.round(CIEL2.v.y*f9));
   if(!CIEL2.rt){CIEL2.rt=cielCible(w,h,false);U.uBasTex.value=CIEL2.rt.texture;U.uBasTr.value=CIEL2.rt.texture.type===THREE.UnsignedByteType?160/255:0;} // (trame d'UN niveau de 8 bits : cielTrame vaut ±1/320)
@@ -64491,18 +64575,53 @@ function cielDeuxTemps(r9,cam){
    · `cielChauffeLance()` (appelée par `lierDemarrage`, avec la scène du menu et les passes) : les 7 programmes sont lancés en DOUX (`compileDoux`, KHR_parallel_shader_compile), sur les mêmes cibles 8×8 ;
    · `cielChauffe()` : quand tout est lié (ou sans l'extension, ou `?lier=0`), les dessins d'avant, au pixel près — la puce d'Apple fabrique son état de pipeline au premier dessin — sur des programmes prêts. */
 CIEL2.ch=null;
+/* ===== LE CIEL COMPLET NE RETIENT PLUS LE CHARGEMENT (2026-12-24, Sacha : « beau, chargement fluide, aucun lag, le jeu qui s'adapte à chaque ordinateur ») =====
+   MESURÉ (chaque programme du jeu relevé avec sa source, son lancement et sa fin ; 1re visite, PC 4 cœurs, AMD, Direct3D) : 209 programmes sur 211 sont prêts 6 à 7 s après leur lancement, et DEUX le
+   sont au bout de 29 et 33 s — le même ciel « plein » (36 000 caractères), fabriqué deux fois : par la scène, puis par la chauffe ci-dessous (sa scène n'a pas de lumière, la clé du programme change
+   d'un mot que le ciel ne lit pas). La 1re image, le film, la boule et le JOUER attendent que TOUT soit lié : chacun allait à son plafond de 20 s pour un programme que ni le menu ni le départ ne
+   dessinent (il ne sert qu'aux fondus de ciel d'une carte à l'autre, à l'atelier et à l'étal). Sur l'ordinateur, désormais :
+   · le dôme naît avec le ciel du menu (`netN`), qui n'est donc plus refait par la chauffe ; les deux programmes du ciel de Jade au téléphone (`jdB`, `jdN`) ne sont plus fabriqués : l'ordinateur dessine `jd` ;
+   · `plein` est lancé UNE fois, quand le film part (`cielPleinLance`, introPartir), derrière tout le reste, et personne ne l'attend : il se lie à côté, puis se dessine une fois hors écran, au menu ;
+   · un fondu qui le demande avant qu'il soit lié montre le ciel de la carte la plus présente (une coupe au lieu d'un fondu) : jamais un écran figé.
+   Même image dès qu'il est lié. Sans KHR_parallel_shader_compile (on ne peut pas demander « est-il lié ? » sans attendre) : comme avant. `?sans=cielapres` : comme avant. `?cielretard=S` (banc) : tenu pour non lié pendant S secondes. `dbgChargeOrdi().ciel`. */
+function cielApres(){ /* (lierDemarrage, avant le 1er compile) */
+  if(CIELP.on&&!LIER.X)CIELP.on=false;
+  if(CIELP.on)skyDome.material=skyDome.userData.ciel.netN;}
+function cielPleinLance(){
+  const X=CIELP;if(!X.on||X.etat)return;
+  const b=cielCible(8,8,true),cible=renderer.getRenderTarget(),sc=new THREE.Scene(),m=skyDome.userData.ciel.plein;sc.add(new THREE.Mesh(skyDome.geometry,m));
+  try{renderer.setRenderTarget(b);compileDoux(sc,camera);}catch(e){console.warn('cielPleinLance',e);}finally{renderer.setRenderTarget(cible);b.dispose();}
+  const p=X.p=renderer.properties.get(m).currentProgram;if(!p)return; /* (en course, le budget de naissances l'a remis à plus tard) */
+  const i=LIER.att.indexOf(p);if(i>=0){LIER.att.splice(i,1);LIER.n--;} /* hors des attendus : ni la boule, ni le JOUER ne le regardent */
+  X.etat=1;X.tL=performance.now();X.it=setInterval(cielPleinSuit,500);}
+function cielPleinPret(){ /* est-il lié ? Une question sans attente, cinq fois par seconde au plus ; jamais lancé, il l'est ici */
+  const X=CIELP;if(X.etat===2)return true;
+  if(!X.etat){cielPleinLance();return false;}
+  const t=performance.now();if(t-X.tQ<200||t<X.retard)return false;X.tQ=t;let ok=true;
+  try{ok=renderer.getContext().getProgramParameter(X.p.program,LIER.X.COMPLETION_STATUS_KHR);}catch(e){}
+  if(ok===false)return false;
+  X.etat=2;X.tP=t;X.p.__ccAtt=0;return true;}
+function cielPleinSuit(){ /* au menu, une fois lié : son 1er dessin, hors écran (la puce y fabrique son état), pas dans le fondu qui le demandera */
+  const X=CIELP;if(window.__introCouvre||!cielPleinPret())return;
+  clearInterval(X.it);X.it=0;try{if(window.__ccNote)window.__ccNote('ciel','complet lié en '+(Math.round((X.tP-X.tL)/100)/10)+' s, prêt à '+(Math.round(X.tP/100)/10)+' s · '+X.coupes+' images sans lui');}catch(e){}
+  if(started&&!gameOver)return;
+  const b=cielCible(8,8,true),cible=renderer.getRenderTarget(),sc=new THREE.Scene(),me=new THREE.Mesh(skyDome.geometry,skyDome.userData.ciel.plein);me.frustumCulled=false;sc.add(me);
+  try{renderer.setRenderTarget(b);renderer.render(sc,camera);}catch(e){console.warn('cielPleinSuit',e);}finally{renderer.setRenderTarget(cible);b.dispose();}}
+function cielListe(q){ /* les matières de la chauffe : 0 les passes lisses, 1 les passes nettes */
+  if(!CIELP.on)return q?['netN','netV','plein','cy','jd','jdN']:['basN','basV','jdB'];
+  const t=JADE_CIEL_F<1;return q?(t?['netV','cy','jd','jdN']:['netV','cy','jd']):(t?['basN','basV','jdB']:['basN','basV']);}
 function cielChauffeLance(){ if(!CIEL2.on||CIEL2.ch)return; try{
   const C=skyDome.userData.ciel,a=cielCible(8,8,false),b=cielCible(8,8,true),cible=renderer.getRenderTarget(),t0=skyU.uBasTex.value;
   const fait=function(ks,rt){const sc=new THREE.Scene(),ms=[];ks.forEach(function(k){const m=new THREE.Mesh(skyDome.geometry,C[k]);m.frustumCulled=false;sc.add(m);ms.push(m);});
     skyU.uBasTex.value=a.texture;renderer.setRenderTarget(rt);compileDoux(sc,camera);return {sc:sc,rt:rt,ks:ks};};
-  CIEL2.ch=[fait(['basN','basV','jdB'],a),fait(['netN','netV','plein','cy','jd','jdN'],b)];CIEL2.ch.a=a;CIEL2.ch.b=b;
+  CIEL2.ch=[fait(cielListe(0),a),fait(cielListe(1),b)];CIEL2.ch.a=a;CIEL2.ch.b=b;
   renderer.setRenderTarget(cible);skyU.uBasTex.value=t0;
 }catch(e){console.warn('cielChauffeLance',e);CIEL2.ch=null;} }
 function cielChauffe(){ if(!CIEL2.on)return; if(CIEL2.chFait){try{if(CIEL2.ch){CIEL2.ch.a.dispose();CIEL2.ch.b.dispose();}}catch(e){}CIEL2.ch=null;return;} /* (2026-12-13, LE FILM DESSINE LE RESTE) à froid, le film les a déjà dessinées une à une (froidCiel, interface/vignette-moteur.js) */ try{
   const C=skyDome.userData.ciel,a=CIEL2.ch?CIEL2.ch.a:cielCible(8,8,false),b=CIEL2.ch?CIEL2.ch.b:cielCible(8,8,true),sc=new THREE.Scene(),me=new THREE.Mesh(skyDome.geometry,C.plein);
   me.frustumCulled=false;sc.add(me);const cible=renderer.getRenderTarget(),t0=skyU.uBasTex.value;skyU.uBasTex.value=a.texture;
-  renderer.setRenderTarget(a);for(const k of ['basN','basV','jdB']){me.material=C[k];renderer.render(sc,camera);}
-  renderer.setRenderTarget(b);for(const k of ['netN','netV','plein','cy','jd','jdN']){me.material=C[k];renderer.render(sc,camera);}
+  renderer.setRenderTarget(a);for(const k of cielListe(0)){me.material=C[k];renderer.render(sc,camera);}
+  renderer.setRenderTarget(b);for(const k of cielListe(1)){me.material=C[k];renderer.render(sc,camera);}
   renderer.setRenderTarget(cible);skyU.uBasTex.value=t0;a.dispose();b.dispose();CIEL2.ch=null; // (les matières restent : leurs programmes vivent)
 }catch(e){console.warn('cielChauffe',e);} }
 {const ob=scene.onBeforeRender;scene.onBeforeRender=function(r9,s9,cam,rt9){ob.call(this,r9,s9,cam,rt9);cielDeuxTemps(r9,cam);};} // ⚠ CHAÎNÉ (pisteLoin passe d'abord)
@@ -105876,15 +105995,15 @@ const FILMW=(function(){
      DESSINÉ au moins 3 images depuis l'appui (`window.__imagesJeu`, voir boucle-6-hud.js) ; plafond 15 → 26 s (la liaison s'arrête à 20 s). */
   let imgBase=0;
   function ouvreQuandPret(){
-    let prev=performance.now(),calmes=0,tenu=false,tTenu=0;imgBase=window.__imagesJeu|0;
+    let prev=performance.now(),calmes=0,tenu=false,tTenu=0;imgBase=window.__imagesJeu|0;CHO.T.der=0;
     (function pas(now){
       if(fini||doux)return;
-      const d=now-prev;prev=now;calmes=(d<100&&(INTRO_AP||(window.__imagesJeu|0)-imgBase>=3))?calmes+1:0;
+      const d=now-prev-CHO.T.der;prev=now;calmes=(d<100&&(INTRO_AP||(window.__imagesJeu|0)-imgBase>=3))?calmes+1:0; /* (2026-12-24) CHO.T.der : la tranche de chargement que l'ordinateur vient de faire ici (0 ailleurs) */
       const s=(now-tLance)/1000-latV-tapT;
       if(!tenu&&s<PRES_FIN-.7){requestAnimationFrame(pas);return;} /* le texte ne commence à s'éteindre qu'à PRES_FIN − 0,7 : c'est là qu'on décide */
-      if(CHO.tenu&&!PAQ.on&&calmes<25){ /* (2026-12-24, l'ordinateur) le jeu ne calcule rien sous le film : attendre le calme ne servait à rien sur un PC lent. Ce qui reste de la chauffe se fait ici, puis le menu s'ouvre — voir tenuFilm (moteur/charge-ordi.js) */
+      if(CHO.tenu&&!PAQ.on&&(tTenu||calmes<25)){ /* (2026-12-24, l'ordinateur) le jeu ne calcule rien sous le film : attendre le calme ne servait à rien sur un PC lent. Ce qui reste de la chauffe avance ici, puis le menu s'ouvre : plus rien à faire, 25 images calmes, ou TENU_MAX — voir tenuFilm (moteur/charge-ordi.js) */
         if(!tTenu)tTenu=performance.now();
-        if(tenuFilm(tTenu)){if(!tenu){tenu=true;tenuJeu=true;presFin=1e9;}requestAnimationFrame(pas);return;}
+        if(tenuFilm(tTenu,calmes)){if(!tenu){tenu=true;tenuJeu=true;presFin=1e9;}requestAnimationFrame(pas);return;}
         if(!tenu){setTimeout(fonduDoux,Math.max(0,(PRES_FIN-s)*1000+80));return;}
         presFin=s+.7;setTimeout(fonduDoux,780);return;}
       if(!tenu){
@@ -106171,7 +106290,7 @@ const FILMW=(function(){
     if(!noir&&(a-now>FILM_MS+6||FC.long)){const lg9=FC.long;FC.long=0;
       if((attend||avant)&&lg9&&FC.dernD>50){FC.sautees++;return;} /* un pas indécoupable vient de déborder de loin : cette image-ci reste libre, la boule tourne */
       if(!(attend||avant||(FILM_FAIM&&a-(FC.dernT||tLance)>FAIM_TROU))){FC.sautees++;return;}FC.faim=(FC.faim|0)+1;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
-    FILM_TR.fin=performance.now()+ms;try{froidFait(function(){prebTick(now);});}catch(x){}finally{FILM_TR.fin=0;}
+    FILM_TR.fin=performance.now()+ms;try{filmPiste(now);}catch(x){}finally{FILM_TR.fin=0;}
     const d=performance.now()-a;FC.dernT=a+d;FC.dernD=d;
     if(d>ms+6&&FC.longs.length<16)FC.longs.push([+tf.toFixed(2),Math.round(d),filmPhase()]); /* (3e passe) les tranches qui débordent : quand, combien, dans quelle phase du départ d'avance (dbgIntro.film().longs) */
     if(noir){FC.nN++;FC.msN+=d;}else{FC.n++;FC.ms+=d;if(d>FC.pire)FC.pire=d;if(d>ms+6)FC.long=1;FC.h[d<8?0:d<12?1:d<20?2:d<34?3:4]++;}
@@ -106240,7 +106359,7 @@ const FILMW=(function(){
       window.__ccNote('chargement',ligneTient(['mode '+INTRO_AP+(manque?' · PLAFOND '+Math.round((PAQ.on&&manque==='lier'?paqPlafond():INTRO_PLAFOND)/1000)+' s, manque « '+manque+' »':'')+' · prêt en '+(Math.round(t/100)/10)+' s : lier '+(LIER.msDem|0)+' ms, chauffe '+(CHAUFFE_R.ms|0)+' ms, photos '+((typeof PHQ!=='undefined'&&PHQ.q)?PHQ.q.length:'-')+' restantes, étapes '+(CHARGEMENT.ms.length),touchRetenu?'toucher retenu':''].concat(introDetail())));}catch(x){}
   }
   function introPartir(manque){
-    if(lance||fini||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */try{paqFilmPart();}catch(e){}window.__ccFilmPart=true;introNote(manque);try{guichetNoteProg('prêt');}catch(e){} /* (2026-12-15, lot C) la ligne « programmes » : nés, envoyés, en file, par demandeur (rendu/guichet-puce.js) */ /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
+    if(lance||fini||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */try{paqFilmPart();}catch(e){}try{cielPleinLance();}catch(e){} /* (2026-12-24) le ciel complet, derrière tout le reste : voir cielApres (rendu/ciel2.js) */ window.__ccFilmPart=true;introNote(manque);try{guichetNoteProg('prêt');}catch(e){} /* (2026-12-15, lot C) la ligne « programmes » : nés, envoyés, en file, par demandeur (rendu/guichet-puce.js) */ /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
     if(CHARGE_ORDI&&sansGesteSon()){try{gomAvance(48000);}catch(e){}}else try{ouvrir();}catch(e){} /* (2026-12-14) sur l'ordinateur, personne n'a encore cliqué : le son attend le clic sur la boule (tapBoule), sinon Chrome le fait naître endormi et l'écrit dans la console */ /* le son du jeu (initAudio) se prépare ICI, sous le serpent : plus au toucher */
     if(FILM_CH&&FILM_BANQUE){try{if(window.CCSON&&window.CCSON.filmDebut)FC.banque=window.CCSON.filmDebut()?1:0;}catch(e){}} /* (2026-11-15, LE FILM CHARGE LE RESTE) la 2e banque de sons : son fichier est LU ici (l'arrêt d'avant-film, sous le serpent : rien d'autre ne travaille), le film n'aura qu'à relever ses sons, par tranches */
     /* LE JEU SE TAIT UN INSTANT AVANT LE FILM : sa boucle (donc ses rendus 3D, mis en file au processeur graphique) s'arrête INTRO_DRAIN ms avant que le film ne dessine sa 1re image — mesuré sur le Mac ×4 :
@@ -116641,7 +116760,7 @@ try{bienvGuette();}catch(e){} // (2026-10-16) LA QUESTION DE BIENVENUE guette l'
 try{achatsDemarre();}catch(e){} // (2026-11-07, achats App Store) dans l'app : les achats reçus, les prix d'Apple, la synchro des achats déjà faits (voir achatsDemarre) ; sur le web : rien
 addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault();}); /* (2026-11-07, finition) sous Firefox sur l'ordi, `-webkit-user-drag:none` est ignoré : les photos de vitrine se laissaient glisser en fantôme à la souris */
 requestAnimationFrame(loop);
-if(CHARGE_ORDI){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sonVeille();pompe();});else{sonVeille();pompe();}} /* (2026-12-24) l'ordinateur : les tranches du chargement s'enchaînent sans attendre l'image — voir moteur/charge-ordi.js */
+if(CHARGE_ORDI){try{toilesCharge();vifCharge();carteCharge();}catch(e){console.warn('charge-ordi',e);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sonVeille();voileFige();pompe();});else{sonVeille();voileFige();pompe();}} /* (2026-12-24) l'ordinateur : les tranches du chargement s'enchaînent sans attendre l'image — voir moteur/charge-ordi.js */
 })();
 </script>
 </body>

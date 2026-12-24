@@ -19,9 +19,10 @@
    L'ordinateur n'est pas touché, même lent (ni l'enveloppe, ni la file : GUI.on est faux, les fonctions du contexte restent celles du navigateur ; voir TEL_PUCE). Sans KHR_parallel_shader_compile : rien non plus.
    `?sans=guichet` : comme avant. `?guichet=N` : N programmes en vol (1 à 8). `dbgGuichet()` : l'état. La boîte noire : ligne « guichet ». */
 /* (TEL_PUCE : le vrai téléphone, ou l'ordinateur qui le joue pour un banc — défini dans rendu/palier-appareil.js, avec la relance douce) */
-const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
-  K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
-  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
+const PAQ_ORDI=CHARGE_ORDI&&!TEL_PUCE&&/[?&]avec=([^&]*,)?menudabord(,|&|$)/.test(location.search); /* (2026-12-24) l'ordinateur prend les paquets du téléphone — voir LES PAQUETS À L'ORDINATEUR, moteur/charge-ordi.js */
+const GUI={on:(TEL_PUCE||PAQ_ORDI)&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
+  K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:PAQ_ORDI?8:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
+  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:PAQ_ORDI?40:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
   n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
@@ -88,7 +89,7 @@ const GUI_KFIXE=/[?&]guichet=\d\b/.test(location.search);
 function guichetK(){return GUI_KFIXE||!GUI.appris&&GUI.ms>=80?GUI.K:GUI.ms<50?Math.max(GUI.K,4):GUI.ms<80?Math.max(GUI.K,3):GUI.K;}
 function guichetPause(ms){GUI.pause=Math.max(GUI.pause,performance.now()+ms);guichetVeille();return !GUI.vol.length;} /* le guichet n'envoie plus rien pendant `ms` : ce qui est en vol finit, puis la puce est au repos — pour une LECTURE DE PIXELS (une photo : readPixels attend elle aussi la file de la puce ; MESURÉ au banc : 564 ms dans readRenderTargetPixels avec 2 programmes en vol). Rend vrai si plus rien n'est en vol */
 function guichetPompe(now){ /* envoyer ce qui attend, GUI.K en vol au plus — jamais tant qu'il reste une première lecture à faire (elle se fait la puce au repos) */
-  if(GUI.lire.length||now<GUI.pause)return;
+  if((GUI.lire.length&&!PAQ_ORDI)||now<GUI.pause)return; /* (2026-12-24) l'ordinateur compile à côté : une lecture n'y attend pas ce qui est en vol */
   let C=null;const rm=guichetRangMax(now),K=guichetK();
   while(GUI.vol.length<K&&GUI.file.length){let i=0,e9=-1;
     if(GUI.essD&&!GUI.ouvert)for(let k=0;k<GUI.file.length;k++){const q9=GUI.file[k].q;if(q9==='passes'||q9==='menu'){e9=k;break;}} /* (2026-12-16, lot H) avant le menu, l'INDISPENSABLE d'abord (guichetEssentiel) : sans cela, ce qu'une vraie image fait passer devant (guichetDevant : les nuages, les fruits) partait avant les passes et la caisse — MESURÉ au banc à 1 s par programme : le dernier indispensable était lié le dernier */
@@ -171,7 +172,7 @@ function guichetTic(){ /* (à chaque image de la boucle, et par sa propre veille
     if(GUI.vol.length)GUI.vol[0].t0=Math.max(GUI.vol[0].t0,Math.min(n2,x.t0+GUI.ms)); /* le suivant n'a commencé qu'à la fin de celui-ci (file unique) */
     if(d>4)break;}
   /* 2. la première lecture de ce qui est fini, la puce au repos : une par passage (12 ms de lectures rapides au plus) */
-  if(!GUI.vol.length&&GUI.lire.length&&!(douce&&performance.now()<GUI.tQ)){const a=performance.now();GUI.qDu=false;do{guichetLit(GUI.lire.shift());}while(GUI.lire.length&&performance.now()-a<12);} /* (lot J) pas de lecture non plus pendant un recul */
+  if((PAQ_ORDI||!GUI.vol.length)&&GUI.lire.length&&!(douce&&performance.now()<GUI.tQ)){const a=performance.now();GUI.qDu=false;do{guichetLit(GUI.lire.shift());}while(GUI.lire.length&&performance.now()-a<12);} /* (lot J) pas de lecture non plus pendant un recul */
   /* 3. les suivants */
   guichetPompe(performance.now());
   if(guichetRepos()){GUI.tTic=-1e9;GUI.qDu=false;if(GUI.n>GUI.note+8)guichetNote();}}

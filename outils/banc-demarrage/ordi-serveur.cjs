@@ -16,7 +16,7 @@ function sert(dir, port, o = {}) {
   /* le tuyau : une file commune, des paquets de 16 Ko servis à tour de rôle entre les réponses en cours (ce que fait HTTP/2 sans priorité) ; o.ordre = 1 : la première demandée d'abord */
   const file = []; let actif = false, libre = 0;
   const pompe = () => { if (actif) return; actif = true; const tour = () => { let e; while (file.length && file[0].mort) file.shift(); if (!file.length) { actif = false; return; } e = file.shift();
-      const n = Math.min(16384, e.b.length - e.i); e.rs.write(e.b.subarray(e.i, e.i + n)); e.i += n; const t = Date.now(); libre = Math.max(libre, t) + n / debit;
+      const n = Math.min(16384, e.b.length - e.i); e.rs.write(e.b.subarray(e.i, e.i + n)); e.i += n; const t = Date.now(); libre = Math.max(libre, t - 60) + n / debit; /* (60 ms de retard rattrapé : les minuteurs de Windows tombent toutes les 15 ms, un paquet de 16 Ko en vaut 6,5 à 20 Mbit/s ; sans rattrapage le tuyau ne donnait que ~8 Mbit/s) */
       if (e.i >= e.b.length) { e.rs.end(); e.j.fin = Date.now(); } else if (o.ordre) file.unshift(e); else file.push(e); const d = libre - Date.now(); if (d > 1) setTimeout(tour, d); else setImmediate(tour); }; tour(); };
   const envoie = (rs, b, j) => { if (!debit) { rs.end(b, () => { j.fin = Date.now(); }); return; } const e = { rs, b, j, i: 0 }; rs.on('close', () => { e.mort = true; }); file.push(e); pompe(); };
   const s = http.createServer((rq, rs) => { let p = decodeURIComponent(rq.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(dir, o.source ? p.replace(/^\/jouer\//, '/VERSION PRINCIPALE/') : p);

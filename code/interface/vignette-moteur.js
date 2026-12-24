@@ -554,7 +554,7 @@ function lierPasses(){ /* les matières des passes de l'image (bloom, ACES…), 
   geo.dispose();}
 function lierDemarrage(now){ /* (loop) vrai : cette image ne dessine pas, les programmes de la 1re image se lient encore */
   if(LIER.dem===2)return false;
-  if(LIER.dem===0){LIER.dem=1;lierInit();if(!LIER.X){LIER.dem=2;cielChauffe();return false;}
+  if(LIER.dem===0){LIER.dem=1;lierInit();cielApres();if(!LIER.X){LIER.dem=2;cielChauffe();return false;}
     LIER.t0=performance.now();
     if(PAQ.on){ /* (2026-12-14, LES PAQUETS) le paquet « menu » : les passes de l'image et la caisse (l'écran titre ne s'ouvre pas sans elle : audit P7), lancées ici ; le reste naît AU DESSIN des vraies images du menu,
          en doux (froidRendu) — donc seulement ce que le menu dessine vraiment : ni le caché, ni le hors-champ, ni ce que la première mise à jour de la boucle cache aussitôt */
@@ -664,6 +664,7 @@ const ORDI_ATT=CHARGE_ORDI&&!/[?&]sans=([^&]*,)?ordiattente(,|&|$)/.test(locatio
 function ordiAttente(lim){
   while(performance.now()<lim){
     if(!JADE.geos&&!GAB_FOND.fini){const f9=CHAUFFE_R.fait,n9=GAB_FOND.n;CHAUFFE_R.fait=true;try{jadeGabFond();}catch(e){}finally{CHAUFFE_R.fait=f9;}if(GAB_FOND.n===n9&&!lierPret()){break;}}
+    else if(CHO.pompe)return lierPret(); /* (2026-12-24, LA POMPE) elle redemande 4 ms plus tard : attendre ici en boucle volait le processeur à la compilation */
     else{const t9=performance.now();while(performance.now()-t9<1.5);} /* plus rien à calculer : la puce n'est pas harcelée */
     if(lierPret())return true;}
   return false;}
@@ -774,7 +775,7 @@ function paqMenuPret(){return PAQ.stable>=2&&lierPretRang(0);} /* (introPrete) l
 function paqChauffeTour(){ /* (engChauffe) vrai : une étape de chauffe peut tourner à cette image */
   const t=performance.now();
   if((!CHAUFFE_R.tMenu&&!!document.getElementById('splash'))||denseActif())return false; /* le menu n'est pas encore là : ni sous le serpent, ni pendant le film — (lot 8, filet) sans cc:revele mais le voile d'accueil retiré : le menu est là */
-  if(t-PAQ.tPas<PAQ_PAS)return false; /* une étape toutes les 100 ms au plus (chacune bâtit ses objets : du calcul) */
+  if(!CHO.dense&&t-PAQ.tPas<PAQ_PAS)return false; /* une étape toutes les 100 ms au plus (chacune bâtit ses objets : du calcul) */
   if(PAQ.course&&t-GUI.tTouche<GUI_REPOS)return false; /* le reste : au repos seulement */
   PAQ.tPas=t;PAQ.pas++;return true;}
 function paqOrdre(n){ /* l'ordre des étapes de chauffeDivers sous les paquets : d'abord ce que la première course demande (CHAUFFE_PAQ), puis le reste, dans l'ordre d'avant */
@@ -1110,8 +1111,8 @@ function photoInvVu(){try{const e=document.getElementById('gInv');return !!(e&&e
 window.__ccCharge=function(){return CHARGEMENT.fini;};window.__ccChargeTout=chargementTout;window.dbgChargement=function(){return {on:CHARGEMENT.on,fini:CHARGEMENT.fini,reste:CHARGEMENT.E.map(function(e){return e[0];}),ms:CHARGEMENT.ms};};
 /* (2026-12-24, chargement de l'ordinateur) UN PROGRAMME LIÉ LE RESTE. chauffeRendu redemandait à la puce, à chaque étape de chauffe, l'état de TOUS les programmes de la scène (~150). Chrome ne répond sans
    attendre que pour les derniers liés ; pour les autres, la question fait la queue derrière tout ce que la puce a à faire : 2,2 s au menu, 1,3 s sous le serpent (MESURÉ, PC chargé). La réponse « lié » est
-   gardée sur le programme (`__ccLie`) : elle ne change jamais. `?sans=dejalie` : tout redemander, comme avant. */
-const DEJA_LIE=!/[?&]sans=([^&]*,)?dejalie(,|&|$)/.test(location.search);
+   gardée sur le programme (`__ccLie`) : elle ne change jamais. L'ordinateur seulement (au téléphone, le guichet répond déjà sans rien demander). `?sans=dejalie` : tout redemander, comme avant. */
+const DEJA_LIE=CHARGE_ORDI&&!/[?&]sans=([^&]*,)?dejalie(,|&|$)/.test(location.search);
 function chauffeRendu(que){ try{ // `que` (chasse aux gels) : ne dessiner QUE ces sous-arbres, sous l'éclairage de la scène (l'atelier, au menu)
   if(!CHAUFFE_R.rt){const t9=(composer&&composer.renderTarget1)?composer.renderTarget1.texture.type:THREE.UnsignedByteType;
     CHAUFFE_R.rt=new THREE.WebGLRenderTarget(8,8,{format:THREE.RGBAFormat,type:t9,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});}
