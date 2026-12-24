@@ -12,8 +12,9 @@ const { portLibre, tueChrome, CDP, dormir } = require('../banc-trainees/cdp.cjs'
 const A = {}; for (let i = 2; i < process.argv.length; i += 2) A[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const RAC = path.resolve(__dirname, '..', '..'), DIR = path.resolve(A.dir || path.join(RAC, '.vercel-static')), OUT = path.resolve(A.out || 'ordi.json');
 const W = +(A.w || 2560), H = +(A.h || 1350), DSF = +(A.dsf || 1.5), MENU = +(A.menu || 8), COURSE = +(A.course || 30), CPU = +(A.cpu || 1), SEUIL = +(A.seuil || 40);
-const P_HTTP = +(A.http || 9871), P_CDP = +(A.cdp || 9872), VERROU = 'C:/code/verrou-banc-chrome';
-const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const P_HTTP = +(A.http || 9871), P_CDP = +(A.cdp || 9872), WIN = process.platform === 'win32', VERROU = WIN ? 'C:/code/verrou-banc-chrome' : path.join(os.tmpdir(), 'verrou-ordi-' + P_CDP); /* (2026-12-24) Mac : le verrou commun est ~/cash-car/verrou-banc.sh, pris par l'appelant */
+const CHROME = process.env.CHROME || (WIN ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
+const RESEAU = A.reseau ? A.reseau.split(',').map(Number) : null; /* (2026-12-24) --reseau Mbit/s,latence ms : la connexion du joueur, simulée (sans : le disque local) */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 /* servi comme Vercel : mêmes en-têtes de cache (vercel.json), ETag et 304, compressé */
 const gz = {};
@@ -33,18 +34,20 @@ const AVANT = `(function(){try{if(!localStorage.cashcarSave)localStorage.setItem
   for (let i = 0; fs.existsSync(VERROU); i++) { if (i > 240) throw new Error('verrou pris'); await dormir(5000); } fs.mkdirSync(VERROU);
   let ch, srv, c; const libere = () => { try { c && c.close(); } catch (e) {} try { ch && tueChrome(ch); } catch (e) {} try { srv && srv.close(); } catch (e) {} try { fs.rmdirSync(VERROU); } catch (e) {} };
   process.on('SIGINT', () => { libere(); process.exit(1); }); setTimeout(() => { console.log('délai'); libere(); process.exit(2); }, 360000).unref();
-  const R = { url: A.url || 'copie locale', profil: A.profil || 'neuf', q: A.q || '', err: [], http: [] };
+  const R = { url: A.url || 'copie locale', profil: A.profil || 'neuf', q: A.q || '', err: [], http: [] }, RES = {};
   try {
     for (const p of [P_HTTP, P_CDP]) { for (let i = 0; i < 30 && !portLibre(p); i++) await dormir(1000); if (!portLibre(p)) throw new Error('port occupé ' + p); }
     if (!A.url) srv = await sert(A.source ? RAC : DIR, P_HTTP);
     const NEUF = !A.profil || A.profil === 'neuf', prof = NEUF ? fs.mkdtempSync(path.join(os.tmpdir(), 'cc-ordi-')) : path.join(os.tmpdir(), 'cc-ordi-' + A.profil); fs.mkdirSync(prof, { recursive: true });
-    ch = cp.spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + P_CDP, '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check', `--window-size=${W},${H}`, '--force-device-scale-factor=' + DSF, '--mute-audio', '--enable-precise-memory-info', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', 'about:blank'], { stdio: 'ignore' });
+    ch = cp.spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + P_CDP, '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check', `--window-size=${W},${H}`, '--force-device-scale-factor=' + DSF, '--mute-audio', '--enable-precise-memory-info', ...(WIN ? ['--use-angle=d3d11'] : ['--use-angle=metal']), '--ignore-gpu-blocklist', '--enable-gpu-rasterization', 'about:blank'], { stdio: 'ignore', detached: !WIN });
     let pg; for (let i = 0; i < 200 && !pg; i++) { await dormir(300); try { pg = (await (await fetch(`http://127.0.0.1:${P_CDP}/json`)).json()).find(x => x.type === 'page'); } catch (e) {} }
     c = new CDP(pg.webSocketDebuggerUrl); await c.ok; const ev = []; let fini;
     c.ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.method === 'Tracing.dataCollected') { for (const x of m.params.value) ev.push(x); } else if (m.method === 'Tracing.tracingComplete') fini && fini();
       else if (m.method === 'Runtime.exceptionThrown') R.err.push(((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text).slice(0, 300));
+      else if (m.method === 'Network.requestWillBeSent') RES[m.params.requestId] = { u: m.params.request.url.split('/').pop().slice(0, 60), t: m.params.timestamp };
+      else if (m.method === 'Network.loadingFinished' && RES[m.params.requestId]) { const x = RES[m.params.requestId]; x.fin = m.params.timestamp; x.o = m.params.encodedDataLength; }
       else if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) R.http.push(m.params.response.status + ' ' + m.params.response.url); });
-    await c.send('Runtime.enable'); await c.send('Page.enable'); await c.send('Network.enable'); if (CPU > 1) await c.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+    await c.send('Runtime.enable'); await c.send('Page.enable'); await c.send('Network.enable'); if (RESEAU) await c.send('Network.emulateNetworkConditions', { offline: false, latency: RESEAU[1] || 0, downloadThroughput: RESEAU[0] * 125000, uploadThroughput: RESEAU[0] * 125000 }); if (CPU > 1) await c.send('Emulation.setCPUThrottlingRate', { rate: CPU });
     await c.send('Page.addScriptToEvaluateOnNewDocument', { source: AVANT });
     const J = e => c.ev(`(function(){var f=document.getElementById('colonne');var w=f?f.contentWindow:window;return w.eval(${JSON.stringify(e)});})()`, 60000).catch(() => null);
     const clic = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await c.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); };
@@ -60,7 +63,7 @@ const AVANT = `(function(){try{if(!localStorage.cashcarSave)localStorage.setItem
     for (let i = 0; i < 300; i++) { await dormir(100); if (await J('!!(dbgState().started&&dbgState().running)')) break; } await J("performance.mark('cc:course');try{dbgImmortel(true)}catch(e){};try{dbgAuto(true,0)}catch(e){}");
     await dormir(COURSE * 1000); await photo('course'); R.etat = await J('(function(){var s=dbgState();return {started:s.started,running:s.running,gameOver:s.gameOver,km:s.kmh,tas:Math.round(performance.memory.usedJSHeapSize/1048576)}})()'); R.notesFin = JSON.parse(await J('JSON.stringify(__BD.notes)') || '[]').slice(R.notes.length);
     const ok = new Promise(r => fini = r); await c.send('Tracing.end'); await Promise.race([ok, dormir(90000)]);
-    if (A.trace) fs.writeFileSync(A.trace, JSON.stringify(ev)); Object.assign(R, analyse(ev)); fs.writeFileSync(OUT, JSON.stringify(R, null, 1)); affiche(R);
+    if (A.trace) fs.writeFileSync(A.trace, JSON.stringify(ev)); Object.assign(R, analyse(ev)); { const l = Object.values(RES).filter(x => x.fin), t9 = Math.min(...Object.values(RES).map(x => x.t)); R.reseau = l.map(x => [Math.round((x.t - t9) * 1000), Math.round((x.fin - t9) * 1000), Math.round(x.o / 1024), x.u]).sort((a, b) => a[0] - b[0]); R.ko = Math.round(l.reduce((s, x) => s + x.o, 0) / 1024); } fs.writeFileSync(OUT, JSON.stringify(R, null, 1)); affiche(R);
     if (NEUF) { tueChrome(ch); ch = null; await dormir(800); try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) {} }
   } catch (e) { try { fs.writeFileSync(OUT.replace(/\.json$/, '-echec.json'), JSON.stringify(R)); } catch (_) {} console.log('ÉCHEC', e.message, R.err.slice(0, 3)); process.exitCode = 1; } finally { libere(); setTimeout(() => process.exit(), 300); }
 })();
