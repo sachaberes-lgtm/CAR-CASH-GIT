@@ -197,6 +197,13 @@ window.dbgCanyonVoute=function(k,a,c){ /* c : le numéro du tube (la phrase du m
   const VL=CY.vouT||[],V=VL[Math.max(0,Math.min(VL.length-1,c|0))];if(!V)return {vou:CY.vou||null,tube:false};
   const F9={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},mid=(V.s0+V.s1)/2,q=new THREE.Vector3();
   const pt=(s9,lat,up)=>{frameAt(s9,F9);return q.copy(F9.p).addScaledVector(F9.b,lat).addScaledVector(F9.n,up).clone();};
+  if(k==='point'){ /* (25/12/2026, banc) a = [x,y,z] : où est ce point du monde par rapport au tube, et le relief exact à cet endroit */
+    const w9=new THREE.Vector3(a[0],a[1],a[2]);let b9=1e9,o9=null;for(let s8=0;s8<L;s8+=4){frameAt(s8,F9);const d9=w9.distanceTo(F9.p);if(d9<b9){b9=d9;const e9=w9.clone().sub(F9.p);o9={s:s8,d:Math.round(d9),lat:+e9.dot(F9.b).toFixed(1),up:+e9.dot(F9.n).toFixed(1),av:+e9.dot(F9.t).toFixed(1),ny:+F9.n.y.toFixed(2)};}}
+    const S=CY.S,i9=Math.round(o9.s/S.ds);o9.G=+cyVouG(o9.lat,o9.up).toFixed(2);o9.relief=+(cyHauteur(w9.x,w9.z)-w9.y).toFixed(1);o9.wF=+S.wF[i9].toFixed(1);o9.fond=+(S.y[i9]-S.F[i9]).toFixed(0);o9.bordH=+(S.R[i9]-S.y[i9]).toFixed(0);return o9;}
+  if(k==='roche'){ /* (25/12/2026, banc) le relief dans le creux : 48 rayons tous les 8 m, jusqu'au bord + 5 m (la paroi du tube ondule de 0 à 4 m vers l'extérieur) ; `pire` = de combien il entre, `ou` = où — 0 point attendu */
+    let n9=0,pire=0;const ou={};for(let s8=V.s0+4;s8<V.s1-4;s8+=8)for(let a8=0;a8<48;a8++){const c9=Math.cos(a8*.1309),d9=Math.sin(a8*.1309),m9=1/Math.pow(Math.pow(Math.abs(c9),CY_VOU.p)+Math.pow(Math.abs(d9),CY_VOU.p),1/CY_VOU.p);
+      const w8=pt(s8,(CY_VOU.A+5)*m9*c9,Math.max(-1,CY_VOU.hc+(CY_VOU.B+5)*m9*d9)),h8=cyHauteur(w8.x,w8.z)-w8.y;if(h8>0){const w7=pt(s8,CY_VOU.A*m9*c9*.8,Math.max(-1,CY_VOU.hc+CY_VOU.B*m9*d9*.8)),e8=cyHauteur(w7.x,w7.z)-w7.y;n9++;if(e8>0)pire++;const z8=Math.round(s8/40)*40;ou[z8]=(ou[z8]||0)+1;}}
+    return {s0:Math.round(V.s0),s1:Math.round(V.s1),bord:n9,profond:pire,ou:ou};}
   if(k==='test'){const r={};for(const c of [['centre',0,2],['bord',26,2],['haut',0,40],['dans le mur',60,20],['sous la dalle',0,-12],['hors du tube',0,200]])r[c[0]]=cyVouteHeurt(pt(mid,c[1],c[2]),V);return r;}
   if(k==='vue'){ /* dbgCanyonVoute('vue', j) : l'œil dans la dalle, au quart j/4 du tube, regard vers l'avant — la section tourne avec le roulis, la caméra aussi */
     if(started&&!gameOver&&!paused)togglePause();const s9=V.s0+(V.s1-V.s0)*Math.max(0,Math.min(1,(a==null?2:a)/4));frameAt(s9,F9);
