@@ -145,7 +145,10 @@ document.addEventListener('keydown',function(e){if(!MVW.on)return;if(e.code==='E
    avant la fin ne fait plus rien ; seul CONTINUER ferme (voir serieWFerme).
    Il attend l'offre de seconde chance, la révélation d'une secrète et les coffres (qui, eux, l'attendent). Console : dbgSerie('ecran', n) l'ouvre sur le jour n sans rien verser. */
 const SERIEW={on:false,vu:null,t0:0,id:0,btT:0};
-function serieWAttend(){try{const f=JOUR.fin;return !!(SERIEW.on||MVW.on||(f&&f.s&&(SERIEW.vu!==f||MVW.vu!==f)&&started&&gameOver));}catch(e){return false;}}
+/* (24/12/2026) REJOUER DANS LA SECONDE QUI SUIT LA MORT perdait l'écran de la série du jour (le lot, lui, était bien versé) : la partie neuve efface JOUR.fin avant que le guetteur ne l'ouvre.
+   Le versement pas encore montré est gardé, et s'ouvre à la fin de partie suivante. */
+function serieDue(){const f=JOUR.fin;if(f&&f.s)JOUR.garde=f;const g=JOUR.garde;if(g&&SERIEW.vu===g&&MVW.vu===g)JOUR.garde=null;return f&&f.s?f:JOUR.garde;}
+function serieWAttend(){try{const f=serieDue();return !!(SERIEW.on||MVW.on||(f&&f.s&&(SERIEW.vu!==f||MVW.vu!==f)&&started&&gameOver));}catch(e){return false;}}
 /* (2026-11-11, Sacha : « cet écran est minable, rends-le plus beau, plus fun, améliore les récompenses : une voiture épique après 7 jours, plus d'argent ») L'ÉCRAN DE SÉRIE REFAIT :
    des RAYONS d'or qui tournent et des étincelles derrière ; six CARTES (J1 … J6) dont la pile de billets grossit et change de couleur (gris · bleu · orange · vert · jaune · violet), avec les
    jetons et la peinture en pastilles ; et LA CARTE DU 7e JOUR, grande, au liseré épique : la silhouette de la voiture à gagner (la même toute la semaine, SAVE.d.serieCar), « ENCORE N JOURS ».
@@ -242,7 +245,7 @@ function serieWFerme(e){const el=document.getElementById('serieW');if(!SERIEW.on
 document.addEventListener('click',function(e){const el=document.getElementById('serieW');if(!el||!SERIEW.on||!el.contains(e.target))return;e.stopPropagation();e.preventDefault();serieWFerme(e);},true);
 document.addEventListener('keydown',function(e){if(!SERIEW.on)return;if(e.code==='Enter'||e.code==='Space'||e.code==='Escape'){e.preventDefault();e.stopPropagation();serieWFerme();}},true);
 setInterval(function(){try{ // le guetteur : l'écran de mort est là, la série du jour a été versée → 0,9 s plus tard, l'écran des missions, qui enchaîne sur celui de série
-  const f=JOUR.fin;if(MVW.on||SERIEW.on||!f||!f.s||MVW.vu===f){MVW.t0=0;return;}
+  const f=serieDue();if(MVW.on||SERIEW.on||!f||!f.s||MVW.vu===f){MVW.t0=0;return;}
   if(!(started&&gameOver)||garageOn||SANDBOX||!document.querySelector('#mDead.on')||M2REV.on||ecranWipe._on||(typeof chanceAttend==='function'&&chanceAttend())||(typeof COFFRE!=='undefined'&&COFFRE.ouvert)){MVW.t0=0;return;}
   /* (2026-12-13, session VERIF MULTI MOBILE : « vérifie que le multi marche bien au téléphone ») PAS PENDANT LE SURVIVANT : éliminé à la 1re partie du jour, l'écran de
      série s'ouvrait 0,9 s après la mort, PAR-DESSUS la vue spectateur (le classement en direct et la caisse qu'on regarde mêlés aux sept cases ; vu au simulateur
