@@ -154,6 +154,12 @@ if(MC_WEBP)une("im.src='assets/ciel/mer-cumulus.png'","im.src='assets/ciel/mer-c
     for(const k of ['appId','recompense','interstitiel'])if(!A9[k]||String(A9[k]).indexOf(TEST_PUB)>=0)stopPub('admob.json : test:false (vraies pubs) mais '+k+' est vide ou celui de TEST de Google');
     if(process.env.COMPLET)stopPub('admob.json : test:false interdit dans l\'app de mesure (COMPLET=1) — elle va sur l\'iPhone de Sacha : jamais de vraies pubs');}
   une("var CC_ADMOB={recompense:''};","var CC_ADMOB="+JSON.stringify({test:A9.test,recompense:A9.recompense||'',interstitiel:A9.interstitiel||'',appareils:A9.appareilsTest||[]})+";",'régie AdMob de l\'app (admob.json)');
+  /* (2026-12-24, équipe APP) L'ÂGE DES PUBS. Rien ne disait à Google l'âge de l'app : elle pouvait montrer des pubs pour adultes (casino, rencontres, alcool) dans un jeu noté 9+, qu'Apple vient de refuser
+     pour jeu d'argent simulé (règle 2.5.18 : la pub doit convenir à la note de l'app). admob.json `agePub` = la note la plus haute permise, donnée au kit à son démarrage :
+     General (tous), ParentalGuidance (9+), Teen (13+), MatureAudience (adultes, l'avant). À accorder avec la note reçue dans App Store Connect. */
+  if(['General','ParentalGuidance','Teen','MatureAudience'].indexOf(A9.agePub)<0)stopPub('admob.json : agePub doit valoir General, ParentalGuidance, Teen ou MatureAudience');
+  une('await A.initialize(appareils.length?{initializeForTesting:test,testingDevices:appareils}:{initializeForTesting:test});',
+    "await A.initialize(Object.assign({maxAdContentRating:'"+A9.agePub+"'},appareils.length?{initializeForTesting:test,testingDevices:appareils}:{initializeForTesting:test}));",'âge des pubs (admob.json agePub)');
   const fP=path.join(ICI,'ios','App','App','Info.plist');let P9=fs.readFileSync(fP,'utf8');
   const mP=P9.match(/<key>GADApplicationIdentifier<\/key>\s*<string>([^<]*)<\/string>/);
   if(!mP)stopPub('Info.plist : la clé GADApplicationIdentifier manque (le kit de Google en a besoin au lancement)');
@@ -221,6 +227,17 @@ toutes('"LA DOLORÈS": "LA DOLORES"','"LA BRUMEUSE": "THE MISTY ONE"',1,'nom LA 
 /* (2026-11-23, Sacha : « change les noms si tu veux ») LE SPECTRE porte le nom d'un modèle Rolls-Royce en vente : LE REVENANT dans l'app (même idée de fantôme). */
 toutes("name:'LE SPECTRE'","name:'LE REVENANT'",1,'nom LE SPECTRE (CARS)');toutes('"LE SPECTRE":"THE SPECTER"','"LE REVENANT":"THE REVENANT"',1,'nom LE SPECTRE en anglais');
 toutes("'LE SPECTRE',","'LE REVENANT',",1,'nom LE SPECTRE (liste sans accents)');
+/* (2026-12-24, équipe APP — règle 5.2.1, la suite des coupes ci-dessus) CINQ PEINTURES CITAIENT UNE ŒUVRE MOT POUR MOT : Gotham (Batman), « Attrape-les tous » (Pokémon), « Ka-chow » (Cars, Disney),
+   « qui tu vas appeler ? » (S.O.S. Fantômes), Tokyo Drift (Fast & Furious). Les noms et les phrases changent dans l'app ; les dessins, l'ordre et la sauvegarde (qui garde l'identifiant) ne bougent pas. */
+toutes('NUIT DE GOTHAM','NUIT DES TOITS',3,'peinture NUIT DE GOTHAM');toutes('GOTHAM NIGHT','ROOFTOP NIGHT',2,'peinture NUIT DE GOTHAM en anglais');
+toutes(' Attrape-les tous (les virages).',' Vise bien.',2,'peinture CAPTURE');une(' Catch them all (the corners).',' Aim well.','peinture CAPTURE en anglais');
+toutes(' Ka-chow.','',3,'peinture ÉCLAIR 95');
+toutes("Quand ça devient bizarre, qui tu vas appeler ?","Quand ça devient bizarre, elle démarre toute seule.",2,'peinture ECTO');une('When things get strange, who you gonna call?','When things get strange, it starts on its own.','peinture ECTO en anglais');
+une("'TOKYO DRIFT'","'PARKING DE NUIT'",'peinture TOKYO DRIFT');une('"TOKYO DRIFT":"TOKYO DRIFT"','"PARKING DE NUIT":"MIDNIGHT CAR PARK"','peinture TOKYO DRIFT en anglais');
+/* (même jour) UN SON DE MORT S'APPELAIT minecraft.m4a. C'est un boum de synthèse fait maison (fanfare-turbo.js : « synthèse — placeholder »), mais un testeur qui ouvre le paquet lit la marque :
+   dans l'app le même fichier s'appelle boum-pixel.m4a. */
+une("{f:'minecraft.m4a',","{f:'boum-pixel.m4a',",'nom du son de mort');
+{const M9=path.join(WWW,'assets','audio','death','minecraft.m4a');if(!fs.existsSync(M9))meurt('assets/audio/death/minecraft.m4a : absent, le nom du son de mort ne peut pas être changé');fs.renameSync(M9,path.join(path.dirname(M9),'boum-pixel.m4a'));}
 /* (l'enseigne MOULIN ROUGE de la carte PARIS : retirée du jeu lui-même, coupe ôtée le 24/10) */
 /* (2026-11-11, Sacha : « enlève aussi Pop-Tart ») le CHAT POP-TART (marque Kellogg + Nyan Cat, audit Apple 5.2.1) QUITTE L'APP, pas le jeu web : `retire:1` est le mécanisme
    du jeu (caisse absente du garage, de la boutique et de l'inventaire ; remboursement des exemplaires déjà possédés). Sa traînée ARC-EN-CIEL, qui « venait avec le chat »,
@@ -276,6 +293,10 @@ une("texte:'Sélectionne le code et copie-le à la main.'","texte:'Sélectionne 
 une("'Sélectionne le code et copie-le à la main.':'Select the code and copy it by hand.'","'Sélectionne le texte et copie-le à la main.':'Select the text and copy it by hand.'",'traduction de la fenêtre de secours');
 une("{const cc9=typeof codeClasse==='function'?codeClasse(r.texte):'';if(cc9){toast(pxi('coche')+' '+TR('CODE CLASSE : PILOTE CLASSE')+' '+cc9,true);hap([20,40,20]);return;}}","",'branche du code CLASSE');
 une("{const ct9=codeTest(r.texte);if(ct9){toast(pxi('coche')+' '+TR(ct9===1?'CODE TEST : MOTEUR 15 AU DÉPART':'CODE TEST ÉTEINT'),true);hap([20,40,20]);return;}}","",'branche du code TEST');
+/* (même jour) … et les deux dernières branches, « uhd » et « cousin » : leur saisie était déjà coupée, mais « TOUT EST DÉBLOQUÉ ! » se lisait encore à côté de RESTAURER MA SAUVEGARDE. */
+{const d9="{const cu9=codeUhd(r.texte);",f9="else toast(pxi('croix')+' '+TR('SAUVEGARDE NON RECONNUE'))",i9=h.indexOf(d9),j9=h.indexOf(f9,i9);
+  if(i9<0||j9<0||j9-i9>1600||h.indexOf(d9,i9+9)>=0||!/codeCousin\(r\.texte\)/.test(h.slice(i9,j9)))meurt('branches des codes UHD et COUSIN : forme inattendue');h=h.slice(0,i9)+h.slice(j9+5);}
+une("'TOUT EST DÉBLOQUÉ !':'EVERYTHING UNLOCKED!',","",'traduction de TOUT EST DÉBLOQUÉ');
 une('"CODE TEST : MOTEUR 15 AU DÉPART":"TEST CODE: ENGINE 15 AT START","CODE TEST ÉTEINT":"TEST CODE OFF","CODE CLASSE : PILOTE CLASSE":"CLASS CODE: DRIVER CLASS",','','traductions des codes TEST et CLASSE');
 une(",'Colle un code de sauvegarde, ou un code secret.':'Paste a save code, or a secret code.'","",'traduction de ENTRER UN CODE');
 une("'CODE INCONNU':'UNKNOWN CODE',","",'traduction de CODE INCONNU');
@@ -422,14 +443,14 @@ if(process.argv.includes('--jeu-fichier')){
 /* PLUS AUCUNE MARQUE D'AUTRUI DANS LE TEXTE LIVRÉ (2026-11-05, Opus : jury IOS-11 / IOS-18) : après l'allègement, ces mots ne doivent plus
    apparaître dans aucun fichier texte de www/ (ils n'existaient plus que dans des commentaires). Un mot qui revient = l'arrêt, avec le fichier. */
 /* (les clés internes nyan, simpson, poptart restent : ce sont des identifiants de sauvegarde, jamais affichés ; le nom CHAT POP-TART est le choix de Sacha) */
-{const MARQUES=/ferrari|batman|kellogg|mcqueen|lamborghini|cybertruck|rolls-?royce/i,vus=[];
+{const MARQUES=/ferrari|batman|nuit de gotham|gotham night|kellogg|mcqueen|ka-?chow|attrape-les tous|catch them all|you gonna call|tokyo drift|pok[ée]mon|minecraft|nintendo|ghostbuster|lamborghini|cybertruck|rolls-?royce/i,vus=[];
   const f=d=>{for(const x of fs.readdirSync(d)){const p=path.join(d,x);if(fs.statSync(p).isDirectory())f(p);else if(/\.(html|js|css|json)$/i.test(x)&&!/^sons-banque/.test(x)){const t=fs.readFileSync(p,'utf8'),m=t.match(MARQUES);if(m)vus.push(path.relative(WWW,p)+' : « '+t.slice(Math.max(0,m.index-40),m.index+40).replace(/\s+/g,' ')+' »');}}};f(WWW);
   if(vus.length)meurt('marques d\'autrui dans le texte livré :\n  '+vus.join('\n  '));}
 
 /* (2026-12-24, équipe APP) LE TÉMOIN « NI CODE NI MACHINE » : les mots du refus du 21/12 (jeu d'argent simulé ; codes) ne doivent plus se lire dans AUCUN texte de www/, même dans une traduction que
    personne n'affiche. Un mot qui revient (un écran refait, une fusion) = l'arrêt, avec le fichier et la phrase. Exception : JACKPOT dans les titres de morceaux du générateur de musique (jamais affichés). */
 if(!process.env.COMPLET){const vus=[],
-  MOTS=/entrer un code|enter a code|code secret|secret code|code inconnu|unknown code|code cadeau|gift code|code promo|promo code|restaurer un code|restore a code|code de sauvegarde|save code|code test|test code|machine à sous|slot.?machine|final.?spin|tout ou rien|double or nothing|quitte ou double|casino|jackpot|blackjack|\bpoker\b|["']trèfle["']|[♠♣♥♦🎰🎲🃏]/iu,TITRES=/(^|\/)musique-(moteur\.json|trente-[^/]*)$/;
+  MOTS=/entrer un code|enter a code|code secret|secret code|code inconnu|unknown code|codes? cadeaux?|gift code|(?:saisir|saisis|tape|colle|entre) (?:un|ton|le) code|(?:type|paste|enter) (?:your|the) code|redeem|code promo|promo code|restaurer un code|restore a code|code de sauvegarde|save code|code test|test code|machines? [àa] sous|slot.?machine|final.?spin|tout ou rien|double or nothing|quitte ou double|casino|jackpot|blackjack|\bpoker\b|["']trèfle["']|[♠♣♥♦🎰🎲🃏]/iu,TITRES=/(^|\/)musique-(moteur\.json|trente-[^/]*)$/;
   const f=d=>{for(const x of fs.readdirSync(d)){const p=path.join(d,x);if(fs.statSync(p).isDirectory()){f(p);continue;}if(!/\.(html|js|css|json|txt|svg)$/i.test(x)||/^sons-banque-2/.test(x))continue;
     const r=path.relative(WWW,p).split(path.sep).join('/'),s=fs.readFileSync(p,'utf8'),re=new RegExp(MOTS.source,'giu');let m;
     while((m=re.exec(s))){if(TITRES.test(r)&&/^jackpot$/i.test(m[0]))continue;vus.push(r+' : « '+s.slice(Math.max(0,m.index-50),m.index+m[0].length+50).replace(/\s+/g,' ')+' »');}}};f(WWW);
