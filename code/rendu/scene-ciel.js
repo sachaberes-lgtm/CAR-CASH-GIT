@@ -139,10 +139,11 @@ const JADE_FOND_GLSL=['vec3 jFond9(vec3 d,float y){vec2 s9=normalize(uSunDir.xz+
   '  vec3 hz=mix(mix(uJdH,uFogCol,.62),uJdH,.75*so),dp=mix(uJdB,uJdZ,.5)*vec3(.58,.74,.84);',
   '  vec3 a=mix(hz,dp,smoothstep(-.02,-.62,y));return a*mix(1.,uJdK.z,smoothstep(0.,-.2,y));}'].join('\n');
 const JADE_M9=JADE_AIR?'mix(vec3(dot(uJdM,vec3(.3,.59,.11))),uJdM,.66)':'uJdM'; /* le céladon du bas du ciel : un tiers moins saturé (l'étalonnage en faisait un turquoise fluo) */
+const JADE_H9=JADE_AIR?'.17':'.08'; /* la lueur de l'horizon monte derrière les monts peints : le matin, le turquoise du ciel ne coupe plus la mer pêche au couteau */
 const JADE_AIR_GLSL=JADE_AIR?['uniform vec3 uJdZ,uJdH,uJdB,uJdS,uJdM,uJdL,uFogCol;uniform vec4 uJdK;',JADE_FOND_GLSL,
   'vec3 jAir(vec3 d){float y=d.y,yy=max(y,0.),sd=max(dot(d,uSunDir),0.);', /* le ciel derrière un objet, dans la direction d : le dégradé de jadeCiel, sans voiles, sans monts peints, sans disque */
   '  if(y<0.){vec3 a=jFond9(d,y);return mix(mix(a,mix(uJdH*1.1,vec3(1.),.4),.30*smoothstep(-.03,-.2,y)),uFogCol,(1.-smoothstep(0.,.05,-y))*.35);}',
-  '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,.08,yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
+  '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,'+JADE_H9+',yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
   '  c+=uJdS*(pow(sd,6.)*.18)*(1.-.6*smoothstep(0.,.4,yy));return mix(mix(jFond9(d,0.),uFogCol,.35),c,smoothstep(0.,.11,yy));}'].join('\n'):'';
 const skyDome=(function(){
   /* LE CIEL EN DEUX TEMPS (2026-09-27, passe perf iPhone, tour 2) — le pourquoi et le mesuré sont dans CIEL2 (après chauffeDivers).
@@ -455,6 +456,7 @@ const skyDome=(function(){
       '    vec3 m=mix(vec3(.60,.70,.79),vec3(.20,.31,.31),fi/4.);m=mix(m,uJdR,.15*fi/4.);',  // du gris-bleu du lointain au jade-encre du proche
       '    m*=.92+.16*smoothstep(top*.3,top,y);',
       '    {float lh9=dot(uJdH,vec3(.299,.587,.114));m*=clamp(lh9*1.25,.16,1.);m=mix(m,uJdH*dot(m,vec3(.333))/max(dot(uJdH,vec3(.333)),.05),.4*(1.-smoothstep(.6,.78,lh9)));}', /* …et par temps sombre ou gris (la nuit, la pluie, l orage) ils prennent la TEINTE de l horizon : plus de monts gris-bleu sur un ciel vert ; le jour, le matin et le soir ne bougent pas */ /* (2026-11-12, la nuit et la pluie) les monts peints suivent la lumière du ciel (la teinte de l horizon) : de jour, au soir et au matin rien ne change (plafond 1) ; la nuit, des silhouettes d encre — ils restaient gris-bleu clair, des monts de jour sous un ciel de nuit */                                // le haut des crêtes un peu plus clair (la lumière)
+      JADE_AIR?'    m=mix(m,uJdH*dot(m,vec3(.333))/max(dot(uJdH,vec3(.333)),.05),.5-.07*fi);':'', /* (24/12/2026) la lumière de l'heure sur les monts : ils restaient bleu vif sous un couchant orange */
       JADE_AIR?'    m=mix(m,mix(uJdH,uFogCol,.62),smoothstep(top*.62,-.004,y)*.94);':'    m=mix(m,B,smoothstep(top*.42,-.004,y)*.9);',                    // le pied dans la brume
       JADE_AIR?'    o.rgb=mix(o.a>0.?o.rgb:m,m,cv);o.a=max(o.a,cv);}':'    o.rgb=mix(o.rgb,m,cv);o.a=max(o.a,cv);}', /* (24/12/2026) la première crête partait du NOIR : un liseré sombre courait sur les monts peints */
       '  return o;}',
@@ -490,7 +492,7 @@ const skyDome=(function(){
          or pâle à l horizon : les quatre teintes jdZ/jdL/jdM/jdH), un grand SOLEIL VERMILLON bas sur l horizon (le disque plein, bord net
          adouci, sans halo de photo), et les KASUMI : des bandes de brume DORÉE couchées sur l horizon, aux bouts arrondis, qui coupent le
          lointain par endroits (les nuages d or des paravents japonais). */
-      '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,.08,yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
+      '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,'+JADE_H9+',yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
       '  c+=uJdS*(pow(sd,6.)*.18)*(1.-.6*smoothstep(0.,.4,yy));',
 
       '  if(y>.012&&y<.4){float t=1.0/y;vec2 p=d.xz*t*1.05+vec2(uTime*.003,0.);', // les voiles de lavis, étirés

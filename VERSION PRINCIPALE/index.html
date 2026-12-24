@@ -9898,7 +9898,7 @@ html #mHome.on .mTitle::after,html #mHome .mTitle::after{background:var(--livree
    3. (2026-10-31, Sacha : « le JOUER un peu plus vers la gauche, meilleure proportion de diagonale ») les trois crans à la même largeur : logo −12,
       tuiles 0, JOUER +12 (au lieu de +24) — l'escalier descend d'un pas régulier au lieu d'accélérer sur la dernière marche. */
 html.hub:not(.poki):not(.zz):not(.zy) body #mHome.acc2 :is(.mHubPorte,.mOffres,.mGear){padding:0 3px!important;align-items:center!important;justify-content:center!important;overflow:visible}
-html.hub:not(.poki):not(.zz):not(.zy) body #mHome.acc2 :is(.mHubPorte,.mOffres,.mGear)>span{display:block!important;max-width:100%;box-sizing:border-box;font-size:9px!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:0!important}
+html.hub:not(.poki):not(.zz):not(.zy) body #mHome.acc2 :is(.mHubPorte,.mOffres,.mGear)>span{display:block!important;max-width:100%;box-sizing:border-box;font-size:9px!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;padding:0!important;line-height:1.5!important;margin:-.25em 0!important} /* (24/12/2026) la boîte de la ligne faisait pile la taille des lettres : sur une petite fenêtre, l'arrondi au pixel rognait la première rangée (« GAKAGE », « ACHA I ») ; de l'air dedans, repris par la marge, donc rien ne bouge */
 html.hub:not(.poki):not(.zz):not(.zy) body #mHome.acc2>.mTitle{translate:-12px 0}
 html.hub:not(.poki):not(.zz):not(.zy) body #mHome.acc2 .mAccP>.mPlay{translate:12px 0}
 @media (orientation:landscape) and (max-height:540px){
@@ -15344,10 +15344,11 @@ const JADE_FOND_GLSL=['vec3 jFond9(vec3 d,float y){vec2 s9=normalize(uSunDir.xz+
   '  vec3 hz=mix(mix(uJdH,uFogCol,.62),uJdH,.75*so),dp=mix(uJdB,uJdZ,.5)*vec3(.58,.74,.84);',
   '  vec3 a=mix(hz,dp,smoothstep(-.02,-.62,y));return a*mix(1.,uJdK.z,smoothstep(0.,-.2,y));}'].join('\n');
 const JADE_M9=JADE_AIR?'mix(vec3(dot(uJdM,vec3(.3,.59,.11))),uJdM,.66)':'uJdM'; /* le céladon du bas du ciel : un tiers moins saturé (l'étalonnage en faisait un turquoise fluo) */
+const JADE_H9=JADE_AIR?'.17':'.08'; /* la lueur de l'horizon monte derrière les monts peints : le matin, le turquoise du ciel ne coupe plus la mer pêche au couteau */
 const JADE_AIR_GLSL=JADE_AIR?['uniform vec3 uJdZ,uJdH,uJdB,uJdS,uJdM,uJdL,uFogCol;uniform vec4 uJdK;',JADE_FOND_GLSL,
   'vec3 jAir(vec3 d){float y=d.y,yy=max(y,0.),sd=max(dot(d,uSunDir),0.);', /* le ciel derrière un objet, dans la direction d : le dégradé de jadeCiel, sans voiles, sans monts peints, sans disque */
   '  if(y<0.){vec3 a=jFond9(d,y);return mix(mix(a,mix(uJdH*1.1,vec3(1.),.4),.30*smoothstep(-.03,-.2,y)),uFogCol,(1.-smoothstep(0.,.05,-y))*.35);}',
-  '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,.08,yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
+  '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,'+JADE_H9+',yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
   '  c+=uJdS*(pow(sd,6.)*.18)*(1.-.6*smoothstep(0.,.4,yy));return mix(mix(jFond9(d,0.),uFogCol,.35),c,smoothstep(0.,.11,yy));}'].join('\n'):'';
 const skyDome=(function(){
   /* LE CIEL EN DEUX TEMPS (2026-09-27, passe perf iPhone, tour 2) — le pourquoi et le mesuré sont dans CIEL2 (après chauffeDivers).
@@ -15660,6 +15661,7 @@ const skyDome=(function(){
       '    vec3 m=mix(vec3(.60,.70,.79),vec3(.20,.31,.31),fi/4.);m=mix(m,uJdR,.15*fi/4.);',  // du gris-bleu du lointain au jade-encre du proche
       '    m*=.92+.16*smoothstep(top*.3,top,y);',
       '    {float lh9=dot(uJdH,vec3(.299,.587,.114));m*=clamp(lh9*1.25,.16,1.);m=mix(m,uJdH*dot(m,vec3(.333))/max(dot(uJdH,vec3(.333)),.05),.4*(1.-smoothstep(.6,.78,lh9)));}', /* …et par temps sombre ou gris (la nuit, la pluie, l orage) ils prennent la TEINTE de l horizon : plus de monts gris-bleu sur un ciel vert ; le jour, le matin et le soir ne bougent pas */ /* (2026-11-12, la nuit et la pluie) les monts peints suivent la lumière du ciel (la teinte de l horizon) : de jour, au soir et au matin rien ne change (plafond 1) ; la nuit, des silhouettes d encre — ils restaient gris-bleu clair, des monts de jour sous un ciel de nuit */                                // le haut des crêtes un peu plus clair (la lumière)
+      JADE_AIR?'    m=mix(m,uJdH*dot(m,vec3(.333))/max(dot(uJdH,vec3(.333)),.05),.5-.07*fi);':'', /* (24/12/2026) la lumière de l'heure sur les monts : ils restaient bleu vif sous un couchant orange */
       JADE_AIR?'    m=mix(m,mix(uJdH,uFogCol,.62),smoothstep(top*.62,-.004,y)*.94);':'    m=mix(m,B,smoothstep(top*.42,-.004,y)*.9);',                    // le pied dans la brume
       JADE_AIR?'    o.rgb=mix(o.a>0.?o.rgb:m,m,cv);o.a=max(o.a,cv);}':'    o.rgb=mix(o.rgb,m,cv);o.a=max(o.a,cv);}', /* (24/12/2026) la première crête partait du NOIR : un liseré sombre courait sur les monts peints */
       '  return o;}',
@@ -15695,7 +15697,7 @@ const skyDome=(function(){
          or pâle à l horizon : les quatre teintes jdZ/jdL/jdM/jdH), un grand SOLEIL VERMILLON bas sur l horizon (le disque plein, bord net
          adouci, sans halo de photo), et les KASUMI : des bandes de brume DORÉE couchées sur l horizon, aux bouts arrondis, qui coupent le
          lointain par endroits (les nuages d or des paravents japonais). */
-      '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,.08,yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
+      '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,'+JADE_H9+',yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
       '  c+=uJdS*(pow(sd,6.)*.18)*(1.-.6*smoothstep(0.,.4,yy));',
 
       '  if(y>.012&&y<.4){float t=1.0/y;vec2 p=d.xz*t*1.05+vec2(uTime*.003,0.);', // les voiles de lavis, étirés
@@ -24775,7 +24777,7 @@ function villeAbri(p){const A=CITY.abris;if(!A||!A.length)return 0;for(const b o
      · une CLARTÉ PAR NIVEAU (`uLift`) : la VILLE a un bitume plus clair, qui se détache de la ville sombre (user).
    Les uniformes vivent dans ROAD_U, PARTAGÉS par toutes les pistes : routeTick() les écrit une fois par image. */
 const BETON={col:0xa39c8e,t:[1,1,1],lift0:.012,lift:.13,amb:.22,sheen:0,mouille:.24,ville:1,espace:1}; /* (2026-10-14, passe graphismes) LE BÉTON BRUT, ses réglages : col = le gris minéral de la matière · t = teinte globale · lift0/lift = la clarté de niveau (neutre, × LVL.route) · amb = la part de l'air du lieu (la brume) dans cette clarté · sheen = brillance d'horizon À SEC (0 : mat) · mouille = ce que la pluie fonce · ville/espace = teinte par monde — voir routeTick, dbgBeton */
-const ROAD_U={uLift:{value:new THREE.Color(0,0,0)},uSheen:{value:.1},uSheenCol:{value:new THREE.Color(.4,.3,.5)},uWet:{value:0},uAcc:{value:new THREE.Color(0xf24aa0)},uVil:{value:0},uEcl:{value:0},
+const ROAD_U={uFin:{value:1.5},uFlou:{value:0},uLift:{value:new THREE.Color(0,0,0)},uSheen:{value:.1},uSheenCol:{value:new THREE.Color(.4,.3,.5)},uWet:{value:0},uAcc:{value:new THREE.Color(0xf24aa0)},uVil:{value:0},uEcl:{value:0},
   uGlace:{value:0},uSunW:{value:SUN_DIR},uTeinte:{value:new THREE.Color(1,1,1)},uBmM:{value:new THREE.Vector3(1,.28,.66)}}; // (2026-10-16) uBmM : le MAGENTA des enseignes que renvoient les flaques (bmCol) — remappé dans une ville teintée (VTEINTES) // (passe graphismes mobile) uGlace/uSunW : le BITUME GLACÉ des routes sèches (voir roadMat) — la direction du soleil est SUN_DIR lui-même (même objet) // uWet/uAcc : le bitume MOUILLÉ de la ville (voir BITUME_MOUILLE)
 /* ================= LE BÉTON BRUT (2026-10-14, passe graphismes) — Sacha : « retravaille la texture de la route pour que ça soit un beau béton bien brut et bien, bien mat » =====
    GRATUIT pour la puce : la MÊME texture 256² (même lecture, même shader), REPEINTE en béton — granulat serré, laitance et coulures en paliers nets, micro-fissures, bullage,
@@ -24993,6 +24995,22 @@ const HLW_GLSL=['uniform vec4 uHwP[2],uHlK,uHlB;uniform vec3 uHwF,uHwR,uHwU,uHlC
   '  return E;}',''].join('\n');
 const LUM_APPEL='\n{vec3 lmE9=lmRoute(geometry.position,geometry.normal,geometry.viewDir);reflectedLight.directDiffuse+=lmE9*diffuseColor.rgb;}\n';
 const LFB_ROUTE_LUM=LFB_ROUTE.replace(/#if \( NUM_SPOT_LIGHTS > 0 \) && defined\( RE_Direct \)[\s\S]*?#pragma unroll_loop_end\s*#endif/,''); // les phares du bitume sont les nôtres : le projecteur three n'y entre plus
+/* ===== LE GRAIN FIN DU BÉTON, DE PRÈS (24/12/2026, Sacha : « tous les graphismes, tu peux les améliorer et les peaufiner ») =====
+   À l'ordinateur la dalle peinte (256 points pour 7 m : un point tous les 2,7 cm) est plus grossière que les pixels sous la caisse : le premier
+   plan, la moitié de l'écran, sortait flou. Un second motif, de vrais GRANULATS (cailloux de 5 à 25 mm, tuile de 90 cm), se pose par-dessus
+   à moins de 42 m et s'éteint avant : une lecture de plus, et seulement dans ces pixels-là. La clarté moyenne ne bouge pas.
+   uFlou : le chemin parcouru pendant un demi-soixantième de seconde (routeTick). La lecture s'étire d'autant dans le sens de la route : à l'arrêt on
+   voit les cailloux, en roulant ils filent en traits puis se fondent, au lieu de grouiller sous la caisse.
+   Téléphone, ordinateur allégé, `?sans=betonfin` : le shader d'avant, au caractère près. */
+const BETON_FIN=!ALLEGE&&!TEL_NATIF&&renderer.capabilities.isWebGL2&&!/[?&]sans=([^&]*,)?betonfin(,|&|$)/.test(location.search);
+let BETON_FIN_TEX=null;
+function betonFinTex(){if(BETON_FIN_TEX)return BETON_FIN_TEX;const N=256,h=new Float32Array(N*N),d=new Uint8Array(N*N*4);let sd=24122026;const r=function(){sd=(sd*16807)%2147483647;return sd/2147483647;};
+  for(let i=0;i<h.length;i++)h[i]=(r()-.5)*.16;                                              /* le sable : un point = 3,5 mm */
+  for(let k=0;k<3400;k++){const cx=r()*N,cy=r()*N,R=.9+r()*r()*3.2,v=(r()<.62?1:-1)*(.10+.24*r()),e=.7+.6*r(),an=r()*3.14,ca=Math.cos(an),sa=Math.sin(an),B=Math.ceil(R*1.4)+1; /* un caillou : clair ou sombre, un peu ovale, cerné d'une ombre d'un point */
+    for(let y=-B;y<=B;y++)for(let x=-B;x<=B;x++){const X=x-(cx%1),Y=y-(cy%1),u=(X*ca+Y*sa)*e,w=(Y*ca-X*sa)/e,q=Math.sqrt(u*u+w*w)-R;if(q>1.2)continue;
+      const o=(((cy|0)+y+N)%N)*N+(((cx|0)+x+N)%N);h[o]=q<0?h[o]*.45+v*Math.min(1,.55-q*.5):h[o]-.09*(1-q/1.2);}}
+  let m=0;for(let i=0;i<h.length;i++)m+=h[i];m/=h.length;for(let i=0;i<h.length;i++){const b=Math.max(0,Math.min(255,128+(h[i]-m)*255));d[i*4]=d[i*4+1]=d[i*4+2]=b;d[i*4+3]=255;}
+  const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return (BETON_FIN_TEX=t);}
 function roadMat(){
   /* (2026-09-26, vague 2) UNE LECTURE DE TEXTURE DE MOINS PAR PIXEL DE ROUTE. Le grain servait deux fois — en `map` ET en `specularMap`,
      la même image lue deux fois dans chaque pixel du bitume (la moitié de l'écran). Le spéculaire prend désormais le rouge du texel
@@ -25010,10 +25028,11 @@ function roadMat(){
     if(face)sh.vertexShader=sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor=abs(vColor);') // le dessous porte des couleurs NIÉES : on relit leur valeur
       .replace('#include <shadowmap_vertex>',THREE.ShaderChunk.shadowmap_vertex.split('inverseTransformDirection( transformedNormal, viewMatrix )')
         .join('inverseTransformDirection( transformedNormal*(color.r<0.?-1.:1.), viewMatrix )')); // …et le décalage d'ombre reprend la normale d'avant le retournement
-    sh.fragmentShader='uniform vec3 uTeinte;uniform vec3 uBmM9;uniform vec3 uLift;uniform float uSheen;uniform vec3 uSheenCol;uniform float uWet;uniform vec3 uAcc9;uniform float uT9;uniform float uGlace;uniform vec3 uSunW;uniform float uVil9,uEcl9;\n'+
+    if(BETON_FIN){sh.uniforms.tFin9={value:betonFinTex()};sh.uniforms.uFin9=ROAD_U.uFin;sh.uniforms.uFlou9=ROAD_U.uFlou;}
+    sh.fragmentShader=(BETON_FIN?'uniform sampler2D tFin9;uniform float uFin9,uFlou9;\n':'')+'uniform vec3 uTeinte;uniform vec3 uBmM9;uniform vec3 uLift;uniform float uSheen;uniform vec3 uSheenCol;uniform float uWet;uniform vec3 uAcc9;uniform float uT9;uniform float uGlace;uniform vec3 uSunW;uniform float uVil9,uEcl9;\n'+
       sh.fragmentShader.replace('void main() {',(LUM_GLSL+BITUME_MOUILLE.replace('  col*=1.-uWet*.2*P;','  bmP9=P;col*=1.-uWet*.2*P;'))+'void main() {').replace('#include <lights_fragment_begin>',sauts?LFB_ROUTE_LUM:LFB_SANS_PL)
       .replace('#include <lights_fragment_end>','#include <lights_fragment_end>'+(LUM_APPEL))
-      .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv*'+ASPH_K.toFixed(2)+');float spec9=texelColor.r;texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=uTeinte;')
+      .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv*'+ASPH_K.toFixed(2)+');float spec9=texelColor.r;texelColor=mapTexelToLinear(texelColor);'+(BETON_FIN?'{vec2 u9=vUv.yx*vec2(4.31,4.67)+.37,dx9=dFdx(u9),dy9=dFdy(u9);dy9.x+=(dy9.x<0.?-1.:1.)*uFlou9;float dz9=length(vViewPosition);if(dz9<42.)texelColor.rgb*=1.+(texture2DGradEXT(tFin9,u9,dx9,dy9).r-.502)*uFin9*(1.-smoothstep(16.,42.,dz9));}':'')+'diffuseColor*=texelColor;diffuseColor.rgb*=uTeinte;')
       .replace('#include <specularmap_fragment>','float specularStrength=spec9;').replace('#include <envmap_fragment>',
       '#include <envmap_fragment>\n{float fr9=pow(1.0-clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0),4.0);float lk9=1.;\n'+
       '#if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE)\nif(uWet>.001){vec4 w9=bitumeMouille(outgoingLight,reflectVec,normal,normalize(vViewPosition));outgoingLight=w9.rgb;lk9=w9.a;}\n'+
@@ -25028,7 +25047,7 @@ function roadMat(){
       'outgoingLight+=uLift*lk9+uSheenCol*(uSheen*fr9);}'+
       ('\noutgoingLight+=lmSp9*(uLmW.y*(.4+spec9)+uWet*(uLmW.z+uLmW.w*bmP9));')); // (2026-10-17) le REFLET des lampes de la caisse : le béton sec en garde un voile, la pellicule d'eau et les FLAQUES le font miroir (voir LUM_GLSL)
   };
-  m.customProgramCacheKey=function(){return 'bitumeV5'+(face?'f':'')+(sauts?'s':'')+('L');}; // UNE compilation pour toutes les pistes (L : les lumières de la caisse v2)
+  m.customProgramCacheKey=function(){return 'bitumeV5'+(face?'f':'')+(sauts?'s':'')+('L')+(BETON_FIN?'G':'');}; // UNE compilation pour toutes les pistes (L : les lumières de la caisse v2)
   return m;
 }
 /* LE BITUME MOUILLÉ DE LA VILLE (2026-09-26) — sous la pluie, la route n'était qu'un aplat violet : c'est pourtant LA surface qui fait
@@ -26414,6 +26433,7 @@ const CIEL_DESAT=/[?&]ciel=vif\b/.test(location.search)?0:.5;
 function routeTick(){ // le bitume suit le NIVEAU (fondu du portail : LVL.route / LVL.sheen, voir lvlStep)
   renderer.getDrawingBufferSize(_px9);TRAIT_U.uPx.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,_px9.y); // la taille d'un pixel à 1 m (suit le FOV de vol et la résolution adaptative)
   const r=LVL.route;ROAD_U.uLift.value.setRGB(.010+.15*r,.009+.13*r,.016+.16*r); // (Paris) un gris d'asphalte NEUTRE, pas le violet de la nuit // ⚠ l'étalonnage de la pluie écrase le rouge et le vert : la clarté doit être NEUTRE et franche pour se lire (mesuré : (0,0,17) → (2,0,47) avec une clarté bleutée de .05)
+  if(BETON_FIN)ROAD_U.uFlou.value=(mode==='boom'?0:Math.min(260,Math.abs(vA)*SPD))/120*1.078; /* (24/12/2026) le grain fin file avec la vitesse (LE GRAIN FIN DU BÉTON, bitume-beton.js) */
   ROAD_U.uSheen.value=LVL.sheen;ROAD_U.uWet.value=LVL.pluie;ROAD_U.uVil.value=LVL.ville;try{ROAD_U.uEcl.value=CAMP_FLASH;}catch(e){} /* (2026-09-30) les enseignes reflétées : en VILLE seulement · l'éclair dans les flaques (CAMP_FLASH est déclaré plus bas : le try couvre l'init) */ // (2026-09-26) le bitume se mouille avec la pluie du niveau, au même fondu
   ROAD_U.uGlace.value=GLACE.k*(GLACE.nuages*LVL.mer+GLACE.espace*LVL.espace+GLACE.jade*(LVL.jade||0)+GLACE.crypto*(LVL.crypto||0))*(1-LVL.pluie);
   {const j9=Math.max(LVL.mer,LVL.crypto||0)*skyU.uJour.value,jd9=LVL.jade||0;ROAD_U.uTeinte.value.setRGB((1+(ROUTE_JOUR[0]-1)*j9)*(1+(ROUTE_JADE[0]-1)*jd9),(1+(ROUTE_JOUR[1]-1)*j9)*(1+(ROUTE_JADE[1]-1)*jd9),(1+(ROUTE_JOUR[2]-1)*j9)*(1+(ROUTE_JADE[2]-1)*jd9));} // (2026-09-30) LE JOUR D'ALTITUDE : l'asphalte des NUAGES en gris d'anthracite (le violet de la nuit, sous un ciel turquoise, se lisait en encre violette) // (passe graphismes mobile) le bitume GLACÉ des routes sèches — voir roadMat
@@ -37790,6 +37810,15 @@ const JADE_U={uSunDir:{value:SUN_DIR},uSunC:{value:new THREE.Color()},uSky:{valu
   uFillD:{value:new THREE.Vector3(0,-1,0)},uFillC:{value:new THREE.Color()},uMist:{value:new THREE.Color(.86,.87,.82)},
   uMerY:{value:-420},uSous:{value:0},uEauT:skyU.uEauT,uTime:{value:0},uCam:{value:new THREE.Vector3()},uY0:{value:0},uYH:{value:1},uGhost:{value:new THREE.Color(.70,.92,1.)},uRocT:{value:new THREE.Vector3(1,1,1)},uVerT:{value:new THREE.Vector3(1,1,1)}}; /* (2026-10-20, LE DÉCOR AU HASARD) uRocT, uVerT : la teinte de la roche et des verts de CETTE vallée (1 = celles d'avant) */
 if(JADE_AIR)for(const k9 of ['uJdZ','uJdH','uJdB','uJdS','uJdM','uJdL','uFogCol','uJdK'])JADE_U[k9]=skyU[k9]; /* (24/12/2026) L'AIR DE JADE (scene-ciel.js) : les teintes du ciel, partagées */
+/* ===== LE GRAIN DE LA ROCHE EN TEXTURE (24/12/2026, Sacha : « aucun lag, que ça soit parfait ») =====
+   Mesuré à la puce (1080p, Intel P530, modes alternés) : la roche fait 60 % du temps de l'image de Jade, et l'essentiel est son bruit — dix-huit
+   tirages de huit coins par pixel. À l'ordinateur le même bruit est lu dans une texture 3D (64³, un octet, filtrée par la carte) : −20 à −25 %
+   sur l'image entière, même roche à l'œil. De près, le RELIEF garde le bruit calculé (huit bits feraient des marches dans la pente) : seules les
+   teintes passent par la texture ; au-delà de 750 m (passe opaque) tout y passe, et les mips calment le grain du lointain.
+   Téléphone et `?sans=jadegrain` : le bruit calculé, comme avant. */
+const JADE_GRAIN=JADE_AIR&&!/[?&]sans=([^&]*,)?jadegrain(,|&|$)/.test(location.search)&&typeof renderer!=='undefined'&&renderer.capabilities.isWebGL2&&!!THREE.DataTexture3D;
+if(JADE_GRAIN)JADE_U.tB9={value:(function(){const N=64,d=new Uint8Array(N*N*N);let s=161;for(let i=0;i<d.length;i++){s=(Math.imul(s,1664525)+1013904223)>>>0;d[i]=s>>>24;}
+  const t=new THREE.DataTexture3D(d,N,N,N);t.format=THREE.RedFormat;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.unpackAlignment=1;t.needsUpdate=true;t.dispose=function(){};return t;})()};
 const JADE_MODULES=typeof location==='undefined'||!/[?&]sans=([^&]*,)?jademodules(,|&|$)/.test(location.search); /* (2026-10-20) SIX MODULES (voir jCorniche) — `?sans=jademodules` = le paquet d'avant (lacets, épingle, double sommet) */
 const JADE_DECOR=typeof location==='undefined'||!/[?&]sans=([^&]*,)?jadedecor(,|&|$)/.test(location.search); /* (2026-10-20) LE DÉCOR AU HASARD (voir jadeDecoTire) — `?sans=jadedecor` = la vallée d'avant, au tirage près */
 /* LE DÉVERS DE JADE (2026-11-05, Sacha : « longues torsades, dans les virages la route s'incline légèrement comme les routes de NASCAR, pour frôler les montagnes — pas des torsades comme les nuages ou l'espace, des longues torsades beaucoup plus smooth »)
@@ -39704,6 +39733,7 @@ function* jadeForetPeintG(W){
 PAL.B.jadeMatiere=[0,1,2];const JMAT=PAL.b('jadeMatiere',2);
 const JADE_VR_VS=[
   'attribute float aM,aAO;attribute vec4 aJ;varying vec3 vW,vO,vN,vNo;varying float vM,vAO;varying vec4 vJ;',
+  JADE_AIR?'#ifdef OPAQUE\nuniform vec3 uSunDir;varying vec3 vAi;\n'+JADE_AIR_GLSL+'\n#endif':'',
   '#include <fog_pars_vertex>',
   'void main(){',
   '#ifdef USE_INSTANCING',
@@ -39714,6 +39744,7 @@ const JADE_VR_VS=[
   '  vec4 wp=mw*vec4(position,1.);vW=wp.xyz;vO=position;vNo=normal;vN=normalize(mat3(mw)*normal);vM=aM;vAO=aAO;vJ=aJ;',
   '  vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;',
   '#include <fog_vertex>',
+  JADE_AIR?'#ifdef OPAQUE\n  vAi=jAir(normalize(wp.xyz-cameraPosition));\n#endif':'', /* (24/12/2026) la couleur de l'air au sommet : le lointain est fait de petites faces, le calcul par pixel coûtait 20 % de l'image */
   '}'].join('\n');
 const JADE_VR_FS=[
   'uniform vec3 uSunDir,uSunC,uSky,uGnd,uFillD,uFillC,uMist,uGhost,uCielH,uCielZ,uRocT,uVerT;uniform float uMerY,uBump,uTime,uEcart,uSous;',
@@ -39724,9 +39755,10 @@ const JADE_VR_FS=[
   'float rn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
   '  return mix(mix(mix(rh(i),rh(i+vec3(1,0,0)),f.x),mix(rh(i+vec3(0,1,0)),rh(i+vec3(1,1,0)),f.x),f.y),',
   '             mix(mix(rh(i+vec3(0,0,1)),rh(i+vec3(1,0,1)),f.x),mix(rh(i+vec3(0,1,1)),rh(i+vec3(1,1,1)),f.x),f.y),f.z);}',
-  JADE_ONDE,'uniform float uEauT;',JADE_EAU_GLSL,JADE_AIR_GLSL,
+  JADE_ONDE,'uniform float uEauT;',JADE_EAU_GLSL,JADE_AIR?'#ifdef OPAQUE\nvarying vec3 vAi;\n#endif':'',
+  JADE_GRAIN?'uniform highp sampler3D tB9;float rt(vec3 p){vec3 i=floor(p),f=p-i;return texture(tB9,(i+f*f*(3.-2.*f)+.5)*.015625).r;}\n#ifdef OPAQUE\n#define rn rt\n#endif':'#define rt rn', /* LE GRAIN DE LA ROCHE EN TEXTURE (jade-1.js) */
   'void main(){',
-  '  float wl9=vW.y-(uMerY+jMerH(floor(vW.xz/JMS))*JMS);if(uSous<.5?wl9<0.:wl9>0.)discard;',     // (2026-10-13) l objectif SOUS l eau : le pied immergé, plus rien au-dessus (la peau de l eau le cache)     // (v17) SOUS L EAU, plus rien : la mer du ciel prend la place
+  JADE_AIR?'':'  float wl9=vW.y-(uMerY+jMerH(floor(vW.xz/JMS))*JMS);if(uSous<.5?wl9<0.:wl9>0.)discard;',     // (2026-10-13) l objectif SOUS l eau : le pied immergé, plus rien au-dessus (la peau de l eau le cache)     // (v17) SOUS L EAU, plus rien : la mer du ciel prend la place
   '#ifdef PREPASS',
   '  gl_FragColor=vec4(1.);return;',                                                // la profondeur de la face la plus proche (rien à peindre)
   '#endif',
@@ -39742,22 +39774,22 @@ const JADE_VR_FS=[
   '  vec3 r1=cross(dpy,Ng),r2=cross(Ng,dpx);float de=dot(dpx,r1);',
   '  vec3 N=normalize(abs(de)*Ng-sign(de)*(dhx*r1+dhy*r2)*uBump*dF);',
   '  int m=int(vM+.5);vec3 alb;float ve=0.,au=0.;',
-  '  vec3 roc=mix('+('vec3(.45,.55,.51),vec3(.33,.41,.39)')+',rn(p*.011+3.));roc=mix(roc,vec3(.56,.51,.44),smoothstep(.62,.9,rn(vec3(vJ.x*9.,p.y*.03,1.)))*.4);',
+  '  vec3 roc=mix('+('vec3(.45,.55,.51),vec3(.33,.41,.39)')+',rt(p*.011+3.));roc=mix(roc,vec3(.56,.51,.44),smoothstep(.62,.9,rt(vec3(vJ.x*9.,p.y*.03,1.)))*.4);',
   '  roc*=mix(.45,1.,smoothstep(.1,.6,st))*(.93+.14*hC)*uRocT;',
   '  float hv=smoothstep(uMerY-20.,uMerY+380.,vW.y);',
   '  if(m==1||m==2){alb=roc*mix(.94,'+('.88+.14*rg')+',dF)*(1.-fv*.42*dF);',
   '    if(m==2)alb=mix(alb,vec3(.52,.37,.27)*(.85+.3*rg),.6);',
-  '    alb=mix(alb,vec3(.74,.74,.64),step(.935,rn(p*.85))*dF*.4);',               // le lichen
-  '    float mo=max(step(.5,Ng.y)*smoothstep(.3,.62,rn(p*.13)),smoothstep(.6,.78,rn(p*.05+11.)*.7+(1.-st)*.3)*hv*(1.-smoothstep(.4,.95,vAO))*.8)*vJ.y;',
-  '    alb=mix(alb,mix(vec3(.09,.16,.07),vec3(.22,.32,.12),rn(p*.4))*uVerT,mo);',      // la mousse
+  '    alb=mix(alb,vec3(.74,.74,.64),step(.935,rt(p*.85))*dF*.4);',               // le lichen
+  '    float mo=max(step(.5,Ng.y)*smoothstep(.3,.62,rt(p*.13)),smoothstep(.6,.78,rt(p*.05+11.)*.7+(1.-st)*.3)*hv*(1.-smoothstep(.4,.95,vAO))*.8)*vJ.y;',
+  '    alb=mix(alb,mix(vec3(.09,.16,.07),vec3(.22,.32,.12),rt(p*.4))*uVerT,mo);',      // la mousse
   (JMAT>=1?[
   '    float sb=smoothstep(.15,.85,.5+.5*sin(p.y*.11+st*4.5+vJ.x*6.));alb=mix(alb,roc*vec3(1.55,1.18,.78),sb*.30*(1.-mo));', // (embellie) les STRATES : des bancs de grès chaud entre les bancs de roche verte
   '    float vj=smoothstep(.52,.8,st)*(1.-mo);ve=fv*vj*dF;alb=mix(alb,vec3(.16,.74,.52),ve*.8);'].join('\n'):''),               // (embellie) les VEINES de jade, dans les fissures des bandes claires
   (JMAT>=2?'    au=fv*step(.8,rh(floor(p*.016)+11.))*dF*(1.-mo);alb=mix(alb,vec3(.96,.72,.28),au*.9);':''),                       // (embellie) de RARES fils d or (une région sur cinq, cases de 60 m)
   '  }',
-  '  else if(m==3){vec3 g=mix(vec3(.11,.24,.06),vec3(.25,.40,.10),rn(p*.35))*(.82+.32*rg)*uVerT,r9=roc*mix(.94,.82+.3*rg,dF);', // l HERBE : sur le dessus seulement, en PLAQUES de mousse sur la pierre (la frange sur les côtés et la dalle verte unie, c était le bloc d herbe de Minecraft)
-  '    alb=Ng.y>.5?mix(r9,g,smoothstep(.38,.62,rn(p*.09+5.)*.7+rn(p*.5)*.3)):r9;}',
-  '  else if(m==4)alb=mix(vec3(.07,.14,.06),vec3(.19,.30,.11),rn(p*.6))*(.7+.45*rn(p*1.9))*uVerT;', // les FEUILLES
+  '  else if(m==3){vec3 g=mix(vec3(.11,.24,.06),vec3(.25,.40,.10),rt(p*.35))*(.82+.32*rg)*uVerT,r9=roc*mix(.94,.82+.3*rg,dF);', // l HERBE : sur le dessus seulement, en PLAQUES de mousse sur la pierre (la frange sur les côtés et la dalle verte unie, c était le bloc d herbe de Minecraft)
+  '    alb=Ng.y>.5?mix(r9,g,smoothstep(.38,.62,rt(p*.09+5.)*.7+rt(p*.5)*.3)):r9;}',
+  '  else if(m==4)alb=mix(vec3(.07,.14,.06),vec3(.19,.30,.11),rt(p*.6))*(.7+.45*rt(p*1.9))*uVerT;', // les FEUILLES
   '  else if(m==5)alb=vec3(.27,.20,.15)*(.85+.3*rg);',
   '  else if(m==6)alb=vec3(.55,.13,.09);else if(m==7)alb=vec3(.16,.19,.19);else if(m==8)alb=vec3(.86,.66,.30);else if(m==10)alb=roc*.75;else alb=vec3(.62,.60,.55)*(.9+.2*rg);',
   '  vec3 V=normalize(cameraPosition-vW);',
@@ -39766,6 +39798,7 @@ const JADE_VR_FS=[
   (JMAT>=1?[
   '  {float dk9=1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)));',                                                                        // (embellie) 0 le jour · 1 la nuit
   '   col+=alb*uMist*vec3(1.05,.84,.72)*(smoothstep(.1,-.7,N.y)*.34+(1.-abs(N.y))*.10)*cav*(1.-smoothstep(120.,900.,vW.y-uMerY));', // le REBOND de la mer de brume : tiède sous les ventres et sur les flancs
+  JADE_AIR?'   col+=alb*mix(vec3(.15,.22,.33),vec3(.36,.48,.66),N.y*.5+.5)*dk9*cav;':'', /* (24/12/2026) la lueur du ciel la nuit et sous l'orage : les montagnes étaient des ombres chinoises toutes noires, la roche ne se lisait plus */
   '   col+=vec3(.10,.62,.44)*ve*(.07+.85*dk9);}'].join('\n'):''),                                                                   // les veines de jade s allument avec la nuit
   (JMAT>=2?[
   '  col+=vec3(1.,.74,.32)*au*(.10+.95*pow(max(dot(reflect(-V,N),uSunDir),0.),12.));',                                                   // l or accroche le soleil
@@ -39782,8 +39815,8 @@ const JADE_VR_FS=[
   '#ifdef USE_FOG',
   '  fo=smoothstep(fogNear,fogFar,fogDepth);',
   '#endif',
-  '  float sg9=pow(max(0.,sin(uEauT*1.7+dot(vW.xz,vec2(.023,.019))+vJ.x*23.)),3.),fe9=1.-smoothstep(0.,5.+14.*sg9,wl9+4.*rh(floor(vW*.5)));',  // (v17) LA VAGUE QUI FRAPPE : l écume au ras de l eau, qui monte par à-coups
-  '  fe9*=step(.22-.18*sg9,rh(floor(vW*.85)+floor(uEauT*5.)));col=mix(col,vec3(.98,.97,1.)*(uSunC*.5+uSky*.65),fe9*.95);',
+  JADE_AIR?'  float fe9=0.;':'  float sg9=pow(max(0.,sin(uEauT*1.7+dot(vW.xz,vec2(.023,.019))+vJ.x*23.)),3.),fe9=1.-smoothstep(0.,5.+14.*sg9,wl9+4.*rh(floor(vW*.5)));',  // (v17) LA VAGUE QUI FRAPPE : l écume au ras de l eau, qui monte par à-coups
+  JADE_AIR?'':'  fe9*=step(.22-.18*sg9,rh(floor(vW*.85)+floor(uEauT*5.)));col=mix(col,vec3(.98,.97,1.)*(uSunC*.5+uSky*.65),fe9*.95);',
   '  float opB=m==4?.9:m==3?.88:m==2?.76:m==10?.13:m>=5?.95:.72,op=opB*(1.-fo);op=mix(op,0.,hm*.85);op=max(op,fe9*.92*(1.-fo));', // l OPACITÉ du bloc (la brume l efface au loin)
   '#ifdef VITRAIL',                                                                // (v10) LES ÉCAILLES : opaques, écartées (la lumière du cœur passe par les joints)
   '  if(m==10)discard;float dd=length(vW-cameraPosition),e9=min(min(f.x,1.-f.x),min(f.y,1.-f.y)),jw=(1.-uEcart)*.5*(1.-smoothstep(70.,160.,dd));',
@@ -39799,7 +39832,7 @@ const JADE_VR_FS=[
   '#ifdef USE_FOG','  col=mix(col,fogColor,fo);','#endif','  gl_FragColor=vec4(col,1.);',
   '#elif defined(OPAQUE)',                                                          // (v17) LE LOIN, en une passe : le verre deviné (le fond pris dans la brume)
   '  float oq=max(mix(opB,0.,hm*.85),fe9*.92);vec3 Tq=vec3(1.-oq)*mix(vec3(1.),vec3(.52,.78,.64),oq),bq=uMist;',
-  '#ifdef USE_FOG',JADE_AIR?'  vec3 ai9=jAir(-V);bq=ai9;':'  bq=fogColor;','#endif', /* (24/12/2026) la brume a la couleur du ciel DERRIÈRE la montagne (L'AIR DE JADE, scene-ciel.js) */
+  '#ifdef USE_FOG',JADE_AIR?'  vec3 ai9=vAi;bq=ai9;':'  bq=fogColor;','#endif', /* (24/12/2026) la brume a la couleur du ciel DERRIÈRE la montagne (L'AIR DE JADE, scene-ciel.js) */
   '#ifdef OPAQUE_B1',                                                               // (2026-11-14) LA BANDE 1 OPAQUE DU TÉLÉPHONE : le verre en une passe, réglé sur le verre (voir JADE_B1U)
   '  Tq*=mix(vec3(1.),mix(vec3(1.),Tq,.8),uB1.x)*uB1.z;col*=uB1.y;',
   '#endif',
@@ -39934,7 +39967,7 @@ const JADE_ARB_FS=['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uS
   '  t.rgb=mix(mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.24)*mix(vec3(.84,.92,.98),vec3(1.12,1.,.80),vL.y),t.rgb,vCr);',
   '#endif',
   '  vec3 col=mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.15)*(.8+.25*vL.y)*(mix(uGnd,uSky,.35+.5*vL.x)*.9+uSunC*(.35+.4*vL.x));',
-  '  col+=t.rgb*vCr*(.20+.60*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)))))*(.82+.18*sin(uTime*1.7+vL.y*50.));', // (embellie) les CRISTAUX luisent (un peu le jour, franchement la nuit) et scintillent chacun à son rythme
+  '  col+=t.rgb*vCr*(.20+.60*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)))))*(.82+.18*sin(uTime*1.7+vL.y*50.));'+(JADE_AIR?'col+=t.rgb*vec3(.20,.29,.38)*(.4+.6*vL.y)*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333))));':''), // (embellie) les CRISTAUX luisent (un peu le jour, franchement la nuit) et scintillent chacun à son rythme
   '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);',JADE_AIR?'#ifdef USE_FOG\n  gl_FragColor.rgb=mix(gl_FragColor.rgb,jAir(normalize(vW-cameraPosition)),smoothstep(fogNear,fogFar,fogDepth));\n#endif':'#include <fog_fragment>',
   '#ifdef LISIERE','  gl_FragColor.a=a9;','#endif','}'].join('\n');
 /* ---- LES TEMPLES : la PAGODE (octogonale, cinq étages, avant-toits relevés) et le PAVILLON (un toit, huit colonnes) ---- */
@@ -101386,7 +101419,7 @@ window.dbgVeille=function(f){if(f==='entre'){veilleEntre();}else if(f==='reveil'
    sont jamais jugés. En fin de course, le cran moyen de l'échelle est retenu : la course suivante en repart (POSTE.k0).
    `posteCadOk` : sur l'ordi au palier 2, la cadence stable n'entre qu'en DERNIER — l'échelle QL d'abord (elle peut rendre le 60), sauf si c'est le processeur qui bute (> 12 ms de travail par image :
    baisser la résolution n'y changerait rien) ou si un cran de résolution vient de ne rien rapporter (le plafond de l'échelle). */
-const PJ={t:0,t0:0,crs:false,sec:0,mal:0,bien:0,cad:0,kS:0,fait:0,averti:false,pq:''};
+const PJ={t:0,t0:0,crs:false,sec:0,mal:0,bien:0,cad:0,kS:0,gT:0,fait:0,averti:false,pq:''};
 function posteCadOk(now){ if(!POSTE.auto||PAL.n<2||qHaute())return true;
   const b=qlBornes();return QL.k>=b.kNet||CAD.w>12||!!(QL.plafT&&now-QL.plafT<45000&&QL.k>=QL.plafK);}
 function posteChange(d,pq){ const r=Math.max(0,Math.min(3,POSTE.r+d));if(r===POSTE.r)return;
@@ -101405,6 +101438,7 @@ function posteFin(){ /* la course vient de finir */
   const bonne=PJ.cad<=PJ.sec*.1&&PJ.bien>=PJ.sec*.8;
   if(bonne&&PJ.sec>=30&&!PJ.averti){const a0=posteLit();if(a0&&a0.av)posteEcrit({av:0});}
   if(PJ.fait||POSTE.r>=3||POSTE.logiciel||PJ.sec<60||!bonne)return;
+  if(PCP.on&&!(PJ.gT&&QLR.vraiT>PJ.gT&&pcCout(PJ.gT,{w:CAD.w,moy:16.7}).gpu<8))return; /* (2026-12-24) un régime plus haut coûte environ deux fois plus à la carte (mesuré) : il faut une marge VUE, pas seulement 60 images/s */
   const a=posteLit(),m=a&&a.mur;if(m&&m.r===POSTE.r+1&&Date.now()-m.t<Math.min(14,Math.pow(2,(m.n||1)-1))*864e5)return;
   posteChange(1,'une course de '+PJ.sec+' s avec de la marge');}
 function posteJuge(now){ /* appelé par cadFin à chaque image ; ne travaille qu'une fois par seconde */
@@ -101413,11 +101447,11 @@ function posteJuge(now){ /* appelé par cadFin à chaque image ; ne travaille qu
   const enCourse=started&&running&&!gameOver&&!garageOn;
   if(!enCourse){if(PJ.crs){PJ.crs=false;posteFin();}return;}
   if(paused)return;
-  if(!PJ.crs){PJ.crs=true;PJ.t0=now;PJ.sec=PJ.mal=PJ.bien=PJ.cad=PJ.kS=0;PJ.averti=false;}
+  if(!PJ.crs){PJ.crs=true;PJ.t0=now;PJ.sec=PJ.mal=PJ.bien=PJ.cad=PJ.kS=PJ.gT=0;PJ.averti=false;}
   if(!CAD.calme||now-PJ.t0<15000)return; /* les 15 premières secondes ne comptent pas : après un changement de régime, les programmes de la carte graphique se recompilent (des à-coups qui ne disent rien du poste) */
   const b=qlBornes(),pc9=pcActif();PJ.sec++;PJ.kS+=QL.k;if(CAD.on&&(!pc9||PCP.proc))PJ.cad++; /* (2026-12-24) sous le pilote : 30 régulières parce que la CARTE bute ne condamnent pas le régime, un contenu plus léger ne rendrait pas 60 ; parce que le PROCESSEUR bute, si */
   if(pc9?PCP.bout||(CAD.on&&!PCP.proc&&!PCP.autre&&QL.k>=b.kNet):(CAD.on||QL.k>=b.kNet)&&QLR.p50>(CAD.on?21:24))PJ.mal++; /* sous le pilote : à bout de leviers, ou 30 images/s ET une image sous 64 % — un régime plus léger rendra les deux */
-  else if(!CAD.on&&QL.k<=PAL.b('qlMin',0)&&QLR.p90<17.8&&CAD.w<7)PJ.bien++;
+  else if(!CAD.on&&QL.k<=PAL.b('qlMin',0)&&QLR.p90<17.8&&CAD.w<7){PJ.bien++;if(pc9&&POSTE.r<3&&!PJ.gT&&PJ.bien>=30){PJ.gT=now;qlSondeArme();}} /* une sonde, une fois par course, pour connaître cette marge */
   if(PJ.fait||PJ.averti||POSTE.r<=0||!posteJugeable())return;
   if(PJ.mal>=20&&PJ.mal>=PJ.sec*.4)posteBaisse(PJ.mal+' s en retard sur '+PJ.sec+' s, à bout de leviers');
   else if(PJ.sec>=45&&PJ.cad>=PJ.sec*.5)posteBaisse('calé sur 30 i/s '+PJ.cad+' s sur '+PJ.sec);}
@@ -101441,7 +101475,7 @@ function posteJuge(now){ /* appelé par cadFin à chaque image ; ne travaille qu
    IMAGE = HAUTE : le pilote dort (jamais baissé). `?sans=detectpc` = l'échelle et la cadence d'avant. `dbgPoste().pilote` : l'état et le journal. Banc sans navigateur : outils/banc-pc/pilote.cjs. */
 const PCP={on:POSTE_NEUF&&POSTE.auto,I:new Float32Array(160),W:new Float32Array(160),T:new Float64Array(160),L:new Float32Array(160),M:new Float32Array(160),i:0,n:0, /* l'anneau des images : intervalle, travail, instant */
   vu:0,t:0,sauf:0,crs:false,t0:0,cT:0,V:1000/60,bride:0,retT:0,okT:0,mT:0,arm:0,sT:0,sD:8000,rienT:-1e9,rienD:1000, /* la carte du jeu a commencé ; l'écran, sa bride ; en retard / à l'heure depuis ; dernier changement ; sonde en route ; sonde de marge ; sonde sans remède */
-  c:.6,fixe:false,O:0,pt:null,pire:0,pireT:0,ess:null,mont:0,clos:false,proc:false,autre:false,bout:false,neuve:false,murT:-1e9,murD:30000,carte:null,vues:0,sondes:0,C:null,
+  c:.6,fixe:false,O:0,pt:null,pire:0,pireT:0,ess:null,mont:0,clos:false,proc:false,autre:false,bout:false,neuve:false,murT:-1e9,murD:30000,carte:null,vues:0,perF:0,sondes:0,C:null,
   au:(function(){const a=POSTE.appris;return a&&a.au&&a.au.n?a.au:{n:0,per:0};})(), /* des courses d'affilée finies calées par un autre programme : à partir de deux, la suivante part calée */
   E:(function(){const a=POSTE.appris;return a&&a.mr===POSTE.r&&a.cartes&&typeof a.cartes==='object'?Object.assign({},a.cartes):{};})(),J:[]};
 function pcActif(){return PCP.on&&!qHaute();}
@@ -101478,7 +101512,7 @@ function pcPose(now,k,per,pq){const P=PCP,p0=CAD.on?CAD.per:0;
   if(k!==QL.k)qlPose(k);
   P.mT=now;P.sauf=now+350;P.n=0;P.retT=P.okT=P.arm=0;P.bout=false;P.sD=8000;P.rienD=1000;P.J.push([+((now-P.t0)/1000).toFixed(1),pq,QL.k,+curDPR.toFixed(2),CAD.on?Math.round(CAD.per):0]);if(P.J.length>24)P.J.shift();}
 function pcCarte(now,depart){ /* une carte du jeu commence (départ, portail) : ce qu'elle tient sur ce poste se pose tout de suite, sous la transition ; jamais vue : on continue, et la marge se cherche plus tôt */
-  const P=PCP,c=P.carte=pcCle(),au=depart&&P.au.n>1;let e=P.E[c]||(depart&&!P.vues?[POSTE.mpx0,POSTE.per0||(PAL.b('cadenceDepart',0)?1000/30:0),POSTE.mpx0?5:POSTE.k0,0]:null);if(au&&!(e&&e[1]))e=e?[e[0],P.au.per,e[2],e[3]]:[0,P.au.per,QL.k,0];
+  const P=PCP,c=P.carte=pcCle(),au=depart&&P.au.n>1;let e=P.E[c]||(!depart?null:!P.vues?[POSTE.mpx0,POSTE.per0||(PAL.b('cadenceDepart',0)?1000/30:0),POSTE.mpx0?5:POSTE.k0,0]:P.perF?[0,P.perF,QL.k,0]:null); /* jamais vue : à la première course, ce qu'a dit la mesure du chargement ; aux suivantes, l'état où la dernière a fini */if(au&&!(e&&e[1]))e=e?[e[0],P.au.per,e[2],e[3]]:[0,P.au.per,QL.k,0];
   P.vues++;P.cT=now;P.neuve=!P.E[c];P.c=.6;P.fixe=false;P.O=0;P.pt=null;P.ess=null;P.mont=0;P.clos=P.proc=P.autre=P.bout=false;P.pire=(e&&+e[3]||0)*.8;P.pireT=now;P.n=0;P.retT=P.okT=P.arm=0;P.mT=now;P.sD=8000;P.rienD=1000;P.rienT=-1e9;
   P.autre=au;if(!e)return;const k=pcCranDe(e),p=pcProche(+e[1]||0);if(k!==QL.k||Math.abs(p-(CAD.on?CAD.per:0))>.5)pcPose(now,k,p,(P.neuve?'départ · ':'retenu · ')+c);}
 function pcRien(now){PCP.rienT=now;PCP.rienD=Math.min(QLT.ok===false?30000:8000,PCP.rienD*1.6);} /* rien à faire pour l'instant : la sonde se tait un peu plus longtemps à chaque fois */
@@ -101514,7 +101548,7 @@ function pcRetient(){const P=PCP;if(!posteJugeable()||!P.carte||P.autre)return; 
   P.E[P.carte]=e;posteEcrit({mr:POSTE.r,cartes:P.E});}
 function pcPilote(now){ /* appelé par posteJuge, à chaque image calculée */
   const P=PCP,d=now-P.vu,w=performance.now()-QLR.t0;P.vu=now;
-  if(!(started&&running&&!gameOver&&!garageOn)){if(P.crs){P.crs=false;if(P.okT?now-P.mT>4000:P.J.length&&now-P.t0>10000)pcRetient();if(now-P.t0>20000&&posteJugeable()){const n=P.autre?Math.min(9,P.au.n+1):0;if(n!==P.au.n){P.au={n:n,per:n&&CAD.on?+CAD.per.toFixed(1):0};posteEcrit({au:P.au});}}if(CAD.on&&!CAD.force)cadPose(false,now);CAD.per=1000/30;}return;}
+  if(!(started&&running&&!gameOver&&!garageOn)){if(P.crs){P.crs=false;if(P.okT?now-P.mT>4000:P.J.length&&now-P.t0>10000)pcRetient();if(now-P.t0>20000&&posteJugeable()){const n=P.autre?Math.min(9,P.au.n+1):0;if(n!==P.au.n){P.au={n:n,per:n&&CAD.on?+CAD.per.toFixed(1):0};posteEcrit({au:P.au});}}P.perF=CAD.on&&!P.autre?CAD.per:0;if(CAD.on&&!CAD.force)cadPose(false,now);CAD.per=1000/30;}return;}
   const libre=pcActif()&&!RESPIN&&!QL.force&&!CAD.force;
   if(!P.crs){P.crs=true;P.t0=now;P.J.length=0;if(libre)pcCarte(now,true);return;}
   if(!libre||paused||document.hidden||VHD.on){P.n=0;P.retT=P.okT=P.arm=0;return;}
