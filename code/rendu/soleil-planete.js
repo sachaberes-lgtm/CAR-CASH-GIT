@@ -599,9 +599,9 @@ const POSTE_BANC=[7,10]; /* le banc du processeur (ms) : au-delà du 1er seuil l
    restait trop lourde. MESURÉ (outils/banc-pc/lent.cjs, 1920×1080, nuages, première course) : 48 secondes sur 49 sous 25 images/s pour la première, 24 sur 31 pour la seconde.
    · `posteForte` : les familles qui tiennent le maximum à coup sûr ne sont jamais mesurées, rien ne change pour elles ;
    · `POSTE_PUCES` : ce que coûte le jeu à chaque famille courante (deux puces mesurées, les autres d'après leurs caractéristiques) ;
-   · `posteCarte` : la puce dessine pendant 0,1 à 0,3 s, sous l'écran d'attente, une image de 512×512 que personne ne voit, avec le mélange de travail du jeu (des lectures et des mélanges d'images en demi-flottants, du bruit
-     calculé) : des ms par million de pixels. Rien si l'onglet est caché ou si le navigateur arrondit son horloge. Elle corrige la famille de 40 % au plus (une puce intégrée au repos se mesure deux fois trop lente, une carte prise
-     par un autre programme aussi) et décide seule pour un nom inconnu ou masqué ;
+   · `posteCarte` : la puce dessine, sous l'écran d'attente, une image de 512×512 que personne ne voit, avec le mélange de travail du jeu (des lectures et des mélanges d'images en demi-flottants, du bruit calculé) : des ms par
+     million de pixels. DEUX LECTURES : à l'horloge (le script attend 0,1 à 0,3 s), seulement pour un nom inconnu ou masqué, qui n'a rien d'autre pour choisir son régime ; et au chronomètre de la carte, qui n'attend rien et répond
+     une seconde plus tard. MESURÉ (FirePro prise à moitié par un autre jeu) : 1,35 neuf fois sur neuf au chronomètre, 1,5 à 2,2 à l'horloge, jusqu'à 200 dans le jeu. Rien si l'onglet est caché ou si le navigateur arrondit son horloge ;
    · `postePrevoit` en tire l'image de départ : tous les pixels, ou ce qu'il en faut pour tenir 60 images/s. Le pilote de course (moteur/poste-juge.js) corrige ensuite, dans les deux sens.
    La mesure se refait aux trois premières visites et la MEILLEURE est gardée (la carte était peut-être prise ailleurs, ou le portable sur sa batterie). Ce que la course a appris passe avant elle, sans pouvoir s'en écarter de plus
    d'un facteur deux (`POSTE.ref`) : un jeu ouvert à côté ne doit pas faire passer une bonne carte pour une mauvaise.
@@ -697,7 +697,7 @@ const POSTE=(function(){
   else{
     P.banc=(a&&a.banc!=null&&a.bv===2)?a.banc:POSTE_NEUF&&document.hidden?null:banc(); /* (2026-12-09) bv:2 = mesuré par le banc à 60 ms : les postes classés par l'ancien banc refont la mesure UNE fois */
     let r=3,pq=[];
-    let m=null,nc=(a&&a.nc)|0;if(POSTE_NEUF&&!posteForte(puce)){m=a&&a.carte>0?a.carte:null;if(nc<3&&!document.hidden){const c9=ctx,su=a&&a.ch?a.carte:0;ctx=null;const x=posteCarte(c9,su||(a&&a.vit>0)?0:60,function(x9){posteRend(c9);if(!(x9>0))return;if(su)x9=Math.min(su,x9);P.carte=x9;P.ref=posteVitesse(puce,x9,true);if(!P.vu)P.vit=P.ref;posteEcrit({carte:x9,ch:1});},su);nc++;if(x>0)m=m?Math.min(m,x):x;}}
+    let m=null,nc=(a&&a.nc)|0;if(POSTE_NEUF&&!posteForte(puce)){m=a&&a.carte>0?a.carte:null;if(nc<3&&!document.hidden){const c9=ctx,su=a&&a.ch?a.carte:0,nom=posteVitesse(puce,null)>0&&!!c9&&!!c9.getExtension('EXT_disjoint_timer_query_webgl2');ctx=null;const x=posteCarte(c9,su||nom||(a&&a.vit>0)?0:60, /* une puce connue par son nom, sous Chrome ou Edge : rien ne bloque, le chronomètre suffit */function(x9){posteRend(c9);if(!(x9>0))return;if(su)x9=Math.min(su,x9);P.carte=x9;P.ref=posteVitesse(puce,x9,true);if(!P.vu)P.vit=P.ref;posteEcrit({carte:x9,ch:1});},su);nc++;if(x>0)m=m?Math.min(m,x):x;}}
     const vu=!!(a&&a.vit>0),vs=!POSTE_NEUF?0:vu?a.vit:posteForte(puce)?0:posteVitesse(puce,m,a&&a.ch);P.vu=vu;
     let rg=null;if(vs>0){const v=postePrevoit(vs,vu&&a.rg!=null?a.rg:null);P.carte=m;P.vit=vs;r=rg=v.r;P.mpx0=v.mpx;pq.push('carte '+vs.toFixed(1)+(vu?' (vue en course)':m?' (mesure '+m+')':' (sa famille)'));} /* la vitesse vue EN COURSE (moteur/poste-juge.js) passe avant la mesure du chargement */
     else if(P.faible){r=2;pq.push('puce intégrée');}

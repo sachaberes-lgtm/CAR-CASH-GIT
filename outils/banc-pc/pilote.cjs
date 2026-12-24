@@ -155,6 +155,7 @@ const MACHINES = [
   ['PC rapide, compilation très dure pendant 5 s', { cpu: 4, gpu: { g: 2, c: .8 }, gene: (t, r) => t < 5 && r() < .6 ? { cpu: 80 + 220 * r() } : {} }, INTACT],
   ['PC rapide, un autre programme prend le processeur 3 s', { cpu: 4, gpu: { g: 2, c: .8 }, gene: (t, r) => t > 15 && t < 18 && r() < .6 ? { cpu: 25 * r() + 8 } : {} }, INTACT],
   ['PC rapide, un autre programme prend la carte 40 s', { cpu: 4, gpu: { g: 2, c: .8 }, duree: 120, gene: (t, r) => t > 15 && t < 55 ? { autre: 14 + 14 * r() } : {} }, (B, R) => B.ch <= 4 && R.H.poses === 0 && B.fin[2] === 0 && R.J.QL.k === 0],
+  ['PC rapide, un autre programme prend la carte 40 s, et le chronomètre le compte (Windows)', { cpu: 4, ref: 2.5, dansChrono: 1, gpu: { g: 2, c: .8 }, duree: 120, gene: (t, r) => t > 15 && t < 55 ? { autre: 14 + 14 * r() } : {} }, (B, R) => B.ch <= 2 && B.vvR === 0 && R.H.poses === 0 && B.fin[2] === 0 && R.J.QL.k === 0 && R.courses[0].im.filter(x => x[0] > 66).every(x => x[1] < 20)], /* les pixels ne bougent pas, et 60 est revenu dix secondes après son départ */
   ['PC rapide, écran bridé à 30 Hz (économie d\'énergie)', { cpu: 4, gpu: { g: 2, c: .8 }, hz: 30, duree: 60 }, INTACT],
   ['PC moyen (20 ms), écran bridé à 30 Hz', { cpu: 5, gpu: { g: 7.5, c: .6 }, hz: 30, duree: 90 }, (B, R) => B.ch <= 2 && R.J.QL.k === 0 && !R.J.CAD.on],
   ['PC rapide, écran à 50 Hz', { cpu: 5, gpu: { g: 4, c: .8 }, hz: 50, duree: 60 }, INTACT],

@@ -59,7 +59,7 @@ function posteJuge(now){ /* appelé par cadFin à chaque image ; ne travaille qu
        plus belle image qui y tient. La deuxième correction connaît la pente vraie de cette carte (deux points mesurés) et ce que les autres programmes lui prennent.
    REMONTER : la sonde après 8 s sans changement et 6 s à l'heure (12 s si un autre programme gênait, 20 si le processeur butait), puis de plus en plus rarement. On ne remonte que vers un cran qui laisserait 23 % de marge MAINTENANT et
    qui aurait tenu au pire moment vu sur cette carte du jeu (`pire` ; ou 40 % de marge), alors qu'on ne descend que passé la limite : entre les deux rien ne bouge. Une remontée qui rate dans les 20 s est défaite, et la résolution ne remonte
-   plus de la course : UN aller-retour au plus. Une cadence régulière prise à cause d'un gêneur (un programme voisin, des programmes qui se compilent au départ : `v60`) n'est pas un plafond : au calme, 60 s'essaie au cran qui le tient.
+   plus de la course : UN aller-retour au plus. Une cadence régulière prise à cause d'un gêneur (un programme voisin, des programmes qui se compilent au départ : `v60`) n'est pas un plafond : au calme, 60 s'essaie au cran qui le tient. Un gêneur se reconnaît à la sonde : la carte met deux fois plus de temps que cette puce n'en met seule (`POSTE.ref`) ; quand il s'en va, 60 revient en 5 s.
    LA PREMIÈRE FOIS sur une carte du jeu : l'image se devine. La vitesse de la puce (`m` : mesurée au chargement, puis corrigée par chaque sonde en course) × le poids de cette carte (PC_POIDS) donne le cran et la cadence qui
    tiendront ; ils se posent sous la transition, et la sonde vérifie dans les deux secondes. Une carte graphique forte n'est ni mesurée ni devinée : elle part au maximum.
    LA CADENCE RÉGULIÈRE est un multiple entier de l'écran : 30 images/s à 60 Hz, mais 48 ou 36 à 144 Hz, 40 à 120 Hz, 37 à 75 Hz.
@@ -68,10 +68,10 @@ function posteJuge(now){ /* appelé par cadFin à chaque image ; ne travaille qu
    IMAGE = HAUTE : le pilote dort (jamais baissé). `?sans=detectpc` = l'échelle et la cadence d'avant. `dbgPoste().pilote` : l'état et le journal. Banc sans navigateur : outils/banc-pc/pilote.cjs. */
 const PCP={on:POSTE_NEUF&&POSTE.auto,I:new Float32Array(160),W:new Float32Array(160),T:new Float64Array(160),L:new Float32Array(160),M:new Float32Array(160),i:0,n:0, /* l'anneau des images : intervalle, travail, instant */
   vu:0,t:0,sauf:0,crs:false,t0:0,cT:0,V:1000/60,bride:0,retT:0,okT:0,mT:0,arm:0,sT:0,sD:8000,rienT:-1e9,rienD:1000, /* la carte du jeu a commencé ; l'écran, sa bride ; en retard / à l'heure depuis ; dernier changement ; sonde en route ; sonde de marge ; sonde sans remède */
-  c:.6,fixe:false,O:0,pt:null,pire:0,pireT:0,ess:null,mont:0,clos:false,proc:false,autre:false,v60:false,tot:false,bout:false,neuve:false,murT:-1e9,murD:30000,carte:null,vues:0,perF:0,
+  c:.6,fixe:false,O:0,pt:null,pire:0,pireT:0,ess:null,mont:0,clos:false,proc:false,autre:false,v60:0,bout:false,neuve:false,murT:-1e9,murD:30000,carte:null,vues:0,perF:0,
   m:POSTE.vit||0, /* la vitesse de la puce : ms par (0,6 + Mpx) de la carte des nuages au MAX ; 0 = inconnue (carte forte, jamais mesurée) */sondes:0,C:null,
   au:(function(){const a=POSTE.appris;return a&&a.au&&a.au.n?a.au:{n:0,per:0};})(), /* des courses d'affilée finies calées par un autre programme : à partir de deux, la suivante part calée */
-  E:(function(){const a=POSTE.appris;return a&&a.mr===POSTE.r&&a.cartes&&typeof a.cartes==='object'?Object.assign({},a.cartes):{};})(),J:[]};
+  E:(function(){const a=POSTE.appris;return a&&a.mr===POSTE.r&&a.cartes&&typeof a.cartes==='object'?Object.assign({},a.cartes):{};})(),J:[],Q:[]}; /* J : le journal des changements ; Q : les fois où il a regardé sans rien changer */
 const PC_POIDS={nuages:1,espace:1,ville:1.1,crypto:1.15,grotte:1.2,canyon:1.3,jade:2.4}; /* ce que coûte une image à la carte graphique, en parts des nuages (MESURÉ le 24/12/2026, FirePro W4100, 1920×1080, crans 5 et 7) ; une carte du jeu absente d'ici : 1,2 */
 if(PCP.on&&POSTE.r<3&&(POSTE.vit||POSTE.faible))try{LOUPE.force=0;}catch(e){} /* la LOUPE (rendu/loupe-caisse.js) repeint la toile à la taille de l'écran à chaque image : sur un écran dense, 4 à 8 Mpx de plus pour une puce qui n'en tient déjà pas un et demi */
 function pcPoids(c){return (PC_POIDS[c]||1.2)*[.65,.7,.8,1][POSTE.r];} /* et ce que coûte un pixel à chaque régime, en parts du MAX */
@@ -118,8 +118,9 @@ function pcCarte(now,depart){if(!PCP.sondes&&POSTE.vit)PCP.m=POSTE.vit; /* le ch
   const P=PCP,c=P.carte=pcCle(),e=P.E[c],au=depart&&P.au.n>1,proc=P.proc&&CAD.on?CAD.per:depart?P.perF:0; /* proc : le processeur tenait la cadence régulière sur la carte d'avant */
   let d=e?{k:pcCranDe(e),per:pcProche(+e[1]||0)}:pcDevine(c)||(depart&&!P.vues?{k:POSTE.k0,per:PAL.b('cadenceDepart',0)?pcProche(1000/30):0}:null);
   if(!e&&proc)d={k:d?d.k:QL.k,per:Math.max(d?d.per:0,pcProche(proc))};if(au)d={k:d?d.k:QL.k,per:Math.max(d?d.per:0,pcProche(P.au.per))};
-  P.vues++;P.cT=now;P.neuve=!e;P.c=.6;P.fixe=false;P.O=0;P.pt=null;P.ess=null;P.mont=0;P.clos=P.proc=P.bout=P.v60=P.tot=false;P.autre=au;P.pire=(e&&+e[3]||0)*.8;P.pireT=now;P.n=0;P.retT=P.okT=P.arm=0;P.mT=now;P.sD=8000;P.rienD=1000;P.rienT=-1e9;
+  P.vues++;P.cT=now;P.neuve=!e;P.c=.6;P.fixe=false;P.O=0;P.pt=null;P.ess=null;P.mont=0;P.clos=P.proc=P.bout=false;P.v60=0;P.autre=au;P.pire=(e&&+e[3]||0)*.8;P.pireT=now;P.n=0;P.retT=P.okT=P.arm=0;P.mT=now;P.sD=8000;P.rienD=1000;P.rienT=-1e9;
   if(d&&(d.k!==QL.k||Math.abs(d.per-(CAD.on?CAD.per:0))>.5))pcPose(now,d.k,d.per,(e?'retenu · ':'devinée · ')+c);}
+function pcVu(now,pq,C,S){const Q=PCP.Q;Q.push([+((now-PCP.t0)/1000).toFixed(1),pq,Math.round(C.cpu),Math.round(C.gpu),Math.round(S.moy)]);if(Q.length>12)Q.shift();}
 function pcRien(now){PCP.rienT=now;PCP.rienD=Math.min(QLT.ok===false?30000:8000,PCP.rienD*1.6);} /* rien à faire pour l'instant : la sonde se tait un peu plus longtemps à chaque fois */
 function pcBout(now){const P=PCP;P.bout=true;P.rienT=now;P.rienD=8000;pcRetient();} /* plus de levier : on garde le plus léger, le juge du régime prend la suite (à la prochaine visite) */
 function pcPire(now,n0,g){const P=PCP,r=POSTE.ref,a=pcPoids(P.carte)*(.6+pcMpx(curDPR))*pcEffet(QL.k);let x=g/a;
@@ -127,6 +128,8 @@ function pcPire(now,n0,g){const P=PCP,r=POSTE.ref,a=pcPoids(P.carte)*(.6+pcMpx(c
   P.m=P.m?.5*(P.m+x):x; /* la vitesse de la puce, vue en course */P.pire=Math.max(P.pire*Math.pow(.5,(now-P.pireT)/90000),n0);P.pireT=now;} /* le pire coût vu sur cette carte du jeu, oublié de moitié toutes les 90 s */
 function pcDefait(now){const P=PCP,e=P.ess;P.ess=null;P.murT=now;P.murD=Math.min(1800000,P.murD*2);if(e.k!==QL.k)P.clos=true;P.pt=null;P.proc=e.proc;P.autre=e.autre;pcPose(now,e.k,e.per,'remontée défaite');} /* l'essai a raté : tout revient, et le suivant attend deux fois plus longtemps */
 function pcDescend(now,C,S,jeune){ /* en retard, et la sonde a parlé */
+  const j9=PCP.J.length,m9=PCP.mT;pcDecide(now,C,S,jeune);if(PCP.mT===m9&&PCP.J.length===j9)pcVu(now,'en retard',C,S);}
+function pcDecide(now,C,S,jeune){
   if(jeune&&POSTE.banc>0&&POSTE.banc<9)C.cpu=Math.min(C.cpu,2.5*POSTE.banc); /* les premières secondes d'une carte, des programmes se compilent et le travail du processeur est gonflé : pas plus de 2,5 fois ce que dit son banc */
   const P=PCP,b=qlBornes(),V=P.V,per=CAD.on?CAD.per:0,base=pcBase(),L=pcCadences(),fin=L[L.length-1],p0=pcMpx(curDPR),n0=C.gpu/pcEffet(QL.k)/(P.c+p0),banc=POSTE.banc||0,attend=banc&&banc<7&&C.cpu>4*banc&&(jeune||S.ecart>4),haut=Math.max(attend?0:C.cpu,C.gpu),chezNous=C.gpu>base*.4&&QL.k<b.kMax; /* attend : un processeur rapide au banc qui « travaille » quatre fois son coût normal attend en fait la carte, ou un programme qui se compile */
   if(P.ess){pcPire(now,n0,C.gpu);return pcDefait(now);}
@@ -135,7 +138,7 @@ function pcDescend(now,C,S,jeune){ /* en retard, et la sonde a parlé */
     if(per>=fin-.5)return pcRien(now);
     const net=S.med>1.5*base&&!!(POSTE.vit||POSTE.r<3),des=Math.max(P.retT,P.cT+(P.pt||net?2000:3500))+((P.pt&&S.tard>.3&&S.moy<3*base)||net?1500:5000);if(now<des){P.rienT=now;P.rienD=Math.max(500,Math.min(des-now-300,QLT.ok===false?2500:1200));return;} /* un poste déjà corrigé dont un tiers des images traîne un peu : une carte partagée, on n'attend guère ; une puce qu'on sait modeste et la moitié des images une fois et demie trop longues (net) : non plus ; un poste qui allait bien, ou quelques images très longues (des programmes qui se compilent) : ça passe */
     const p=L.find(function(q){return q>per+.5&&q>=S.moy*.97;})||fin,O=Math.max(0,S.moy-C.gpu); /* la cadence seule : les pixels ne bougent pas pour un gêneur */
-    if(!per){P.v60=true;P.tot=jeune;}P.autre=true;P.O=O;P.pt=null;return pcPose(now,QL.k,p,'autre programme');}
+    if(!per)P.v60=C.gpu<=base*.85?1:2;P.autre=true;P.O=O;P.pt=null;return pcPose(now,QL.k,p,'autre programme');}
   if(C.cpu>=12&&!attend&&(C.cpu>1.15*C.gpu||(banc>=9&&C.cpu>.8*C.gpu))&&!(per>=fin-.5&&C.gpu>fin*.45&&QL.k<b.kBas)){ /* LE PROCESSEUR (sauf à la cadence la plus lente si la carte pèse aussi) */
     if(jeune&&banc<9)return pcRien(now); /* des programmes se compilent peut-être encore */
     P.proc=true;const p=per>=fin-.5?0:L.find(function(q){return q>per+.5&&C.cpu<=q*.86;})||fin;if(!p)return pcBout(now);
@@ -144,14 +147,15 @@ function pcDescend(now,C,S,jeune){ /* en retard, et la sonde a parlé */
   if(P.pt&&p0<P.pt.p*.9){const q=C.gpu/pcEffet(QL.k)*pcEffet(P.pt.k)/Math.max(.1,P.pt.g);P.c=q<.97?Math.max(.1,Math.min(2,(P.pt.p*q-p0)/(1-q))):2;P.fixe=P.pt.O>3&&O>.8*P.pt.O;}if(partage)P.autre=P.fixe=true; /* deux points : la pente vraie de cette carte ; et si les autres n'ont rien rendu, ils ne rendront rien */
   if(QL.k>=b.kMax&&per>=fin-.5)return pcBout(now);
   if(now-P.cT<6000&&per>=fin-.5&&O>.8*C.gpu&&C.gpu<base*.85)return pcRien(now); /* les premières secondes, notre image tient dans la cadence et le reste vient d'ailleurs (des programmes qui se compilent) : ça passe */
-  P.O=0;const z=O>=1&&!per?pcChoisit(C,S,per,b):null;P.O=O;const c=pcChoisit(C,S,per,b);if(!per){P.v60=!!(z&&!z.per&&c.per);P.tot=jeune;if(P.v60&&c.k<QL.k)c.k=QL.k;} /* v60 : sans ce que les autres ont pris, la carte tenait 60 : on y reviendra, donc les pixels ne remontent pas entre-temps */
+  if(!per&&POSTE.ref&&C.gpu>2.2*POSTE.ref*pcPoids(P.carte)*(.6+p0)*pcEffet(QL.k)){const p=L.find(function(q){return C.gpu<=q*.92;})||(C.gpu<=fin*1.2?fin:0);if(p){P.v60=1;P.autre=true;P.O=0;P.pt=null;return pcPose(now,QL.k,p,'autre programme ('+C.gpu.toFixed(0)+' ms)');}} /* deux fois ce que cette puce met toute seule : un autre programme l'occupe (sous Windows son travail entre dans notre chronomètre). Lui céder des pixels ne rendrait presque rien : la cadence d'abord, les pixels seulement si le retard continue */
+  P.O=0;const z=O>=1&&!per?pcChoisit(C,S,per,b):null;P.O=O;const c=pcChoisit(C,S,per,b);if(!per){P.v60=z&&!z.per&&c.per?z.k>QL.k?2:1:0;if(P.v60&&c.k<QL.k)c.k=QL.k;} /* v60 : sans ce que les autres ont pris, la carte tenait 60 (1 : avec ces pixels ; 2 : avec moins) : on y reviendra, donc les pixels ne remontent pas entre-temps */
   P.pt={p:p0,g:C.gpu,k:QL.k,O:O,per:per,med:S.med};pcPose(now,c.k,c.per,'carte '+C.gpu.toFixed(0)+(O>=1?'+'+O.toFixed(0):'')+' ms');}
 function pcMonte(now,C){ /* à l'heure depuis longtemps, et la sonde a parlé : une cadence plus rapide sans perdre un pixel, ou une image nettement plus belle (deux crans, ou l'entière) */
   const P=PCP,b=qlBornes(),K=pcCrans(b),per=CAD.on?CAD.per:0,n0=C.gpu/pcEffet(QL.k)/(P.c+pcMpx(curDPR));P.O*=.5;pcPire(now,n0,C.gpu);const pire=C.gpu*P.pire/Math.max(.01,n0);
   for(const p of per?[0].concat(pcCadences().filter(function(q){return q<per-.5;}),[per]):[0]){const T=p||Math.max(1000/60,P.bride);if(C.cpu>T*.7||(P.autre&&p===per&&!P.mont))continue; /* tant qu'un autre programme gêne, la cadence s'essaie d'abord ; s'il est toujours là, les pixels que cette cadence laisse */
-    const v=!p&&per&&P.v60,tient=function(q){if(q>b.kNet||(v&&q>QL.k&&P.mont))return false;if(v&&q===QL.k&&C.gpu<=T*.85)return true;const g=v?C.gpu*pcPart(q,b):pcPrevoit(C.gpu,q,b,true),h=v?pire*pcPart(q,b):pcPrevoit(pire,q,b,true);return g<=T*(h<=T*.95?(v?.85:.77):v?.7:.6);},k=p<per-.5&&tient(QL.k)?QL.k:K.find(tient); /* une cadence s'essaie avec les pixels du moment, s'ils tiennent : ratée, rien ne se voit */
+    const v=!p&&per&&P.v60,tient=function(q){if(q>b.kNet||(v&&q>QL.k&&(P.v60<2||P.mont)))return false;if(v&&q===QL.k&&C.gpu<=T*.85)return true;const g=v?C.gpu*pcPart(q,b):pcPrevoit(C.gpu,q,b,true),h=v?pire*pcPart(q,b):pcPrevoit(pire,q,b,true);return g<=T*(h<=T*.95?(v?.85:.77):v?.7:.6);},k=p<per-.5&&tient(QL.k)?QL.k:K.find(tient); /* une cadence s'essaie avec les pixels du moment, s'ils tiennent : ratée, rien ne se voit */
     if(k!=null&&!(P.clos&&k!==QL.k)&&(p<per-.5?k<=QL.k||v:k<=QL.k-2||(k<QL.k&&k<=QL.N_EFF))){P.ess={k:QL.k,per:per,t:now,proc:P.proc,autre:P.autre};P.mont++;P.pt=null;P.proc=P.autre=false;return pcPose(now,k,p,'marge ('+C.gpu.toFixed(0)+' ms)');}}
-  P.sD=Math.min(64000,P.sD*2);}
+  P.sD=P.v60&&QLT.ok?5000:Math.min(64000,P.sD*2);}
 function pcRetient(){const P=PCP;if(!posteJugeable()||!P.carte||P.autre)return; /* l'état posé, pour cette carte du jeu */
   const e=[QL.k>QL.N_EFF&&!POSTE.fixe?+pcMpx(curDPR).toFixed(2):0,CAD.on?+CAD.per.toFixed(1):0,Math.min(QL.k,5),+P.pire.toFixed(1)],a=P.E[P.carte];
   if(a?a[0]===e[0]&&a[1]===e[1]&&a[2]===e[2]&&Math.abs(a[3]-e[3])<=.25*Math.max(e[3],a[3]):!(e[0]||e[1]||e[2]||POSTE.k0||POSTE.vit))return; /* rien de neuf ; et un poste qui tient tout n'écrit rien */
@@ -160,7 +164,7 @@ function pcPilote(now){ /* appelé par posteJuge, à chaque image calculée */
   const P=PCP,d=now-P.vu,w=performance.now()-QLR.t0;P.vu=now;
   if(!(started&&running&&!gameOver&&!garageOn)){if(P.crs){P.crs=false;if(P.okT?now-P.mT>4000:P.J.length&&now-P.t0>10000)pcRetient();if(now-P.t0>20000&&posteJugeable()){const n=P.autre?Math.min(9,P.au.n+1):0;if(n!==P.au.n){P.au={n:n,per:n&&CAD.on?+CAD.per.toFixed(1):0};posteEcrit({au:P.au});}}P.perF=CAD.on&&P.proc?CAD.per:0;if(CAD.on&&!CAD.force)cadPose(false,now);CAD.per=1000/30;}return;}
   const libre=pcActif()&&!RESPIN&&!QL.force&&!CAD.force;
-  if(!P.crs){P.crs=true;P.t0=now;P.J.length=0;if(libre)pcCarte(now,true);return;}
+  if(!P.crs){P.crs=true;P.t0=now;P.J.length=P.Q.length=0;if(libre)pcCarte(now,true);return;}
   if(!libre||paused||document.hidden||VHD.on){P.n=0;P.retT=P.okT=P.arm=0;return;}
   if(pcCle()!==P.carte){pcCarte(now,false);return;}
   if(!(d>0&&d<2500)||now<P.sauf||now-(loop._rebuildT||0)<900){P.n=0;P.retT=P.okT=P.arm=0;return;}
@@ -176,10 +180,10 @@ function pcPilote(now){ /* appelé par posteJuge, à chaque image calculée */
   if(P.bride&&!CAD.on&&S.med<P.bride*.8)P.bride=0; /* l'écran n'est plus bridé */
   if(P.ess&&now-P.ess.t>20000)P.ess=null;
   if(now-P.mT>=8000&&now-P.okT>=6000)pcRetient();
-  const calme=P.v60&&P.tot?8000:P.autre?12000*Math.max(1,P.au.n):P.proc||P.O>.25*(P.C?P.C.gpu:0)?20000:P.neuve?3000:8000;
+  const calme=P.v60?8000*Math.max(1,P.au.n):P.autre?12000*Math.max(1,P.au.n):P.proc||P.O>.25*(P.C?P.C.gpu:0)?20000:P.neuve?3000:8000;
   if((!CAD.on&&QL.k<=PAL.b('qlMin',0))||(P.clos&&!CAD.on)||P.mont>=3||POSTE.logiciel||now-P.murT<P.murD||now-P.mT<calme||now-P.okT<Math.min(6000,calme-500))return;
   if(!P.arm){if(now-P.sT>(QLT.ok===false?Math.max(30000,P.sD):P.sD)){P.sT=now;pcSonde(now);}return;}
   if(QLR.vraiT>P.arm){const C=pcCout(P.arm,S);P.arm=0;P.C=C;P.neuve=false;pcMonte(now,C);}else if(now-P.arm>3000)P.arm=0;}
 window.dbgPoste=function(x){ if(x==='oubli'){try{localStorage.removeItem('cashcarPoste');}catch(e){}return 'oublié : la prochaine visite reclasse ce poste';}
   return {r:POSTE.r,nom:['MINIMUM','LÉGER','ALLÉGÉ','MAX'][POSTE.r],src:POSTE.src,auto:POSTE.auto,palier:PAL.n,allege:ALLEGE,puce:String(POSTE.puce).slice(0,70),logiciel:POSTE.logiciel,faible:POSTE.faible,
-    coeurs:POSTE.coeurs,mem:POSTE.mem,banc:POSTE.banc,k0:POSTE.k0,juge:{sec:PJ.sec,mal:PJ.mal,bien:PJ.bien,cale:PJ.cad,cran:PJ.sec?+(PJ.kS/PJ.sec).toFixed(1):0,change:PJ.fait,averti:PJ.averti,pq:PJ.pq},carte:POSTE.carte,mpx0:POSTE.mpx0,pilote:{on:pcActif(),carte:PCP.carte,ecran:+PCP.V.toFixed(1),bride:+PCP.bride.toFixed(1),cale:CAD.on?+CAD.per.toFixed(1):0,c:+PCP.c.toFixed(2),O:+PCP.O.toFixed(1),pire:+PCP.pire.toFixed(1),vu:PCP.C?[+PCP.C.cpu.toFixed(1),+PCP.C.gpu.toFixed(1)]:null,vit:+PCP.m.toFixed(2),sondes:PCP.sondes,remontees:PCP.mont,bout:PCP.bout,proc:PCP.proc,journal:PCP.J.slice()},appris:posteLit()};}; /* (banc) */
+    coeurs:POSTE.coeurs,mem:POSTE.mem,banc:POSTE.banc,k0:POSTE.k0,juge:{sec:PJ.sec,mal:PJ.mal,bien:PJ.bien,cale:PJ.cad,cran:PJ.sec?+(PJ.kS/PJ.sec).toFixed(1):0,change:PJ.fait,averti:PJ.averti,pq:PJ.pq},carte:POSTE.carte,mpx0:POSTE.mpx0,pilote:{on:pcActif(),carte:PCP.carte,ecran:+PCP.V.toFixed(1),bride:+PCP.bride.toFixed(1),cale:CAD.on?+CAD.per.toFixed(1):0,c:+PCP.c.toFixed(2),O:+PCP.O.toFixed(1),pire:+PCP.pire.toFixed(1),vu:PCP.C?[+PCP.C.cpu.toFixed(1),+PCP.C.gpu.toFixed(1)]:null,vit:+PCP.m.toFixed(2),sondes:PCP.sondes,remontees:PCP.mont,bout:PCP.bout,proc:PCP.proc,journal:PCP.J.slice(),sansAgir:PCP.Q.slice()},appris:posteLit()};}; /* (banc) */
