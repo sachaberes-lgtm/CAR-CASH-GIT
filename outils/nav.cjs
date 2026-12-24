@@ -1,5 +1,5 @@
 /* LA BOÎTE À OUTILS DES BANCS (24/12/2026) : le vrai jeu dans un Chrome sans fenêtre, muet, au format téléphone. N.ouvre({w,h,dpr,q,save,avant,multi,ordi,cpu}) rend
-   {ev,touche,photo,gels,pret,err,ferme}. `neuf:true` = un joueur qui n'a jamais joué (auto-école, intro). `multi:true` lance aussi le serveur du SURVIVANT. RACINE=<dossier> : un autre exemplaire du jeu (avant / après). */
+   {ev,touche,photo,gels,pret,err,ferme}. `neuf:true` = un joueur qui n'a jamais joué (auto-école, intro). `multi:true` lance aussi le serveur du SURVIVANT (`relais:true` : à travers un relais, reseau('coupe'|'muet'|'ok')). RACINE=<dossier> : un autre exemplaire du jeu (avant / après). */
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const RACINE=process.env.RACINE||path.resolve(__dirname,'..'),VP=path.join(RACINE,'VERSION PRINCIPALE');
 const CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',dort=ms=>new Promise(r=>setTimeout(r,ms));
@@ -11,6 +11,11 @@ exports.ouvre=async function(o){o=o||{};const w=o.w||844,h=o.h||390,CDP=20000+Ma
   let port;
   if(o.multi){port=20000+Math.floor(Math.random()*20000);enf.push(spawn(process.execPath,[path.join(RACINE,'serveur-multi','serveur.cjs')],{env:Object.assign({},process.env,{PORT:String(port),JOURNAL:'0'},o.env||{}),stdio:'ignore',detached:true}));for(let i=0;i<50;i++){try{await json('http://127.0.0.1:'+port+'/sante');break;}catch(e){await dort(150);}}}
   else{const srv=http.createServer((q,s)=>{let f=path.join(VP,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith(path.sep))f+='index.html';fs.readFile(f,(e,b)=>{if(e)return s.writeHead(404).end();s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});s.end(b);});});await new Promise(r=>srv.listen(0,'127.0.0.1',r));port=srv.address().port;}
+  /* LE RELAIS (o.relais) : le jeu parle au serveur à travers lui ; reseau('coupe') ferme tout et refuse, reseau('muet') avale tout sans rien fermer (la 4G perdue), reseau('ok') */
+  let reseau=null;if(o.relais){const net=require('net'),L=new Set(),vers=port;let etat='ok';
+    const srv=net.createServer(a=>{if(etat==='coupe'){a.destroy();return;}const b=net.connect(vers,'127.0.0.1'),c={a,b};L.add(c);const fin=()=>{L.delete(c);a.destroy();b.destroy();};
+      for(const [x,y] of [[a,b],[b,a]]){x.on('data',d=>{if(etat==='ok')y.write(d);});x.on('close',()=>{if(etat==='muet'&&x===b)return;fin();});x.on('error',()=>{});}});
+    await new Promise(k=>srv.listen(0,'127.0.0.1',k));port=srv.address().port;reseau=e=>{etat=e;if(e==='coupe'||e==='ok')for(const c of [...L])if(e==='coupe'||c.muet){c.a.destroy();c.b.destroy();}if(e==='muet')for(const c of L)c.muet=1;};}
   udd=fs.mkdtempSync(path.join(os.tmpdir(),'cc-nav-'));
   enf.push(spawn(CHROME,['--headless=new','--remote-debugging-port='+CDP,'--user-data-dir='+udd,'--no-first-run','--no-default-browser-check','--mute-audio','--window-size='+w+','+h,'--ignore-gpu-blocklist','--enable-gpu','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','about:blank'],{stdio:'ignore',detached:true}));
   for(let i=0;i<100;i++){try{await json('http://127.0.0.1:'+CDP+'/json/version');break;}catch(e){await dort(200);}}
@@ -31,4 +36,5 @@ exports.ouvre=async function(o){o=o||{};const w=o.w||844,h=o.h||390,CDP=20000+Ma
   const photo=async(f)=>{const r=await call('Page.captureScreenshot',{format:'jpeg',quality:72});fs.writeFileSync(f,Buffer.from(r.data,'base64'));};
   const gels=async()=>{const g=await ev("(function(){var g=window.__gels;window.__gels=[];return g.map(function(x){return x[1]})})()");return g;};
   const pret=async(ms)=>{const t0=Date.now();while(Date.now()-t0<(ms||30000)){await dort(300);let ok=false;try{ok=await ev("!!window.__imagesJeu&&!document.getElementById('splash')&&!window.__introPause&&document.getElementById('overlay').getAttribute('data-ecran')==='home'");}catch(e){}if(ok)return true;try{await touche(w/2,h*.45);}catch(e){}}return false;};
-  return {call,ev,touche,photo,gels,pret,err,ferme,w,h,port};};
+  const chrome=enf[enf.length-1],gele=v=>{try{process.kill(-chrome.pid,v?'SIGSTOP':'SIGCONT');}catch(e){}}; /* le navigateur suspendu pour de vrai, comme iOS suspend une app en arrière-plan */
+  return {gele,reseau,call,ev,touche,photo,gels,pret,err,ferme,w,h,port};};

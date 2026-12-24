@@ -288,8 +288,8 @@ MULTI.perteLien=function(w,delai){
   if(MULTI.moi&&MULTI._essais<8){ MULTI._essais++; MULTI._reprise=true; setTimeout(function(){ if(MULTI.moi&&!MULTI.lien)MULTI.connecter(); },delai); }
   /* 8 essais (12 s) sans retrouver le serveur : la place est perdue, on le DIT (sans ça la salle restait figée à l'écran, sans un mot) */
   else if(MULTI.moi){ MULTI.moi=null; MULTI._reprise=false; MULTI._essais=0; MULTI._file=[]; if(MULTI.on)MULTI.arreter(); MULTI.appel('perdu','injoignable'); } /* (13/12) la file vidée : un « mort » ou « charge » périmé partait en tête de la recherche suivante (hors_salle) */
-  /* pas encore de place (CRÉER ou REJOINDRE attend dans la file) : une 2e tentative, une seule, avant que l'écran ne dise « injoignable » */
-  else if(MULTI._file.length&&MULTI._ouvN<1){ MULTI._ouvN++; setTimeout(function(){ if(!MULTI.lien&&MULTI._file.length)MULTI.connecter(); },delai); }
+  /* pas encore de place (JOUER, CRÉER ou REJOINDRE attend dans la file) : on retente avant que l'écran ne dise « injoignable » (E.delai, 7 s) ; (24/12/2026) 4 fois au lieu d'une : un trou de 4 s pile à la connexion renvoyait à l'écran d'entrée */
+  else if(MULTI._file.length&&MULTI._ouvN<4){ MULTI._ouvN++; setTimeout(function(){ if(!MULTI.lien&&MULTI._file.length)MULTI.connecter(); },delai); }
 };
 /* ===== LE LIEN MUET (jalon 6, 2026-12-11) =====
    VU PAR LE TUNNEL (11/12, 22h18) : le tunnel a perdu sa connexion une seconde (« no recent network activity ») ; il s'est refait tout seul, mais les prises des
