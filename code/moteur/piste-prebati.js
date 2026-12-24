@@ -93,8 +93,15 @@ function pisteMaigre(att,c,lz,pas9){ // la tranche lointaine : mêmes attributs,
    10 appels. Quand iOS dit SERIOUS ou CRITICAL (`gpuChaud()`), une tranche dont le point le plus proche est à plus de PISTE_MOY_D de profondeur prend sa tranche moyenne (une rangée sur PISTE_MOY,
    comme le bitume) : à 400 m une rangée de 4 m fait moins d'un pixel en profondeur ; la flèche d'un virage serré déplace le trait de quelques centimètres. Rien au frais, rien sur l'ordinateur ;
    la tranche maigre au-delà du brouillard reste comme avant (absente au palier 2). `?sans=railchaud` = comme avant. */
-window.dbgGpuChaud=function(o){o=o||{};if(o.rail!=null)RAIL_CHAUD=!!o.rail;if(o.nu!=null)NU_CHAUD=!!o.nu;if(o.force!=null)GPU_CHAUD_F=o.force; /* (banc) les allègements à chaud allumés/éteints ; force : true/false = l'état chaud imposé, null = le capteur */
-  return {chaud:gpuChaud(),rail:RAIL_CHAUD,nu:NU_CHAUD,force:GPU_CHAUD_F};};
+/* ===== LES RAILS AU LOIN, EN PERMANENCE (24/12/2026, session fluidité : « à image égale, donc moins de chauffe ») ===== la tranche moyenne des rails et de leur nappe est bâtie de toute
+   façon (`moChaud`, moteur/depart-avance.js) mais n'était dessinée qu'à SERIOUS : c'est quand le téléphone est encore froid qu'il faut l'empêcher de chauffer. Même règle que le
+   bitume, même distance (PISTE_MOY_D), même fenêtre par l'abscisse là où la route se replie : rails et bitume d'une tranche ont désormais les mêmes points, froid ou chaud.
+   COMPTÉ (outils/banc-fluidite/ab.cjs, 13 Pro simulé, même image avant / après, médiane de trois) : nuages et Jade −28 800 triangles, canyon, ville, grotte,
+   volcan et Paris −14 400 ; image identique (0 à 2 niveaux, le témoin en fait autant ; canyon : 0,004 % des pixels, 4 niveaux au plus). SAUF L'ORBITE (pisteOrbOn) : sur son ruban torsadé le rail moyen coupait
+   les virages et laissait deux petites taches (1 426 pixels au-delà de 8 niveaux) — là, seulement à chaud, comme avant. Téléphone seulement ; `?sans=railloin` = seulement à chaud, comme avant ; `dbgGpuChaud({loin:0|1})` en direct. */
+let RAIL_LOIN=ALLEGE&&!/[?&]sans=[^&]*\brailloin\b/.test(location.search);
+window.dbgGpuChaud=function(o){o=o||{};if(o.rail!=null)RAIL_CHAUD=!!o.rail;if(o.loin!=null)RAIL_LOIN=!!o.loin&&ALLEGE;if(o.nu!=null)NU_CHAUD=!!o.nu;if(o.force!=null)GPU_CHAUD_F=o.force; /* (banc) les allègements à chaud allumés/éteints ; force : true/false = l'état chaud imposé, null = le capteur */
+  return {chaud:gpuChaud(),rail:RAIL_CHAUD,loin:RAIL_LOIN,nu:NU_CHAUD,force:GPU_CHAUD_F};};
 let GPU_CHAUD_F=null;
 function gpuChaud(){if(GPU_CHAUD_F!=null)return !!GPU_CHAUD_F;try{return TEL_NATIF&&MOB_S.capteur&&MOB_S.thermo>=2;}catch(e){return false;}} /* l'état thermique d'iOS (capteur) : serious ou critical — comme cyDetPose (canyon-relief.js) */
 let RAIL_CHAUD=ALLEGE&&!/[?&]sans=[^&]*\brailchaud\b/.test(location.search);
@@ -145,7 +152,7 @@ window.dbgHorizon=function(on,d){if(on!=null)HZ.on=!!on&&ALLEGE;if(d)HZ.d=+d;ret
 function pisteLoin(cam){ // chaque tranche : entière de près, moyenne au-delà de PISTE_MOY_D (téléphone), maigre (ou absente) quand elle est TOUTE au-delà du brouillard
   if(!PISTE_LOD.length)return;
   if(PISTE_TEMOIN||PISTE_SANSLOIN){for(const E of PISTE_LOD){E.loin=false;E.et=0;E.hi.visible=true;if(E.lo)E.lo.visible=false;if(E.mo)E.mo.visible=false;}return;}
-  const f=scene.fog,far=f&&f.isFog?f.far:Infinity,e=cam.matrixWorld.elements,ch9=RAIL_CHAUD&&gpuChaud();
+  const f=scene.fog,far=f&&f.isFog?f.far:Infinity,e=cam.matrixWorld.elements,ch9=RAIL_CHAUD&&((RAIL_LOIN&&!pisteOrbOn())||gpuChaud());
   const il=1/Math.hypot(e[8],e[9],e[10]),fx=-e[8]*il,fy=-e[9]*il,fz=-e[10]*il,px=e[12],py=e[13],pz=e[14];
   const orb9=ORB_LODS.on&&pisteOrbOn();if(orb9){ORB_LODS.vu.clear();while(ORB_LODS.pris.length)ORB_LODS.lib.push(ORB_LODS.pris.pop());}
   const hz9=HZ.on||(HZ.chaud&&gpuChaud());HZ.n=0;
