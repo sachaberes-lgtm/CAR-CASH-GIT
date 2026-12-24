@@ -6,7 +6,7 @@ if(window.CC_COLONNE)return; // (2026-09-28) sur l'ordi cette page n'est que le 
    dans Safari sur iPhone (le site). `?app=1` simule l'app au navigateur, pour les bancs. La classe `ccApp` sur <html> sert au CSS.
    DEV : les paramètres d'adresse qui donnent un avantage ou faussent la partie (?pub=0 ?chance=0 ?spin=0 ?cadeau=1 ?lecon=non ?eco=ancien,
    et ceux des autres zones : ?carte= ?niveau= ?simu=1) ne comptent que sur une copie LOCALE (localhost, 127.0.0.1, réseau privé, fichier)
-   ou avec `?dev=…` dans l'adresse. Sur le site public et dans l'app, ils sont ignorés. `qDev(/re/)` = « ce paramètre ET le mode DEV ». */
+   ou avec `?dev=…` dans l'adresse. Sur le site public, ils sont ignorés. (Dans l'app, l'hôte est `localhost` : DEV y est VRAI, mais personne n'y écrit d'adresse.) `qDev(/re/)` = « ce paramètre ET le mode DEV ». */
 const DEV=location.protocol==='file:'||/[?&]dev=/.test(location.search)||
   /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$|\.(local|localhost|test)$/.test(location.hostname);
 const EN_APP=!!window.Capacitor||(DEV&&/[?&]app=1\b/.test(location.search)); /* (2026-12-09, passe debug Vercel) ?app=1 en DEV seulement (DEV est donc posé avant) : sur le site public il coupait la pub et rendait la seconde chance gratuite, comme ?pub=0 ; les bancs tournent en local */
@@ -26,8 +26,8 @@ window.CC_DEV=DEV;window.CC_EN_APP=EN_APP;
    Chaque retouche visible de la passe se coupe seule à l'adresse (`?sans=ecrfin`, `?sans=ecrconf,ecrpause`…) ; `?sans=ecrans` les coupe toutes.
    `sans-<nom>` sur <html> éteint les règles de css/passe-ecrans.css ; ecrSans('nom') sert au JS. */
 const ECR_OFF=(function(){const m=/[?&]sans=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
-/* ÉTEINTES PAR DÉFAUT (25/12) : écrites, pas encore vérifiées par une photo. `?avec=<nom>` les allume une à une, `?avec=ecrans` toutes ; une fois vues, les retirer d'ECR_ATT. */
-const ECR_ATT=['ecroffre','ecrrayons','ecrbal','ecrregles','ecrprixl','ecrgeste','ecrrang','ecrserq'],ECR_AVEC=(function(){const m=/[?&]avec=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
+/* ÉTEINTES PAR DÉFAUT (25/12) : écrites, pas encore vérifiées par une photo. `?avec=<nom>` les allume une à une, `?avec=ecrans` toutes ; une fois vues, les retirer d'ECR_ATT.  (0 h 25 : sept des huit vues en 430x932 FR et EN, 375x667, 844x390 et 1440x900, 0 erreur : allumées) */
+const ECR_ATT=['ecrrayons'],ECR_AVEC=(function(){const m=/[?&]avec=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
 function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0||(ECR_ATT.indexOf(n)>=0&&ECR_AVEC.indexOf(n)<0&&ECR_AVEC.indexOf('ecrans')<0);}
 for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
 /* COUCHÉ, UNE SEULE DÉFINITION (2026-11-05, Opus : jury INT-26) : le CSS dit « couché » quand l'écran est en paysage ET bas (≤ 540 px), ou en
