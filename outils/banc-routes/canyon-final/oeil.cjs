@@ -7,6 +7,9 @@
      node …/oeil.cjs ouvrages --cdp 9721 [--graine 3 --meteo soir --quoi tube,porte,galerie,pont,tunnel] --out dossier --tag x   une planche de tous les points sensibles de la graine
      node …/oeil.cjs roule  --cdp 9721 --s 9000 [--n 6 --ms 500 --lat 0] --out dossier --tag x   la vraie course et la vraie caméra (pilote automatique) : une photo toutes les ms
      node …/oeil.cjs mesure --cdp 9721 --s 300,900 [--n 10 --pas .4 --seuil 10 --out dossier --tag x --haut monde|dalle]   le clignotement : la formule de banc-clignote/labo.cjs, au pixel près
+     node …/oeil.cjs couleur --cdp 9721 --s 300,900 [--out dossier --tag x]      la part de roche GRISE et FROIDE, clarté et couleur moyennes de la roche (Lab) ; essai --quoi couleur : la même chose par variante
+     node …/oeil.cjs gpu --cdp 9721 --s 300,900 [--n 12]                        le temps de la carte graphique par image (médiane, quart bas) ; à alterner avant/après par « recharge »
+     node …/oeil.cjs essai  --cdp 9721 --s 300,900 --f variantes.json [--noms jeu,a,b --out dossier --tag x]   le clignotement de la ROCHE pour des variantes du shader posées à chaud : { "nom": [["ancien","nouveau"]] }
      node …/oeil.cjs cout   --cdp 9721 --s 300,900                          appels de dessin et triangles de chaque vue
      node …/oeil.cjs ev     --cdp 9721 --e "expr" | --f fichier.js          dans la page ·  dedans : pareil, mais DANS la fermeture du jeu (CY, S, pts… : par le débogueur, sans toucher au code)
      node …/oeil.cjs ferme  --cdp 9721
@@ -36,13 +39,27 @@ const PAGE0 = `(function(){if(window.__oeil&&window.__oeil.v===VERSION)return 1;
     for(let i=0;i<n;i++){const v=V[i];await O.pret(v,i?220:400);const t=O.toile();if(!C){ha=Math.round(la*O.h/O.w);C=document.createElement('canvas');C.width=co*la;C.height=li*ha;g=C.getContext('2d');g.imageSmoothingQuality='high';}
       const x=(i%co)*la,y=((i/co)|0)*ha;g.drawImage(t,x,y,la,ha);const s=v.titre||('s'+v.s);g.font='bold 15px Segoe UI';g.fillStyle='rgba(0,0,0,.65)';g.fillRect(x,y,g.measureText(s).width+12,21);g.fillStyle='#fff';g.fillText(s,x+6,y+16);}
     return C.toDataURL('image/jpeg',.9);};
-  O.mesure=async function(v,N,PAS,SEUIL,img){const a0=v.rec!=null?v.rec:-12,I=[];let nb=0,en=0,url=null,heat=null;O.rend(v);await O.dort(700);
+  /* la roche seule : l'éclair (uFlash) n'éclaire que les matières du relief ; les pixels qui s'éclaircissent sont de la roche, le reste est la route, le ciel, la voiture */
+  O.roche=function(){if(!O.mr){const S=new Set();sc.scene.traverse(function(o){const m=o.material;if(m&&m.uniforms&&m.uniforms.uFlash&&m.uniforms.uSTR)S.add(m.uniforms);});O.mr=Array.from(S);}return O.mr.length?O.mr:null;};
+  O.mesure=async function(v,N,PAS,SEUIL,img){const a0=v.rec!=null?v.rec:-12,I=[];let nb=0,en=0,url=null,heat=null,masque=null;O.rend(v);await O.dort(700);
     for(let k=0;k<N;k++){O.rend(Object.assign({},v,{rec:a0+k*PAS}));const px=O.lit(),w=O.w,h=O.h;if(!heat)heat=new Uint8Array(w*h);if(k===0){if(O.vide())throw new Error('IMAGE VIDE à s'+v.s);if(img)url=O.toile().toDataURL('image/jpeg',.93);}
       const L=new Uint8Array(w*h);for(let j=0,q=0;j<L.length;j++,q+=4)L[j]=(px[q]*54+px[q+1]*183+px[q+2]*19)>>8;I.push(L);if(I.length>3)I.shift();
       if(I.length===3){const a=I[0],b=I[1],e=I[2];for(let j=0;j<b.length;j++){const u=b[j]-a[j],z=e[j]-b[j];if((u>SEUIL&&z<-SEUIL)||(u<-SEUIL&&z>SEUIL)){nb++;en+=Math.min(Math.abs(u),Math.abs(z));if(heat[j]<255)heat[j]++;}}}
+      if(k===(N>>1)){const M=O.roche();if(M){const B=I[I.length-1],vk=Object.assign({},v,{rec:a0+k*PAS});for(const m of M)m.uFlash.value=.5;O.rend(vk);const p2=O.lit();masque=new Uint8Array(w*h);for(let j=0,q=0;j<masque.length;j++,q+=4)masque[j]=((p2[q]*54+p2[q+1]*183+p2[q+2]*19)>>8)-B[j]>5?1:0;for(const m of M)m.uFlash.value=0;}}
       if(k%4===3)await O.dort(0);}
-    const w=O.w,h=O.h;let carte=null;if(img)carte=O.toile(function(o){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=heat[(h-1-y)*w+x],q=(y*w+x)*4;o[q]=u?255:o[q]*.35;o[q+1]=u?Math.max(0,180-u*40):o[q+1]*.35;o[q+2]=u?0:o[q+2]*.35;}}).toDataURL('image/jpeg',.93);
-    return {s:v.s,w:w,h:h,pourMille:+(nb/(N-2)/(w*h)*1000).toFixed(2),force:+(en/(N-2)/(w*h)).toFixed(3),url:url,carte:carte};};
+    const w=O.w,h=O.h;let carte=null,nr=0,cr=0,cr2=0;if(masque)for(let j=0;j<masque.length;j++){if(masque[j]){nr++;cr+=heat[j];}else cr2+=heat[j];}if(img)carte=O.toile(function(o){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=heat[(h-1-y)*w+x],q=(y*w+x)*4;o[q]=u?255:o[q]*.35;o[q+1]=u?Math.max(0,180-u*40):o[q+1]*.35;o[q+2]=u?0:o[q+2]*.35;}}).toDataURL('image/jpeg',.93);
+    return {s:v.s,w:w,h:h,partRoche:masque?+(nr/(w*h)).toFixed(2):null,roche:nr>w*h*.02?+(cr/(N-2)/nr*1000).toFixed(2):null,reste:nr<w*h*.98?+(cr2/(N-2)/(w*h-nr)*1000).toFixed(2):null,pourMille:+(nb/(N-2)/(w*h)*1000).toFixed(2),force:+(en/(N-2)/(w*h)).toFixed(3),url:url,carte:carte};};
+  /* le temps de la CARTE GRAPHIQUE pour une image entière (EXT_disjoint_timer_query_webgl2) : insensible au processeur occupé ; n images par point, la médiane et le quart bas */
+  O.gpu=async function(V,n){const x=gl.getExtension('EXT_disjoint_timer_query_webgl2');if(!x)return 'pas de chrono de la carte graphique';const T=V.map(function(){return [];});
+    for(const v of V){O.rend(v);await O.dort(250);}
+    for(let k=0;k<n;k++)for(let i=0;i<V.length;i++){O.rend(V[i]);const q=gl.createQuery();gl.beginQuery(x.TIME_ELAPSED_EXT,q);O.rend(V[i]);gl.endQuery(x.TIME_ELAPSED_EXT);gl.flush();const t0=performance.now();while(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)&&performance.now()-t0<3000)await O.dort(4);
+      if(gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)&&!gl.getParameter(x.GPU_DISJOINT_EXT))T[i].push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);gl.deleteQuery(q);}
+    return V.map(function(v,i){const a=T[i].sort(function(a,b){return a-b;});return {s:v.s,n:a.length,med:a.length?+a[a.length>>1].toFixed(2):null,bas:a.length?+a[a.length>>2].toFixed(2):null};});};
+  /* la couleur de la roche seule (Lab) : clarté et couleur moyennes, part de GRIS (chroma < 16), part de FROID (b* < 0) — un pixel sur quatre */
+  O.couleur=async function(v,img){O.rend(v);await O.dort(350);O.rend(v);const a=O.lit().slice(),M=O.roche();if(!M)return null;const url=img?O.toile().toDataURL('image/jpeg',.93):null;for(const m of M)m.uFlash.value=.5;O.rend(v);const b=O.lit();for(const m of M)m.uFlash.value=0;
+    if(!O.li){O.li=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;O.li[i]=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}}const f=function(t){return t>.008856?Math.cbrt(t):7.787*t+16/116;};let n=0,g=0,fr=0,sL=0,sC=0;
+    for(let q=0;q<a.length;q+=16){if(((b[q]*54+b[q+1]*183+b[q+2]*19)-(a[q]*54+a[q+1]*183+a[q+2]*19)>>8)<=5)continue;const r=O.li[a[q]],u=O.li[a[q+1]],z=O.li[a[q+2]],X=f((.4124*r+.3576*u+.1805*z)/.9505),Y=f(.2126*r+.7152*u+.0722*z),Z=f((.0193*r+.1192*u+.9505*z)/1.089),L=116*Y-16,A=500*(X-Y),B=200*(Y-Z),C=Math.hypot(A,B);n++;sL+=L;sC+=C;if(C<16)g++;if(B<0)fr++;}
+    const t=a.length/16;return {s:v.s,part:+(n/t).toFixed(2),L:n?+(sL/n).toFixed(1):0,C:n?+(sC/n).toFixed(1):0,gris:n?+(g/n*100).toFixed(1):0,froid:n?+(fr/n*100).toFixed(1):0,url:url};};
   /* les points sensibles de la piste : approche, bouche, dedans, sortie et retour en arrière de chaque tube ; porte, galerie, pont ; tunnel d'arrivée */
   O.ouvrages=function(quoi){const V=dbgCanyonVoute(),v3=dbgCanyonV3(),T=dbgTunnel(),R=[],a=function(t,s,o){R.push(Object.assign({s:s,ht:5,haut:'dalle',titre:t+' '+Math.round(s)},o||{}));};
     if(!quoi||/tube/.test(quoi))(V.tubes||[]).forEach(function(z){const l=z[1]-z[0];a('tube -300',z[0]-300);a('tube -120',z[0]-120);a('tube -35',z[0]-35);a('dedans',z[0]+60);a('dedans 1/4',z[0]+l*.25);a('dedans 1/2',z[0]+l*.5);a('dedans 3/4',z[0]+l*.75);a('sortie',z[1]-60);a('retour 40',z[1]+60,{cap:180});a('retour 250',z[1]+260,{cap:180});});
@@ -55,7 +72,7 @@ const PAGE0 = `(function(){if(window.__oeil&&window.__oeil.v===VERSION)return 1;
 const PAGE = PAGE0.replace(/VERSION/g, "'" + require('crypto').createHash('md5').update(PAGE0).digest('hex').slice(0, 8) + "'"); /* l'outil modifié se réinstalle dans la page déjà ouverte */
 const attend = async (c, e, ms) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await c.ev(e, 20000)) return true; } catch (x) {} await dormir(250); } return false; };
 const ecrit = (f, u) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); };
-async function branche() { const t = await (await fetch(`http://127.0.0.1:${P}/json`)).json(), pg = t.find(x => x.type === 'page' && /127\.0\.0\.1/.test(x.url)) || t.find(x => x.type === 'page'), c = new CDP(pg.webSocketDebuggerUrl); await c.ok; c.url = pg.url; return c; }
+async function branche() { const t = await (await fetch(`http://127.0.0.1:${P}/json`)).json(), pg = t.find(x => x.type === 'page' && /127\.0\.0\.1/.test(x.url)) || t.find(x => x.type === 'page'), c = new CDP(pg.webSocketDebuggerUrl); await c.ok; c.url = pg.url; c.ws.addEventListener('close', () => { console.log('CHROME FERMÉ (fin de vie ?) : commande interrompue'); process.exit(3); }); return c; }
 async function prepare(c, url) {
   await c.send('Page.navigate', { url });
   if (!await attend(c, "!!window.__gameReady&&typeof dbgJouer==='function'&&(!window.__ccCharge||__ccCharge())", 120000)) throw new Error('jeu pas prêt (chargement)');
@@ -108,8 +125,21 @@ const num = (v, d) => v == null ? d : +v, vue = s => ({ s: +s, ht: num(A.ht, 5),
     if (cmd === 'photo') { if (A.separe || S.length === 1) for (const s of S) { const f = path.join(out, `${tag}-s${s}.jpg`); ecrit(f, await c.ev(`__oeil.photo(${JSON.stringify(vue(s))})`, 60000)); console.log(f); }
       else { const f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(S.map(vue))},${cols},${larg})`, 120000)); console.log(f); } return sort(0); }
     if (cmd === 'cout') { for (const s of S) R.push(await c.ev(`__oeil.cout(${JSON.stringify(vue(s))})`, 60000)); console.log(tag.padEnd(14), R.map(r => `s${r.s} ${r.appels} appels ${r.tri} tri`).join(' · ')); return sort(0); }
+    if (cmd === 'gpu') { const r = await c.ev(`__oeil.gpu(${JSON.stringify(S.map(vue))},${A.n || 12})`, 110000); if (typeof r === 'string') { console.log(r); return sort(1); }
+      console.log(tag.padEnd(14), 'carte graphique, ms par image :', r.map(q => 's' + q.s + ' ' + q.med + ' (' + q.bas + ')').join(' · '), '| moyenne', (r.reduce((t, q) => t + q.med, 0) / r.length).toFixed(2)); return sort(0); }
+    if (cmd === 'couleur') { for (const s of S) { const r = await c.ev(`__oeil.couleur(${JSON.stringify(vue(s))},${A.out ? 1 : 0})`, 60000); if (A.out) ecrit(path.join(out, `${tag}-s${s}.jpg`), r.url); R.push(r); } const P9 = R.reduce((t, r) => t + r.part, 0) || 1, moy = k => (R.reduce((t, r) => t + r[k] * r.part, 0) / P9).toFixed(1);
+      console.log(tag.padEnd(14), 'roche grise % :', R.map(r => 's' + r.s + ' ' + r.gris + ' (froid ' + r.froid + ', L ' + r.L + ', C ' + r.C + ')').join(' · '), '| en tout : gris', moy('gris'), '· froid', moy('froid'), '· L', moy('L'), '· C', moy('C')); return sort(0); }
     if (cmd === 'mesure') { for (const s of S) { const r = await c.ev(`__oeil.mesure(${JSON.stringify(vue(s))},${A.n || 10},${A.pas || .4},${A.seuil || 10},${A.out ? 1 : 0})`, 120000); if (A.out) { ecrit(path.join(out, `${tag}-s${s}-vue.jpg`), r.url); ecrit(path.join(out, `${tag}-s${s}-clignote.jpg`), r.carte); } R.push(r); }
-      console.log(tag.padEnd(14), R[0].w + 'x' + R[0].h, '| clignote ‰ :', R.map(r => 's' + r.s + ' ' + r.pourMille).join(' · '), '| moyenne', (R.reduce((s, r) => s + r.pourMille, 0) / R.length).toFixed(2), '| force', (R.reduce((s, r) => s + r.force, 0) / R.length).toFixed(3)); return sort(0); }
+      console.log(tag.padEnd(14), R[0].w + 'x' + R[0].h, '| clignote ‰ :', R.map(r => 's' + r.s + ' ' + r.pourMille + (r.roche != null ? ' (roche ' + r.roche + ')' : '')).join(' · '), '| moyenne', (R.reduce((s, r) => s + r.pourMille, 0) / R.length).toFixed(2), '| roche', (R.filter(r => r.roche != null).reduce((s, r) => s + r.roche, 0) / Math.max(1, R.filter(r => r.roche != null).length)).toFixed(2), '| force', (R.reduce((s, r) => s + r.force, 0) / R.length).toFixed(3)); return sort(0); }
+    if (cmd === 'essai') { /* des variantes du fragment de la roche, posées à chaud : un fichier JSON { nom: [[ancien, nouveau], …] } ; la première ligne est le shader du jeu */
+      const V = JSON.parse(fs.readFileSync(A.f, 'utf8')), base = await c.ev(`dbgCanyon('frag')`, 20000), noms = (A.noms ? A.noms.split(',') : ['jeu', ...Object.keys(V)]);
+      for (const nom of noms) { let f = base; for (const [x, y] of V[nom] || []) { if (f.split(x).length !== 2) { console.log(nom, ': ancre', f.split(x).length - 1, x.slice(0, 60)); return sort(1); } f = f.split(x).join(y); }
+        await c.ev(`dbgCanyon('frag',${JSON.stringify(f)});1`, 20000); const R = [];
+        for (const s of S) { if (A.quoi === 'couleur') { const r = await c.ev(`__oeil.couleur(${JSON.stringify(vue(s))},${A.out ? 1 : 0})`, 60000); if (A.out) ecrit(path.join(out, `${tag}-${nom}-s${s}.jpg`), r.url); R.push(r); continue; }
+          const r = await c.ev(`__oeil.mesure(${JSON.stringify(vue(s))},${A.n || 8},${A.pas || .4},${A.seuil || 10},${A.out ? 1 : 0})`, 120000); if (A.out) { ecrit(path.join(out, `${tag}-${nom}-s${s}-vue.jpg`), r.url); ecrit(path.join(out, `${tag}-${nom}-s${s}-clignote.jpg`), r.carte); } R.push(r); }
+        if (A.quoi === 'couleur') { console.log(nom.padEnd(16), R.map(r => 's' + r.s + ' gris ' + r.gris + ' froid ' + r.froid + ' L ' + r.L + ' C ' + r.C).join(' · ')); continue; }
+        console.log(nom.padEnd(16), 'roche ‰ :', R.map(r => 's' + r.s + ' ' + r.roche).join(' · '), '| moyenne roche', (R.reduce((s, r) => s + (r.roche || 0), 0) / R.length).toFixed(2), '| tout', (R.reduce((s, r) => s + r.pourMille, 0) / R.length).toFixed(2)); }
+      await c.ev(`dbgCanyon('frag',${JSON.stringify(base)});1`, 20000); return sort(0); }
     console.log('commande inconnue :', cmd); sort(2);
   } catch (e) { console.log('ÉCHEC', String(e.message).slice(0, 700)); sort(1); }
 })();
