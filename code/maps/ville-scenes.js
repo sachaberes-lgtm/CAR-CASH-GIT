@@ -355,9 +355,10 @@ function vsMalusDecor(ctrl){
   let perdus=0;for(const p of vsReserve(V,true))if(!p.ok&&p.t!=='portes')perdus++;return perdus*3;}
 function vsBloque(cx,cz,hd){const L=CITY.vsP;if(!L)return false;for(const p of L)if(p.ok&&p.zone){const z=p.zone;if(cx+hd>z[0]-6&&cx-hd<z[1]+6&&cz+hd>z[2]-6&&cz-hd<z[3]+6)return true;}return false;}
 function vsZonesCrypto(){const out=[],L=CITY.vsP;if(!L)return out;for(const p of L)if(p.ok&&p.zone){const z=p.zone;out.push((z[0]+z[1])/2,(z[2]+z[3])/2,Math.hypot(z[1]-z[0],z[3]-z[2])/2+8);}return out;}
+const SCENE_PIED=!/[?&]sans=([^&]*,)?scenepied(,|&|$)/.test(location.search); /* (24/12/2026) voir vsBatirG : le pied des tours de scène */
 function vsBatir(V){return rythmeMene(vsBatirG(V));} /* (2026-11-17, lot portv) d'un trait : le même générateur */
 function* vsBatirG(V){const ech9=function(){return typeof JF!=='undefined'&&performance.now()>JF.lim;}; /* (lot portv) une pause possible (échéance JF.lim) entre deux scènes — mêmes volumes, même ordre */
-  const plans=CITY.vsP||[],hi=ROAD_HALF+14,HC=VS_HC,grp=[];let nV=0,nN=0;CITY.abris=[];CITY.couloirs=[];CITY.railN=[];
+  const plans=CITY.vsP||[],hi=ROAD_HALF+14,HC=VS_HC,grp=[];let nV=0,nN=0,nP=0;CITY.abris=[];CITY.couloirs=[];CITY.railN=[];
   const vol=function(x0,x1,y0,y1,z0,z1,g,sp,k){if(x1-x0<.5||y1-y0<.5||z1-z0<.5)return;V.corps.push((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0);V.genre.push(g);V.tqC.push(k[0],k[1],k[2]);
     const i=V.genre.length-1;if(sp)V.sp.push(i);k[3].push(i);nV++;};
   const lum=function(x0,x1,y0,y1,z0,z1,c,k){if(x1-x0<.3||y1-y0<.3||z1-z0<.3)return;V.neon.push((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0);V.neonC.push(c);V.tqN.push(k[0],k[1],k[2]);nN++;};
@@ -376,30 +377,37 @@ function* vsBatirG(V){const ech9=function(){return typeof JF!=='undefined'&&perf
     const Z=ax==='z'?[cx-hi,cx+hi,cz-demi,cz+demi]:[cx-demi,cx+demi,cz-hi,cz+hi];CITY.abris.push([Z[0],Z[1],yb-2,yc,Z[2],Z[3]]);};
   /* le sommet d'une tour de scène : la couronne (une fois sur deux), le mât et son feu */
   const sommet=function(cx,cz,dx,dz,top,k,h){if(h>.4)lum(cx-dx*.53,cx+dx*.53,top-1.4,top+1.4,cz-dz*.53,cz+dz*.53,6,k);const ha=36+h*44;vol(cx-1.2,cx+1.2,top,top+ha,cz-1.2,cz+1.2,2,true,k);lum(cx-2.25,cx+2.25,top+ha-2.25,top+ha+2.25,cz-2.25,cz+2.25,5,k);};
+  /* LES TOURS DES SCÈNES DESCENDENT AUSSI BAS QUE LA ROUTE VOISINE (24/12/2026, la demande : « sans défaut visible ») : la tour percée, les tours jumelles, la géante d'une boucle et le
+     toit-terrasse gardaient leur pied 330 m sous LEUR tronçon ; plus loin la piste plonge plus bas, et on voyait ce pied par en dessous — un immeuble coupé net dans le ciel (les tours
+     ordinaires, elles, descendent depuis `vilpied`). Le pied suit la même règle : 260 m sous la route la plus basse à moins de 700 m, si aucune route ne passe dans la partie ajoutée.
+     Mêmes volumes, mêmes appels, même tirage. ?sans=scenepied = l'avant */
+  const pied=function(x0,x1,z0,z1,b){if(!SCENE_PIED)return b;let yR=1e9;V.proches((x0+x1)/2,(z0+z1)/2,700,function(i){if(V.P[i].y<yR)yR=V.P[i].y;});
+    const bx=Math.max(yR-260,b-1400);if(bx<b-20&&vsLibre(V,x0,x1,bx,b-60,z0,z1,ROAD_HALF+14,null)){nP++;return bx;}return b;};
   for(const p of plans){if(ech9())yield;if(!p.ok)continue;const k=[p.cx,(p.b!=null?p.b:p.rue||0)+200,p.cz,[]];grp.push(k[3]);
+    const zP=p.zone,pb=zP&&p.b!=null&&p.t!=='passerelle'&&p.t!=='vrille'?pied(zP[0],zP[1],zP[2],zP[3],p.b):p.b; /* le pied PROLONGÉ de la scène (les deux tours d'une passerelle ou d'une vrille : chacune le sien) */
     if(p.t==='tunnel'){const ax=p.ax,L2=p.Lt/2,cx=p.cx,cz=p.cz,yc=p.y1+HC,fl=p.y0-6.5;
-      volA(ax,cx,cz,-L2,L2,-p.Hl,-hi,p.b,yc,0,false,k);volA(ax,cx,cz,-L2,L2,hi,p.Hl,p.b,yc,0,false,k); /* les deux murs, du pied au plafond (leur pied se noie avec la ville) */
-      volA(ax,cx,cz,-L2,L2,-hi,hi,p.b,fl,0,false,k);                                                          /* le socle sous la route, 6,5 m sous le bitume */
+      volA(ax,cx,cz,-L2,L2,-p.Hl,-hi,pb,yc,0,false,k);volA(ax,cx,cz,-L2,L2,hi,p.Hl,pb,yc,0,false,k); /* les deux murs, du pied au plafond (leur pied se noie avec la ville) */
+      volA(ax,cx,cz,-L2,L2,-hi,hi,pb,fl,0,false,k);                                                          /* le socle sous la route, 6,5 m sous le bitume */
       volA(ax,cx,cz,-L2,L2,-p.Hl,p.Hl,yc,p.top,0,true,k);                                                     /* la tour au-dessus du hall : elle FLOTTE (sans pied) */
       couloir(ax,cx,cz,L2,fl+6.5,yc,k);sommet(cx,cz,ax==='z'?2*p.Hl:2*L2,ax==='z'?2*L2:2*p.Hl,p.top,k,p.h);
       for(const e of [-1,1]){const s=e*(L2+1.2),la=(p.h-.5)*hi;lumA(ax,cx,cz,s-1.2,s+1.2,la-7,la+7,yc+10,yc+50,(Math.floor(p.h*50)+(e>0?2:0))%5,k);}} /* une enseigne verticale sur chaque façade, au-dessus de la bouche */
     else if(p.t==='noeud'){const cx=p.cx,cz=p.cz,ycL=p.yL[1]+HC,flL=p.yL[0]-6.5,flU=p.yU[0]-6.5,ycU=p.yU[1]+HC;
       const demi=function(ax){return ax==='z'?p.Hz:p.Hx;},lat=function(ax){return ax==='z'?p.Hx:p.Hz;}; /* le long d'un couloir : la demi-longueur de la tour sur son axe ; en travers : l'autre */
-      volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),-lat(p.axL),-hi,p.b,ycL,0,false,k);volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),hi,lat(p.axL),p.b,ycL,0,false,k); /* les murs du couloir BAS */
-      volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),-hi,hi,p.b,flL,0,false,k);                                                                         /* son socle */
+      volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),-lat(p.axL),-hi,pb,ycL,0,false,k);volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),hi,lat(p.axL),pb,ycL,0,false,k); /* les murs du couloir BAS */
+      volA(p.axL,cx,cz,-demi(p.axL),demi(p.axL),-hi,hi,pb,flL,0,false,k);                                                                         /* son socle */
       vol(cx-p.Hx,cx+p.Hx,ycL,flU,cz-p.Hz,cz+p.Hz,0,true,k);                                                                                        /* le bloc entre les deux couloirs */
       volA(p.axU,cx,cz,-demi(p.axU),demi(p.axU),-lat(p.axU),-hi,flU,ycU,0,true,k);volA(p.axU,cx,cz,-demi(p.axU),demi(p.axU),hi,lat(p.axU),flU,ycU,0,true,k); /* les murs du couloir HAUT */
       vol(cx-p.Hx,cx+p.Hx,ycU,p.top,cz-p.Hz,cz+p.Hz,0,true,k);                                                                                      /* la tour au-dessus */
       couloir(p.axL,cx,cz,demi(p.axL),flL+6.5,ycL,k);couloir(p.axU,cx,cz,demi(p.axU),flU+6.5,ycU,k);sommet(cx,cz,2*p.Hx,2*p.Hz,p.top,k,p.h);
       for(const e of [-1,1]){const s=e*(demi(p.axU)+1.2);lumA(p.axU,cx,cz,s-1.2,s+1.2,-7,7,ycU+12,ycU+56,(Math.floor(p.h*50)+(e>0?1:3))%5,k);}}
     else if(p.t==='passerelle'){const cx=p.cx,cz=p.cz,ax=p.ax,yr=p.y1;
-      for(const T of [p.tA,p.tB]){vol(T[0],T[1],p.b,p.top,T[2],T[3],0,false,k);const tx=(T[0]+T[1])/2,tz=(T[2]+T[3])/2;sommet(tx,tz,T[1]-T[0],T[3]-T[2],p.top,[tx,k[1],tz,k[3]],p.h);}
+      for(const T of [p.tA,p.tB]){vol(T[0],T[1],pied(T[0],T[1],T[2],T[3],p.b),p.top,T[2],T[3],0,false,k);const tx=(T[0]+T[1])/2,tz=(T[2]+T[3])/2;sommet(tx,tz,T[1]-T[0],T[3]-T[2],p.top,[tx,k[1],tz,k[3]],p.h);}
       const ponts=VILLE_SANS_CADRES?[]:p.deux?[30,96]:[30]; /* (plus de cadres) deux tours et un pont lumineux par-dessus la route : un portique — les tours restent, plus de pont */
       for(const yb of ponts){volA(ax,cx,cz,-8,8,-(p.D-p.hw),p.D-p.hw,yr+yb,yr+yb+7,0,true,k);              /* le pont de verre */
         lumA(ax,cx,cz,-8.6,-7.4,-(p.D-p.hw),p.D-p.hw,yr+yb-.7,yr+yb+.3,6,k);lumA(ax,cx,cz,7.4,8.6,-(p.D-p.hw),p.D-p.hw,yr+yb-.7,yr+yb+.3,6,k);}
       for(const e of [-1,1]){const l=e*(p.D-p.hw-1.1);lumA(ax,cx,cz,-6,6,l-1.1,l+1.1,yr+40,yr+40+70+p.h*40,(Math.floor(p.h*50)+(e>0?0:2))%5,k);}} /* une enseigne sur la face intérieure de chaque tour */
     else if(p.t==='facade'||p.t==='phare'||p.t==='boucle'){const cx=p.cx,cz=p.cz;
-      vol(cx-p.a1,cx+p.a1,p.b,p.top,cz-p.a2,cz+p.a2,0,false,k);vol(cx-p.a2,cx+p.a2,p.b,p.top-14,cz-p.a1,cz+p.a1,0,false,k); /* la croix : deux lames, l'une 14 m plus basse (pas de toits confondus) */
+      vol(cx-p.a1,cx+p.a1,pb,p.top,cz-p.a2,cz+p.a2,0,false,k);vol(cx-p.a2,cx+p.a2,pb,p.top-14,cz-p.a1,cz+p.a1,0,false,k); /* la croix : deux lames, l'une 14 m plus basse (pas de toits confondus) */
       sommet(cx,cz,2*p.a1,2*p.a2,p.top,k,p.h);
       if(p.t==='phare'){const r=p.a1+3;if(!VILLE_SANS_CADRES)for(let yb=p.y1+24;yb<p.top-30;yb+=Math.max(40,(p.top-p.y1)/5)){ /* les ANNEAUX de lumière autour du phare — seulement AU-DESSUS de la rampe : leurs coins débordent de la croix (audit : à 20 m de la route, à hauteur de caisse) */
           lum(cx-r,cx+r,yb,yb+2.2,cz-r,cz-r+1.6,6,k);lum(cx-r,cx+r,yb,yb+2.2,cz+r-1.6,cz+r,6,k);lum(cx-r,cx-r+1.6,yb,yb+2.2,cz-r+1.6,cz+r-1.6,6,k);lum(cx+r-1.6,cx+r,yb,yb+2.2,cz-r+1.6,cz+r-1.6,6,k);}}
@@ -408,9 +416,9 @@ function* vsBatirG(V){const ech9=function(){return typeof JF!=='undefined'&&perf
       const lgX=P9[1]-P9[0]>P9[3]-P9[2];if(p.v===1){const c9=lgX?[(P9[0]+P9[1])/2-30,(P9[0]+P9[1])/2+30,P9[2]-2.6,P9[3]+2.6]:[P9[0]-2.6,P9[1]+2.6,(P9[2]+P9[3])/2-30,(P9[2]+P9[3])/2+30];lum(c9[0],c9[1],p.yt,p.yt+5,c9[2],c9[3],(Math.floor(p.h*50)+1)%5,k);} /* le train du monorail, en lumière */
       if(lgX){lum(P9[0],P9[1],p.yb-.8,p.yb+.2,P9[2]-.6,P9[2]+.6,6,k);lum(P9[0],P9[1],p.yb-.8,p.yb+.2,P9[3]-.6,P9[3]+.6,6,k);lum(P9[0],P9[1],p.yt-.2,p.yt+.8,P9[2]-.6,P9[2]+.6,(Math.floor(p.h*50))%5,k);lum(P9[0],P9[1],p.yt-.2,p.yt+.8,P9[3]-.6,P9[3]+.6,(Math.floor(p.h*50)+2)%5,k);}
       else{lum(P9[0]-.6,P9[0]+.6,p.yb-.8,p.yb+.2,P9[2],P9[3],6,k);lum(P9[1]-.6,P9[1]+.6,p.yb-.8,p.yb+.2,P9[2],P9[3],6,k);lum(P9[0]-.6,P9[0]+.6,p.yt-.2,p.yt+.8,P9[2],P9[3],(Math.floor(p.h*50))%5,k);lum(P9[1]-.6,P9[1]+.6,p.yt-.2,p.yt+.8,P9[2],P9[3],(Math.floor(p.h*50)+2)%5,k);}} /* ses quatre arêtes de lumière : on les voit passer au-dessus de la tête */
-      for(const T of p.tours){vol(T[0],T[1],p.b,p.top,T[2],T[3],0,false,k);sommet((T[0]+T[1])/2,(T[2]+T[3])/2,T[1]-T[0],T[3]-T[2],p.top,[(T[0]+T[1])/2,k[1],(T[2]+T[3])/2,k[3]],p.h);}}
+      for(const T of p.tours){vol(T[0],T[1],pied(T[0],T[1],T[2],T[3],p.b),p.top,T[2],T[3],0,false,k);sommet((T[0]+T[1])/2,(T[2]+T[3])/2,T[1]-T[0],T[3]-T[2],p.top,[(T[0]+T[1])/2,k[1],(T[2]+T[3])/2,k[3]],p.h);}}
     else if(p.t==='toit'){const z=p.zone,top=p.top,h=p.h;
-      vol(z[0],z[1],p.b,top,z[2],z[3],0,false,k);                                                             /* la tour au toit-terrasse */
+      vol(z[0],z[1],pb,top,z[2],z[3],0,false,k);                                                             /* la tour au toit-terrasse */
       lum(z[0],z[1],top-1.4,top+.4,z[2],z[2]+1.4,6,k);lum(z[0],z[1],top-1.4,top+.4,z[3]-1.4,z[3],6,k);lum(z[0],z[0]+1.4,top-1.4,top+.4,z[2]+1.4,z[3]-1.4,6,k);lum(z[1]-1.4,z[1],top-1.4,top+.4,z[2]+1.4,z[3]-1.4,6,k); /* le liseré du toit */
       /* sur le toit, HORS de la bande de la route (la dalle passe 8 m au-dessus) : l'hélistation, des blocs techniques, des mâts */
       const horsRoute=function(x,z9,r){const ax=p.A.x,az=p.A.z,bx=p.B.x,bz=p.B.z,dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z9-az)*dz)/l2)),qx=ax+dx*t,qz=az+dz*t;return Math.hypot(x-qx,z9-qz)>ROAD_HALF+8+r;};
@@ -422,7 +430,8 @@ function* vsBatirG(V){const ech9=function(){return typeof JF!=='undefined'&&perf
         if(nb<5&&horsRoute(c[0],c[1],8)&&r9>.25){nb++;const w=V.snap(6+r9*8),hh=4+r9*6;vol(c[0]-w/2,c[0]+w/2,top,top+hh,c[1]-w/2,c[1]+w/2,0,true,k);}
         else if(r9<.18&&horsRoute(c[0],c[1],4)){const ha=24+r9*120;vol(c[0]-1.2,c[0]+1.2,top,top+ha,c[1]-1.2,c[1]+1.2,2,true,k);lum(c[0]-2.25,c[0]+2.25,top+ha-2.25,top+ha+2.25,c[1]-2.25,c[1]+2.25,5,k);}}}
     else if(p.t==='rue'){const ax=p.ax,cx=p.cx,cz=p.cz,L2=p.Lr/2,W=p.Wr,ru=p.rue,h=p.h;
-      volA(ax,cx,cz,-L2,L2,-W,W,ru-4,ru,0,true,k);                                                             /* la RUE : une dalle dure (on y meurt si on tombe) */
+      const bR=pied(zP[0],zP[1],zP[2],zP[3],ru-4),bl=bR<ru-4; /* (24/12/2026) vue d'un tronçon plus bas, la dalle flottait dans le ciel avec ses immeubles : elle devient le TOIT d'un bloc quand rien ne passe dessous */
+      volA(ax,cx,cz,-L2,L2,-W,W,bR,ru,0,!bl,k);                                                             /* la RUE : une dalle dure (on y meurt si on tombe) */
       for(const l of [-(ROAD_HALF+8),-(ROAD_HALF+34),ROAD_HALF+8,ROAD_HALF+34])lumA(ax,cx,cz,-L2+4,L2-4,l-.6,l+.6,ru,ru+.5,l<0?5:6,k); /* les files de la circulation */
       for(let s=-L2+18,q=0;s<L2-18;s+=22,q++){const r9=VS_H(cx+s,cz+q),l=(r9<.5?-1:1)*(ROAD_HALF+(r9*4%1<.5?8:34));lumA(ax,cx,cz,s-2.2,s+2.2,l-1.1,l+1.1,ru,ru+1.2,l<0?5:6,k);} /* les voitures : des lucioles rouges d'un côté, blanches de l'autre */
       /* LES MURS : de part et d'autre de l'avenue, des tours posées SUR la rue (sans pied : on voit leur base), à 16 m du bord de la dalle */
@@ -443,7 +452,7 @@ function* vsBatirG(V){const ech9=function(){return typeof JF!=='undefined'&&perf
       bar(-a.w/2,0,3.2,a.h);bar(a.w/2,0,3.2,a.h);bar(0,a.h/2,a.w+3.2,3);bar(0,-a.h/2,a.w+3.2,3);});
     im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;V.root.add(im);trackMeshes.push(im);CITY.vsIm=im;}
   CITY.vsG=grp;CITY.vs=plans.map(function(p){return {t:p.t,ok:p.ok,raison:p.raison||'',gene:p.gene||null,x:p.x!=null?Math.round(p.x):null,z:p.z!=null?Math.round(p.z):null,y:p.y1!=null?Math.round(p.y1):p.top!=null?Math.round(p.top):p.rue!=null?Math.round(p.rue):null};});
-  return {volumes:nV,neons:nN,portes:G9.length,poses:plans.filter(function(p){return p.ok;}).length,plans:plans.length};
+  return {volumes:nV,neons:nN,pieds:nP,portes:G9.length,poses:plans.filter(function(p){return p.ok;}).length,plans:plans.length};
 }
 /* LA PLUIE SOUS UN TOIT : 1 si la caméra est sous le plafond d'un couloir (à 2 m près), 0 sinon — pluieTick en éteint l'averse */
 /* DANS UN COULOIR (le tunnel, les couloirs du nœud) : les bords de la route sont des parois — la conduite y appelle murCote, comme aux couloirs du canyon */
