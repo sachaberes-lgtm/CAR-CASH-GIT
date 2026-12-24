@@ -35397,17 +35397,20 @@ const GRT_COUCHES=!GRT_DSC.strates?'':'if(uProf.x>uProf.y){float hb=vW.y/'+GRT_D
      (la moitié de la roche ; presque toute la glace). `?sans=gromouille` = avant.
    · LE TON DES STRATES change maintenant AU joint sombre entre deux couches (il changeait tous les 7 m, entre les joints : une marche droite en travers des facettes). `?sans=grostrate` = avant. */
 const GRT_SANS=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(location.search);};
-const GRT_GRAIN={on:!ALLEGE&&!TEL_NATIF&&renderer.capabilities.isWebGL2&&!GRT_SANS('grograin'),tex:null,ms:0},GRT_FILON=!GRT_SANS('grofilons'),GRT_MOUILLE=!GRT_SANS('gromouille'),GRT_STRATE=!!GRT_DSC.strates&&!GRT_SANS('grostrate');
-function grtGrainTex(){if(GRT_GRAIN.tex)return GRT_GRAIN.tex;const t0=performance.now(),N=256,R9=mulberry32(0x9A0C4E),A=new Float32Array(N*N*3);
-  const eclats=function(gx,gy,kt,kp,ka){const P=new Float32Array(gx*gy*5);for(let k=0;k<gx*gy;k++){P[k*5]=(k%gx+.12+.76*R9())/gx;P[k*5+1]=((k/gx|0)+.12+.76*R9())/gy;P[k*5+2]=R9()-.5;P[k*5+3]=R9()-.5;P[k*5+4]=R9()-.5;} /* un éclat : son centre, son ton, sa pente */
-    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=(x+.5)/N,v=(y+.5)/N,cx=u*gx|0,cy=v*gy|0;let d1=9,d2=9,q=0;
+const GRT_GRAIN={on:!ALLEGE&&!TEL_NATIF&&renderer.capabilities.isWebGL2&&!GRT_SANS('grograin'),tex:null,ms:0,fait:0},GRT_FILON=!GRT_SANS('grofilons'),GRT_MOUILLE=!GRT_SANS('gromouille'),GRT_STRATE=!!GRT_DSC.strates&&!GRT_SANS('grostrate');
+function grtGrainTex(){if(GRT_GRAIN.tex)return GRT_GRAIN.tex;const N=256,R9=mulberry32(0x9A0C4E),A=new Float32Array(N*N*3),D=new Uint8Array(N*N*4).fill(128); /* 128 : neutre, la roche d'avant, tant que la tuile n'est pas peinte */
+  const semis=function(gx,gy,kt,kp,ka){const P=new Float32Array(gx*gy*5);for(let k=0;k<gx*gy;k++){P[k*5]=(k%gx+.12+.76*R9())/gx;P[k*5+1]=((k/gx|0)+.12+.76*R9())/gy;P[k*5+2]=(R9()-.5)*kt;P[k*5+3]=(R9()-.5)*kp;P[k*5+4]=(R9()-.5)*kp;}return {gx:gx,gy:gy,ka:ka,P:P};}; /* un éclat : son centre, son ton, sa pente */
+  const m=[0,0,0],E=[semis(4,7,.10,.42,.08),semis(9,15,.15,.40,.06)];                                           /* les gros éclats, les petits */
+  const rang=function(y){for(const e of E){const gx=e.gx,gy=e.gy,P=e.P,v=(y+.5)/N,cy=v*gy|0;for(let x=0;x<N;x++){const u=(x+.5)/N,cx=u*gx|0;let d1=9,d2=9,q=0;
       for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const k=((cy+b+gy)%gy)*gx+(cx+a+gx)%gx;let dx=Math.abs(P[k*5]-u),dy=Math.abs(P[k*5+1]-v);if(dx>.5)dx=1-dx;if(dy>.5)dy=1-dy;dx*=gx;dy*=gy;const d=dx*dx+dy*dy;if(d<d1){d2=d1;d1=d;q=k;}else if(d<d2)d2=d;}
-      const o=(y*N+x)*3,ar=Math.max(0,1-(Math.sqrt(d2)-Math.sqrt(d1))*N/gx/2.6);A[o]+=P[q*5+2]*kt-ar*ka;A[o+1]+=P[q*5+3]*kp;A[o+2]+=P[q*5+4]*kp;}}; /* ar : l'arête entre deux éclats, un trait plus sombre de deux points */
-  eclats(4,7,.10,.42,.08);eclats(9,15,.15,.40,.06);for(let k=0;k<N*N;k++)A[k*3]+=(R9()-.5)*.07;                       /* les gros éclats, les petits, puis le sable */
-  const m=[0,0,0],D=new Uint8Array(N*N*4);for(let k=0;k<N*N*3;k++)m[k%3]+=A[k]/(N*N);
-  for(let k=0;k<N*N;k++){for(let c=0;c<3;c++)D[k*4+c]=Math.max(0,Math.min(255,Math.round(128+(A[k*3+c]-m[c])*200)));D[k*4+3]=255;}
+      const o=(y*N+x)*3,ar=Math.max(0,1-(Math.sqrt(d2)-Math.sqrt(d1))*N/gx/2.6);A[o]+=P[q*5+2]-ar*e.ka;A[o+1]+=P[q*5+3];A[o+2]+=P[q*5+4];}} /* ar : l'arête entre deux éclats, un trait plus sombre de deux points */
+    for(let x=0,o=y*N*3;x<N;x++,o+=3){A[o]+=(R9()-.5)*.07;m[0]+=A[o]/(N*N);m[1]+=A[o+1]/(N*N);m[2]+=A[o+2]/(N*N);}}; /* le sable ; m : la moyenne, remise à zéro ensuite (la roche garde sa clarté) */
+  const ecrit=function(y){for(let k=y*N;k<y*N+N;k++){for(let c=0;c<3;c++)D[k*4+c]=Math.max(0,Math.min(255,Math.round(128+(A[k*3+c]-m[c])*200)));D[k*4+3]=255;}};
   const t=new THREE.DataTexture(D,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;
-  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;GRT_GRAIN.ms=Math.round(performance.now()-t0);return (GRT_GRAIN.tex=t);}
+  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;GRT_GRAIN.tex=t;let y=0;
+  const pas=function(){const t0=performance.now();while(y<2*N&&performance.now()-t0<2){if(y<N)rang(y);else ecrit(y-N);y++;}GRT_GRAIN.ms+=performance.now()-t0;if(y<2*N){setTimeout(pas,6);return;} /* par tranches de 2 ms : une grotte peut s'ouvrir en pleine course, par un portail */
+    t.needsUpdate=true;GRT_GRAIN.fait=1;};
+  setTimeout(pas,0);return t;}
 const GRT_VS=['attribute vec4 aF;attribute vec4 aL;uniform vec3 uMur[6],uSol[6];varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_vertex>',
   'void main(){vec4 wp=modelMatrix*vec4(position,1.);vW=wp.xyz;vF=aF;vL=aL;int s=int(aF.y+.5);vMur=uMur[s];vSol=uSol[s];vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');
 const GRT_FS=[(GRT_GRAIN.on?'uniform sampler2D tGrain;\n':'')+'uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGlint,uIce;uniform vec3 uAmb,uTorchC,uLantC,uLantP;uniform vec2 uLacW;uniform float uPhR;uniform vec4 uProf;uniform vec3 uJour;','varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_fragment>',FG_BRUIT,HLW_GLSL,
