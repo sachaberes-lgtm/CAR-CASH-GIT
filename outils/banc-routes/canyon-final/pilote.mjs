@@ -15,7 +15,8 @@ const args={};for(const a of process.argv.slice(3)){const i=a.indexOf('=');if(i>
 const scen=(await import(path.resolve(process.argv[2]))).default;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* le verrou pris ICI (même protocole que verrou-banc.sh : un dossier, `qui` = pid, heure, nom ; plus de 15 min = abandonné) : pas de processus d'attente orphelin si on arrête le banc */
-{const D=path.dirname(LOCK);for(;;){try{fs.mkdirSync(D);fs.writeFileSync(LOCK,process.pid+' '+Math.floor(Date.now()/1000)+' '+QUI+'\n');console.log('verrou pris par '+QUI);break;}catch(e){}
+const TENU=args.verrou==='0'; /* (24/12/2026) verrou=0 : l'appelant tient déjà le verrou (verrou-banc.sh) et lance plusieurs pilotes de PHOTOS ensemble ; jamais pour une mesure de temps */
+if(!TENU){const D=path.dirname(LOCK);for(;;){try{fs.mkdirSync(D);fs.writeFileSync(LOCK,process.pid+' '+Math.floor(Date.now()/1000)+' '+QUI+'\n');console.log('verrou pris par '+QUI);break;}catch(e){}
   let t=0;try{t=+fs.readFileSync(LOCK,'utf8').split(' ')[1];}catch(e){}
   if(t&&Date.now()/1000-t>900){console.log('verrou abandonné, repris');try{fs.rmSync(D,{recursive:true,force:true});}catch(e){}continue;}
   await sleep(900+Math.random()*400);}}
@@ -32,7 +33,7 @@ let tabs;for(let i=0;i<90;i++){try{tabs=await (await fetch(`http://127.0.0.1:${P
 const tgt=tabs.find(t=>t.type==='page');const ws=new WebSocket(tgt.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
 let id=0;const pend=new Map(),erreurs=[];
 ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&pend.has(d.id)){pend.get(d.id)(d);pend.delete(d.id);}
-  else if(d.method==='Runtime.exceptionThrown'){const e=d.params.exceptionDetails;erreurs.push((e.exception&&e.exception.description||e.text||'').split('\n')[0].slice(0,300));}};
+  else if(d.method==='Runtime.exceptionThrown'){const e=d.params.exceptionDetails;erreurs.push((e.exception&&e.exception.description||e.text||'').split('\n')[0].slice(0,300)+' @'+String(e.url||'?').slice(0,90)+':'+e.lineNumber+':'+e.columnNumber+' script '+(e.scriptId||'?'));}};
 const cdp=(method,params,delai)=>new Promise((res,rej)=>{const i=++id;const t=setTimeout(()=>{pend.delete(i);rej(new Error('timeout '+method));},delai||600000);pend.set(i,d=>{clearTimeout(t);d.error?rej(new Error(JSON.stringify(d.error))):res(d.result);});ws.send(JSON.stringify({id:i,method,params}));});
 const ev=async(expr,delai)=>{const r=await cdp('Runtime.evaluate',{expression:expr,awaitPromise:true,returnByValue:true},delai);if(r.exceptionDetails)throw new Error((r.exceptionDetails.exception&&r.exceptionDetails.exception.description||JSON.stringify(r.exceptionDetails)).slice(0,600));return r.result.value;};
 const attend=async(expr,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await ev(expr).catch(()=>false))return true;await sleep(250);}return false;};

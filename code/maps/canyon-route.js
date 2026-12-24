@@ -587,6 +587,18 @@ function cyStratesDonnees(d,T){
   return d;}
 /* LE TIRAGE DU DÉCOR DU CANYON (2026-10-20) : des choix INDÉPENDANTS, dans un flux né de la graine de la piste (ni `rnd`, ni `r`, ni le tracé) — un objet simple
    (il part au travailleur) */
+/* ===== CHAQUE CHOSE SUR SON SOL (24/12/2026, Sacha : « il y a toujours plusieurs bugs dans la map canyon […] sur la génération des parois et tout ») =====
+   VU à l'œil du joueur (balaye.mjs, graines 3, 5, 11), quatre défauts nés quand les parois sont devenues presque verticales (canyon V3) et la ligne droite du départ plus courte :
+   · les CHEMINÉES DE FÉES posées au hasard sur le flanc de l'amphithéâtre : plantées dans une falaise à 85°, il n'en sortait que des chapeaux et des morceaux (g5 s 3510-3970).
+     Maintenant : un pied plat (8 points), pas de paroi qui les avale, pas deux l'une dans l'autre, et sept sur dix au fond de la vallée (cyMonuPrevoir) ;
+   · la STATION de la route 67 à 330-570 m quand la droite ne fait plus que 287 m : encastrée dans la brèche sur toutes les graines. Sa place suit la droite, et tout ce qui se pose
+     là vérifie que la roche ne dépasse pas le bitume sous lui ni entre lui et la route (cyRoute66) ;
+   · la RIPISYLVE se lit en x·z : une paroi verticale au-dessus de la berge la portait sur toute sa hauteur, un camouflage vert de 200 m (g5 s 1670). Elle s'éteint sur les pentes (cyFS) ;
+   · le SABLE du sol (là où le relief n'est pas marqué « roche ») peignait aussi les murs : de grandes plaques rouge-orange unies, sans une strate (g11 soir s 8110-8800). Un mur
+     montre toujours ses strates (cyFS) ;
+   · la RIVIÈRE du haut, tranchée par la vallée du dessous, finissait en dalles bleues au bord du vide (g3 s 4700, g5 s 5810) : elle s'arrête une case avant.
+   `D.sol` part au travailleur avec le tirage. Aucun triangle, aucun appel de plus. `?sans=cysol` = l'avant. */
+const CY_SOL=!/[?&]sans=([^&]*,)?cysol(,|&|$)/.test(location.search);
 function cyTirage(seed){let h9=Math.imul((seed^0xDEC0CA)>>>0,0x9E3779B1);h9^=h9>>>15;h9=Math.imul(h9,0x85EBCA6B);h9^=h9>>>13;const rd=mulberry32(h9>>>0), /* (la graine brassée : des graines voisines ne tirent plus les mêmes choix) */ch=(L9,P9)=>{let t=rd()*P9.reduce((a,b)=>a+b,0);for(let i=0;i<L9.length;i++){t-=P9[i];if(t<0)return L9[i];}return L9[L9.length-1];},
     ent=(a,b)=>a+Math.floor(rd()*(b-a+1)),D={sd:(rd()*4294967296)>>>0};
   D.strates=ch(['classique','sedona','zion','peint','bryce'],[2.4,1.6,1.3,1.2,1.3]);D.brume=+ch([.4,1,1.7],[1,2,1]).toFixed(2);
@@ -595,7 +607,7 @@ function cyTirage(seed){let h9=Math.imul((seed^0xDEC0CA)>>>0,0x9E3779B1);h9^=h9>
   D.arbres={k:+ch([.35,1,1.6],[1,2,1.3]).toFixed(2),nm:ch(['vert','automne','sombre'],[2,1.4,1])};D.eboulis=ch([0,120,260,420],[1,1.6,1.4,1]);D.vautours=ent(2,9);
   D.mine={la:rd()<.82,or:+(.4+rd()*2).toFixed(2),cad:rd()<.6?2:3,tq:rd()<.5?1:2,bois:ch(['clair','sombre','rouge'],[2,1,1])};
   D.r66={station:rd()<.8,sc:rd()<.5?-1:1,ss:Math.round(330+rd()*240),panneau:rd()<.85,pc:rd()<.5?-1:1,motel:rd()<.5,carcasses:ch([0,1,2,4],[1.2,1.5,1.2,.8]),cactus:ch([0,14,32],[1,1.6,1.4]),pubs:ch([0,1,2],[1.2,1.5,.9])};
-  return D;}
+  D.sol=CY_SOL?1:0;return D;}
 /* ---- LE MONDE : appelé en fin de buildTrack (no-op hors du canyon) ---- */
 function cyEteindre(){CY.on=false;if(CY.mesh)CY.mesh.visible=false;if(CY.grp)CY.grp.visible=false;}
 /* ===== LE CANYON QU'ON QUITTE (2026-11-03, passe « maps cohérentes » — Sacha : « qu'elles soient toutes cohérentes et optimisées ») =====
@@ -835,6 +847,11 @@ function cyMondeCalc(S,opt){
       if(prof.C<best){best=prof.C;bo=1;bdep=prof.dep;brk=prof.rk;bveg=prof.veg;bfo=prof.fo;}}
     if(!bo)continue;nc++;const o=jz*fnx+jx;fc[o*2]=best;
     fm[o*4]=Math.min(255,Math.round(bdep*10*E9));fm[o*4+1]=Math.round(brk*255);fm[o*4+2]=Math.round(bveg*255);fm[o*4+3]=Math.round(bfo*255*(E9>0?1:0));}
+  if(opt.deco&&opt.deco.sol&&E9>0){const vide=[],V9=[]; /* (24/12) la rivière s'arrête avant le vide : une rive est toujours plus haute que le lit ; une case SÈCHE plus basse que le lit de 8 m, à deux cases au plus, est donc le bord d'une falaise (une cascade, elle, reste mouillée en bas) — la case se vide, celles d'à côté perdent la moitié */
+    for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a||b)V9.push(b*fnx+a);
+    for(let jz=2;jz<fnz-2;jz++)for(let jx=2;jx<fnx-2;jx++){const o=jz*fnx+jx;if(!fm[o*4])continue;const c=fc[o*2]-8;for(const d of V9)if(!fm[(o+d)*4]&&fc[(o+d)*2]<c){vide.push(o);break;}}
+    for(const o of vide)for(const n of [o-1,o+1,o-fnx,o+fnx])if(fm[n*4]>6)fm[n*4]=fm[n*4]>>1;
+    for(const o of vide){fm[o*4]=0;fm[o*4+3]=0;}ms.bordVide=vide.length;}
   F.c=fc;F.m=fm;CY.F=F;ms.fin=Math.round(performance.now()-t2);ms.texels=nc;
   cyMonuPrevoir(S,sQ,K,r,opt.deco);try{cyMitaines(S,F,sQ,K,r,opt.deco);}catch(e){}
   {const t9=performance.now();try{ms.rel=cyReliefs(S,F,opt);}catch(e){ms.relErr=String(e&&e.message||e);}ms.relMs=Math.round(performance.now()-t9);}CY.lev=opt.lev||null; /* (LE CANYON V3) les rochers posés, puis les disques d'ombre des ouvrages (cyOmbre) */

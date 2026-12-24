@@ -15706,9 +15706,13 @@ const skyDome=(function(){
     canyon:[
       'uniform float uCanyon,uCyF,uCyDn;uniform vec3 uCyZ,uCyM,uCyH,uCyS,uCyB,uCyC,uCyD,uCyR;uniform vec4 uCyK,uCyN;uniform vec2 uCyW;',
       'float cyh(float x){return fract(sin(x*127.13+.71)*43758.5453);}',
+      /* (24/12/2026, Sacha : les bugs du canyon) LES MESAS DE L'HORIZON : `cyR` les peignait PLUS CLAIRES que le ciel du matin, couleur lavande, à bords droits — des rectangles pâles collés
+         derrière le plateau (g5 s 180, au départ de chaque partie). Leur teinte part maintenant du ciel derrière elles, un cran plus sombre et plus chaud (le plan lointain presque fondu),
+         et leurs flancs s'évasent vers le pied. Vrai à toute heure, nuit et pluie comprises ; les dunes (uCyDn) gardent leur teinte. ?sans=cyhoriz = l'avant */
       'vec2 cyMesas(float az,float y){vec2 o=vec2(0.);for(int L=0;L<3;L++){float fl=float(L),N=11.+fl*7.,s=fl*13.1+3.7,u=az/6.2831853*N,id=floor(u);',
       '  for(int k=-1;k<=1;k++){float i2=mod(id+float(k),N),r1=cyh(i2+s),r2=cyh(i2*1.37+s*2.1),r3=cyh(i2*2.71+s*4.3);if(r3<.30)continue;',
       '    float c=float(k)+.5+(r2-.5)*.5,w=.12+.30*r1,dx=abs(u-id-c),top=(.010+.020*r3)*(1.-.28*fl),cap=step(.55,r2)*smoothstep(w*.55,w*.42,dx)*top*.55;',
+      (/[?&]sans=([^&]*,)?cyhoriz(,|&|$)/.test(location.search)?'':'    w+=max(top-y,0.)*N*.16;')+
       '    float m=smoothstep(w,w-.02,dx)*(1.-smoothstep(top+cap-.0012,top+cap+.0012,y))*step(-.03,y);if(m>o.x)o=vec2(m,fl);}}return o;}',
       /* (2026-10-14, passe graphismes · cysoleil) LE CIEL CRÈME DU CANYON : le masque du DISQUE SOLAIRE était inversé (`ds=1.-smoothstep(…,sd)` vaut 1 PARTOUT sauf près du soleil) —
          tout le ciel prenait la couleur du disque (crème ×uCyN.z, jusqu'à ×4) et l'ACES l'écrasait en blanc crème, au matin, à midi comme au soir (sonde : masquer le dôme
@@ -15732,7 +15736,7 @@ const skyDome=(function(){
       '   if(uCyK.w>.5&&ds>0.){vec3 e1=normalize(cross(uSunDir,vec3(0.,1.,0.)));vec2 q=vec2(dot(d,e1),d.y-uSunDir.y)*90.;c-=vec3(.10,.09,.07)*smoothstep(.45,.7,vn(q*3.+2.))*ds;}}',
       '  if(uCyK.z>.001&&y>-.02){vec3 G=normalize(vec3(.42,.55,.72));float b=dot(d,G),mw=exp(-b*b/.022)*smoothstep(-.02,.15,y);vec2 q=vec2(atan(d.z,d.x)*3.,b*14.);if(mw>.004){', /* (2026-11-03, passe maps cohérentes) les deux bruits de la VOIE LACTÉE seulement DANS sa bande : MESURÉ (ordi, nuit du canyon) elle coûtait 3,6 ms de puce sur 11 — hors de la bande sa part est < 1/500 de niveau (même image) */
       '    mw*=(.55+.6*smoothstep(.35,.75,vfbm(q*5.1)))*(1.-.75*smoothstep(.45,.65,vfbm(q*2.3+1.3))*exp(-b*b/.006));c+=vec3(.55,.58,.75)*mw*.12*uCyK.z;}}',
-      '  {vec2 m=cyMesas(az,y);if(uCyDn>.001)m=mix(m,dnHorizon(az,y),uCyDn);if(m.x>0.){vec3 mc=mix(uCyR,uFogCol,.25+.25*m.y);c=mix(c,mix(mc,uFogCol,smoothstep(.02,-.005,y)*.5),m.x);}}',
+      '  {vec2 m=cyMesas(az,y);if(uCyDn>.001)m=mix(m,dnHorizon(az,y),uCyDn);if(m.x>0.){vec3 mc=mix(uCyR,uFogCol,.25+.25*m.y);'+(/[?&]sans=([^&]*,)?cyhoriz(,|&|$)/.test(location.search)?'':'mc=mix(c*mix(vec3(.74,.60,.56),vec3(.93,.86,.84),m.y*.5),mc,uCyDn);')+'c=mix(c,mix(mc,uFogCol,smoothstep(.02,-.005,y)*.5),m.x);}}',
       '  c=mix(c,uFogCol,(1.-smoothstep(-.03,.02,y))*.9);',
       '  return c;}'],
     fond:[
@@ -28209,6 +28213,18 @@ function cyStratesDonnees(d,T){
   return d;}
 /* LE TIRAGE DU DÉCOR DU CANYON (2026-10-20) : des choix INDÉPENDANTS, dans un flux né de la graine de la piste (ni `rnd`, ni `r`, ni le tracé) — un objet simple
    (il part au travailleur) */
+/* ===== CHAQUE CHOSE SUR SON SOL (24/12/2026, Sacha : « il y a toujours plusieurs bugs dans la map canyon […] sur la génération des parois et tout ») =====
+   VU à l'œil du joueur (balaye.mjs, graines 3, 5, 11), quatre défauts nés quand les parois sont devenues presque verticales (canyon V3) et la ligne droite du départ plus courte :
+   · les CHEMINÉES DE FÉES posées au hasard sur le flanc de l'amphithéâtre : plantées dans une falaise à 85°, il n'en sortait que des chapeaux et des morceaux (g5 s 3510-3970).
+     Maintenant : un pied plat (8 points), pas de paroi qui les avale, pas deux l'une dans l'autre, et sept sur dix au fond de la vallée (cyMonuPrevoir) ;
+   · la STATION de la route 67 à 330-570 m quand la droite ne fait plus que 287 m : encastrée dans la brèche sur toutes les graines. Sa place suit la droite, et tout ce qui se pose
+     là vérifie que la roche ne dépasse pas le bitume sous lui ni entre lui et la route (cyRoute66) ;
+   · la RIPISYLVE se lit en x·z : une paroi verticale au-dessus de la berge la portait sur toute sa hauteur, un camouflage vert de 200 m (g5 s 1670). Elle s'éteint sur les pentes (cyFS) ;
+   · le SABLE du sol (là où le relief n'est pas marqué « roche ») peignait aussi les murs : de grandes plaques rouge-orange unies, sans une strate (g11 soir s 8110-8800). Un mur
+     montre toujours ses strates (cyFS) ;
+   · la RIVIÈRE du haut, tranchée par la vallée du dessous, finissait en dalles bleues au bord du vide (g3 s 4700, g5 s 5810) : elle s'arrête une case avant.
+   `D.sol` part au travailleur avec le tirage. Aucun triangle, aucun appel de plus. `?sans=cysol` = l'avant. */
+const CY_SOL=!/[?&]sans=([^&]*,)?cysol(,|&|$)/.test(location.search);
 function cyTirage(seed){let h9=Math.imul((seed^0xDEC0CA)>>>0,0x9E3779B1);h9^=h9>>>15;h9=Math.imul(h9,0x85EBCA6B);h9^=h9>>>13;const rd=mulberry32(h9>>>0), /* (la graine brassée : des graines voisines ne tirent plus les mêmes choix) */ch=(L9,P9)=>{let t=rd()*P9.reduce((a,b)=>a+b,0);for(let i=0;i<L9.length;i++){t-=P9[i];if(t<0)return L9[i];}return L9[L9.length-1];},
     ent=(a,b)=>a+Math.floor(rd()*(b-a+1)),D={sd:(rd()*4294967296)>>>0};
   D.strates=ch(['classique','sedona','zion','peint','bryce'],[2.4,1.6,1.3,1.2,1.3]);D.brume=+ch([.4,1,1.7],[1,2,1]).toFixed(2);
@@ -28217,7 +28233,7 @@ function cyTirage(seed){let h9=Math.imul((seed^0xDEC0CA)>>>0,0x9E3779B1);h9^=h9>
   D.arbres={k:+ch([.35,1,1.6],[1,2,1.3]).toFixed(2),nm:ch(['vert','automne','sombre'],[2,1.4,1])};D.eboulis=ch([0,120,260,420],[1,1.6,1.4,1]);D.vautours=ent(2,9);
   D.mine={la:rd()<.82,or:+(.4+rd()*2).toFixed(2),cad:rd()<.6?2:3,tq:rd()<.5?1:2,bois:ch(['clair','sombre','rouge'],[2,1,1])};
   D.r66={station:rd()<.8,sc:rd()<.5?-1:1,ss:Math.round(330+rd()*240),panneau:rd()<.85,pc:rd()<.5?-1:1,motel:rd()<.5,carcasses:ch([0,1,2,4],[1.2,1.5,1.2,.8]),cactus:ch([0,14,32],[1,1.6,1.4]),pubs:ch([0,1,2],[1.2,1.5,.9])};
-  return D;}
+  D.sol=CY_SOL?1:0;return D;}
 /* ---- LE MONDE : appelé en fin de buildTrack (no-op hors du canyon) ---- */
 function cyEteindre(){CY.on=false;if(CY.mesh)CY.mesh.visible=false;if(CY.grp)CY.grp.visible=false;}
 /* ===== LE CANYON QU'ON QUITTE (2026-11-03, passe « maps cohérentes » — Sacha : « qu'elles soient toutes cohérentes et optimisées ») =====
@@ -28457,6 +28473,11 @@ function cyMondeCalc(S,opt){
       if(prof.C<best){best=prof.C;bo=1;bdep=prof.dep;brk=prof.rk;bveg=prof.veg;bfo=prof.fo;}}
     if(!bo)continue;nc++;const o=jz*fnx+jx;fc[o*2]=best;
     fm[o*4]=Math.min(255,Math.round(bdep*10*E9));fm[o*4+1]=Math.round(brk*255);fm[o*4+2]=Math.round(bveg*255);fm[o*4+3]=Math.round(bfo*255*(E9>0?1:0));}
+  if(opt.deco&&opt.deco.sol&&E9>0){const vide=[],V9=[]; /* (24/12) la rivière s'arrête avant le vide : une rive est toujours plus haute que le lit ; une case SÈCHE plus basse que le lit de 8 m, à deux cases au plus, est donc le bord d'une falaise (une cascade, elle, reste mouillée en bas) — la case se vide, celles d'à côté perdent la moitié */
+    for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a||b)V9.push(b*fnx+a);
+    for(let jz=2;jz<fnz-2;jz++)for(let jx=2;jx<fnx-2;jx++){const o=jz*fnx+jx;if(!fm[o*4])continue;const c=fc[o*2]-8;for(const d of V9)if(!fm[(o+d)*4]&&fc[(o+d)*2]<c){vide.push(o);break;}}
+    for(const o of vide)for(const n of [o-1,o+1,o-fnx,o+fnx])if(fm[n*4]>6)fm[n*4]=fm[n*4]>>1;
+    for(const o of vide){fm[o*4]=0;fm[o*4+3]=0;}ms.bordVide=vide.length;}
   F.c=fc;F.m=fm;CY.F=F;ms.fin=Math.round(performance.now()-t2);ms.texels=nc;
   cyMonuPrevoir(S,sQ,K,r,opt.deco);try{cyMitaines(S,F,sQ,K,r,opt.deco);}catch(e){}
   {const t9=performance.now();try{ms.rel=cyReliefs(S,F,opt);}catch(e){ms.relErr=String(e&&e.message||e);}ms.relMs=Math.round(performance.now()-t9);}CY.lev=opt.lev||null; /* (LE CANYON V3) les rochers posés, puis les disques d'ombre des ouvrages (cyOmbre) */
@@ -28647,6 +28668,20 @@ function cyButtesH(x,z,o){const CS=760,c0x=Math.floor(x/CS),c0z=Math.floor(z/CS)
    portée du niveau fin + sa diagonale (0,5 × mE + 0,72 × S), borné à 0,97 × mE ; la portée R0 ne descend plus sous 1,6 × S0 (le palier 0 avait 85 m : un nœud fin pouvait toucher un nœud
    deux niveaux plus grossier). `?sans=cylod` = l'ancien morph. */
 const CY_LODF=!/[?&]sans=([^&]*,)?cylod(,|&|$)/.test(location.search);
+/* ===== LES BORDS SOUDÉS (24/12/2026, Sacha : « il y a toujours plusieurs bugs dans la map canyon […] sur la génération des parois ») =====
+   VU (balaye.mjs, graine 3, téléphone, l'œil du joueur : s 4700, 6940, 7100, 8500, 12100) : des fentes claires de 50 à 150 m de haut dans les falaises, le ciel à travers.
+   CAUSE : la correction du 14/11 bornait le cas du nœud fin seul (portée + SA diagonale). Mais un nœud fin est aussi dessiné quand il est le FRÈRE d'un nœud proche (le parent
+   est coupé en quatre) : ses points vont jusqu'à la portée + la diagonale du PARENT, bien après le début du morph du voisin grossier — au téléphone (portée 103 m, nœuds de 64 m)
+   presque toutes les frontières de niveau sont dans ce cas. Repousser encore le morph est impossible (il faudrait une portée de 182 m : deux fois plus de triangles).
+   LE REMÈDE : un nœud fin arrivé au bout de son morph CONTINUE avec celui du niveau au-dessus (même distance, même formule, mêmes sommets), puis du suivant : sur l'arête
+   commune les deux côtés calculent les mêmes points, quel que soit l'écart de niveau. 0 triangle, 0 lecture de texture, 0 appel ; une à deux longueurs de plus par sommet lointain.
+   Le bord étant soudé par construction, le morph peut repartir plus tôt (82 % de la portée au lieu de 95 % au téléphone) : la roche change de maille en 3 fois plus de distance, elle saute moins.
+   `dbgCyFentes()` compte les fentes (la puce émulée) ; `?sans=cysoude` = l'avant. */
+const CY_SOUD=CY_LODF&&!/[?&]sans=([^&]*,)?cysoude(,|&|$)/.test(location.search);
+function cyMorphe(x0,z0,S,l,i,j,G,R0,cx,cz,o){const c=S/G;let gx=i,gz=j,mE=R0*Math.pow(2,l),K=1; /* le jumeau JS du morph de CY_VS : o = [x, z, facteur de case] (bancs seulement) */
+  if(CY_SOUD){for(let m=0,q=1;m<3;m++){const k=Math.max(0,Math.min(1,(Math.hypot(x0+gx*c-cx,z0+gz*c-cz)-mE*.82)/(mE*.18))),h=q*2;gx-=(gx/h-Math.floor(gx/h))*h*k;gz-=(gz/h-Math.floor(gz/h))*h*k;K*=1+k;if(k<1)break;q*=2;mE*=2;}}
+  else{const mS=CY_LODF?Math.min(mE*.97,Math.max(mE*.72,.5*mE+.72*S)):mE*.72,k=Math.max(0,Math.min(1,(Math.hypot(x0+i*c-cx,z0+j*c-cz)-mS)/(mE-mS)));gx-=(i%2)*k;gz-=(j%2)*k;K=1+k;}
+  o[0]=x0+gx*c;o[1]=z0+gz*c;o[2]=K;return o;}
 const CY_OMBD=!/[?&]sans=([^&]*,)?cyombre(,|&|$)/.test(location.search); /* (2026-11-17, le canyon final) les escaliers d'ombre : voir `lit` dans CY_VS */
 const CY_VS=['attribute vec4 aN;uniform sampler2D uTC,uTM,uTZ,uTS,uRND,uNZ;uniform vec4 uFD,uZD,uSD;uniform vec2 uFN,uZN,uSN;uniform vec3 uCam;uniform float uG,uR0;',
   'varying vec3 vW,vN;varying vec4 vA,vB;varying float vWL;','#include <fog_pars_vertex>',
@@ -28671,9 +28706,10 @@ const CY_VS=['attribute vec4 aN;uniform sampler2D uTC,uTM,uTZ,uTS,uRND,uNZ;unifo
   '  float w=0.;if(dep>.03){float W=cyWL(fp*uFN,uFN);if(W>h){w=clamp((W-h)*3.,0.,1.);h=W;}}',
   '  return vec4(h,rk,w,dep);}',
   'void main(){float S=aN.z;vec2 gp=position.xz,p0=aN.xy+gp*(S/uG);',
-  '  float mE=uR0*exp2(aN.w),mS='+(CY_LODF?'min(mE*.97,max(mE*.72,.5*mE+.72*S))':'mE*.72')+',k=clamp((length(p0-uCam.xz)-mS)/(mE-mS),0.,1.);',
-  '  vec2 x=aN.xy+(gp-fract(gp*.5)*2.*k)*(S/uG);',
-  '  vec4 A=cyHt(x);float fl=gF,pl=gP,vg=gV,fo=gO,e=S/uG*(1.+k)*'+('2.2')+';',
+  ...(CY_SOUD?['  float mE=uR0*exp2(aN.w),c9=1.,K9=1.;vec2 g9=gp;for(int m=0;m<3;m++){float k=clamp((length(aN.xy+g9*(S/uG)-uCam.xz)-mE*.82)/(mE*.18),0.,1.);g9-=fract(g9*.5/c9)*2.*c9*k;K9*=1.+k;if(k<1.)break;c9*=2.;mE*=2.;}']:
+    ['  float mE=uR0*exp2(aN.w),mS='+(CY_LODF?'min(mE*.97,max(mE*.72,.5*mE+.72*S))':'mE*.72')+',k=clamp((length(p0-uCam.xz)-mS)/(mE-mS),0.,1.),K9=1.+k;vec2 g9=gp-fract(gp*.5)*2.*k;']),
+  '  vec2 x=aN.xy+g9*(S/uG);',
+  '  vec4 A=cyHt(x);float fl=gF,pl=gP,vg=gV,fo=gO,e=S/uG*K9*'+('2.2')+';',
   '  float hx=cyHt(x+vec2(e,0.)).x,hz=cyHt(x+vec2(0.,e)).x;vN=normalize(vec3(A.x-hx,e,A.x-hz));vW=vec3(x.x,A.x,x.y);',
   '  float lit=1.;vec2 sp=(x-uSD.xy)*uSD.zw;if(sp.x>0.&&sp.y>0.&&sp.x<1.&&sp.y<1.){float hs=tB(uTS,sp*uSN,uSN).r;'+(CY_OMBD?'float ow=min(.55*max(abs(A.x-hx),abs(A.x-hz)),45.);lit=smoothstep(hs-4.-ow,hs+10.+ow,A.x);':'lit=smoothstep(hs-4.,hs+10.,A.x);')+'}', /* (2026-11-17, le canyon final : LES ESCALIERS D'OMBRE) l'ombre des parois se lit PAR SOMMET, sur 14 m de hauteur : sur une falaise, deux sommets voisins sont à 30-200 m de hauteur l'un de l'autre (la maille du relief au loin) — l'un au soleil, l'autre à l'ombre, et la limite sortait en grands rectangles nets (la maille elle-même). La bande du fondu s'élargit de la dénivelée de la maille (hx, hz : déjà lus pour la normale — aucune lecture de plus), 45 m au plus de chaque côté (au-delà, toute la falaise prenait un demi-jour) : les bords des rectangles se fondent, ils ne disparaissent pas. ?sans=cyombre = l'avant */
   '  vA=vec4(A.z,A.w,A.y,lit);vB=vec4(vg,fo,clamp((pl-A.x)/max(pl-fl,40.),0.,1.),fl);vWL=A.z>0.?A.x:A.x-80.*(1.-vN.y);', /* (2026-11-12, Sacha : « bug de texture récurrent sur les parois du canyon ») LA COTE DE L'EAU : l'eau se lit par sommet, et un grand triangle qui monte de la rivière en haut de la paroi la traînait en voiles bleus striés (la cascade) jusqu'au sommet. Au sommet mouillé : la surface ; au sommet sec, d'autant plus bas que la pente est raide (une rive plate garde son fondu) — CY_FS coupe l'eau à 1,5-5 m au-dessus */
@@ -28778,8 +28814,8 @@ function cyFS(CYD){return ['uniform sampler2D uNZ,uSTR;uniform vec3 uCam,uSunD,u
   '  float vr=smoothstep(.55,.82,nv.r)*smoothstep(.35,.8,stp)*rk;rc=mix(rc,rc*vec3(.74,.62,.60),vr*.28);', // le VERNIS du désert
   '  vec3 sab='+('vec3(.95,.50,.29)*(.96+.08*n1.r)')+';float top=smoothstep(.72,.9,N.y);vec3 col=mix(rc,mix(rc,sab,.62),top*rk);',
   '  col=mix(col,'+(CY_LOOK&&CY_LOOK.maq?CY_LOOK.maq:'vec3(.10,.19,.03),smoothstep(.64,.86,n1.a)*top*.55')+');', // le maquis sur les replats
-  '  float bas=1.-smoothstep(.2,.5,rk);vec3 sol=sab*('+('.98+.03*(1.-smoothstep(60.,240.,dist))')+'*sin(dot(Pc.xz,vec2(.83,.41))*1.6+n2.g*5.));col=mix(col,sol,bas*(1.-wat));',
-  '  col=mix(col,'+(CY_TEX?(CY_LOOK&&CY_LOOK.rip?CY_LOOK.rip:'mix(vec3(.12,.21,.06),vec3(.24,.35,.11),n1.r),veg*smoothstep(.36,.64,n2.g)'):'mix(vec3(.05,.10,.03),vec3(.16,.24,.06),n1.r),veg*smoothstep(.42,.58,n2.g)')+'*(1.-wat));', // la ripisylve
+  '  float bas=(1.-smoothstep(.2,.5,rk))'+(CY_SOL?'*(1.-wl)':'')+';vec3 sol=sab*('+('.98+.03*(1.-smoothstep(60.,240.,dist))')+'*sin(dot(Pc.xz,vec2(.83,.41))*1.6+n2.g*5.));col=mix(col,sol,bas*(1.-wat));',
+  '  col=mix(col,'+(CY_TEX?(CY_LOOK&&CY_LOOK.rip?CY_LOOK.rip:'mix(vec3(.12,.21,.06),vec3(.24,.35,.11),n1.r),veg*smoothstep(.36,.64,n2.g)'):'mix(vec3(.05,.10,.03),vec3(.16,.24,.06),n1.r),veg*smoothstep(.42,.58,n2.g)')+'*(1.-wat)'+(CY_SOL?'*(1.-wl)':'')+');', // la ripisylve — (24/12) jamais sur une paroi (wl : 0 à plat, 1 au-delà de 45°)
   '  col*=uRkT*(1.-.22*uWet*(1.-wat));', /* (2026-11-03) la pierre mouillée, assombrie de 22 % (35 % avant : sous la pluie et l'orage la gorge tombait au noir) */
   '  col*=(.90+.20*hq)*mix('+(CY_JOINT?'.95':'.84')+',1.,eg);', /* (2026-11-14, les textures : le bord à 16 % d'ombre traçait un JOINT net autour de chaque case, un carrelage — surtout la nuit et sous la pluie ; « des gros pixels, mais lisses » : 5 %, la nuance de la case reste ; ?sans=cyjoint = l'avant) chaque case sa nuance (±10 %), son bord un peu dans l'ombre : on lit les gros pixels, comme les mini-cubes de la forêt */
   ...(CYD>=2?['  vec3 Nb=normalize(N+fx*((nf.g-.5)*1.4*Tg+(nf.r-.5)*.8*vec3(0.,1.,0.)));']:['  vec3 Nb=N;']), /* le relief fin : la normale tordue par les cannelures (la lumière rasante y accroche des arêtes) */
@@ -28828,9 +28864,8 @@ window.dbgCyLames=function(o){o=o||{};if(!CY.on||!CY.aN)return 'pas de canyon';
     for(let d=-12;d<=12;d+=1){r.roche.push([d,+(cyHauteur(F9.p.x+nx*d,F9.p.z+nz*d)-F9.p.y).toFixed(1)]);}return r;}
   let sc=0,bd=1e18;for(let s9=0;s9<L9&&s9<4e4;s9+=4){frameAt(s9,F9);const d=(F9.p.x-cx)**2+(F9.p.z-cz)**2;if(d<bd){bd=d;sc=s9;}}
   const s0=o.s0!=null?o.s0:Math.max(0,sc-40),s1=o.s1!=null?o.s1:sc+300;
-  const champ=CY.lame&&CY.lameD&&!o.sansChamp,o9=[0,0],ht=function(x,z,l,k){if(!champ)return ht0(x,z);cyLameDecale(x,z,CY.S0*Math.pow(2,l||0)/G*(1+(k||0)),o9);return ht0(x+o9[0],z+o9[1]);}; /* comme la puce (cyVSLame) */
-  const vtx=function(q,i,j){const key=q*1e6+j*1000+i;let v=memo.get(key);if(v)return v;const x0=A[q*4],z0=A[q*4+1],S=A[q*4+2],l=A[q*4+3],c9=S/G,px=x0+i*c9,pz=z0+j*c9,
-      mE=R0*Math.pow(2,l),mS=CY_LODF?Math.min(mE*.97,Math.max(mE*.72,.5*mE+.72*S)):mE*.72,k=Math.max(0,Math.min(1,(Math.hypot(px-cx,pz-cz)-mS)/(mE-mS))),x=x0+(i-(i%2)*k)*c9,z=z0+(j-(j%2)*k)*c9;
+  const champ=CY.lame&&CY.lameD&&!o.sansChamp,o9=[0,0],ht=function(x,z,l,k){if(!champ)return ht0(x,z);cyLameDecale(x,z,CY.S0*Math.pow(2,l||0)/G*(1+(k||0)),o9);return ht0(x+o9[0],z+o9[1]);},m9=[0,0,0]; /* comme la puce (cyVSLame) */
+  const vtx=function(q,i,j){const key=q*1e6+j*1000+i;let v=memo.get(key);if(v)return v;const l=A[q*4+3];cyMorphe(A[q*4],A[q*4+1],A[q*4+2],l,i,j,G,R0,cx,cz,m9);const x=m9[0],z=m9[1],k=m9[2]-1;
     v=[x,z,ht(x,z,l,k)];memo.set(key,v);return v;};
   const tri=function(a,b,c,x,z){const d=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(d)<1e-9)return null;const u=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(z-c[1]))/d,v=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(z-c[1]))/d,w=1-u-v;
     return (u>=-1e-6&&v>=-1e-6&&w>=-1e-6)?u*a[2]+v*b[2]+w*c[2]:null;};
@@ -28844,6 +28879,18 @@ window.dbgCyLames=function(o){o=o||{};if(!CY.on||!CY.aN)return 'pas de canyon';
       v:o.det?tv.map(function(w){const dx=w[0]-F9.p.x,dz=w[1]-F9.p.z;return [+(dx*F9.b.x+dz*F9.b.z).toFixed(1),+(dx*F9.t.x+dz*F9.t.z).toFixed(1),+(w[2]-F9.p.y).toFixed(1)];}):undefined});}
     if(ht(x,z,0,0)>y+.3)vrai++;}}
   return {G:G,champ:champ?{cases:CY.lameD.W+'x'+CY.lameD.H,rect:CY.lameD.R.length,ech:CY.lameD.n,ms:CY.ms.lame}:false,s0:s0,s1:s1,pts:pts,lames:lames,parNiveau:rangs,pire:+pire.toFixed(1),vrai:vrai,ex:ex};};
+/* `dbgCyFentes(o)` (24/12) — la puce émulée : le long de chaque arête commune à deux nœuds dessinés, les deux lignes de roche (une de chaque côté) sont comparées tous les
+   quarts de case ; un écart de plus de 0,5 m est une FENTE. Rend les arêtes comparées, les fentes en mètres d'arête, la surface ouverte (m²), le pire écart et ses endroits. */
+window.dbgCyFentes=function(o){o=o||{};if(!CY.on||!CY.aN)return 'pas de canyon';const G=CY.G,R0=CY.R0,A=CY.aN.array,n=CY.n,cx=CY.mat.uniforms.uCam.value.x,cz=CY.mat.uniforms.uCam.value.z,m9=[0,0,0],d9=[0,0],V={},H={};
+  const arete=function(q,cote){const x0=A[q*4],z0=A[q*4+1],S=A[q*4+2],l=A[q*4+3],r=[];for(let t=0;t<=G;t++){const i=cote===0?0:cote===1?G:t,j=cote===2?0:cote===3?G:t;cyMorphe(x0,z0,S,l,i,j,G,R0,cx,cz,m9);let x=m9[0],z=m9[1];
+      if(CY.lame&&CY.lameD){cyLameDecale(x,z,S/G*m9[2],d9);}else d9[0]=d9[1]=0;r.push([cote<2?m9[1]:m9[0],cyHauteur(x+d9[0],z+d9[1])]);}return r;},
+    lit=function(P,u){for(let k=0;k<P.length-1;k++)if(u>=P[k][0]&&u<=P[k+1][0]&&P[k+1][0]>P[k][0])return P[k][1]+(P[k+1][1]-P[k][1])*(u-P[k][0])/(P[k+1][0]-P[k][0]);return null;};
+  for(let q=0;q<n;q++)for(let c=0;c<4;c++){const T=c<2?V:H,cle=String(c===0?A[q*4]:c===1?A[q*4]+A[q*4+2]:c===2?A[q*4+1]:A[q*4+1]+A[q*4+2]);(T[cle]||(T[cle]=[[],[]]))[c%2].push([q,c,c<2?A[q*4+1]:A[q*4],A[q*4+2]]);}
+  let ar=0,m=0,m2=0,pire=0;const ex=[],ecarts={};
+  for(const T of [V,H])for(const cle in T)for(const a of T[cle][0])for(const b of T[cle][1]){const u0=Math.max(a[2],b[2]),u1=Math.min(a[2]+a[3],b[2]+b[3]);if(u1<=u0)continue;ar++;const P=arete(a[0],a[1]),Q=arete(b[0],b[1]),pas=Math.min(a[3],b[3])/G/4;let mm=0,p9=0,u9=0,h9=0;
+      for(let u=u0+pas/2;u<u1;u+=pas){const p=lit(P,u),q=lit(Q,u);if(p==null||q==null)continue;const e=Math.abs(p-q);if(e>.5){mm+=pas;m2+=e*pas;if(e>p9){p9=e;u9=u;h9=(p+q)/2;}}}
+      if(mm){m+=mm;const de=Math.abs(A[a[0]*4+3]-A[b[0]*4+3]);ecarts[de]=(ecarts[de]||0)+1;if(p9>pire)pire=p9;const w=T===V?[+cle,u9]:[u9,+cle];ex.push({e:+p9.toFixed(1),x:Math.round(w[0]),y:Math.round(h9),z:Math.round(w[1]),d:Math.round(Math.hypot(w[0]-cx,w[1]-cz)),niv:[A[a[0]*4+3],A[b[0]*4+3]]});}}
+  ex.sort(function(a,b){return b.e/b.d-a.e/a.d;});return {soude:CY_SOUD,G:G,R0:R0,noeuds:n,aretes:ar,fentes:ex.length,metres:Math.round(m),m2:Math.round(m2),pire:+pire.toFixed(1),parEcartDeNiveau:ecarts,ex:ex.slice(0,o.ex||5)};};
 /* ===== LES NŒUDS HORS DU CADRE (2026-11-14, l'optimisation du canyon : « aussi peu lourd que ce qu'on a actuellement, le maximum en rendu ») =====
    MESURÉ (dbgCyBornes, graine 7, téléphone palier 0, 6 vues) : la moitié à deux tiers des nœuds du relief envoyés à la puce étaient HORS DU CADRE — chaque nœud était testé contre
    le cadre avec une boîte qui allait du fond le plus bas au plateau le plus haut de TOUTE la carte (yMin..yMax, ~1 500 m) : un nœud du plateau au-dessus de la vue ou du fond sous
@@ -28894,7 +28941,7 @@ window.dbgCyDet=function(d){if(d!=null){CY.det=+d;const f=cyFS(+d);for(const m o
    près, son programme n'en contient rien). Au contact (cases de 4 m) le relief est le vrai : la collision n'a rien à savoir. `?sans=cylame` = l'avant. */
 const CY_LAMEP={c0:7.5,g:.5,w:8,z0:12,z1:20,ts:8,nr:6},CY_LAMEON=!/[?&]sans=([^&]*,)?cylame(,|&|$)/.test(location.search);
 function cyVSLame(vs){const R=[['attribute vec4 aN;','attribute vec4 aN;uniform sampler2D uTL;uniform vec4 uLR['+CY_LAMEP.nr+'],uLA['+CY_LAMEP.nr+'];uniform vec3 uLP;'],
-    ['  vec2 x=aN.xy+(gp-fract(gp*.5)*2.*k)*(S/uG);','  vec2 x=aN.xy+(gp-fract(gp*.5)*2.*k)*(S/uG),xh=x;float wL=clamp((S/uG*(1.+k)-uLP.x)*uLP.y,0.,uLP.z);'+
+    ['  vec2 x=aN.xy+g9*(S/uG);','  vec2 x=aN.xy+g9*(S/uG),xh=x;float wL=clamp((S/uG*K9-uLP.x)*uLP.y,0.,uLP.z);'+
       'if(wL>0.){for(int r=0;r<'+CY_LAMEP.nr+';r++){vec2 lq=(x-uLR[r].xy)*uLR[r].zw;if(lq.x>0.&&lq.y>0.&&lq.x<1.&&lq.y<1.){xh+=texture2D(uTL,uLA[r].xy+lq*uLA[r].zw).rg*wL;break;}}}'],
     ['  vec4 A=cyHt(x);','  vec4 A=cyHt(xh);'],['  float hx=cyHt(x+vec2(e,0.)).x,hz=cyHt(x+vec2(0.,e)).x;','  float hx=cyHt(xh+vec2(e,0.)).x,hz=cyHt(xh+vec2(0.,e)).x;']];
   for(const r of R){if(vs.split(r[0]).length!==2)throw new Error('cyVSLame : ancre '+r[0].slice(0,30));vs=vs.split(r[0]).join(r[1]);}return vs;}
@@ -29073,12 +29120,15 @@ function cyMonuPrevoir(S,sQ,K,r,D){
   const h0=sQ.amphi0,h1=sQ.amphi1;
   const libre=(x,z,r9,top)=>{const R2=(r9*1.1+ROAD_HALF+8)**2;for(let j=0;j<S.n;j++){const dx=S.x[j]-x,dz=S.z[j]-z;if(dx*dx+dz*dz<R2&&top>S.y[j]-10)return false;}return true;}; /* (2026-11-07) rien sous aucune dalle de la route plus haut que 10 m sous son bitume (l'épaisseur 5,2 m + 4,8 m de garde) */
   if(h0!=null&&h1!=null){const N=Math.round(PAL.b('cyChem',300)*(D?D.chem:1));let n=0; // (2026-10-20) × le nombre de cheminées tiré
+    const sol9=!!(D&&D.sol),oE={},pied=(x,z,rad,ht,hg)=>{let b=hg;for(let a=0;a<8;a++){const c=Math.cos(a*.7854),s=Math.sin(a*.7854),h1=cyHauteur(x+c*rad*1.15,z+s*rad*1.15);if(h1<hg-5||h1>hg+Math.min(12,ht*.2))return null; /* (24/12) le pied : plat à 5 m près, jamais avalé par une paroi (à 2,4 rayons, la roche reste sous la mi-hauteur) */
+      if(h1<b)b=h1;if(cyHauteur(x+c*rad*2.4,z+s*rad*2.4)>hg+ht*.45)return null;}return b;};
     for(let k=0;k<4000&&n<N;k++){const s9=h0-120+r()*(h1-h0+380),i=Math.max(0,Math.min(S.n-2,Math.round(s9/S.ds))),sg=r()<.5?-1:1,tx=S.tx[i],tz=S.tz[i];
-      if(S.zH[i]<.35)continue;const wF=S.wF[i]*(1-sg*S.as[i]),t=.08+r()*.82,lat=wF+t*S.wW[i]+(r()-.5)*30,x=S.x[i]-tz*sg*lat+tx*(r()-.5)*20,z=S.z[i]+tx*sg*lat+tz*(r()-.5)*20;
-      const hg=cyHauteur(x,z),ht=(28+r()*r()*95)*Math.pow(K,.3),rad=ht*(.15+r()*.09);
+      if(S.zH[i]<.35)continue;const wF=S.wF[i]*(1-sg*S.as[i]),t=.08+r()*.82,lat=sol9&&t<.654?S.wR[i]+10+(t-.08)/.574*Math.max(10,wF-S.wR[i]-16):wF+t*S.wW[i]+(r()-.5)*30,x=S.x[i]-tz*sg*lat+tx*(r()-.5)*20,z=S.z[i]+tx*sg*lat+tz*(r()-.5)*20;
+      const hg=cyHauteur(x,z,oE),ht=(28+r()*r()*95)*Math.pow(K,.3),rad=ht*(.15+r()*.09);let by=hg;
       if(hg+ht>S.y[i]-6&&lat<ROAD_HALF+rad+40)continue; // la règle d'or
       if(!libre(x,z,rad,hg+ht))continue; /* (2026-11-07, Sacha : « génération aléatoire parfaite ») la règle d'or contre TOUTE la route : l'échantillon i ne voit que sa route — MESURÉ (graine 8, soir) une cheminée de l'amphithéâtre perçait de 4 m la dalle du raccourci suivant (s 3210-3236), et tuait */
-      CY.chem.push({x:x,z:z,y:hg-4,h:ht+4,r:rad,a:r()*6.28,v:r()<.5?0:1});n++;}}
+      if(sol9){if(oE.eau)continue;let pris=false;for(const c of CY.chem){const dx=c.x-x,dz=c.z-z,d=(c.r+rad)*1.35;if(dx*dx+dz*dz<d*d){pris=true;break;}}if(pris)continue;by=pied(x,z,rad,ht,hg);if(by==null)continue;}
+      CY.chem.push({x:x,z:z,y:by-4,h:ht+4+hg-by,r:rad,a:r()*6.28,v:r()<.5?0:1});n++;}}
 }
 const CY_MVS=['uniform sampler2D uTZ,uTS;uniform vec4 uZD,uSD;uniform vec2 uZN,uSN;varying vec3 vW,vN;varying vec4 vA,vB;varying float vWL;','#ifdef USE_COLOR','varying vec3 vCol;','#endif','#include <fog_pars_vertex>',
   'vec4 tB(sampler2D t,vec2 p,vec2 N){vec2 q=p-.5,i=floor(q),f=q-i,a=(i+.5)/N,e=1./N;return mix(mix(texture2D(t,a),texture2D(t,a+vec2(e.x,0.)),f.x),mix(texture2D(t,a+vec2(0.,e.y)),texture2D(t,a+e),f.x),f.y);}',
@@ -29446,8 +29496,15 @@ function cyRoute66(){
   const larg=mot=>{let n=0;for(const ch of mot){const G=CY_FONTE[ch];n+=(G?G[0].length:1)+1;}return n-1;};
   const NOIR=[.08,.08,.09],BLANC=[.93,.92,.88],CREME=[.88,.80,.64],ROUGE=[.70,.20,.15],GRIS=[.55,.53,.50],BETON=[.62,.59,.53],ROUILLE=[.52,.26,.13],TURQ=[.22,.62,.60],VITRE=[.20,.32,.38],BOIS=[.42,.30,.20];
   const DR=CY.deco&&CY.deco.r66,rr=DR?mulberry32((CY.deco.sd^0x6606)>>>0):null;CY.r66m2=[]; // (2026-10-20, LE DÉCOR TIRÉ) la Route 67 tirée — DR nul : celle d'avant
+  /* (24/12) CHAQUE CHOSE SUR SON SOL : `degage` — dans le disque du décor et entre lui et la route, la roche reste sous le bitume, et aucun autre décor n'est là ; `placer` — la place voulue, sinon
+     en remontant vers le départ de 15 en 15 m, sinon en face, sinon rien (rep garde le repère de la place trouvée) */
+  const SOL9=!!(DR&&CY.deco.sol),SB9=CY.sQ&&CY.sQ.breche0!=null?CY.sQ.breche0:600,POSES=[];
+  const degage=(R9,lat,cx,R)=>{const X=O.x+Ax.x*cx,Z=O.z+Ax.z*cx,ym=R9.yr-1.5;for(const p of POSES)if((p.x-X)**2+(p.z-Z)**2<(p.r+R)**2)return false;
+    for(let a=0;a<12;a++)for(const q of [.55,1.15])if(cyHauteur(X+Math.cos(a*.5236)*R*q,Z+Math.sin(a*.5236)*R*q)>ym)return false;
+    for(let u=ROAD_HALF-lat;u<cx;u+=6)for(const v of [-R,0,R])if(cyHauteur(O.x+Ax.x*u+Az.x*v,O.z+Ax.z*u+Az.z*v)>ym)return false;return true;},
+    placer=(sv,lat,cote,cx,R)=>{for(const c of [cote,-cote])for(let s9=Math.min(sv,SB9-R);s9>=80;s9-=15){const R9=rep(s9,lat,c);if(degage(R9,lat,cx,R)){POSES.push({x:O.x+Ax.x*cx,z:O.z+Ax.z*cx,r:R});return R9;}}return null;};
   // ---- LE PANNEAU ROUTE 66 (à gauche, à 150 m) ----
-  if(!DR||DR.panneau){const R9=rep(150,ROAD_HALF+5,DR?DR.pc:-1),sol=solMin([[0,-1],[0,1],[1,0],[-1,0]]),cel=.42,haut=R9.yr+2.2+17*cel*.5; O.y=0;
+  if(!DR||DR.panneau){if(SOL9){rep(150,ROAD_HALF+5,DR.pc);POSES.push({x:O.x,z:O.z,r:5});}const R9=rep(150,ROAD_HALF+5,DR?DR.pc:-1),sol=solMin([[0,-1],[0,1],[1,0],[-1,0]]),cel=.42,haut=R9.yr+2.2+17*cel*.5; O.y=0;
    const bas=haut-17*cel*.5;for(const px of [-1.5,1.5])pave(px,(sol+bas)/2,0,.3,Math.max(.5,bas-sol+.3),.3,GRIS);
    const M=['..KKKKKKKKKKK..','.KWWWWWWWWWWWK.','KWWWWWWWWWWWWWK','KWWWWWWWWWWWWWK','KWWWWWWWWWWWWWK','KWWWWWWWWWWWWWK','KKKKKKKKKKKKKKK',
      'KWWWWWWWWWWWWWK','KWWWWWWWWWWWWWK','KWWWWWWWWWWWWWK','KWWWWWWWWWWWWWK','KWWWWWWWWWWWWWK','KWWWWWWWWWWWWWK','.KWWWWWWWWWWWK.','..KWWWWWWWWWK..','...KKWWWWWKK...','.....KKKKK.....'];
@@ -29455,13 +29512,14 @@ function cyRoute66(){
    const zf=-.13,ct=cel*.47;texte('ROUTE',-larg('ROUTE')*ct/2,y0-1.4*cel,zf,ct,NOIR,.06); // la face tournée vers la caisse qui arrive (−z)
    const c6=cel*1.07;texte('67',-larg('67')*c6/2,y0-7.6*cel,zf,c6,NOIR,.06);} // (2026-10-17, Sacha : « doit s'appeler la route 67 ») : ROUTE 67
   // ---- LA VIEILLE STATION-SERVICE (à droite, à 430 m) ----
-  if(!DR||DR.station){const KS=1.6,R9=rep(DR?DR.ss:430,ROAD_HALF+25,DR?DR.sc:1),RM=26,cx=4*KS,sol=solMin([[cx,0],[cx+RM,0],[cx-RM,0],[cx,RM],[cx,-RM]]),top=R9.yr-.3;
+  const RS9=SOL9&&DR.station?placer(100+(DR.ss-330)/240*(SB9-126),ROAD_HALF+25,DR.sc,4*1.6,27):null; /* (24/12) sa place suit la longueur de la droite */
+  if(SOL9?RS9:(!DR||DR.station)){const KS=1.6,R9=RS9||rep(DR?DR.ss:430,ROAD_HALF+25,DR?DR.sc:1),RM=26,cx=4*KS,sol=solMin([[cx,0],[cx+RM,0],[cx-RM,0],[cx,RM],[cx,-RM]]),top=R9.yr-.3;
    /* LA MESA : la route flotte au moins 18 m au-dessus du plateau (la règle d'or du canyon) — posée au sol, la station était cachée sous le
       bord. Elle trône sur un petit piton de grès aux strates du canyon, son sommet au ras du bitume, à 4 m du bord (elle ne le touche pas). */
    const STR=[[.96,.89,.78],[.96,.81,.49],[.95,.67,.55],[.89,.50,.34],[.67,.29,.20],[.96,.81,.49],[.69,.61,.72],[.95,.67,.55]];
    O.y=0;{let y=sol-4,k=0;while(y<top-1.2){const h=Math.min(top-1.2-y,5+((k*37)%5)),r0=RM*(1+.05*Math.sin(k*2.1))+(top-y)*.035,r1=RM*(1+.05*Math.sin(k*2.1+1.3))+(top-y-h)*.035;
        const cy9=new THREE.CylinderGeometry(r1,r0,h,9,1,false,k*.4);pave(cx,y+h/2,0,1,1,1,STR[k%STR.length],0,cy9);cy9.dispose();y+=h;k++;}
-     const cap=new THREE.CylinderGeometry(RM+.9,RM+.4,1.4,9,1,false,.2);pave(cx,top-.6,0,1,1,1,[.58,.30,.20],0,cap);cap.dispose();} // la corniche : la dalle de grès brun
+     const cap=new THREE.CylinderGeometry(RM+.9,RM+.4,1.4,9,1,false,.2);pave(cx,top-.6,0,1,1,1,SOL9?[.80,.64,.52]:[.58,.30,.20],0,cap);cap.dispose();} // la corniche : la dalle de grès brun
    CY.r66m={x:O.x+Ax.x*cx,z:O.z+Ax.z*cx,r:RM+.9,y0:sol-4,y1:top};
    O.y=top;ks=KS; /* la station, à l'échelle 1,6 */
    pave(4,-1.2,0,25,2.6,21,BETON);                                                     // le dallage (il descend dans le sol : jamais en l'air)
@@ -29486,11 +29544,12 @@ function cyRoute66(){
   if(DR){ /* (2026-10-20) LE MOTEL sur son piton (en face de la station), LES CARCASSES de voitures, LES CACTUS, LES PANNEAUX publicitaires — au sol du plateau,
              à côté de la route (jamais dessus : ROAD_HALF + 10 m au moins ; seuls les panneaux montent plus haut que la dalle, à 30 m du bord) */
     const STR=[[.96,.89,.78],[.96,.81,.49],[.95,.67,.55],[.89,.50,.34],[.67,.29,.20],[.96,.81,.49]],ROUX=[[.52,.26,.13],[.44,.30,.22],[.36,.40,.42],[.58,.44,.30],[.30,.42,.52]],VERT=[.30,.48,.24];
-    const B9=Math.min(820,(CY.sQ&&CY.sQ.breche0!=null?CY.sQ.breche0:600)+120),bas=(R9,sol,m)=>sol<R9.yr-THICK-m; // (la vallée des Mitaines seulement : au-delà, la route plonge dans la gorge)
-    if(DR.motel){const KS=1.5,s9=130+rr()*120,R9=rep(s9,ROAD_HALF+25,DR.panneau?-DR.pc:(rr()<.5?-1:1)),RM=26,cx=5*KS,sol=solMin([[cx,0],[cx+RM,0],[cx-RM,0],[cx,RM],[cx,-RM]]),top=R9.yr-.3;
+    const B9=SOL9?SB9-10:Math.min(820,SB9+120),bas=(R9,sol,m)=>sol<R9.yr-THICK-m,plan=(R)=>{if(!SOL9)return true;let a=1e9,b=-1e9;for(const q of [[0,0],[R,0],[-R,0],[0,R],[0,-R]]){const h=cyHauteur(O.x+Ax.x*q[0]+Az.x*q[1],O.z+Ax.z*q[0]+Az.z*q[1]);if(h<a)a=h;if(h>b)b=h;}return b-a<R*.7;}; // (la vallée des Mitaines seulement : au-delà, la route plonge dans la gorge)
+    const RM9=DR.motel?(function(){const s9=130+rr()*120,c9=DR.panneau?-DR.pc:(rr()<.5?-1:1);return SOL9?placer(s9,ROAD_HALF+25,c9,5*1.5,27):rep(s9,ROAD_HALF+25,c9);})():null;
+    if(RM9){const KS=1.5,R9=RM9,RM=26,cx=5*KS,sol=solMin([[cx,0],[cx+RM,0],[cx-RM,0],[cx,RM],[cx,-RM]]),top=R9.yr-.3;
       O.y=0;{let y=sol-4,k=0;while(y<top-1.2){const h=Math.min(top-1.2-y,5+((k*37)%5)),r0=RM*(1+.05*Math.sin(k*2.3))+(top-y)*.035,r1=RM*(1+.05*Math.sin(k*2.3+1.3))+(top-y-h)*.035;
           const cy9=new THREE.CylinderGeometry(r1,r0,h,9,1,false,k*.5);pave(cx,y+h/2,0,1,1,1,STR[(k+2)%STR.length],0,cy9);cy9.dispose();y+=h;k++;}
-        const cap=new THREE.CylinderGeometry(RM+.9,RM+.4,1.4,9,1,false,.2);pave(cx,top-.6,0,1,1,1,[.58,.30,.20],0,cap);cap.dispose();}
+        const cap=new THREE.CylinderGeometry(RM+.9,RM+.4,1.4,9,1,false,.2);pave(cx,top-.6,0,1,1,1,SOL9?[.80,.64,.52]:[.58,.30,.20],0,cap);cap.dispose();}
       CY.r66m2.push({x:O.x+Ax.x*cx,z:O.z+Ax.z*cx,r:RM+.9,y0:sol-4,y1:top});
       O.y=top;ks=KS;const MUR=[.90,.70,.52],TOIT=rr()<.5?TURQ:[.80,.30,.22];
       pave(5,-1.2,0,22,2.6,30,BETON);pave(11,1.7,0,8,3.4,26,MUR);pave(11,3.6,0,8.8,.45,26.8,TOIT);pave(11,3.95,0,9.4,.25,27.4,[.48,.43,.38]);
@@ -29499,14 +29558,14 @@ function cyRoute66(){
       pave(-4,7,-11,.45,14,.45,GRIS);pave(-4,13.2,-11,7.4,2.8,.4,[.15,.35,.55]);pave(-4,13.2,-11.22,6.9,2.3,.1,[.96,.86,.40]);
       texte('MOTEL',-4*sd-larg('MOTEL')*.32/2,14.0,-11.3,.32,[.80,.18,.14],.08);ks=1;}
     for(let k=0;k<DR.carcasses;k++){const s9=60+rr()*(B9-60),R9=rep(s9,ROAD_HALF+14+rr()*60,rr()<.5?-1:1),sol=solMin([[0,0],[2,2],[-2,-2]]),col=ROUX[(rr()*ROUX.length)|0],ro=rr()*6.28,kr=1.3; // la carcasse
-      if(!bas(R9,sol,6))continue;O.y=sol-.3;ks=kr;pave(0,.75,0,2.1,.9,4.6,col,ro);pave(Math.sin(ro)*.3,1.55,Math.cos(ro)*-.3,1.9,.75,2.3,[col[0]*.8,col[1]*.8,col[2]*.8],ro);
+      if(!bas(R9,sol,6)||!plan(3))continue;O.y=sol-.3;ks=kr;pave(0,.75,0,2.1,.9,4.6,col,ro);pave(Math.sin(ro)*.3,1.55,Math.cos(ro)*-.3,1.9,.75,2.3,[col[0]*.8,col[1]*.8,col[2]*.8],ro);
       for(const w of [[-1,1.5],[1,1.5],[-1,-1.5],[1,-1.5]]){const wx=w[0]*Math.cos(ro)-w[1]*Math.sin(ro),wz=w[0]*Math.sin(ro)+w[1]*Math.cos(ro);if(rr()<.75)pave(wx,.35,wz,.35,.7,.7,NOIR,ro);}ks=1;}
     for(let k=0;k<DR.cactus;k++){const s9=40+rr()*(B9-40),R9=rep(s9,ROAD_HALF+10+rr()*rr()*150,rr()<.5?-1:1),sol=solMin([[0,0]]),h=6+rr()*7,ro=rr()*6.28; // le saguaro
-      if(!bas(R9,sol+h,2))continue;O.y=sol-.3;pave(0,h/2,0,.9,h,.9,VERT,ro);pave(0,h+.15,0,.6,.3,.6,VERT,ro);
+      if(!bas(R9,sol+h,2)||!plan(2))continue;O.y=sol-.3;pave(0,h/2,0,.9,h,.9,VERT,ro);pave(0,h+.15,0,.6,.3,.6,VERT,ro);
       for(const sx of [-1,1]){if(rr()<.3)continue;const ya=h*(.35+rr()*.25),ha=h*(.25+rr()*.2),ex=sx*1.6;const wx=ex*Math.cos(ro),wz=ex*Math.sin(ro);
         pave(wx*.5,ya,wz*.5,1.6,.65,.65,VERT,ro);pave(wx,ya+ha/2,wz,.65,ha,.65,VERT,ro);}}
     for(let k=0;k<DR.pubs;k++){const s9=110+rr()*(B9-110),R9=rep(s9,ROAD_HALF+30+rr()*30,rr()<.5?-1:1),sol=solMin([[0,0],[3,0],[-3,0]]),mot=['EAT','MOTEL','GAS','DINER'][(rr()*4)|0],
-        hb=R9.yr+8,cel=.9,W=larg(mot)*cel+3,fond=rr()<.5?[.95,.82,.30]:[.88,.30,.22];O.y=0;if(!bas(R9,sol,6))continue;
+        hb=R9.yr+8,cel=.9,W=larg(mot)*cel+3,fond=rr()<.5?[.95,.82,.30]:[.88,.30,.22];O.y=0;if(!bas(R9,sol,6)||SOL9&&!degage(R9,ROAD_HALF,0,W/2+3))continue;if(SOL9)POSES.push({x:O.x,z:O.z,r:W/2+3});
       for(const px of [-W*.35,W*.35])pave(px,(sol+hb)/2,0,.5,hb-sol,.5,GRIS);pave(0,hb+2.6,0,W,5.2,.4,fond);pave(0,hb+2.6,-.25,W-.6,4.6,.1,BLANC);
       texte(mot,-larg(mot)*cel/2,hb+2.6+2.5*cel,-.36,cel,fond===BLANC?NOIR:[.10,.10,.12],.1);}}
   g0.dispose();

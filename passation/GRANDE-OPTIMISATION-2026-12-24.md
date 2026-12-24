@@ -40,3 +40,22 @@ Tous les sons ont été vérifiés par mesure seulement.
 **Bancs périmés (pas le jeu)** : `jour-test.cjs` (ancien barème de série), `banc-sauvegarde/efface.cjs` (cas « onglet seul ») et `missions-recompense.cjs` (mission tr5 disparue).
 
 **Reste à faire, demande le Mac et l'iPhone branchés** : pousser les graphismes à performances égales, le tour sur la chauffe, puis les contrôles finaux et l'app d'essai sur l'iPhone.
+
+## v1787 — LE CANYON : la génération des parois (24/12, soir)
+
+Demande de Sacha : « il y a toujours plusieurs bugs dans la map canyon […] sur la génération des parois et tout ». L'audit du 17/11 ne regardait que le couloir de conduite ;
+`balaye.mjs` photographie toute la route à l'œil du joueur, c'est là que les défauts se voient. Sept corrigés, sans un triangle ni un appel de plus :
+
+| défaut vu | cause | correction | avant |
+|---|---|---|---|
+| fentes claires dans les falaises, le ciel à travers | bords de deux morceaux de relief de finesse différente qui ne coïncident pas | les deux bords calculent les mêmes points (BORDS SOUDÉS) | `?sans=cysoude` |
+| station et mesa du motel dans la falaise (toutes les graines) | la droite du départ est passée à 287 m, la station restait à 330-570 m | la place suit la droite, et vérifie que la roche est dégagée | `?sans=cysol` |
+| cheminées de fées plantées dans des murs verticaux | posées au hasard sur le flanc | pied plat exigé, 7 sur 10 au fond de la vallée | `?sans=cysol` |
+| parois en camouflage vert | la végétation des berges montait sur tout le mur | éteinte au-delà de 45° | `?sans=cysol` |
+| plaques rouge-orange sans strates | la couleur du sable du sol sur des murs | un mur montre toujours ses strates | `?sans=cysol` |
+| dalles bleues au bord du vide | la rivière du haut tranchée par la vallée du dessous | elle s'arrête avant le bord | `?sans=cysol` |
+| rectangles pâles sur l'horizon | mesas peintes plus claires que le ciel | teinte tirée du ciel, flancs évasés | `?sans=cyhoriz` |
+
+Mesuré : fentes par balayage 417 → 0 (g3, téléphone), 366 → 0 (g5), 354 → 0 (g11), 232 → 0 (g5, ordinateur) ; lames 0 → 0 ; triangles identiques.
+Génération : `lot.mjs` 15 graines (1-15) sans défaut de géométrie. Pas encore mesuré sur l'iPhone.
+Sauvegarde : `integrite.cjs`, 20 cas verts (le 20e avait échoué parce que deux bancs partageaient un port ; relancé seul, il passe).

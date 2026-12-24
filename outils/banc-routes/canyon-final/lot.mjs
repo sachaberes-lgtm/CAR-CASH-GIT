@@ -7,8 +7,8 @@ export default async function(api,a){
   const [g0,g1]=(a.graines||'1-12').split('-').map(Number),src=fs.readFileSync(path.join(api.racine,'outils/banc-routes/canyon-final/audit-page.js'),'utf8'),tout={};let defauts=0;
   for(let g=g0;g<=(g1||g0);g++){let r;
     try{await api.charger({graine:g,meteo:a.meteo||'matin',q:a.q||'',attente:2});r=await api.ev(src,300000);r.erreursPage=api.erreurs.slice(0,5);
-      try{r.dbgErr=(await api.ev("(function(){try{const e=dbgErreurs();return (e&&e.length?e:[]).filter(function(x){return x&&x.g!=='serpent'&&x.g!=='son';}).slice(0,5).map(function(x){return (x.g||'')+' '+(x.m||'');});}catch(x){return [];}})()"))||[];}catch(e){}
-      if(r.dbgErr&&r.dbgErr.length)r.erreursPage=r.erreursPage.concat(r.dbgErr); /* le mouchard du jeu (hors « serpent » : les trous d'image du chargement, qui dépendent de la charge de la machine ; hors « son » : le banc est muet) */}
+      try{r.dbgErr=(await api.ev("(function(){try{const e=dbgErreurs();return (e&&e.length?e:[]).filter(function(x){return x&&!/^(serpent|son|gel|guichet)$/.test(x.g);}).slice(0,5).map(function(x){return (x.g||'')+' '+(x.m||'');});}catch(x){return [];}})()"))||[];}catch(e){}
+      if(r.dbgErr&&r.dbgErr.length)r.erreursPage=r.erreursPage.concat(r.dbgErr); /* le mouchard du jeu (hors « serpent » : les trous d'image du chargement, qui dépendent de la charge de la machine ; hors « son » : le banc est muet ; hors « gel » et « guichet » : les notes de chargement, mesurées par leurs propres bancs) */}
     catch(e){r={erreur:String(e.message||e).slice(0,300)};}
     tout[g]=r;
     const d=[];if(r.erreur)d.push('ERREUR '+r.erreur);else{
