@@ -90,3 +90,9 @@ au bit près chez tous). `?sans=rivalesetalees` = l'avant.
 
 Contrôles : `banc-rivales-etalees.cjs` (même graine, même route, 7 rivales, ma caisse visible ; quitter en plein milieu rend ma caisse), `verif-route-vierge` 5/5,
 `banc-coupures` grille et recherche : reprises sans erreur. À refaire sur l'iPhone.
+
+## v1790 — la page CONFIDENTIALITÉ de l'app dit la vérité sur le mode en ligne
+
+La politique publique (`pages-app/confidentialite.html`) et le manifeste Apple décrivaient le SURVIVANT (pseudo, serveur, signalements gardés 90 jours au plus). La page DANS l'app
+affirmait encore « aucune donnée sur un serveur » : règle 5.1.1. Section « MODE EN LIGNE (SURVIVANT) » ajoutée, en français et en anglais, mêmes faits que la page publique.
+`banc-memoire-multi.cjs` remis en marche (il restait devant les règles) : trois SURVIVANT de suite, 760 → 818 → 772 géométries, 93 → 110 → 112 textures, aucune fuite.
