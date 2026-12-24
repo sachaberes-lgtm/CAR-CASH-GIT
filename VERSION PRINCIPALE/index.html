@@ -30292,28 +30292,36 @@ function cyV3Plan(S,ZA,sQ,K,seed){
     const mg=T.t==='bouchon'?T.W+20:RH+60;T.bb=[x0-mg,x1+mg,z0-mg,z1+mg];}
   return out;}
 
+/* ===== LES PLAFONDS SANS MAQUIS (2026-12-24, Sacha : « la texture du tunnel n'est pas celle des parois ») =====
+   REPRODUIT (matin : portes des graines 8 et 9, galerie de la graine 6) : le plafond sortait taché de vert sombre, comme un camouflage. Ses triangles étaient tournés vers le HAUT (le bouchon
+   toujours, la galerie quand sa falaise est du côté positif) : la roche se croyait un replat et y posait le sable et le maquis. Chaque face se tourne maintenant vers le DEHORS de son bloc
+   (cyDehors : elle s'éloigne du centre) ; mêmes sommets, mêmes triangles, même appel. `?sans=cydehors` = l'avant. */
+const CY_DEHORS=!/[?&]sans=([^&]*,)?cydehors(,|&|$)/.test(location.search);
+function cyDehors(P,I,a,b,c,m){ /* le triangle a b c des positions P, poussé dans I dans le sens qui tourne le dos au point m */
+  const ax=P[a*3],ay=P[a*3+1],az=P[a*3+2],ux=P[b*3]-ax,uy=P[b*3+1]-ay,uz=P[b*3+2]-az,vx=P[c*3]-ax,vy=P[c*3+1]-ay,vz=P[c*3+2]-az;
+  const d=(uy*vz-uz*vy)*(ax-m[0])+(uz*vx-ux*vz)*(ay-m[1])+(ux*vy-uy*vx)*(az-m[2]);if(d<0&&CY_DEHORS)I.push(a,c,b);else I.push(a,b,c);}
 /* ---- LES OUVRAGES (à la pose, dans CY.grp : la matière du relief, ses strates, son ombre) ---- */
 function cyV3Fr(s9,o){const S=CY.S,n=S.n,f=Math.max(0,Math.min(n-1.001,s9/S.ds)),i=Math.floor(f),u=f-i,j=Math.min(n-1,i+1);
   o.x=S.x[i]+(S.x[j]-S.x[i])*u;o.y=S.y[i]+(S.y[j]-S.y[i])*u;o.z=S.z[i]+(S.z[j]-S.z[i])*u;let tx=S.tx[i]+(S.tx[j]-S.tx[i])*u,tz=S.tz[i]+(S.tz[j]-S.tz[i])*u;const tl=Math.hypot(tx,tz)||1;o.tx=tx/tl;o.tz=tz/tl;return o;}
 /* le BOUCHON d'une porte : la fente de l'aileron fermée au-dessus du tunnel — un plafond voûté (hc au bord, hc + hk au milieu), deux flancs pris dans la roche (±W), un dessus au sommet de l'aileron */
-function cyBouchonGeo(T){const n=Math.max(2,Math.ceil((T.s1-T.s0)/6)),NA=12,R=NA+3,P=[],I=[],o={};
+function cyBouchonGeo(T){const n=Math.max(2,Math.ceil((T.s1-T.s0)/6)),NA=12,R=NA+3,P=[],I=[],o={},ce=[];
   for(let k=0;k<=n;k++){cyV3Fr(T.s0+(T.s1-T.s0)*k/n,o);const rx=o.tz,rz=-o.tx,pt=(lat,y)=>{P.push(o.x+rx*lat,y,o.z+rz*lat);};
-    pt(-T.W,T.yt);for(let a=0;a<=NA;a++){const e=-1+2*a/NA;pt(e*T.W,o.y+T.hc+T.hk*(1-e*e));}pt(T.W,T.yt);}
-  for(let k=0;k<n;k++)for(let q=0;q<R;q++){const a=k*R+q,b=k*R+(q+1)%R,c=a+R,d=b+R;I.push(a,c,b,b,c,d);}
-  for(const k of [0,n]){const ci=P.length/3;cyV3Fr(T.s0+(T.s1-T.s0)*k/n,o);P.push(o.x,(T.yt+o.y+T.hc+T.hk)*.5,o.z);for(let q=0;q<R;q++)I.push(ci,k*R+q,k*R+(q+1)%R);}
+    ce.push([o.x,(T.yt+o.y+T.hc+T.hk)*.5,o.z]);pt(-T.W,T.yt);for(let a=0;a<=NA;a++){const e=-1+2*a/NA;pt(e*T.W,o.y+T.hc+T.hk*(1-e*e));}pt(T.W,T.yt);}
+  for(let k=0;k<n;k++)for(let q=0;q<R;q++){const a=k*R+q,b=k*R+(q+1)%R,c=a+R,d=b+R;cyDehors(P,I,a,c,b,ce[k]);cyDehors(P,I,b,c,d,ce[k]);}
+  for(const k of [0,n]){const ci=P.length/3;cyV3Fr(T.s0+(T.s1-T.s0)*k/n,o);P.push(o.x,(T.yt+o.y+T.hc+T.hk)*.5,o.z);for(let q=0;q<R;q++)cyDehors(P,I,ci,k*R+q,k*R+(q+1)%R,ce[k?k-1:1]);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const g2=g.toNonIndexed();g.dispose();g2.computeVertexNormals();g2.computeBoundingSphere();return g2;}
 /* la GALERIE : le toit (de la falaise à 13 m au-delà du bord, son bord extérieur plus mince), le seuil sous le bord de la dalle, les piliers tous les P m côté vide */
 function cyGalerieGeo(T){const P=[],I=[],o={},RH=ROAD_HALF,TH=THICK,cs=T.cs,n=Math.max(2,Math.ceil((T.s1-T.s0)/6)),Li=cs*(RH+34),Lo=-cs*(RH+13),Ls=-cs*(RH-4),hb=T.hb,ht=T.ht;
-  const at=(lat,up)=>[o.x+o.tz*lat,o.y+up,o.z-o.tx*lat],quad=(a,b,c,d)=>{const q=P.length/3;P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2]);I.push(q,q+1,q+2,q,q+2,q+3);};
+  const at=(lat,up)=>[o.x+o.tz*lat,o.y+up,o.z-o.tx*lat],quad=(a,b,c,d)=>{const q=P.length/3;P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2]);cyDehors(P,I,q,q+1,q+2,ce);cyDehors(P,I,q,q+2,q+3,ce);};let ce=[0,0,0];const mi=function(){const n=arguments.length;ce=[0,0,0];for(let i=0;i<n;i++)for(let j=0;j<3;j++)ce[j]+=arguments[i][j]/n;};
   let pr=null;
   for(let k=0;k<=n;k++){cyV3Fr(T.s0+(T.s1-T.s0)*k/n,o);const c={ib:at(Li,hb+3),ob:at(Lo,hb),ot:at(Lo,hb+ht*.7),it:at(Li,hb+ht+8),si:at(Ls,-TH-.5),so:at(Lo,-TH-.5),sb:at(Lo,-TH-9),sib:at(Ls,-TH-9)};
-    if(pr){quad(pr.ib,pr.ob,c.ob,c.ib);quad(pr.ob,pr.ot,c.ot,c.ob);quad(pr.ot,pr.it,c.it,c.ot);quad(pr.si,pr.so,c.so,c.si);quad(pr.so,pr.sb,c.sb,c.so);quad(pr.sb,pr.sib,c.sib,c.sb);}
+    if(pr){mi(pr.ib,pr.ob,pr.ot,pr.it,c.ib,c.ob,c.ot,c.it);quad(pr.ib,pr.ob,c.ob,c.ib);quad(pr.ob,pr.ot,c.ot,c.ob);quad(pr.ot,pr.it,c.it,c.ot);mi(pr.si,pr.so,pr.sb,pr.sib,c.si,c.so,c.sb,c.sib);quad(pr.si,pr.so,c.so,c.si);quad(pr.so,pr.sb,c.sb,c.so);quad(pr.sb,pr.sib,c.sib,c.sb);}
     pr=c;
-    if(k===0||k===n){quad(c.ib,c.ob,c.ot,c.it);quad(c.si,c.so,c.sb,c.sib);}}
+    if(k===0||k===n){const e9=k?-9:9,dd=function(){mi.apply(null,arguments);ce[0]+=o.tx*e9;ce[2]+=o.tz*e9;};dd(c.ib,c.ob,c.ot,c.it);quad(c.ib,c.ob,c.ot,c.it);dd(c.si,c.so,c.sb,c.sib);quad(c.si,c.so,c.sb,c.sib);}}
   for(let k=0;;k++){const sp=T.s0+T.P*(k+.5);if(sp>T.s1-T.P*.4)break;cyV3Fr(sp,o);const ax=o.tx,az=o.tz,bx=o.tz,bz=-o.tx,y0=o.y-TH-9,y1=o.y+hb+1,
       v=(al,lat,y)=>[o.x+ax*al+bx*lat,y,o.z+az*al+bz*lat],a0=-cs*(RH+3),a1=-cs*(RH+12),w=5.5;
     const c000=v(-w,a0,y0),c100=v(w,a0,y0),c010=v(-w,a1,y0),c110=v(w,a1,y0),c001=v(-w,a0,y1),c101=v(w,a0,y1),c011=v(-w,a1,y1),c111=v(w,a1,y1);
-    quad(c000,c100,c101,c001);quad(c010,c110,c111,c011);quad(c000,c010,c011,c001);quad(c100,c110,c111,c101);quad(c000,c100,c110,c010);}
+    mi(c000,c100,c010,c110,c001,c101,c011,c111);quad(c000,c100,c101,c001);quad(c010,c110,c111,c011);quad(c000,c010,c011,c001);quad(c100,c110,c111,c101);quad(c000,c100,c110,c010);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const g2=g.toNonIndexed();g.dispose();g2.computeVertexNormals();g2.computeBoundingSphere();return g2;}
 /* le PONT NATUREL : un tube de grès à section arrondie le long de sa courbe (dans le plan vertical de la route), plus épais aux culées */
 function cyPontGeo(T){const P=T.P,NR=16,pos=[],idx=[],rg=mulberry32(0xB0A7E5);
