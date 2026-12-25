@@ -157,6 +157,9 @@ function cyJonc(U){if(!CY_JONC)return;let b=-1,d=1800,en=0;const v=(x,E9)=>{cons
 const CY_BRU=!/[?&]sans=([^&]*,)?cybrume(,|&|$)/.test(location.search);
 /* (24/12/2026, passe de sortie — VU en portrait, graine 3, s 9000) LE FOND DES TUNNELS : vue du dehors, la roche du dedans d'un tube qui tourne était aussi claire que la falaise ; la bouche se lisait
    comme un BOUCHON de pierre brune. Au-delà de 50 m du regard, ce qui n'a pas de jour s'enfonce dans le noir (−66 % à 230 m) ; autour de la caisse rien ne change. `?sans=cyfond` = l'avant. */
+/* (25/12/2026) LA NUIT DANS LE TUBE : à l'ordinateur, au milieu d'un tube, la nuit, l'écran était noir pur hors des phares (vu, graine 7, s 9900 à 10500). Une faible clarté froide sur la roche, là où
+   le jour n'entre pas : on lit les murs et le virage. Le jour elle ne se voit pas, et le téléphone garde son image. `?sans=cytubnuit` = l'avant ; `?cytubn=.05,.06,.09` : l'essayer. */
+const CY_TUBN=ALLEGE||/[?&]sans=([^&]*,)?cytubnuit(,|&|$)/.test(location.search)?'':(/[?&]cytubn=([\d.]+,[\d.]+,[\d.]+)/.exec(location.search)||[0,'.075,.090,.125'])[1];
 const CY_FOND=!/[?&]sans=([^&]*,)?cyfond(,|&|$)/.test(location.search);
 const CY_FISS=!/[?&]sans=([^&]*,)?cyfiss(,|&|$)/.test(location.search);
 const CY_FISSK=(function(){const m=/[?&]cyfiss=([0-9.]+)/.exec(location.search),v=m?parseFloat(m[1]):10;return (Math.max(0,Math.min(30,isFinite(v)?v:10))/100).toFixed(3);})(); /* l'ombre des fissures, en nombre du shader ('0.100') */
@@ -291,7 +294,7 @@ function cyFS(CYD,T9){return ['uniform sampler2D uNZ,uSTR;uniform vec3 uCam,uSun
   ...(CYD>=2?['  {float lo=smoothstep(700.,5200.,dist);c=mix(c,c*vec3(.80,.86,1.10)+uSkH*.07,lo*.38'+(T9?'*jr':'')+');}']:[]), /* trois plans : le proche chaud et contrasté, le lointain plus clair et plus froid, fondu dans la brume pêche */
   '  c=mix(c,uMist,'+(T9?'dh*':'')+'uQ.x*(1.-smoothstep(fl+4.,fl+uQ.y,vW.y))*'+(CY_GRIS?CY_GRISK.br+'*smoothstep(60.,900.,dist)*mix('+CY_GRISK.mur+',1.,smoothstep(.30,.80,N.y))':(CY_BRU?'smoothstep(90.,900.,dist)':'(.35+.65*smoothstep(0.,450.,dist))'))+');',
   '  c+='+(T9?'dh*':'')+'uWet*(1.-wat)*mix(uSkH,uSkZ,.5)*'+(CY_NUNOIR?'pow(clamp(1.-dot(V,N),0.,1.),4.)':'pow(1.-max(dot(V,N),0.),4.)')+'*.25;',
-  '#ifdef CY_LUM','  c=mix(vec3(dot(col,vec3(.3,.55,.15))),col,.78)*vCol*2.;','#elif defined(CY_OCC)','  c*=.34+.66*vOc;',CY_FOND?'  c*=1.-.66*smoothstep(50.,230.,dist)*(1.-smoothstep(.55,.95,vOc));':'',CY_PLAFOND?'#else\n  c*=1.-.40*'+(T9?'dh*':'')+'smoothstep(.30,.90,-N.y);':'','#endif', /* CY_FOND, CY_PLAFOND (24/12/2026) : voir plus haut */ /* CY_LUM : la même roche, sous la lumière cuite du tunnel d'arrivée (les anneaux d'or, le jour de la bouche, le portail) */
+  '#ifdef CY_LUM','  c=mix(vec3(dot(col,vec3(.3,.55,.15))),col,.78)*vCol*2.;','#elif defined(CY_OCC)','  c*=.34+.66*vOc;',CY_TUBN?'  c+=col*vec3('+CY_TUBN+')*(1.-vOc);':'',CY_FOND?'  c*=1.-.66*smoothstep(50.,230.,dist)*(1.-smoothstep(.55,.95,vOc));':'',CY_PLAFOND?'#else\n  c*=1.-.40*'+(T9?'dh*':'')+'smoothstep(.30,.90,-N.y);':'','#endif', /* CY_FOND, CY_PLAFOND (24/12/2026) : voir plus haut */ /* CY_LUM : la même roche, sous la lumière cuite du tunnel d'arrivée (les anneaux d'or, le jour de la bouche, le portail) */
   '  gl_FragColor=vec4(c,1.);','#include <fog_fragment>',...(T9?['  gl_FragColor.rgb=mix(c,gl_FragColor.rgb,jr);']:[]),'}'].join('\n');}
 const CY_FS=cyFS(CYD0);
 function cyDetPose(){ /* à l'entrée du canyon : le niveau de détail voulu MAINTENANT ; un autre programme seulement s'il change */

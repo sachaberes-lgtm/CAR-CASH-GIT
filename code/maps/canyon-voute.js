@@ -149,33 +149,6 @@ function cyVouteV3(iv){if(CY_VOUROC&&CY_TEX)return cyVouteRoche(iv);
      du relief (+262 Ko) côté processeur. `?memoire=ancien` = gardée. */
   const m=new THREE.Mesh(g,cyVouMat());m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);
   return {s0:iv[0],s1:iv[1],tri:P.length/9};}
-/* ===== LE TUBE EN VRAIE ROCHE (2026-12-24, Sacha : « la texture du tunnel n'est pas celle des parois ») ===== voir CY_ROCHE (canyon-relief.js). La même forme que cyVouteV3 (mêmes anneaux, même
-   creux, même lèvre, mêmes triangles), dans la matière des parois : ses strates, ses cannelures, ses gros pixels, à la hauteur de chaque pixel. Les sommets se partagent (~11 000 au lieu de
-   ~65 000) et portent une normale, tournée vers le creux dedans, vers la montagne dehors. Le jour (aJ.a) : ouvert à la lèvre, 9/10 à la bouche, puis la moitié au cœur du tube
-   (CY_VOJ : c, le cœur ; b, la bouche ; d, la portée du jour en mètres ; r, une rangée sur deux un peu plus sombre — la vitesse se lit) ; amb : la lumière chaude renvoyée de paroi en paroi ;
-   n : la nuit et sous l'orage, une clarté froide au cœur du tube, rien à la bouche (on doit lire les murs sans les phares) ; l : la lueur qui monte vers la sortie. */
-/* (25/12) ce tube-ci ne sert plus que derrière `?avec=cyroche` : la forme et la collision du tube sont celles du Mac (CY_VOUROC), les mêmes sur le téléphone et l'ordinateur */
-const CY_VOJ={c:.50,b:.40,d:75,r:.93,amb:[.20,.155,.115],n:[.14,.18,.26],l:[.10,.068,.042],ld:170};
-function cyVouteRocheO(iv){const V=CY_VOU,len=iv[1]-iv[0];if(!(len>60)||!CY.grp)return null;
-  const F9={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},step=Math.max(9,len/220),n=Math.ceil(len/step),R=V.R,P=[],N=[],J=[],I=[],Q=CY_VOJ;
-  const hsh=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);},met=LVL.cur&&LVL.cur.meteo,jr9=T2_JOUR[met]!=null?T2_JOUR[met]:.8;
-  const ray=[];for(let k=0;k<R;k++){const a=2*Math.PI*k/R,c=Math.cos(a),s=Math.sin(a),q=1/Math.pow(Math.pow(Math.abs(c),V.p)+Math.pow(Math.abs(s),V.p),1/V.p);
-    let nl=Math.sign(c)*Math.pow(Math.abs(q*c),V.p-1)/V.A,nu=Math.sign(s)*Math.pow(Math.abs(q*s),V.p-1)/V.B;const m=Math.hypot(nl,nu)||1;ray.push([c,s,q,nl/m,nu/m]);} /* la normale sortante du creux */
-  const pt=(lat,up,fw)=>[F9.p.x+F9.b.x*lat+F9.n.x*up+F9.t.x*fw,F9.p.y+F9.b.y*lat+F9.n.y*up+F9.t.y*fw,F9.p.z+F9.b.z*lat+F9.n.z*up+F9.t.z*fw];
-  const Z=[];for(let i=0;i<=n;i++){frameAt(iv[0]+len*i/n,F9);const d0=len*i/n,jo=Q.c+Q.b*Math.exp(-Math.min(d0,len-d0)/Q.d),lu=Math.exp(-(len-d0)/Q.ld)*jr9,a=jo*(((i>>1)&1)?Q.r:1),o=[];
-    for(let m=0;m<2;m++)for(let k=0;k<R;k++){const ry=ray[k],j=m?(hsh(i*.37+1,k*1.3)-.5)*5:0,A=V.A+m*V.ep+j,B=V.B+m*V.ep+j,q=pt(A*ry[2]*ry[0],V.hc+B*ry[2]*ry[1],0),sg=m?1:-1;
-      if(!m)o.push(q);P.push(q[0],q[1],q[2]);N.push(sg*(F9.b.x*ry[3]+F9.n.x*ry[4]),sg*(F9.b.y*ry[3]+F9.n.y*ry[4]),sg*(F9.b.z*ry[3]+F9.n.z*ry[4]));
-      if(m)J.push(0,0,0,1);else{const h9=.72+.28*Math.max(0,1-Math.abs(ry[4]+.2)),am=jr9*h9,nu=Math.pow(1-jr9,1.5)*h9*(1-jo)/(1-Q.c);J.push((Q.amb[0]*am+Q.n[0]*nu+Q.l[0]*lu)/4,(Q.amb[1]*am+Q.n[1]*nu+Q.l[1]*lu)/4,(Q.amb[2]*am+Q.n[2]*nu+Q.l[2]*lu)/4,a);}}
-    if(i===0||i===n)Z.push(o);
-    if(i<n)for(let k=0;k<R;k++){const k1=(k+1)%R,a0=i*2*R,a1=a0+2*R;I.push(a0+k,a1+k,a1+k1,a0+k,a1+k1,a0+k1);I.push(a0+R+k,a0+R+k1,a1+R+k1,a0+R+k,a1+R+k1,a1+R+k);}}
-  for(const e of [0,1]){const iE=e?n:0,sgT=e?1:-1,NR=4,rows=[Z[e]];frameAt(iv[0]+len*iE/n,F9); /* LA LÈVRE : les mêmes quatre rangées déchiquetées, chaque quartier à sa facette (la pierre cassée) */
-    for(let r9=1;r9<=NR;r9++){const u=r9/NR,o=[];for(let k=0;k<R;k++){const ry=ray[k],lin=ry[1]>.35?(12+14*(ry[1]-.35))*u:0,j=(hsh(iE*7+r9,k)-.5)*(3+6*u),A=V.A+(V.ep+12)*u+lin+j,B=V.B+(V.ep+12)*u+lin+j;
-        o.push(pt(A*ry[2]*ry[0],V.hc+B*ry[2]*ry[1],sgT*(u*(4+hsh(iE+3,k)*6)+(hsh(iE+r9*3,k)-.5)*3)));}rows.push(o);}
-    for(let r9=0;r9<NR;r9++)for(let k=0;k<R;k++){const k1=(k+1)%R,q=[rows[r9][k],rows[r9+1][k],rows[r9+1][k1],rows[r9][k1]],u=q[2],v=q[1],w=q[0],z=q[3],
-        ax=u[0]-w[0],ay=u[1]-w[1],az=u[2]-w[2],bx=z[0]-v[0],by=z[1]-v[1],bz=z[2]-v[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const nl=(Math.hypot(nx,ny,nz)||1)*((nx*F9.t.x+ny*F9.t.y+nz*F9.t.z)*sgT<0?-1:1); /* les deux diagonales du quartier ; tournée vers celui qui regarde la bouche */
-        nx/=nl;ny/=nl;nz/=nl;const b9=P.length/3;for(let c=0;c<4;c++){P.push(q[c][0],q[c][1],q[c][2]);N.push(nx,ny,nz);J.push(0,0,0,Math.min(1,.90+.04*(c===1||c===2?r9+1:r9)));}I.push(b9,b9+1,b9+2,b9,b9+2,b9+3);}}
-  const g=cyRocheGeo(P,N,J,I);if(typeof memLibere==='function')memLibere(g);
-  const m=new THREE.Mesh(g,cyMonuMats().b);m.name='tube';m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);return {s0:iv[0],s1:iv[1],tri:I.length/3};}
 /* la géométrie d'une pièce en roche de tunnel : aJ en entiers de 16 bits normalisés (rvb au quart, voir CY_TVS) */
 function cyRocheGeo(P,N,J,I){const g=new THREE.BufferGeometry(),u=new Uint16Array(J.length);for(let i=0;i<J.length;i++)u[i]=Math.round(Math.max(0,Math.min(1,J[i]))*65535);
   g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('aJ',new THREE.BufferAttribute(u,4,true));g.setIndex(I);g.computeBoundingSphere();return g;}
@@ -183,8 +156,8 @@ function cyRocheGeo(P,N,J,I){const g=new THREE.BufferGeometry(),u=new Uint16Arra
    toutes entre 0 et 1 (le tube V3 : 0,06-0,98 mesuré) ; sinon en flottants comme avant. ~400 Ko de moins par tube, ce qui paie l'attribut aIn. */
 function cyVouCoul(C){for(let i=0;i<C.length;i++)if(!(C[i]>=0&&C[i]<=1))return new THREE.Float32BufferAttribute(C,3);const u=new Uint16Array(C.length);for(let i=0;i<C.length;i++)u[i]=Math.round(C[i]*65535);return new THREE.BufferAttribute(u,3,true);}
 function cyVoute(iv){
-  if(CY_V3.on){if(CY.poseTard&&iv[1]-iv[0]>60&&CY.grp){const vouTard9={s0:iv[0],s1:iv[1],tri:0};CY.poseTard.push(function(){const vouFait9=(CY_ROCHE?cyVouteRocheO:cyVouteV3)(iv);if(vouFait9)vouTard9.tri=vouFait9.tri;});return vouTard9;} /* (2026-12-09, passe debug Vercel) en course allégée, le maillage du tube part dans les pièces étalées de cyMonuments (une par image) ; ses bornes (la collision, cyVouteHeurt) sont rendues tout de suite */
-    return CY_ROCHE?cyVouteRocheO(iv):cyVouteV3(iv);}
+  if(CY_V3.on){if(CY.poseTard&&iv[1]-iv[0]>60&&CY.grp){const vouTard9={s0:iv[0],s1:iv[1],tri:0};CY.poseTard.push(function(){const vouFait9=cyVouteV3(iv);if(vouFait9)vouTard9.tri=vouFait9.tri;});return vouTard9;} /* (2026-12-09, passe debug Vercel) en course allégée, le maillage du tube part dans les pièces étalées de cyMonuments (une par image) ; ses bornes (la collision, cyVouteHeurt) sont rendues tout de suite */
+    return cyVouteV3(iv);}
   const V=CY_VOU,len=iv[1]-iv[0];if(!(len>60)||!CY.grp)return null;
   const F9={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},step=Math.max(10,len/200),n=Math.ceil(len/step),R=V.R,P=[],C=[],I=[];
   const hsh=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);};
