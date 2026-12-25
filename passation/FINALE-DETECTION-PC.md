@@ -1,6 +1,6 @@
 # L'ORDINATEUR SE RÈGLE TOUT SEUL DÈS LA PREMIÈRE VISITE — 25/12/2026
 
-Branche `claude/detection-ordinateur-73e02f`. Elle contient déjà `finale-ordinateur` jusqu'à `22cc268db` (la réunion avec le Mac, v1810).
+Branche `claude/detection-ordinateur-73e02f`. Tout son code est déjà dans `finale-ordinateur` (fusion `098b9a3ea`).
 `?sans=detectpc` rend tout le comportement d'avant. Le téléphone et l'app ne sont pas concernés. Rien n'est poussé, `cashcar-v` n'a pas bougé.
 
 ## Ce que vit un joueur à sa première visite
@@ -27,15 +27,16 @@ Branche `claude/detection-ordinateur-73e02f`. Elle contient déjà `finale-ordin
 | nuages, écran 4K | 16 / 16 / 25 / 27 | 17 sur 31 | 49 / 52 / 55 / 54 | 0 sur 31 | 5 → 3 |
 | PC rapide (nom d'une RTX 4070, petite fenêtre) | 53 / 53 / 55 / 56 | 0 sur 21 | 53 / 54 / 55 / 56 | 0 sur 21 | 0 → 0, aucune sonde |
 
-**Version réunie avec le Mac** (avant `22cc268db`, après `7e2736364`), PC à 100 %, cartes partagées avec d'autres sessions
+**Version réunie avec le Mac** (avant `22cc268db`, après `7e2736364` ; Intel nuages : après `53f02ff6f`), PC à 100 %, cartes partagées avec d'autres sessions
 
 | | avant | injouable | après | injouable | réglages changés |
 |---|---|---|---|---|---|
 | FirePro, nuages | 18 / 18 / 29 / 28 | 5 sur 31 | 43 / 21 / 35 / 40 | 0 sur 31 | 5 → 4 |
 | FirePro, Jade | 18 / 16 / 20 / 17 | 26 sur 26 | 24 / 22 / 26 / 29 | 9 sur 26 (carte prise à 56 % par d'autres) | 4 → 2 |
+| Intel P530, nuages | 23 / 20 / 22 / 19 | 12 sur 21 | 19 / 26 / 31 / 24 | 10 sur 30 (puce prise à 58 %) | 5 → 3 |
 | Intel P530, Jade | 16 / 12 / 23 / 18 | 22 sur 27 | 21 / 18 / 31 / 16 | 15 sur 26 (prise à 47 %) | 5 → 1 |
 
-Intel P530 sur les nuages : pas de mesure valable après. Chrome a freiné la page à une image par seconde pendant 15 s (6 / 1 / 1 / 19 ; avant : 31 / 17 / 15 / 16, 27 secondes injouables sur 32). C'est ce qui a fait trouver le défaut du freinage, corrigé depuis.
+Sur la puce Intel c'est mieux, pas encore jouable de bout en bout : elle n'a jamais été libre cette nuit. Au banc simulé, sans partage, une puce de cette vitesse est jouable dès la première seconde : 60 images/s sur les nuages, 30 régulières sur Jade.
 
 **La même image au pixel près.** `outils/banc-pc/pixels.cjs` joue la même course dans les deux versions sur une horloge fabriquée (une image toutes les 16,67 ms, hasard semé) et compare la toile aux images 60 et 300. Nuages, `22cc268db` contre `4c940c841` :
 
@@ -69,7 +70,7 @@ Exemples, avant → après : carte lente (25 ms) jouable après 7 s → 1 s ; ca
 - La compilation des shaders au départ, un onglet caché ou un programme voisin pouvaient baisser l'image pour de bon.
 - Sur un écran dense, la loupe repeignait 4 à 8 millions de pixels de plus, même sur une puce faible.
 - Une page que le navigateur freine à une image par seconde (vu deux fois cette nuit) faisait baisser l'image, puis le régime de la visite suivante.
-- Défaut de ma propre branche, trouvé par la relecture : le lissage temporel ne suivait pas toujours le cran (HAUTE choisi en course : il restait coupé ; cran posé au chargement : il tournait encore). `qlPose` le pose désormais avec le cran, et le banc simulé le contrôle à chaque image.
+- Défaut de ma propre branche, trouvé par la relecture : le lissage temporel ne suivait pas toujours le cran (HAUTE choisi en course : il restait coupé ; cran posé au chargement : il tournait encore). `qlPose` le pose désormais avec le cran, et le banc simulé le contrôle à chaque image. Vérifié dans Chrome sur la version réunie (`53f02ff6f`, régime 3) : coupé en AUTO au cran 9, rendu par HAUTE, recoupé au retour ; coupé dès le départ quand le cran est prévu.
 
 Tous sont corrigés.
 
@@ -77,6 +78,7 @@ Tous sont corrigés.
 
 - Une seule vraie carte modeste AMD et une seule puce Intel ici. Les 36 autres familles sont estimées d'après leurs caractéristiques ; la course corrige.
 - Aucun vrai écran 144 Hz, aucun Mac, aucun portable à deux puces, ni Firefox ni Safari : simulé ou lu dans le code.
+- La puce Intel n'a été mesurée que partagée (47 à 58 % pour d'autres programmes) : à refaire sur un PC au repos.
 - Sans carte graphique, l'« après » n'est que simulé.
 - Sur un PC saturé, la cadence peut encore passer une fois de 30 à 60 puis revenir à 30 (vu : nuages, FirePro, 17 → 26 s). La définition, elle, n'a pas bougé.
 - Processeur 4 fois plus lent : non concluant, la carte était partagée.
