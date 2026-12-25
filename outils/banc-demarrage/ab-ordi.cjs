@@ -1,6 +1,6 @@
 /* ===== L'AVANT/APRÈS DU CHARGEMENT À L'ORDINATEUR, EN ALTERNANCE (2026-12-24, finale · chargement) =====
    Une durée mesurée seule ne prouve rien sur un PC partagé : deux copies publiées passent l'une après l'autre (A, B, A, B…), même connexion, même puce, même écran, par ordi.cjs.
-     node outils/banc-demarrage/ab-ordi.cjs --a <copie avant> --b <copie après> --sortie <dossier> [--n 2] [--visite neuf|suivante] [--qa a=b] [--qb a=b] [--reseau 20,40] [--chauffe 2] [--tag x] [--menu 5] [--course 6]
+     node outils/banc-demarrage/ab-ordi.cjs --a <copie avant> --b <copie après> --sortie <dossier> [--n 2] [--visite neuf|suivante] [--qa a=b] [--qb a=b] [--ava|--avb <script posé avant le jeu>] [--reseau 20,40] [--chauffe 2] [--tag x] [--menu 5] [--course 6]
    --visite suivante : un profil gardé par bras (cc-ordi-ab<tag>-a|b), --chauffe N passages jusqu'au menu avant de mesurer (cache, service worker, bytecode, shaders).
    --debut K : numéro du premier passage (pour en ajouter) ; --attend M : minutes d'attente d'une place.
    --lire 1 : seulement le tableau des relevés déjà dans le dossier. CHROME_OPTIONS (la puce : --use-adapter-luid=…) et BANC_PRIORITE passent à ordi.cjs.
@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const A = {}; for (let i = 2; i < process.argv.length; i += 2) A[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const SOR = path.resolve(A.sortie || 'ab-ordi'), TAG = A.tag || '', N = +(A.n || 2), SUIV = A.visite === 'suivante', nom = (b, i) => path.join(SOR, `${SUIV ? 'suiv' : 'neuf'}${TAG ? '-' + TAG : ''}-${b}${i}.json`); fs.mkdirSync(SOR, { recursive: true });
-const passe = (b, out, plus) => { const dir = A[b], q = A['q' + b], a = [path.join(__dirname, 'ordi.cjs'), '--dir', dir, '--leger', '1', '--menu', A.menu || '5', '--course', A.course || '6', '--reseau', A.reseau || '20,40', '--out', out, '--n', '1', ...(q ? ['--q', q] : []), ...(SUIV ? ['--profil', 'ab' + TAG + '-' + b] : []), ...(plus || [])];
+const passe = (b, out, plus) => { const dir = A[b], q = A['q' + b], a = [path.join(__dirname, 'ordi.cjs'), '--dir', dir, '--leger', '1', '--menu', A.menu || '5', '--course', A.course || '6', '--reseau', A.reseau || '20,40', '--out', out, '--n', '1', ...(q ? ['--q', q] : []), ...(A['av' + b] ? ['--avant', A['av' + b]] : []), ...(SUIV ? ['--profil', 'ab' + TAG + '-' + b] : []), ...(plus || [])];
   const t = Date.now(), r = cp.spawnSync(process.execPath, a, { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26, env: Object.assign({}, process.env, { TOUR_PRIS: '1' }) }); console.log(new Date().toTimeString().slice(0, 8), path.basename(out, '.json'), 'code', r.status, Math.round((Date.now() - t) / 1000) + ' s', r.status ? String(r.stdout).slice(-300) + String(r.stderr).slice(-300) : ''); return r.status === 0; };
 const { prendreTour, rendreTour } = require('./tour.cjs'), VERROU = process.platform === 'win32' ? 'C:/code/verrou-banc-chrome' : path.join(require('os').tmpdir(), 'verrou-ordi-9872'), dormir = ms => new Promise(r => setTimeout(r, ms));
 (async () => {

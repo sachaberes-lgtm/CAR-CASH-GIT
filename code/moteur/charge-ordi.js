@@ -60,6 +60,8 @@ function ordiFinit(now,lim){ /* ce qui reste de la chauffe et de la piste du dé
       if(!LIER.att.length||!lierPret())break;} /* rien n'avance, ou la carte lie encore : l'image suivante. MESURÉ : attendre ici en boucle prenait 2,7 s de processeur sous le film, volées à la compilation */
   }finally{CHO.dense=false;FD.np=np9;}
   return false;}
+function denseCharge(){ /* (desktop-banc.js, une fois) un rejeu fait sous un voile : 12 programmes neufs par lot (engChauffe1 vient de remettre FD.np à 1, sa valeur au menu) */
+  const e9=froidEtape;froidEtape=function(){if(CHO.dense)FD.np=12;return e9();};}
 function departDense(now){ /* (loop, avant tout dessin) vrai : le voile du départ couvre l'écran, cette image n'a fait que préparer la course */
   if(!CHO.depart||(started&&!gameOver))return false;
   const G=GAR.go||CHUTE.go;if(!G||!G.attend||!G.att0||CHAUFFE_R.t||ecranWipe._on)return false;
