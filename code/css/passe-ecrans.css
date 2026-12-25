@@ -200,10 +200,33 @@ html:not(.sans-ecrserq) #serieW.plein .swHero.futur .swPh img.n:not([src])~.swQ{
   html:not(.sans-ecrpetsur) #multi #muEntree .muBas{position:sticky;bottom:0;z-index:6;margin-bottom:calc(-1*(var(--sB,0px) + 10px));padding:8px 0 calc(var(--sB,0px) + 10px);background:linear-gradient(180deg,rgba(10,8,24,0),#0a0818 10px)}
   html:not(.sans-ecrpetsur) #multi #muEntree.muDefOuv .muDefis{left:0;right:0} /* la carte des défis se pose maintenant sur la barre, déjà dans les marges */
 }
+/* 26. LA SÉRIE (ecrpied) — « REVIENS DEMAIN : +3 / CLÉS » : la récompense de demain ne se coupe plus en deux (la règle n'existait que sur les iPhone profilés) */
+html:not(.sans-ecrpied) #serieW .swPied b{white-space:nowrap}
+@media (orientation:portrait) and (max-width:374px){ /* et à 360, en français, « JOUR / 1 » cassait en deux lignes, « / 7 » écrasé au bord */
+  html:not(.sans-ecrpied) #serieW .swHd b{font-size:var(--f7);white-space:nowrap}
+  html:not(.sans-ecrpied) #serieW .swHd b .pxi{--pxs:3}
+}
 /* 27. LA FICHE D'UNE CLASSE SOUS 390 PX (ecrpetprix) — « 1ST PRIZE €200,000 » (191 px) dépassait sa fiche : 171 px à 360 de large, 186 à 375 */
 @media (orientation:portrait) and (max-width:389px){
   html:not(.sans-ecrpetprix) #multi #muEntree .muFiche{gap:8px;padding-left:6px;padding-right:6px}
   html:not(.sans-ecrpetprix) #multi #muEntree .muRecPh{width:80px;height:50px}
   html:not(.sans-ecrpetprix) #multi #muEntree .muFi :is(small,b){letter-spacing:0}
+}
+/* 28. L'ÉCRAN DE FIN (ecrpetmort) — Android 360 × 740, barres du système déduites : avec un gain (la ligne ×2 · PUB) REJOUER finissait à 746 sur 740. Les mêmes resserrements que
+   l'iPhone SE (max-height:700px, css/mort-flottante.css), pour les téléphones étroits juste au-dessus. */
+@media (orientation:portrait) and (min-height:701px) and (max-height:780px){
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5.on{--m6Pas:12px;--m6H:44px;--m6Lg:50px;padding-top:calc(var(--sT,0px) + 14px)!important;padding-bottom:calc(var(--sB,0px) + 10px)!important}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .mHero.m5Hero{grid-template-rows:auto auto}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .m6Aura>.m6Graphe{min-height:34px}
+}
+/* et sous 600 px de haut — la touche d'or (CONTINUER · PUB, REJOUER) ne montrait que 27 de ses 50 px au bas de l'écran : le même cran de plus que l'écran large
+   et bas (css/mort-flottante.css), des cartes et des écarts plus serrés */
+@media (orientation:portrait) and (max-height:600px){
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5.on{--m6Pad:7px 12px 7px 15px;--m6Pas:8px;--m6E:8px;padding-top:calc(var(--sT,0px) + 8px)!important;padding-bottom:calc(var(--sB,0px) + 8px)!important}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .mCashL{margin-top:6px!important;row-gap:4px}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .mHero.m5Hero{margin-top:8px!important;gap:8px}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .m6Mot .m6Scene{min-height:36px}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .m6Aura>.m6Graphe{min-height:28px}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 #mObj{margin-top:8px!important;gap:6px!important}
 }
 </style>
