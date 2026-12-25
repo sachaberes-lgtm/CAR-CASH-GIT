@@ -49558,8 +49558,8 @@ function rnProfil(){ /* (fonction hissée : triptyque-bloom.js la lit au chargem
   const q=location.search;if(/[?&]rubans=0\b/.test(q))return false;if(/[?&]rubans=1\b/.test(q))return !!ALLEGE; /* (2026-11-14, intégration) le forçage du banc : téléphone ou `?tel=1` seulement, l'ordinateur n'en voit rien */
   try{return typeof PRF!=='undefined'&&!!PRF&&!!PRF.on;}catch(e){return false;}}
 /* ===== LES RUBANS NETS SUR L'ORDINATEUR (25/12/2026, Sacha : « magnifique, tous les graphismes peaufinés ») ===== l'ordinateur gardait la traînée d'avant : un cœur sans bord, un fil qui grésille au
-   loin, et en vol deux barres qui passent devant la caisse. Il prend le profil (A), le plancher (B) et le vol (E, F) : de la géométrie et une texture de 256 × 2, aucun programme, aucune lecture de plus.
-   Le masque du flou (C) et la loupe (D) restent au téléphone. `?sans=rubansordi` = avant ; `?rubans=0` aussi. */
+   loin. Il prend le profil (A) et le plancher (B) : une texture de 256 × 2 et de la géométrie, aucun programme, aucune lecture de plus. Le reste reste au téléphone : le masque du flou (C), la loupe (D)
+   et le vol (E, F), qui effacent presque la traînée en l'air — vu au banc, un autre dessin, pas une réparation (essai : dbgRubans({vol:1,volFin:1,volCaisse:1})). `?sans=rubansordi` = avant ; `?rubans=0` aussi. */
 const RN_ORDI=!TEL_NATIF&&!/[?&](tel|mobile)=1\b/.test(location.search)&&!/[?&]rubans=0\b/.test(location.search)&&!/[?&]sans=([^&]*,)?rubansordi(,|&|$)/.test(location.search);
 const RNET=(function(){const q=location.search,pT=rnProfil(),p=pT||RN_ORDI,s=function(n){return new RegExp('[?&]sans=[^&]*\\b'+n+'\\b').test(q);};
   let mq=false;try{mq=!!(typeof NET_NITRO2!=='undefined'&&NET_NITRO2&&ACESShader._netNitro2);}catch(e){}
@@ -49582,7 +49582,7 @@ const RNET=(function(){const q=location.search,pT=rnProfil(),p=pT||RN_ORDI,s=fun
    Le passage sol ↔ vol glisse en ~0,4 s (`tr.vf`, comme la coupe) : pas de bout de ruban qui claque au décollage ni à la pose.
    Coût : quelques opérations par rangée (F : un test de rayon contre une boîte, sur les rangées des 20 premiers mètres seulement), rien par pixel, aucun appel de
    dessin, aucune allocation par image (tableaux pré-alloués). */
-RNET.vol=RNET.p&&!/[?&]sans=[^&]*\brubanvol\b/.test(location.search);
+RNET.vol=rnProfil()&&!/[?&]sans=[^&]*\brubanvol\b/.test(location.search);
 RNET.volFin=RNET.vol&&!/[?&]sans=[^&]*\bvolfin\b/.test(location.search);
 RNET.volCaisse=RNET.vol&&!/[?&]sans=[^&]*\bvolcaisse\b/.test(location.search);
 RNET.capV=[.021,.055];RNET.fondV=[3,7.5,3.5,9];RNET.occK=.85;
@@ -50746,15 +50746,15 @@ const LP_MAT={p:{sh:44,sp:0x4a4a4a,rf:.24,gl:.06,v:[.25,1.5,3,.2]},   // LAQUE
               k:{sh:90, sp:0x8a8a8a,rf:.34,gl:.07,v:[.6,1.8,2.4,1]},   // (2026-10-14, passe graphismes · palette) MÉTALLISÉ : plus de reflet de face qu'une laque, reflet TEINTÉ À 100 % par la couleur comme le chrome et l'or (à 55 %, le ciel blanc-bleu éclaircissait un BORDEAUX 6c0e1e en fd213b : plus aucune teinte profonde) — même programme que p/c/o/g
               n:{sh:70, sp:0xfff4fa,rf:.30,gl:.12,v:[.4,2.6,1.6,.1]},   // (2026-10-14, passe graphismes · palette) NACRE : un voile de ciel LARGE et doux en rasant (courbe 1,6), à peine teinté — même programme
               f:{sh:34, sp:0x5c5c5c,rf:.12,gl:.32}};// FRUITS : vernis + plancher lumineux haut (lisibles de nuit) — (2026-09-26) reflet adouci : les grosses taches BLANCHES mangeaient les fruits redessinés — (vernis : aucun, les fruits ne sont pas des caisses)
-/* ===== LES FACES QUI NE SE BATTENT PLUS (25/12/2026, Sacha : « tous les graphismes peaufinés ») ===== sur 22 voitures, deux pièces de matières différentes sont posées dans le MÊME plan (un feu sur
-   sa plaque noire, une grille sur la tôle, un jonc sur l'aile : 8 400 cm² visibles, outils/banc-voitures-effets/faces.js) : la carte graphique choisissait l'une ou l'autre point par point, et ça
-   grésillait dès que la caisse bougeait. Chaque famille a son RANG : le châssis derrière la tôle, puis l'or et le chrome, le mat, le verre noir, et les feux devant tout. Un décalage de profondeur
-   de moins d'un millimètre : aucune forme ne bouge, aucun programme, aucun appel de dessin de plus. `?sans=facesnettes` = avant. */
-const FACE_RANG=/[?&]sans=([^&]*,)?facesnettes(,|&|$)/.test(location.search)?{}:{s:-1,o:1,c:1,m:2,g:3,l:4};
-function faceRang(m,g){const r=FACE_RANG[g];if(r){m.polygonOffset=true;m.polygonOffsetFactor=-.25*r;m.polygonOffsetUnits=-3*r;}return m;}
+/* ===== LES FACES QUI NE SE BATTENT PLUS (25/12/2026, Sacha : « tous les graphismes peaufinés ») ===== sur quelques voitures, deux pièces de matières différentes sont posées dans le MÊME plan (un feu
+   sur sa plaque noire, une grille sur la tôle : outils/banc-voitures-effets/faces.js) : la carte graphique choisissait l'une ou l'autre point par point, et ça grésillait dès que la caisse bougeait.
+   Ici, par FORME de voiture, les familles à faire passer devant (l : les feux, m : le mat, c : le chrome, o : l'or) et leur rang. ⚠ SEULEMENT là où deux pièces se battent, et jamais le verre : décalé
+   partout, le pare-brise vu de dos perçait l'arête du toit en pointillés noirs (vu sur LA VETTE et COMÈTE). Aucune forme ne bouge, aucun programme ni appel de dessin de plus. `?sans=facesnettes` = avant. */
+const FACE_RANG=/[?&]sans=([^&]*,)?facesnettes(,|&|$)/.test(location.search)?{}:{proto:{l:1,m:1},d_vette:{l:2,m:1},a_defieur:{l:1},a_chargeur69:{c:1},b_trone:{m:1,l:2},c_spectre:{m:1},e_murduson:{o:1},e_dragon:{l:1},a_mastodonte:{m:1,l:2},pikes:{l:1},gt3rs:{l:1}};
+function faceRang(m,g,sh){const r=FACE_RANG[sh]&&FACE_RANG[sh][g];if(r){m.polygonOffset=true;m.polygonOffsetFactor=-.02*r;m.polygonOffsetUnits=-8*r;}return m;}
 function lpMat(g,ar){ // `ar` : (2026-10-20, FINITION STUDIO) une matière de CAISSE en finition studio (reflets qui éclatent, arêtes à l'essai) — voir finition.js
   if(typeof g==='string'&&g.indexOf('pm:')===0){const m=lpMat('p');try{motGreffe(m,g.slice(3));}catch(e){console.warn('motif',e);}return m;} // (2026-10-16) LA TÔLE À MOTIF : la laque, et le motif par-dessus (voir MOTIFS)
-  if(g==='l'){const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});m.userData.lp=1;return faceRang(m,g);}
+  if(g==='l'){const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});m.userData.lp=1;return m;}
   const P=LP_MAT[g]||LP_MAT.m;
   const m=new THREE.MeshPhongMaterial({vertexColors:true,shininess:P.sh,specular:P.sp,side:THREE.DoubleSide});
   if(P.rf>0){m.envMap=envTex;m.reflectivity=P.rf;m.combine=THREE.MixOperation;}
@@ -50773,7 +50773,7 @@ function lpMat(g,ar){ // `ar` : (2026-10-20, FINITION STUDIO) une matière de CA
     if(ar){sh.uniforms.uStuHdr=FSTU.uHdr;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+FSTU_HDR).replace('envColor.xyz*mix(vec3(1.),diffuseColor.rgb,uVern.w)','fstuHdr(envColor.xyz)*mix(vec3(1.),diffuseColor.rgb,uVern.w)');
       if(FSTU.aretes)sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+FSTU_F).replace('#include <dithering_fragment>',FSTU_FM+'#include <dithering_fragment>');}
   };
-  m.userData.lp=1;m.userData.g=g;m.userData.uG=uG;m.userData.uV=uV;return faceRang(m,g); // `g` : la famille de matière (le banc des laques y reconnaît la tôle) · `uG` : le plancher lumineux (l'atelier le relève pour ses meubles)
+  m.userData.lp=1;m.userData.g=g;m.userData.uG=uG;m.userData.uV=uV;return m; // `g` : la famille de matière (le banc des laques y reconnaît la tôle) · `uG` : le plancher lumineux (l'atelier le relève pour ses meubles)
 }
 /* ===== LES FACETTES LARGES (2026-10-22, Léo : « les facettes scintillantes sont magnifiques mais certaines ont des facettes trop petites — la queue de canard, la dolce vita, la fidèle, la Mazda, le GMC… un peu trop réaliste : rends-les comme la Rosso, le hot rod, le shark, le trône central, en gardant le charme ; je ne veux pas que tu les changes, il faut juste traduire : des facettes plus larges, mieux calculées, pour éviter les amas de petits pixels de lumière ») =====
    Les caisses « au plan » posent une tranche tous les 2 à 8 cm (jusqu'à 170 tranches de 25 points) : chaque case de tôle ne mesure que 6 cm de côté et sa lumière
@@ -63850,7 +63850,7 @@ function buildCar(spec){
   const con=(r,hh,mat,x,y,z,sg)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,hh,sg||12),mat);m.position.set(x||0,y||0,z||0);return add(m);};
   // L'ATELIER LOW-POLY : `K.kit(pal)` ouvre un chantier (voir lpKit), `K.commit` le pose — une
   // géométrie par matière, et les matières PARTAGÉES par toute la caisse, roues comprises.
-  const lpM={},lpMatC=g=>lpM[g]||(lpM[g]=lpMat(g,FSTU.on)); // (2026-10-20) `?finition=studio` : la tôle en finition studio (voir finition.js)
+  const lpM={},lpMatC=g=>lpM[g]||(lpM[g]=faceRang(lpMat(g,FSTU.on),g,spec.shape)); // (2026-10-20) `?finition=studio` : la tôle en finition studio (voir finition.js)
   const kit=pal=>{const k9=lpKit(peintPal(pal));k9.forme=spec.shape||'gt';return k9;}; // la PEINTURE de la boutique passe par la palette (voir `peintPal`) · `forme` : le gabarit qui tient le chantier (les facettes larges, voir facettes-larges.js)
   const lpPrims=[];let lpZmin=1e9; // (pots) les pièces simples de la caisse et sa poupe réelle, relevées au passage
   const commit=kt=>{const gs=kt.ech?kt.done():echRetire(kt.done(),kt.prims,spec.shape||'gt');for(const g in gs){gs[g].computeBoundingBox();lpZmin=Math.min(lpZmin,gs[g].boundingBox.min.z);

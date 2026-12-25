@@ -363,15 +363,15 @@ const LP_MAT={p:{sh:44,sp:0x4a4a4a,rf:.24,gl:.06,v:[.25,1.5,3,.2]},   // LAQUE
               k:{sh:90, sp:0x8a8a8a,rf:.34,gl:.07,v:[.6,1.8,2.4,1]},   // (2026-10-14, passe graphismes · palette) MÉTALLISÉ : plus de reflet de face qu'une laque, reflet TEINTÉ À 100 % par la couleur comme le chrome et l'or (à 55 %, le ciel blanc-bleu éclaircissait un BORDEAUX 6c0e1e en fd213b : plus aucune teinte profonde) — même programme que p/c/o/g
               n:{sh:70, sp:0xfff4fa,rf:.30,gl:.12,v:[.4,2.6,1.6,.1]},   // (2026-10-14, passe graphismes · palette) NACRE : un voile de ciel LARGE et doux en rasant (courbe 1,6), à peine teinté — même programme
               f:{sh:34, sp:0x5c5c5c,rf:.12,gl:.32}};// FRUITS : vernis + plancher lumineux haut (lisibles de nuit) — (2026-09-26) reflet adouci : les grosses taches BLANCHES mangeaient les fruits redessinés — (vernis : aucun, les fruits ne sont pas des caisses)
-/* ===== LES FACES QUI NE SE BATTENT PLUS (25/12/2026, Sacha : « tous les graphismes peaufinés ») ===== sur 22 voitures, deux pièces de matières différentes sont posées dans le MÊME plan (un feu sur
-   sa plaque noire, une grille sur la tôle, un jonc sur l'aile : 8 400 cm² visibles, outils/banc-voitures-effets/faces.js) : la carte graphique choisissait l'une ou l'autre point par point, et ça
-   grésillait dès que la caisse bougeait. Chaque famille a son RANG : le châssis derrière la tôle, puis l'or et le chrome, le mat, le verre noir, et les feux devant tout. Un décalage de profondeur
-   de moins d'un millimètre : aucune forme ne bouge, aucun programme, aucun appel de dessin de plus. `?sans=facesnettes` = avant. */
-const FACE_RANG=/[?&]sans=([^&]*,)?facesnettes(,|&|$)/.test(location.search)?{}:{s:-1,o:1,c:1,m:2,g:3,l:4};
-function faceRang(m,g){const r=FACE_RANG[g];if(r){m.polygonOffset=true;m.polygonOffsetFactor=-.25*r;m.polygonOffsetUnits=-3*r;}return m;}
+/* ===== LES FACES QUI NE SE BATTENT PLUS (25/12/2026, Sacha : « tous les graphismes peaufinés ») ===== sur quelques voitures, deux pièces de matières différentes sont posées dans le MÊME plan (un feu
+   sur sa plaque noire, une grille sur la tôle : outils/banc-voitures-effets/faces.js) : la carte graphique choisissait l'une ou l'autre point par point, et ça grésillait dès que la caisse bougeait.
+   Ici, par FORME de voiture, les familles à faire passer devant (l : les feux, m : le mat, c : le chrome, o : l'or) et leur rang. ⚠ SEULEMENT là où deux pièces se battent, et jamais le verre : décalé
+   partout, le pare-brise vu de dos perçait l'arête du toit en pointillés noirs (vu sur LA VETTE et COMÈTE). Aucune forme ne bouge, aucun programme ni appel de dessin de plus. `?sans=facesnettes` = avant. */
+const FACE_RANG=/[?&]sans=([^&]*,)?facesnettes(,|&|$)/.test(location.search)?{}:{proto:{l:1,m:1},d_vette:{l:2,m:1},a_defieur:{l:1},a_chargeur69:{c:1},b_trone:{m:1,l:2},c_spectre:{m:1},e_murduson:{o:1},e_dragon:{l:1},a_mastodonte:{m:1,l:2},pikes:{l:1},gt3rs:{l:1}};
+function faceRang(m,g,sh){const r=FACE_RANG[sh]&&FACE_RANG[sh][g];if(r){m.polygonOffset=true;m.polygonOffsetFactor=-.02*r;m.polygonOffsetUnits=-8*r;}return m;}
 function lpMat(g,ar){ // `ar` : (2026-10-20, FINITION STUDIO) une matière de CAISSE en finition studio (reflets qui éclatent, arêtes à l'essai) — voir finition.js
   if(typeof g==='string'&&g.indexOf('pm:')===0){const m=lpMat('p');try{motGreffe(m,g.slice(3));}catch(e){console.warn('motif',e);}return m;} // (2026-10-16) LA TÔLE À MOTIF : la laque, et le motif par-dessus (voir MOTIFS)
-  if(g==='l'){const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});m.userData.lp=1;return faceRang(m,g);}
+  if(g==='l'){const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});m.userData.lp=1;return m;}
   const P=LP_MAT[g]||LP_MAT.m;
   const m=new THREE.MeshPhongMaterial({vertexColors:true,shininess:P.sh,specular:P.sp,side:THREE.DoubleSide});
   if(P.rf>0){m.envMap=envTex;m.reflectivity=P.rf;m.combine=THREE.MixOperation;}
@@ -390,5 +390,5 @@ function lpMat(g,ar){ // `ar` : (2026-10-20, FINITION STUDIO) une matière de CA
     if(ar){sh.uniforms.uStuHdr=FSTU.uHdr;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+FSTU_HDR).replace('envColor.xyz*mix(vec3(1.),diffuseColor.rgb,uVern.w)','fstuHdr(envColor.xyz)*mix(vec3(1.),diffuseColor.rgb,uVern.w)');
       if(FSTU.aretes)sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+FSTU_F).replace('#include <dithering_fragment>',FSTU_FM+'#include <dithering_fragment>');}
   };
-  m.userData.lp=1;m.userData.g=g;m.userData.uG=uG;m.userData.uV=uV;return faceRang(m,g); // `g` : la famille de matière (le banc des laques y reconnaît la tôle) · `uG` : le plancher lumineux (l'atelier le relève pour ses meubles)
+  m.userData.lp=1;m.userData.g=g;m.userData.uG=uG;m.userData.uV=uV;return m; // `g` : la famille de matière (le banc des laques y reconnaît la tôle) · `uG` : le plancher lumineux (l'atelier le relève pour ses meubles)
 }
