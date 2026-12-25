@@ -1,7 +1,7 @@
 /* ===== LE CHARGEMENT DE L'ORDINATEUR SANS TEMPS MORT (2026-12-24, Sacha : « beau, chargement fluide, aucun lag, le jeu qui s'adapte à chaque ordinateur ») =====
-   MESURÉ (banc outils/banc-demarrage/ordi.cjs, la copie publiée, 20 Mbit/s, un PC 4 cœurs déjà occupé par d'autres programmes) : du clic sur JOUER à la course 29,5 s à la 1re visite et
-   9,6 s à la suivante ; « PRESENTS » tenu 13 à 27 s après l'appui sur la boule ; sous le serpent, 7 s où le fil ne fait rien. Quatre causes, quatre remèdes, sur l'ordinateur seulement
-   (CHARGE_ORDI : ni TEL_NATIF, ni l'app). Mêmes étapes, mêmes objets, même image : seul le moment du travail change.
+   MESURÉ (bancs outils/banc-demarrage/ordi.cjs et ab-ordi.cjs, la copie publiée, un PC 4 cœurs déjà occupé par d'autres programmes) : à la 1re visite la carte graphique est prise sans arrêt, le film
+   part à son plafond (20 s) et le fil principal reste bloqué par morceaux de 1,5 à 5 s. Des remèdes séparés, sur l'ordinateur seulement (CHARGE_ORDI : ni TEL_NATIF, ni l'app). Mêmes étapes, mêmes
+   objets, même image : seul le moment du travail change. Les chiffres avant/après, et ce qui n'est pas prouvé : passation/FINALE-CHARGEMENT.md.
    1. LE DÉPART DENSE (`departDense`). Le JOUER tapé avant la fin de la chauffe, le voile blanc attend (departAttend) ; dessous, la boucle redessinait à chaque image la scène 3D que le
       voile cache (~130 ms), la chauffe avançait d'UN pas par image, et la piste du départ ne commençait pas avant la fin de la chauffe (prebDepTick) : elle se bâtissait ensuite d'un bloc
       (2,5 s). Désormais, une fois le voile opaque, l'image ne dessine plus : elle prépare la course, DENSE_MS ms par image, et la piste se bâtit pendant que la puce lie.
@@ -10,8 +10,8 @@
       maintenant par messages, l'une après l'autre ; les vraies images du menu, elles, restent dessinées à leur heure par la boucle. Le serpent ne bouge pas de la page (animation CSS que le
       compositeur fait glisser seul). `?sans=pompe` : une tranche par image, comme avant.
    3. LE FILM NE TIENT PLUS POUR RIEN (`tenuFilm`, appelée par ouvreQuandPret, intro-161.js). Après l'appui, « PRESENTS » attendait 25 images de suite sous 100 ms, 26 s au plus. Sur
-      l'ordinateur le jeu ne calcule rien sous le film : cette attente ne servait à rien sur un PC lent. Elle finit maintenant ce qui reste de la chauffe et de la piste du départ, en tranches, TENU_MAX ms au
-      plus, puis le menu s'ouvre. Un PC qui tient ses images : l'horaire d'avant. `?sans=tenufilm` : comme avant.
+      l'ordinateur le jeu ne calcule rien sous le film : cette attente ne servait à rien sur un PC lent. Elle finit maintenant ce qui reste de la chauffe et de la piste du départ, en tranches ; le menu
+      s'ouvre dès qu'il ne reste rien, après TENU_CALMES images calmes, ou au bout de TENU_MAX ms. Un PC qui tient ses images : l'horaire d'avant. `?sans=tenufilm` : comme avant.
    4. LE SON RÉVEILLÉ D'AVANCE (`sonVeille`). Le 1er AudioContext attend que le navigateur ait démarré son service audio : le fil bloqué (2,1 s ici) en plein film. La liste des
       périphériques, demandée sous le serpent, le démarre à côté ; elle ne demande aucune permission et rien n'en est gardé. `?sans=sonreveil` : comme avant.
    5. LES PLANÈTES PEINTES AU PROCESSEUR (`toilesCharge`). La Terre et la Lune se peignent en 2D puis se RELISENT (getImageData). Chrome tenait ces toiles sur la carte graphique : la relecture attendait
@@ -23,6 +23,11 @@
    7. LES REFLETS DU MENU FIGÉS SOUS LE VOILE (`voileFige`). Le menu vit déjà sous le serpent et sous le film ; ses boucles sans fin (reflet de JOUER, du titre, des icônes) faisaient repeindre la page à
       chaque image, cachée : la carte graphique y passait ~20 ms par image pendant que le jeu attendait ses programmes. Elles s'arrêtent sous le voile par la classe de la veille (.ccVeilleP : la pause
       seulement, rien ne rejoue) et repartent d'où elles étaient à l'ouverture. `?sans=voilefige` : comme avant.
+   8. LA CARTE EN RETARD (`carteCharge`). Demander à la carte si un programme est fini attend toute sa file : sur une carte prise ailleurs, le fil restait bloqué 3 à 6 s d'un coup. Une barrière
+      (fenceSync) suit chaque envoi ; tant que la carte ne l'a pas atteinte, rien ne lui est demandé ni envoyé, et le fil avance du calcul pur (gabarits, piste du départ), CARTE_MAX ms au plus par barrière.
+      `?sans=cartelibre` : comme avant.
+   AILLEURS : le ciel complet qui ne retient plus le chargement (`?sans=cielapres`, rendu/ciel2.js) ; les petites toiles 2D peintes au processeur jusqu'au menu (`?sans=toiles2d`, page/debut-corps.html) ;
+   un programme déjà lié n'est plus redemandé (`?sans=dejalie`, interface/vignette-moteur.js).
    `dbgChargeOrdi()` : ce que chacun a fait. */
 const CHO=(function(){const sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(location.search);};
   return {depart:CHARGE_ORDI&&!sans('departplein'),pompe:CHARGE_ORDI&&!sans('pompe'),tenu:CHARGE_ORDI&&!sans('tenufilm'),son:CHARGE_ORDI&&!sans('sonreveil'),toiles:CHARGE_ORDI&&!sans('toilescpu'),vif:CHARGE_ORDI&&!sans('vifcalme'),fige:CHARGE_ORDI&&!sans('voilefige'),carte:CHARGE_ORDI&&!sans('cartelibre'),
@@ -36,6 +41,8 @@ function ordiGabarit(){ /* un gabarit de la jade, sous le voile du départ aussi
   const n9=GAB_FOND.n,g9=GAR.go,f9=CHAUFFE_R.fait;GAR.go=null;CHAUFFE_R.fait=true;
   try{jadeGabFond();}catch(e){}finally{GAR.go=g9;CHAUFFE_R.fait=f9;}
   return GAB_FOND.n!==n9;}
+function ordiVersJade(){ /* le prochain départ va-t-il sur la jade ? (son tirage déjà fait, ou la piste visée) : elle seule a besoin des gabarits */
+  try{if(SF.neuf&&SF.tirage[0])return /^jade/.test(SF.tirage[0].carte);const c=prebDepCible();return !!c&&/^jade/.test(c.t.carte);}catch(e){return true;}}
 function ordiPisteReste(){ /* vrai : la piste du prochain départ peut se bâtir d'avance et n'est pas finie */
   if(!PREB.on||PREB.echecs>=3)return false;
   const c=prebDepCible();if(!c||c.t===PREB.non)return false;
@@ -45,7 +52,7 @@ function ordiPiste(now,lim){ /* une tranche de la piste du départ, sans attendr
   try{prebTick(now);}finally{CHAUFFE_R.fait=f9;DENSE.prebFin=b9;}
   return PREB.W!==w9||PREB.img!==i9;}
 function ordiFinit(now,lim){ /* ce qui reste de la chauffe et de la piste du départ, jusqu'à l'échéance `lim`. Rend vrai quand il ne reste rien */
-  const np9=FD.np,cle=function(){return denseCle()+'|'+FD.rejoues+'|'+FD.passes+'|'+FROID.nR;}; /* les rejeux et les lots à froid avancent sans changer denseCle */
+  const np9=FD.np,jd9=ordiVersJade(),cle=function(){return denseCle()+'|'+FD.rejoues+'|'+FD.passes+'|'+FROID.nR;}; /* les rejeux et les lots à froid avancent sans changer denseCle */
   chauffeGrace();CHO.dense=true;FD.np=12; /* (denseMoteur) un palier de moteur est compilé, jamais dessiné : il n'attend pas la liaison du précédent · l'écran est couvert : 12 programmes neufs par lot au lieu d'un (FD.np) */
   try{
     while(performance.now()<lim){
@@ -54,7 +61,7 @@ function ordiFinit(now,lim){ /* ce qui reste de la chauffe et de la piste du dé
         const a=cle();engChauffe();
         if(cle()!==a)continue;}
       /* la chauffe est finie, ou elle attend la puce : du calcul pur pendant ce temps */
-      if(ordiGabarit())continue;
+      if(jd9&&ordiGabarit())continue; /* ailleurs, le voile n'attend pas le catalogue de la jade : il se taille au menu, comme avant */
       if(ordiPisteReste()){if(ordiPiste(now,lim))continue;}
       else if(chaud)return true;
       if(!LIER.att.length||!lierPret())break;} /* rien n'avance, ou la carte lie encore : l'image suivante. MESURÉ : attendre ici en boucle prenait 2,7 s de processeur sous le film, volées à la compilation */
@@ -184,4 +191,4 @@ function voileFige(){ /* (desktop-banc.js, une fois) un tour toutes les 400 ms t
   document.addEventListener('cc:revele',voileRend,{once:true});B.it=setInterval(pas,400);pas();}
 window.dbgChargeOrdi=function(){const D=CHO.D;return {depart:{on:CHO.depart,n:D.n,images:D.img,ms:Math.round(D.ms),duree:D.duree,sortie:D.sortie},pompe:{on:CHO.pompe,tranches:CHO.P.n,ms:Math.round(CHO.P.ms),duree:Math.round((CHO.P.tFin||performance.now())-CHO.P.t0),sortie:CHO.P.sortie},
   tenue:Object.assign({on:CHO.tenu},CHO.T),son:Object.assign({on:CHO.son},CHO.S),toiles:{on:CHO.toiles,n:CHO.C.n,pireTerre:Math.round(CHO.C.terre),pireLune:Math.round(CHO.C.lune)},vif:{on:CHO.vif,n:CHO.V.n,sortie:CHO.V.sortie},fige:{on:CHO.fige,n:CHO.B.n,ms:Math.round(CHO.B.ms),reste:CHO.B.l.length,fin:CHO.B.fin},
-  ciel:{on:CIELP.on,etat:CIELP.etat,lance:Math.round(CIELP.tL),pret:Math.round(CIELP.tP),coupes:CIELP.coupes},carte:{on:CHO.carte,barrieres:CHO.K.n,ms:Math.round(CHO.K.ms),pire:Math.round(CHO.K.pire),calcul:Math.round(CHO.K.calcul),refus:CHO.K.refus}};};
+  ciel:{on:CIELP.on,etat:CIELP.etat,lance:Math.round(CIELP.tL),pret:Math.round(CIELP.tP),coupes:CIELP.coupes},carte:{on:CHO.carte,barrieres:CHO.K.n,ms:Math.round(CHO.K.ms),pire:Math.round(CHO.K.pire),calcul:Math.round(CHO.K.calcul),refus:CHO.K.refus},toiles2d:window.__ccToiles2d||null};};

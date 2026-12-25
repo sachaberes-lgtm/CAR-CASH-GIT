@@ -2030,6 +2030,24 @@ if(window.CC_COLONNE&&!/[?&]cadre=ancien\b/.test(location.search)){try{if(window
 function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('16px "Press Start 2P"')||!F.check('16px "CC Symboles"','\u2605')))Promise.all([F.load('16px "Press Start 2P"'),F.load('16px "CC Symboles"','\u2605')]).then(f).catch(function(){});}catch(e){}}
 </script>
 <script>
+/* ===== LES TOILES DU CHARGEMENT SE PEIGNENT AU PROCESSEUR (2026-12-25, finale ordinateur : « chargement fluide, aucun lag ») =====
+   MESURÉ (trace de la carte graphique, 1re visite, FirePro W4100) : sous le serpent, Chrome fait peindre à la carte les centaines de petites toiles 2D où le jeu fabrique ses
+   textures (planètes, nuages, billets, vignettes, plaques), chacune avec ses programmes à compiler. La même carte doit au même moment lier les programmes de la scène : elle prenait
+   du retard, et le film attendait son plafond de 20 s.
+   Ici, sur l'ORDINATEUR et jusqu'à l'ouverture du menu, une toile 2D demandée sans option, hors de la page et de 2,25 Mpx au plus est peinte par le processeur
+   (willReadFrequently : le réglage standard qui le demande au navigateur). Mêmes tailles, mêmes dessins : seul le peintre change. Une toile DANS la page (le film, le HUD) ne change pas.
+   Le téléphone n'est pas concerné (html.pcClavier, posé par page/tete.html). `?sans=toiles2d` : comme avant. Relevé : window.__ccToiles2d, et dbgChargeOrdi().toiles2d */
+(function TOILES_2D(){try{
+  if(!document.documentElement.classList.contains('pcClavier')||/[?&]sans=([^&]*,)?(toiles2d|chargeordi)(,|&|$)/.test(location.search))return;
+  const P=HTMLCanvasElement.prototype,g=P.getContext,C=window.__ccToiles2d={n:0,laisse:0,fin:0};
+  function f(k,o){
+    if(k==='2d'&&o===undefined&&!C.fin){if(!this.isConnected&&this.width*this.height<=2250000){C.n++;return g.call(this,k,{willReadFrequently:true});}C.laisse++;}
+    return g.apply(this,arguments);}
+  P.getContext=f;
+  document.addEventListener('cc:revele',function(){C.fin=Math.round(performance.now());if(P.getContext===f)P.getContext=g;},{once:true});
+}catch(e){}})();
+</script>
+<script>
 (function(){
   var vu=false;
   function esc(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
@@ -27647,9 +27665,9 @@ function* buildTrackG(seed){ // (2026-11-07, OPTI ULTIME) rend la main entre la 
   pvMq('glacier');try{orbiteBuild(seed);}catch(e){window.__orbErr=e;}pvMq('orbite'); // (vague 3) L'ORBITE : les Starlink et les débris autour de la piste (no-op hors orbite)
 }
 /* ===== LE CHARGEMENT DE L'ORDINATEUR SANS TEMPS MORT (2026-12-24, Sacha : « beau, chargement fluide, aucun lag, le jeu qui s'adapte à chaque ordinateur ») =====
-   MESURÉ (banc outils/banc-demarrage/ordi.cjs, la copie publiée, 20 Mbit/s, un PC 4 cœurs déjà occupé par d'autres programmes) : du clic sur JOUER à la course 29,5 s à la 1re visite et
-   9,6 s à la suivante ; « PRESENTS » tenu 13 à 27 s après l'appui sur la boule ; sous le serpent, 7 s où le fil ne fait rien. Quatre causes, quatre remèdes, sur l'ordinateur seulement
-   (CHARGE_ORDI : ni TEL_NATIF, ni l'app). Mêmes étapes, mêmes objets, même image : seul le moment du travail change.
+   MESURÉ (bancs outils/banc-demarrage/ordi.cjs et ab-ordi.cjs, la copie publiée, un PC 4 cœurs déjà occupé par d'autres programmes) : à la 1re visite la carte graphique est prise sans arrêt, le film
+   part à son plafond (20 s) et le fil principal reste bloqué par morceaux de 1,5 à 5 s. Des remèdes séparés, sur l'ordinateur seulement (CHARGE_ORDI : ni TEL_NATIF, ni l'app). Mêmes étapes, mêmes
+   objets, même image : seul le moment du travail change. Les chiffres avant/après, et ce qui n'est pas prouvé : passation/FINALE-CHARGEMENT.md.
    1. LE DÉPART DENSE (`departDense`). Le JOUER tapé avant la fin de la chauffe, le voile blanc attend (departAttend) ; dessous, la boucle redessinait à chaque image la scène 3D que le
       voile cache (~130 ms), la chauffe avançait d'UN pas par image, et la piste du départ ne commençait pas avant la fin de la chauffe (prebDepTick) : elle se bâtissait ensuite d'un bloc
       (2,5 s). Désormais, une fois le voile opaque, l'image ne dessine plus : elle prépare la course, DENSE_MS ms par image, et la piste se bâtit pendant que la puce lie.
@@ -27658,8 +27676,8 @@ function* buildTrackG(seed){ // (2026-11-07, OPTI ULTIME) rend la main entre la 
       maintenant par messages, l'une après l'autre ; les vraies images du menu, elles, restent dessinées à leur heure par la boucle. Le serpent ne bouge pas de la page (animation CSS que le
       compositeur fait glisser seul). `?sans=pompe` : une tranche par image, comme avant.
    3. LE FILM NE TIENT PLUS POUR RIEN (`tenuFilm`, appelée par ouvreQuandPret, intro-161.js). Après l'appui, « PRESENTS » attendait 25 images de suite sous 100 ms, 26 s au plus. Sur
-      l'ordinateur le jeu ne calcule rien sous le film : cette attente ne servait à rien sur un PC lent. Elle finit maintenant ce qui reste de la chauffe et de la piste du départ, en tranches, TENU_MAX ms au
-      plus, puis le menu s'ouvre. Un PC qui tient ses images : l'horaire d'avant. `?sans=tenufilm` : comme avant.
+      l'ordinateur le jeu ne calcule rien sous le film : cette attente ne servait à rien sur un PC lent. Elle finit maintenant ce qui reste de la chauffe et de la piste du départ, en tranches ; le menu
+      s'ouvre dès qu'il ne reste rien, après TENU_CALMES images calmes, ou au bout de TENU_MAX ms. Un PC qui tient ses images : l'horaire d'avant. `?sans=tenufilm` : comme avant.
    4. LE SON RÉVEILLÉ D'AVANCE (`sonVeille`). Le 1er AudioContext attend que le navigateur ait démarré son service audio : le fil bloqué (2,1 s ici) en plein film. La liste des
       périphériques, demandée sous le serpent, le démarre à côté ; elle ne demande aucune permission et rien n'en est gardé. `?sans=sonreveil` : comme avant.
    5. LES PLANÈTES PEINTES AU PROCESSEUR (`toilesCharge`). La Terre et la Lune se peignent en 2D puis se RELISENT (getImageData). Chrome tenait ces toiles sur la carte graphique : la relecture attendait
@@ -27671,6 +27689,11 @@ function* buildTrackG(seed){ // (2026-11-07, OPTI ULTIME) rend la main entre la 
    7. LES REFLETS DU MENU FIGÉS SOUS LE VOILE (`voileFige`). Le menu vit déjà sous le serpent et sous le film ; ses boucles sans fin (reflet de JOUER, du titre, des icônes) faisaient repeindre la page à
       chaque image, cachée : la carte graphique y passait ~20 ms par image pendant que le jeu attendait ses programmes. Elles s'arrêtent sous le voile par la classe de la veille (.ccVeilleP : la pause
       seulement, rien ne rejoue) et repartent d'où elles étaient à l'ouverture. `?sans=voilefige` : comme avant.
+   8. LA CARTE EN RETARD (`carteCharge`). Demander à la carte si un programme est fini attend toute sa file : sur une carte prise ailleurs, le fil restait bloqué 3 à 6 s d'un coup. Une barrière
+      (fenceSync) suit chaque envoi ; tant que la carte ne l'a pas atteinte, rien ne lui est demandé ni envoyé, et le fil avance du calcul pur (gabarits, piste du départ), CARTE_MAX ms au plus par barrière.
+      `?sans=cartelibre` : comme avant.
+   AILLEURS : le ciel complet qui ne retient plus le chargement (`?sans=cielapres`, rendu/ciel2.js) ; les petites toiles 2D peintes au processeur jusqu'au menu (`?sans=toiles2d`, page/debut-corps.html) ;
+   un programme déjà lié n'est plus redemandé (`?sans=dejalie`, interface/vignette-moteur.js).
    `dbgChargeOrdi()` : ce que chacun a fait. */
 const CHO=(function(){const sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(location.search);};
   return {depart:CHARGE_ORDI&&!sans('departplein'),pompe:CHARGE_ORDI&&!sans('pompe'),tenu:CHARGE_ORDI&&!sans('tenufilm'),son:CHARGE_ORDI&&!sans('sonreveil'),toiles:CHARGE_ORDI&&!sans('toilescpu'),vif:CHARGE_ORDI&&!sans('vifcalme'),fige:CHARGE_ORDI&&!sans('voilefige'),carte:CHARGE_ORDI&&!sans('cartelibre'),
@@ -27684,6 +27707,8 @@ function ordiGabarit(){ /* un gabarit de la jade, sous le voile du départ aussi
   const n9=GAB_FOND.n,g9=GAR.go,f9=CHAUFFE_R.fait;GAR.go=null;CHAUFFE_R.fait=true;
   try{jadeGabFond();}catch(e){}finally{GAR.go=g9;CHAUFFE_R.fait=f9;}
   return GAB_FOND.n!==n9;}
+function ordiVersJade(){ /* le prochain départ va-t-il sur la jade ? (son tirage déjà fait, ou la piste visée) : elle seule a besoin des gabarits */
+  try{if(SF.neuf&&SF.tirage[0])return /^jade/.test(SF.tirage[0].carte);const c=prebDepCible();return !!c&&/^jade/.test(c.t.carte);}catch(e){return true;}}
 function ordiPisteReste(){ /* vrai : la piste du prochain départ peut se bâtir d'avance et n'est pas finie */
   if(!PREB.on||PREB.echecs>=3)return false;
   const c=prebDepCible();if(!c||c.t===PREB.non)return false;
@@ -27693,7 +27718,7 @@ function ordiPiste(now,lim){ /* une tranche de la piste du départ, sans attendr
   try{prebTick(now);}finally{CHAUFFE_R.fait=f9;DENSE.prebFin=b9;}
   return PREB.W!==w9||PREB.img!==i9;}
 function ordiFinit(now,lim){ /* ce qui reste de la chauffe et de la piste du départ, jusqu'à l'échéance `lim`. Rend vrai quand il ne reste rien */
-  const np9=FD.np,cle=function(){return denseCle()+'|'+FD.rejoues+'|'+FD.passes+'|'+FROID.nR;}; /* les rejeux et les lots à froid avancent sans changer denseCle */
+  const np9=FD.np,jd9=ordiVersJade(),cle=function(){return denseCle()+'|'+FD.rejoues+'|'+FD.passes+'|'+FROID.nR;}; /* les rejeux et les lots à froid avancent sans changer denseCle */
   chauffeGrace();CHO.dense=true;FD.np=12; /* (denseMoteur) un palier de moteur est compilé, jamais dessiné : il n'attend pas la liaison du précédent · l'écran est couvert : 12 programmes neufs par lot au lieu d'un (FD.np) */
   try{
     while(performance.now()<lim){
@@ -27702,7 +27727,7 @@ function ordiFinit(now,lim){ /* ce qui reste de la chauffe et de la piste du dé
         const a=cle();engChauffe();
         if(cle()!==a)continue;}
       /* la chauffe est finie, ou elle attend la puce : du calcul pur pendant ce temps */
-      if(ordiGabarit())continue;
+      if(jd9&&ordiGabarit())continue; /* ailleurs, le voile n'attend pas le catalogue de la jade : il se taille au menu, comme avant */
       if(ordiPisteReste()){if(ordiPiste(now,lim))continue;}
       else if(chaud)return true;
       if(!LIER.att.length||!lierPret())break;} /* rien n'avance, ou la carte lie encore : l'image suivante. MESURÉ : attendre ici en boucle prenait 2,7 s de processeur sous le film, volées à la compilation */
@@ -27832,7 +27857,7 @@ function voileFige(){ /* (desktop-banc.js, une fois) un tour toutes les 400 ms t
   document.addEventListener('cc:revele',voileRend,{once:true});B.it=setInterval(pas,400);pas();}
 window.dbgChargeOrdi=function(){const D=CHO.D;return {depart:{on:CHO.depart,n:D.n,images:D.img,ms:Math.round(D.ms),duree:D.duree,sortie:D.sortie},pompe:{on:CHO.pompe,tranches:CHO.P.n,ms:Math.round(CHO.P.ms),duree:Math.round((CHO.P.tFin||performance.now())-CHO.P.t0),sortie:CHO.P.sortie},
   tenue:Object.assign({on:CHO.tenu},CHO.T),son:Object.assign({on:CHO.son},CHO.S),toiles:{on:CHO.toiles,n:CHO.C.n,pireTerre:Math.round(CHO.C.terre),pireLune:Math.round(CHO.C.lune)},vif:{on:CHO.vif,n:CHO.V.n,sortie:CHO.V.sortie},fige:{on:CHO.fige,n:CHO.B.n,ms:Math.round(CHO.B.ms),reste:CHO.B.l.length,fin:CHO.B.fin},
-  ciel:{on:CIELP.on,etat:CIELP.etat,lance:Math.round(CIELP.tL),pret:Math.round(CIELP.tP),coupes:CIELP.coupes},carte:{on:CHO.carte,barrieres:CHO.K.n,ms:Math.round(CHO.K.ms),pire:Math.round(CHO.K.pire),calcul:Math.round(CHO.K.calcul),refus:CHO.K.refus}};};
+  ciel:{on:CIELP.on,etat:CIELP.etat,lance:Math.round(CIELP.tL),pret:Math.round(CIELP.tP),coupes:CIELP.coupes},carte:{on:CHO.carte,barrieres:CHO.K.n,ms:Math.round(CHO.K.ms),pire:Math.round(CHO.K.pire),calcul:Math.round(CHO.K.calcul),refus:CHO.K.refus},toiles2d:window.__ccToiles2d||null};};
 /* ===== LE BRUIT GLSL ET LE PALIER, PARTAGÉS (2026-11-10, Sacha : « retire la map forêt du code de main et de ios ») =====
    Ces deux outils naquirent avec la forêt (foret-decor.js, foret-construction.js) mais le glacier (glacier-route.js, glacier-embelli.js) et les grottes
    (grottes-2.js, grottes-embellies.js) s'en servent aussi : ils restent ici quand la forêt quitte main (elle vit sur la branche foret-sauvee-2026-11-10).
@@ -64601,13 +64626,14 @@ function cielPleinPret(){ /* est-il lié ? Une question sans attente, cinq fois 
   const t=performance.now();if(t-X.tQ<200||t<X.retard)return false;X.tQ=t;let ok=true;
   try{ok=renderer.getContext().getProgramParameter(X.p.program,LIER.X.COMPLETION_STATUS_KHR);}catch(e){}
   if(ok===false)return false;
-  X.etat=2;X.tP=t;X.p.__ccAtt=0;return true;}
-function cielPleinSuit(){ /* au menu, une fois lié : son 1er dessin, hors écran (la puce y fabrique son état), pas dans le fondu qui le demandera */
-  const X=CIELP;if(window.__introCouvre||!cielPleinPret())return;
-  clearInterval(X.it);X.it=0;try{if(window.__ccNote)window.__ccNote('ciel','complet lié en '+(Math.round((X.tP-X.tL)/100)/10)+' s, prêt à '+(Math.round(X.tP/100)/10)+' s · '+X.coupes+' images sans lui');}catch(e){}
-  if(started&&!gameOver)return;
+  X.etat=2;X.tP=t;X.p.__ccAtt=0;cielPleinDessin();return true;}
+function cielPleinDessin(){ /* dès qu'il est lié, AVANT que la vraie scène ne le dessine : son 1er dessin, hors écran, dans la même sorte de scène qu'à son lancement (la puce y fabrique son état). MESURÉ (2026-12-25) : dessiné d'abord
+  par la vraie scène, three le croyait à refaire (le nombre de lumières est dans sa clé, même s'il ne les lit pas) — 22 s, le fil bloqué, dans le garage. Une fois dessiné ainsi, il ne se refait plus */
   const b=cielCible(8,8,true),cible=renderer.getRenderTarget(),sc=new THREE.Scene(),me=new THREE.Mesh(skyDome.geometry,skyDome.userData.ciel.plein);me.frustumCulled=false;sc.add(me);
-  try{renderer.setRenderTarget(b);renderer.render(sc,camera);}catch(e){console.warn('cielPleinSuit',e);}finally{renderer.setRenderTarget(cible);b.dispose();}}
+  try{renderer.setRenderTarget(b);renderer.render(sc,camera);}catch(e){console.warn('cielPleinDessin',e);}finally{renderer.setRenderTarget(cible);b.dispose();}}
+function cielPleinSuit(){ /* au menu : est-il lié ? (cielPleinPret le dessine alors une fois hors écran), pas dans le fondu qui le demandera */
+  const X=CIELP;if(window.__introCouvre||!cielPleinPret())return;
+  clearInterval(X.it);X.it=0;try{if(window.__ccNote)window.__ccNote('ciel','complet lié en '+(Math.round((X.tP-X.tL)/100)/10)+' s, prêt à '+(Math.round(X.tP/100)/10)+' s · '+X.coupes+' images sans lui');}catch(e){}}
 function cielListe(q){ /* les matières de la chauffe : 0 les passes lisses, 1 les passes nettes */
   if(!CIELP.on)return q?['netN','netV','plein','cy','jd','jdN']:['basN','basV','jdB'];
   const t=JADE_CIEL_F<1;return q?(t?['netV','cy','jd','jdN']:['netV','cy','jd']):(t?['basN','basV','jdB']:['basN','basV']);}

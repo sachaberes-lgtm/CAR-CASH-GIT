@@ -102,13 +102,14 @@ function cielPleinPret(){ /* est-il lié ? Une question sans attente, cinq fois 
   const t=performance.now();if(t-X.tQ<200||t<X.retard)return false;X.tQ=t;let ok=true;
   try{ok=renderer.getContext().getProgramParameter(X.p.program,LIER.X.COMPLETION_STATUS_KHR);}catch(e){}
   if(ok===false)return false;
-  X.etat=2;X.tP=t;X.p.__ccAtt=0;return true;}
-function cielPleinSuit(){ /* au menu, une fois lié : son 1er dessin, hors écran (la puce y fabrique son état), pas dans le fondu qui le demandera */
-  const X=CIELP;if(window.__introCouvre||!cielPleinPret())return;
-  clearInterval(X.it);X.it=0;try{if(window.__ccNote)window.__ccNote('ciel','complet lié en '+(Math.round((X.tP-X.tL)/100)/10)+' s, prêt à '+(Math.round(X.tP/100)/10)+' s · '+X.coupes+' images sans lui');}catch(e){}
-  if(started&&!gameOver)return;
+  X.etat=2;X.tP=t;X.p.__ccAtt=0;cielPleinDessin();return true;}
+function cielPleinDessin(){ /* dès qu'il est lié, AVANT que la vraie scène ne le dessine : son 1er dessin, hors écran, dans la même sorte de scène qu'à son lancement (la puce y fabrique son état). MESURÉ (2026-12-25) : dessiné d'abord
+  par la vraie scène, three le croyait à refaire (le nombre de lumières est dans sa clé, même s'il ne les lit pas) — 22 s, le fil bloqué, dans le garage. Une fois dessiné ainsi, il ne se refait plus */
   const b=cielCible(8,8,true),cible=renderer.getRenderTarget(),sc=new THREE.Scene(),me=new THREE.Mesh(skyDome.geometry,skyDome.userData.ciel.plein);me.frustumCulled=false;sc.add(me);
-  try{renderer.setRenderTarget(b);renderer.render(sc,camera);}catch(e){console.warn('cielPleinSuit',e);}finally{renderer.setRenderTarget(cible);b.dispose();}}
+  try{renderer.setRenderTarget(b);renderer.render(sc,camera);}catch(e){console.warn('cielPleinDessin',e);}finally{renderer.setRenderTarget(cible);b.dispose();}}
+function cielPleinSuit(){ /* au menu : est-il lié ? (cielPleinPret le dessine alors une fois hors écran), pas dans le fondu qui le demandera */
+  const X=CIELP;if(window.__introCouvre||!cielPleinPret())return;
+  clearInterval(X.it);X.it=0;try{if(window.__ccNote)window.__ccNote('ciel','complet lié en '+(Math.round((X.tP-X.tL)/100)/10)+' s, prêt à '+(Math.round(X.tP/100)/10)+' s · '+X.coupes+' images sans lui');}catch(e){}}
 function cielListe(q){ /* les matières de la chauffe : 0 les passes lisses, 1 les passes nettes */
   if(!CIELP.on)return q?['netN','netV','plein','cy','jd','jdN']:['basN','basV','jdB'];
   const t=JADE_CIEL_F<1;return q?(t?['netV','cy','jd','jdN']:['netV','cy','jd']):(t?['basN','basV','jdB']:['basN','basV']);}

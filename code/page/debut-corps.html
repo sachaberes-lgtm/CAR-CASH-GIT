@@ -56,6 +56,24 @@ if(window.CC_COLONNE&&!/[?&]cadre=ancien\b/.test(location.search)){try{if(window
 function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('16px "Press Start 2P"')||!F.check('16px "CC Symboles"','\u2605')))Promise.all([F.load('16px "Press Start 2P"'),F.load('16px "CC Symboles"','\u2605')]).then(f).catch(function(){});}catch(e){}}
 </script>
 <script>
+/* ===== LES TOILES DU CHARGEMENT SE PEIGNENT AU PROCESSEUR (2026-12-25, finale ordinateur : « chargement fluide, aucun lag ») =====
+   MESURÉ (trace de la carte graphique, 1re visite, FirePro W4100) : sous le serpent, Chrome fait peindre à la carte les centaines de petites toiles 2D où le jeu fabrique ses
+   textures (planètes, nuages, billets, vignettes, plaques), chacune avec ses programmes à compiler. La même carte doit au même moment lier les programmes de la scène : elle prenait
+   du retard, et le film attendait son plafond de 20 s.
+   Ici, sur l'ORDINATEUR et jusqu'à l'ouverture du menu, une toile 2D demandée sans option, hors de la page et de 2,25 Mpx au plus est peinte par le processeur
+   (willReadFrequently : le réglage standard qui le demande au navigateur). Mêmes tailles, mêmes dessins : seul le peintre change. Une toile DANS la page (le film, le HUD) ne change pas.
+   Le téléphone n'est pas concerné (html.pcClavier, posé par page/tete.html). `?sans=toiles2d` : comme avant. Relevé : window.__ccToiles2d, et dbgChargeOrdi().toiles2d */
+(function TOILES_2D(){try{
+  if(!document.documentElement.classList.contains('pcClavier')||/[?&]sans=([^&]*,)?(toiles2d|chargeordi)(,|&|$)/.test(location.search))return;
+  const P=HTMLCanvasElement.prototype,g=P.getContext,C=window.__ccToiles2d={n:0,laisse:0,fin:0};
+  function f(k,o){
+    if(k==='2d'&&o===undefined&&!C.fin){if(!this.isConnected&&this.width*this.height<=2250000){C.n++;return g.call(this,k,{willReadFrequently:true});}C.laisse++;}
+    return g.apply(this,arguments);}
+  P.getContext=f;
+  document.addEventListener('cc:revele',function(){C.fin=Math.round(performance.now());if(P.getContext===f)P.getContext=g;},{once:true});
+}catch(e){}})();
+</script>
+<script>
 (function(){
   var vu=false;
   function esc(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
