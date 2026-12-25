@@ -156,6 +156,26 @@ html:not(.sans-ecrserq) #serieW.plein .swHero.futur .swPh img.n:not([src])~.swQ{
 /* ===== 320 DE LARGE (25/12/2026, Sacha : « aucun texte coupé, superposé, hors de l'écran, ni bouton trop petit ou caché ») =====
    L'iPhone SE 1re génération, et TOUT iPhone SE ou mini réglé en « Zoom d'affichage » ; 375 × 553, c'est aussi un SE dans Safari, barres sorties. Jamais photographiés jusqu'ici :
    trouvés par outils/banc-ecrans/tri.cjs. Rien ne change au-dessus de 640 px de haut (ni de 340 px de large pour les largeurs). */
+/* 23. L'INVENTAIRE, ONGLET FIGURES (ecrpetinv) — RETOUR et JOUER étaient poussés sous l'écran (la grille gardait 110 px au moins sous le sélecteur) : on ne pouvait plus sortir de l'inventaire
+   que par un autre onglet. La grille prend la place qui reste, et comme couché l'intertitre « INVENTAIRE » s'efface (l'onglet le dit déjà). */
+@media (orientation:portrait) and (max-height:640px){
+  html:not(.sans-ecrpetinv) body #garage.atelierInv:not(.menu):not(.vitrine) #gStrip.gModeInv{min-height:60px}
+  html:not(.sans-ecrpetinv) body #garage.atelierInv.figTab:not(.menu):not(.vitrine) #gRar{display:none!important}
+}
+@media (orientation:portrait) and (max-width:340px){ /* et, en français, JOUER touchait le bord gauche de son lingot (inventaire et boutique) */
+  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage:is(.atelierInv,.shopRet):not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer .lg{font-size:var(--f5)!important;letter-spacing:0!important}
+  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage:is(.atelierInv,.shopRet):not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer .mChev{margin-left:4px!important}
+  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage:is(.atelierInv,.shopRet):not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer{gap:0!important;padding-left:4px!important;padding-right:4px!important}
+}
+/* 24. LA FENÊTRE D'ACHAT (ecrpetach) — ANNULER était sous le bord, il fallait faire défiler pour le trouver : les deux touches côte à côte, comme couché */
+@media (orientation:portrait) and (max-height:640px){
+  html:not(.sans-ecrpetach) #shPop .spCarte{gap:8px;padding:14px 16px 14px}
+  html:not(.sans-ecrpetach) #shPop .spBtns{flex-direction:row;gap:12px;margin-top:4px}
+  html:not(.sans-ecrpetach) #shPop .spBtns .spNon{order:-1;flex:0 0 auto;width:auto;min-height:52px;padding:0 12px}
+  html:not(.sans-ecrpetach) #shPop .spBtns .spOui{flex:1 1 0;width:auto;min-width:0;min-height:52px}
+  html:not(.sans-ecrpetach) #shPop .spNote{min-height:0}
+}
+@media (orientation:portrait) and (max-width:340px) and (max-height:640px){html:not(.sans-ecrpetach) #shPop .spBtns .spOui .pxi{display:none}} /* ACHETER et son caddie faisaient 124 px pour 117 : le mot seul */
 /* 25. L'ENTRÉE DU SURVIVANT (ecrpetsur) — « SURVIVANT » passait sous la touche « i », la prime sortait de sa carte (« €50,0 »), le blason S était tranché, et JOUER, plus large que
    l'écran, ne montrait que 18 px de haut. Tout tient dans la largeur, et JOUER reste en bas de l'écran quand la page est plus haute que lui. */
 @media (orientation:portrait) and (max-width:340px){
