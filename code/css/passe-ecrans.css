@@ -229,6 +229,11 @@ html:not(.sans-ecrpied) #serieW .swPied b{white-space:nowrap}
   html:not(.sans-ecrpetmort) body #mob #mDead.m5 .m6Aura>.m6Graphe{min-height:28px}
   html:not(.sans-ecrpetmort) body #mob #mDead.m5 #mObj{margin-top:8px!important;gap:6px!important}
 }
+/* 29. L'AUTO-ÉCOLE À 320 PX (ecrpetecole) — les six tuiles de l'accueil faisaient 316 px : la première touchait le bord et son numéro en sortait */
+@media (max-width:340px){
+  html:not(.sans-ecrpetecole) #ecole .e3ATu{gap:6px}
+  html:not(.sans-ecrpetecole) #ecole .e3At{width:42px;height:42px}
+}
 /* 30. MISSIONS À 320 PX, EN FRANÇAIS (ecrpetmis) — JOUER (5 lettres à 20 px, 115 px) et ses chevrons touchaient les deux bords du lingot ; 16 px, la taille d'en dessous de la police */
 @media (orientation:portrait) and (max-width:340px){html:not(.sans-ecrpetmis) #gMis #gmBas .gmJouer.gmJouer{font-size:var(--f5);letter-spacing:2px}}
 </style>

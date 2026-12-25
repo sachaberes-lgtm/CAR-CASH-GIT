@@ -67,7 +67,7 @@ const TUTO_RATES={
 function tutoTouche(){return document.body.classList.contains('touch')&&!PC_CLAVIER;} /* (2026-11-16) la vraie version PC : les consignes au clavier — au doigt (téléphone) ou au clavier */
 function tutoMarque(s){ /* « *mot* » → surligné, « [touche] » → une touche ; le reste est échappé */
   return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];})
-    .replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\[([^\]]+)\]/g,function(m,k){return '<kbd>'+TR(k)+'</kbd>';}).replace(/ ([!?:;])/g,'&nbsp;$1');} /* (2026-11-09, chasse) l'espace avant ! ? : ; ne se coupe plus */
+    .replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\[([^\]]+)\]/g,function(m,k){return '<kbd>'+TR(k)+'</kbd>';}).replace(/ ([!?:;])/g,'&nbsp;$1').replace(/ = /g,'&nbsp;=&nbsp;');} /* (2026-11-09, chasse) l'espace avant ! ? : ; ne se coupe plus ; (25/12/2026) « Doré = parfait ! » non plus (« GOLD » finissait une ligne, « = PERFECT! » en commençait une autre) */
 function tutoTxt(E){return tutoTouche()&&E.geste==='glisse'&&typeof TCTL!=='undefined'&&TCTL.pad?'Appuie sur la flèche *gauche*, puis la *droite*':(tutoTouche()||!E.dk?E.d:E.dk);} /* (2026-11-12, S-02) COMMANDES = FLÈCHES : la consigne ne demande plus un glissé du pouce */
 /* ---------- LES PIXELS : une grille de caractères → un SVG net (une ligne de même couleur = un seul rectangle) ---------- */
 /* (2026-11-22, finitions, Sacha : « des pouces en pixels », « magnifique ») LA PEAU DU POUCE : cinq tons chauds pour le volume (o le contour d'encre, d l'ombre profonde, s l'ombre,
