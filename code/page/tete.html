@@ -238,14 +238,14 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
 </script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) LES DEUX POLICES AUSSI : posées sans condition en tête de page, elles étaient préchargées par la page-cadre de l'ordi, qui ne dessine aucun texte (FontFace « unloaded » dans son document) ; Chrome et Firefox écrivaient deux « preloaded but not used » en console à chaque visite. Le jeu (l'iframe, l'app, le téléphone) les précharge toujours, au même endroit que three.js. */ /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
 <script>
 /* ===== LE SCRIPT DISPARU (25/12/2026, vu sur le site : un téléphone ouvrait la page pendant une publication, jeu.<empreinte>.js venait d'être remplacé, 404, et le jeu restait sur l'écran de chargement) =====
-   Un script SANS LEQUEL le jeu ne démarre pas (three.js, figures.js, jeu.*.js) n'arrive pas : la page se relit UNE fois toute seule (la page elle-même est toujours revalidée : la relecture reçoit la
+   Un script SANS LEQUEL le jeu ne démarre pas (three.js, jeu.*.js ; pas figures.js : sans lui le jeu démarre, le message cacherait un jeu qui marche) n'arrive pas : la page se relit UNE fois toute seule (la page elle-même est toujours revalidée : la relecture reçoit la
    nouvelle version et le nouveau nom), après avoir écrasé la 404 que vercel.json fait garder un an au navigateur (`cache:'reload'`, comme RELANCER). Si le script manque encore, il est redemandé : arrivé
    (la 404 gardée venait de la relecture elle-même : mesuré au banc), une dernière relecture ; sinon l'écran « a calé » le dit tout de suite, avec RELANCER. Hors ligne, il vient sans relecture inutile, et
    le retour du réseau relance. La garde contre la boucle est dans sessionStorage (10 min, effacée quand le jeu tourne) ; sans sessionStorage : pas de relecture, le message. Rien dans l'app (ses scripts sont dans l'app) ni dans la page-cadre de l'ordinateur (le jeu est dans son
    iframe, qui se répare elle-même). `?sans=scriptrate` : comme avant (8 s d'attente, puis « n'a jamais démarré »). */
 (function(){
   if(/[?&]sans=[^&]*scriptrate/.test(location.search))return;
-  var CLE='ccScriptRate',VITAL=/(^|\/)(jeu\.[0-9a-f]+|three\.min|figures)\.js(\?|$)/,pris=false;
+  var CLE='ccScriptRate',VITAL=/(^|\/)(jeu\.[0-9a-f]+|three\.min)\.js(\?|$)/,pris=false;
   function relit(){try{location.reload();}catch(_){}}
   function sonde(u,suite){ /* redemande le fichier SANS le cache et le range : suite(arrivé ?). 4 s pour répondre, puis 40 s pour arriver en entier */
     var f=0,m,g=function(ok){if(f)return;f=1;clearTimeout(m);suite(ok);};m=setTimeout(function(){g(false);},4000);
