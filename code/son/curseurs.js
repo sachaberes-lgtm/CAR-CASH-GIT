@@ -293,6 +293,10 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Tab'&&started&&!ga
 addEventListener('keyup',e=>{if((e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight')&&keys[e.code])veqDoigt(false);keys[e.code]=false;});
 addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight'))veqDoigt(true);},true); // (2026-10-14) LE TONNEAU : le double-tap NITRO au clavier (en capture : avant le gestionnaire du jeu)
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;try{document.querySelectorAll('#tNitro.on,#tLeft.on,#tRight.on').forEach(e=>e.classList.remove('on'));}catch(e){}}); // alt-tab : aucune touche ne reste coincée — (passe qualité) ni ENFONCÉE à l'écran (l'éclair restait appuyé)
+/* (25/12/2026, équipe ordinateur) LA TOUCHE ⌘ DU MAC : tant qu'elle est tenue, macOS ne livre plus aucun relâcher. Elle touche ESPACE (la NITRO) : frôlée en plein virage, la flèche lâchée pendant ce temps
+   restait enfoncée et la caisse tournait seule jusqu'à la prochaine frappe. Au relâcher de ⌘, tout ce qui passait pour tenu reçoit son relâcher (volant, NITRO, figures : les mêmes écouteurs). `?sans=cmdmac` = avant */
+if(!/[?&]sans=[^&]*cmdmac/.test(location.search))addEventListener('keyup',e=>{if(e.key!=='Meta'&&!/^(Meta|OS)/.test(e.code))return;
+  for(const k in keys)if(keys[k]&&k)document.dispatchEvent(new KeyboardEvent('keyup',{code:k,bubbles:true}));});
 /* LA CAISSE PLUS LOURDE (2026-10-15, Sacha : « augmente la gravité pour la voiture, c'est dérangeant : quand on fait une figure sur la
    route la voiture ne se pose pas — applique-le à la physique globale ») — GRAV_K est LE bouton de la gravité, et il n'y en a qu'un :
    FALL_G le porte, donc TOUT ce qui le lit suit d'un bloc (la chute, le vol plané à la nitro qui en reprend 60-75 %, le viseur, la durée
