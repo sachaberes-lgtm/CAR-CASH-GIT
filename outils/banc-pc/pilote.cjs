@@ -73,7 +73,7 @@ const SUITE = `
   if(M.r===0)POSTE.k0=Math.max(5,POSTE.k0);
   if(POSTE.k0>0)qlPose(POSTE.k0);H.poses=0;H.gene=0;
   let _pn=0;if(H.trace){const d9=pcDescend,m9=pcMonte,a1=function(x){return Math.round(x*10)/10;},l9=function(q,now,C,S){H.trace(a1((now-PCP.t0)/1000)+' s '+q+' cpu '+a1(C.cpu)+' carte '+a1(C.gpu)+(S?' · moy '+a1(S.moy)+' méd '+a1(S.med)+' écart '+a1(S.ecart)+' tard '+a1(S.tard*100)+' % n '+S.n+' en retard depuis '+a1((now-PCP.retT)/1000):'')+' · cran '+QL.k+' à '+a1(pcBase()));};
-    pcDescend=function(now,C,S,j){l9('EN RETARD',now,C,S);return d9(now,C,S,j);};pcMonte=function(now,C){l9('marge ?',now,C);return m9(now,C);};}
+    pcDescend=function(now,C,S,j,g){l9(g?'UN PEU EN RETARD':'EN RETARD',now,C,S);return d9(now,C,S,j,g);};pcMonte=function(now,C){l9('marge ?',now,C);return m9(now,C);};}
   /* une image d'écran : rend false si le jeu la saute ; travail(k) fait avancer l'horloge du travail du processeur */
   function image(now,travail){
     if(CAD.ok&&cadSaute(now))return false;
@@ -178,6 +178,7 @@ const MACHINES = [
   ['processeur ET carte lents (18 et 30 ms)', { cpu: 18, gpu: { g: 11.5, c: .55 }, banc: 10, duree: 120 }, B => B.jouable <= 4 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 28],
   ['carte modeste, la page se compose sur la même carte (4 ms que le chronomètre ne compte pas)', { cpu: 5, m: 11.5, gpu: { g: 13.5, c: .6 }, duree: 180, gene: (t, r) => ({ autre: 3.5 + r() }) }, B => B.jouable <= 6 && B.ch <= 2 && B.vvR === 0 && B.ipsFin >= 55], /* MESURÉ le 25/12 sur la FirePro W4100 : « carte 17+4 ms », puis une remontée pour rien à 8 s */
   ['Jade sur une carte modeste : le départ de la route est léger, la suite pèse moitié plus', { cpu: 6, m: 11.5, gpu: { g: 11.5, c: .6 }, carte: 'jade', poids: { jade: 2.4 }, duree: 150, gene: (t, r) => ({ autre: 2 + r(), gpuX: t < 9 ? .68 : 1 + .06 * Math.sin(t / 6) }) }, B => B.ch <= 3 && B.vvR === 0 && B.ipsFin >= 28], /* MESURÉ le 25/12 sur la FirePro W4100 : 91 % → 100 % à 3 s, défait à 8 s */
+  ['canyon sur une carte modeste : 15 ms d\'image et 6 de page, jamais un « autre programme »', { cpu: 5, m: 11.5, gpu: { g: 11.2, c: .6 }, carte: 'canyon', poids: { canyon: 1.3 }, duree: 180, gene: (t, r) => ({ autre: 5 + 2 * r() }) }, B => B.jouable <= 7 && B.ch <= 3 && B.vvR === 0 && B.vvC === 0 && B.ipsFin >= 28], /* MESURÉ le 25/12 sur la FirePro W4100 : la cadence prise à 9,7 s seulement, 60 essayé à 18 s, défait à 20,6 s */
   ['carte lente, partagée avec un autre programme (+10 ms, toujours)', { cpu: 5, gpu: { g: 9.6, c: .55 }, duree: 180, gene: (t, r) => ({ autre: 6 + 8 * r() }) }, B => B.mauvaises <= 6 && B.ch <= 6 && B.vvR <= 1 && B.ipsFin >= 28], /* les pixels ne remontent pas pour un gêneur ; 60 s'essaie à 12 s, puis 1, 2, 4 minutes plus tard */
   ['carte lente, un autre programme les 30 premières secondes', { cpu: 5, gpu: { g: 9.6, c: .55 }, duree: 180, gene: (t, r) => (t < 30 ? { autre: 10 + 12 * r() } : {}) }, B => B.mauvaises <= 6 && B.ch <= 6 && B.vvR <= 1 && B.ipsFin >= 55], /* le gêneur parti, 60 revient */
   ['carte rapide (9 ms), un autre programme dans son chronomètre 25 s', { cpu: 5, gpu: { g: 3.4, c: .7 }, duree: 150, dansChrono: true, gene: (t, r) => (t > 20 && t < 45 ? { autre: 10 + 16 * r() } : {}) }, (B, R) => B.ch <= 5 && B.vvR <= 1 && B.ipsFin >= 55 && R.J.mpx() >= 1.6],
