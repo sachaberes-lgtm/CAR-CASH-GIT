@@ -28,6 +28,7 @@ if(mal.length){console.error('refuse : '+mal.join(' ; '));process.exit(1);}
 EOF
 VU=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$FILM/$NOM.mp4"); [ "$VU" = "$IMAGES" ] || { echo "refuse : $VU images dans le film"; exit 1; }
 [ "${JUSQUA:-9}" -lt 2 ] && exit 0
+source "$ICI/garde.sh"; attendre_capture; surveiller_place
 : "${DEPOT_VIDEO:?DEPOT_VIDEO manquant}"; VP=$DEPOT_VIDEO/ml/ecurie/portfolio/video-portfolio
 panneau() { if [ "$PANNEAU" = reseau-panneau.js ]; then cp "$DECISIONS" "$T/reseau.json"; else cp "$DECISIONS" "$T/expert-decisions.json.gz"; fi; cp "$FILM/sons.json" "$T/sons.json"; DE=$DE DUREE=$DUREE nice -n 15 node "$ICI/../$PANNEAU" --donnees "$T" --sortie "$T/panneau.mp4" --coeurs 2 > "$T/panneau.log" 2>&1; }
 son() {
@@ -50,4 +51,4 @@ echo "== 4. assemblage"
 nice -n 15 ffmpeg -nostdin -v error -y -i "$T/panneau.mp4" -i "$FILM/$NOM.mp4" -i "$T/maitre-complet.wav" -filter_complex \
  "[0:v]split[p][q];[q]crop=960:92:0:0[b];[p][1:v]overlay=0:0:shortest=1[a];[a][b]overlay=0:0,format=yuv420p[v]" -map "[v]" -map 2:a -c:v libx264 -preset slow -crf 16 -threads 4 \
  -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 320k -movflags +faststart -t "$DUREE" "$T/fini.mp4"
-mv "$T/fini.mp4" "$SORTIE"; ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames:format=duration,size -of compact "$SORTIE"
+mv "$T/fini.mp4" "$SORTIE"; ranger_travail; echo "place : $(libres) Mio libres"; ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames:format=duration,size -of compact "$SORTIE"
