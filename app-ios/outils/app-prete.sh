@@ -24,7 +24,8 @@ cd "$ICI"
 npm run sync >/dev/null
 cd ios/App
 LOG="$DD/xcodebuild-pret.log"; mkdir -p "$DD"
-xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination generic/platform=iOS -derivedDataPath "$DD" \
+# (25/12/2026) les bibliothèques natives restent aux versions de Package.resolved : le 25/12 une construction avait pris toute seule webview-native-ui 1.3.0 (demandée « from 1.0.10 » par le module AdMob), sortie la veille
+xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination generic/platform=iOS -onlyUsePackageVersionsFromResolvedFile -derivedDataPath "$DD" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PRODUCT_BUNDLE_IDENTIFIER="$BID" build > "$LOG" 2>&1 || { tail -30 "$LOG"; echo "✗ xcodebuild (journal : $LOG)" >&2; exit 1; }
 APP="$DD/Build/Products/Release-iphoneos/App.app"
 [ -d "$APP" ] || { echo "✗ pas d'App.app dans $DD" >&2; exit 1; }

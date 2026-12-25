@@ -4,7 +4,9 @@
    l'auto-école. Les seuils sont dans `SEC_K` ; l'état de la partie dans `SEC` (remis à zéro par `resetGame`). Console : `dbgSec()`.
    1 PRISME — six figures nommées dans UN vol, posé proprement (`secPose` : `chain` ≥ 6, pose non ratée).
    2 FANTÔME — deux minutes de course sans toucher un bord (le rase-bord, la sortie par le bord, un bump sur la tranche, la lèvre : `secBord`).
-   3 OR ROSE — une pose DIVINE à plus de 900 km/h.
+   3 OR ROSE — une pose PARFAITE à plus de 900 km/h. (24/12/2026, session gameplay, avec l'accord de la session principale) avant : DIVINE. Ce grade ne se donnait que pendant le décollage au
+     double-tap (`fever`), retiré à la demande de Sacha le 25/09/2026 : la peinture était impossible à gagner, et avec elle COLLECTE TOUTES LES COULEURS et TOUS LES OBJETS DU JEU.
+     Mesuré (banc Node) : toutes les voitures roulent à la même vitesse ; nitro tenue, 970 km/h au palier 13 du moteur, 1 400 au palier 16. Qui a déjà la peinture la garde.
    4 ÉCLAIR — 1 500 km/h affichés.
    5 NACRE — cinq poses PARFAIT (ou DIVINES) d'affilée (une vraie pose, > 0,7 s de vol ; une pose ordinaire remet à zéro).
    6 ORAGE — MER DE NUAGES · ORAGE : 3 km d'affilée sans allumer la nitro.
@@ -30,10 +32,11 @@ function secTick(dt,kmh){ // chaque image de course (après la vitesse affichée
 function secBord(){SEC.bordT=0;} // le bord touché (sortie par le côté, bump, lèvre)
 function secPose(g,ratee,vol,kmh){ // au verdict d'une pose : g = 1,5 PARFAIT · 2 DIVIN
   if(!ratee&&chain>=SEC_K.prisme)secGagne('prisme');
-  if(!ratee&&g>=2&&kmh>SEC_K.orrose)secGagne('orrose');
+  if(!ratee&&g>=1.5&&kmh>SEC_K.orrose)secGagne('orrose');
   if(vol>.7){if(!ratee&&g>=1.5){SEC.parf++;if(SEC.parf>=SEC_K.nacre)secGagne('nacre');}else SEC.parf=0;}
 }
-function secFig(){const k=secCarte();if(k.c==='ville'){SEC.villeFig++;if(SEC.villeFig>=SEC_K.lampadaire)secGagne('lampadaire');}} // une figure (addTrick)
+function secVille(c){return c==='ville'||c==='crypto';} /* (24/12/2026) CRYPTO CITY de jour (ordinateur) est la même ville : LAMPADAIRE et FRÔLE LES TOURS n'y comptaient rien */
+function secFig(){const k=secCarte();if(secVille(k.c)){SEC.villeFig++;if(SEC.villeFig>=SEC_K.lampadaire)secGagne('lampadaire');}} // une figure (addTrick)
 function secPorte(){ /* (2026-10-22) LUNAIRE : dix niveaux dans l'espace (m2Niveau) — l'ancien « 3e portail » n'ouvre plus rien ; */ /* un portail franchi (après le compte, une fois par portail : portailPasse le garde par PORTV.paye) */
   /* (2026-11-18, Sacha : « LE COMBI se débloque après avoir passé 10 niveaux dans les nuages ») UN NIVEAU DES NUAGES PASSÉ = son portail franchi : LVL.cur est encore le niveau
      qu'on quitte (la piste neuve se bâtit après, portPasseNiveau). Compté à vie dans `m2.c.sc.nuages_passes` (gardé par SAVE.san : clés a-z0-9_), hors auto-école, parc et balade (m2Ok). */
@@ -77,7 +80,7 @@ function m2Chat(){for(let i=0;i<CARS.length;i++)if(CARS[i]&&CARS[i].shape==='pop
    couleurs SECRÈTES de la palette aussi (elles se gagnent par leur mission secrète) */
 /* (M2_RECO, le cache de m2Reco, est déclarée plus haut, à côté de M2K : voir là) */
 function m2Reco(){if(M2_RECO)return M2_RECO;const R={car:{},hab:{}};for(const m of M2){const r=m.r||{};if(r.car)R.car[r.car]=m.id;if(r.cat)R.hab[r.cat+':'+r.id]=m.id;}return (M2_RECO=R);}
-function m2HabReco(cat,d){return !!(m2Reco().hab[cat+':'+d.id]||(cat==='peinture'&&(d.sec||d.serie)));} /* (2026-10-20) les peintures de la SÉRIE se gagnent au 7e jour : hors des « toutes » */
+function m2HabReco(cat,d){return !!(m2Reco().hab[cat+':'+d.id]||(cat==='peinture'&&(d.sec||d.serie||(d.def&&d.def.k==='serie'))));} /* (24/12/2026) `d.serie` n'est plus écrit depuis le nuancier v3 (la série est dans `d.def.k`) : les 4 peintures de la série, tirées au hasard un jour sur sept, étaient revenues dans COLLECTE TOUTES LES COULEURS */ /* (2026-10-20) les peintures de la SÉRIE se gagnent au 7e jour : hors des « toutes » */
 /* LA COLLECTION : n = possédés (tout compte), tot/nT = le lot « toutes » (sans les objets de mission) et ce qu'on en a */
 function m2Col(cat){const R=m2Reco();let n=0,tot=0,nT=0;
   /* (2026-11-05, Opus : jury ECO-05) le lot « toutes » (LE TRÔNE CENTRAL, colall, toutall) ne compte plus ce qui se paie en € (impossible tant que StoreKit
@@ -249,7 +252,7 @@ function m2Dispo(m){if(!M2DISPO)return true;const r=(m&&m.r)||{};if(r.vide)retur
 function m2Pret(id){const s=m2Etat(),m=m2Def(id);if(!m||s.ok.indexOf(id)<0||s.pr.indexOf(id)>=0)return false;const r=m.r||{};
   if(r.vide)return false;if(r.car){const i=m2CarIdx(r.car);return i>=0&&!carRetiree(i);}if(r.cat)return !!(COSM[r.cat]||[]).find(function(x){return x.id===r.id;});return true;}
 /* ---- LES BRANCHEMENTS DE LA COURSE ---- */
-function m2Raz(){M2R.lv='';M2R.sonne=false;M2R.ctl=0;M2R.vie=0;M2R.parf=0;M2R.lac=0;M2R.tourV.length=0;M2R.run.length=0;M2R.t=0;M2R.deb=false;M2R.v0=null;M2R.figV=0;M2R.volT=0;M2R.figMax=0;M2R.airPm=0;}
+function m2Raz(){M2R.lv='';M2R.sonne=false;M2R.ctl=0;M2R.vie=0;M2R.parf=0;M2R.lac=0;M2R.tourV.length=0;M2R.tourMax=0;M2R.run.length=0;M2R.t=0;M2R.deb=false;M2R.v0=null;M2R.figV=0;M2R.volT=0;M2R.figMax=0;M2R.airPm=0;}
 function m2Debut(){const s=m2Etat(),c=s.c,j=m2Jour();M2R.deb=true; // la 1re image de la partie qui compte : le jour, l'heure
   if(c.jd!==j){c.jd=j;c.jours=(c.jours|0)+1;SAVE.mark();}
   if(new Date().getHours()===3)m2Flag('nuit3h');
@@ -272,7 +275,7 @@ function m2Tick(dt,kmh){if(!m2Ok()||paused)return;const s=m2Etat(),r=s.r;if(!M2R
   const k=k9.c;if(k&&s.c.cartes.indexOf(k)<0){s.c.cartes.push(k);SAVE.mark();}
   {if(k9.c&&k9.m){const H=s.c.met||(s.c.met={}),L=H[k9.c]||(H[k9.c]=[]);if(L.indexOf(k9.m)<0){L.push(k9.m);SAVE.mark();jbqNote({meteo:k9.c+'/'+k9.m});}}} /* (2026-10-22) les temps joués, map par map (LA STRATOS) */
   if(k==='banquise'&&BANQ.sur>0){s.c.verglasKm=(s.c.verglasKm||0)+kmh*dt/3600;} /* (2026-10-22) les km sur le verglas du glacier (L'ICEBERG) */
-  if(mode==='fall'){if(!JEAU.dans){M2R.volT+=dt;s.c.airS=(s.c.airS||0)+dt;SAVE.mark();}if(k==='nuages'&&M2R.volT>(r.vol||0))r.vol=M2R.volT;if(k==='ville')m2Tours(r);}
+  if(mode==='fall'){if(!JEAU.dans){M2R.volT+=dt;s.c.airS=(s.c.airS||0)+dt;SAVE.mark();}if(k==='nuages'&&M2R.volT>(r.vol||0))r.vol=M2R.volT;if(secVille(k))m2Tours(r);}
   if(k==='banquise'&&BANQ.glisse&&BANQ.sur===2){M2R.lac+=dt;if(M2R.lac>(r.lac||0))r.lac=M2R.lac;}else M2R.lac=0;
   if(k==='jade'&&mode==='drive'&&JADE.root&&NP>1){const d9=pts[0].y-carGroup.position.y;if(d9>(r.prof||0))r.prof=d9;} /* (2026-11-12) L'ABYSSE : la descente depuis le haut de la vallée (la mer de Jade est retirée) */
   try{djTick(dt);}catch(e){} /* (2026-10-20) LE DÉFI DU JOUR (missions/aujourdhui.js) */
@@ -294,7 +297,7 @@ function m2Tours(r){const C=CITY.col;if(!C||!CITY.root)return;const p=carGroup.p
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=C.g.get((ix+a)+','+(iz+b));if(!L)continue;
     for(let j=0;j<L.length;j++){const o=L[j];if(Math.abs(p.y-c[o+1])>c[o+4]/2)continue;
       const ex9=Math.abs(p.x-c[o])-c[o+3]/2,ez9=Math.abs(p.z-c[o+2])-c[o+5]/2,dd=Math.max(ex9,ez9);
-      if(dd>0&&dd<M&&M2R.tourV.indexOf(o)<0&&M2R.tourV.length<32){M2R.tourV.push(o);if(M2R.tourV.length>(r.tours|0))r.tours=M2R.tourV.length;}}}}
+      if(dd>0&&dd<M&&M2R.tourV.indexOf(o)<0&&M2R.tourV.length<32){M2R.tourV.push(o);if(M2R.tourV.length>M2R.tourMax)M2R.tourMax=M2R.tourV.length;if(M2R.tourV.length>(r.tours|0))r.tours=M2R.tourV.length;}}}}
 function m2Fig(id){if(!m2Ok())return;const s=m2Etat(),r=s.r;
   /* UNE FIGURE = une figure à bouton (fig_<id>, pas le bonus fig_combo_) ou le BUMP (Sacha, 15/10 : « bump doit compter comme une figure ») */
   if((/^fig_/.test(id)&&!/^fig_combo_/.test(id))||id==='bump'){M2R.figV++;s.c.figs=(s.c.figs|0)+1;SAVE.mark();if(M2R.figV>M2R.figMax)M2R.figMax=M2R.figV;if(M2R.figV>(r.fig|0))r.fig=M2R.figV;}

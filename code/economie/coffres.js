@@ -169,11 +169,16 @@ const LOT_SPR=[
     '................',
     '................']}];
 function lotSprites(){ /* les huit dessins peints UNE fois (canvas → adresse) ; la feuille <style id="lotSpr"> les pose sur .lotS0 … .lotS7 */
-  if(lotSprites.ok)return;lotSprites.ok=true;let css='';lotSprites.cv=[];
-  LOT_SPR.forEach(function(S,i){const Z=8,cv=document.createElement('canvas');cv.width=cv.height=16*Z;const c=cv.getContext('2d');
+  while(lotSpritesPas()){}}
+/* (25/12/2026) UN DESSIN À LA FOIS : peints tous ensemble au premier ramassage d'une clé, ils prenaient 14 ms en pleine course. engAvance (interface/vignette-moteur.js) en peint un par image au
+   départ ; qui en a besoin avant (lotIco, l'écran des coffres) finit le reste d'un trait, comme avant. Rend vrai tant qu'il en reste. */
+const LOT_PAS={i:0,css:''};
+function lotSpritesPas(){
+  if(lotSprites.ok)return false;const i=LOT_PAS.i,S=LOT_SPR[i];if(!i)lotSprites.cv=[];
+  if(S){const Z=8,cv=document.createElement('canvas');cv.width=cv.height=16*Z;const c=cv.getContext('2d');
     for(let y=0;y<16;y++)for(let x=0;x<16;x++){const ch=S.r[y][x];if(ch==='.')continue;c.fillStyle=S.pal[ch]||'#ff00ff';c.fillRect(x*Z,y*Z,Z,Z);}
-    let u='';try{u=cv.toDataURL('image/png');}catch(e){}lotSprites.cv.push(cv);css+='.lotIco.lotS'+i+'{background-image:url('+u+')}';});
-  const st=document.createElement('style');st.id='lotSpr';st.textContent=css;document.head.appendChild(st);}
+    let u='';try{u=cv.toDataURL('image/png');}catch(e){}lotSprites.cv.push(cv);LOT_PAS.css+='.lotIco.lotS'+i+'{background-image:url('+u+')}';LOT_PAS.i++;return true;}
+  lotSprites.ok=true;const st=document.createElement('style');st.id='lotSpr';st.textContent=LOT_PAS.css;LOT_PAS.css='';document.head.appendChild(st);return false;}
 function lotIco(i,cl){lotSprites();return '<i class="lotIco lotS'+i+(cl?' '+cl:'')+'" aria-hidden="true"></i>';}
 function cleSvg(n){ /* n clés en éventail dans une case de 24 × 26 (la série de sept jours) */
   const S=LOT_SPR[5];let g='';for(let y=0;y<16;y++)for(let x=0;x<16;){const ch=S.r[y][x];let w=1;while(x+w<16&&S.r[y][x+w]===ch)w++;if(ch!=='.')g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="1" fill="'+S.pal[ch]+'"/>';x+=w;}
@@ -221,11 +226,16 @@ function clePose(){ /* fin de spawnPickups : AU PLUS une clé par zone, et seule
     for(const p of pickups)if(p.pow&&Math.abs(p.s-c9)<60){ok=false;break;}if(ok)ss=c9;}
   if(ss<0)return;
   cleMet(ss,(Math.random()*2-1)*(ROAD_HALF-5));COFFRE.pose++;}
+/* ===== LES CLÉS, NEUF AU PLUS (24/12/2026, relecture : « au-delà de 9 clés, le gain annoncé est perdu en silence ») =====
+   Le seul endroit qui ajoute des clés gagnées : rend ce qui est VRAIMENT entré. Le tableau plein, l'écran dit « 9 CLÉS MAX » au lieu d'un « +1 CLÉ » qui n'existe pas. `?sans=clesvraies` = avant. */
+const CLES_MAX=9,CLES_VRAIES=!/[?&]sans=[^&]*clesvraies/.test(location.search);
+Object.assign(I18N,{'9 CLÉS MAX':'9 KEYS MAX'});
+function clesAjoute(n){const a=Math.min(CLES_MAX,Math.max(0,SAVE.d.spinJ|0)),b=Math.min(CLES_MAX,a+Math.max(0,n|0));SAVE.d.spinJ=b;SAVE.mark();return CLES_VRAIES?b-a:n|0;}
 function clePrend(p){ /* le ramassage (boucle) : la jumelle de l'autre face part, la clé entre dans la SAUVEGARDE */
   for(const q of pickups)if(q.cle&&q!==p&&!q.taken&&q.s===p.s){q.taken=true;scene.remove(q.mesh);}
-  SAVE.d.spinJ=Math.min(9,(SAVE.d.spinJ|0)+1);SAVE.mark();
+  const g=clesAjoute(1);
   try{if(SONV2)sfx('cle.prise');}catch(e){}hap([14,40,22]);
-  try{toast(lotIco(5,'mini')+' '+sansAcc(TR('CLÉ DE COFFRE'))+' ×'+SAVE.d.spinJ,true);}catch(e){}}
+  try{toast(lotIco(5,'mini')+' '+(g?sansAcc(TR('CLÉ DE COFFRE'))+' ×'+SAVE.d.spinJ:sansAcc(TR('9 CLÉS MAX'))),true);}catch(e){}}
 
 /* ===== LE HASARD ===== */
 function coffreTire(){ /* UN coffre : la table, et rien d'autre. Aucun argument, exprès : il ne sait ni quelle voiture, ni quelle place, ni ce que le joueur touche */

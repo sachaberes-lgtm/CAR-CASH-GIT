@@ -322,7 +322,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     /* TES GAINS : la scène glisse vers la gauche (couché) ou vers le haut (debout), le panneau prend la place libérée */
     const g=P.gDuree>0?lisse((t-T.gains)/.8):0;
     if(C.fov!==fov){ C.fov=fov; C.updateProjectionMatrix(); }
-    if(g>0){ const W=P.W||1,Hh=P.H||1; C.setViewOffset(W,Hh,cou?W*.21*g:0,cou?0:Hh*.17*g,W,Hh); }
+    if(g>0){ const W=P.W||1,Hh=P.H||1; const z9=cou?1+.16*g:1; C.setViewOffset(W,Hh,cou?W*.216*g:0,cou?-Hh*.115*g:Hh*.075*g,W*z9,Hh*z9); } /* (25/12/2026) debout : .17 → .075, l'étiquette TOI et la médaille montaient sur « 1ER SUR 8 » alors que le bas des marches était vide ; couché, elle frôlait le sous-titre, et le panneau cachait la moitié de la 3e marche (MA voiture quand je finis 3e) : la scène recule de 16 % (z9) et descend un peu */
     else if(C.view&&C.view.enabled)C.clearViewOffset();
   };
   /* une marche touche son sommet à tHaut ; la mienne (heros) fait le grand moment de ma place */
@@ -388,6 +388,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
   const pretes=function(){ try{ if(!GUI.on)return true; let ok=true;
       P.S.traverse(function(o){ if(!o.material||!visibleJusqua(o,P.S))return; for(const m of Array.isArray(o.material)?o.material:[o.material]){ const p=m&&P.R.properties.get(m).currentProgram; if(p&&p.program&&!guichetPret(p.program)){ ok=false; guichetDevant(p.program); } } });
       return ok; }catch(e){ return true; } };
+  const LENT30=typeof ALLEGE!=='undefined'&&!!ALLEGE&&!/[?&]sans=([^&]*,)?podium30(,|&|$)/.test(location.search);
   const image=function(){
     if(!P.on)return;
     P.raf=requestAnimationFrame(image);
@@ -395,6 +396,8 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
        scène bloquent ~1,5 s (plus sur téléphone), et la 1re image arrivait avec l'heure du DÉBUT de ce blocage — la cérémonie sautait sa première seconde et demie,
        et un toucher dans ce temps-là était pris pour un « trop tôt » */
     const now=performance.now();
+    /* (25/12/2026) le téléphone tient la cadence de la course (30 images/s) : la cérémonie tournait à 60, juste après une partie qui a chauffé. `?sans=podium30` = avant */
+    if(LENT30&&P.t0&&P.avant&&now-P.avant<29)return;
     try{
       if(!P.t0){ if(now-P.attA<5000&&!pretes())return; /* (24/12/2026) la cérémonie part quand ses programmes sont prêts (5 s au plus : VU au banc, partie trop tôt, elle montait des marches sans voiture) : elle partait dans l'image qui les compilait, et sautait son début */
         P.t0=now; P.ouvertA=now; P.attente=Math.round(now-P.attA); P.div.classList.remove('mpAttend'); P.passerEl.textContent='TOUCHE POUR PASSER'; dire('debut',{rang:P.place,n:P.nb}); /* (13/12, DEBUG MULTI 3) MA place : la fanfare de multi-sons.js sonne sur MON bloc */ }

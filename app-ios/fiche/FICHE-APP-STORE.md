@@ -1,6 +1,6 @@
 # CASH CAR — la fiche App Store (à recopier dans App Store Connect)
 
-Tout ce qu'App Store Connect demande pour la version 1.0.0, prêt à coller. Les textes ne promettent **que** ce que
+Tout ce qu'App Store Connect demande pour la version 1.1.0 (relu contre le jeu le 24/12/2026), prêt à coller. Les textes ne promettent **que** ce que
 l'app iPhone contient vraiment (pas de compte ; des achats intégrés en option ; depuis le 23/11, des pubs de Google AdMob). Les longueurs sont
 vérifiées par `node verifier-fiche.js` (les limites d'Apple : nom 30, sous-titre 30, promo 170, mots-clés 100).
 
@@ -51,13 +51,13 @@ DU STYLE, PAS SEULEMENT DE LA VITESSE
 • Enchaîne sans faute et déclenche la FRÉNÉSIE.
 
 UN GARAGE À REMPLIR
-• 46 voitures, de l'épave aux légendes.
-• 82 peintures, des ailes et des traînées à essayer en 3D sur ta voiture.
+• Plus de 40 voitures, de l'épave aux légendes.
+• Plus de 80 peintures, des ailes et des traînées à essayer en 3D sur ta voiture.
 • Presque tout se gagne en jouant, avec l'argent ramassé en course.
 
 MISSIONS ET MONDES
 • Des missions à remplir pour débloquer des voitures.
-• Des mondes qui s'enchaînent : nuages, Crypto City, pics de jade, orbite, profondeurs, canyon…
+• Des mondes qui s'enchaînent : nuages, ville au néon, pics de jade, orbite, profondeurs, canyon…
 
 JOUE PARTOUT
 • Se joue même hors ligne : dans le métro, en avion, partout.
@@ -108,13 +108,13 @@ STYLE, NOT JUST SPEED
 • Chain them without a mistake to trigger the FRENZY.
 
 A GARAGE TO FILL
-• 46 cars, from the wreck to the legends.
-• 82 paint jobs, wings and trails to try in 3D on your car.
+• More than 40 cars, from the wreck to the legends.
+• More than 80 paint jobs, wings and trails to try in 3D on your car.
 • Almost everything is earned by playing, with the cash you collect on the road.
 
 MISSIONS AND WORLDS
 • Missions to complete to unlock cars.
-• Worlds that keep coming: clouds, Crypto City, jade peaks, orbit, the depths, canyon…
+• Worlds that keep coming: clouds, neon city, jade peaks, orbit, the depths, canyon…
 
 PLAY ANYWHERE
 • Plays offline too: on the subway, on a plane, anywhere.
@@ -155,16 +155,17 @@ envoie à notre serveur le pseudo et, quand un joueur en signale un autre, le si
 | Type de données (App Store Connect) | Usages à cocher | Liées à l'identité | Pistage |
 |---|---|---|---|
 | Contenu utilisateur › Autre contenu utilisateur (le pseudo du mode SURVIVANT, les signalements) — ajouté le 15/12 | Fonctionnalités de l'app | Non | Non |
-| Localisation › Localisation approximative (tirée de l'adresse IP) | Publicité tierce, Analyses | Non | Non |
-| Identifiants › Identifiant de l'appareil (IDFA si suivi autorisé) | Publicité tierce, Analyses | Non | **Oui** |
-| Données d'utilisation › Interactions avec le produit (vues, touchers) | Publicité tierce, Analyses | Non | Non |
-| Données d'utilisation › Données publicitaires (pubs vues) | Publicité tierce, Analyses | Non | **Oui** |
+| Localisation › Localisation approximative (tirée de l'adresse IP) | Publicité tierce, Analyses | **Oui** | Non |
+| Identifiants › Identifiant de l'appareil (IDFA si suivi autorisé) | Publicité tierce, Analyses | **Oui** | **Oui** |
+| Données d'utilisation › Interactions avec le produit (vues, touchers) | Publicité tierce, Analyses | **Oui** | Non |
+| Données d'utilisation › Données publicitaires (pubs vues) | Publicité tierce, Analyses | **Oui** | **Oui** |
 | Diagnostics › Données de plantage | Analyses | Non | Non |
 | Diagnostics › Données de performances | Publicité tierce, Analyses | Non | Non |
 | Diagnostics › Autres données de diagnostic | Publicité tierce, Analyses | Non | Non |
 
-« Liées à l'identité : Non » : l'app n'a ni compte ni nom ; ⚠ à relire par Sacha avec la page de Google au moment de remplir.
-Le même contenu est dans `ios/App/App/PrivacyInfo.xcprivacy`. La fiche affichera « Données utilisées pour vous suivre » et « Données non liées à vous ».
+« Liées à l'identité : Oui » sur quatre lignes (corrigé le 24/12) : l'app n'a ni compte ni nom, mais le manifeste livré DANS le kit de Google (GoogleMobileAds 13.11.0) les
+déclare liées ; répondre Non le contredirait. ⚠ À relire par Sacha avec la page de Google au moment de remplir. Le même contenu est dans
+`ios/App/App/PrivacyInfo.xcprivacy`. La fiche affichera « Données utilisées pour vous suivre », « Données liées à vous » et « Données non liées à vous ».
 
 **Chiffrement** (Export Compliance) : déjà réglé dans l'app (`ITSAppUsesNonExemptEncryption = NO`) : aucune question à l'envoi.
 
@@ -179,13 +180,14 @@ les musiques, les voix et les images ont été faites avec Claude (11/11 : plus 
 | Question | Réponse |
 |---|---|
 | Violence de dessin animé ou fantastique | **Rare / légère** — les voitures s'écrasent et explosent (en mode SURVIVANT, « le dernier explose ») ; aucun personnage, aucun sang. La note attendue est alors **9+**, sans ligne « Jeux d'argent simulés » (retirée le 24/12). ⚠ Répondre « Aucune » donnerait 4+, mais l'audit du 14/10 juge cette réponse discutable : mieux vaut la réponse honnête |
-| Violence réaliste, contenu sexuel, nudité, grossièretés, alcool/tabac/drogues, horreur, contenu médical | Aucun |
+| Violence réaliste, contenu sexuel, nudité, grossièretés, horreur, contenu médical | Aucun |
+| Alcool, tabac, drogues | **Aucun** — vrai seulement depuis le 24/12 : la voiture du menu, tapée du doigt, crachait des bouteilles de vin, de champagne et des cigares, et une peinture disait « un verre à la main, un virage à fond ». `preparer-www.js` les ôte de l'app. Pour les remettre : `CC_VINS=1`, et répondre ici « Rare / légère » (13+) |
 | Jeux d'argent simulés, paris | **Aucun** (24/12, après le refus du 21/12) — la machine à sous FINAL SPIN n'existe plus dans le jeu, ni ses rouleaux, ni son levier, ni ses 777. À la place, LES TROIS COFFRES : une clé trouvée sur la route ouvre un coffre de voiture, sans mise, sans pari, sans achat. ⚠ À changer dans App Store Connect avant de renvoyer |
 | Concours (Contests) | ⚠ **Peu fréquent** (24/12) — Apple décrit les concours comme des épreuves où les utilisateurs se mesurent « for rankings, rewards… » : la partie classée du SURVIVANT (classes D à S) semble en être un, même sans aucun prix réel. Répondre oui est le choix prudent, et ne relève pas la note au-dessus de la violence de dessin animé d'après le tableau d'Apple. À relire dans le questionnaire au moment de remplir |
 | Boîtes à butin (Loot Boxes) | **Non** — Apple les décrit comme des objets virtuels tirés au hasard « for purchase ». Les clés de coffre ne se vendent pas et aucune pub n'en donne. La page d'Apple ne parle pas des boîtes gagnées en jouant : la note au testeur l'explique donc en clair, et les chances exactes sont affichées dans le jeu (bouton « ? ») |
-| Contenu généré par les utilisateurs | **Oui** (15/12) — le seul texte qu'un joueur montre aux autres est son **pseudo** du mode SURVIVANT (12 caractères au plus). Filtré au jeu et au serveur, signaler et bloquer en touchant un pilote, règles acceptées avant la 1re course en ligne (règle 1.2) |
+| Contenu généré par les utilisateurs | **Oui** (15/12) — le seul texte qu'un joueur montre aux autres est son **pseudo** du mode SURVIVANT (9 caractères au clavier). Filtré au jeu et au serveur, signaler et bloquer en touchant un pilote, règles acceptées avant la 1re course en ligne (règle 1.2) |
 | Navigation web libre, messagerie, discussion | Non — pas de chat : les emotes sont retirées |
-| **Publicité** (capacités de l'app) | **Oui** (depuis le 23/11) — pubs de Google AdMob : vidéo récompensée au choix du joueur, pub plein écran entre deux courses |
+| **Publicité** (capacités de l'app) | **Oui** (depuis le 23/11) — pubs de Google AdMob : vidéo récompensée au choix du joueur, pub plein écran entre deux courses. Depuis le 24/12 l'app demande à Google des pubs « ParentalGuidance » au plus (9+, `admob.json` `agePub`) : à accorder avec la note reçue |
 | Achats intégrés | **Oui** — 38 produits non consommables (9 voitures + 29 peintures, comptés dans le jeu le 24/12 ; CHAT POP-TART et la voiture pizza sont hors vente ; L'AIGLE DE FEU et L'ICEBERG ajoutées le 18/11, à créer dans App Store Connect), achetés une fois ; « caisse » = achat direct d'une voiture connue, jamais de tirage aléatoire (boîtes à butin : Non) |
 
 ## 6. Notes pour le testeur d'Apple (App Review Information)
@@ -197,20 +199,21 @@ CASH CAR is an arcade racing game, playable offline, with an optional online mod
 
 WHAT CHANGED SINCE THE REJECTION OF 1.1.0
 1. The slot machine (FINAL SPIN) is gone: no reels, no lever, no 777, no bet, nothing hidden or switched off. The age rating no longer declares simulated gambling.
-2. It is replaced by the SURPRISE TRUNK: a key found on the road (or given by the 7-day streak) opens one of three car trunks after a run. Keys are never sold and no ad gives any. There is no stake. The exact odds are shown in the game (the "?" button) and are the same for the three cars. Prizes are in-game items only.
-3. "Enter a code": this settings line only restored a player's own save. It is now called RESTORE MY SAVE and accepts only the text produced by COPY MY SAVE, one line above. No code unlocks content and we distribute none. Items sold for real money are never restored this way, only through RESTORE PURCHASES. The only other code is the 4-letter room code of SURVIVOR: a player who creates a private room gives it to friends so they can join. It unlocks nothing.
+2. It is replaced by the SURPRISE TRUNK: a key found on the road (or given by the daily goal and the 7-day streak) opens one of three car trunks after a run. Keys are never sold and no ad gives any. There is no stake. The exact odds are shown in the game (the "?" button) and are the same for the three cars. Prizes are in-game items only.
+3. "Enter a code": this settings line only restored a player's own save. It is now called RESTORE MY SAVE and accepts only the text produced by COPY MY SAVE, one line above. The app has no code to enter: no code unlocks content and we distribute none. Items sold for real money are never restored this way, only through RESTORE PURCHASES.
 
 HOW TO PLAY
-Tap the logo, then PLAY. The first run starts a one-minute driving school that cannot be failed. Left thumb steers, right thumb fires the NITRO. Portrait and landscape.
+Tap the logo, then PLAY. The first run is a one-minute driving school that cannot be failed. Left thumb steers, right thumb fires the NITRO. Portrait and landscape.
 
 SURVIVOR (Guideline 1.2)
-Tap SURVIVOR on the home screen, then the ranked race. Up to 8 drivers; empty spots are filled with computer drivers (the online rules say so). The only user-generated content is the nickname (12 characters max; no chat, no images). Before the first race the player accepts the rules. Nicknames are filtered in the app and on our server. Tapping a driver offers REPORT and BLOCK. Reports reach the developer at once and are reviewed within 24 hours; two reports in a race hide the name for everyone, three from different players exclude the driver for 24 hours. The padlock button reopens the rules and the blocked list. Contact: 16180contact@gmail.com.
+To reach it: finish the driving school, go back to the home screen, tap PLAY: the game asks SOLO or SURVIVOR. It needs a connection. Our small server sleeps when nobody plays and may need one minute to wake up: if SURVIVOR is not offered yet, wait on the home screen, then tap PLAY again.
+Up to 8 drivers; empty spots are filled with computer drivers (the online rules say so). The only user-generated content is the nickname (9 characters; no chat, no images). Before the first race the player accepts the rules. Nicknames are filtered in the app and on our server. Tapping a driver offers REPORT and BLOCK. Reports are reviewed within 24 hours; two reports in a race hide the name for everyone, three from different players exclude the driver for 24 hours. The padlock button reopens the rules and the blocked list. Contact: 16180contact@gmail.com.
 
 MONEY
 The € collected on the road is a fictional currency earned only by playing. It cannot be bought, sold or exchanged. Optional purchases: 9 cars and 29 paint jobs, one-time, non-consumable, handled by StoreKit at the price Apple displays, each a known item, never a random draw. RESTORE PURCHASES is on the purchase page.
 
 ADS (Google AdMob)
-On first launch, Google's consent form (EEA/UK), then Apple's tracking prompt (optional). Two places only: a video the player chooses to watch after a crash (CONTINUE, or x2 to double the run's cash), and now and then a full-screen ad when tapping PLAY AGAIN, never during a run. Offline, or when no video is available, a 5-second promo of one of our own cars replaces it and the reward is still given. Ad choices: Settings › Help › AD CHOICES.
+On first launch, Google's consent form (EEA/UK), then Apple's tracking prompt (optional). Two places only: a video the player chooses to watch after a crash (CONTINUE, or x2 to double the run's cash), and now and then a full-screen ad when tapping PLAY AGAIN, never during a run. Offline, or when no video is available, a 5-second promo of one of our own cars replaces it and the reward is still given. Ad choices (EEA/UK): Settings › Help › AD CHOICES. Ads are limited to a general / parental guidance rating.
 
 NETWORK
 Ads, SURVIVOR, and an optional check for new versions of the game content (public files, no identifier sent).
@@ -223,12 +226,11 @@ Language: French or English, following the device; it can be changed in Settings
 1. ~~Deux adresses publiques~~ — FAIT le 14/10 (Sacha : « publie ») : https://car-cash-git.vercel.app/confidentialite.html et
    https://car-cash-git.vercel.app/assistance.html (contact `16180contact@gmail.com`). Elles sont servies depuis `pages-app/` sur `main`
    (commit cc61d24) : une retouche ici doit être recopiée là-bas, puis poussée.
-2. ~~Captures d'écran~~ — FAITES le 14/10 à 14 h sur le code final (T8 `27b4199`), simulateur iPhone 17 Pro Max, 1320 × 2868,
-   en JPEG sans transparence (Apple refuse le canal alpha des PNG du simulateur) : `fiche/captures-t8/jpg/` (hors git).
-   Français : 1-accueil-fr, 2-course-orage-fr, 3-vol-nuages-fr, 4-garage-fr, 5-boutique-fr.
-   Anglais : 1-accueil-en, 2-course-ville-en, 3-vol-nuages-fr (peu de texte), 4-garage-en, 5-boutique-en.
-3. **L'archive** : FAITE le 14/10 à 14 h 11 sur T8 (`build/CASH-CAR.xcarchive`). L'export bloque tant qu'aucun compte Apple n'est
-   connecté dans Xcode (« No Accounts ») — Sacha : Xcode › Réglages › Accounts › « + ». Puis `sh archiver.sh --envoyer`.
+2. ⚠ **Captures d'écran : À REFAIRE.** Celles du 14/10 (`fiche/captures-t8/jpg/`, hors git) montrent le jeu d'il y a deux mois ; Apple refuse des captures qui ne montrent pas
+   l'app telle qu'elle est (2.3.3). iPhone 6,9 pouces (1320 × 2868) en JPEG, français et anglais, sur le binaire envoyé : accueil, course, vol, garage, boutique.
+   Ni coffre, ni bouteille, ni prix barré sur une capture.
+3. ⚠ **Une capture par produit** : chacun des 38 achats demande la sienne (la page d'achat), et la 1re fois ils partent AVEC la version (page de la version › « Achats intégrés »).
+4. **L'archive** : à refaire (la 1.1.0 build 150 est celle qu'Apple a refusée). `sh archiver.sh`, puis `sh envoyer-archive.sh`, avec le compte Apple dans Xcode › Réglages › Accounts.
 
 ## 8. Brouillon de réponse au refus du 21/12/2026 (1.1.0, build 150)
 
@@ -241,7 +243,7 @@ Thank you for your review. We have made these changes in the new build:
 
 Simulated gambling: the slot machine at the end of a run has been completely removed from the app (not hidden, not disabled). It is replaced by a surprise trunk opened with a key found on the road while playing. Keys cannot be bought and are not given by ads, there is no bet or stake, the odds are displayed in the game, and prizes are in-game items only. We have updated the age rating answers accordingly.
 
-Guideline 2.1, codes: the "Enter a code" line in Settings was there to restore a player's own save, using the text given by "Copy my save" on the same screen. Its name was misleading. It is now called "Restore my save" and accepts nothing else. We do not distribute any code, and no code unlocks content in this build. In-app purchases are only restored through "Restore Purchases". The only other code in the app is the 4-letter room code of the online mode: a player who creates a private room shares it with friends so they can join that room. It does not unlock anything.
+Guideline 2.1, codes: the "Enter a code" line in Settings was there to restore a player's own save, using the text given by "Copy my save" on the same screen. Its name was misleading. It is now called "Restore my save" and accepts nothing else. We do not distribute any code, and no code unlocks content in this build. In-app purchases are only restored through "Restore Purchases". There is no other code to enter anywhere in the app.
 
 Full details are in the review notes.
 

@@ -300,7 +300,10 @@
 
 
   Corps.prototype.finVise=function(w,h,n0,n1,n2,pf,urg){var P=PHY,dn=w[0]*n0+w[1]*n1+w[2]*n2,b=this.budget;
-    if(!(this.aF>0))this.aF=Math.max(P.aFin,dn>0?dn*dn/(2*pf):0);
+
+
+
+    if(!(this.aF>0))this.aF=Math.max(P.aFin,dn>0?Math.min(400,dn*dn/(2*pf)):0);
     var a=Math.max(this.aF,b<9?2*pf/Math.pow(Math.max(.12,b-.1),2):0)*(urg?1.6:1),tg=Math.sqrt(2*a*pf);
     var e0=n0*tg-w[0],e1=n1*tg-w[1],e2=n2*tg-w[2],em=Math.hypot(e0,e1,e2),lim=(a*2.2+P.aFin*2.5)*h*(urg?2:1);if(em>lim){e0*=lim/em;e1*=lim/em;e2*=lim/em;}
     w[0]+=e0;w[1]+=e1;w[2]+=e2;};

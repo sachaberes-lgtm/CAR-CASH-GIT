@@ -562,9 +562,18 @@ function photoPrends(it){const u=PHOTO.cache[it[0]];
   if(u)it[1](u);else try{const a9=it[2],prend=function(){if(a9&&a9.vt)vitrinePhoto(a9,function(u9){if(u9)it[1](u9);});else if(a9&&a9.fig)figFilm(a9,function(u9){if(u9)it[1](u9);});else carPhoto(a9?equippedCar():it[0],function(u9){if(u9)it[1](u9);},a9);};
     if(dblPeut(a9)){shopChainePrend(prend);DOUBL.der=performance.now();}else prend();}catch(e){} /* (2026-12-12) LA DOUBLURE (boutique.js) : la caisse du joueur habillée autrement se photographie en chaîne, le plateau montre sa doublure */ /* (2026-10-15 soir) a9.fig : la photo d'une FIGURE (figFile) — (2026-10-18) son FILM (figFilm) */ // (2026-10-15) it[2] : la photo d'une AILE (aileFile) // (OPTIMISATION) encodée hors du fil (toBlob), posée à son arrivée
 }
+/* (24/12/2026, passe des écrans — VU aux photos : dans l'inventaire, les cases VOITURES restaient vides plus de 2,6 s) LA PHOTO LIVRÉE N'ATTEND PAS LA FILE. La file espace les photos
+   que la puce doit prendre ; une photo livrée (photos-livrees.js) est un petit fichier. La carte en vue, ou à moins d'un écran, la lit tout de suite, sans attendre le calme ni son tour ;
+   si le fichier ne vient pas, elle reprend sa place dans la file. `?sans=ecrtuiles` : comme avant. */
+function photoLivreesVue(){const t=performance.now();if(ecrSans('ecrtuiles')||t<(PHQ.livT||0))return;PHQ.livT=t+100;
+  for(let j=0;j<PHQ.q.length;j++){const it=PHQ.q[j],i=it[0],el=it[3];if(it[2]||!(PHOTO.cache[i]||photoLivree(i)))continue;
+    if(el){if(!el.isConnected)continue;const b=el.getBoundingClientRect();if(!b.width||b.bottom<-VP.h*.5||b.top>VP.h*1.5||b.right<-VP.w||b.left>VP.w*2)continue;}
+    PHQ.q.splice(j--,1);if(PHOTO.cache[i]){it[1](PHOTO.cache[i]);continue;}
+    photoLivreeVa(i,function(u){if(u)it[1](u);else{PHQ.q.push(it);if(!PHQ.on){PHQ.on=true;requestAnimationFrame(photoTour);}}});}}
 function photoTour(){
   if(!PHQ.q.length||!garageOn||gEl.classList.contains('quiet')){dblRend();PHQ.on=false;return;} // (2026-09-26) garage fermé : la file attend le prochain passage (openGarage la relance) — (2026-09-28, chasse aux gels) et le garage du JOUER (`quiet`) n'affiche aucune vignette : MESURÉ, il y prenait 2 à 3 photos pendant le fondu (chacune reconstruit deux caisses, ~200 ms et 4 programmes) pour une bande que personne ne voit
   requestAnimationFrame(photoTour);
+  photoLivreesVue();
   if(GAR.sw||GAR.go||phdbAttend()||(document.getElementById('spCharge')&&!INTRO_APRES)||PHOTO_VUE&&denseActif()){dblRend();return;} /* (2026-11-13, demarrage-vite) PHOTO_VUE : rien sous le serpent du lancement (le menu d'arrivée ne montre aucune photo) — voir PHOTO_VUE */ /* (2026-11-05, Sacha : « le serpent ne doit plus jamais bugger ») pas de photo tant que le SERPENT DE CHARGEMENT tourne : une photo lie ses programmes pour de bon (photoLie, voir photos-films.js) — MESURÉ CPU ×4, cache de shaders froid : 1,4 s de GetProgramiv d'un bloc, puis 8 × 100-140 ms, sous le serpent, à 10-12 s. Il s'éteint avec l'intro (chCl) ou avec le voile ; les photos reprennent derrière, la vitrine n'est pas ouverte sous l'intro */
   const t=performance.now();if(t<PHQ.pret||!photoCalme()){if(DOUBL.on&&t-DOUBL.der>DOUBL_TENUE)dblRend();return;} /* (2026-12-12) LA DOUBLURE ne tient pas plus de 0,4 s sans photo */
   const j=photoChoix(false);if(j<0){PHQ.pret=t+200;dblRend();return;} // que des vignettes hors de vue : on regarde de nouveau dans 200 ms (pas de mesure de la page à chaque image)

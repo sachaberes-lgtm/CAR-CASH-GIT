@@ -25,3 +25,12 @@ Jade midi, soir, matin, orage (graines 7 et 23) ; nuages, ville, orbite, grotte 
 1. Réunir `claude/chargement-fluide-421402`, `claude/detection-ordinateur-73e02f`, `claude/canyon-sans-defaut-aed9c1`, `claude/cartes-peaufinees-e17a91` (index.html : recoller depuis `code/`).
 2. Contrôle avant / après de toutes les cartes sur l'ensemble réuni, montée de version, puis l'accord de Sacha avant `main`.
 Banc : `node outils/banc-clignote/labo.cjs` (mode d'emploi en tête ; `--chauffe 10` avec le lissage).
+
+## Depuis 23 h (état au 25/12/2026, 0 h 10)
+- **Sessions en pause jusqu'à 3 h** (demande de Sacha), travail enregistré : `e27f49757` chargement, `bd1e565d1` détection, `eab644522` canyon, `1dd40f423` cartes. Aucun des quatre n'est à fusionner tel quel. Reprise à 3 h, échéance 5 h 15, fin de l'ensemble avant 7 h 30.
+- Réunis dans `finale-ordinateur` : canyon jusqu'à `d38521652`, cartes jusqu'à `d2cc653e0`, sans conflit.
+- **À-coups de Jade** : le modèle détaillé d'une montagne partait d'un bloc à la carte graphique (jusqu'à 17 Mo, 262 ms figées, plus 130 ms de conversion). Il part par morceaux (`finEnvoiG`, `code/maps/jade-1.js` ; `?sans=finenvoi` = avant). Aucune tâche longue ensuite ; image identique.
+- **Lissage** allégé : 10 lectures au lieu de 14, 2,7 ms de moins par image sur Intel HD P530, clignotement 1,90 pour mille (22 à 38 avant le lissage).
+- **Aucun programme compilé ni gros envoi en course** sur nuages, ville, crypto, grotte, espace, jade (`outils/banc-clignote/accrocs.js`). Canyon : pas mesuré, la commande du banc a échoué. Crypto : un nettoyage de mémoire du navigateur de 128 ms sur ce PC à 100 %, laissé.
+- JOUER « perdu » une fois sur deux ou trois : c'était le banc (il appuyait 0,1 à 0,3 s après l'ouverture, la protection contre le double-clic l'ignore). Un second clic part. Rien à corriger dans le jeu ; `labo.cjs` attend maintenant l'ouverture du menu.
+- **Téléphone, à trancher avant de publier** : comparé à `d1fef27c7`, le menu en `?tel=1` a changé depuis la réunion des cartes. 16 programmes sur 97 diffèrent (11 de flou du halo, lus deux texels à la fois ; 5 autres) et il y a 7 géométries de moins. Le halo vient de `1abbb17e9` (branche du Mac). Seul le MENU a été comparé (la carte de l'adresse n'y joue pas) : les courses restent à comparer. Construction du site : code 0 sur `797ae4f75`.

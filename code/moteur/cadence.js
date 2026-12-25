@@ -86,6 +86,13 @@ const GDX_GEL=!/[?&]sans=[^&]*gouvdoux/.test(location.search),GDX_G={malT:0,lent
 window.dbgGouvLent=function(ms){GDX_G.lent=Math.max(0,Math.min(200,+ms||0));GDX_G.ref=Math.max(.5,curDPR);return GDX_G.lent;}; /* (banc) un téléphone LENT dont le coût suit les pixels : ms × (DPR / DPR au moment de l'appel)² de travail par image de course */
 function gdxGel(now){let s=19;try{s=PAL.bT('imgQlP75',24,'f');}catch(e){}if(QLR.p75>s)GDX_G.malT=now;
   return now-Math.max(GDX_G.malT,QL.kT||0)<QL_DOUX.tenu;} /* vrai : l'échelle reste gelée (pas encore 20 s tenues) */
+/* ===== LA LIGNE DE DÉPART DU SURVIVANT À LA CADENCE DE LA COURSE (24/12/2026, session fluidité : « moins de travail pour la puce, à image égale ») =====
+   LU sur l'iPhone 13 Pro (relevés v1790-mu-*, 24/12) : la présentation et les 5 feux tournaient à 60 images/s pendant 12 à 14 s, les 8 voitures en gros plan, puis la course à 30. Le
+   multi tient la grille avec `paused` (MULTI._retenue) et cadFin rendait la main en pause : le calage « chaud » n'arrivait qu'au GO. Désormais la grille se cale dès sa 1re image, par
+   LA MÊME règle et le même état que la course (CAD : la durée des images est ramenée à une image d'écran, l'échelle QL ne s'y trompe pas), et le GO ne change plus de cadence.
+   Un téléphone qui vise 60 (profil à 60, froid) garde ses 60 : la règle réactive ne joue pas sur la grille. Les feux, le compte et la caméra suivent l'horloge, pas les images.
+   Vrai téléphone (TEL_NATIF) seulement. `?sans=grille30` = 60 sur la grille, comme avant. */
+const GRILLE30=TEL_NATIF&&!/[?&]sans=[^&]*grille30/.test(location.search);
 function cadFin(now){ // en fin de loop (avant la sonde, qui attend la puce) : le travail de l'image, puis la décision
   const w=performance.now()-QLR.t0;if(PIL_ON)pilCout(w); /* (2026-11-17, LE PILOTE, GELS ≠ CHARGE) le coût vrai de cette image : un tic raté derrière une image légère est un gel hors boucle, pas une charge */CAD.w=CAD.w*.9+w*.1;CAD.wh=CAD.wh*.97+(w>CAD.wMax?1:0); // wh : compteur fuyant, ≥ 3 ≈ plus d'une image sur dix au-dessus de wMax
   const d=Math.min(100,now-CAD.vu);CAD.vu=now; if(HUD_SOBRE&&now-(CAD.hsT||0)>500){CAD.hsT=now;let h=false;try{h=TEL_NATIF&&started&&running&&!gameOver&&!paused&&!garageOn&&mobChaud()&&!(BV.on&&BV.lev!=='base');}catch(e){}if(h!==!!CAD.hs){CAD.hs=h;document.body.classList.toggle('hudSobre',h);try{if(h&&BV.c)BV.c.hs=1;}catch(e){}}} /* LE HUD SOBRE : téléphone chaud, en course — voir css/hud-da.css ; dans un build de mesure, une course à levier garde son levier */
@@ -97,7 +104,7 @@ function cadFin(now){ // en fin de loop (avant la sonde, qui attend la puce) : l
   if(GDX_G.lent>0&&started&&running&&!gameOver&&!paused&&!garageOn){const f=performance.now()+GDX_G.lent*Math.pow(curDPR/GDX_G.ref,2);while(performance.now()<f){}} /* (banc, dbgGouvLent) */
   if(CAD.on&&GDX_GEL&&gdxOn())CAD.gel=gdxGel(now); /* (2026-11-14, LE GOUVERNEUR DOUX) calé, l'échelle remonte quand même — après 20 s tenues (voir gdxGel) */
   if(!(started&&running&&!gameOver&&!garageOn)){CAD.crs=false;CAD.lT=0;if(CAD.on){cadPose(false,now);CAD.sorties--;}return;} // hors course : jamais calé (et ce n'est pas une « sortie »)
-  if(paused)return; // en pause : l'état reste tel quel
+  if(paused&&(CAD.crs||!(GRILLE30&&MULTI.on&&MULTI._retenue&&(PAL.b('cadenceDepart',0)||(MOB_GOUV&&mobChaud())))))return; // en pause : l'état reste tel quel — (24/12/2026) sauf à la 1re image de la ligne de départ du SURVIVANT : voir GRILLE30
   if(!CAD.crs){CAD.crs=true;CAD.lT=0;CAD.essT=0;if((PAL.b('cadenceDepart',0)||(MOB_GOUV&&mobChaud()))&&!loop._r30)cadPose(true,now,(MOB_GOUV&&mobChaud())?'chaud':'depart');return;} // le départ de la course (2026-10-25 : et d'une course qui démarre déjà chaude — gouverneur thermique)
   if(MOB_GOUV&&!CAD.on&&!loop._r30&&mobChaud()){CAD.essT=0;cadPose(true,now,'chaud');return;} /* (2026-10-25) la course devient chaude (dose ou état iOS) : calage immédiat, sans attendre les images ratées */
   if(!CAD.calme||QL.essai){CAD.lT=0;CAD.calT=now;return;}
@@ -285,6 +292,9 @@ if(HCC.ok)try{document.documentElement.classList.add('hudCouches');}catch(e){}
 /* LES VOILES AU TIERS (2026-11-17, qualité · voiles) : les voiles plein écran en dégradé (vignette de vitesse, voile du haut, annonce, nuage) peints au tiers et agrandis ×3 (css/interface-opti.css §7). Vrai téléphone ; ?sans=voiles */
 if(TEL_NATIF&&!/[?&]sans=[^&]*voiles/.test(location.search))try{document.documentElement.classList.add('voiles');}catch(e){}
 if(TEL_NATIF&&!/[?&]sans=[^&]*hudglisse/.test(location.search))try{document.documentElement.classList.add('hudGlisse');}catch(e){} /* (2026-12-13, AUDIT-PERF-SOLO piste 3) le reflet de la barre nitro glisse en transform : socle-3-hud.css */
+if(TEL_NATIF&&!/[?&]sans=[^&]*nbglisse/.test(location.search))try{const f9=/[?&]plus=[^&]*nbfile/.test(location.search),pose9=function(id,cl){const i9=document.createElement('i');i9.className=cl;i9.setAttribute('aria-hidden','true');document.getElementById(id).appendChild(i9);};
+  if(f9){pose9('nitroR','nbRy');pose9('nitroX','nbRy');document.documentElement.classList.add('nbFile');}pose9('nitroR','nbBt');
+  document.documentElement.classList.add('nbGlisse');}catch(e){} /* (24/12/2026, session fluidité) la barre de boost ne repeint plus à chaque cran ; ?plus=nbfile : ses rayures filent : ux-nitro-aura.css */
 if(TEL_NATIF&&/[?&]plus=[^&]*voilesombres/.test(location.search))try{document.documentElement.classList.add('voilesOmbres');}catch(e){} /* les lueurs en ombre interne au tiers : écart 6-9/255 sur leur flou, éteint (?plus=voilesombres) */
 const VOILES_GL=TEL_NATIF&&/[?&]plus=[^&]*voilesgl/.test(location.search); /* piste d : la vignette de vitesse dans la passe de sortie WebGL (boucle-6-hud.js, triptyque-bloom.js) ; ÉTEINT : elle passe sous les traits de vitesse */
 /* peut-on voiler e ? (pt : contrôler aussi qu'il ne prend aucun toucher — seulement à la pose : pointer-events ne change pas l'image) */
