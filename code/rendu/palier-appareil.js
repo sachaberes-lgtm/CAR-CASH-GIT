@@ -205,10 +205,15 @@ try{const m9=/[?&]rendpanne=(\d)\b/.exec(location.search);let k8=0;try{k8=+sessi
   renderer9=new THREE.WebGLRenderer({antialias:!ALLEGE&&!IS_LOW_END&&MSAA_TOILE,powerPreference:CTX3D_PREF,stencil:CTX3D_POCHOIR,precision:PAL.bT('imgPrec','highp','g')});
   try{sessionStorage.removeItem('ccRendEssai');}catch(e){}}
 catch(e9){let k9=9;try{k9=+sessionStorage.ccRendEssai||0;sessionStorage.ccRendEssai=k9+1;}catch(e){k9=9;}
-  if(k9<3&&!/[?&]rendessai=0\b/.test(location.search)){window.__ccRendAttend=1;try{window.__ccNote('contexte','3D indisponible au démarrage, essai '+(k9+1)+' : '+(e9&&e9.message));}catch(e){}
+  /* (2026-12-25, navigateurs) sur l'ordinateur, une 3D refusée d'entrée (accélération matérielle coupée) ne revient pas : UNE relance, puis l'écran qui explique quoi faire (avant : 28 s sans un mot). Après une coupure de la 3D : les trois, comme avant */
+  let max9=3;try{if(document.documentElement.classList.contains('pcClavier')&&!(+sessionStorage.ccCtxPerdu>0))max9=1;}catch(e){}
+  if(k9<max9&&!/[?&]rendessai=0\b/.test(location.search)){window.__ccRendAttend=1;try{window.__ccNote('contexte','3D indisponible au démarrage, essai '+(k9+1)+' : '+(e9&&e9.message));}catch(e){}
     setTimeout(function(){location.reload();},[1500,3000,5000][k9]);}
   throw e9;}
 const renderer=renderer9;
+/* (2026-12-25, navigateurs) LE CIEL SANS WebGL2 : `ciBoucles` (scene-ciel.js) regarde si le NAVIGATEUR connaît WebGL2, pas si la carte graphique l'a donné (pilote ancien ou bloqué) : ses bornes
+   lues dans un uniform ne compilent pas en WebGL1 et le ciel était NOIR. Ici la 3D est ouverte, rien n'est encore compilé : on remet les bornes constantes. Avec WebGL2 : rien ne change. */
+if(!renderer.capabilities.isWebGL2)try{const c9=skyDome.userData.ciel;for(const k9 in c9){const m9=c9[k9];if(m9&&m9.isShaderMaterial)m9.fragmentShader=m9.fragmentShader.replace(/^uniform int uLe?\d[^;]*;$/m,'').replace(/\buLe?(\d+)\b/g,'$1');}}catch(e){}
 /* ===== LA PROFONDEUR EN 24 BITS (24/12/2026, Sacha : « il y a toujours des grisonnements », « elles clignotent ») =====
    LA CAUSE, commune à toutes les cartes : three r128 donne à toute cible de rendu une profondeur de 16 bits, et la caméra part de 0,1 m. À 400 m, deux surfaces écartées de moins de 24 m
    ont alors la MÊME profondeur (6 m à 200 m, 97 m à 800 m) : la puce choisit l'une ou l'autre au hasard, d'une image à l'autre. Les tours, les falaises, les ponts et la route vus de loin

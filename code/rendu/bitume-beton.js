@@ -380,6 +380,7 @@ function traitMat(m,minPx,pal){
         'c9*=.92+.16*fract(n9*91.7);}'+ // et son éclat (± 8 %), comme chaque cube du feu
         'gl_FragColor.rgb=mix(gl_FragColor.rgb,c9*I9,uRgb9);}':'')+'\n#include <fog_fragment>');
   };
+  if(!renderer.capabilities.isWebGL2)m.extensions={derivatives:true}; /* (2026-12-25, navigateurs) sans WebGL2, dFdx/dFdy se demandent : les bords de la route ne compilaient pas, donc absents. Avec WebGL2 : rien ne change */
   m.customProgramCacheKey=function(){return 'trait'+pal+'_'+minPx+'aa';};
   if(pal===0){m.blending=THREE.CustomBlending;m.blendSrc=THREE.SrcAlphaFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneFactor;} // (SANS ESCALIER) le rail reste dans la passe OPAQUE (pas de tri avec la fumée) mais mélange sa frange : renderOrder 30 (depart-avance), après le bitume et le ciel
   m.polygonOffset=true; // … et plus de Z-FIGHTING : 4 à 9 cm au-dessus du bitume, c'était sous la précision du tampon de profondeur dès 300 m
