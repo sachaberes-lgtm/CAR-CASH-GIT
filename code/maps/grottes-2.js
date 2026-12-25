@@ -278,7 +278,7 @@ const GRT_COUCHES=!GRT_DSC.strates?'':'if(uProf.x>uProf.y){float hb=vW.y/'+GRT_D
   'alb=mix(alb,geo,.62*wd);'+(GRT_JOINT?'float w9=(abs(dx9.y)+abs(dy9.y))/'+GRT_DSC.couche.toFixed(1)+';gs=wd*(1.-smoothstep(.12,.3,w9))*(.40*(1.-smoothstep(.003,.012+w9*1.5,min(fb,1.-fb)))+.24*smoothstep(.74,1.,fb));}'
   :'float w9=fwidth(hb);gs=.38*wd*(1.-smoothstep(.02,.05+w9*1.5,min(fb,1.-fb)))*(1.-smoothstep(.12,.3,w9));}');
 const GRT_VS=['attribute vec4 aF;attribute vec4 aL;uniform vec3 uMur[6],uSol[6];varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_vertex>',
-  'void main(){vec4 wp=modelMatrix*vec4(position,1.);vW=wp.xyz;vF=aF;vL=aL;int s=int(aF.y+.5);vMur=uMur[s];vSol=uSol[s];vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');
+  'void main(){vec4 wp=modelMatrix*vec4(position,1.);vW=wp.xyz;vL=aL;float y9=floor(aF.y+.5),w9=floor((y9+.5)/36.),r9=y9-36.*w9,t9=floor((r9+.5)/6.),s9=r9-6.*t9;int s=int(s9+.5),s2=int(t9+.5);vF=vec4(aF.x,s9,aF.z,aF.w);vMur=mix(uMur[s],uMur[s2],w9/12.);vSol=mix(uSol[s],uSol[s2],w9/12.);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');
 /* ===== LE BASALTE A UNE MATIÈRE (25/12/2026, VU : graine 2 soir, s 4700 à 6500 ; la demande : « les plus beaux graphismes possibles ») ===== les colonnes de la salle de lave et des abysses
    étaient un aplat presque noir (10 % de clarté, une seule teinte) à côté d'une lave qui brille : des trous dans l'image. Elles prennent leur vraie forme : des PRISMES verticaux à six pans de 5,2 m, fixes dans le monde (jamais par facette : vu de près, ça hachait), chacun
    sa nuance, un joint sombre entre deux, une cassure à plat de loin en loin ; dans la salle de lave, la lueur du lac remonte sur la pierre et dans les joints (à sa hauteur au-dessus du lac).
@@ -485,7 +485,7 @@ function grtTroncon(c){jadeFini(grtTronconG(c));} // d'un trait (les tranches en
 /* (2026-11-03, passe maps cohérentes) LA COPIE JAVASCRIPT DES MAILLES EST JETÉE UNE FOIS ENVOYÉE À LA CARTE GRAPHIQUE (comme nuLibre, les fantômes des nuages) :
    une maille de roche n'est jamais relue (la collision lit le champ de densité, la sphère de culling est calculée avant l'envoi) et la page se recharge si le
    contexte est perdu. Chaque sommet de la grotte (non indexé : 20 octets) existait deux fois — à la carte graphique ET dans le tas JavaScript, toute la course. */
-function grtLibere(){this.array=null;}
+function grtLibere(){if(/[?&]grtgarde=1/.test(location.search))return;/* (banc) dbgGrotte('pixel') a besoin des sommets */this.array=null;}
 /* ===== LA BOÎTE DE CE QUI EST DESSINÉ (2026-11-14, optimisation de la grotte) =====
    Un tronçon était montré selon son CENTRE (le cube de 192 m entier : brume + 170 m) puis three le coupait à l'écran selon la SPHÈRE de sa maille — une paroi n'occupe
    qu'une tranche du cube, la sphère déborde de partout : des tronçons hors champ ou tout au fond de la brume partaient au dessin. Chaque groupe garde la boîte (monde) de
@@ -664,6 +664,13 @@ function grtAudit(o){const R=GROTTE.R,V=GROTTE.V,D=GROTTE.dec;if(!R||!V||!D)retu
   out.sig=sig;out.n=GROTTE.n;out.col=GROTTE.col?GROTTE.col.n:0;out.ms=GROTTE.ms;out.tm=GROTTE.tm;out.pret=GROTTE.pret;out.hasard=GROTTE.Q&&GROTTE.Q.hasard||null;
   return out;}
 window.dbgGrotte=function(k,o){
+  if(k==='pixel'){ /* (25/12/2026, banc) ce qu'il y a sous un point de l'écran (o : [x,y] de -1 à 1) : la face la plus proche, sa matière, sa salle, son lac, sa normale */
+    camera.updateMatrixWorld();const O=camera.getWorldPosition(new THREE.Vector3()),D=new THREE.Vector3(o[0],o[1],.5).unproject(camera).sub(O).normalize(),A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),N=new THREE.Vector3(),q=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3(),h=new THREE.Vector3();let R=null;
+    scene.traverse(function(m){if(!m.isMesh||!m.visible||m.name!=='grotte roche')return;const g=m.geometry,P=g.attributes.position,F=g.attributes.aF,I=g.index,n=I?I.count:P.count,k9=P.normalized?1/65535:1;if(!P.array||!P.array.length)return;
+      const v=function(i,w){return w.set(P.getX(i)*k9,P.getY(i)*k9,P.getZ(i)*k9).applyMatrix4(m.matrixWorld);};
+      for(let t=0;t<n;t+=3){const a=I?I.getX(t):t,b=I?I.getX(t+1):t+1,c=I?I.getX(t+2):t+2;v(a,A);v(b,B);v(c,C);e1.subVectors(B,A);e2.subVectors(C,A);h.crossVectors(D,e2);const de=e1.dot(h);if(Math.abs(de)<1e-9)continue;q.subVectors(O,A);const u=q.dot(h)/de;if(u<0||u>1)continue;q.cross(e1);const w=D.dot(q)/de;if(w<0||u+w>1)continue;const d=e2.dot(q)/de;
+        if(d>.1&&(!R||d<R.d)){N.crossVectors(e1,e2).normalize();const f=function(i){return F?[F.getX(i),F.getY(i)%6,(F.getY(i)/6|0)%6,F.getY(i)/36|0,F.getZ(i),F.getW(i)&3]:null;};R={d:+d.toFixed(1),p:O.clone().addScaledVector(D,d).toArray().map(Math.round),n:N.toArray().map(function(x){return +x.toFixed(2);}),coins:[f(a),f(b),f(c)],taille:[Math.round(e1.length()),Math.round(e2.length())]};}}});
+    return {lacs:[GRT_U.uLacW.value.x,GRT_U.uLacW.value.y].map(Math.round),r:R};}
   if(k==='galerie'){const R=GROTTE.R;if(!R)return 'pas de grotte bâtie';const L9=R.galeries||[]; /* (2026-11-13) LES GALERIES : la liste, ou la vue de la route sur la bouche n */
     if(!o||o.n==null)return L9.map(function(g,i){return {n:i,k:g.k,mine:g.mine?1:0,r:Math.round(g.r),long:Math.round(g.P[g.P.length-1][3]-g.dS),s:Math.round(g.s)};});
     const g=L9[o.n];if(!g)return 'pas de galerie n° '+o.n;let iB=0;while(iB<g.P.length-1&&g.P[iB][3]<g.dS)iB++;const B9=g.P[iB];let qs=g.q;while(qs>R.i0&&R.S[qs]>R.S[g.q]-(o.recul==null?120:o.recul))qs--;
