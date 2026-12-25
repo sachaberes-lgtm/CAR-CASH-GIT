@@ -6,8 +6,8 @@ Préparé le 25/12/2026. **Le build 151 est envoyé à App Store Connect (25/12,
 |---|---|
 | L'app signée pour l'App Store, 1.1.0 (151) | `app-ios/build/ipa/App.ipa`, et dans Xcode › Window › Organizer |
 | Les textes, la note au testeur, la réponse au refus | `app-ios/fiche/FICHE-APP-STORE.md` |
-| 7 captures en français, 7 en anglais (1320 × 2868) | `app-ios/fiche/captures/fr` et `/en` |
-| Les mêmes en 1206 × 2622, la taille de l'emplacement OBLIGATOIRE d'App Store Connect (6,1 / 6,3 pouces) ; `7-peintures` n'est pas à mettre | `app-ios/fiche/captures/fr-1206` et `/en-1206` |
+| **7 affiches en français, 7 en anglais** (1206 × 2622, la taille de l'emplacement OBLIGATOIRE, 6,1 / 6,3 pouces) | `app-ios/fiche/captures/affiches/fr` et `/en` ; fabrication : `app-ios/outils/studio-photo/` |
+| À NE PAS METTRE : les captures refusées par Sacha le 25/12 | `captures/fr`, `/en`, `/fr-1206`, `/en-1206` |
 | 38 captures, une par achat (1290 × 2796) | `app-ios/fiche/captures/achats` |
 
 ## Dans l'ordre
@@ -20,15 +20,16 @@ Préparé le 25/12/2026. **Le build 151 est envoyé à App Store Connect (25/12,
    - Violence de dessin animé : **Peu fréquente / légère**
    - Concours : **Peu fréquent**
    - Contenu des utilisateurs : **Oui** (le pseudo) ; Publicité : **Oui** ; Achats intégrés : **Oui**
-4. **Changer les captures** : enlever les anciennes, mettre celles de `captures/fr` et `captures/en`, dans l'ordre des numéros (format 6,9 pouces).
-5. **Vérifier les textes** : description, mots-clés et note au testeur (fiche, § 2, 3 et 6). La note au testeur a changé : la recoller en entier.
+   - Avec ces réponses Apple calcule **9+** (au lieu de 13+). Rempli le 25/12, PAS enregistré : attend l'accord de Sacha.
+4. **Changer les captures** : enlever les 5 d'octobre, mettre celles de `captures/affiches/fr` et `captures/affiches/en`, dans l'ordre des numéros. Seulement après l'accord de Sacha sur les images.
+5. ~~**Vérifier les textes.**~~ FAIT le 25/12 : promo, description, mots-clés (FR, EN) et note au testeur enregistrés, relus après rechargement, identiques à la fiche au caractère près.
 6. **Confidentialité** : comparer avec le tableau du § 5. Quatre lignes sont « liées à l'identité ».
 7. **Les achats** : si un produit manque ou n'a pas de capture, les identifiants et les prix sont dans `app-ios/outils/produits.csv`. Les 38 partent avec la version.
 8. **Répondre au refus** dans la conversation d'App Review avec le texte du § 8, puis « Soumettre à nouveau ».
 
 ## Pendant l'examen
 
-Le serveur du mode SURVIVANT s'endort au bout de 15 minutes sans joueur et met jusqu'à une minute à se réveiller. La note le dit au testeur. Garder le jeu ouvert sur l'accueil le tient éveillé.
+Le serveur du mode SURVIVANT s'endort au bout de 15 minutes sans joueur et met jusqu'à une minute à se réveiller. La note le dit au testeur. Garder le jeu ouvert sur l'accueil le tient éveillé (avant le build 152, seulement tant qu'aucune course n'a été lancée).
 
 ## Ce qui reste un risque
 
