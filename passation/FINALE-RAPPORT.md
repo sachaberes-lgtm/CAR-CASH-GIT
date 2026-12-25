@@ -33,6 +33,8 @@ Les deux jouent **en même temps**, même route, 12 s de course, réglage automa
 | Nuages | 37 ms | **23 ms** | 96 ms | **73 ms** | 197 → 151 ms ; 395 → 415 ms |
 | Ville, nuit | 40 ms | **22 ms** | 92 ms | **23 ms** | 180 → 196 ms ; 478 → 253 ms |
 
+La nouvelle version **seule** (4 h 40, sans autre banc à côté) : ville de nuit 19 ms, grottes 17 ms, Jade 18 ms, canyon de nuit 18 ms, soit 53 à 58 images/s ; pire image 97 ms. Un blocage de 0,9 s vu une fois en ville de nuit (4 h 15) n'est revenu dans aucun des quatre passages suivants ; sa cause n'est pas connue.
+
 Une partie du gain vient d'un choix : sur un PC modeste, le jeu dessine moins de points (60 % ici) pour rester fluide. L'image y est donc un peu moins fine que sur le site publié. RÉGLAGES › IMAGE › HAUTE rend tous les points.
 
 **Première visite, copie exacte du site** (écran 3816×1883, puce Intel P530, fichiers servis par ce PC, donc sans le temps de téléchargement) : film à 16,1 s, menu à 27,8 s, course 2,4 s après JOUER, une seule image de plus de 40 ms pendant le film, 52 images/s en course, pire image 118 ms, aucune erreur.
