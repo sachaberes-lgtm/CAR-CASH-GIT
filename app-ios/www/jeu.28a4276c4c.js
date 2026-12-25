@@ -12189,7 +12189,7 @@ function prebDecor(W,nom){
 function* prebJob(sd,W){yield* pisteRoute(sd,W);if(PARK.on)return;
   if(W.piste==='jade')yield* prebJade(sd,W);
   else if(W.piste==='banquise')yield* prebDecorG(W,'banquise',BANQ,function(){return buildBanqG(sd);});
-  else if(W.piste==='grotte')yield* prebDecorG(W,'grotte',GROTTE,function(){return buildGrotteG(sd);});
+  else if(W.piste==='grotte'){yield* grtTailleG();yield* prebDecorG(W,'grotte',GROTTE,function(){return buildGrotteG(sd);});}
   else if(W.piste==='canyon')yield* cyBatitG(sd,W);
   else if(W.piste==='dunes'){W.dunes=prebDunes(sd,W);const a=W.dunes;if(a){yield;const K9=DN_AV_MON?Object.keys(DN_MOD):[];let k9=0;
     while(!a.R){if(jfDirect()||!DN.w)break;while(k9<K9.length&&performance.now()<JF.lim)dnMod(K9[k9++]);yield k9>=K9.length?'attente':undefined;}  
@@ -20736,27 +20736,31 @@ if(GRT_ACCORD){GRT_MUR[2]=grtDs(GRT_MUR[2],.35);GRT_SOL[2]=grtDs(GRT_SOL[2],.35)
 
 const GRT_TAILLE=!/[?&]sans=([^&]*,)?grtgrain(,|&|$)/.test(location.search);
 try{Object.assign(PAL.B,{grotteTaille:[0,1,1]});}catch(e){}
-function grtTailleD(N){const D=new Uint8Array(N*N*4),F=new Float32Array(N*N*4),r=mulberry32(0x7A111E);
-  const jeu=function(G,pen,haut,bord,marche,kc,kt){const n=G*G,p=N/G,C=new Float32Array(n*6),W=new Float32Array(n*36),M=new Int16Array(n*12); 
+
+
+function grtTailleD(N){return jadeFini(grtTailleDG(N));}
+function* grtTailleG(){if(GRT_TAILLE_T||!GRT_TAILLE||!PAL_B9('grotteTaille',1))return;const D=yield* grtTailleDG(256);if(!GRT_TAILLE_T)grtTailleTex(D);}
+function* grtTailleDG(N){const D=new Uint8Array(N*N*4),F=new Float32Array(N*N*4),r=mulberry32(0x7A111E);
+  const jeu=function*(G,pen,haut,bord,marche,kc,kt){const n=G*G,p=N/G,C=new Float32Array(n*6),W=new Float32Array(n*36),M=new Int16Array(n*12); 
     for(let i=0;i<n;i++){const a=r()*6.2832,q=Math.sqrt(r())*pen,o=i*6;C[o]=((i%G)+.5+(r()-.5)*.95)*p;C[o+1]=(((i/G)|0)+.5+(r()-.5)*.95)*p;C[o+2]=Math.cos(a)*q;C[o+3]=Math.sin(a)*q;C[o+4]=r()*haut;C[o+5]=r();}
     for(let i=0;i<n;i++){const L=[],gi=i%G,gj=(i/G)|0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(!a&&!b)continue;const u=gi+a,v=gj+b,m=((u+G)%G)+((v+G)%G)*G,dx=C[m*6]+Math.floor(u/G)*N-C[i*6],dy=C[m*6+1]+Math.floor(v/G)*N-C[i*6+1],l=Math.hypot(dx,dy);L.push([dx/l,dy/l,l*.5,m]);}
       L.sort(function(a,b){return a[2]-b[2];});for(let k=0;k<12;k++){W[(i*12+k)*3]=L[k][0];W[(i*12+k)*3+1]=L[k][1];W[(i*12+k)*3+2]=L[k][2];M[i*12+k]=L[k][3];}}
-    for(let y=0,f=0;y<N;y++)for(let x=0;x<N;x++,f+=4){const gi=(x/p)|0,gj=(y/p)|0;let m9=1e9,A=0,ax=0,ay=0;
+    for(let y=0,f=0;y<N;y++){if((y&3)===3&&performance.now()>JF.lim)yield;for(let x=0;x<N;x++,f+=4){const gi=(x/p)|0,gj=(y/p)|0;let m9=1e9,A=0,ax=0,ay=0;
       for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const u=gi+a,v=gj+b,m=(u<0?u+G:u>=G?u-G:u)+(v<0?v+G:v>=G?v-G:v)*G,dx=x+.5-C[m*6]-(u<0?-N:u>=G?N:0),dy=y+.5-C[m*6+1]-(v<0?-N:v>=G?N:0),d=dx*dx+dy*dy;if(d<m9){m9=d;A=m;ax=dx;ay=dy;}}
       let e=1e9,k9=0;for(let k=0,w=A*36;k<12;k++,w+=3){const d=W[w+2]-ax*W[w]-ay*W[w+1];if(d<e){e=d;k9=k;}}
       const B=M[A*12+k9],w=(A*12+k9)*3,bx=ax-W[w]*W[w+2]*2,by=ay-W[w+1]*W[w+2]*2,a6=A*6,b6=B*6;
       const dh=C[b6+4]+C[b6+2]*bx+C[b6+3]*by-C[a6+4]-C[a6+2]*ax-C[a6+3]*ay,k=Math.max(0,1-e/bord),kk=k*k*(3-2*k)*.5; 
       F[f]+=C[a6+2]+(C[b6+2]-C[a6+2])*kk;F[f+1]+=C[a6+3]+(C[b6+3]-C[a6+3])*kk;F[f+3]+=(C[a6+5]+(C[b6+5]-C[a6+5])*kk)*kt;
-      if(e<bord*4)F[f+2]+=(dh>0?-Math.min(1,dh/marche)*Math.exp(-e/(bord*1.1)):Math.min(1,-dh/marche)*.45*Math.exp(-e/(bord*.45)))*kc;}};
-  jeu(4,.66,6,6,12,.24,.55);jeu(9,.36,3,3.4,7,.14,.30);
+      if(e<bord*4)F[f+2]+=(dh>0?-Math.min(1,dh/marche)*Math.exp(-e/(bord*1.1)):Math.min(1,-dh/marche)*.45*Math.exp(-e/(bord*.45)))*kc;}}};
+  yield* jeu(4,.66,6,6,12,.24,.55);yield* jeu(9,.36,3,3.4,7,.14,.30);
  
-  for(const q of [4,N*4]){const E=F.slice(),z=q===4?N*4:F.length;for(let i=0;i<F.length;i++){const l=q===4?i-i%z:0;F[i]=E[i]*.5+(E[l+(i-l+q)%z]+E[l+(i-l-q+z)%z])*.25;}}
-  const m=[0,0,0,0];for(let i=0;i<F.length;i++)m[i&3]+=F[i];for(let c=0;c<4;c++)m[c]/=N*N; 
+  for(const q of [4,N*4]){if(performance.now()>JF.lim)yield;const E=F.slice(),z=q===4?N*4:F.length;for(let i=0;i<F.length;i++){const l=q===4?i-i%z:0;F[i]=E[i]*.5+(E[l+(i-l+q)%z]+E[l+(i-l-q+z)%z])*.25;}}
+  if(performance.now()>JF.lim)yield;const m=[0,0,0,0];for(let i=0;i<F.length;i++)m[i&3]+=F[i];for(let c=0;c<4;c++)m[c]/=N*N; 
   for(let i=0;i<F.length;i+=4){D[i]=Math.max(0,Math.min(255,((F[i]-m[0])*.5+.5)*255+.5));D[i+1]=Math.max(0,Math.min(255,((F[i+1]-m[1])*.5+.5)*255+.5));
     D[i+2]=Math.max(0,Math.min(255,(1+F[i+2])/(1+m[2])*127.5+.5));D[i+3]=Math.max(0,Math.min(255,(F[i+3]-m[3]+.5)*255+.5));}
   return D;}
 let GRT_TAILLE_T=null;
-function grtTailleTex(){if(GRT_TAILLE_T)return GRT_TAILLE_T;const t=new THREE.DataTexture(grtTailleD(256),256,256,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return GRT_TAILLE_T=t;}
+function grtTailleTex(D){if(GRT_TAILLE_T)return GRT_TAILLE_T;const t=new THREE.DataTexture(D||grtTailleD(256),256,256,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return GRT_TAILLE_T=t;}
 
 
 
@@ -49307,6 +49311,18 @@ function engPret(i){
 
 
 
+const ENG_AV={on:!/[?&]sans=([^&]*,)?engavance(,|&|$)/.test(location.search),n:0,ms:0};
+function engAvance1(i){ if(i<0||i>=ENGINE_TIERS.length||ENG_PRET[i])return;const t0=performance.now();
+  try{const g=engPret(i);if(!g.userData.bb&&!g.parent)g.userData.bb=new THREE.Box3().setFromObject(g);ENG_AV.n++;ENG_AV.ms=Math.round(performance.now()-t0);}catch(e){console.warn('engAvance',e);}}
+function engAvance(){ if(!ENG_AV.on||!ENG_GARDER)return;const t=engVigTier()|0;engAvance1(t+1);
+  requestAnimationFrame(function(){engAvance1(t+2);requestAnimationFrame(function(){engAvance1(t+3);requestAnimationFrame(function(){try{lotSprites();}catch(e){}});});});} 
+;
+
+
+
+
+
+
 
 
 
@@ -74044,6 +74060,7 @@ function resetGame(){
   showMsg(pickL(GO_LINES),'#7dff9b');
   try{pilMoment('depart');}catch(e){} 
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){}
+  engAvance(); 
 }
 
 
@@ -74238,6 +74255,7 @@ function start(){
   musicStartRun(true);
   try{pilMoment('depart');}catch(e){} 
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){}
+  engAvance(); 
 }
 
 
