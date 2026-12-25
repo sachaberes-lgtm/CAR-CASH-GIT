@@ -1080,8 +1080,8 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
       if(ok){const p9=e.gratuit?(LANG==='en'?'FREE':'GRATUIT'):gris?'<span>'+TR('PAS DE PUB')+'</span>':pxi('lecture')+'<span>'+TR('PUB')+'</span>';if(el._p9!==p9){el._p9=p9;el.querySelector('.chP').innerHTML=p9;}  /* (15/10 soir, Sacha : « au lieu de payer il faut regarder une pub ») CONTINUER ▶ PUB, plus de prix */
         if(!vu){vu=true;el.style.setProperty('--chD',Math.max(300,e.reste||5500)+'ms');el.classList.remove('chOn');void el.offsetWidth;el.classList.add('chOn');}}
       else vu=false;
-      /* (25/12/2026, relecture du jeu) L'OFFRE QUI PART POSE LE VERROU DU DOUBLE-TAP. PROUVÉ (Chrome, deux touchers à 60 et 120 ms) : NON MERCI disparaît au 1er toucher, et le 2e tombait sur la touche qui
-         prend sa place (GARAGE, ou ×2 PUB : une pub que personne n'a demandée) ; pareil pour CONTINUER, touché pile quand l'offre s'éteint : REJOUER. Le même verrou que les feuilles et le volet (320 ms). `?sans=nonmerci` = comme avant */
+      /* (25/12/2026, relecture du jeu) L'OFFRE QUI PART POSE LE VERROU DU DOUBLE-TAP. PROUVÉ (Chrome, deux clics à 0,27 s l'un de l'autre) : NON MERCI disparaît au 1er toucher, et le 2e tombait sur la touche qui
+         prend sa place (GARAGE s'ouvrait) ; pareil pour CONTINUER, touché juste quand l'offre s'éteint : REJOUER partait. Le même verrou que les feuilles et le volet (320 ms). `?sans=nonmerci` = comme avant */
       if(!ok&&!el.hidden&&NON_GARDE)try{uiGarde();}catch(_){}
       el.hidden=!ok;non.hidden=!ok;fond.hidden=!ok;el.classList.toggle('pb-gold',ok);el.classList.toggle('pb-cyan',!ok);document.body.classList.toggle('chOffre',ok);};
     const sourd=function(){return !!(TCTL.mortT&&performance.now()-TCTL.mortT<600);};
