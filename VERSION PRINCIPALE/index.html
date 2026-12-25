@@ -26733,7 +26733,7 @@ const CIEL_DESAT=/[?&]ciel=vif\b/.test(location.search)?0:.5;
    MESURÉ (Terre, Mars, Saturne, graine 7) : dès que la route tourne le dos au soleil, 80 à 99 % de ses pixels sortaient NOIR PUR — plus de surface, des tirets blancs dans le vide. Le béton y recevait
    pourtant un peu de lumière (,03 à ,05), mais le contraste de l'étalonnage écrase tout ce qui est sous ,07. En orbite seulement, la clarté de niveau du béton monte d'un cran bleu-violet (« la nuit
    en clair de lune, jamais grise ») : la face à l'ombre se lit, le vide reste noir, la face éclairée ne gagne que quelques pour cent. Une valeur d'uniforme, aucun coût. `?sans=espombre` = avant. */
-const ESP_OMBRE=/[?&]sans=([^&]*,)?espombre(,|&|$)/.test(location.search)?null:[.052,.047,.064];
+const ESP_OMBRE=ALLEGE||/[?&]sans=([^&]*,)?espombre(,|&|$)/.test(location.search)?null:[.052,.047,.064]; /* l'ordinateur seulement */
 /* LES NÉONS DANS LA ROUTE MOUILLÉE (24/12/2026, la demande : « plus belle à coût égal ») — VU sur les trois teintes de CRYPTO CITY : à mi-distance l'eau renvoyait surtout la couleur
    de la BRUME (`uSheenCol`), un voile laiteux qui délavait les traînées des enseignes. La brume n'y compte plus que pour 30 %, les enseignes ×1,6 : la chaussée se lit noire et mouillée,
    les reflets verts, jaunes ou roses descendent jusqu'à la caisse. Deux NOMBRES d'uniformes, sous la pluie de la VILLE seulement (× LVL.pluie × LVL.ville, au fondu du portail) : aucun
