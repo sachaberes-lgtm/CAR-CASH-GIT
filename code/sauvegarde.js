@@ -144,7 +144,7 @@ const SAVE={
     if(d.auraH&&typeof d.auraH==='object'&&isFinite(+d.auraH.s)&&isFinite(+d.auraH.n))c.auraH={s:Math.max(0,Math.min(1e12,Math.round(+d.auraH.s)||0)),n:Math.max(0,Math.min(1e7,Math.round(+d.auraH.n)||0))};
     else if(c.ex&&c.ex.runs>0)c.auraH={s:c.aura,n:c.ex.runs};
     c.bankMax=Math.max(c.bank||0,Math.min(1e30,Math.round(+d.bankMax)||0));c.bankMaxVu=Math.max(0,Math.min(c.bankMax,Math.round(+d.bankMaxVu)||0)); // (2026-10-06) LE RECORD DE FORTUNE (la jauge d'argent) : jamais sous la banque ; vu = celui que la jauge a déjà fêté
-    if(typeof d.serieCar==='number'&&d.serieCar>=0&&d.serieCar===Math.floor(d.serieCar))c.serieCar=d.serieCar; /* (2026-12-09, passe debug Vercel) LA VOITURE DE LA SEMAINE (missions/aujourdhui.js) : san() ne la recopiait pas, elle était retirée à chaque chargement et une autre épique était tirée — la silhouette changeait d'une session à l'autre au lieu de rester la même toute la semaine. spinEpiqueOk la revalide à la lecture */
+    if(typeof d.serieCar==='number'&&d.serieCar>=0&&d.serieCar<CARS.length&&d.serieCar===Math.floor(d.serieCar))c.serieCar=d.serieCar; /* (2026-12-09, passe debug Vercel) LA VOITURE DE LA SEMAINE (missions/aujourdhui.js) : san() ne la recopiait pas, elle était retirée à chaque chargement et une autre épique était tirée — la silhouette changeait d'une session à l'autre au lieu de rester la même toute la semaine. spinEpiqueOk la revalide à la lecture */
     c.frenRec=Math.max(0,Math.min(3600,Math.round((+d.frenRec||0)*10)/10)); // (v3) le record de frénésie, borné à une heure
     // (2026-09-30) LA PARTIE INTERROMPUE (voir enCoursPose) : bornée comme les exploits — un code importé ne remplit pas la banque par ce biais
     if(d.enCours&&typeof d.enCours==='object'){const e=d.enCours,n=(k,hi)=>Math.min(hi,Math.max(0,Math.round(+e[k])||0));
@@ -170,7 +170,7 @@ const SAVE={
     if(d.ai&&typeof d.ai==='object'){const a=d.ai,g=(k,dv,lo,hi)=>THREE.MathUtils.clamp(isFinite(+a[k])?+a[k]:dv,lo,hi);
       c.ai={air:g('air',.5,0,1),boost:g('boost',.35,0,1),caution:g('caution',.5,0,1),
         skill:g('skill',.86,.5,1.1),aggr:g('aggr',.55,0,1),airDur:g('airDur',1.1,.4,4),
-        runs:Math.max(0,Math.round(+a.runs)||0)};}
+        runs:Math.min(1e9,Math.max(0,Math.round(+a.runs)||0))};}
     /* ⚠ LA GAMME A CHANGÉ (2026-09-24 : 15 caisses → LA HONTE + 5). Les index d'avant désignent
        d'AUTRES voitures : garder `owned`/`floor`/`equipped` tels quels offrirait l'Eldorado à qui
        avait acheté la caisse à savon. On remet les caisses à zéro ET on REMBOURSE à la banque tout
@@ -275,7 +275,10 @@ const SAVE={
   flush(){if(this.natif===2||this.neuf)return;this._fT=Date.now();try{this.d.v=this.V;const s=JSON.stringify(this.d);try{localStorage[this.K]=s;this.dirty=false;this._ecrit=s;if(this.natif===1)localStorage[this.K+'_natif']='1';}catch(e){this.dirty=true;} /* (2026-12-09, passe debug Vercel) une écriture refusée relève `dirty` : après un SAVE.flush() direct (sans mark) il restait baissé et le filet ne réessayait jamais */ /* (2026-11-03, audit p3) TÉMOIN « miroir non confirmé » : écrite pendant que le secours n'est pas lu, cette sauvegarde (peut-être vierge) ne doit pas passer pour la vraie au lancement suivant (voir plus bas) */ /* (2026-10-14, chasse aux bugs) localStorage plein/refusé : le miroir natif doit partir quand même (avant, l'exception sautait Preferences.set) ; `dirty` reste levé, le filet de 30 s réessaie */
     // P0-03 : miroir natif sous Capacitor — NSUserDefaults (Preferences) survit aux purges WKWebView.
     // Le web n'a pas ce plugin : la garde saute et on reste sur localStorage seul.
-    if(this.natif===0&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences){try{window.Capacitor.Plugins.Preferences.set({key:this.K,value:s});}catch(e){}}
+    /* (25/12/2026, « un joueur ne perd jamais sa progression ») DANS L'APP, STOCKAGE LOCAL PLEIN : le miroir recevait bien la partie, mais au lancement suivant l'ancienne copie locale,
+       lisible, passait devant et l'écrasait (torture.cjs : 1 000 € gagnés, 0 retrouvé). Le miroir confirmé, et si rien ne s'est écrit depuis, la vieille copie s'en va : le miroir sera relu. */
+    if(this.natif===0&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences){const moi=this,rate=this.dirty,e9=this._ecrit;try{const p9=window.Capacitor.Plugins.Preferences.set({key:this.K,value:s});
+      if(rate&&p9&&p9.then)p9.then(function(){if(moi._ecrit===e9&&moi._n===0)localStorage.removeItem(moi.K);}).catch(function(){});}catch(e){}}
   }catch(e){}},
   export(){return btoa(unescape(encodeURIComponent(JSON.stringify(this.d))));}, // code à copier-coller
   import(code){ // rend true si le code est valide — la désinfection repasse derrière
