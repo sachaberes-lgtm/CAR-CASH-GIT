@@ -29,16 +29,19 @@ En ville de nuit il roule en ALLÉGÉ, cran 7 : 82 % de la définition, 1,08 mil
 
 | | pixels | images/s |
 |---|---|---|
-| ville, régime LÉGER, cran 7 | 0,81 M | 28, puis 43 |
+| ville, régime LÉGER, cran 7 | 0,81 M | 28 (gêné), puis 43 |
 | ville, régime LÉGER, cran 9 | 0,49 M | 46, puis 50 |
 | ville, régime LÉGER, cran 11 | 0,30 M | 51, puis 51 |
 | nuages, régime ALLÉGÉ, cran 7 | 1,07 M | 32, puis 41 |
 | nuages, régime ALLÉGÉ, cran 9 | 0,65 M | 47, puis 41 |
 | nuages, régime ALLÉGÉ, cran 11 | 0,40 M | 52, puis 50 |
 
-Pendant le lot de la ville, un autre programme est passé (54 % de la puce au plus) : l'écart du cran 7 vient sans doute de là. La ville en régime ALLÉGÉ a été essayée aussi, puis écartée : un autre programme y prenait 49 % de la puce en moyenne.
+Heures recoupées avec la session canyon, dont le labo tournait sur la même puce de 8 h 05 à 8 h 13 min 33 :
+- Le premier passage du cran 7 en ville (28) a été gêné : 15 ms de carte en médiane, mais 30 dans les images lentes. Le second (43) est propre : 13 ms, régulières.
+- La ville en régime ALLÉGÉ a été jouée pendant ce labo (49 % de la puce) : écartée.
+- Les quatre courses du premier tableau, de 8 h 01 min 00 à 8 h 04 min 11, tombent entre ses plages, et Windows y donne 0 % aux autres programmes.
 
-Aux crans 9 et 11, on aurait 41 à 52 images/s au lieu de 27,5, sans tenir les 55 de l'écran, et avec 1,7 à 3,6 fois moins de pixels. C'est un choix de goût : **rien n'est changé, à Sacha de dire** s'il préfère net et régulier (aujourd'hui) ou plus rapide et flou.
+Un régime plus bas au même cran donnerait donc environ 43 images/s au lieu de 27,5, avec un quart de pixels en moins (un seul passage propre). Aux crans 9 et 11, 41 à 52, avec 1,7 à 3,6 fois moins de pixels. Aucun ne tient les 55 de l'écran. C'est un choix de goût : **rien n'est changé, à Sacha de dire** s'il préfère net et régulier (aujourd'hui) ou plus rapide et flou.
 
 ### Ce qui est corrigé
 
