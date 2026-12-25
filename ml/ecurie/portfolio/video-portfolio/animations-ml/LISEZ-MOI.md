@@ -9,6 +9,14 @@ calculé par Node (`outils/moteur-lumiere.js`), sur les vraies données du proje
 |---|---|
 | `inventaire.html` | tous les graphiques, arbres, réseaux et films déjà faits, avec une image de chacun |
 | `reseau-simple.js` | **la version à suivre** : le réseau qui s'allume, façon documentaire (point 2 du texte) |
+| `selection.js`, `enfant.js` | 24 voitures, on garde les meilleures, leurs enfants, on recommence ; un enfant = une copie un peu changée (point 3) |
+| `crash-frein.js` | la grotte sans frein, puis avec (défi 2) |
+| `classes.js` | les 17 bots de E à S (résultat) |
+| `arbre-genealogique.js` | l'arbre de l'évolution du Ryzen qui pousse, puis la lignée du champion |
+| `bots-ensemble.js` | 26 bots sur la même route, qui coupent une boucle par les airs (point 1) |
+| `graphiques.js` | les graphiques de l'inventaire, animés : 16 clips, un nom chacun (`CLIP=<nom>`) |
+| `outils/film.js` | ce que tous ces clips partagent : couleurs, textes, route, voiture, calcul du film |
+| `outils/evolution-24.js`, `outils/donnees-*.js`, `outils/scene-rejeu.js` | fabriquent les données des clips |
 | `reseau-10s.js` | le premier essai, tout en néons ; refusé par Sacha le 25/12 (« ça clignote de partout »), gardé pour mémoire |
 | `outils/octobre.js` | fait conduire le bot d'octobre dans le vrai jeu et garde ses calculs, sa route et sa voiture |
 | `outils/modele-voiture.js` | le modèle 3D de la voiture du jeu, dans un fichier |
@@ -24,6 +32,33 @@ Refaire l'essai (depuis ce dossier, `D` = un dossier hors du dépôt) :
 
 Fond sombre uni, gris violet pour ce qui attend, UNE seule couleur de lumière (l'or) pour ce qui agit. Une étape après l'autre, des mouvements lents,
 rien qui clignote, pas de décor. La voiture garde ses vraies couleurs. Les prochains clips suivent la même règle.
+
+## Les autres clips : vrai et simplifié
+
+Chaque fichier le dit en tête. En résumé :
+
+| clip | données | simplifié |
+|---|---|---|
+| sélection | la recette d'octobre (`ml/reel`), rejouée le 25/12 dans le vrai jeu avec 24 cerveaux au hasard : vraies distances, vrais parents | courses de 15 s (40 s en octobre) ; à partir de la 3e génération, les voitures sont rangées et la suite est lissée, car la route change à chaque génération |
+| enfant | un parent de la génération 1 et son enfant : 62 liaisons changées sur 304 | ni le signe des liaisons, ni les 20 réglages propres aux neurones |
+| crash | deux courses de l'étude du 30/11, même grotte, refaites à l'image près | vu de haut, 2,6 fois plus lent, voiture 9 fois plus grande |
+| classes | le niveau moyen de chaque bot sur 32 courses (`ml/paquet/echelle/classes.json`) | une route droite, la même voiture et la même vitesse pour tous |
+| arbre | 2 534 pilotes, 419 générations, lignée de 64 | un seul parent tracé quand il y en a deux ; gauche ou droite ne veut rien dire |
+| bots ensemble | 26 vraies courses sur la même route | courues séparément puis superposées ; voiture 5 fois plus grande |
+
+## Les graphiques animés (`graphiques.js`)
+
+`CLIP=<nom> node graphiques.js --donnees D --sortie D/<nom>.mp4 --coeurs 2`, dans l'ordre de l'inventaire : progres-de-zero, champion-contre-depart,
+premiere-mort, expert-contre-215, cinq-champions, niveaux-atteints, une-course-ne-suffit-pas, ressembler-ou-gagner, frise-du-projet, argent,
+course-vue-de-dessus, radar, la-main, justesse-du-radar, premier-simulateur, arbre-des-cerveaux. Les chiffres : `outils/donnees-graphiques.js`.
+
+Trois images de l'inventaire n'étaient plus à jour ; les clips suivent les données les plus récentes :
+
+- **l'argent** : 36,92 € au 25 novembre ; le journal complet, arrêté au 10 décembre, dit **154,00 €** (estimation de l'outil, 1 € compté pour 1 $) ;
+- **les niveaux atteints** : 14 parties de joueurs, médiane 11,5 ; il y en a maintenant 20, médiane 13 ;
+- **l'arbre des cerveaux** : 108 versions annoncées, 112 dans le journal.
+
+« Figures réussies : 0 » (progres-de-zero) : c'est le meilleur cerveau des 300 générations, rejoué sur 24 voitures, pas un compte de toutes les courses.
 
 ## Le réseau montré : celui d'octobre, parce qu'il conduit vraiment
 
