@@ -4,12 +4,14 @@ Branche `claude/chargement-fluide-421402`. La première passe est dans `finale-o
 
 ## Deuxième passe (25/12, 8 h 40)
 
-Partie de la v1812 (`ca7a163b3`). Un seul changement gardé, sur ordinateur seulement : **l'image ne se fige plus quand on tape JOUER** (`?sans=toiletient` pour le couper).
+Partie de la v1812 (`ca7a163b3`). Un seul changement gardé, sur ordinateur seulement : **l'image se fige beaucoup moins quand on tape JOUER** (`?sans=toiletient` pour le couper).
 
 ### 1. De JOUER à la course : gagné
 Au clic, l'image passe de la taille du menu à celle de la course. Changer la taille de la toile (`canvas.width`) bloquait le jeu 124 ms, le temps que la carte graphique finisse ses images en attente ; tout le reste est immédiat. L'image prend maintenant sa nouvelle taille tout de suite, et la toile attend que le nuage blanc (ou le voile chaud de l'atelier) couvre tout l'écran.
 
-Départs sans et avec, en alternance dans la même page. Valeur du milieu, puis la plus petite et la plus grande :
+Départs sans et avec, en alternance dans la même page. Valeur du milieu, puis la plus petite et la plus grande.
+
+**Sur la carte AMD :**
 
 | | sans | avec |
 |---|---|---|
@@ -19,7 +21,17 @@ Départs sans et avec, en alternance dans la même page. Valeur du milieu, puis 
 | du clic à la course | 2,1 s (2,0 à 2,3) | 2,0 s (1,9 à 2,1) |
 | **depuis l'atelier** (2 et 2) : pire image visible | 411 et 89 ms | 104 et 64 ms |
 
-L'objectif « aucune image figée de plus de 100 ms » est tenu dans 4 départs sur 6. Les deux autres ont chacun une image juste au-dessus : 104 et 128 ms. Sous le voile, où l'écran est uni, une image dure encore 0,1 à 0,4 s (jusqu'à 0,9 s sans la correction).
+L'objectif « aucune image figée de plus de 100 ms » y est tenu dans 4 départs sur 6. Les deux autres ont chacun une image juste au-dessus : 104 et 128 ms. Sous le voile, où l'écran est uni, une image dure encore 0,1 à 0,4 s (jusqu'à 0,9 s sans la correction).
+
+**Sur la puce Intel** du même PC, plus lente ; c'est celle que Chrome y prend sans réglage (3 et 3, depuis le menu) :
+
+| | sans | avec |
+|---|---|---|
+| pire image visible | **349 ms** (170 à 421) | **125 ms** (117 à 142) |
+| images visibles figées plus de 100 ms, sur les 3 départs | 4 | 5 |
+| images par seconde pendant le piqué | 20 (15 à 45) | 25 (24 à 27) |
+
+Le gel y est trois fois plus court, mais pas supprimé : il reste une ou deux images de 103 à 142 ms par départ, dans le premier tiers de seconde.
 
 Une première version gardait toute l'image à la taille du menu : plus de gel non plus, mais le piqué tombait à 20 images par seconde. Remplacée.
 
@@ -48,15 +60,16 @@ Les images figées ne se chevauchent jamais : gain prouvé. Pour le menu, un pas
 
 ### Contrôlé
 - **Ordinateur** : menu, garage, boutique, une course. Aucune erreur JavaScript, aucun fichier manquant, aucune erreur WebGL. Photos du piqué et de la course : image entière, avec et sans la correction.
-- **Téléphone** (`?tel=1`) : le menu s'ouvre et la correction y est éteinte. Garage et course pas rouverts dans cette passe, mon créneau de navigateur était fini ; le code en sort dès sa première ligne hors ordinateur (`toileCharge`).
+- **Téléphone** (`?tel=1`, dans Chrome) : menu, garage, une course. Aucune erreur, et la correction y est éteinte.
 - `node code/assembler.cjs --verifier` et `sh vercel-build.sh` réussis sur le code final. Le jeu publié est le même que la copie contrôlée, à deux crochets de test près.
 
 ### Pas contrôlé
 - Une fenêtre redimensionnée pendant le piqué, un écran très fin (loupe), un autre PC, l'œil sur un vrai écran.
 
-### Reste à faire (relevé une fois, pas corrigé)
-- Dans le menu, 3 à 5 s après l'ouverture : trois gels de 180 à 245 ms. Un second contexte graphique, sans doute le petit moteur 3D, compile une vingtaine de programmes et three.js lit aussitôt leur journal, ce qui bloque. Piste : `checkShaderErrors=false` sur ce contexte aussi sur ordinateur (`code/interface/vignette-moteur.js`, ligne 105).
-- En course, un programme se compile encore 4,8 s après le clic : 125 ms.
+### Reste à faire (pas corrigé)
+- Puce Intel : les images de 103 à 142 ms juste après le clic. Cause pas cherchée.
+- Dans le menu, 3 à 5 s après l'ouverture : trois gels de 180 à 245 ms (relevé une fois). Un second contexte graphique, sans doute le petit moteur 3D, compile une vingtaine de programmes et three.js lit aussitôt leur journal, ce qui bloque. Piste : `checkShaderErrors=false` sur ce contexte aussi sur ordinateur (`code/interface/vignette-moteur.js`, ligne 105).
+- En course, un programme se compile encore 4,8 s après le clic : 125 ms (relevé une fois).
 - Le menu tourne à environ 15 images par seconde sur cette carte graphique, avant comme après.
 
 ---
