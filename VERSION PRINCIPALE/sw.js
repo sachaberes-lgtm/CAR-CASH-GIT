@@ -11,7 +11,7 @@
    Sacha : « vider l'historique de sw.js » — 272 Ko de notes que chaque joueur retéléchargeait à chaque version). ICI, UNE SEULE
    LIGNE : à chaque version on REMPLACE la ligne `const CACHE` ci-dessous (numéro +1, une note courte), sans garder l'ancienne en
    commentaire ; le détail d'une version va dans sa section du journal. */
-const CACHE = 'cashcar-v1815'; /* v1815 (2026-12-25) : la v1814 de l'ordinateur (Jade, Mars, menus aux flèches, pannes expliquées) et la v1813 du Mac (sauvegarde, petits écrans, Survivant, démarrage, fond des grottes) réunies ; c'est le jeu de l'app iPhone 1.1.0 (151) */
+const CACHE = 'cashcar-v1816'; /* v1816 (2026-12-25) : le choix SOLO / SURVIVANT est proposé dès le premier JOUER après l'auto-école, même quand le serveur dormait ; deux textes anglais des figures ; c'est le jeu de l'app iPhone 1.1.0 (152) */
 const CORE = ['./', './manifest.webmanifest']; /* (2026-12-10, passe debug Vercel) plus d'icon.svg : rien ne la cite (le manifeste et la page ont les PNG de assets/icons) */ /* (2026-12-10, passe debug Vercel) plus de './index.html' ici : /jouer/index.html est une AUTRE adresse que /jouer/ pour le cache HTTP, et l'installation (au load du premier lancement, pendant le film) retéléchargeait le document entier une 3e fois (221 Ko compressés, après le cadre et la colonne). './' (déjà en cache, revalidé en 304) sert de copie hors ligne jusqu'à la 1re navigation rangée sous './index.html' (voir « navigate ») */
 
 self.addEventListener('install', e => {

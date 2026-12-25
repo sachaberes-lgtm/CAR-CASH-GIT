@@ -489,7 +489,11 @@ MULTI.choix=null;
   /* (2026-12-12 soir) chez un hébergeur gratuit le serveur S'ENDORT après 15 minutes sans visite et met une minute à se réveiller : la 1re demande le réveille ;
      tant qu'il ne répond pas on redemande toutes les 12 s (le choix apparaît dès qu'il est debout), ensuite une fois par minute (ce qui le tient éveillé
      tant qu'un joueur est au menu) */
-  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,E.sonde.vu?600:2500); document.addEventListener('visibilitychange',function(){ if(!document.hidden&&!MULTI.on&&!started&&Date.now()-E.sonde.a>15000){ E.sonde.rateA=0; E.sonder(); } }); setInterval(function(){ if(!document.hidden&&!MULTI.on&&!started&&Date.now()-E.sonde.a>(E.sonde.ok?55000:11000))E.sonder(); },4000); }
+  /* (25/12/2026, relecture avant l'examen d'Apple) LE CHOIX MANQUAIT AU 1er JOUER APRÈS L'AUTO-ÉCOLE : `started` devient vrai au premier départ et le reste à l'accueil (MENUV.retour), donc plus
+     aucune demande ne partait de toute la session ; un joueur neuf, serveur endormi, n'avait que le solo. On demande maintenant : à l'accueil, avant comme après une partie ; et, tant que le
+     serveur n'a pas répondu, pendant l'auto-école et sur l'écran de fin (une petite demande toutes les 12 s), pour que le choix soit prêt au retour. Jamais pendant une vraie course. */
+  E.sondeRepos=function(){ return !started||MENUV.retour||((TUTO.on||gameOver)&&!E.sonde.ok); };
+  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,E.sonde.vu?600:2500); document.addEventListener('visibilitychange',function(){ if(!document.hidden&&!MULTI.on&&E.sondeRepos()&&Date.now()-E.sonde.a>15000){ E.sonde.rateA=0; E.sonder(); } }); setInterval(function(){ if(!document.hidden&&!MULTI.on&&E.sondeRepos()&&Date.now()-E.sonde.a>(E.sonde.ok?55000:11000))E.sonder(); },4000); }
   window.dbgSonde=function(){ return {public:MULTI.pagePublique(),adresse:MULTI.ADRESSE,ok:E.sonde.ok,age:E.sonde.a?Date.now()-E.sonde.a:null,n:E.sonde.n,propose:E.propose()}; };
   MULTI.choix=function(suite){
     if(E.solo){ E.solo=false; return false; }
