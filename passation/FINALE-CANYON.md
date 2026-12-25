@@ -21,6 +21,8 @@ Les deux photos du PC lent n'ont pas la même définition (843×474 puis 1231×6
 
 ## Mesuré
 
+Tous les temps de ce compte rendu, dans les deux passes, sont ceux de la **puce Intel HD Graphics P530** de ce PC : sans réglage, les navigateurs de banc partent sur elle. La carte FirePro W4100 n'a pas été mesurée.
+
 **`cytri`, temps de carte graphique au MAX** (graine 7, matin, 1920×1080, 9 tours alternés, médianes en ms par image) :
 
 | s | 800 | 4600 | 9900 (tube) | 12600 | moyenne |
@@ -71,6 +73,7 @@ En regardant vers l'arrière seulement : des corniches brunes étirées au-dessu
 - Le MAX n'a pas été rouvert après le retrait de `cyeco` ; son programme de roche est celui de la v1812.
 - Aucun téléphone ouvert dans cette passe. Il garde les anciennes bouches de la mine.
 - Les adresses `?sans=cypc`, `?sans=cytri` et `?sans=cybouches` n'ont pas été ouvertes : `cypc` et `cytri` ont été comparés à chaud, la mine photographiée avant puis après la modification.
+- Les gains de temps (`cytri` et `cyordre`) sur la FirePro W4100 ou une autre carte.
 - Clignotement mesuré sur les graines 3 et 8 seulement.
 
 # Première passe (rendue à 4 h 22)
@@ -100,7 +103,7 @@ Venu de cette branche et déjà dans la réunion : cases de roche fondues, sans 
 
 ## Mesuré
 
-Machine : carte FirePro W4100, 1920×1080, caméra du jeu, matin. « Avant » = le canyon du 24/12 au soir.
+Machine : puce Intel HD Graphics P530 (ce compte rendu disait FirePro W4100 : erreur corrigée le 25/12), 1920×1080, caméra du jeu, matin. « Avant » = le canyon du 24/12 au soir.
 
 **Temps de carte graphique, `cyordre` coupé puis remis** (graine 7, version réunie, 9 tours alternés, médianes en ms par image) :
 
