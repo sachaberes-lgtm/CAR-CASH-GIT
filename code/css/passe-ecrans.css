@@ -243,4 +243,18 @@ html:not(.sans-ecrpied) #serieW .swPied b{white-space:nowrap}
   html:not(.sans-ecrpetgar):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>:is(#gvCof#gvCof,#gvMis#gvMis){padding-left:1px!important;padding-right:1px!important}
   html:not(.sans-ecrpetgar):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>:is(#gvCof#gvCof,#gvMis#gvMis) span{font-size:7px!important}
 }
+/* 32. LE PERMIS, COUCHÉ SOUS 744 PX DE LARGE (ecrpermis) — sur un iPhone SE couché (667) la carte (250 px dans une colonne de 210) sortait de 27 px à gauche : « RMIS DE CONDUIRE »,
+   et la prime cassait en deux lignes (« +€ / 500 ») */
+@media (orientation:landscape) and (max-width:744px){
+  html:not(.sans-ecrpermis) #ecPermis .epCarte{width:min(250px,100%)}
+  html:not(.sans-ecrpermis) #ecPermis .epPrime b{font-size:16px;white-space:nowrap}
+}
+@media (orientation:landscape) and (max-width:600px){ /* 568 × 320 : le même iPhone SE en Zoom d'affichage */
+  html:not(.sans-ecrpermis) #ecPermis .epBande{letter-spacing:0}
+  html:not(.sans-ecrpermis) #ecPermis .epCorps{padding:6px;gap:6px}
+  html:not(.sans-ecrpermis) #ecPermis .epPhoto{width:23%}
+  html:not(.sans-ecrpermis) #ecPermis .epInfos span{letter-spacing:0}
+  html:not(.sans-ecrpermis) #ecPermis .epTampon{right:4px;bottom:3px;font-size:8px;padding:4px 6px 3px;letter-spacing:1px}
+  html:not(.sans-ecrpermis) #ecPermis .epPrime{gap:6px;padding:10px 10px 8px}
+}
 </style>
