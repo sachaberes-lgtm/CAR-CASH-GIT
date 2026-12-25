@@ -169,7 +169,7 @@ const MACHINES = [
   ['carte lente (26 ms), écran à 50 Hz : moins de pixels, jamais 25 images/s', { cpu: 5, gpu: { g: 9.74, c: .6 }, hz: 50, duree: 120 }, (B, R) => B.ch <= 2 && B.vvR <= 1 && !R.J.CAD.on && B.ipsFin >= 48], /* (25/12) elle rendait tous ses pixels à « l'écran à 50 Hz », puis tombait à 25 */
   ['carte lente (28 ms), écran à 240 Hz : le saut d\'images reste celui de l\'écran', { cpu: 5, gpu: { g: 10.5, c: .6 }, hz: 240, duree: 120 }, (B, R) => B.ch <= 3 && B.vvR <= 1 && !R.courses[0].fnN && B.ipsFin >= 55],
   ['Chrome arrête la page une seconde, deux fois (la carte prise ailleurs)', { cpu: 5, gpu: { g: 5.6, c: .6 }, duree: 90, veille: [[20, 1], [45, 1.2]] }, (B, R) => B.ch === 0 && R.J.QL.k === 0], /* (25/12) plus de trois images en attente d'affichage : Chrome ne redonne la main qu'une seconde plus tard */
-  ['carte noyée : 900 ms par image, jamais mesurée', { cpu: 6, gpu: { g: 340, c: .6 }, r: 3, duree: 60 }, (B, R) => B.ch >= 1 && B.fin[0] >= 9 && B.ipsFin >= 2.5],
+  ['Chrome tient la page à une image par seconde dès le départ, 25 s, carte libre', { cpu: 6, m: 9.6, gpu: { g: 7.5, c: .6 }, duree: 70, frein: [0, 25] }, (B, R) => B.ch <= 1 && B.fin[0] <= 7 && B.ipsFin >= 55], /* (25/12, mesuré aux grottes) nos images n'y sont pour rien : rien ne bouge, et tout est là quand il relâche */
   ['PC rapide, l\'onglet caché 20 s', { cpu: 4, gpu: { g: 2, c: .8 }, duree: 60, cache: [20, 40] }, INTACT],
   ['PC rapide, la fenêtre recouverte 30 s : une image par seconde, sans que la page le sache', { cpu: 4, gpu: { g: 2, c: .8 }, duree: 90, frein: [20, 50] }, INTACT], /* VU le 25/12 dans un navigateur : « carte 999 ms », cran 11, régime baissé pour la visite suivante */
   ['carte modeste, la fenêtre recouverte 40 s', { cpu: 5, m: 9.6, gpu: { g: 9.6, c: .55 }, duree: 120, frein: [30, 70] }, (B, R) => B.ch <= 4 && B.vvR <= 1 && B.ipsFin >= 55 && !(R.courses[0].poste && R.courses[0].poste.de != null)],
@@ -222,6 +222,11 @@ const MACHINES = [
   ['Mac (résolution fixe), carte lente (25 ms)', { cpu: 5, gpu: { g: 9.6, c: .55 }, fixe: true, duree: 120 }, (B, R) => R.H.poses === 0 && B.ch <= 3 && B.ipsFin >= 28],
   ['IMAGE = HAUTE sur une carte lente : jamais baissé', { cpu: 5, gpu: { g: 9.6, c: .55 }, q: 'haute', duree: 60 }, (B, R) => R.H.poses === 0 && R.J.QL.k === 0],
 ];
+/* LA PUCE INTEL P530 (vitesse 9,6), première course sur chaque carte du jeu ; `x` : la carte du jeu pèse 0,8 à 1,3 fois ce que le jeu croit (25/12/2026) */
+for (const [c, w] of [['nuages', 1], ['espace', 1], ['ville', 1.1], ['crypto', 1.15], ['grotte', 1.2], ['canyon', 1.3], ['jade', 2.4]]) for (const x of [.8, 1, 1.3]) {
+  if (x === 1) for (const [quoi, monte] of [['tout du long', 0], ['de plus en plus', 1]]) MACHINES.push(['puce Intel P530 partagée ' + quoi + ', ' + c, { cpu: c === 'jade' ? 12 : 8, m: 9.6, dansChrono: 1, gpu: { g: 9.6, c: .6 }, carte: c, poids: { [c]: w }, duree: 60, gene: (t, r) => ({ autre: monte && t < 3 ? 3 + 8 * r() : 10 + 22 * r() }) }, B => B.ch <= 6 && B.vvR === 0 && B.vvC === 0]); /* MESURÉ le 25/12 (48 à 70 % de la puce prise par d'autres, comptés par le chronomètre) : l'image baissait, remontait en passant à 30, rebaissait ; chaque changement de taille coûte 90 à 250 ms */
+  MACHINES.push(['puce Intel P530 seule, ' + c + (x === 1 ? '' : x < 1 ? ' (plus légère que prévu)' : ' (30 % plus lourde que prévu)'), { cpu: c === 'jade' ? 12 : 6, m: 9.6, gpu: { g: 9.6, c: .6 }, carte: c, poids: { [c]: w * x }, duree: 90, gene: (t, r) => ({ autre: 2 + 2 * r(), gpuX: 1 + .08 * Math.sin(t / 6) }) }, B => B.jouable <= 4 && B.ch <= 4 && B.vvR === 0 && B.vvC <= 1 && B.ipsFin >= 28]);
+}
 (async () => {
 const G = +(opt.graines || 3); let casse = 0, n = 0; const T0 = Date.now(), L = (s, k) => String(s).padEnd(k), D = (s, k) => String(s).padStart(k);
 const LISTE = MACHINES.filter(m => !filtre || m[0].toLowerCase().includes(filtre)); n = LISTE.length;
