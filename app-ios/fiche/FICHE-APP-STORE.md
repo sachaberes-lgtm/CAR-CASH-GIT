@@ -240,16 +240,16 @@ Language: French or English, following the device; it can be changed in Settings
 3. ~~Une capture par produit~~ — REFAITES le 25/12 : `fiche/captures/achats/<identifiant>.png` (hors git), avec `outils/captures-achats/captures.cjs`. Les 38 partent AVEC la version.
 4. ~~L'archive~~ — FAITE le 25/12 : 1.1.0 (151), jeu v1815, envoyée à App Store Connect à 13 h 25, pas encore soumise à l'examen. La marche à suivre : `fiche/ENVOI-APPLE.md`.
 
-## 8. Brouillon de réponse au refus du 21/12/2026 (1.1.0, build 150)
+## 8. Réponse au refus du 21/12/2026 (1.1.0, build 150)
 
-⚠ RIEN n'est envoyé. À relire par Sacha, puis à coller dans la conversation d'App Review **après** avoir envoyé le nouveau binaire et changé la classification d'âge.
+ENVOYÉE le 25/12/2026 à 17 h 26, sur l'accord de Sacha, avec le build 152.
 
 ```
 Hello,
 
-Thank you for your review. We have made these changes in the new build:
+Thank you for your review. We have made these changes in the new build (1.1.0, build 152):
 
-Simulated gambling: the slot machine at the end of a run has been completely removed from the app (not hidden, not disabled). It is replaced by a surprise trunk opened with a key found on the road while playing, or given by the 7-day login streak. Keys cannot be bought and are not given by ads, there is no bet or stake, the odds are displayed in the game, and prizes are in-game items only. We have updated the age rating answers accordingly.
+Simulated gambling: the slot machine at the end of a run has been completely removed from the app (not hidden, not disabled). It is replaced by a surprise trunk opened with a key found on the road while playing, given by the 7-day login streak, or won in a trunk. Keys cannot be bought and are not given by ads, there is no bet or stake, the odds are displayed in the game, and prizes are in-game items only. We have updated the age rating answers accordingly.
 
 Guideline 2.1, codes: the "Enter a code" line in Settings was there to restore a player's own save, using the text given by "Copy my save" on the same screen. Its name was misleading. It is now called "Restore my save" and accepts nothing else. We do not distribute any code, and no code unlocks content in this build. In-app purchases are only restored by Apple, at launch or with "Restore Purchases". There is no other code to enter anywhere in the app.
 

@@ -1,6 +1,8 @@
 # Envoyer CASH CAR 1.1.0 (152) à Apple : la marche à suivre
 
-Préparé le 25/12/2026. **Le build 151 est envoyé à App Store Connect (25/12, 13 h 25, sur l'accord de Sacha) ; il n'est pas encore soumis à l'examen.** **Le build 152 est fabriqué et signé, PAS envoyé** (accord de Sacha nécessaire). Le jeu dedans est la v1816 : la v1815 de l'app, plus le choix SOLO / SURVIVANT proposé dès le premier JOUER même quand le serveur dormait.
+**SOUMIS À L'EXAMEN le 25/12/2026 à 17 h 27, sur l'accord de Sacha (« Oui, envoie tout »).** État chez Apple : « En attente de vérification », 39 éléments (la version 1.1.0 (152) et les 38 achats). Tout ce qui suit est FAIT : build 152 envoyé et choisi, 7 images en français et 7 en anglais (celles d'octobre retirées), âge 9+ enregistré, réponse au refus envoyée à 17 h 26. Si Apple accepte, le jeu sort tout seul (publication automatique). Le jeu dedans est la v1816 : la v1815 de l'app, plus le choix SOLO / SURVIVANT proposé dès le premier JOUER même quand le serveur dormait.
+
+**Reste à décider par Sacha** : la page Confidentialité (publiée le 16/12) dit que les données de la pub ne sont PAS liées à l'identité ; le manifeste de Google livré dans l'app dit le contraire pour quatre lignes (`FICHE-APP-STORE.md` § 5). Se corrige sur la page, sans nouveau build.
 
 | Prêt | Où |
 |---|---|
@@ -13,15 +15,15 @@ Préparé le 25/12/2026. **Le build 151 est envoyé à App Store Connect (25/12,
 ## Dans l'ordre
 
 1. **Envoyer l'app 152**, sur l'accord de Sacha : `CC_BUILD=152 sh app-ios/envoyer-archive.sh`. ⚠ `archiver.sh` sans `CC_BUILD` vide tout `build/`, les deux apps comprises. Elle apparaît dans App Store Connect environ un quart d'heure plus tard.
-2. **Choisir ce build.** App Store Connect › CASH CAR › la version 1.1.0 : choisir le 152 (aucun build n'est attaché pour l'instant).
+2. **Choisir ce build.** App Store Connect › CASH CAR › la version 1.1.0 : choisir le 152 (FAIT le 25/12).
 3. **Refaire la classification d'âge** (Informations sur l'app). C'est le point du refus :
    - Jeux d'argent simulés : **Aucun**
    - Boîtes à butin : **Non**
    - Violence de dessin animé : **Peu fréquente / légère**
    - Concours : **Peu fréquent**
    - Contenu des utilisateurs : **Oui** (le pseudo) ; Publicité : **Oui** ; Achats intégrés : **Oui**
-   - Avec ces réponses Apple calcule **9+** (au lieu de 13+). Rempli le 25/12, PAS enregistré : attend l'accord de Sacha.
-4. **Changer les captures** : enlever les 5 d'octobre, mettre celles de `captures/affiches/serie/fr` et `captures/affiches/serie/en`, dans l'ordre des numéros. Seulement après l'accord de Sacha sur les images.
+   - Avec ces réponses Apple calcule **9+** (au lieu de 13+). ENREGISTRÉ le 25/12 (Vietnam 12+, Brésil A12, pas vendu en Afghanistan ni au Maroc).
+4. **Changer les captures** : enlever les 5 d'octobre, mettre celles de `captures/affiches/serie/fr` et `captures/affiches/serie/en`, dans l'ordre des numéros. FAIT le 25/12.
 5. ~~**Vérifier les textes.**~~ FAIT le 25/12 : promo, description, mots-clés (FR, EN) et note au testeur enregistrés, relus après rechargement, identiques à la fiche au caractère près.
 6. **Confidentialité** : comparer avec le tableau du § 5. Quatre lignes sont « liées à l'identité ».
 7. **Les achats** : si un produit manque ou n'a pas de capture, les identifiants et les prix sont dans `app-ios/outils/produits.csv`. Les 38 partent avec la version.
