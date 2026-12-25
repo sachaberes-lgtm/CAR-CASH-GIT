@@ -13,6 +13,11 @@ ICI=$(cd "$(dirname "$0")" && pwd); LABOR=${LABOR:-casting/max-expert}; PALIER=$
 lire() { node -e 'const p=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(eval(process.argv[2]))' "$PLAN" "$1"; }
 NOM=$(lire p.nom); DE=$(lire 'p.temps[0].course'); DUREE=$(lire p.duree); IMAGES=$(lire 'Math.round(p.duree*p.ips)')
 T=$VIDEO_LABO/anim-ml/expert/travail-$NOM; mkdir -p "$T"
+# la fenetre exacte est celle du film (images.json) : le tournage a pu decaler le depart de quelques dixiemes
+read -r DE DUREE IMAGES < <(node -e 'const fs=require("fs"),I=JSON.parse(fs.readFileSync(process.argv[1])).images,a=I[0].image,n=I.length,ips=+process.argv[3];
+if(Math.abs(a/60-process.argv[2])>1.5){console.error("refuse : le film part a "+a/60+" s, le plan a "+process.argv[2]+" s");process.exit(1);}
+for(let i=1;i<n;i++)if(I[i].image-I[i-1].image!==60/ips){console.error("refuse : image en double ou manquante a l\u0027image "+i+" du film");process.exit(1);}
+console.log(a/60,n/ips,n)' "$FILM/images.json" "$DE" "$(lire p.ips)") || { echo "refuse : fenetre du film illisible"; exit 1; }
 echo "== 1. controle du film ($NOM : $DE s, $DUREE s, $IMAGES images)"
 node - "$FILM" "$IMAGES" <<'EOF'
 const fs=require('fs'),d=process.argv[2],n=+process.argv[3],C=JSON.parse(fs.readFileSync(d+'/controle.json')),S=JSON.parse(fs.readFileSync(d+'/sons.json'));let mal=[];

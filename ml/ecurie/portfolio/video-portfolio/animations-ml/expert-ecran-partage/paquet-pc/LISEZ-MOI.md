@@ -36,7 +36,7 @@ Dans l'ordre :
 |---|---|---|
 | `expert-essai.json` | l'expert, 646 à 656 s | 10 s |
 | `premier-bot-essai.json` | le bot d'octobre, que son réseau conduit seul, 7 à 17 s | 10 s |
-| `expert-long.json` | l'expert, 643,5 à 741 s : **seulement après accord** | 97,5 s |
+| `expert-long.json` | l'expert, 645,5 à 741 s : **seulement après accord** | 95,5 s |
 | `premier-bot-coupe.json` | le bot d'octobre, liaisons coupées, 1 à 10,2 s | 9,2 s |
 | `premier-bot-long.json` | le bot d'octobre, 7 à 27 s | 20 s |
 
@@ -62,7 +62,7 @@ sur le PC. S'il dépasse 100 Mo, en renvoyer une copie allégée, coupée en mor
 
     ffmpeg -i <nom>.mp4 -an -c:v libx264 -preset slow -crf 14 -maxrate 24M -bufsize 48M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -force_key_frames "expr:gte(t,n_forced*30)" -f segment -segment_time 30 -reset_timestamps 1 <nom>-%02d.mp4
 
-Le total des images doit rester le même : 600 pour 10 s, 5 850 pour le plan long de l'expert, 1 200 pour celui du premier bot.
+Le total des images doit rester le même : 600 pour 10 s, 5 730 pour le plan long de l'expert, 1 200 pour celui du premier bot.
 
 ## 5. Tous les plans, un par un
 

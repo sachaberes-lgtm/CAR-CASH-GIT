@@ -114,7 +114,7 @@ Le contrôle : la même course (graine 901, nuages de nuit), avec et sans ses 64
 
 ## Le plan long de l'expert, en écran partagé (25/12/2026)
 
-À gauche le vrai jeu, à droite ce qui décide et les touches, à vitesse réelle, tirés de la même course (graine 6000481, 643,5 s à 741 s ; essai : 646 à 656 s).
+À gauche le vrai jeu, à droite ce qui décide et les touches, à vitesse réelle, tirés de la même course (graine 6000481, 645,5 s à 741 s ; essai : 646 à 656 s).
 ⚠ Ces temps se comptent en images (image / 60). La course contient une seconde chance : l'horloge du jeu (`trajectoires/…`, `ev`) a 8,87 s de retard après elle.
 La première course choisie, 6000296, diverge dans le navigateur dès 89 s : écartée.
 
@@ -127,7 +127,7 @@ La première course choisie, 6000296, diverge dans le navigateur dès 89 s : éc
   ses vrais réseaux, réseaux coupés, et réseaux au hasard. `--traces` : garde en plus les points de chaque trajectoire simulée et la piste
   (les yeux du bot sont instrumentés en mémoire ; les touches restent identiques).
 - `expert-panneau.js` : le panneau de droite, et le bandeau palier / compteur du haut à gauche.
-- `expert-ecran-partage/plan-essai.json` (10 s) et `plan-long.json` (96,5 s) : les plans du studio (`--labo` = casting/max-expert), en 960 × 1080.
+- `expert-ecran-partage/plan-essai.json` (10 s) et `plan-long.json` (95,5 s) : les plans du studio (`--labo` = casting/max-expert), en 960 × 1080.
 - `expert-ecran-partage/assembler.sh` : contrôle le film, rend le panneau et les sons du jeu (sans musique), assemble.
 
 ## Le premier bot et son vrai réseau, en écran partagé (plan M2)
