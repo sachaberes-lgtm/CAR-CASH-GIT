@@ -26,6 +26,16 @@ const JADE={root:null,Q:null,fam:[],col:null,porte:null,pont:null,brume:null,n:{
 const JADE_U={uSunDir:{value:SUN_DIR},uSunC:{value:new THREE.Color()},uSky:{value:new THREE.Color()},uGnd:{value:new THREE.Color()},
   uFillD:{value:new THREE.Vector3(0,-1,0)},uFillC:{value:new THREE.Color()},uMist:{value:new THREE.Color(.86,.87,.82)},
   uMerY:{value:-420},uSous:{value:0},uEauT:skyU.uEauT,uTime:{value:0},uCam:{value:new THREE.Vector3()},uY0:{value:0},uYH:{value:1},uGhost:{value:new THREE.Color(.70,.92,1.)},uRocT:{value:new THREE.Vector3(1,1,1)},uVerT:{value:new THREE.Vector3(1,1,1)}}; /* (2026-10-20, LE DÉCOR AU HASARD) uRocT, uVerT : la teinte de la roche et des verts de CETTE vallée (1 = celles d'avant) */
+if(JADE_AIR)for(const k9 of ['uJdZ','uJdH','uJdB','uJdS','uJdM','uJdL','uFogCol','uJdK'])JADE_U[k9]=skyU[k9]; /* (24/12/2026) L'AIR DE JADE (scene-ciel.js) : les teintes du ciel, partagées */
+/* ===== LE GRAIN DE LA ROCHE EN TEXTURE (24/12/2026, Sacha : « aucun lag, que ça soit parfait ») =====
+   Mesuré à la puce (1080p, Intel P530, modes alternés) : la roche fait 60 % du temps de l'image de Jade, et l'essentiel est son bruit — dix-huit
+   tirages de huit coins par pixel. À l'ordinateur le même bruit est lu dans une texture 3D (64³, un octet, filtrée par la carte) : −20 à −25 %
+   sur l'image entière, même roche à l'œil. De près, le RELIEF garde le bruit calculé (huit bits feraient des marches dans la pente) : seules les
+   teintes passent par la texture ; au-delà de 750 m (passe opaque) tout y passe, et les mips calment le grain du lointain.
+   Téléphone et `?sans=jadegrain` : le bruit calculé, comme avant. */
+const JADE_GRAIN=JADE_AIR&&!/[?&]sans=([^&]*,)?jadegrain(,|&|$)/.test(location.search)&&typeof renderer!=='undefined'&&renderer.capabilities.isWebGL2&&!!THREE.DataTexture3D;
+if(JADE_GRAIN)JADE_U.tB9={value:(function(){const N=64,d=new Uint8Array(N*N*N);let s=161;for(let i=0;i<d.length;i++){s=(Math.imul(s,1664525)+1013904223)>>>0;d[i]=s>>>24;}
+  const t=new THREE.DataTexture3D(d,N,N,N);t.format=THREE.RedFormat;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.unpackAlignment=1;t.needsUpdate=true;t.dispose=function(){};return t;})()};
 const JADE_MODULES=typeof location==='undefined'||!/[?&]sans=([^&]*,)?jademodules(,|&|$)/.test(location.search); /* (2026-10-20) SIX MODULES (voir jCorniche) — `?sans=jademodules` = le paquet d'avant (lacets, épingle, double sommet) */
 const JADE_DECOR=typeof location==='undefined'||!/[?&]sans=([^&]*,)?jadedecor(,|&|$)/.test(location.search); /* (2026-10-20) LE DÉCOR AU HASARD (voir jadeDecoTire) — `?sans=jadedecor` = la vallée d'avant, au tirage près */
 /* LE DÉVERS DE JADE (2026-11-05, Sacha : « longues torsades, dans les virages la route s'incline légèrement comme les routes de NASCAR, pour frôler les montagnes — pas des torsades comme les nuages ou l'espace, des longues torsades beaucoup plus smooth »)
@@ -569,6 +579,31 @@ function finDiff(A,B){if(!B.length||!A.length)return A.length?A:FIN_VIDE;const o
   return o;}
 function finInter(A,B){if(!A.length||!B.length)return FIN_VIDE;const o=[];let i=0,j=0;
   while(i<A.length&&j<B.length){const a=Math.max(A[i],B[j]),b=Math.min(A[i+1],B[j+1]);if(a<b)o.push(a,b);if(A[i+1]<B[j+1])i+=2;else j+=2;}return o;}
+/* ===== LES CUBES FINS ENVOYÉS PAR MORCEAUX (24/12/2026, Sacha : « ça bugue beaucoup, elle clignote » — les à-coups des montagnes chinoises) =====
+   MESURÉ (course filmée, 1080p, chaque envoi à la carte graphique relevé) : un gabarit se taille bien quelques ms par image, mais sa fin tombait d'un bloc — listes converties deux fois, relues,
+   puis JUSQU'À 17 Mo envoyés dans l'image où l'on arrive au pied de la montagne (451 000 triangles) : 130 ms puis 262 ms figées. Ici la fin passe aussi en tranches : les tampons sont réservés, puis
+   remplis 16 384 sommets à la fois (FIN_ENV morceaux par image au plus) ; la montagne ne passe aux cubes fins qu'une fois tout arrivé. Positions et normales sur QUATRE composantes : à trois, le pilote
+   de Windows (D3D11) recopie tout le modèle à son premier dessin. L'ombre, constante (.92), tient sur un octet. Contexte perdu : la page se recharge (rendu/palier-appareil.js).
+   Ordinateur seulement (FIN n'existe pas au téléphone). `?sans=finenvoi` : d'un bloc, comme avant. */
+const FIN_TR=!TEL_NATIF&&renderer.capabilities.isWebGL2&&typeof THREE.GLBufferAttribute==='function'&&!/[?&]sans=([^&]*,)?finenvoi(,|&|$)/.test(location.search),FIN_ENV=4;
+function* finEnvoiG(P,Nm,Ma,I){
+  const gl=renderer.getContext(),nv=P.length/3,ni=I.length,PAS=16384,PI9=49152,CW=gl.COPY_WRITE_BUFFER,EL=gl.ELEMENT_ARRAY_BUFFER,TI=nv>65535?Uint32Array:Uint16Array,oI=TI.BYTES_PER_ELEMENT;
+  const neuf=function(oct){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,oct,gl.STATIC_DRAW);return b;};
+  const bP=neuf(nv*8);yield 'env';const bN=neuf(nv*4),bM=neuf(nv),bA=neuf(nv);yield 'env';
+  const bI=gl.createBuffer(),va=gl.getParameter(gl.VERTEX_ARRAY_BINDING); /* l'index appartient à l'objet de sommets courant : on se met à l'écart pour ne pas toucher au sien */
+  gl.bindVertexArray(null);gl.bindBuffer(EL,bI);gl.bufferData(EL,ni*oI,gl.STATIC_DRAW);gl.bindBuffer(EL,null);gl.bindVertexArray(va);yield 'env';
+  const p=new Int16Array(PAS*4),n=new Int8Array(PAS*4),m=new Uint8Array(PAS),a=new Uint8Array(PAS).fill(235),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(let v0=0;v0<nv;v0+=PAS){const k9=Math.min(PAS,nv-v0);
+    for(let k=0;k<k9;k++){const s=(v0+k)*3,d=k*4;for(let c=0;c<3;c++){const x=P[s+c];p[d+c]=x;n[d+c]=Nm[s+c];if(x<mn[c])mn[c]=x;if(x>mx[c])mx[c]=x;}m[k]=Ma[v0+k];}
+    gl.bindBuffer(CW,bP);gl.bufferSubData(CW,v0*8,p,0,k9*4);gl.bindBuffer(CW,bN);gl.bufferSubData(CW,v0*4,n,0,k9*4);
+    gl.bindBuffer(CW,bM);gl.bufferSubData(CW,v0,m,0,k9);gl.bindBuffer(CW,bA);gl.bufferSubData(CW,v0,a,0,k9);gl.bindBuffer(CW,null);yield 'env';}
+  const t=new TI(PI9);
+  for(let i0=0;i0<ni;i0+=PI9){const k9=Math.min(PI9,ni-i0);for(let k=0;k<k9;k++)t[k]=I[i0+k];gl.bindBuffer(CW,bI);gl.bufferSubData(CW,i0*oI,t,0,k9);gl.bindBuffer(CW,null);yield 'env';}
+  const at=function(b,ty,co,oc,nb,no){const x=new THREE.GLBufferAttribute(b,ty,co,oc,nb);x.normalized=!!no;x.array={byteLength:nb*co*oc};return x;},g=new THREE.BufferGeometry(); /* array : sa taille seule, pour les compteurs de mémoire (dbgJadeMem) */
+  g.setAttribute('position',at(bP,gl.SHORT,4,2,nv));g.setAttribute('normal',at(bN,gl.BYTE,4,1,nv));g.setAttribute('aM',at(bM,gl.UNSIGNED_BYTE,1,1,nv));g.setAttribute('aAO',at(bA,gl.UNSIGNED_BYTE,1,1,nv,true));
+  g.index=at(bI,nv>65535?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,1,oI,ni);
+  g.boundingSphere=new THREE.Sphere(new THREE.Vector3((mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2),Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2);
+  return g;}
 function* voxPilierFin(T9){ // un GÉNÉRATEUR : il rend la main après chaque couche (finTravail le fait avancer quelques ms par image)
   const K=FIN.k,N=T9.N*K,rg=mulberry32((T9.graine^0xF1E5)>>>0),HbF=T9.Hb*K,FMIN9=T9.fmin||-Infinity; /* (2026-11-14, LES FORMES) le plancher du contour d'une forme de voxFormeG ; aucun pour un gabarit d'avant */
   const fh=[];for(let k=7;k<=12;k++)fh.push([k,.006+rg()*.012,rg()*6.283]); // le contour FIN (en plus de celui du gabarit)
@@ -627,6 +662,7 @@ function* voxPilierFin(T9){ // un GÉNÉRATEUR : il rend la main après chaque c
     yield;}
   ferme(y);
   if(prev)plaque(prev.j0,prev.j0+prev.R.length,function(j){return row(prev,j);},y,1,JM.herbe); // le sommet
+  if(FIN_TR){yield;return yield* finEnvoiG(P,Nm,Ma,I);} /* LES CUBES FINS ENVOYÉS PAR MORCEAUX */
   const g=new THREE.BufferGeometry(),nv=P.length/3;
   g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nm,3));
   g.setAttribute('aM',new THREE.Float32BufferAttribute(Ma,1));g.setAttribute('aAO',new THREE.Float32BufferAttribute(new Float32Array(nv).fill(.92),1));

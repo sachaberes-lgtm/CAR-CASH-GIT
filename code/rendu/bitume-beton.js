@@ -11,7 +11,7 @@
      · une CLARTÉ PAR NIVEAU (`uLift`) : la VILLE a un bitume plus clair, qui se détache de la ville sombre (user).
    Les uniformes vivent dans ROAD_U, PARTAGÉS par toutes les pistes : routeTick() les écrit une fois par image. */
 const BETON={col:0xa39c8e,t:[1,1,1],lift0:.012,lift:.13,amb:.22,sheen:0,mouille:.24,ville:1,espace:1}; /* (2026-10-14, passe graphismes) LE BÉTON BRUT, ses réglages : col = le gris minéral de la matière · t = teinte globale · lift0/lift = la clarté de niveau (neutre, × LVL.route) · amb = la part de l'air du lieu (la brume) dans cette clarté · sheen = brillance d'horizon À SEC (0 : mat) · mouille = ce que la pluie fonce · ville/espace = teinte par monde — voir routeTick, dbgBeton */
-const ROAD_U={uLift:{value:new THREE.Color(0,0,0)},uSheen:{value:.1},uSheenCol:{value:new THREE.Color(.4,.3,.5)},uWet:{value:0},uAcc:{value:new THREE.Color(0xf24aa0)},uVil:{value:0},uEcl:{value:0},
+const ROAD_U={uFin:{value:1.5},uFlou:{value:0},uLift:{value:new THREE.Color(0,0,0)},uSheen:{value:.1},uSheenCol:{value:new THREE.Color(.4,.3,.5)},uWet:{value:0},uAcc:{value:new THREE.Color(0xf24aa0)},uVil:{value:0},uEcl:{value:0},
   uGlace:{value:0},uSolM:{value:1e4},uSunW:{value:SUN_DIR},uTeinte:{value:new THREE.Color(1,1,1)},uBmM:{value:new THREE.Vector3(1,.28,.66)}}; // (2026-10-16) uBmM : le MAGENTA des enseignes que renvoient les flaques (bmCol) — remappé dans une ville teintée (VTEINTES) // (passe graphismes mobile) uGlace/uSunW : le BITUME GLACÉ des routes sèches (voir roadMat) — la direction du soleil est SUN_DIR lui-même (même objet) // uWet/uAcc : le bitume MOUILLÉ de la ville (voir BITUME_MOUILLE)
 /* ================= LE BÉTON BRUT (2026-10-14, passe graphismes) — Sacha : « retravaille la texture de la route pour que ça soit un beau béton bien brut et bien, bien mat » =====
    GRATUIT pour la puce : la MÊME texture 256² (même lecture, même shader), REPEINTE en béton — granulat serré, laitance et coulures en paliers nets, micro-fissures, bullage,
@@ -236,6 +236,22 @@ const SOL_P='.16',SOL_GLSL='\n{vec3 d9=reflectedLight.directDiffuse;float e9=max
 window.dbgSolRoute=function(v){if(v!=null)ROAD_U.uSolM.value=v;return ROAD_U.uSolM.value;};
 const LUM_APPEL='\n{vec3 lmE9=lmRoute(geometry.position,geometry.normal,geometry.viewDir);reflectedLight.directDiffuse+=lmE9*diffuseColor.rgb;}\n';
 const LFB_ROUTE_LUM=LFB_ROUTE.replace(/#if \( NUM_SPOT_LIGHTS > 0 \) && defined\( RE_Direct \)[\s\S]*?#pragma unroll_loop_end\s*#endif/,''); // les phares du bitume sont les nôtres : le projecteur three n'y entre plus
+/* ===== LE GRAIN FIN DU BÉTON, DE PRÈS (24/12/2026, Sacha : « tous les graphismes, tu peux les améliorer et les peaufiner ») =====
+   À l'ordinateur la dalle peinte (256 points pour 7 m : un point tous les 2,7 cm) est plus grossière que les pixels sous la caisse : le premier
+   plan, la moitié de l'écran, sortait flou. Un second motif, de vrais GRANULATS (cailloux de 5 à 25 mm, tuile de 90 cm), se pose par-dessus
+   à moins de 42 m et s'éteint avant : une lecture de plus, et seulement dans ces pixels-là. La clarté moyenne ne bouge pas.
+   uFlou : le chemin parcouru pendant un demi-soixantième de seconde (routeTick). La lecture s'étire d'autant dans le sens de la route : à l'arrêt on
+   voit les cailloux, en roulant ils filent en traits puis se fondent, au lieu de grouiller sous la caisse.
+   Téléphone, ordinateur allégé, `?sans=betonfin` : le shader d'avant, au caractère près. */
+const BETON_FIN=!ALLEGE&&!TEL_NATIF&&renderer.capabilities.isWebGL2&&!/[?&]sans=([^&]*,)?betonfin(,|&|$)/.test(location.search);
+let BETON_FIN_TEX=null;
+function betonFinTex(){if(BETON_FIN_TEX)return BETON_FIN_TEX;const N=256,h=new Float32Array(N*N),d=new Uint8Array(N*N*4);let sd=24122026;const r=function(){sd=(sd*16807)%2147483647;return sd/2147483647;};
+  for(let i=0;i<h.length;i++)h[i]=(r()-.5)*.16;                                              /* le sable : un point = 3,5 mm */
+  for(let k=0;k<3400;k++){const cx=r()*N,cy=r()*N,R=.9+r()*r()*3.2,v=(r()<.62?1:-1)*(.10+.24*r()),e=.7+.6*r(),an=r()*3.14,ca=Math.cos(an),sa=Math.sin(an),B=Math.ceil(R*1.4)+1; /* un caillou : clair ou sombre, un peu ovale, cerné d'une ombre d'un point */
+    for(let y=-B;y<=B;y++)for(let x=-B;x<=B;x++){const X=x-(cx%1),Y=y-(cy%1),u=(X*ca+Y*sa)*e,w=(Y*ca-X*sa)/e,q=Math.sqrt(u*u+w*w)-R;if(q>1.2)continue;
+      const o=(((cy|0)+y+N)%N)*N+(((cx|0)+x+N)%N);h[o]=q<0?h[o]*.45+v*Math.min(1,.55-q*.5):h[o]-.09*(1-q/1.2);}}
+  let m=0;for(let i=0;i<h.length;i++)m+=h[i];m/=h.length;for(let i=0;i<h.length;i++){const b=Math.max(0,Math.min(255,128+(h[i]-m)*255));d[i*4]=d[i*4+1]=d[i*4+2]=b;d[i*4+3]=255;}
+  const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return (BETON_FIN_TEX=t);}
 function roadMat(){
   /* (2026-09-26, vague 2) UNE LECTURE DE TEXTURE DE MOINS PAR PIXEL DE ROUTE. Le grain servait deux fois — en `map` ET en `specularMap`,
      la même image lue deux fois dans chaque pixel du bitume (la moitié de l'écran). Le spéculaire prend désormais le rouge du texel
@@ -254,10 +270,11 @@ function roadMat(){
       .replace('#include <shadowmap_vertex>',THREE.ShaderChunk.shadowmap_vertex.split('inverseTransformDirection( transformedNormal, viewMatrix )')
         .join('inverseTransformDirection( transformedNormal*(color.r<0.?-1.:1.), viewMatrix )')); // …et le décalage d'ombre reprend la normale d'avant le retournement
     sh.uniforms.uSolM=ROAD_U.uSolM;
-    sh.fragmentShader='uniform float uSolM;uniform vec3 uTeinte;uniform vec3 uBmM9;uniform vec3 uLift;uniform float uSheen;uniform vec3 uSheenCol;uniform float uWet;uniform vec3 uAcc9;uniform float uT9;uniform float uGlace;uniform vec3 uSunW;uniform float uVil9,uEcl9;\n'+
+    if(BETON_FIN){sh.uniforms.tFin9={value:betonFinTex()};sh.uniforms.uFin9=ROAD_U.uFin;sh.uniforms.uFlou9=ROAD_U.uFlou;}
+    sh.fragmentShader=(BETON_FIN?'uniform sampler2D tFin9;uniform float uFin9,uFlou9;\n':'')+'uniform float uSolM;uniform vec3 uTeinte;uniform vec3 uBmM9;uniform vec3 uLift;uniform float uSheen;uniform vec3 uSheenCol;uniform float uWet;uniform vec3 uAcc9;uniform float uT9;uniform float uGlace;uniform vec3 uSunW;uniform float uVil9,uEcl9;\n'+
       sh.fragmentShader.replace('void main() {',(LUM_GLSL+BITUME_MOUILLE.replace('  col*=1.-uWet*.2*P;','  bmP9=P;col*=1.-uWet*.2*P;'))+'void main() {').replace('#include <lights_fragment_begin>',sauts?LFB_ROUTE_LUM:LFB_SANS_PL)
       .replace('#include <lights_fragment_end>','#include <lights_fragment_end>'+SOL_GLSL+LUM_APPEL)
-      .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv*'+ASPH_K.toFixed(2)+');float spec9=texelColor.r;texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=uTeinte;')
+      .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv*'+ASPH_K.toFixed(2)+');float spec9=texelColor.r;texelColor=mapTexelToLinear(texelColor);'+(BETON_FIN?'{vec2 u9=vUv.yx*vec2(4.31,4.67)+.37,dx9=dFdx(u9),dy9=dFdy(u9);dy9.x+=(dy9.x<0.?-1.:1.)*uFlou9;float dz9=length(vViewPosition);if(dz9<42.)texelColor.rgb*=1.+(texture2DGradEXT(tFin9,u9,dx9,dy9).r-.502)*uFin9*(1.-smoothstep(16.,42.,dz9));}':'')+'diffuseColor*=texelColor;diffuseColor.rgb*=uTeinte;')
       .replace('#include <specularmap_fragment>','float specularStrength=spec9;').replace('#include <envmap_fragment>',
       '#include <envmap_fragment>\n{float fr9=pow(1.0-clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0),4.0);float lk9=1.;\n'+
       '#if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE)\nif(uWet>.001){vec4 w9=bitumeMouille(outgoingLight,reflectVec,normal,normalize(vViewPosition));outgoingLight=w9.rgb;lk9=w9.a;}\n'+
@@ -272,7 +289,7 @@ function roadMat(){
       'outgoingLight+=uLift*lk9+uSheenCol*(uSheen*fr9);}'+
       ('\noutgoingLight+=lmSp9*(uLmW.y*(.4+spec9)+uWet*(uLmW.z+uLmW.w*bmP9));')); // (2026-10-17) le REFLET des lampes de la caisse : le béton sec en garde un voile, la pellicule d'eau et les FLAQUES le font miroir (voir LUM_GLSL)
   };
-  m.customProgramCacheKey=function(){return 'bitumeV6'+(face?'f':'')+(sauts?'s':'')+('L');}; // UNE compilation pour toutes les pistes (L : les lumières de la caisse v2)
+  m.customProgramCacheKey=function(){return 'bitumeV6'+(face?'f':'')+(sauts?'s':'')+('L')+(BETON_FIN?'G':'');}; // UNE compilation pour toutes les pistes (L : les lumières de la caisse v2)
   return m;
 }
 /* LE BITUME MOUILLÉ DE LA VILLE (2026-09-26) — sous la pluie, la route n'était qu'un aplat violet : c'est pourtant LA surface qui fait

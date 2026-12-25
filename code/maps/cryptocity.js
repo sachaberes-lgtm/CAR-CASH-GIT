@@ -92,13 +92,18 @@ function cryptoTour(cx,cz,hd,b,t,canyon){
    (un uniform de temps, ~25 s par tour, chacune à sa phase ; rose la nuit : le clin d'œil CASH) — absent au palier ancien ;
    (5) la nuit les bureaux ne sont plus tous or : un sur huit rose, un sur sept cyan (le trio de la marque), et un toit sur sept s'allume en rose. */
 PAL.B.cryptoReflets=[0,1,1];
+/* ===== LES TOURS DU BULL RUN NE FOURMILLENT PLUS AU LOIN (2026-12-24, finale de l'ordinateur, Sacha : « sans clignotement ») =====
+   Trois motifs étaient tranchés net quelle que soit leur taille à l'écran : le BANDEAU DE COURS passait d'un coup de ses chiffres à une couleur unie quand un point LED tombait sous deux pixels (et ses
+   chiffres fourmillaient juste avant), le CADRE doré du bandeau (0,9 m) sautait d'une ligne de pixels à l'autre, et la clarté propre à chaque BUREAU restait tirée au hasard sous la taille d'un pixel.
+   Maintenant les chiffres se fondent dans leur moyenne, le cadre est compté en part de pixel, et le bureau lointain prend la clarté moyenne. Même dessin de près. `?sans=cryptofin` = avant. */
+const CRYPTO_FIN=!ALLEGE&&!/[?&]sans=([^&]*,)?cryptofin(,|&|$)/.test(location.search);
 // LES TOURS DE VERRE — la tour de la ville (même sommet : tri hors champ, portée des lampes, pied noyé), une autre façade : le jour.
 const CRYPTO_VERRE=
   '{vec3 an=abs(vNrm9);float fv=step(an.y,.5)*step(9.,min(vSc9.x,vSc9.z));'+
   'float s1=fract(vSeed9*7.13),s2=fract(vSeed9*13.71),s3=fract(vSeed9*29.37),s4=fract(vSeed9*53.17),sty=s3<.26?0.:s3<.44?1.:s3<.64?2.:s3<.80?3.:4.;'+ // (2026-10-15, Sacha) 26 % VERRE · 18 % OR · 20 % ARGENT · 16 % MÉTAL · 20 % BLANC (les mêmes seuils que la structure, dans buildVoxCity)
   'vec2 cel=vec2(1.7+s1*1.5,3.9+s2*.5),uv=(an.x>an.z?vLoc9.zy:vLoc9.xy)/cel,fw=max(fwidth(uv),vec2(1e-4));'+
   'float tt=step(.5,vNrm9.y)*step(9.,min(vSc9.x,vSc9.z)),de=min(vSc9.x*.5-abs(vLoc9.x),vSc9.z*.5-abs(vLoc9.z)),fe=max(fwidth(de),1e-4);'+
-  'float ux=(an.x>an.z?vLoc9.z*sign(vNrm9.x):-vLoc9.x*sign(vNrm9.z)),fu=max(fwidth(ux),1e-4);'+ // le long de la façade, pour le bandeau
+  'float ux=(an.x>an.z?vLoc9.z*sign(vNrm9.x):-vLoc9.x*sign(vNrm9.z)),fu=max(fwidth(ux),1e-4);'+(CRYPTO_FIN?'float fy9=max(fwidth(vB9),1e-4);':'')+ // le long de la façade, pour le bandeau
   '\n#if defined(USE_FOG)&&!defined(FOG_EXP2)\nbool VIS9=fogDepth<fogFar;\n#else\nbool VIS9=true;\n#endif\n'+
   'if(VIS9){vec3 V9=normalize(vW9-cameraPosition);'+
   ' if(fv>0.){vec3 N9=normalize(vec3(vNrm9.x,0.,vNrm9.z)),R9=reflect(V9,N9);float ry=R9.y,hh9=clamp(vB9/max(vSc9.y,1.),0.,1.);'+
@@ -110,26 +115,26 @@ const CRYPTO_VERRE=
   '   sky*=.86+.3*(.5+.5*sin(ux*.052+vB9*.024+s2*6.28));}'+ // …et de larges BANDES de reflet glissent en diagonale (un nuage, la tour d'en face)
   '  float lu=dot(sky,vec3(.3,.59,.11)),sd=max(dot(R9,uSun9),0.),or9=step(.5,sty)*step(sty,1.5),ag9=step(1.5,sty)*step(sty,2.5),mt9=step(2.5,sty)*step(sty,3.5),bl9=step(3.5,sty);'+
   '  float gl=mix(pow(sd,220.)*5.+pow(sd,14.)*.25,pow(sd,36.)*1.7+pow(sd,7.)*.3,mt9);'+ // l'éclat du soleil : une pointe sur le verre, une traînée large sur le métal brossé
-  '  float fr=clamp((.50+.50*pow(1.-abs(dot(V9,N9)),5.))*(1.+.4*or9+.6*ag9+.25*mt9),0.,1.);vec3 rf=mix(sky,vec3(lu),.4-.28*ag9+.35*or9+.38*mt9);'+ // FRESNEL : de face l'intérieur, de biais le ciel ; l'or renvoie la LUMIÈRE du ciel ; l'ARGENT est un miroir (il garde le bleu) ; le MÉTAL brouille son reflet
+  '  float fr=clamp((.50+.50*pow(1.-'+(ALLEGE?'abs(dot(V9,N9))':'min(abs(dot(V9,N9)),1.)')+',5.))*(1.+.4*or9+.6*ag9+.25*mt9),0.,1.);vec3 rf=mix(sky,vec3(lu),.4-.28*ag9+.35*or9+.38*mt9);'+ // FRESNEL : de face l'intérieur, de biais le ciel ; l'or renvoie la LUMIÈRE du ciel ; l'ARGENT est un miroir (il garde le bleu) ; le MÉTAL brouille son reflet
   '  vec3 tint=sty<.5?vec3(.50,.84,.98):sty<1.5?vec3(1.,.74,.34):sty<2.5?vec3(.95,.98,1.04):sty<3.5?vec3(.68,.70,.76):vec3(.62,.76,.94);'+ // verre bleu-vert · or · argent · titane · le verre des tours blanches
   '  vec2 f=fract(uv),hw=vec2(mix(.41,.47,s2),mix(.40,.46,s1));if(bl9>0.)hw*=vec2(.56,.78);if(mt9>0.)hw.x*=.4;'+ // le BLANC : une résille de céramique autour de baies étroites ; le MÉTAL : des lames verticales
   '  vec2 dd=(hw-abs(f-.5))/fw;float far=smoothstep(.3,.75,max(fw.x,fw.y)),pane=mix(clamp(dd.x+.5,0.,1.)*clamp(dd.y+.5,0.,1.),4.*hw.x*hw.y,far);'+
   '  float ph=fract(sin(dot(floor(uv)+vSeed9*31.,vec2(12.9898,78.233)))*43758.5453);'+
-  '  float pk=fract(ph*13.7+s4*5.3);vec3 wc=pk<.12?vec3(1.,.36,.66):pk<.27?vec3(.38,.92,1.):vec3(1.,.80,.50);'+ // les bureaux de la nuit : l'or, un peu de cyan, un peu de rose (le trio)
-  '  vec3 ins=tint*(.055+.05*or9+.07*ag9)*(.7+.6*ph)+uNuit9*wc*step(.45,ph)*(.3+.5*ph)*(1.-.45*far);'+ // l'intérieur, sombre (un bureau derrière une vitre teintée) — la NUIT, les bureaux restent allumés (la ville ne dort pas pendant un bull run)
+  '  float pk=fract(ph*13.7+s4*5.3);vec3 wc=pk<.12?vec3(1.,.36,.66):pk<.27?vec3(.38,.92,1.):vec3(1.,.80,.50);'+(CRYPTO_FIN?'wc=mix(wc,vec3(.907,.765,.594),far);':'')+ // les bureaux de la nuit : l'or, un peu de cyan, un peu de rose (le trio)
+  '  vec3 ins=tint*(.055+.05*or9+.07*ag9)*'+(CRYPTO_FIN?'mix(.7+.6*ph,1.,far)+uNuit9*wc*mix(step(.45,ph)*(.3+.5*ph),.364,far)':'(.7+.6*ph)+uNuit9*wc*step(.45,ph)*(.3+.5*ph)')+'*(1.-.45*far);'+ // l'intérieur, sombre (un bureau derrière une vitre teintée) — la NUIT, les bureaux restent allumés (la ville ne dort pas pendant un bull run)
   '  vec3 glass=mix(ins,rf*tint*1.08,clamp(fr*(.82+.36*ph*(1.-far)),0.,1.))+gl*vec3(1.,.95,.8)+vec3(1.,.8,.5)*.2*step(.972,ph)*(1.-far);'+
   (PAL.b('cryptoReflets',1)?'  {float q9=ux*.5+vB9*.85,qc=-140.+fract(uT9*.038+s2*7.3+s1*3.)*(vSc9.y*.85+280.),gb=1.-smoothstep(0.,30.,abs(q9-qc));gb*=gb;'+
   '   glass+=gb*mix(vec3(1.,.9,.7),vec3(1.,.42,.78),uNuit9)*(.45+.55*or9+.45*ag9)*(1.-.5*far);}'+'\n':'')+ // LE COUP DE LUMIÈRE : une bande diagonale qui monte le long de la tour (rose la nuit)
   '  gl_FragColor.rgb=mix(gl_FragColor.rgb,glass,pane*.93);'+
   // LE BANDEAU DE COURS : sur une tour haute sur deux, à mi-hauteur, des chiffres verts et des ▲ qui défilent
   '  if(s4>.5&&vSc9.y>150.){float bh=6.5+s2*3.,yb=vSc9.y*(.56+.24*s1),yy=vB9-yb;'+
-  '   if(abs(yy)<bh*.5+.9){float ps=bh/7.,gx=(ux-uT9*(9.+s1*7.))/ps,gy=floor((yy+bh*.5)/ps),ch=floor(gx/6.),cx=floor(mod(gx,6.));'+
-  '    float fl=step(abs(yy),bh*.5),cad=1.-fl;vec3 led=vec3(.004,.012,.006);'+
-  '    if(fl>0.&&fu<ps*.5){float on=0.;if(mod(ch,5.)<.5){float r=gy-1.;on=step(0.,r)*step(r,4.)*step(abs(cx-2.),2.-r*.5+.01);}'+ // le ▲
+  '   if(abs(yy)<bh*.5+.9'+(CRYPTO_FIN?'+fy9':'')+'){float ps=bh/7.,gx=(ux-uT9*(9.+s1*7.))/ps,gy=floor((yy+bh*.5)/ps),ch=floor(gx/6.),cx=floor(mod(gx,6.));'+
+  '    float fl='+(CRYPTO_FIN?'clamp((bh*.5-abs(yy))/fy9+.5,0.,1.),cad=1.-fl,cv9=clamp((bh*.5+.9-abs(yy))/fy9+.5,0.,1.),lo9=smoothstep(.2,.5,max(fu,fy9)/ps)':'step(abs(yy),bh*.5),cad=1.-fl')+';vec3 led=vec3(.004,.012,.006);'+
+  '    if(fl>0.&&'+(CRYPTO_FIN?'lo9<1.':'fu<ps*.5')+'){float on=0.;if(mod(ch,5.)<.5){float r=gy-1.;on=step(0.,r)*step(r,4.)*step(abs(cx-2.),2.-r*.5+.01);}'+ // le ▲
   '     else on=step(cx,4.)*step(1.,gy)*step(gy,5.)*step(.42,fract(sin(dot(vec3(cx,gy,ch+vSeed9*17.),vec3(12.9898,78.233,37.719)))*43758.5453));'+
-  '     led+=mix(vec3(.15,1.6,.55),vec3(1.8,1.3,.3),step(.8,fract(ch*.37+vSeed9)))*on;}'+
+  '     led+='+(CRYPTO_FIN?'mix(mix(vec3(.15,1.6,.55),vec3(1.8,1.3,.3),step(.8,fract(ch*.37+vSeed9)))*on,vec3(.08,.5,.2),lo9)':'mix(vec3(.15,1.6,.55),vec3(1.8,1.3,.3),step(.8,fract(ch*.37+vSeed9)))*on')+';}'+
   '    else if(fl>0.)led+=vec3(.08,.5,.2);'+ // trop loin pour lire : la moyenne du bandeau
-  '    gl_FragColor.rgb=mix(gl_FragColor.rgb,led+cad*vec3(1.,.78,.32)*.9,max(fl,cad));}}'+
+  '    gl_FragColor.rgb='+(CRYPTO_FIN?'mix(gl_FragColor.rgb,led*fl+cad*vec3(1.,.78,.32)*.9,cv9)':'mix(gl_FragColor.rgb,led+cad*vec3(1.,.78,.32)*.9,max(fl,cad))')+';}}'+
   ' }'+
   // LES TOITS : le parapet allumé (menthe sur le verre, or sur l'or, blanc chaud sur l'argent, le métal et le blanc)
   ' if(tt>0.&&fe<1.4){vec3 rc=sty<.5?vec3(.3,1.,.8):sty<1.5?vec3(1.,.78,.3):vec3(1.,.95,.86);if(fract(s1*17.3+s4*3.1)<.14)rc=vec3(1.,.32,.64);gl_FragColor.rgb+=rc*tt*(1.-smoothstep(.55,.55+fe*1.5,de))*(1.-smoothstep(.5,1.4,fe))*.75;}'+
@@ -142,7 +147,7 @@ function cryptoMatToursLoin(){ // la tour AU LOIN (voir villeMatToursLoin) : la 
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vB9;varying vec3 vW9;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvB9=(position.y+.5)*length(instanceMatrix[1].xyz);vW9=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#else\nvB9=position.y+.5;vW9=(modelMatrix*vec4(position,1.)).xyz;\n#endif\n');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uWet9;varying float vB9;varying vec3 vW9;')
-      .replace('#include <fog_fragment>','#include <fog_fragment>\n'+cryptoPied());};
+      .replace('#include <fog_fragment>','#include <fog_fragment>\n'+cryptoPied());villeOeil(sh);};
   m.customProgramCacheKey=function(){return 'toursLoinCrypto';};m.dispose=function(){};
   CRYPTO.mat.toursL=m;return m;
 }
@@ -163,7 +168,7 @@ function cryptoMatTours(){
         'for(int i=0;i<4;i++)if(distance(w9,uLum9[i].xyz)<uLum9[i].w+r9)proche9=true;}\n#else\nbool proche9=true;\n#endif\n')
       .replace('#include <lights_lambert_vertex>','vLightFront=vec3(0.);vIndirectFront=vec3(0.);\nif(!loin9){\n'+VILLE_LLV+'\n}');
     sh.fragmentShader='#undef USE_SHADOWMAP\n'+sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9,uWet9,uNuit9;uniform vec3 uZen9,uMid9,uHor9,uSun9;'+DECL)
-      .replace('#include <fog_fragment>',CRYPTO_VERRE+'#include <fog_fragment>\n{float vPd9=vSP9>.5?1e5:vB9;\n'+cryptoPied().split('vB9').join('vPd9')+'\n}');}; /* (2026-11-13) un volume « sans pied » ne se noie pas */
+      .replace('#include <fog_fragment>',CRYPTO_VERRE+'#include <fog_fragment>\n{float vPd9=vSP9>.5?1e5:vB9;\n'+cryptoPied().split('vB9').join('vPd9')+'\n}');villeOeil(sh);}; /* (2026-11-13) un volume « sans pied » ne se noie pas */
   m.customProgramCacheKey=function(){return 'toursCrypto3';};m.dispose=function(){};
   CRYPTO.mat.tours=m;return m;
 }
@@ -211,15 +216,15 @@ function cryptoPubAtlas(){
 }
 function cryptoMatPub(){
   if(CRYPTO.mat.pub){cryptoPubAtlas();return CRYPTO.mat.pub;} /* (2026-12-09, passe debug Vercel) l'atlas relit la langue (repeint seulement si elle a changé) */
-  const m=new THREE.MeshBasicMaterial({map:cryptoPubAtlas(),side:THREE.DoubleSide});
+  const m=new THREE.MeshBasicMaterial({map:cryptoPubAtlas(),side:THREE.DoubleSide});if(NEON_CALME)m.extensions={derivatives:true};
   m.onBeforeCompile=function(sh){sh.uniforms.uT9=CITY.uT;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9;')
-      .replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_INSTANCING\n'+
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9'+(NEON_CALME?',vP9':'')+';')
+      .replace('#include <uv_vertex>','#include <uv_vertex>\n'+(NEON_CALME?'vP9=vUv.y;\n':'')+'#ifdef USE_INSTANCING\n'+
         'vS9=fract(instanceMatrix[3].x*.0713+instanceMatrix[3].z*.0419+instanceMatrix[3].y*.017);float c9=floor(vS9*32.);'+
-        'float gl9=step(.95,fract(uT9*(.3+vS9*.4)+vS9*9.))*(fract(sin(floor(uT9*12.)+vS9*50.)*43.7)-.5)*.3;'+
+        (NEON_CALME?'float gl9=0.;':'float gl9=step(.95,fract(uT9*(.3+vS9*.4)+vS9*9.))*(fract(sin(floor(uT9*12.)+vS9*50.)*43.7)-.5)*.3;')+
         'vUv=(vec2(clamp(vUv.x+gl9,0.,1.),vUv.y)*.97+.015+vec2(mod(c9,8.),3.-floor(c9/8.)))/vec2(8.,4.);\n#else\nvS9=0.;\n#endif');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9;')
-      .replace('#include <fog_fragment>','gl_FragColor.rgb*=(.86+.14*step(.5,fract(gl_FragCoord.y*.25-uT9*6.)))*(1.25+.15*sin(uT9*(3.+vS9*4.)));\n#include <fog_fragment>');};
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9'+(NEON_CALME?',vP9':'')+';')
+      .replace('#include <fog_fragment>',(NEON_CALME?'{'+PUB_LIGNES('.14')+'}gl_FragColor.rgb*=':'gl_FragColor.rgb*=(.86+.14*step(.5,fract(gl_FragCoord.y*.25-uT9*6.)))*')+'(1.25+.15*sin(uT9*(3.+vS9*4.)));\n#include <fog_fragment>');};
   m.customProgramCacheKey=function(){return 'pubsCrypto2';};m.dispose=function(){};
   CRYPTO.mat.pub=m;return m;
 }

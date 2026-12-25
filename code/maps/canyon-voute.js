@@ -103,7 +103,7 @@ function cyVouteRoche(iv){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals(); /* les normales : vers l'axe au dedans, vers celui qui arrive sur le front */
   g.setAttribute('aOc',new THREE.BufferAttribute(new Uint8Array(O),1,true));g.computeBoundingSphere();const tri=I.length/3;
   if(typeof memLibere==='function')memLibere(g);
-  const m=new THREE.Mesh(g,cyMonuMats().r);m.name='tube';m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);
+  const m=new THREE.Mesh(g,cyMonuMats().r);m.name='tube';m.userData.jeter=1;m.userData.abri=[iv[0],iv[1]];m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);
   return {s0:iv[0],s1:iv[1],tri:tri};}
 /* (V3, la supervision après les photos : « la bouche ressemble à un autocollant flou… l'intérieur est un flou olive et gris ») LE TUBE EN ROCHE : des FACETTES (une couleur par
    case : les gros pixels des parois), la couleur des STRATES à la hauteur de chaque case, des ANNEAUX (deux rangées sur quatre plus sombres : la vitesse et le sens du roulis
@@ -149,6 +149,9 @@ function cyVouteV3(iv){if(CY_VOUROC&&CY_TEX)return cyVouteRoche(iv);
      du relief (+262 Ko) côté processeur. `?memoire=ancien` = gardée. */
   const m=new THREE.Mesh(g,cyVouMat());m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);
   return {s0:iv[0],s1:iv[1],tri:P.length/9};}
+/* la géométrie d'une pièce en roche de tunnel : aJ en entiers de 16 bits normalisés (rvb au quart, voir CY_TVS) */
+function cyRocheGeo(P,N,J,I){const g=new THREE.BufferGeometry(),u=new Uint16Array(J.length);for(let i=0;i<J.length;i++)u[i]=Math.round(Math.max(0,Math.min(1,J[i]))*65535);
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('aJ',new THREE.BufferAttribute(u,4,true));g.setIndex(I);g.computeBoundingSphere();return g;}
 /* (2026-11-15, l'optimisation du canyon : la mémoire) les couleurs du tube en entiers de 16 bits normalisés (6 octets par sommet au lieu de 12 ; un pas de 1/65 535, invisible) quand elles tiennent
    toutes entre 0 et 1 (le tube V3 : 0,06-0,98 mesuré) ; sinon en flottants comme avant. ~400 Ko de moins par tube, ce qui paie l'attribut aIn. */
 function cyVouCoul(C){for(let i=0;i<C.length;i++)if(!(C[i]>=0&&C[i]<=1))return new THREE.Float32BufferAttribute(C,3);const u=new Uint16Array(C.length);for(let i=0;i<C.length;i++)u[i]=Math.round(C[i]*65535);return new THREE.BufferAttribute(u,3,true);}

@@ -127,6 +127,25 @@ const skyU={uEauT:{value:0}, // le temps de la houle (JADE_EAU_GLSL : les lacs d
    et le cyan de la guirlande. Leur valeur d'ORIGINE par défaut (toutes les maps, et la ville violette : la même image) ; remappées dans une ville teintée (vtPose). */
 const VT_FD0=[[.060,.080,.22],[.16,.13,.35],[.40,.22,.45],[.66,.28,.42],[.80,.36,.30],[.86,.50,.30],[.27,.15,.30],[.050,.045,.115]],VT_VC0=[[.06,.02,.06],[.5,.45,.75],[.9,.25,.6],[1,.35,.7],[1,.30,.62],[.36,.78,1]];
 skyU.uFd={value:VT_FD0.map(function(c){return new THREE.Vector3(c[0],c[1],c[2]);})};skyU.uVc={value:VT_VC0.map(function(c){return new THREE.Vector3(c[0],c[1],c[2]);})};
+/* ===== L'AIR DE JADE (24/12/2026, Sacha : « les montagnes chinoises sont très mal définies ») =====
+   Deux défauts, à l'ordinateur : (1) au-delà de 750 m la montagne passait du verre à une matière opaque « laiteuse » et se fondait dans UNE couleur de brume, bleu pâle, devant un horizon
+   orange : le lointain n'était que découpes bleu ciel ; (2) sous l'horizon, la mer de nuages s'éteignait à 22 km (la caméra est à 5 km au-dessus) : il restait une bande orange toute plate.
+   Désormais la brume d'une montagne est la COULEUR DU CIEL DERRIÈRE ELLE (jAir : le même dégradé que le dôme, sans ses nuages), elle garde sa roche jusqu'au fond et s'y dissout sans contour ;
+   la mer de nuages va jusqu'à l'horizon (un bruit dont l'échelle suit la distance, un flanc éclairé côté soleil) et le trait de l'horizon s'efface dans la brume.
+   L'ordinateur seul (le même test que TEL_NATIF, pas encore né ici) ; le téléphone garde son ciel au caractère près. ?sans=jadeair = l'avant. */
+const CIEL_PC=(function(){const q=location.search;if(/[?&](tel|mobile|allege)=1\b/.test(q))return false;
+  const mm=function(r){return !!(window.matchMedia&&matchMedia(r).matches);};return !((mm('(pointer:coarse)')||('ontouchstart'in window)||navigator.maxTouchPoints>0)&&(mm('(hover:none)')||Math.min(screen.width,screen.height)<600));})();
+const JADE_AIR=CIEL_PC&&!/[?&]sans=([^&]*,)?jadeair(,|&|$)/.test(location.search);
+const JADE_FOND_GLSL=['vec3 jFond9(vec3 d,float y){vec2 s9=normalize(uSunDir.xz+vec2(1e-4));float so=pow(max(dot(normalize(d.xz+vec2(1e-4)),s9),0.),3.);', /* l abîme sans ses nuages : la brume de l horizon (dorée du côté du soleil), le bleu profond dessous */
+  '  vec3 hz=mix(mix(uJdH,uFogCol,.62),uJdH,.75*so),dp=mix(uJdB,uJdZ,.5)*vec3(.58,.74,.84);',
+  '  vec3 a=mix(hz,dp,smoothstep(-.02,-.62,y));return a*mix(1.,uJdK.z,smoothstep(0.,-.2,y));}'].join('\n');
+const JADE_M9=JADE_AIR?'mix(vec3(dot(uJdM,vec3(.3,.59,.11))),uJdM,.66)':'uJdM'; /* le céladon du bas du ciel : un tiers moins saturé (l'étalonnage en faisait un turquoise fluo) */
+const JADE_H9=JADE_AIR?'.17':'.08'; /* la lueur de l'horizon monte derrière les monts peints : le matin, le turquoise du ciel ne coupe plus la mer pêche au couteau */
+const JADE_AIR_GLSL=JADE_AIR?['uniform vec3 uJdZ,uJdH,uJdB,uJdS,uJdM,uJdL,uFogCol;uniform vec4 uJdK;',JADE_FOND_GLSL,
+  'vec3 jAir(vec3 d){float y=d.y,yy=max(y,0.),sd=max(dot(d,uSunDir),0.);', /* le ciel derrière un objet, dans la direction d : le dégradé de jadeCiel, sans voiles, sans monts peints, sans disque */
+  '  if(y<0.){vec3 a=jFond9(d,y);return mix(mix(a,mix(uJdH*1.1,vec3(1.),.4),.30*smoothstep(-.03,-.2,y)),uFogCol,(1.-smoothstep(0.,.05,-y))*.35);}',
+  '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,'+JADE_H9+',yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
+  '  c+=uJdS*(pow(sd,6.)*.18)*(1.-.6*smoothstep(0.,.4,yy));return mix(mix(jFond9(d,0.),uFogCol,.35),c,smoothstep(0.,.11,yy));}'].join('\n'):'';
 const skyDome=(function(){
   /* LE CIEL EN DEUX TEMPS (2026-09-27, passe perf iPhone, tour 2) — le pourquoi et le mesuré sont dans CIEL2 (après chauffeDivers).
      Le shader est rangé en MORCEAUX — la tête, la ville, la mer, les COUCHES (une fonction par couche) et un `main` par programme :
@@ -403,6 +422,11 @@ const skyDome=(function(){
       '  m=mix(mix(F,creux,.4),m,exp(-t/9000.));',                       // la perspective aérienne : le lointain bleuit
       '  return mix(m,F,smoothstep(-.055,-.004,y));}',                   // …et SEULE la ligne d horizon rejoint la brume
   ];
+  /* (25/12/2026, session finale : « il faut que ça soit magnifique ») LE BORD DU COUCHANT (nuages, le soir) : sous l'horizon, l'air de la photo (`far`) n'est lu qu'à UNE hauteur ; un bord net de la photo
+     (la fin du halo du soleil) descendait donc en trait vertical orange et violet jusqu'au bas de l'image. L'air se lit maintenant sur un arc qui s'élargit en descendant (neuf lectures, passe à demi-résolution),
+     en fondu juste sous l'horizon : lu derrière un `if`, les carrés de 2 × 2 pixels à cheval sur la coupure auraient de fausses dérivées (le pointillé du 24/12).
+     L'ordinateur seul, par le même test que JADE_AIR (ALLEGE n'est pas encore né ici) ; le téléphone garde son texte au caractère près. ?sans=ciarc = l'avant. */
+  const CI_ARC=!/[?&]sans=([^&]*,)?ciarc(,|&|$)/.test(location.search)&&CIEL_PC;
   const CI_HORIZ=!/[?&]sans=([^&]*,)?cihoriz(,|&|$)/.test(location.search); /* (24/12/2026) la couture de l'horizon des NUAGES, voir merArc et cielMer */
   const ETO_ANC=/[?&]etoiles=ancien\b/.test(location.search); // (2026-10-22) `?etoiles=ancien` : le ciel étoilé de l'orbite d'avant (grains d'un pixel, une seule taille) — pour comparer ; voir `pous`
   const COUCHES={
@@ -438,8 +462,9 @@ const skyDome=(function(){
       '    vec3 m=mix(vec3(.60,.70,.79),vec3(.20,.31,.31),fi/4.);m=mix(m,uJdR,.15*fi/4.);',  // du gris-bleu du lointain au jade-encre du proche
       '    m*=.92+.16*smoothstep(top*.3,top,y);',
       '    {float lh9=dot(uJdH,vec3(.299,.587,.114));m*=clamp(lh9*1.25,.16,1.);m=mix(m,uJdH*dot(m,vec3(.333))/max(dot(uJdH,vec3(.333)),.05),.4*(1.-smoothstep(.6,.78,lh9)));}', /* …et par temps sombre ou gris (la nuit, la pluie, l orage) ils prennent la TEINTE de l horizon : plus de monts gris-bleu sur un ciel vert ; le jour, le matin et le soir ne bougent pas */ /* (2026-11-12, la nuit et la pluie) les monts peints suivent la lumière du ciel (la teinte de l horizon) : de jour, au soir et au matin rien ne change (plafond 1) ; la nuit, des silhouettes d encre — ils restaient gris-bleu clair, des monts de jour sous un ciel de nuit */                                // le haut des crêtes un peu plus clair (la lumière)
-      '    m=mix(m,B,smoothstep(top*.42,-.004,y)*.9);',                    // le pied dans la brume
-      '    o.rgb=mix(o.rgb,m,cv);o.a=max(o.a,cv);}',
+      JADE_AIR?'    m=mix(m,uJdH*dot(m,vec3(.333))/max(dot(uJdH,vec3(.333)),.05),.5-.07*fi);':'', /* (24/12/2026) la lumière de l'heure sur les monts : ils restaient bleu vif sous un couchant orange */
+      JADE_AIR?'    m=mix(m,mix(uJdH,uFogCol,.62),smoothstep(top*.62,-.004,y)*.94);':'    m=mix(m,B,smoothstep(top*.42,-.004,y)*.9);',                    // le pied dans la brume
+      JADE_AIR?'    o.rgb=mix(o.a>0.?o.rgb:m,m,cv);o.a=max(o.a,cv);}':'    o.rgb=mix(o.rgb,m,cv);o.a=max(o.a,cv);}', /* (24/12/2026) la première crête partait du NOIR : un liseré sombre courait sur les monts peints */
       '  return o;}',
       /* (v13, Léo : « la mer, beaucoup plus de relief, plus réaliste… en cubes minuscules ») LA MER EN CUBES : des colonnes de cubes de JMS m
          qui montent et descendent (quatre houles qui se croisent + un bruit, en cubes entiers : ±20 m de relief) ; chaque rayon qui regarde
@@ -448,6 +473,15 @@ const skyDome=(function(){
       JADE_EAU_GLSL,
       /* (2026-11-12, Sacha : « plus de mer dans les pics de jade : juste des pics flottants comme Avatar, à couper le souffle ») L'ABÎME : sous l horizon, plus de fleuve —
          la brume qui s enfonce vers un bleu profond, et loin dessous (uJMerY : la parallaxe vraie) une MER DE NUAGES éclairée côté soleil, qui dérive lentement et se fond au loin. */
+      ...(JADE_AIR?[JADE_FOND_GLSL, /* (24/12/2026) LA MER DE NUAGES JUSQU'À L'HORIZON — voir L'AIR DE JADE */
+      'vec3 jNuee9(vec2 q,vec2 s){vec2 w=vec2(uTime*.0035,uTime*.0012);float n=vfbm(q*.00085+w),d=vfbm(q*.0034-vec2(uTime*.005,0.)+n*1.7),m=vfbm(q*.00085+w+s);return vec3(n*.72+d*.38,m*.72+d*.38,d);}', /* x : la densité · y : la même un pas plus près du soleil (le relief) · z : le grain */
+      'vec3 jAbime(vec3 d,float y,vec3 c){float t=(uCam.y-uJMerY)/max(-y,.0004);vec2 P=d.xz*t+uCam.xz;',
+      '  vec3 dp=mix(uJdB,uJdZ,.5)*vec3(.58,.74,.84),a=jFond9(d,y);',
+      '  float lo=max(log2(t/7000.),0.),l0=floor(lo),lf=lo-l0;vec2 P1=P*exp2(-l0),so9=normalize(uSunDir.xz+vec2(1e-4))*.16;', /* deux échelles fondues : le motif double de taille chaque fois que la distance double */
+      '  vec3 k9=jNuee9(P1,so9);if(lf>.001)k9=mix(k9,jNuee9(P1*.5,so9),lf);',
+      '  float cl=smoothstep(.35,.62,k9.x)*smoothstep(-.004,-.07,y),sl=pow(max(dot(normalize(vec3(d.x,.25,d.z)),uSunDir),0.),5.),lu9=clamp(dot(uJdH,vec3(.299,.587,.114))*1.25,0.,1.);',
+      '  float li=clamp(.52+(k9.x-k9.y)*4.2+(k9.z-.5)*.6,0.,1.);vec3 cc=mix(mix(dp,uJdB,.45)*.97,mix(uJdH*1.12,vec3(1.),.72*lu9)+uJdS*sl*(.15+.25*lu9),li);',
+      '  cc=mix(cc,a,exp2(y*9.)*.7);a=mix(a,cc,cl*.95);return mix(c,a,1.-smoothstep(-.012,0.,y));}']:[
       'vec3 jAbime(vec3 d,float y,vec3 c){float t=(uCam.y-uJMerY)/max(-y,.0004);vec2 P=d.xz*t+uCam.xz;',
       '  vec3 hz=mix(uJdH,uFogCol,.45),dp=mix(uJdB,uJdZ,.5)*vec3(.58,.74,.84);',
       '  vec3 a=mix(hz,dp,smoothstep(-.03,-.85,y));',
@@ -457,14 +491,14 @@ const skyDome=(function(){
       '  float lu9=clamp(dot(uJdH,vec3(.299,.587,.114))*1.25,0.,1.);vec3 cc=mix(dp*.92,mix(uJdH*1.2,vec3(1.),.6*lu9)+uJdS*sl*(.15+.25*lu9),smoothstep(.25,.85,n2));', /* (2026-11-12) la nuit : un argent sourd au clair de lune (uJdS), plus le gris clair d un ciel de jour */
       '  a=mix(a,cc,cl*.9);',
       '  a=mix(a,hz,pow(clamp(1.+y,0.,1.),12.)*.85);',
-      '  a*=uJdK.z;float hb=1.-smoothstep(-.16,-.002,y);return mix(c,a,hb*hb*(3.-2.*hb));}',
+      '  a*=uJdK.z;float hb=1.-smoothstep(-.16,-.002,y);return mix(c,a,hb*hb*(3.-2.*hb));}']),
       'vec3 jadeCiel(vec3 d){d=normalize(d);',                                // (v17 bis) vDir arrive interpolé entre les sommets du dôme : renormalisé, le soleil est un DISQUE (il sortait en goutte)
       '  float y=d.y,yy=max(y,0.),az=atan(d.x,-d.z),sd=max(dot(d,uSunDir),0.);',
       /* (v17 bis, Léo : « un ciel asiatique ») LE CIEL DES PARAVENTS ET DES ROULEAUX : un dégradé de SOIE (bleu doux en haut, céladon, crème,
          or pâle à l horizon : les quatre teintes jdZ/jdL/jdM/jdH), un grand SOLEIL VERMILLON bas sur l horizon (le disque plein, bord net
          adouci, sans halo de photo), et les KASUMI : des bandes de brume DORÉE couchées sur l horizon, aux bouts arrondis, qui coupent le
          lointain par endroits (les nuages d or des paravents japonais). */
-      '  vec3 c=mix(uJdH,uJdM,smoothstep(.0,.08,yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
+      '  vec3 c=mix(uJdH,'+JADE_M9+',smoothstep(.0,'+JADE_H9+',yy));c=mix(c,uJdL,smoothstep(.06,.30,yy));c=mix(c,uJdZ,smoothstep(.24,.85,yy));',
       '  c+=uJdS*(pow(sd,6.)*.18)*(1.-.6*smoothstep(0.,.4,yy));',
 
       '  if(y>.012&&y<.4){float t=1.0/y;vec2 p=d.xz*t*1.05+vec2(uTime*.003,0.);', // les voiles de lavis, étirés
@@ -484,15 +518,15 @@ const skyDome=(function(){
        :'   ve=mix(ve,mix(uJdS,vec3(1.),.40),uJdK.w);c=mix(c,ve,(1.-dk)*.96*uJdK.x);c+=mix(vec3(.50,.16,.08)*pow(sv9,120.)*.22,uJdS*(pow(sv9,120.)*.26+pow(sv9,16.)*.07),uJdK.w)*dk*uJdK.x;}'), /* (2026-11-13, LA NUIT DE JADE) la LUNE prend la teinte de jdS (ivoire doré) et un halo large, au lieu d un disque lavande codé en dur sans lueur ; le jour (uJdK.w = 0) : le même calcul qu avant ; `?jadenuit=0` = l ancienne ligne */
       /* (24/12/2026) LE RACCORD DES KASUMI : leur découpe se lisait le long de l'azimut (1,1 à 2,15 fois az), qui saute de +π à −π — les quatre bandes étaient tranchées net, à la verticale,
          toujours au même cap. Le bruit se lit maintenant sur le CERCLE de l'horizon (même rayon, donc mêmes longueurs de bande) : plus de bout, plus de raccord. ?sans=cihoriz = l'avant */
-      '  '+(CI_HORIZ?'vec2 kq=normalize(d.xz+vec2(1e-5));':'')+'for(int i=0;i<4;i++){float fi=float(i),hc=.020+fi*.062+.014*sin(az*'+(CI_HORIZ?'1.':'1.3')+'+fi*2.1),th=.010+.005*fi;',                   // (v17 bis) les KASUMI : bandes d or couchées
-      '    float on=smoothstep(.42,.58,vn('+(CI_HORIZ?'kq*(1.1+fi*.35)+vec2(fi*7.3+4.5,fi*3.1+2.5)':'vec2(az*(1.1+fi*.35)+fi*7.3,fi*3.1)')+'));float b=(1.-smoothstep(th*.55,th,abs(y-hc)))*on;',
+      '  '+(CI_HORIZ?'vec2 kq=normalize(d.xz+vec2(1e-5));':'')+'for(int i=0;i<4;i++){float fi=float(i),hc='+(JADE_AIR?'.052+fi*.058':'.020+fi*.062')+'+.014*sin(az*'+(CI_HORIZ?'1.':'1.3')+'+fi*2.1),th=.010+.005*fi;',                   // (v17 bis) les KASUMI : bandes d or couchées
+      '    float on=smoothstep(.42,.58,vn('+(CI_HORIZ?'kq*(1.1+fi*.35)+vec2(fi*7.3+4.5,fi*3.1+2.5)':'vec2(az*(1.1+fi*.35)+fi*7.3,fi*3.1)')+'));float b='+(JADE_AIR?'(1.-smoothstep(0.,1.,abs(y-hc)/(th*(.55+1.1*vn(normalize(d.xz+vec2(1e-5))*(2.3+fi*.4)+vec2(fi*5.1,fi*2.7))))))*on*.86':'(1.-smoothstep(th*.55,th,abs(y-hc)))*on')+';',
       '    vec3 kg=mix(vec3(.99,.86,.58),vec3(1.,.94,.80),.5+.5*sin(az*3.+fi));c=mix(c,kg,b*.82*uJdK.y);}',
       '  vec3 B=uJdB;float azq=az;',                                         // (v3, Léo : « que du ciel et de la mer ») : plus de monts posés sur l horizon — au fond aussi, ils FLOTTENT
       // (v12) les quatre rangées de piliers peints sur l horizon sont RETIRÉES : devant le lointain elles faisaient une frise de bosses blanches
       // (v8, Léo : « un dessous, que ce soit la mer — qui fasse penser au fleuve des peintures chinoises, mais bleu ») LE FLEUVE : le bleu
       // minéral des rouleaux (千里江山图) — un lavis bleu-vert, plus profond sous soi, et les LIGNES D EAU peintes au pinceau (fines, serrées,
       // qui ondulent et se cassent en traits), deux houles plus larges, un éclat de soleil sur les lignes ; au loin la brume le reprend.
-      '  if(y<0.)c=jAbime(d,y,c);', /* (2026-11-12) la mer peinte (le fleuve, la mer en cubes, l écume) est retirée : l abîme */
+      JADE_AIR?'  if(y<0.)c=jAbime(d,y,jFond9(d,0.));':'  if(y<0.)c=jAbime(d,y,c);', /* (2026-11-12) la mer peinte (le fleuve, la mer en cubes, l écume) est retirée : l abîme */
       '  c=mix(c,uFogCol,(1.-smoothstep(0.,.05,abs(y)))*.35);',              // l horizon rejoint la brume de three (les piliers 3D s y fondent)
       '  return c;}'],
     /* LE CANYON DES GÉANTS (2026-10-14, Sacha) — le ciel du désert : un dégradé sec (azur profond au zénith, horizon chaud et poudré), la
@@ -598,7 +632,7 @@ const skyDome=(function(){
          le trait n'a plus rien à montrer. L'air (`far`) se lit AVANT toute branche sur y, et un peu plus haut que la bande où il sert : lu de part et d'autre d'un `if`, les dérivées des
          carrés de 2 × 2 pixels à cheval sur l'horizon étaient fausses et la photo y prenait sa mip la plus floue — un pointillé. ?sans=cihoriz = l'avant */
       'void merArc(inout vec3 c,vec3 d,float y,float sd){',
-      CI_HORIZ?'  vec3 far=uPh.x>.001?phCiel(normalize(vec3(d.x,.008,d.z))):uTHor;if(y>=0.){c=mix(far,c,smoothstep(.010,.018,y));return;}':'',
+      CI_HORIZ?'  vec3 far=uPh.x>.001?phCiel(normalize(vec3(d.x,.008,d.z))):uTHor;if(y>=0.){c=mix(far,c,smoothstep(.010,.018,y));return;}'+(CI_ARC?'\n  if(uPh.x>.001){float s9=.34*smoothstep(0.,.12,-y);vec2 h9=normalize(d.xz);vec3 a9=vec3(0.);float p9=0.;for(int i=-4;i<=4;i++){/* texture2D : la boucle reste constante, voir ciBoucles */float t9=float(i)*.25,g9=exp(-2.*t9*t9),r9=t9*s9,c9=cos(r9),n9=sin(r9);a9+=g9*phCiel(normalize(vec3(h9.x*c9-h9.y*n9,.008,h9.x*n9+h9.y*c9)));p9+=g9;}far=mix(far,a9/p9,smoothstep(.002,.02,-y));}':''):'',
       '  float yy=min(y,-.0006),t=uMr.y/(-yy);',
       '  vec2 p=d.xz*t+uCam.xz+vec2(uTime*7.,uTime*3.),q=p/uMr.z;',
       '  mat2 R=mat2(.80,-.60,.60,.80);vec2 q2=R*q*3.1+vec2(.37,.11);',

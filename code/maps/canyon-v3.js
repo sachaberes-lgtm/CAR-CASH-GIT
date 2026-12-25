@@ -194,7 +194,7 @@ function cyV3Fr(s9,o){const S=CY.S,n=S.n,f=Math.max(0,Math.min(n-1.001,s9/S.ds))
    le MAQUIS des replats. Chaque face regarde maintenant dehors, depuis le milieu de son bloc. Même géométrie, mêmes triangles. `?sans=cyenvers` = avant. */
 const CY_ENVERS=!/[?&]sans=([^&]*,)?cyenvers(,|&|$)/.test(location.search);
 /* le BOUCHON d'une porte : la fente de l'aileron fermée au-dessus du tunnel — un plafond voûté (hc au bord, hc + hk au milieu), deux flancs pris dans la roche (±W), un dessus au sommet de l'aileron */
-function cyBouchonGeo(T){const n=Math.max(2,Math.ceil((T.s1-T.s0)/6)),NA=12,R=NA+3,P=[],I=[],o={};
+function cyBouchonGeo(T){const n=Math.max(2,Math.ceil((T.s1-T.s0)/6)),NA=12,R=NA+3,P=[],I=[],o={},ce=[];
   for(let k=0;k<=n;k++){cyV3Fr(T.s0+(T.s1-T.s0)*k/n,o);const rx=o.tz,rz=-o.tx,pt=(lat,y)=>{P.push(o.x+rx*lat,y,o.z+rz*lat);};
     pt(-T.W,T.yt);for(let a=0;a<=NA;a++){const e=-1+2*a/NA;pt(e*T.W,o.y+T.hc+T.hk*(1-e*e));}pt(T.W,T.yt);}
   for(let k=0;k<n;k++)for(let q=0;q<R;q++){const a=k*R+q,b=k*R+(q+1)%R,c=a+R,d=b+R;if(CY_ENVERS)I.push(a,b,c,b,d,c);else I.push(a,c,b,b,c,d);}
@@ -225,7 +225,7 @@ function cyPontGeo(T){const P=T.P,NR=16,pos=[],idx=[],rg=mulberry32(0xB0A7E5);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g;}
 function cyToits(){CY.toitsN=0;const L9=CY.toits;if(!L9||!L9.length||!CY.grp||!CY.S)return;const M9=cyMonuMats();
   for(const T of L9){let g=null;try{g=T.t==='bouchon'?cyBouchonGeo(T):T.t==='galerie'?cyGalerieGeo(T):T.t==='pont'?cyPontGeo(T):null;}catch(e){console.warn('canyon : ouvrage',T.t,e);}
-    if(!g)continue;const m=new THREE.Mesh(g,T.t==='pont'?M9.a:M9.b);m.name='ouvrage '+T.t;m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);CY.toitsN++;}}
+    if(!g)continue;const m=new THREE.Mesh(T.t==='pont'?g:cyPlein(g),T.t==='pont'?M9.a:M9.b);m.name='ouvrage '+T.t;m.userData.jeter=1;if(T.t!=='pont')m.userData.abri=[T.s0,T.s1];m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);CY.toitsN++;}}
 /* EN VOL : la roche des ouvrages tue (canyonHeurt, cinq points de la caisse) — un rejet par boîte, puis le repère de la route au plus près */
 const CY_V3O={};
 function cyToitHeurt(p){const L9=CY.toits;if(!L9||!L9.length||!CY.S)return false;const S=CY.S,RH=ROAD_HALF,TH=THICK;

@@ -156,6 +156,15 @@ function geoEclat(){ /* [2] L'ÉCLAT : un prisme irrégulier ; dessus −1, dess
 const DEB_P=[.30,.20,.28,.22],ECL_P=[.24,.38,.22,.16]; /* (2026-11-09) la part de chaque variante : gros débris (satellite mort, étage, pan, réservoir) · éclats (panneau mort, tôle, entretoise, isolant terni) */
 const SAT_MAX=!ALLEGE?[340,56,340]:mapsSobres()?[23,10,60]:[230,36,220]; /* (2026-11-09, Sacha : « refonte des débris dans l'espace : quelques-uns, léger, bien optimisé ») les DÉBRIS passent de 300/2000 (ordi), 190/1300 (téléphone), 19/130 (sobre) à quelques dizaines de pièces et quelques centaines d'éclats : un ciel de ferraille clairsemée, pas une nuée de confettis. Les Starlink gardent leur compte. */ /* (2026-11-08) le téléphone RÉCENT : les satellites du téléphone d'avant le 24/10 (voir LES MAPS PLEINES) */ // Starlink (passants + champ + trains) · gros débris · éclats (champ + anneaux) — (2026-09-30, Sacha : « plus de satellites dans l'espace ») 120/140 → 230/190 (téléphone), 204/220 → 340/300 ; le niveau HARDCORE y prend ses obstacles EN PREMIER
 const SAT_PASS=!ALLEGE?44:mapsSobres()?3:30,SAT_TRAINS=!ALLEGE?[5,26]:mapsSobres()?[1,2]:[3,20]; /* (2026-10-25) le vrai téléphone seulement : l'ordi en édition 'mobile' (l'ancien drapeau mobile sans TEL_NATIF) retrouve ses valeurs d'avant le 24/10 */ /* (2026-10-24, Sacha : « 90 % des satellites en moins », téléphone seulement : 230/190/1300, 30 passants, 3 trains de 20) */ // passants au bord de la route ; trains × satellites par train — (2026-09-30) 18/26 → 30/44 passants, 2/3 → 3/5 trains
+/* ===== LE SATELLITE NE GRÉSILLE PLUS (2026-12-24, finale de l'ordinateur, Sacha : « sans clignotement ») =====
+   Les amas passent à 150-400 m : une cellule du panneau (0,3 m, son fil d'argent de 2 cm) et une écaille de la feuille d'or (0,25 m) y valent UN pixel ou moins. Le quadrillage était tranché par
+   deux seuils fixes et chaque écaille tirait sa normale au hasard : à chaque image, un pixel tombait sur une autre cellule ou une autre écaille. Maintenant, le fil est INTÉGRÉ sur le pixel
+   (`satFil`, le filtre boîte exact d'un trait de largeur f : même clarté moyenne à toute distance) et les écailles s'éteignent quand elles passent sous le pixel, leur éclat s'élargissant
+   d'autant (la feuille froissée devient un métal satiné). De près, le même dessin. `?sans=espfin` = avant. */
+const SAT_FIN=!ALLEGE&&!/[?&]sans=([^&]*,)?espfin(,|&|$)/.test(location.search);
+const SAT_FIL=SAT_FIN?'float satFil(vec2 u,float f){vec2 w=max(fwidth(u),vec2(1e-4)),a=u+.5*f-.5*w,b=a+w,l=clamp((floor(b)*f+min(fract(b),vec2(f))-floor(a)*f-min(fract(a),vec2(f)))/w,0.,1.);return 1.-(1.-l.x)*(1.-l.y);}':'';
+const SAT_ECAILLE=function(k1,k2,sh){return SAT_FIN?'float w9=length(fwidth(q)),k9=1.-smoothstep(.45,1.3,w9);N=normalize(N+k9*'+k1+'*(h3(floor(q))-.5)+(1.-smoothstep(.2,.56,w9))*'+k2+'*(h3(floor(q*2.3+7.))-.5));sh=mix(7.,'+sh+',k9*k9);'
+  :'N=normalize(N+'+k1+'*(h3(floor(q))-.5)+'+k2+'*(h3(floor(q*2.3+7.))-.5));';};
 const SAT_U={uT:{value:0},uSol:{value:ORB.cle},uTerre:{value:new THREE.Vector3(0,-1,0)},uFog:{value:new THREE.Color(0,0,0)},uOp:{value:0},uForce:{value:0}}; // uForce : (dev) tous les éclats allumés
 const SAT_VS=['attribute vec4 aRot,aVar;uniform float uT;',
   'vec3 rotA(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}',
@@ -190,18 +199,19 @@ const SAT_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true},
     '  gl_Position=sc>0.?projectionMatrix*mv:vec4(0.,0.,2.,1.);}'].join('\n'),
   fragmentShader:['uniform vec3 uSol,uTerre,uFog;uniform float uOp,uT;varying vec3 vVP,vLoc;varying vec2 vUv;varying float vPart,vTon,vPh,vDg;',
     // CE QUE VOIT UN MIROIR DANS L ESPACE : le noir, la Terre en dessous (bleue), le fil lumineux de son atmosphère à l horizon
+    ...(SAT_FIN?[SAT_FIL]:[]),
     'vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}',
     'vec3 envE(vec3 R){float e=dot(R,uTerre);return mix(vec3(.003,.004,.010),vec3(.035,.09,.24),smoothstep(.30,.95,e))+vec3(.12,.26,.55)*exp(-abs(e-.22)*10.)*.30;}',
     'void main(){',
     '  vec3 Nv=normalize(cross(dFdx(vVP),dFdy(vVP)));mat3 iv=mat3(viewMatrix);',
     '  vec3 N=normalize(Nv*iv),V=normalize(-vVP)*iv;',                                                 // la FACETTE et l oeil, ramenés dans le monde
     '  float p=floor(vPart+.5);vec3 alb=vec3(.42,.43,.46),emi=vec3(0.);float ks=.5,sh=30.,met=.45,rf=.10,gl=0.;',  // par défaut : la COQUE, aluminium anodisé
-    '  if(p==0.){vec2 g=abs(fract(vUv*vec2(7.,4.))-.5);float t9=smoothstep(.45,.49,max(g.x,g.y));alb=mix(vec3(.10,.105,.12),vec3(.30,.31,.34),t9);ks=.6;sh=40.;met=.3;rf=.08;}', // le RÉSEAU PHASÉ : des tuiles de graphite serties d argent
-    '  else if(p==2.){vec2 g=abs(fract(vUv*vec2(34.,9.))-.5);float ln=smoothstep(.44,.495,max(g.x,g.y)),sg=smoothstep(.46,.5,abs(fract(vUv.x*6.)-.5));gl=1.-max(ln*.6,sg);', // les CELLULES : du VERRE bleu nuit, quadrillé d argent
+    '  if(p==0.){'+(SAT_FIN?'float t9=satFil(vUv*vec2(7.,4.),.06);':'vec2 g=abs(fract(vUv*vec2(7.,4.))-.5);float t9=smoothstep(.45,.49,max(g.x,g.y));')+'alb=mix(vec3(.10,.105,.12),vec3(.30,.31,.34),t9);ks=.6;sh=40.;met=.3;rf=.08;}', // le RÉSEAU PHASÉ : des tuiles de graphite serties d argent
+    '  else if(p==2.){'+(SAT_FIN?'float ln=satFil(vUv*vec2(34.,9.),.065),sg=satFil(vec2(vUv.x*6.,.5),.04);':'vec2 g=abs(fract(vUv*vec2(34.,9.))-.5);float ln=smoothstep(.44,.495,max(g.x,g.y)),sg=smoothstep(.46,.5,abs(fract(vUv.x*6.)-.5));')+'gl=1.-max(ln*.6,sg);', // les CELLULES : du VERRE bleu nuit, quadrillé d argent
     '    alb=mix(vec3(.012,.020,.075),vec3(.30,.33,.40),max(ln*.42,sg*.85));ks=1.4*gl+.3;sh=240.;met=0.;rf=.10+.35*gl;}',
     '  else if(p==3.){alb=vec3(.80,.79,.76);ks=.18;sh=14.;met=0.;rf=0.;}',                                // le dos des panneaux : blanc
-    '  else if(p==4.){vec3 q=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vLoc*60.+vPh*3.;N=normalize(N+.55*(h3(floor(q))-.5)+.30*(h3(floor(q*2.3+7.))-.5));', // l OR froissé : des FACETTES au hasard, chacune son reflet
-    '    alb=vec3(1.,.72,.26);ks=2.4;sh=60.;met=1.;rf=.55;}',
+    '  else if(p==4.){vec3 q=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vLoc*60.+vPh*3.;'+SAT_ECAILLE('.55','.30','60.'), // l OR froissé : des FACETTES au hasard, chacune son reflet
+    '    alb=vec3(1.,.72,.26);ks=2.4;'+(SAT_FIN?'':'sh=60.;')+'met=1.;rf=.55;}',
     '  else if(p==5.){alb=vec3(.84,.86,.90);ks=1.;sh=70.;met=.8;rf=.35;}',                               // l argent
     '  else if(p==6.){float b=step(.93,fract(uT*(vDg>.5?2.4:.55)+vPh*.16));alb=vec3(.2);emi=mix(vec3(1.,.10,.06),vec3(.12,1.,.35),step(.5,fract(vPh)))*(.35+6.*b);}', // la BALISE : un éclair toutes les 2 s
     '  else if(p==7.){alb=vec3(.66,.67,.69);ks=.35;sh=30.;met=0.;rf=.03;}',                              // la peinture blanche de l étage
@@ -209,12 +219,12 @@ const SAT_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true},
     '  else if(p==9.){alb=vec3(.22,.21,.20);ks=.8;sh=35.;met=.6;rf=.2;}',                                // la tuyère : métal brûlé
     // LA FERRAILLE des débris (2026-11-09, Sacha : « trop de couleur, plutôt des débris de satellite ») : que des GRIS — et le calcul est désaturé plus bas
     '  else if(p==10.){alb=vec3(.52,.53,.55);ks=.7;sh=34.;met=.6;rf=.12;}',                              // la tôle d aluminium nue : un gris d acier
-    '  else if(p==11.){vec2 g=abs(fract(vUv*vec2(34.,9.))-.5);float ln=smoothstep(.44,.495,max(g.x,g.y));alb=mix(vec3(.075,.082,.100),vec3(.32,.33,.35),ln*.6);ks=.9;sh=70.;met=0.;rf=.08;}', // la cellule MORTE : du verre éteint, presque noir, quadrillé de gris
+    '  else if(p==11.){'+(SAT_FIN?'float ln=satFil(vUv*vec2(34.,9.),.065);':'vec2 g=abs(fract(vUv*vec2(34.,9.))-.5);float ln=smoothstep(.44,.495,max(g.x,g.y));')+'alb=mix(vec3(.075,.082,.100),vec3(.32,.33,.35),ln*.6);ks=.9;sh=70.;met=0.;rf=.08;}', // la cellule MORTE : du verre éteint, presque noir, quadrillé de gris
     '  else if(p==12.){alb=vec3(.10,.095,.09);ks=.3;sh=22.;met=.2;rf=.03;}',                             // la tôle noircie, brûlée
-    '  else if(p==13.){vec3 q=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vLoc*60.+vPh*3.;N=normalize(N+.36*(h3(floor(q))-.5)+.18*(h3(floor(q*2.3+7.))-.5));', // l isolant terni : des facettes froissées, un gris chaud — plus d or
-    '    alb=vec3(.39,.375,.36);ks=1.;sh=40.;met=.5;rf=.25;}',
+    '  else if(p==13.){vec3 q=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vLoc*60.+vPh*3.;'+SAT_ECAILLE('.36','.18','40.'), // l isolant terni : des facettes froissées, un gris chaud — plus d or
+    '    alb=vec3(.39,.375,.36);ks=1.;'+(SAT_FIN?'':'sh=40.;')+'met=.5;rf=.25;}',
     '  alb*=.86+.28*vTon;',
-    '  float d=dot(N,uSol),dif=max(d,0.),w=clamp(d*.6+.4,0.,1.),fr=pow(1.-max(dot(N,V),0.),5.);',
+    '  float d=dot(N,uSol),dif=max(d,0.),w=clamp(d*.6+.4,0.,1.),fr=pow(1.-'+(ALLEGE?'max(dot(N,V),0.)':'clamp(dot(N,V),0.,1.)')+',5.);',
     '  vec3 H=normalize(uSol+V),sunC=vec3(1.,.97,.92),tint=mix(vec3(1.),alb,met);',
     '  float sp=pow(max(dot(N,H),0.),sh)*ks*(sh+8.)/32.*step(0.,d);',
     '  vec3 col=alb*sunC*dif*1.75*(1.-met*.65);',                                                          // UN soleil, dur, blanc
@@ -223,9 +233,9 @@ const SAT_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true},
     '  col+=alb*vec3(.26,.40,.72)*max(dot(N,uTerre),0.)*.30*(1.-met*.5);',                                  // la Terre éclaire par-dessous (un bleu doux, pas un aplat)
     '  col+=alb*met*vec3(.10,.07,.03)*(1.-dif);',                                                         // l or garde sa couleur dans l ombre
     '  col+=vec3(.11,.016,.19)*(1.-w)*.22;',                                                                // l ombre à l ENCRE
-    '  col+=vec3(1.,.92,.78)*pow(1.-max(dot(Nv,normalize(-vVP)),0.),3.)*.14*smoothstep(-.2,.5,d);',        // le liseré côté soleil
+    '  col+=vec3(1.,.92,.78)*pow(1.-'+(ALLEGE?'max(dot(Nv,normalize(-vVP)),0.)':'clamp(dot(Nv,normalize(-vVP)),0.,1.)')+',3.)*.14*smoothstep(-.2,.5,d);',        // le liseré côté soleil
     '  col+=emi;',
-    '  if(vDg>.5){float fz=pow(1.-max(dot(Nv,normalize(-vVP)),0.),2.);col+=vec3(1.,.28,.10)*(.30+1.3*fz)*(.65+.35*sin(uT*6.+vPh*3.));col+=alb*.45;}', // (2026-09-30) L OBSTACLE se lit dans le noir : liseré rouge qui pulse, coque éclaircie
+    '  if(vDg>.5){float fz=pow(1.-'+(ALLEGE?'max(dot(Nv,normalize(-vVP)),0.)':'clamp(dot(Nv,normalize(-vVP)),0.,1.)')+',2.);col+=vec3(1.,.28,.10)*(.30+1.3*fz)*(.65+.35*sin(uT*6.+vPh*3.));col+=alb*.45;}', // (2026-09-30) L OBSTACLE se lit dans le noir : liseré rouge qui pulse, coque éclaircie
     '#ifdef EMPILE',                                                                                     // les GROS DÉBRIS et les ÉCLATS (pièces ≥ 10) : l éclairage reste, la couleur s éteint — de l acier, pas des confettis
     '  col=mix(vec3(dot(col,vec3(.30,.59,.11))),col,.42);if(p>9.5)col+=(.4+alb)*.06;',
     '#else',

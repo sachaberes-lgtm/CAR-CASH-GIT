@@ -52,6 +52,23 @@ skyU.uVid={value:1};
       f=orbRempl(f,'col=mix(col,vec3(0.),uSpace);','col=mix(col,orbVide(y),uSpace);','vide '+nom);}
     m.fragmentShader=f;}
 })();
+/* ===== LE TRAIT DE CÔTE DE LA TERRE (2026-12-24, Sacha : « tous les graphismes peaufinés ») =====
+   La toile de la Terre fait 1024 × 512 et le globe couvre plus de 1 200 pixels sur un ordinateur : un texel y vaut 3 à 4 pixels, et les côtes (une carte terre / mer à
+   deux valeurs) sortaient en marches d'escalier. La PEINTURE NE CHANGE PAS. Le globe relit la toile en B-spline cubique (4 lectures) : la frontière devient une courbe ; le
+   pixel prend la couleur de la terre ou celle de la mer, lues à 1,6 texel de part et d'autre (2 lectures), séparées par un bord d'un pixel. Seulement où la frontière est
+   franche (glaces et hauts-fonds, en dégradé, restent tels quels) et où un texel est plus gros qu'un pixel. Ni appel, ni triangle, ni texture en plus.
+   Ordinateur seulement. `?sans=espcote` = avant. */
+const TERRE_COTE=!ALLEGE&&!TEL_NATIF&&renderer.capabilities.isWebGL2&&!/[?&]sans=([^&]*,)?espcote(,|&|$)/.test(location.search);
+const TERRE_COTE_GLSL=['#ifdef USE_MAP','vec4 texelColor=texture2D(map,vUv);',
+  'if(uTyp<.5){vec2 z9=vec2('+(planetGroup.userData.W9||1024).toFixed(1)+','+(planetGroup.userData.H9||512).toFixed(1)+'),dx9=dFdx(vUv),dy9=dFdy(vUv);float px9=max(length(dx9*z9),length(dy9*z9));', /* px9 : texels par pixel */
+  ' if(px9<1.1){vec2 p9=vUv*z9-.5,i9=floor(p9),f9=p9-i9,a9=1.-f9,wA=(4.-3.*f9*f9*(2.-f9))/6.,g0=a9*a9*a9/6.+wA,g1=1.-g0,h0=(i9-.5+wA/g0)/z9,h1=(i9+1.5+f9*f9*f9/(6.*g1))/z9;',
+  '  const vec3 K9=vec3(.5,.5,-1.);',                                                                    /* la mer : ≤ -.30 ; la terre : ≥ -.08 (la peinture de terrePinceau) */
+  '  float qA=dot(texture2DGradEXT(map,h0,dx9,dy9).rgb,K9),qB=dot(texture2DGradEXT(map,vec2(h1.x,h0.y),dx9,dy9).rgb,K9),qC=dot(texture2DGradEXT(map,vec2(h0.x,h1.y),dx9,dy9).rgb,K9),qD=dot(texture2DGradEXT(map,h1,dx9,dy9).rgb,K9);',
+  '  vec2 n9=vec2(mix(qB-qA,qD-qC,g1.y),mix(qC-qA,qD-qB,g1.x));float l9=length(n9),k9=smoothstep(.08,.18,l9)*(1.-smoothstep(.7,1.1,px9));',
+  '  if(k9>0.){float q9=mix(mix(qA,qB,g1.x),mix(qC,qD,g1.x),g1.y)+.19,w9=.75*(abs(dot(n9,dx9*z9))+abs(dot(n9,dy9*z9)));vec2 o9=n9*(1.6/l9)/z9;', /* w9 : ce que q9 change d'un pixel à l'autre */
+  '   vec4 te9=texture2DGradEXT(map,vUv+o9,dx9,dy9),me9=texture2DGradEXT(map,vUv-o9,dx9,dy9);if(dot(te9.rgb,K9)<-.11)te9=texelColor;if(dot(me9.rgb,K9)>-.27)me9=texelColor;', /* une langue de terre ou un bras de mer trop fins : la lecture simple */
+  '   texelColor=mix(texelColor,mix(me9,te9,clamp(q9/max(w9,1e-4)+.5,0.,1.)),k9);}}}',
+  'texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;','#endif'].join('\n');
 /* ---- LA PLANÈTE : le volume, le limbe en deux températures, l'atmosphère qui suit le soleil ---- */
 (function(){
   const g=planetGroup.userData,gm=g.globe.material,am=g.atmo.material,ob=gm.onBeforeCompile,oa=am.onBeforeCompile;
@@ -83,7 +100,7 @@ skyU.uVid={value:1};
       '      vec3 cj=mix(vec3(lu),c0,ma?'+(ESPACE_FINI?'.80:.60':'.62:.50')+')*(ma?vec3(1.04,.94,.86):vec3(1.,.97,.90));',
       '      vec3 ct=mix('+(ESPACE_FINI?'vec3('+ESP_NUIT.map(function(x){return x.toFixed(4);}).join(',')+')':'c0*vec3(.012,.010,.012)')+',cj,jr);',
       '      ct*=ma?.52+.48*smoothstep(0.,.75,nv):.30+.70*pow(nv,.5);',
-      '      float fl=pow(1.-nv,ma?10.:6.),sl=smoothstep(-.15,.6,ndl);',
+      '      float fl=pow('+(ALLEGE?'1.-nv':'max(1.-nv,0.)')+',ma?10.:6.),sl=smoothstep(-.15,.6,ndl);',
       '      ct+=fl*(ma?vec3(.82,.64,.52):vec3(.90,.82,.62))*(.02+.50*sl);',
       '      c=mix(c,ct,uOrb);}else{',
       /* (2026-11-13, Sacha : « la Terre était mieux avant ») LA TERRE D'AVANT : le globe du menu, ses villes côté nuit, le volume, le fil du limbe bleu-blanc et l'aube or → rose — le dessin de la v1497 au bit près. */
@@ -91,13 +108,14 @@ skyU.uVid={value:1};
       '      float vil=step(.88,hG9(floor(N*95.)))*smoothstep(.30,.75,cl)*lnd;',
       '      c+=uOrb*vec3(1.,.72,.36)*vil*(1.-jour)*(1.-jour)*1.05;',
       '      c*=mix(1.,.46+.54*smoothstep(0.,.85,nv),uOrb);',
-      '      float fil=pow(1.-nv,5.),so=smoothstep(-.1,.8,ndl);',
+      '      float fil=pow('+(ALLEGE?'1.-nv':'max(1.-nv,0.)')+',5.),so=smoothstep(-.1,.8,ndl);',
       '      vec3 froid=mix(rim9,vec3(.80,.92,1.),.45);',
       '      c+=uOrb*fil*froid*(.35+1.15*so);',
       '      if(uOrbQ>.5)c+=uOrb*fil*mix(vec3(1.,.58,.30),vec3(1.,.36,.62),.35)*1.05*(1.-smoothstep(0.,.55,abs(ndl-.10)));}}',
       '  outgoingLight=c; }'].join('\n'),'globe limbe');
+    if(TERRE_COTE)f=orbRempl(f,'#include <map_fragment>',TERRE_COTE_GLSL,'globe cote');
     sh.fragmentShader=f;};
-  gm.customProgramCacheKey=function(){return 'globeTerreAvant1';};
+  gm.customProgramCacheKey=function(){return 'globeTerreAvant1'+(TERRE_COTE?'c':'');};
   am.onBeforeCompile=function(sh){oa(sh);sh.uniforms.uOrb=OBEAU.u.uOrb;sh.uniforms.uOrbQ=OBEAU.u.uOrbQ;sh.uniforms.uKh=this.userData.kh;sh.uniforms.uSunO=OBEAU.u.uSunO;sh.uniforms.uTyp=OBEAU.u.uTyp;
     sh.vertexShader=orbRempl(sh.vertexShader,'varying vec3 vN9a,vV9a;','varying vec3 vN9a,vV9a,vS9a;uniform float uOrb;uniform vec3 uSunO;','atmo vdef');
     sh.vertexShader=orbRempl(sh.vertexShader,'vV9a=-mvPosition.xyz;','vV9a=-mvPosition.xyz;vec3 tc9=normalize(cameraPosition-modelMatrix[3].xyz),sd9=normalize(cross(tc9,vec3(0.,1.,0.))+vec3(1e-4));vS9a=mat3(viewMatrix)*normalize(mix(normalize(tc9*.5+vec3(0.,.75,0.)+sd9*.45),uSunO,uOrb));','atmo vsoleil');

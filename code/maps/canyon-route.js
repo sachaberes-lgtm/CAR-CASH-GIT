@@ -560,6 +560,7 @@ const CY_PALS={classique:null,sedona:{m:[.90,.46,.30,.36,.96],n:[.72,.28,.20,.4,
    (l'ordre des lits ne s'inverse pas ; rien au-dessus du seuil ne bouge ; le test ne regarde que la clarté : 41 à 48 % des texels de la colonne changent, dont quelques texels « massifs » sombres — contrôle du 23/11). Posé en DERNIER dans cyStratesDonnees : vaut pour les cinq palettes tirées par graine et pour
    les pistes A, B, C et 0. Ce sont des OCTETS de la texture 1×1024 : zéro instruction de shader, zéro texture, zéro uniforme, zéro triangle en plus.
    `?cydoux=0..1` : la force · `?sans=cydoux` (ou `?cydoux=0`) : la colonne d'avant, à l'octet près. */
+const CY_GRIS=!ALLEGE&&!/[?&]sans=([^&]*,)?cygris(,|&|$)/.test(location.search); /* LES PAROIS NE GRISONNENT PLUS : voir CY_GRISK (canyon-relief.js) */
 const CY_DOUX=(function(){if(/[?&]sans=([^&]*,)?cydoux(,|&|$)/.test(location.search))return 0;const m=/[?&]cydoux=([0-9.]+)/.exec(location.search);return m?Math.max(0,Math.min(1,+m[1]||0)):.5;})();
 function cyStratesTeinte(nm){if(!CY.tStr)return;cyStratesDonnees(CY.tStr.image.data,CY_PALS[nm]||null);CY.tStr.needsUpdate=true;}
 function cyStratesDonnees(d,T){
@@ -577,6 +578,8 @@ function cyStratesDonnees(d,T){
     for(let k=0;k<t&&y<N;k++,y++){const v=1+(mas?.04*Math.sin(k/sub*3.1+r()*.6):.03*(r()-.5)),o=y*4;
       d[o]=Math.min(255,Math.round(L9[0]*v));d[o+1]=Math.min(255,Math.round(L9[1]*v));d[o+2]=Math.min(255,Math.round(L9[2]*v));d[o+3]=mas?255:0;}
     mas=mas?false:(r()<.55);} // après une falaise : un ou deux lits minces
+  if(CY_GRIS&&CY_LOOK&&CY_LOOK.pal&&CY_LOOK.pal.f){let y0=-1;for(let y9=0;y9<=N;y9++){if(y9<N&&d[y9*4+3]<128&&d[y9*4+2]>d[y9*4]*.98){if(y0<0)y0=y9;continue;}if(y0<0)continue; /* (24/12) LE LIT FROID en liseré de deux cases (7 m) au milieu de sa place ; le reste revient aux lits d'à côté */
+    const m=y0+((y9-y0-2)>>1);if(y9-y0>2&&y0>0&&y9<N)for(let k=y0;k<y9;k++)if(k<m||k>m+1){const v9=k<m?y0-1:y9;for(let q=0;q<4;q++)d[k*4+q]=d[v9*4+q];}y0=-1;}}
   if(CY_LOOK&&CY_LOOK.pal){const Q=CY_LOOK.pal; /* (2026-11-17, le rendu final) la palette de la piste par-dessus celle de la graine, à luminance égale — la variété des cinq palettes reste, la famille de teintes est tenue */
     for(let o=0;o<N*4;o+=4){const R9=d[o],G9=d[o+1],B9=d[o+2],q=d[o+3]>127?Q.m:(Q.f&&B9>R9*.98?Q.f:Q.n), /* un lit mince déjà froid (le gris-violet) devient le lit FROID de la piste */g=(R9*.3+G9*.55+B9*.15)*q[4]/(q[0]*.3+q[1]*.55+q[2]*.15),k=q[3];
       d[o]=Math.min(255,Math.round(R9+(q[0]*g-R9)*k));d[o+1]=Math.min(255,Math.round(G9+(q[1]*g-G9)*k));d[o+2]=Math.min(255,Math.round(B9+(q[2]*g-B9)*k));}}
