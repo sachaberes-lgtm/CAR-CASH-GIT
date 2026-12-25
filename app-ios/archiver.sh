@@ -8,7 +8,7 @@
 set -e
 cd "$(dirname "$0")"
 DEST=export; [ "$1" = "--envoyer" ] && DEST=upload
-B="$PWD/build"; ARCHIVE="$B/CASH-CAR.xcarchive"
+B="$PWD/build${CC_BUILD:+/$CC_BUILD}"; ARCHIVE="$B/CASH-CAR.xcarchive" # (25/12/2026) CC_BUILD=152 : dans build/152, à côté de l'archive d'avant, qui reste
 # (2026-11-13, finition · COMPLET) jamais le jeu non coupé dans l'archive : COMPLET est retiré de l'environnement, puis www/ est vérifié
 # (pas de maj.json « complet », pas d'app de banc ni d'interrupteurs cuits).
 # (2026-11-24) LE JEU EST-IL À JOUR ? Sur cette lignée, index.html n'était plus commité : l'archive a pris un index.html du 17/11 sans la pub
@@ -24,7 +24,7 @@ if grep -q '"complet":true' www/maj.json || [ -e www/banc.json ] || [ -e www/qs.
 rm -rf "$B"; mkdir -p "$B"
 # (25/12/2026) les bibliothèques natives restent aux versions de Package.resolved : le 25/12 une construction avait pris toute seule webview-native-ui 1.3.0 (demandée « from 1.0.10 » par le module AdMob), sortie la veille
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
-  -onlyUsePackageVersionsFromResolvedFile -derivedDataPath "$B/DerivedData" -archivePath "$ARCHIVE" -allowProvisioningUpdates archive
+  -onlyUsePackageVersionsFromResolvedFile -derivedDataPath "${CC_DERIVED:-$B/DerivedData}" -archivePath "$ARCHIVE" -allowProvisioningUpdates archive
 cat > "$B/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

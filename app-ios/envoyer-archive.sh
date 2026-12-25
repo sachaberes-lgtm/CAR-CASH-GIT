@@ -4,7 +4,7 @@
 # Il faut d'abord le compte Apple de l'équipe M532TDYCH2 dans Xcode › Réglages › Accounts. Ce script ne lit ni n'écrit aucun identifiant.
 set -e
 cd "$(dirname "$0")"
-B="$PWD/build"; ARCHIVE="$B/CASH-CAR.xcarchive"
+B="$PWD/build${CC_BUILD:+/$CC_BUILD}"; ARCHIVE="$B/CASH-CAR.xcarchive" # CC_BUILD=152 : l'archive de build/152
 [ -d "$ARCHIVE" ] || { echo "✗ pas d'archive : $ARCHIVE (sh archiver.sh d'abord)" >&2; exit 1; }
 echo "archive : 1.1.0 ($(plutil -extract ApplicationProperties.CFBundleVersion raw "$ARCHIVE/Info.plist")) · $(stat -f %Sm "$ARCHIVE")"
 cat > "$B/ExportOptions.plist" <<PLIST
