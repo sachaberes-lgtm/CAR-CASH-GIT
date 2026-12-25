@@ -1,19 +1,19 @@
-# Envoyer CASH CAR 1.1.0 (151) à Apple : la marche à suivre
+# Envoyer CASH CAR 1.1.0 (152) à Apple : la marche à suivre
 
-Préparé le 25/12/2026. **Le build 151 est envoyé à App Store Connect (25/12, 13 h 25, sur l'accord de Sacha) ; il n'est pas encore soumis à l'examen.** Un prochain envoi devra porter le numéro 152. Le jeu dedans est la v1815 : la v1814 du site et les corrections de la v1813 réunies.
+Préparé le 25/12/2026. **Le build 151 est envoyé à App Store Connect (25/12, 13 h 25, sur l'accord de Sacha) ; il n'est pas encore soumis à l'examen.** **Le build 152 est fabriqué et signé, PAS envoyé** (accord de Sacha nécessaire). Le jeu dedans est la v1816 : la v1815 de l'app, plus le choix SOLO / SURVIVANT proposé dès le premier JOUER même quand le serveur dormait.
 
 | Prêt | Où |
 |---|---|
-| L'app signée pour l'App Store, 1.1.0 (151) | `app-ios/build/ipa/App.ipa`, et dans Xcode › Window › Organizer |
+| L'app signée pour l'App Store, 1.1.0 (152) | `app-ios/build/152/ipa/App.ipa` (la 151 reste dans `app-ios/build/ipa/`) |
 | Les textes, la note au testeur, la réponse au refus | `app-ios/fiche/FICHE-APP-STORE.md` |
-| **7 affiches en français, 7 en anglais** (1206 × 2622, la taille de l'emplacement OBLIGATOIRE, 6,1 / 6,3 pouces) | `app-ios/fiche/captures/affiches/fr` et `/en` ; fabrication : `app-ios/outils/studio-photo/` |
+| **9 images en français, 9 en anglais** (1206 × 2622, la taille de l'emplacement OBLIGATOIRE, 6,1 / 6,3 pouces) | `app-ios/fiche/captures/affiches/fr` et `/en` ; fabrication : `app-ios/outils/studio-photo/` |
 | À NE PAS METTRE : les captures refusées par Sacha le 25/12 | `captures/fr`, `/en`, `/fr-1206`, `/en-1206` |
 | 38 captures, une par achat (1290 × 2796) | `app-ios/fiche/captures/achats` |
 
 ## Dans l'ordre
 
-1. ~~**Envoyer l'app.**~~ FAIT. Pour une prochaine fois : dans Xcode › Organizer : choisir CASH CAR 1.1.0 (151), puis Distribute App › App Store Connect › Upload. Ou `sh app-ios/envoyer-archive.sh`. Elle apparaît dans App Store Connect environ un quart d'heure plus tard.
-2. **Choisir ce build.** App Store Connect › CASH CAR › la version 1.1.0 : enlever le build 150, mettre le 151.
+1. **Envoyer l'app 152**, sur l'accord de Sacha : `CC_BUILD=152 sh app-ios/envoyer-archive.sh`. ⚠ `archiver.sh` sans `CC_BUILD` vide tout `build/`, les deux apps comprises. Elle apparaît dans App Store Connect environ un quart d'heure plus tard.
+2. **Choisir ce build.** App Store Connect › CASH CAR › la version 1.1.0 : choisir le 152 (aucun build n'est attaché pour l'instant).
 3. **Refaire la classification d'âge** (Informations sur l'app). C'est le point du refus :
    - Jeux d'argent simulés : **Aucun**
    - Boîtes à butin : **Non**
@@ -36,4 +36,4 @@ Le serveur du mode SURVIVANT s'endort au bout de 15 minutes sans joueur et met j
 - **Le prix barré de L'ICEBERG** (1,99 € barré, 0,99 €) : le prix barré n'a jamais été pratiqué. Pour l'enlever : ôter `av:'1,99 €'` de sa ligne dans `code/voitures/deblocage.js`, puis refaire l'archive.
 - **Des dessins proches de marques ou de films** : LE BLINDÉ NOIR et quelques peintures (ÉCLAIR 95, ECTO, CAPTURE). Apple ne les a pas relevés le 21/12.
 - **Aucun achat réel n'a été essayé** : seulement un faux App Store sur le Mac. Un achat en bac à sable avec TestFlight est le vrai contrôle.
-- **Le build 151 lui-même n'a pas tourné sur un iPhone** : la v1813 oui (iPhone 13 Pro, le 25/12 au matin). Installer le 151 par TestFlight avant de soumettre.
+- **Le build 152 lui-même n'a pas tourné sur un iPhone** : la v1813 oui (iPhone 13 Pro, le 25/12 au matin). Installer le 152 par TestFlight avant de soumettre.

@@ -12,6 +12,11 @@ Le studio ouvre le vrai jeu dans Chrome, le met en pause, pose les voitures et l
 | 5 PLUS DE 40 VOITURES | SQUALE et 12 autres | Jade | `scenes/5-voitures.js` (K0) |
 | 6 PLUS DE 80 PEINTURES | 12 CHARGEUR 69 | nuages, soir | `scenes/6-peintures.js` (Q6) |
 | 7 JUSQU'EN ORBITE | L'ICEBERG | orbite, Mars | `scenes/7-orbite.js` (J1) |
+| 8 DEUX POUCES, C'EST TOUT | LA SYMPHONIE | Jade, vraie course avec l'interface | `vraies-vues/course.js` |
+| 9 TON GARAGE T'ATTEND | LA SYMPHONIE | le vrai garage avec ses boutons | `vraies-vues/garage.js` |
+
+Les 8 et 9 sont de vraies vues du jeu (règle 2.3.3 d'Apple : montrer l'app telle qu'elle est), mises dans un cadre par `titres/cadre.py`, puis titrées par `titres/compose.py`.
+Les fabriquer depuis la version de l'APP : le site affiche d'autres noms de voitures.
 
 Les affiches finies sont dans `app-ios/fiche/captures/affiches/fr` et `/en` (hors de git, comme les autres captures).
 
