@@ -7,7 +7,7 @@ export default async function(api,a){const out=a.out,L=a.langue||'fr';fs.mkdirSy
  for(const v of String(a.vues).split(',')){const [c,m,g,car]=v.split(':');
   const graine={v:2,tuto:1,permis:1,bienv:1,plq:{m:L,x:'SKY',ok:1},bank:48250,gamme:3,owned:[+car||4],equipped:+car||4,bestCar:+car||4,ex:{runs:30},sfx:false,mus:false,vox:false};
   const id=(await api.cdp('Page.addScriptToEvaluateOnNewDocument',{source:`try{localStorage.setItem('cashcarSave',${JSON.stringify(JSON.stringify(graine))});localStorage.setItem('ccLang','${L}');addEventListener('DOMContentLoaded',function(){var s=document.documentElement.style;s.setProperty('--ccT','62px');s.setProperty('--ccB','34px');s.setProperty('--ccL','0px');s.setProperty('--ccR','0px');});}catch(e){}`})).identifier;
-  try{await api.charger({carte:c,meteo:m,graine:+g||1,q:'app=1',taille:[440,956,3],attente:+(a.attente||3),vraiDepart:1});
+  try{await api.charger({carte:c,meteo:m,graine:+g||1,q:'app=1',taille:String(a.taille||'440x956x3').split('x').map(Number),attente:+(a.attente||3),vraiDepart:1});
    await api.ev("window.dbgImmortel&&dbgImmortel(true)");
    if(a.vol)await api.ev("dbgAuto(1,0,{vol:1,nit:1,saut:"+(+a.vol||4)+",imp:"+(+(a.imp||16))+"})"); /* vol=4 : il décolle toutes les 4 s, nitro tenue */
    for(let k=0;k<+(a.n||8);k++){const r=await api.cdp('Page.captureScreenshot',{format:'jpeg',quality:92});fs.writeFileSync(`${out}/${L}-${c}-${m}-g${g}-v${car}-${k}.jpg`,Buffer.from(r.data,'base64'));

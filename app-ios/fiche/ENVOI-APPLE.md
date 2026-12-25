@@ -7,6 +7,7 @@ Préparé le 25/12/2026. **Le build 151 est envoyé à App Store Connect (25/12,
 | L'app signée pour l'App Store, 1.1.0 (151) | `app-ios/build/ipa/App.ipa`, et dans Xcode › Window › Organizer |
 | Les textes, la note au testeur, la réponse au refus | `app-ios/fiche/FICHE-APP-STORE.md` |
 | 7 captures en français, 7 en anglais (1320 × 2868) | `app-ios/fiche/captures/fr` et `/en` |
+| Les mêmes en 1206 × 2622, la taille de l'emplacement OBLIGATOIRE d'App Store Connect (6,1 / 6,3 pouces) ; `7-peintures` n'est pas à mettre | `app-ios/fiche/captures/fr-1206` et `/en-1206` |
 | 38 captures, une par achat (1290 × 2796) | `app-ios/fiche/captures/achats` |
 
 ## Dans l'ordre
