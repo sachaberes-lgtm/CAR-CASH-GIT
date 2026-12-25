@@ -137,6 +137,18 @@ const banque=function(){return lit('SAVE.d.bank');};
   t={ls:{cashcarSave:P},pref:{cashcarSave:P}};await lance(t);t.M.mode='plein';joue(t,1000,3);await repos();t.mode='ok';n=await lance(t);T('app, localStorage plein : la partie jouée revient du miroir au lancement suivant',banque()===778000,[n,banque()]);
   delete S.Capacitor;
 
+  /* ===== L'ACHAT : à l'euro près, deux touchers, l'appli tuée à n'importe quel moment ===== */
+  titre('L\'ACHAT');
+  {const ACH=[['voiture',"CARS.findIndex(function(c){return c.name==='LE TAXI JAUNE';})",'CAR_UNLOCK[i].p','carBuy(i)','carOwned(i)','(d.owned||[]).indexOf(i)>=0'],
+     ['aile',"COSM.aile.findIndex(function(d){return d.id==='pigeon';})",'COSM.aile[i].p',"shopBuy('aile',i)","shopOwned('aile','pigeon')","d.shop.own.indexOf('aile:pigeon')>=0"],
+     ['figure',"COSM.figure.findIndex(function(d){return d.id==='toupie';})",'COSM.figure[i].p',"shopBuy('figure',i)","shopOwned('figure','toupie')","d.figs.indexOf('toupie')>=0"]];
+   for(const [nom,idx,prix,geste,aMoi,ecrit] of ACH){const i=ev(idx),p=ev('(function(i){return '+prix+';})('+i+')'),G='(function(i){return '+geste+';})('+i+')',A='(function(i){return !!('+aMoi+');})('+i+')';
+     const M=memoire({}),ecrits=[];const w0=M.ls;S.localStorage=new Proxy(w0,{get:function(t9,k){const v=t9[k];return v;},set:function(t9,k,v){t9[k]=v;if(k==='cashcarSave')ecrits.push(String(v));return true;}});
+     const pose=function(b){ev('SAVE._n=0;SAVE.d=SAVE.san(null);m2Etat();SAVE.d.bank='+b+';1');ecrits.length=0;};
+     pose(p-.01);const r1=ev('('+G+').ok');T(nom+' : un centime de moins que le prix, refusé, rien ne bouge',r1===false&&banque()===p-.01&&!ev(A),[r1,banque()]);
+     pose(p);const r2=ev('('+G+').ok'),b2=banque(),r3=ev('('+G+').ok');T(nom+' : à l\'euro près, acheté ; le second toucher ne paie rien',r2===true&&b2===0&&r3===false&&banque()===0&&ev(A)===true,[r2,b2,r3,banque()]);
+     const etats=ecrits.map(function(t9){S.__w=t9;return ev('(function(i){var d=JSON.parse(window.__w);return [d.bank,'+ecrit+'];})('+i+')');});T(nom+' : tuée à n\'importe quel moment, la sauvegarde a l\'argent OU l\'objet, jamais ni l\'un ni l\'autre, jamais les deux ('+etats.length+' écriture)',etats.length>0&&etats.every(function(x){return (x[0]===p&&!x[1])||(x[0]===0&&x[1]);}),etats);}}
+
   /* ===== 5. L'HORLOGE ET LES CHIFFRES AFFICHÉS ===== */
   titre('5. L\'HORLOGE ET LES CHIFFRES AFFICHÉS');memoire({});const DS=S.Date,TZ0=process.env.TZ;let ici=0;
   S.Date=class extends Date{constructor(){if(arguments.length)super(...arguments);else super(ici);}static now(){return ici;}};
