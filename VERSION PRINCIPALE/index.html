@@ -82665,7 +82665,7 @@ if(SAVE.remb)document.addEventListener('cc:revele',function(){const r=SAVE.remb;
 Object.assign(I18N,{'TON NAVIGATEUR REFUSE LA SAUVEGARDE : TOUT SERA PERDU EN FERMANT LA PAGE. AUTORISE LES COOKIES DE CE SITE':'YOUR BROWSER BLOCKS SAVING: EVERYTHING WILL BE LOST WHEN YOU CLOSE THE PAGE. ALLOW COOKIES FOR THIS SITE'});
 function saveRefusDit(){if(!SAVE.refus||saveRefusDit.dit||BALADE||!document.documentElement.classList.contains('pcClavier'))return;let enC9=false;try{enC9=started&&!gameOver;}catch(e){}if(enC9)return;
   saveRefusDit.dit=true;try{toast(sansAcc(TR('TON NAVIGATEUR REFUSE LA SAUVEGARDE : TOUT SERA PERDU EN FERMANT LA PAGE. AUTORISE LES COOKIES DE CE SITE')));}catch(e){}}
-document.addEventListener('cc:revele',function(){setTimeout(saveRefusDit,1200);},{once:true});
+document.addEventListener('cc:revele',function(){setTimeout(function(){try{if(!SAVE.refus&&document.documentElement.classList.contains('pcClavier'))SAVE.flush();}catch(e){}saveRefusDit();},1200);},{once:true}); /* l'écriture se tente ici : à la première visite, rien ne l'avait encore essayée */
 /* le filet : rien ne se perd plus de 30 s — (2026-11-13, finition · sauvegarde en course) EN COURSE il patiente jusqu'à 120 s depuis la dernière écriture
    (les compteurs de nitro et de vol salissent la sauvegarde à chaque image : elle était réécrite en entier, pont natif compris, toutes les 30 s de course).
    Le plafond garde une vue web tuée en pleine course de tout perdre ; la fin de course, la pause d'arrière-plan et pagehide écrivent toujours aussitôt. */

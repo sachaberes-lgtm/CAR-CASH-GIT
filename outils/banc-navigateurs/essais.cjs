@@ -43,10 +43,12 @@ async function lance(){await require('../banc-clignote/places.cjs').prendre(+(op
 function arrete(){if(nav)try{spawnSync('taskkill',['/F','/T','/PID',String(nav.pid)],{stdio:'ignore'});}catch(e){}nav=null;for(let i=0;i<4;i++)try{fs.rmSync(UDD,{recursive:true,force:true});break;}catch(e){}}
 /* jamais de son : sfx, mus et vox coupés avant la 1re ligne du jeu (et --mute-audio pour les essais où la sauvegarde est refusée) */
 const SEME="try{(function(){var k='cashcarSave',d=null,s=localStorage.getItem(k);if(s===null)d={v:2,tuto:1,plq:{m:'fr',x:'BANC',ok:1},bank:50000,ex:{runs:3}};else try{d=JSON.parse(s);}catch(e){return;}if(!d||typeof d!=='object'||Array.isArray(d))return;d.sfx=false;d.mus=false;d.vox=false;d.tuto=1;localStorage.setItem(k,JSON.stringify(d));})();}catch(e){}";
+/* les messages du jeu (#toast) : leur texte et le temps qu'ils restent, notés tous les 50 ms */
+const TOASTS="(function(){window.__toasts=[];var d=null;setInterval(function(){var t=document.getElementById('toast'),on=t&&t.classList.contains('on'),x=on?t.textContent:'';if(d&&d.texte!==x){d.ms=Math.round(performance.now()-d.t0);delete d.t0;d=null;}if(on&&!d){d={texte:x,t0:performance.now()};window.__toasts.push(d);}},50);})();";
 const contexte=async()=>(await racine.call('Target.createBrowserContext')).browserContextId;
 async function page(ctx,o){o=o||{};const t=await racine.call('Target.createTarget',Object.assign({url:'about:blank',width:1536,height:864},ctx?{browserContextId:ctx}:{}));const p=await branche('ws://127.0.0.1:'+PORT+'/devtools/page/'+t.targetId);p.cible=t.targetId;
   await Promise.all(['Runtime.enable','Page.enable','Log.enable','Network.enable'].map(m=>p.call(m)));
-  await p.call('Page.addScriptToEvaluateOnNewDocument',{source:(o.avant||'')+(o.sansGraine?'':SEME)});return p;}
+  await p.call('Page.addScriptToEvaluateOnNewDocument',{source:TOASTS+(o.avant||'')+(o.sansGraine?'':SEME)});return p;}
 const va=(p,q)=>p.call('Page.navigate',{url:'http://127.0.0.1:'+PORTW+(p.vieux?'/~'+p.vieux:'')+'/index.html?'+(q==null?'intro=ancien&attente=0':q)});
 const PRET="window.__gameReady&&typeof window.dbgScene==='function'&&typeof window.dbgState==='function'&&(!window.__ccCharge||__ccCharge())";
 /* le compteur d'images : rAF, et l'image vraiment peinte sur la toile du jeu */
