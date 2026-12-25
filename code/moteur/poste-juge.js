@@ -85,7 +85,7 @@ function pcMpx(d){return innerWidth*innerHeight*d*d/1e6;}
 function pcCle(){const c=LVL.cur;return c?c.carte||c.id||'':'';} /* la carte du jeu qu'on roule */
 function pcCadences(){const V=PCP.V,L=[];for(let n=2;n<13;n++){const p=n*V;if(p>=19.9&&p<=35)L.push(p);}return L.length?L:[1000/30];} /* les cadences régulières de cet écran, de la plus rapide à la plus lente */
 function pcProche(p){return p>0?pcCadences().reduce(function(a,q){return Math.abs(q-p)<Math.abs(a-p)?q:a;}):0;}
-function pcCrans(b){const L=[];for(let k=PAL.b('qlMin',0);k<=b.kMax;k=!k&&pcLissePeut()?1:k<QL.N_EFF?QL.N_EFF:k+1)L.push(k);return L;} /* les crans d'effets se prennent en bloc : un par un ils ne rapportent que 1,4 % chacun ; au MAX, le cran 1 = l'image entière sans le lissage temporel */
+function pcCrans(b){const L=[];for(let k=PAL.b('qlMin',0);k<=b.kMax;k=!k&&pcLissePeut()&&!LISSE_LEG?1:k<QL.N_EFF?QL.N_EFF:k+1)L.push(k);return L;} /* les crans d'effets se prennent en bloc : un par un ils ne rapportent que 1,4 % chacun ; au MAX, le cran 1 = l'image entière sans le lissage temporel (sous le MAX, le lissage reste à tous les crans : LISSE_LEG) */
 function pcCranDe(e){return e[0]>0&&!POSTE.fixe?posteCran(e[0]):e[2]|0;}
 function pcLit(now,jeune){ /* la dernière seconde (8 images au moins, 2 s au plus ; 6 images si le jeu se traîne) : la moyenne sans les images les plus longues (un pic isolé ne compte pas), la médiane, la régularité, la part d'images en retard, le travail */
   const P=PCP,L=P.L,M=P.M,lim=1.4*pcBase();let n=0,tard=0;
