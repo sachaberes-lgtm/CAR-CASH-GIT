@@ -66,3 +66,11 @@ Banc : `node outils/banc-clignote/labo.cjs` (mode d'emploi en tête ; `--chauffe
 - ⚠ Banc des voitures : la fiche n° 63 (LA GROUPE B) est une voiture RETIRÉE, vide. La mettre au volant à la main (`level=63`) rend la position de la caméra « NaN » et l'écran noir pour de bon. Un joueur ne peut pas y arriver : `code/sauvegarde.js:169` remet la voiture 0. Prendre les numéros dans `CARS.findIndex`, pas en comptant les lignes.
 - Pour publier : `git fetch`, vérifier que `origin/main` est toujours compris dans la branche, puis avance directe de `main` (jamais de force).
 - Le Mac a 56 commits d'avance sur `session-12h` à 9 h 10, non compris ici ; quelques fichiers à réunir à la main.
+
+## v1814 PUBLIÉE (25/12/2026, 12 h 00)
+- Sacha : « Oui, publie ». `cec21cbc7` poussé sur `main` en avance directe, sans force. GitHub a signalé une règle « passer par une demande de fusion » que le compte a le droit de passer.
+- Vérifié sur le vrai site : `version.json` = `cec21cbc7`, `cashcar-v1814`, `jeu.b52aba12a7.js`, les 20 fichiers de la page répondent ; première visite complète sans erreur (prêt 16,3 s, menu 28,0 s, JOUER → course 2,3 s, pire à-coup du départ 356 ms, puce Intel) ; courses sur Jade et dans l'espace sans erreur.
+- Vu sur les photos : pendant une secousse de la voiture, sa plaque se brouille et ses bords font des marches un instant. La 1812 fait pareil (planche côte à côte) : pas une régression, une finition possible du lissage temporel quand la caisse bouge vite.
+- La copie publiée n'a pas `dbgScene` (publie-allege) : un banc lancé sur le vrai site ne doit pas l'appeler.
+- Le Mac (`origin/session-12h`, « v1813 ») doit repartir de `main` et prendre un numéro au-dessus de 1814 avant de publier. Conflits connus : voir « Clôture de la v1814 ».
+- La suite n'est PAS couverte par ce « Oui, publie ».

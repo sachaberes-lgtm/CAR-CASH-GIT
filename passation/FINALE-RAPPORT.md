@@ -5,10 +5,10 @@ Demande de Sacha : le site magnifique, chaque ordinateur détecté tout seul, un
 
 (Numéro : la 1813 est prise par le Mac, qui a préparé la sienne sur `session-12h` à 8 h 58, avec d'autres changements ; celle-ci a donc sauté à 1814 après les contrôles, sans autre changement.)
 
-**v1814 prête, PAS publiée** : elle attend l'accord de Sacha. Tout ce qui suit la concerne d'abord ; la v1812 est décrite plus bas.
+**v1814 publiée le 25/12/2026 à 12 h 00**, avec l'accord de Sacha (« Oui, publie », `cec21cbc7`). Tout ce qui suit la concerne d'abord ; la v1812 est décrite plus bas.
 
 ## v1814 : ce qui s'ajoute à la version en ligne
-| Sujet | Version en ligne (1812) | Nouvelle (1814) |
+| Sujet | Avant (1812) | En ligne (1814) |
 |---|---|---|
 | Jade au réglage maximum, clignotement à 1 800 m et 3 000 m, quatre heures du jour | 1,1 à 2 ‰ de l'image | **0,4 à 0,7 ‰** |
 | Cause trouvée à Jade | deux forêts dessinées l'une sur l'autre (celle du Mac et celle de l'ordinateur) | une seule |
