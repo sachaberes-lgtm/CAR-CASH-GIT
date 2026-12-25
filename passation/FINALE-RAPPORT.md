@@ -1,7 +1,7 @@
 # LA SESSION FINALE DE L'ORDINATEUR — 25/12/2026, v1812
 
 Demande de Sacha : le site magnifique, chaque ordinateur détecté tout seul, un chargement fluide, aucun lag, et les montagnes chinoises (Jade) qui ne clignotent plus.
-Tout est réuni sur la branche `finale-ordinateur`. **Rien n'est publié ni poussé** : la mise en ligne attend l'accord de Sacha.
+**v1812 publiée le 25/12/2026 à 7 h 17**, avec l'accord de Sacha (branche `finale-ordinateur`, `ca7a163b3`).
 
 ## Ce qui change pour un joueur sur ordinateur
 
