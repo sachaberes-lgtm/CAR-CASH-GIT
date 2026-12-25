@@ -28270,6 +28270,7 @@ function* buildTrackG(seed){ // (2026-11-07, OPTI ULTIME) rend la main entre la 
       seulement, rien ne rejoue) et repartent d'où elles étaient à l'ouverture. `?sans=voilefige` : comme avant.
    6. LA CARTE EN RETARD (`carteCharge`). Demander à la carte si un programme est fini attend toute sa file : sur une carte prise ailleurs, le fil restait bloqué 3 à 6 s d'un coup. Une barrière
       (fenceSync) suit chaque envoi ; tant que la carte ne l'a pas atteinte, rien ne lui est demandé ni envoyé, et le fil avance du calcul pur (gabarits, piste du départ), CARTE_MAX ms au plus par barrière.
+      ⚠ À FROID seulement (FROID.on : la carte fabrique vraiment les programmes). MESURÉ (2026-12-25, visite suivante, cache chaud) : 101 et 141 barrières pour rien, le film à 17,7 et 20,5 s au lieu de 13,5 et 17,4.
       `?sans=cartelibre` : comme avant.
    AILLEURS : le ciel complet qui ne retient plus le chargement (`?sans=cielapres`, rendu/ciel2.js) ; les petites toiles 2D peintes au processeur jusqu'au menu (`?sans=toiles2d`, page/debut-corps.html) ;
    un programme déjà lié n'est plus redemandé (`?sans=dejalie`, interface/vignette-moteur.js).
@@ -28345,11 +28346,11 @@ function ordiCalcul(now,lim){ /* du calcul pur jusqu'à `lim` : les gabarits de 
 function carteCharge(){ /* (desktop-banc.js, une fois) */
   if(!CHO.carte||PAQ.on)return;const K=CHO.K,d9=denseTick,l9=lierPret;
   denseTick=function(now){
-    if(!denseActif())return d9(now);
+    if(!denseActif()||!FROID.on)return d9(now);
     if(!carteLibre()&&now-DENSE.rendu<CARTE_IMG){DENSE.img++;ordiCalcul(now,performance.now()+DENSE_MS);return true;} /* la vraie image du menu due chaque seconde attend aussi (CARTE_IMG au plus) : elle est sous le voile */
     const r=d9(now);carteBarriere();return r;};
   lierPret=function(){ /* hors course : les programmes finis ne se lisent (LINK_STATUS, une question qui attend toute la file) que la carte libre */
-    if(!LIER.att.length||(started&&!gameOver))return l9();
+    if(!FROID.on||!LIER.att.length||(started&&!gameOver))return l9();
     if(K.s){if(!carteLibre()){K.refus++;return false;}}
     else if(performance.now()-K.libre>DENSE_MS){carteBarriere();if(K.s)return false;}
     return l9();};}
