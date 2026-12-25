@@ -1,9 +1,9 @@
 {
  "nom": "reseau-coupe-partage",
- "note": "Moitie gauche de l'ecran partage (960 x 1080), plan M2 : le meme bot, ses 64 liaisons de sortie coupees (mises a zero). Il ne reste que les reglages fixes des touches : gauche et nitro, sans arret. Il quitte la route a 1,9 s et tombe a 63 m. Graine 901, 0,5 a 8,5 s.",
+ "note": "Moitie gauche de l'ecran partage (960 x 1080), plan M2 : le meme bot, ses 64 liaisons de sortie coupees (mises a zero). Il ne reste que les reglages fixes des touches : gauche et nitro, sans arret. Il quitte la route a 1,9 s et tombe a 63 m. Graine 901, 1 a 10,2 s.",
  "priorite": 1,
  "ips": 60,
- "duree": 8,
+ "duree": 9.2,
  "sortie": {
   "largeur": 960,
   "hauteur": 1080,
@@ -24,17 +24,17 @@
  "temps": [
   {
    "a": 0,
-   "course": 0.5
+   "course": 1
   },
   {
-   "a": 8,
-   "course": 8.5
+   "a": 9.2,
+   "course": 10.2
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 8,
+   "a": 9.2,
    "camera": "poursuite",
    "cible": "octobrenuages-coupe-g901",
    "recul": 8,

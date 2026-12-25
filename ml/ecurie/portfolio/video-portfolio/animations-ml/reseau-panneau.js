@@ -59,7 +59,7 @@ function scene(dir){
     GR.forEach((g,k)=>texte(T,g[0],g.cx,YE-48,2,mc(GRIS,TXT,k===3?mel(.15,.9,vo):.9),k===3?mel(.6,1,vo):1,.5));
     texte(T,"CE QU'IL VOIT",CX,40,3,TXT,.92,.5);
     LT.forEach(k=>{const [x,y,w,h]=TOU[k],e=5*a[k],l=a[k];T.quad([x,y+e,x+w,y+e,x+w,y+h+7,x,y+h+7],[0,1,2].map(z=>FOND[z]),1);rect(T,x,y+7,w,h,mc(FOND,GRIS,.16),1);rect(T,x,y+e,w,h,mc(mc(FOND,GRIS,.10),OR,.62*l),1);cadre(T,x,y+e,w,h,1.5,mc(GRIS,OR,l),.75+.25*l);
-      if(k==='N')texte(T,'ESPACE',x+w/2,y+e+h/2-13,4,mc(mc(GRIS,TXT,.35),FOND,lisse(.28,.45,l)),1,.5);else T.dessin(FL[k].map(z=>[x+w/2+z[0],y+e+h/2+z[1],x+w/2+z[2],y+e+h/2+z[3]]),2.6,mc(GRIS,TXT,.45+.55*l),1);});
+      if(k==='N')texte(T,'ESPACE',x+w/2,y+e+h/2-13,4,l>.4?FOND:mc(GRIS,TXT,mel(.35,1,cl(l/.3,0,1))),1,.5);else T.dessin(FL[k].map(z=>[x+w/2+z[0],y+e+h/2+z[1],x+w/2+z[2],y+e+h/2+z[3]]),2.6,mc(GRIS,TXT,.45+.55*l),1);});
     T.seg(X0,0,X0,1080,1.5,GRIS,.45);
     if(P.kmh&&P.kmh.length){const k=String(P.kmh[cl(Math.floor(t*60/12),0,P.kmh.length-1)]).replace(/\B(?=(\d{3})+$)/g,' ');texte(T,k+' KM/H',920,34,3,TXT,1,1);}
     T.seg(0,91,X0,91,1.5,GRIS,.45);

@@ -1,9 +1,9 @@
 {
  "nom": "expert-partage-long",
- "note": "Moitie gauche de l'ecran partage (960 x 1080) : la vraie course de l'expert a main de robot (d1760aa670de), graine 6000481, casting max-expert, vitesse reelle, une seule prise. Temps comptes en images (1/60 s) : la course contient une seconde chance de 8,87 s avant ce passage. Plan long : 643,5 a 739,5 s, 96 s : jade, nuages, grotte, espace, ville.",
+ "note": "Moitie gauche de l'ecran partage (960 x 1080) : la vraie course de l'expert a main de robot (d1760aa670de), graine 6000481, casting max-expert, vitesse reelle, une seule prise. Temps comptes en images (1/60 s) : la course contient une seconde chance de 8,87 s avant ce passage. Plan long : 643,5 a 741 s, 97,5 s : jade, nuages, grotte, espace, ville.",
  "priorite": 2,
  "ips": 60,
- "duree": 96.0,
+ "duree": 97.5,
  "sortie": {
   "largeur": 960,
   "hauteur": 1080,
@@ -27,14 +27,14 @@
    "course": 643.5
   },
   {
-   "a": 96.0,
-   "course": 739.5
+   "a": 97.5,
+   "course": 741
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 96.0,
+   "a": 97.5,
    "camera": "poursuite",
    "cible": "expert-g6000481",
    "recul": 8,

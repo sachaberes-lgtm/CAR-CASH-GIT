@@ -8,7 +8,7 @@
      au sol        en or, le chemin vers la ligne qu'il vise ; quand il pense a couper, les vols qu'il imagine depuis chaque bord ;
      en bas        SES TOUCHES : les vraies, image par image.
    Simplifie : entre deux decisions, les traces se fondent l'un dans l'autre et l'or passe d'une manoeuvre a l'autre en 0,1 s ; une touche relachee
-   s'eteint en un peu plus de 0,1 s ; la voiture est un point ; le chemin au sol est la loi de conduite du pilote (rejoindre sa ligne en 0,9 s),
+   s'eteint en un peu plus de 0,1 s ; quatre traces rouges au plus ; un trace qui tourne en rond s'arrete apres un peu plus d'un demi-tour ; la voiture est un point ; le chemin au sol est la loi de conduite du pilote (rejoindre sa ligne en 0,9 s),
    pas un trace simule ; la manoeuvre « garder les memes touches » n'est pas dessinee (elle double toujours une autre).
    usage : node expert-panneau.js --donnees <dossier avec expert-decisions.json.gz> --sortie panneau.mp4 [--coeurs 2] [--image 60 --png im%d.png]
    DE=340 DUREE=96.5 : la fenetre de la course (s). Avec le sons.json du film dans <dossier>, le bandeau du haut porte aussi le compteur du jeu.
@@ -39,13 +39,18 @@ function preparer(dir){
   for(const d of Q){const v=d.v,p=d.p||{},enVol=v.mode==='vol',note=new Array(NOMS.length).fill(0);let ch=-1;
     d.vol=enVol;d.ray=[];
     if(enVol){for(const r of p.rayons||[]){const i=IDX[r[0]];if(i!==undefined)note[i]=cl(r[3]/100,0,1);}ch=IDX[p.facon]!==undefined?IDX[p.facon]:-1;
-      const vus={};for(const x of d.tr){const i=IDX[x[0]];if(x.length<5||i===undefined||vus[i])continue;vus[i]=1;d.ray.push({i,issue:x[1],k:x[2],p:x[3],e:x[4]});}
+      const vus={};for(const x of d.tr){const i=IDX[x[0]];if(x.length<5||i===undefined||vus[i])continue;vus[i]=1;d.ray.push({i,cle:i,issue:x[1],k:x[2],p:x[3],e:x[4]});}
       /* une manoeuvre qui demande les touches deja tenues n'est pas rejouee par le simulateur : c'est le trace de « tenu » */
-      const te=d.tr.find(x=>x[0]==='tenu');if(te)for(const r of p.rayons||[]){const i=IDX[r[0]];if(i!==undefined&&!vus[i]){vus[i]=1;d.ray.push({i,issue:r[1],k:te[2],p:te[3],e:te[4]});}}}
+      const te=d.tr.find(x=>x[0]==='tenu');if(te)for(const r of p.rayons||[]){const i=IDX[r[0]];if(i!==undefined&&!vus[i]){vus[i]=1;d.ray.push({i,cle:i,issue:r[1],k:te[2],p:te[3],e:te[4]});}}}
     else{ch=p.sortie?COUPE:d.o.manche===1?FREIN:SOL;let cote=0;
       for(const x of d.tr){if(x[0]==='>'){cote=x[2]?(x[1]===1?1:x[1]===2?-1:0):0;continue;}if(!cote||x.length<5||IDX[x[0]]===undefined)continue;
-        d.ray.push({i:-1,cote,issue:x[1],k:x[2],p:x[3],e:x[4],pris:!!(p.sortie&&p.sortie.cote===cote&&p.sortie.facon===x[0])});}}
+        d.ray.push({i:-1,cote,cle:x[0]+cote,issue:x[1],k:x[2],p:x[3],e:x[4],pris:!!(p.sortie&&p.sortie.cote===cote&&p.sortie.facon===x[0])});}}
     N.forEach((L,i)=>L.push(note[i]));C.forEach((L,i)=>L.push(i===ch?1:0));choix.push(ch);vol.push(enVol?1:0);}
+  /* rester lisible : quatre traces rouges au plus a la fois (les memes d'une decision a l'autre tant qu'ils restent rouges) ; un trace non choisi qui
+     tourne en rond s'efface apres un peu plus d'un demi-tour, sans croix, puisque son point de chute n'est plus montre */
+  let gardes=[];for(const d of Q){const R=d.ray.filter(r=>MAL[r.issue]&&!r.pris&&!(r.i>=0&&r.i===IDX[(d.p||{}).facon])),cles=R.map(r=>r.cle);gardes=gardes.filter(c=>cles.includes(c));for(const c of cles)if(gardes.length<4&&!gardes.includes(c))gardes.push(c);
+    d.ray=d.ray.filter(r=>!R.includes(r)||gardes.includes(r.cle));
+    for(const r of d.ray){r.n=0;if(BIEN[r.issue]||r.pris)continue;let tour=0,p=null;const nb=Math.ceil(r.k/6);for(let k=1;k<nb&&k*3+2<r.p.length;k++){const s=nor([0,1,2].map(z=>r.p[k*3+z]-r.p[k*3-3+z]));if(p)tour+=Math.acos(cl(sca(p,s),-1,1));p=s;if(tour>3.6){r.n=k;break;}}}}
   /* le nom de la manoeuvre choisie : jamais au-dela de son choix ; un choix de moins de 0,4 s, illisible, ne s'ecrit pas */
   const seg=[];choix.forEach((c,i)=>{const d=seg[seg.length-1],n=c<0?null:NOMS[c];if(d&&d.n===n)d.b=i+1;else seg.push({n,a:i,b:i+1});});
   const noms=[];for(const s of seg){if(!s.n||s.b-s.a<8)continue;const d=noms[noms.length-1];if(d&&d.n===s.n&&s.a-d.b<4)d.b=s.b;else noms.push({n:s.n,a:s.a,b:s.b});}
@@ -92,17 +97,17 @@ function scene(dir){
       const W2=[[A,1-U]];if(suite)W2.push([B,U]);
       /* les pieces qu'il voit devant lui */
       for(const [D,w] of W2)if(!D.vol)for(const p of D.v.piecesDevant||[]){const m=pj(Pi.pt(D.v.s+p.d,p.lat*(D.v.dessous?-1:1),1.5*(D.v.dessous?-1:1)));if(m)T.disque(m[0],m[1],cl(2.6*FOC/m[2],1.2,5),OR,.40*w*vis,0);}
-      const trace=(D,r,w,i9,co,ep)=>{const pts=[v],pas=6,dep=(f-D.v.image);for(let k=0;k*pas<r.k;k++)if(k*pas>dep+1||r.i<0)pts.push([r.p[k*3],r.p[k*3+1],r.p[k*3+2]]);if(r.i<0)pts.shift();pts.push(r.e);
+      const trace=(D,r,w,i9,co,ep,entier)=>{const pts=[v],pas=6,dep=(f-D.v.image),bout=!entier&&r.n;for(let k=0;k*pas<r.k&&(!bout||k<bout);k++)if(k*pas>dep+1||r.i<0)pts.push([r.p[k*3],r.p[k*3+1],r.p[k*3+2]]);if(r.i<0)pts.shift();if(!bout)pts.push(r.e);
         /* courbe passant par les points (un tous les 1/10 s), qui palit avec le temps imagine */
         let av9=null;const n9=pts.length-1;for(let k=0;k<n9;k++){const a=pts[Math.max(0,k-1)],b=pts[k],e=pts[k+1],g=pts[Math.min(n9,k+2)],m9=k<20?3:2;
           for(let j=k?1:0;j<=m9;j++){const u=j/m9,u2=u*u,u3=u2*u,m=pj([0,1,2].map(z=>.5*(2*b[z]+(e[z]-a[z])*u+(2*a[z]-5*b[z]+4*e[z]-g[z])*u2+(3*b[z]-a[z]-3*e[z]+g[z])*u3)));
-            const fo=i9*w*vis*mel(1,.3,lisse(8,45,k+u))*(r.i<0?1:mel(.15,1,lisse(0,2,k+u)));if(m&&av9)T.seg(av9[0],av9[1],m[0],m[1],ep,co,av9[3],fo);if(m)m[3]=fo;av9=m;}}return av9;};
+            const fo=i9*w*vis*mel(1,.3,lisse(8,45,k+u))*(r.i<0?1:mel(.15,1,lisse(0,2,k+u)))*(bout?1-lisse(n9-5,n9,k+u):1);if(m&&av9)T.seg(av9[0],av9[1],m[0],m[1],ep,co,av9[3],fo);if(m)m[3]=fo;av9=m;}}return av9;};
       /* les manoeuvres imaginees : d'abord toutes, puis la choisie par-dessus */
       for(const or of [0,1])for(const [D,w] of W2)for(const r of D.ray){
         if(r.i>=0){const z=c[r.i],mal=MAL[r.issue];
-          if(!or){const m=trace(D,r,w,(mal?.30:.12+.42*n[r.i])*(1-z),mal?ROUGE:TXT,1.1);if(m&&!mal&&BIEN[r.issue])T.anneau(m[0],m[1],6,1.1,TXT,.7*w*vis*(1-z));if(m&&mal)T.dessin([[m[0]-5,m[1]-5,m[0]+5,m[1]+5],[m[0]-5,m[1]+5,m[0]+5,m[1]-5]],1.1,ROUGE,.6*w*vis);}
-          else if(z>.02){const m=trace(D,r,w,.95*z,OR,2.4);lum.push(()=>trace(D,r,w,.95*z,OR,2.4));if(m){T.anneau(m[0],m[1],10,1.8,OR,.9*z*w*vis);T.disque(m[0],m[1],4.5,OR,.9*z*w*vis,0);}}}
-        else{const mal=MAL[r.issue];if(!or&&!r.pris)trace(D,r,w,mal?.22:.34,mal?ROUGE:TXT,1.1);if(or&&r.pris){trace(D,r,w,.95,OR,2.4);lum.push(()=>trace(D,r,w,.95,OR,2.4));}}}
+          if(!or){const m=trace(D,r,w,(mal?.30:.12+.42*n[r.i])*(1-z),mal?ROUGE:TXT,1.1);if(m&&!mal&&BIEN[r.issue])T.anneau(m[0],m[1],6,1.1,TXT,.7*w*vis*(1-z));if(m&&mal&&!r.n)T.dessin([[m[0]-5,m[1]-5,m[0]+5,m[1]+5],[m[0]-5,m[1]+5,m[0]+5,m[1]-5]],1.1,ROUGE,.6*w*vis);}
+          else if(z>.02){const m=trace(D,r,w,.95*z,OR,2.4,1);lum.push(()=>trace(D,r,w,.95*z,OR,2.4,1));if(m){T.anneau(m[0],m[1],10,1.8,OR,.9*z*w*vis);T.disque(m[0],m[1],4.5,OR,.9*z*w*vis,0);}}}
+        else{const mal=MAL[r.issue];if(!or&&!r.pris)trace(D,r,w,mal?.22:.34,mal?ROUGE:TXT,1.1);if(or&&r.pris){trace(D,r,w,.95,OR,2.4,1);lum.push(()=>trace(D,r,w,.95,OR,2.4,1));}}}
       /* au sol : vers la ligne qu'il vise, en 0,9 s, comme la loi de ses doigts */
       const sol=1-env;if(sol>.02&&!A.vol){const L9=D=>(D.o.ligne||0),li=mel(L9(A),suite&&!B.vol?L9(B):L9(A),U),l0=mel(A.v.lat,suite&&!B.vol?B.v.lat:A.v.lat,U),dd=suite&&!B.vol?Math.max(100,(B.v.s-A.v.s)*20):300,sg=A.v.dessous?-1:1;
         let p9=null;for(let k=0;k<=24;k++){const u=k*.09,m=pj(Pi.pt(s+dd*u,(li+(l0-li)*Math.exp(-u/.9))*sg,.5*sg));if(m&&p9)T.seg(p9[0],p9[1],m[0],m[1],2.4,OR,.85*sol*vis*(1-k/27));p9=m;}}
@@ -117,7 +122,7 @@ function scene(dir){
     for(const z of P.figs){const g=lisse(z.a,z.a+2,q)*(1-lisse(z.b-1,z.b+2,q));if(g>.01){const x=CX+44,y=CYS+302,l=F.larg(z.n,3);for(let Y=y-14;Y<y+38;Y++)for(let X=x-14;X<x+l+14;X++){const m9=.92*g*lisse(0,12,Math.min(X-x+14,x+l+14-X))*lisse(0,12,Math.min(Y-y+14,y+38-Y)),o=(Y*W+X)*3;for(let q9=0;q9<3;q9++)T.d[o+q9]=mel(T.d[o+q9],FOND[q9],m9);}texte(T,z.n,x,y,3,TXT,.96*g,0);}}
     /* ----- les touches : le dessin s'enfonce avec la vraie touche ----- */
     LT.forEach((k,j)=>{const [x,y,w,h]=TOU[k],e=5*a[j],l=a[j];rect(T,x,y+7,w,h,mc(FOND,GRIS,.16),1);rect(T,x,y+e,w,h,mc(mc(FOND,GRIS,.10),OR,.62*l),1);cadre(T,x,y+e,w,h,1.5,mc(GRIS,OR,l),.75+.25*l);
-      if(k==='N')texte(T,'ESPACE',x+w/2,y+e+h/2-13,4,mc(mc(GRIS,TXT,.35),FOND,lisse(.28,.45,l)),1,.5);else T.dessin(FL[k].map(z=>[x+w/2+z[0],y+e+h/2+z[1],x+w/2+z[2],y+e+h/2+z[3]]),2.6,mc(GRIS,TXT,.45+.55*l),1);});
+      if(k==='N')texte(T,'ESPACE',x+w/2,y+e+h/2-13,4,l>.4?FOND:mc(GRIS,TXT,mel(.35,1,cl(l/.3,0,1))),1,.5);else T.dessin(FL[k].map(z=>[x+w/2+z[0],y+e+h/2+z[1],x+w/2+z[2],y+e+h/2+z[3]]),2.6,mc(GRIS,TXT,.45+.55*l),1);});
     T.seg(X0,0,X0,1080,1.5,GRIS,.45);
     /* le bandeau pose en haut du film (assembler.sh le decoupe : 960 x 92) */
     const pal=P.palier(f);if(pal!=null)texte(T,'PALIER '+pal,40,34,3,OR,1,0);
