@@ -520,27 +520,42 @@ MULTI.choix=null;
     return p;
   };
   E.errZone=function(){ return !el('muFeuille').hidden?el('muErrF'):el('muErr1'); };
+  /* (25/12/2026) PENDANT LE RÉVEIL DU SERVEUR : à côté d'ANNULER, « JOUER EN SOLO » (un seul toucher au lieu de trois), et une ligne qui dit combien de temps. Le bouton n'existe que là : il part à la
+     première réponse du serveur ou dès que l'écran change. */
+  E.REVEIL=!/[?&]sans=[^&]*reveil/.test(location.search);
+  E.reveil=function(v,lente){
+    let b=el('muReveilSolo'); if(!v){ if(b&&!b.hidden){ b.hidden=true; b.style.display='none'; texte(el('muRechQ'),''); } return; } /* .pbtn impose son display : `hidden` seul le laissait à l'écran (vu dans Chrome) */
+    if(!b){ const a=el('muAnnuler'); if(!a||!a.parentNode)return; b=document.createElement('button'); b.id='muReveilSolo'; b.className='pbtn mBack'; b.style.marginLeft='12px'; texte(b,'JOUER EN SOLO'); a.parentNode.appendChild(b); }
+    b.hidden=false; b.style.display=''; clearTimeout(E.rechQT); texte(el('muRechQ'),lente?'On continue d\'essayer...':'Encore une minute au plus.');
+  };
   /* entrer dans une salle : `code` = rejoindre celle d'un ami ; sinon en créer une (classée ou privée, selon E.classee) */
   E.entrer=function(code){
     const p=E.pseudo(),z=E.errZone();
     if(E.ouvert!=='muRecherche')texte(z,'Connexion...'); E.attente=true; /* (24/12) sous l'écran de recherche, ce mot restait écrit en rouge à l'entrée après ANNULER */
     if('ontouchstart' in window){ try{ goImmersive(); }catch(e){} }
     /* (24/12/2026, grande optimisation) LE SERVEUR QUI DORT : l'hébergeur met jusqu'à une minute à le réveiller ; au bout de 7 s le jeu accusait la connexion du joueur. Une partie
-       classée le dit (« LE SERVEUR SE REVEILLE... ») et redemande toutes les 6 s pendant une minute, avant de renoncer. */
-    const reveilA=Date.now(),echec=function(){
+       classée le dit (« LE SERVEUR SE REVEILLE... ») et redemande toutes les 6 s pendant une minute, avant de renoncer.
+       (25/12/2026, « que voit le joueur pendant le réveil ? », joué au banc à 5, 30 et 70 s) · 70 s : le jeu renonçait à 67 s, juste avant la réponse → il attend 95 s, comme la sonde du menu ;
+       · une prise en train de s'ouvrir n'est plus jetée toutes les 6 s (un réseau lent n'entrait jamais) ; · le serveur a répondu à la sonde il y a moins de 2 min : c'est le réseau qui est
+       lent, pas lui qui dort, et on le dit ; · JOUER EN SOLO est proposé pendant l'attente (E.reveil). `?sans=reveil` = avant. */
+    const RV=E.REVEIL,reveilA=Date.now(),demande=function(){ if(code)MULTI.rejoindre(code,p); else if(E.classee)MULTI.chercher(p,E.classe()); else MULTI.creer(p,E.classe()); },echec=function(){ /* creer : la salle prend la classe de son hôte, son couperet en dépend */
       if(!E.attente||MULTI.moi)return;
-      const net=typeof navigator==='undefined'||navigator.onLine!==false;
-      if(net&&!code&&E.classee&&E.ouvert==='muRecherche'&&MULTI.pagePublique()&&MULTI.ADRESSE&&Date.now()-reveilA<62000){
-        texte(el('muRechS'),'LE SERVEUR SE REVEILLE...'); MULTI.quitter(); MULTI.chercher(p,E.classe()); E.delai=setTimeout(echec,6000); return; }
+      const net=typeof navigator==='undefined'||navigator.onLine!==false,publ=!code&&E.classee&&E.ouvert==='muRecherche',priv=RV&&!publ&&E.ouvert==='muEntree'; /* priv : créer ou rejoindre une salle d'amis renonçait à 7 s */
+      if(net&&(publ||priv)&&MULTI.pagePublique()&&MULTI.ADRESSE&&Date.now()-reveilA<(RV?95000:62000)){
+        const lente=RV&&E.sonde.ok&&Date.now()-E.sonde.a<120000,w=MULTI.lien;
+        if(priv)texte(E.errZone(),lente?'Connexion lente, on continue...':'Le serveur se réveille, une minute au plus...');
+        else{ texte(el('muRechS'),lente?'CONNEXION LENTE...':'LE SERVEUR SE REVEILLE...'); if(RV)E.reveil(true,lente); }
+        if(!(RV&&w&&(w.readyState===0||(w.readyState===1&&Date.now()-MULTI._ouvertA<6000)))){ MULTI.quitter(); demande(); } E.delai=setTimeout(echec,6000); return; }
       E.attente=false; MULTI.quitter(); const t=net?'Le serveur ne répond pas. Réessaie dans un instant.':'Pas de connexion internet. Vérifie ton réseau et réessaie.';
       if(E.ouvert==='muRecherche'){ E.classee=false; E.montre('muEntree'); } texte(E.errZone(),t);
     };
     clearTimeout(E.delai); E.delai=setTimeout(echec,7000);
     if(MULTI.moi)MULTI.quitter(); /* jamais deux salles à la fois (le serveur répondrait deja_en_salle) */
-    if(code)MULTI.rejoindre(code,p); else if(E.classee)MULTI.chercher(p,E.classe()); else MULTI.creer(p,E.classe()); /* la salle prend la classe de son hôte : son couperet en dépend */
+    demande();
   };
   E.feuille=function(v){
     const f=el('muFeuille'); if(f.hidden===!v)return; f.hidden=!v;
+    if(!v&&E.REVEIL&&E.attente&&!MULTI.moi&&!E.classee){ E.attente=false; clearTimeout(E.delai); MULTI.quitter(); } /* (25/12/2026) feuille refermée pendant le réveil du serveur : on n'entre plus dans la salle une minute après */
     if(v){ texte(el('muErrF'),''); el('muCode').value=''; E.code4(); }
   };
   E.code4=function(){
@@ -560,6 +575,7 @@ MULTI.choix=null;
     E.entrer(null);
   };
   E.rechStop=function(){
+    E.reveil(false);
     const X=E.rech; if(!X)return;
     clearInterval(X.prepaT); clearInterval(X.tpsT); E.rech=null;
   };
@@ -614,7 +630,7 @@ MULTI.choix=null;
   };
   /* la salle publique a changé (une arrivée, un départ) : la liste ; pleine = « PARTIE TROUVÉE ! » */
   E.rechSuite=function(){
-    const X=E.rech,m=E.salle; if(!X||!m)return;
+    const X=E.rech,m=E.salle; if(!X||!m)return; E.reveil(false);
     /* (13/12/2026, pistes SURVIVANT 24) un pilote qui disparaît de la liste pendant la recherche : « X A QUITTÉ » (le serveur fait parfois partir un pilote) */
     const moi9=MULTI.moi&&MULTI.moi.id,ici={}; for(const j of m.joueurs)ici[j.id]=1;
     if(X.noms&&!X.trouve)for(const id in X.noms){ if(!ici[id]&&id!==moi9){ E.rechQ(X.noms[id]+' A QUITTE'); break; } }
@@ -1188,6 +1204,7 @@ MULTI.choix=null;
     muFeuilleX:function(){ E.feuille(false); },
     muAnnuler:function(){ if(MULTI.on||(E.rech&&E.rech.trouve))return; /* (13/12, session DEBUG MULTI) PARTIE TROUVÉE : la piste se bâtit déjà, ANNULER (caché) n'est plus possible — Échap y passait et laissait MULTI.on vrai, la course figée */
       E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.etatLien==='ouvert'&&MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); /* (24/12) lien coupé : rien à attendre du serveur, « CONNEXION PERDUE » surgissait 12 s plus tard */ E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
+    muReveilSolo:function(){ ACTIONS.muAnnuler(); ACTIONS.muSolo(); }, /* (25/12/2026) voir E.reveil */
     muCreer:function(){ E.classee=false; E.entrer(null); },
     muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErrF'),'Le code fait 4 lettres.'); return; } E.classee=false; E.entrer(c); },
     muPartage:function(){ E.partage(); },
