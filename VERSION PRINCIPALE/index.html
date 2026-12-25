@@ -17090,10 +17090,77 @@ const POSTE_BANC=[7,10]; /* le banc du processeur (ms) : au-delà du 1er seuil l
    seule quand la marge revient), puis la cadence stable (30 i/s régulières plutôt que 22 hachées). Le JUGE compte : à bout de leviers et toujours lent, ou calé sur 30 la moitié de la course →
    un régime plus bas à la prochaine visite ; une course entière avec de la marge → un régime plus haut (un régime qui a échoué est un MUR : 1 jour, puis 2, 4, 8, 14).
    `?poste=max` = le jeu d'avant (rien ne s'adapte) ; `dbgPoste()` décrit ; `dbgPoste('oubli')` efface ce qui a été appris. Le téléphone (TEL_NATIF) n'est pas concerné : POSTE.auto y est faux. */
+/* ===== LA CARTE GRAPHIQUE SE MESURE DÈS LA PREMIÈRE VISITE (2026-12-24, Sacha : « chaque ordinateur, ça détecte l'ordinateur automatiquement et ça booste le jeu dans les plus belles performances possibles, aucun lag ») =====
+   LE TROU : à la 1re visite la carte n'était connue que par son NOM. Un nom inconnu (une AMD FirePro W4100 de 2014) ou masqué par le navigateur (Firefox, Safari) partait au MAXIMUM ; une puce Intel « HD », ALLÉGÉE,
+   restait trop lourde. MESURÉ (outils/banc-pc/lent.cjs, 1920×1080, nuages, première course) : 48 secondes sur 49 sous 25 images/s pour la première, 24 sur 31 pour la seconde.
+   · `posteForte` : les familles qui tiennent le maximum à coup sûr ne sont jamais mesurées, rien ne change pour elles ;
+   · `POSTE_PUCES` : ce que coûte le jeu à chaque famille courante (deux puces mesurées, les autres d'après leurs caractéristiques) ;
+   · `posteCarte` : la puce dessine, sous l'écran d'attente, une image de 512×512 que personne ne voit, avec le mélange de travail du jeu (des lectures et des mélanges d'images en demi-flottants, du bruit calculé) : des ms par
+     million de pixels. DEUX LECTURES : à l'horloge (le script attend 0,1 à 0,3 s), seulement pour un nom inconnu ou masqué, qui n'a rien d'autre pour choisir son régime ; et au chronomètre de la carte, qui n'attend rien et répond
+     une seconde plus tard. MESURÉ (FirePro prise à moitié par un autre jeu) : 1,35 neuf fois sur neuf au chronomètre, 1,5 à 2,2 à l'horloge, jusqu'à 200 dans le jeu. Rien si l'onglet est caché ou si le navigateur arrondit son horloge ;
+   · `postePrevoit` en tire l'image de départ : tous les pixels, ou ce qu'il en faut pour tenir 60 images/s. Le pilote de course (moteur/poste-juge.js) corrige ensuite, dans les deux sens.
+   La mesure se refait aux trois premières visites et la MEILLEURE est gardée (la carte était peut-être prise ailleurs, ou le portable sur sa batterie). Ce que la course a appris passe avant elle, sans pouvoir s'en écarter de plus
+   d'un facteur deux (`POSTE.ref`) : un jeu ouvert à côté ne doit pas faire passer une bonne carte pour une mauvaise.
+   UN PORTABLE À DEUX PUCES : `powerPreference` demande la puissante, mais c'est le système qui choisit (sous Windows, Chrome tourne tout entier sur une seule carte, réglée par « Paramètres graphiques » ou par la batterie).
+   Le nom de la puce est donc relu à CHAQUE visite (~5 ms), et ce qui est appris est rangé PAR PUCE (`autres`) : la visite sur la puce Intel ne dégrade plus celle sur la GeForce.
+   `?sans=detectpc` = tout comme avant (ici, les crans de rendu/nettete-qualite.js, le pilote de moteur/poste-juge.js). `dbgPoste()` décrit. Le téléphone n'est pas concerné. */
+const POSTE_NEUF=!TEL_NATIF&&!/[?&]sans=[^&]*\bdetectpc\b/.test(location.search);
+const POSTE_FORTES=/\bRTX\b|GeForce GTX (1[06]\d\d|9[5-8]0(?! ?M)|TITAN)|\bTITAN (X|V)\b|Quadro (P[2-6]\d{3}|GV)|Radeon(\(TM\))? RX (4[78]0|5[6-9]0|5[5-7]\d\d|6[4-9]\d\d|7\d{3}|9\d{3}|Vega (?!(3|6|7|8|9|10|11)\b))|Radeon Pro (W?[5-7]\d{3}|Vega|5[6-8]\d\b)|Radeon VII|Arc(\(TM\))? [AB]\d{3}|Apple M\d/i;
+function posteForte(p){return POSTE_FORTES.test(p)&&!/, or similar$/.test(p);} /* « , or similar » : Firefox range toute une génération sous un seul nom (« GeForce GTX 980 » = toute NVIDIA depuis 2014, les plus petites comprises) : on mesure */
+const POSTE_PUCES=[ /* [ s, famille ] — s : ms par (0,6 + Mpx) d'une image des nuages au MAX (voir postePrevoit) ; la première qui convient. MESURÉES : Intel P530 (9,6) et FirePro W4100 (11,5) ; les autres : estimées d'après leurs caractéristiques */
+  [3.2,/Iris\S* Xe/i],[1.8,/Intel\S* Arc/i],[5.5,/Iris\S* (Plus|Pro)|Iris\S* Graphics 5[45]0/i],[7.5,/Iris/i],[6.5,/UHD Graphics 7[57]0/i],[9,/UHD Graphics 730/i],[13,/UHD Graphics 710/i],[9.6,/HD Graphics P?(5[23]0|6[23]0)\b/i],
+  [16,/HD Graphics (5[13]5|61[57])\b/i],[19,/HD Graphics (510|610)\b/i],[28,/HD Graphics (40[05]|50[05]|60[05])\b/i],[9,/HD Graphics [56]000/i],[12,/HD Graphics (5[56]00|P?4[67]00)/i],[18,/HD Graphics (4[24]00|5300)/i],[22,/HD Graphics P?4000/i],[45,/HD Graphics [23][05]00/i],
+  [4.5,/Vega (9|10|11)\b/i],[6,/Vega [678]\b/i],[11,/Vega [35]\b/i],[2.5,/Radeon\S* [678][4-9]0M/i],[12,/Radeon\S* R7 Graphics/i],[16,/Radeon\S* R[56] Graphics/i],[35,/Radeon\S* R[234] Graphics/i],[50,/Radeon\S* HD (6[23]\d0|7[23]\d0|8[2345]\d0)/i],
+  [9,/Radeon\S* (R7 2[45]0|HD 77[57]0)/i],[5,/RX 550|Radeon\S* (Pro WX [23]1|5[34]0)/i],[11.5,/FirePro W4100/i],[17,/FirePro W2100/i],
+  [3.8,/GT 1030|MX[12]50/i],[5.5,/MX1[13]0|9[45]0MX/i],[2.8,/MX[345]\d0/i],[3.6,/GTX? (750|660|9[56]0M)/i],[6.5,/GTX? 650|9[34]0M/i],[13,/GT 7[34]0|9[12]0M|8[1234]0M/i],[20,/GT (710|6[0-3]0)|GeForce 7[01]0/i],[14,/Quadro K[46]\d\d|GT 64\d/i],[7.5,/Quadro K[12]\d{3}/i],[4,/Quadro P[4-6]\d\d/i]];
+const POSTE_K=8; /* s = 8 × la mesure de posteCarte (MESURÉ : 1,39 ms/Mpx sur la FirePro W4100, dont le jeu tire s = 11,5) */
+function posteVitesse(p,m,sur){ /* la vitesse s d'une puce d'après son nom et sa mesure (sur : prise au chronomètre de la carte) ; 0 = on ne sait pas */
+  let f=0;if(!/, or similar$/.test(p))for(const x of POSTE_PUCES)if(x[1].test(p)){f=x[0];break;}
+  const d=sur?2.5:1.4;return !(m>0)?f:f?Math.max(f/d,Math.min(f*d,POSTE_K*m)):POSTE_K*m/(sur?1:1.25);} /* un nom inconnu : 25 % de doute en faveur de la belle image, la course corrige en deux secondes */
+function posteCarte(g,max,suite,su){ /* g : un contexte WebGL 2 jetable. Rend des ms par million de pixels, ou null si rien de sûr (max = 0 : aucune attente, le chronomètre seul ; su : ce qu'il avait dit la dernière fois) ; `suite(m)` : la même chose au chronomètre de la carte, une à deux secondes plus tard (voir LE CHRONOMÈTRE) */
+  const non=function(){if(suite)suite(null);return null;};
+  try{if(!g||!g.createVertexArray)return non();const now=function(){return performance.now();},T0=now();let gr=0;for(let i=0;i<4e5&&!gr;i++)gr=now()-T0;if(!(gr>0)||gr>3)return non(); /* l'horloge arrondie à 16 ou 100 ms (Firefox, « résister au pistage ») : aucune mesure */
+    if(!g.getExtension('EXT_color_buffer_float')&&!g.getExtension('EXT_color_buffer_half_float'))return non();
+    const N=512,V='#version 300 es\nout vec2 v;void main(){v=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;gl_Position=vec4(v*2.-1.,0.,1.);}',
+      F='#version 300 es\nprecision highp float;uniform sampler2D t;uniform float u;in vec2 v;out vec4 o;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){vec3 c=vec3(u);for(int i=-6;i<=6;i++)c+=textureLod(t,v+vec2(float(i)*.0031,0.),0.).rgb*.06;float s=0.,a=.5;vec2 p=v*9.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+1.7;a*=.55;}o=vec4(c*s*.01,1.);}'; /* textureLod : avec texture(), Direct3D déroule la boucle et compile en 0,45 s au lieu de 0,06 */
+    const p=g.createProgram();for(const q of [[g.VERTEX_SHADER,V],[g.FRAGMENT_SHADER,F]]){const x=g.createShader(q[0]);g.shaderSource(x,q[1]);g.compileShader(x);g.attachShader(p,x);}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return non();
+    const tex=function(){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA16F,N,N,0,g.RGBA,g.HALF_FLOAT,null);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);return t;};
+    const lue=tex(),cible=tex();g.bindFramebuffer(g.FRAMEBUFFER,g.createFramebuffer());g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,cible,0);if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)return non();
+    g.bindTexture(g.TEXTURE_2D,lue);g.useProgram(p);g.viewport(0,0,N,N);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE); /* additif : une puce à tuiles ne peut pas jeter les couches recouvertes */
+    const u=g.getUniformLocation(p,'u'),px=new Float32Array(4),tour=function(n){const t=now();for(let i=0;i<n;i++){g.uniform1f(u,i*1e-4);g.drawArrays(g.TRIANGLES,0,3);}g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,px);return now()-t;};
+    let n=su>0?Math.max(1,Math.min(256,Math.ceil(4.5/(su*N*N/1e6)))):16,m=null;
+    if(max>0){tour(1);let base=1e9;for(let i=0;i<3;i++)base=Math.min(base,tour(0));
+    /* assez de dessins pour durer 4 ms, puis le tour le plus court. À vide et chargé TOUR À TOUR : un autre programme qui occupe la carte retarde les deux de la même façon. Une puce au repos met jusqu'à 0,1 s à prendre
+       sa vitesse : on continue tant que les tours raccourcissent ; et un tour ralenti par la mise en route ne suffit pas à dire « assez » (deux par taille) */
+    const seuil=Math.max(4,gr*8);let vus=0,T1=now(),mieux=T1;n=1;m=1e9;for(let k=0;k<400;k++){const t=tour(n),d=now();vus++;if(t<m*.95)mieux=d;if(t<m)m=t;if(k%3===1)base=Math.min(base,tour(0));if(d-T0>450)break;
+      if(vus>1&&m-base<seuil&&n<256){n*=m-base<seuil*.25?4:2;m=1e9;vus=0;T1=mieux=now();}else if((d-T1>max&&d-mieux>40)||d-T1>250)break;}
+    m-=base;m=m>=.5*seuil?+(m/n/(N*N/1e6)).toFixed(2):null;} /* moins de la moitié du travail prévu : la carte était prise, cette mesure ne dit rien */
+    /* LE CHRONOMÈTRE (EXT_disjoint_timer_query_webgl2 : Chrome, Edge) : le même dessin, minuté par la carte elle-même, en trois rafales d'une cinquantaine de millisecondes (une puce au repos doit se réveiller) pendant que le jeu
+       charge. Ce que les autres programmes demandent à la carte n'y entre pas (MESURÉ, FirePro prise à 60 % par un autre jeu : 1,5 à 61 ms/Mpx à l'horloge, 1,36 à chaque fois au chronomètre) — mais il répond trop tard pour
+       choisir le régime de CETTE visite : il sert au réglage de départ de la première course (moteur/poste-juge.js) et au régime de la visite suivante. */
+    const X=suite&&g.getExtension('EXT_disjoint_timer_query_webgl2');if(X){const Q=[];let v=1e9,rafales=0;const pas=function(){try{
+        while(Q.length&&g.getQueryParameter(Q[0],g.QUERY_RESULT_AVAILABLE)){const q=Q.shift(),x=g.getQueryParameter(q,g.QUERY_RESULT)/1e6;g.deleteQuery(q);if(x>0&&!g.getParameter(X.GPU_DISJOINT_EXT))v=Math.min(v,x);}
+        if((!Q.length&&rafales>=3)||now()-T0>20000||g.isContextLost())return suite(v<1e9?+(v/n/(N*N/1e6)).toFixed(2):null);
+        if(!Q.length){rafales++;for(let j=0;j<10;j++){const q=g.createQuery();g.beginQuery(X.TIME_ELAPSED_EXT,q);for(let i=0;i<n;i++)g.drawArrays(g.TRIANGLES,0,3);g.endQuery(X.TIME_ELAPSED_EXT);Q.push(q);}g.flush();}
+        setTimeout(pas,120);}catch(e){suite(null);}};setTimeout(pas,300);}else if(suite)suite(null);
+    return m;}catch(e){if(suite)suite(null);return null;}}
+/* ce que la puce tiendra en course, d'après sa vitesse s. LE MODÈLE (MESURÉ le 24/12/2026 sur les sept cartes du jeu, 1920×1080, FirePro W4100 et Intel P530) : une image des nuages au MAX coûte s × (0,6 + Mpx) ms
+   (0,6 : ce qui ne dépend pas de la résolution — ombre, sommets, halo) ; le canyon, la plus lourde après Jade, 1,3 fois plus ; un pixel coûte 0,8 à l'ALLÉGÉ, 0,7 au LÉGER, 0,65 au MINIMUM.
+   LE RÉGIME : le plus haut où le canyon tient 60 images/s sans descendre sous 64 % de sa définition (Jade y tient alors 30 régulières) ; le LÉGER tant que Jade y tient 30. Au MAX une puce faible ne tiendrait que 30 images/s avec une image réduite ; au LÉGER elle
+   rend 60 avec presque tous ses pixels. r0 : le régime d'avant, quand s vient de la course — 20 % de tolérance de part et d'autre, un poste à la limite ne change pas d'image à chaque visite.
+   Rend { r : régime, mpx : les pixels qui tiennent 60 images/s sur une carte moyenne, en millions (0 = tous) }. */
+function postePrevoit(s,r0){const e=innerWidth*innerHeight*Math.pow(devicePixelRatio||1,2)/1e6,B=[.9,1.2,1.6,e>=4.5?2:3.2].map(function(x){return Math.min(x,e);}),W=[.65,.7,.8,1];
+  let r=3;while(r>0&&(r>1?1.3*W[r]*s*(.6+.41*B[r])/14.2:2.4*W[r]*s*(.6+.25*B[r])/28.3)>(r0==null?1:r0>=r?1.2:.85))r--;
+  const x=14.7/(1.15*W[r]*s)-.6;return {r:r,mpx:x>=.8*B[r]?0:+Math.max(.41*B[r],x).toFixed(2)};}
+function postePuce(a,p){ /* la puce de cette visite n'est pas celle de la dernière : on range ce qui était appris sous son nom, on reprend ce qu'on savait de celle-ci */
+  if(!a||!p||!a.puce||a.puce===p)return a;const A=a.autres||{},v={};for(const k in a)if(k!=='autres'&&k!=='v'&&k!=='t')v[k]=a[k];
+  const n=Object.assign({v:1,puce:p,banc:a.banc,bv:a.bv},A[p]||{});delete A[p];A[a.puce]=v;const C=Object.keys(A);while(C.length>3)delete A[C.shift()];n.autres=A;n.t=Date.now();
+  try{localStorage.setItem('cashcarPoste',JSON.stringify(n));}catch(e){}return n;}
 function posteLit(){try{const a=JSON.parse(localStorage.getItem('cashcarPoste')||'null');return a&&a.v===1?a:null;}catch(e){return null;}}
 function posteEcrit(o){try{const a=Object.assign(posteLit()||{v:1},o,{t:Date.now()});localStorage.setItem('cashcarPoste',JSON.stringify(a));return a;}catch(e){return null;}}
+function posteRend(g){if(g)try{const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}} /* le contexte jetable rendu tout de suite : un navigateur n'en garde que 16 */
 const POSTE=(function(){
-  const P={pc:!TEL_NATIF,auto:false,r:3,pal:2,allege:false,src:'défaut',puce:'',logiciel:false,faible:false,coeurs:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,banc:null,appris:null,k0:0};
+  const P={pc:!TEL_NATIF,auto:false,r:3,pal:2,allege:false,src:'défaut',puce:'',logiciel:false,faible:false,coeurs:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,banc:null,appris:null,k0:0,carte:null,vit:0,ref:0,vu:false,mpx0:0}; /* vit : la vitesse de la puce (voir postePrevoit), ref : la même HORS course, vu : vit vient de la course */
   const q=location.search;
   if(!P.pc){P.src='téléphone';return P;}
   if(/[?&]poste=max\b/.test(q)){P.src='?poste=max';return P;}
@@ -17101,11 +17168,12 @@ const POSTE=(function(){
   P.auto=true;
   /* (2026-11-11, Sacha : « mon Mac a eu 15 Go de RAM utilisés par Vercel, ça a crashé ») macOS : la résolution ne change JAMAIS en course (aucune réallocation de la toile ni des cibles à chaud — non vérifiable sur Mac depuis le banc, et c'est le seul travail à chaud du régime qui alloue de la mémoire graphique). Le Mac s'adapte par le régime choisi au chargement, les crans sans réallocation (ombre en vol) et la cadence stable. `?postefixe=0|1` force. */
   P.fixe=/[?&]postefixe=1/.test(q)||(!/[?&]postefixe=0/.test(q)&&(/Mac/i.test(navigator.platform||'')||/Macintosh|Mac OS X/i.test(navigator.userAgent||'')));
-  const a=posteLit();P.appris=a;
+  let a=posteLit(),ctx=null;P.appris=a;
   /* la carte graphique : retenue d'une visite à l'autre (palPuce la relit sur le vrai contexte et corrige) ; à la 1re visite, un contexte d'une ligne, rendu aussitôt */
-  let puce=(a&&a.puce)||'';
+  let puce=POSTE_NEUF?'':(a&&a.puce)||''; /* (2026-12-24) relue à chaque visite : voir UN PORTABLE À DEUX PUCES */
   if(!puce){try{const c=document.createElement('canvas');c.width=c.height=1;const o={powerPreference:'high-performance'},g=c.getContext('webgl2',o)||c.getContext('webgl',o);
-    if(g){const ff9=/Firefox\//.test(navigator.userAgent),x=ff9?null:g.getExtension('WEBGL_debug_renderer_info');puce=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):ff9?String(g.getParameter(g.RENDERER)||''):''; /* (2026-12-10, passe debug Vercel) Firefox : RENDERER rend la même puce, sans l'avertissement « WEBGL_debug_renderer_info is deprecated in Firefox » */const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();}}catch(e){}}
+    if(g){const ff9=/Firefox\//.test(navigator.userAgent),x=ff9?null:g.getExtension('WEBGL_debug_renderer_info');puce=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):ff9?String(g.getParameter(g.RENDERER)||''):''; /* (2026-12-10, passe debug Vercel) Firefox : RENDERER rend la même puce, sans l'avertissement « WEBGL_debug_renderer_info is deprecated in Firefox » */if(POSTE_NEUF)ctx=g;else{const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();}}}catch(e){}}
+  if(POSTE_NEUF)P.appris=a=postePuce(a,puce);
   P.puce=puce;
   P.logiciel=/SwiftShader|llvmpipe|softpipe|Software|Basic Render|WARP/i.test(puce);
   P.faible=/Intel[^,]*\b(HD|UHD) Graphics|\bGMA \d|Mali-|Adreno|PowerVR|VideoCore|Radeon\(?T?M?\)? (HD|R[2-5]) |GeForce (GT|GTS)? ?[2-7]\d\d\b/i.test(puce)&&!(/, or similar$/.test(puce)&&/Intel\(R\) HD Graphics(?! \d)|Radeon HD 3200 Graphics/.test(puce)); /* (2026-12-10, passe debug Vercel) FIREFOX ASSAINIT LA PUCE (nom suivi de « , or similar ») : une Intel sans numéro après « Graphics » (Iris Xe, Iris Plus d'Ice Lake, mais aussi les vieilles HD 2000-4600) y devient « Intel(R) HD Graphics », et une AMD sans numéro (« AMD Radeon(TM) Graphics » des Ryzen) « Radeon HD 3200 Graphics ». Ces portables partaient ALLÉGÉ sous Firefox et au MAX sous Chrome : ces deux classes ambiguës laissent décider le banc du processeur et le juge de course */
@@ -17120,24 +17188,29 @@ const POSTE=(function(){
   let haute=false;try{const s9=JSON.parse(localStorage.getItem('cashcarSave')||'null');haute=!!(s9&&s9.q==='haute'&&s9.qChoisi!==0);}catch(e){}
   if(force){P.r=+force[1];P.src='?poste';}
   else if(haute){P.r=3;P.src='IMAGE : HAUTE (choix du joueur)';}
-  else if(P.logiciel){P.r=0;P.src='rendu logiciel (pas de carte graphique)';}
-  else if(a&&a.src==='mesure'&&a.r>=0&&a.r<=3){P.r=a.r;P.src='appris en course';P.banc=a.banc!=null?a.banc:null;}
+  else if(P.logiciel){P.r=0;if(POSTE_NEUF)P.mpx0=.2; /* chaque pixel se calcule sur le processeur : au plus petit dès le départ */P.src='rendu logiciel (pas de carte graphique)';}
+  else if(a&&a.src==='mesure'&&a.r>=0&&a.r<=3){P.r=a.r;P.src='appris en course';P.banc=a.banc!=null?a.banc:null;if(POSTE_NEUF&&(a.vit>0||a.carte>0)){P.carte=a.carte||null;P.vu=a.vit>0;P.vit=P.vu?a.vit:posteVitesse(puce,a.carte,a.ch);P.mpx0=P.vit>0?postePrevoit(P.vit,a.r).mpx:0;}}
   else{
-    P.banc=(a&&a.banc!=null&&a.bv===2)?a.banc:banc(); /* (2026-12-09) bv:2 = mesuré par le banc à 60 ms : les postes classés par l'ancien banc refont la mesure UNE fois */
+    P.banc=(a&&a.banc!=null&&a.bv===2)?a.banc:POSTE_NEUF&&document.hidden?null:banc(); /* (2026-12-09) bv:2 = mesuré par le banc à 60 ms : les postes classés par l'ancien banc refont la mesure UNE fois */
     let r=3,pq=[];
-    if(P.faible){r=2;pq.push('puce intégrée');}
+    let m=null,nc=(a&&a.nc)|0;if(POSTE_NEUF&&!posteForte(puce)){m=a&&a.carte>0?a.carte:null;if(nc<3&&!document.hidden){const c9=ctx,su=a&&a.ch?a.carte:0,nom=posteVitesse(puce,null)>0&&!!c9&&!!c9.getExtension('EXT_disjoint_timer_query_webgl2');ctx=null;const x=posteCarte(c9,su||nom||(a&&a.vit>0)?0:60, /* une puce connue par son nom, sous Chrome ou Edge : rien ne bloque, le chronomètre suffit */function(x9){posteRend(c9);if(!(x9>0))return;if(su)x9=Math.min(su,x9);P.carte=x9;P.ref=posteVitesse(puce,x9,true);if(!P.vu)P.vit=P.ref;posteEcrit({carte:x9,ch:1});},su);nc++;if(x>0)m=m?Math.min(m,x):x;}}
+    const vu=!!(a&&a.vit>0),vs=!POSTE_NEUF?0:vu?a.vit:posteForte(puce)?0:posteVitesse(puce,m,a&&a.ch);P.vu=vu;
+    let rg=null;if(vs>0){const v=postePrevoit(vs,vu&&a.rg!=null?a.rg:null);P.carte=m;P.vit=vs;r=rg=v.r;P.mpx0=v.mpx;pq.push('carte '+vs.toFixed(1)+(vu?' (vue en course)':m?' (mesure '+m+')':' (sa famille)'));} /* la vitesse vue EN COURSE (moteur/poste-juge.js) passe avant la mesure du chargement */
+    else if(P.faible){r=2;pq.push('puce intégrée');}
     if(P.coeurs&&P.coeurs<=2){r=Math.min(r,1);pq.push(P.coeurs+' cœurs');}
     else if(P.coeurs&&P.coeurs<=4&&P.mem&&P.mem<=4&&!navigator.brave){r=Math.min(r,2);pq.push(P.coeurs+' cœurs, '+P.mem+' Go');} /* (2026-12-10, passe debug Vercel) BRAVE (boucliers par défaut) tire au hasard, à chaque session, les cœurs entre 4 et le vrai nombre et la mémoire entre 4 Go et la vraie : un PC de 8 cœurs et 8 Go tombait sur « 4 cœurs, 4 Go » une session sur dix et partait ALLÉGÉ. Sous Brave, le banc du processeur et la puce décident seuls */
     if(P.banc!=null&&P.banc>=POSTE_BANC[1]){r=Math.min(r,1);pq.push('banc '+P.banc+' ms');}
     else if(P.banc!=null&&P.banc>=POSTE_BANC[0]){r=Math.min(r,2);pq.push('banc '+P.banc+' ms');}
     P.r=r;P.src=pq.length?pq.join(' · '):'poste récent';
-    posteEcrit({r:r,src:'depart',puce:puce,banc:P.banc,bv:2});}
+    posteEcrit(Object.assign({r:r,src:'depart',puce:puce},P.banc==null&&POSTE_NEUF?{}:{banc:P.banc,bv:2},nc?{nc:nc}:{},m?{carte:m}:{},rg!=null&&vu?{rg:rg}:{}));} /* rg : le régime tiré de la vitesse vue EN COURSE ; celui d'une mesure de chargement ne retient pas le suivant */
+  if(POSTE_NEUF)P.ref=P.ref||(posteForte(puce)?2.5:posteVitesse(puce,P.carte,P.appris&&P.appris.ch));
+  posteRend(ctx);
   P.pal=[0,1,2,2][P.r];P.allege=P.r<=2;
-  if(a&&a.k>0&&a.kr===P.r)P.k0=a.k|0; /* le cran où l'échelle s'était posée à la dernière course de ce régime : on en repart, sans les secondes de saccades du début */
+  if(!POSTE_NEUF&&a&&a.k>0&&a.kr===P.r)P.k0=a.k|0; /* (2026-12-24) sous le pilote, chaque carte du jeu a le sien : `cartes` */ /* le cran où l'échelle s'était posée à la dernière course de ce régime : on en repart, sans les secondes de saccades du début */
   try{document.documentElement.dataset.poste=String(P.r);}catch(e){}
   return P;})();
 function posteVu(r){ /* (appelé par palPuce) la carte graphique du VRAI contexte : si elle contredit celle retenue, on la note pour la prochaine visite */
-  if(!POSTE.auto||!r||r===POSTE.puce)return;POSTE.puceVraie=r;posteEcrit({puce:r});}
+  if(!POSTE.auto||!r||r===POSTE.puce)return;POSTE.puceVraie=r;if(!POSTE_NEUF)posteEcrit({puce:r});}
 const ALLEGE=!/[?&]allege=0\b/.test(location.search)&&(TEL_NATIF||POSTE.allege||/[?&](tel|mobile|allege)=1\b/.test(location.search)); /* (2026-11-10) + l'ordinateur qui ne tient pas le maximum : voir POSTE */
 /* ===== LES VAO DES MAILLAGES INSTANCIÉS (2026-11-13, gpu-base) ===== three r128 (`vendor/three.min.js`, WebGLBindingStates.setup) réécrivait TOUS les attributs d'un InstancedMesh à chaque appel de
    dessin (`isInstancedMesh → updateBuffers=true`), alors que son VAO les garde déjà. MESURÉ (banc 390×844, ?tel=1, ville de nuit en course) : 1 866 appels WebGL par image, dont 402 `vertexAttribPointer` et 336
@@ -17515,7 +17588,8 @@ function dprPlafond0(fast){ if(fast)return Math.min(devicePixelRatio,1);
   /* (2026-11-10, POSTE) l'ORDINATEUR, quel que soit son régime, dessine dans un BUDGET de pixels : un processeur lent n'est pas une carte graphique lente, son image reste nette (le plafond 1,5 du téléphone, dans le cadre
      de l'ordi, c'est 1 266 px étirés sur 1 757). Budgets : MAX = PC_PX (3,2 Mpx, 2,0 en 4K) · ALLÉGÉ 1,6 · LÉGER 1,2 · MINIMUM 0,9 Mpx (un 1080p dessine 1,43 Mpx) ; rendu logiciel : 1 pixel par point. L'échelle QL baisse ensuite si la carte tire. */
   if(POSTE.auto&&POSTE.logiciel)return Math.min(devicePixelRatio,1);
-  const px9=POSTE.auto&&POSTE.r<3?Math.min(PC_PX,[.9e6,1.2e6,1.6e6][POSTE.r]):PC_PX;
+  let px9=POSTE.auto&&POSTE.r<3?Math.min(PC_PX,[.9e6,1.2e6,1.6e6][POSTE.r]):PC_PX;
+  if(POSTE_NEUF&&POSTE.auto&&POSTE.fixe&&POSTE.mpx0>0)px9=Math.min(px9,POSTE.mpx0*1e6); /* (2026-12-24) Mac : la résolution ne bouge pas en course, elle se pose donc ici, au chargement, à ce que sa carte tient (mesuré ou appris : voir postePrevoit) */
   return Math.min(devicePixelRatio,Math.max(PC_MIN,Math.sqrt(px9/Math.max(1,innerWidth*innerHeight))),4);}
 /* ===== UNE SEULE ALLOCATION DE LA TOILE (2026-11-05, passe perf mobile 2, A2.c) =====
    MESURÉ (Chrome iPhone émulé ×4, palier 0) : `renderer.setSize` 2 fois avant le menu — la 1re à 1 pixel/point avec DPR_CAP provisoire, la 2e (`applyQ` → `qlReprise` → `applyDPR`, ~1,1 s) une fois le choix RAPIDE/NETTE connu :
@@ -19367,7 +19441,7 @@ function qlSonde(){ try{ const g9=renderer.getContext();
    BARRIÈRE (fenceSync) posée en fin d'image, relue sans bloquer toutes les ~2 ms ; la durée = du début de l'image au moment où la puce a fini
    (un peu plus longue que la vraie, de la latence du minuteur : l'échelle QL en est un peu plus prudente). L'ordi garde l'ancienne sonde.
    `?sonde=ancien` : readPixels partout, comme avant. `dbgBarriere()` : l'état (dbgSonde existe déjà : la sonde elle-même). */
-const QL_BARRIERE=ALLEGE&&!/[?&]sonde=ancien\b/.test(location.search)&&!!(renderer.capabilities&&renderer.capabilities.isWebGL2);
+const QL_BARRIERE=ALLEGE&&!(POSTE_NEUF&&POSTE.auto)/* (2026-12-24) l'ordinateur sans chronomètre (Firefox, Safari) garde readPixels à tous les régimes : cinq images, seulement quand le jeu est déjà en retard, et la valeur est juste */&&!/[?&]sonde=ancien\b/.test(location.search)&&!!(renderer.capabilities&&renderer.capabilities.isWebGL2);
 function qlSondeBarriere(g9){const S=QLR.S,t0=QLR.t0;let sy=null;try{sy=g9.fenceSync(g9.SYNC_GPU_COMMANDS_COMPLETE,0);g9.flush();}catch(e){sy=null;}
   if(!sy){QLR.sN=0;return;}QLR.sN--;S.pend++;
   const pas=function(){let ok=false;try{ok=g9.getSyncParameter(sy,g9.SYNC_STATUS)===g9.SIGNALED;}catch(e){ok=true;}
@@ -19431,14 +19505,16 @@ function imgRegle(o){
     qlPose(QL.k);}
   return {halo:bloomPass?(bloomPass.enabled?BLOOM_RES:0):null,mips:bloomPass?bloomPass._nM:null,ombre:sun.shadow.mapSize.x,dpr:+curDPR.toFixed(2),cap:+DPR_CAP.toFixed(2),ciel:IMG_DYN.ciel,stries:IMG_DYN.dens,ql:QL.k};}
 window.imgRegle=imgRegle;
-function qlAuto(){return (TEL_NATIF||POSTE.auto)&&(PRF.on||!qHaute())&&started&&!gameOver;} /* (2026-11-14, PROFIL) HAUTE profilée : l'échelle joue, bornée à PRF.T.hauteK crans (voir qlPose) */ /* (2026-11-10, Sacha : « ça doit s'adapter à chaque ordi ») l'ordinateur aussi : voir POSTE (soleil-planete.js) ; `?poste=max` = l'ordi jamais baissé, comme avant */
+function qlAuto(){return (TEL_NATIF||(POSTE.auto&&!POSTE_NEUF))&&(PRF.on||!qHaute())&&started&&!gameOver;} /* (2026-12-24) l'ordinateur : c'est LE PILOTE DE L'ORDINATEUR (PCP, moteur/poste-juge.js) qui décide des crans ; `?sans=detectpc` = cette règle */ /* (2026-11-14, PROFIL) HAUTE profilée : l'échelle joue, bornée à PRF.T.hauteK crans (voir qlPose) */ /* (2026-11-10, Sacha : « ça doit s'adapter à chaque ordi ») l'ordinateur aussi : voir POSTE (soleil-planete.js) ; `?poste=max` = l'ordi jamais baissé, comme avant */
 function qSuivant(q){if(PRF.on)return prfQ(q)==='haute'?'fast':'haute'; /* (2026-11-14, PROFIL) deux choix sur téléphone profilé : BASSE ⇄ HAUTE (l'ancienne MOYENNE vaut le défaut de la classe) */return q==='fast'?'net':q==='net'?'haute':'fast';}
-function qLbl(){const q=SAVE.d.q;if(PRF.on)return prfQ(q)==='haute'?'HAUTE':'RAPIDE'; /* RAPIDE s'affiche BASSE (I18N_FR) */return q==='haute'?'HAUTE':q==='net'?'NETTE':'RAPIDE';}
+function qLbl(){const q=SAVE.d.q;if(PRF.on)return prfQ(q)==='haute'?'HAUTE':'RAPIDE'; /* RAPIDE s'affiche BASSE (I18N_FR) */return q==='haute'?'HAUTE':q==='net'?(POSTE_NEUF?'AUTO':'NETTE'):'RAPIDE';} /* (2026-12-25) l'ordinateur : le cran du milieu est le mode automatique, qui vise le maximum que la machine tient (moteur/poste-juge.js) ; « MOYENNE » se lisait « image bridée ». BASSE = un pixel par point, HAUTE = tous les pixels du régime, jamais baissés */
 function qlBornes(){ // les crans de résolution se recalculent (RAPIDE/NETTE, écran)
+  /* (2026-12-24, LE PILOTE DE L'ORDINATEUR, moteur/poste-juge.js) il va DROIT au cran qui tient : la descente ne passe plus par tous les paliers, donc des pas plus fins (100 · 91 · 82 · 73 · 64 %, puis 50 %) rendent une image plus nette sans
+     une réallocation de plus (deux ou trois par course, au lieu d'une par cran). `?sans=detectpc` : 100 · 86 · 72 %, puis 50 % */
   if(PRF.on&&PRF.n>=2)return qlBornesPrf();
   /* (2026-11-10, POSTE) l'ORDINATEUR (tous régimes, voir dprPlafond) dessine dans un budget de pixels réels de l'écran (plafond 1 à 4 selon le zoom du cadre) : ses planchers sont des PARTS du plafond — net 72 % (la moitié des pixels), bas 50 % (le quart) — et non les 1,25 / 1,0 du téléphone */
-  const cap=DPR_CAP,net=PRF.on||qlNet() /* (2026-11-14, PROFIL) BASSE au niveau N1 = la NETTE d'aujourd'hui (planchers 1,25 / 1) */,pcMax=POSTE.auto&&PC_PX>0,pl=pcMax?(POSTE.fixe?cap:Math.min(cap,Math.max(DPR_MIN,cap*.72))):Math.min(cap,net?PAL.b('dprNet',1.25):.85),bas=pcMax?(POSTE.fixe?cap:Math.min(pl,Math.max(DPR_MIN,cap*.5))):Math.min(pl,Math.max(DPR_MIN,net?PAL.b('dprNetBas',1):.7)), // (2026-10-14, passe perf mobile) planchers NETTE par palier — voir NETTE PAR PALIER
-        nA=pcMax?(cap-pl>.01?2:0):Math.max(0,Math.ceil((cap-pl)/.08-1e-6)),nB=pcMax?(pl-bas>.01?1:0):Math.max(0,Math.ceil((pl-bas)/.08-1e-6)), /* (2026-11-11, Sacha : « mon Mac a eu 15 Go de RAM utilisés par Vercel, ça a crashé ») sur l'ORDINATEUR chaque cran de résolution réalloue la toile et les cibles du compositeur (3,2 Mpx en demi-flottant sur un Retina : des centaines de Mo) — les crans de 0,08 du téléphone y donnaient jusqu'à 20 réallocations par descente. Désormais TROIS paliers seulement (100 %, 86 %, 72 %, puis 50 % effondré) ; et sur MAC (POSTE.fixe) AUCUN : la résolution ne bouge plus en course, elle se règle au chargement par le régime */kNet=QL.N_EFF+nA,kBas=kNet+nB;
+  const cap=DPR_CAP,net=PRF.on||qlNet() /* (2026-11-14, PROFIL) BASSE au niveau N1 = la NETTE d'aujourd'hui (planchers 1,25 / 1) */,pcMax=POSTE.auto&&PC_PX>0,pl=pcMax?(POSTE.fixe?cap:Math.min(cap,Math.max(DPR_MIN,cap*(POSTE_NEUF?.64:.72)))):Math.min(cap,net?PAL.b('dprNet',1.25):.85),bas=pcMax?(POSTE.fixe?cap:Math.min(pl,Math.max(DPR_MIN,cap*.5))):Math.min(pl,Math.max(DPR_MIN,net?PAL.b('dprNetBas',1):.7)), // (2026-10-14, passe perf mobile) planchers NETTE par palier — voir NETTE PAR PALIER
+        nA=pcMax?(cap-pl>.01?(POSTE_NEUF?4:2):0):Math.max(0,Math.ceil((cap-pl)/.08-1e-6)),nB=pcMax?(pl-bas>.01?1:0):Math.max(0,Math.ceil((pl-bas)/.08-1e-6)), /* (2026-11-11, Sacha : « mon Mac a eu 15 Go de RAM utilisés par Vercel, ça a crashé ») sur l'ORDINATEUR chaque cran de résolution réalloue la toile et les cibles du compositeur (3,2 Mpx en demi-flottant sur un Retina : des centaines de Mo) — les crans de 0,08 du téléphone y donnaient jusqu'à 20 réallocations par descente. Désormais TROIS paliers seulement (100 %, 86 %, 72 %, puis 50 % effondré) ; et sur MAC (POSTE.fixe) AUCUN : la résolution ne bouge plus en course, elle se règle au chargement par le régime */kNet=QL.N_EFF+nA,kBas=kNet+nB;
   return {cap,pl,bas,nA,nB,kNet,kBas,kMax:kBas+1};}
 /* (2026-11-14, LE PROFIL) les bornes d'un niveau N2-N4 (table PRF.T.n) : plafond = DPR_CAP (le niveau, ou ce que le gouverneur en a fait), planchers du niveau ; aux niveaux « gros » 2 + 1 crans
    de résolution seulement (chaque cran réalloue la toile et les cibles : à DPR 2-3 ce sont des dizaines de Mo), au N2 les pas de 0,08 du téléphone. */
@@ -19502,7 +19578,7 @@ function qlDoux(k,b){if(k===QL.k||VHD.on||QL.force||!(curDPR>0)||!prfDoux())retu
   if(QL.k>N){k=Math.max(k,QL.k-1);if(tot&&qlDpr(k,b)>r0+.001){k=QL.k;if(PRF.T.n9)QL.roseT=Math.max(QL.plafT||0,performance.now()-6001);}} /* la remontée : un cran de résolution, pas avant 10 s — (2026-11-15, relecture n9) une remontée REFUSÉE n'arme plus la détection « remonté puis retombé » (boucle-1 vient de poser QL.roseT : il passe à plus de 6 s, jamais sous QL.plafT, pour que le retour d'un essai raté ne passe pas outre le doux ; `?sans=roset` = sans) */
   return k;}
 function qlOmbN1(k){const g9=gpN1()&&PAL.imgOn('b'),a=g9?(k>=4?768:QL.ombre0):k>=4?512:k>=2?768:QL.ombre0; /* (2026-12-14, GRAPHPLUS) N1 de la classe 1 : 1024 aux crans 0-3, 768 au-delà */let p9=false;try{p9=pilOn();}catch(e){}return (prfDoux()&&prfGouv()>=2)||p9?Math.min(QL.ombre0,a):a;} /* (2026-11-17, LE PILOTE, vu au banc) sous le pilote aussi : au N1 le cran 8 (ombre 512, plancher QL 2) remontait l'ombre à 768 */ /* N1 et hors profil : 768 / 512 absolus ; sous le gouverneur doux à serious+, bornés par ce qu'il a posé */
-function qlPose(k){ const b=qlBornes();k=Math.max((VHD.on||QL.force)?0:PAL.b('qlMin',0),Math.min(b.kMax,k|0));k=qlDoux(k,b); /* (2026-11-14, LE GOUVERNEUR DOUX) voir qlDoux */if(PRF.on){if(PRF.q==='haute'&&!VHD.on&&!QL.force&&prfGouv()<(prfDoux()?prfCrit():2)&&!prfLourd())k=Math.min(k,PRF.T.hauteK);} /* (2026-11-14, PROFIL) HAUTE : deux crans au plus (accrocs acceptés) ; dès que le gouverneur de chaleur est au palier « sérieux » ou plus, son plancher (qlMin) garde la main */else if(qHaute())k=0;if(k!==QL.k)QL.kT=performance.now();QL.k=k; /* (OPTIMISATION) HAUTE : jamais baissé */ // (2026-10-14, passe perf mobile) le cran sous lequel ce palier ne remonte pas — voir LE DÉPART AU BON CRAN
+function qlPose(k){ const b=qlBornes();k=Math.max((VHD.on||QL.force)?0:PAL.b('qlMin',0),Math.min(b.kMax,k|0));k=qlDoux(k,b); /* (2026-11-14, LE GOUVERNEUR DOUX) voir qlDoux */if(PRF.on){if(PRF.q==='haute'&&!VHD.on&&!QL.force&&prfGouv()<(prfDoux()?prfCrit():2)&&!prfLourd())k=Math.min(k,PRF.T.hauteK);} /* (2026-11-14, PROFIL) HAUTE : deux crans au plus (accrocs acceptés) ; dès que le gouverneur de chaleur est au palier « sérieux » ou plus, son plancher (qlMin) garde la main */else if(qHaute())k=0;if(k!==QL.k)QL.kT=performance.now();QL.k=k; /* (OPTIMISATION) HAUTE : jamais baissé */ if(POSTE_NEUF&&(!VHD.on||qHaute())&&pcLissePeut())LISSE.coupe=pcLisse(k)?0:1; /* (2026-12-25) le lissage temporel suit LE CRAN, d'où qu'il vienne : un cran posé au chargement le coupe, IMAGE = HAUTE le rend. La vitrine du menu n'y touche pas : l'allumer ou l'éteindre réalloue la cible de la 3D */ // (2026-10-14, passe perf mobile) le cran sous lequel ce palier ne remonte pas — voir LE DÉPART AU BON CRAN
   const om=VHD.on?VHD.ombre:POSTE.fixe?QL.ombre0:(PRF.on&&PRF.n>=2&&QL_OMB_REL)?(k>=2?Math.min(QL.ombre0,qlOmbreBas(PRF.T.n[PRF.n].ombre,k>=4?2:1)):QL.ombre0):qlOmbN1(k); /* (2026-11-14, lot juge) sous profil N2-N4 l'échelle retire des crans d'ombre AU NIVEAU (cran 2 : un de moins, cran 4 : deux), sans jamais remonter au-dessus de ce que le gouverneur a posé ; N1 et hors profil : 768 / 512 absolus, comme avant */ /* (2026-11-11) Mac (POSTE.fixe) : ni carte d'ombre ni cibles du halo refaites en course — zéro allocation graphique à chaud */ // (2026-09-28) l'ACCUEIL en haute définition a sa carte d'ombre à lui (voir VHD)
   if(sun.shadow.mapSize.x!==om){const a9=sun.shadow.mapSize.x,C9=QL.ombres||(QL.ombres={});if(sun.shadow.map){if(a9<=1280)C9[a9]=sun.shadow.map;else sun.shadow.map.dispose();} /* (P2, bascules gratuites) les cartes ≤ 1280 se GARDENT par taille : revenir à 768/512/1024 ne réalloue plus rien (les grandes de la vitrine, elles, sont libérées) */if(!C9[om])try{if(pilOn()){const o9=pilOu();PILO.nOmb[o9]=(PILO.nOmb[o9]|0)+1;}}catch(e){} /* (2026-11-17, LE PILOTE) une carte d'ombre jamais vue : comptée avec son moment (préchauffées, il n'y en a plus en course) */sun.shadow.map=C9[om]||null;sun.shadow.mapSize.set(om,om);renderer.shadowMap.needsUpdate=true;} // zéro recompilation
   let vr9=0;try{vr9=pilVerrouV();}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, étape 2) LE VERROU DE LA RÉSOLUTION : en course (2), ni la toile ni les cibles du halo ne se refont ; au portail (1), le halo oui, la toile non. Ce qui est refusé devient une DETTE, payée au prochain moment sous voile (départ, mort, pause, menu). Une toile à refaire d'office (curDPR < 0 : sortie de la vitrine, reprise) passe toujours. `?sans=pilverrou` = sans */
@@ -19568,7 +19644,10 @@ const PCM_ON=(!TEL_NATIF||PFR_ON)&&!/[?&]pcmort=0\b/.test(location.search); /* (
 /* (2026-11-07, Perf 3 — P5, Sacha : « pousse l'opti au max ») LA VITRINE PLAFONNÉE SUR UN VRAI TÉLÉPHONE : accueil, garage, inventaire et boutique rendent la 3D en continu ; sur TEL_NATIF, tous paliers, la toile de la vitrine ne dépasse plus la densité 2 (`PAL.B.vhdDprTel`) et sa carte d'ombre 1024 (`PAL.B.vhdOmbreTel`) — le téléphone chauffait déjà au menu. L'ORDINATEUR ne change pas. `?menu=max` rend toute la passe menus d'avant (vitrine, 30 i/s en repos, photos). */
 const MENU_MAX=/[?&]menu=max\b/.test(location.search);
 PAL.B.vhdDprTel=[2,2,2];PAL.B.vhdOmbreTel=[1024,1024,1024];
-function vhdDpr(){ const px=Math.max(1,innerWidth*innerHeight),v9=PRF.on&&PRF.pc?PRF.T.vhd[PRF.nMax]:null /* (2026-11-14, PROFIL) image PC : la vitrine dans le budget de la classe */,bud=v9?v9.px:TEL_NATIF?PAL.b('vhdPx',3.2e6):VHD_PX_PC; // (2026-10-14) le budget du téléphone se taille sur son palier (voir LE DÉPART AU BON CRAN)
+/* (2026-12-24) LA VITRINE D'UN ORDINATEUR MODESTE : l'accueil partait à 4,2 Mpx et une ombre 2048 sur toutes les machines, puis perdait 20 % toutes les 1,5 s. Une carte qui ne tient pas tous les pixels en course (mesurée ou apprise :
+   POSTE.mpx0, voir postePrevoit) y part à 1,6 fois ce qu'elle tient ; les autres : inchangé. Le filet reste par-dessus, dans les deux sens. */
+function posteVitrine(){const m=POSTE_NEUF&&POSTE.auto?POSTE.mpx0||[.9,1.2,1.6,0][POSTE.r]:0;return m>0?Math.min(VHD_PX_PC,Math.max(.6e6,m*1.6e6)):VHD_PX_PC;}
+function vhdDpr(){ const px=Math.max(1,innerWidth*innerHeight),v9=PRF.on&&PRF.pc?PRF.T.vhd[PRF.nMax]:null /* (2026-11-14, PROFIL) image PC : la vitrine dans le budget de la classe */,bud=v9?v9.px:TEL_NATIF?PAL.b('vhdPx',3.2e6):posteVitrine(); // (2026-10-14) le budget du téléphone se taille sur son palier (voir LE DÉPART AU BON CRAN)
   return Math.max(DPR_CAP,Math.min(devicePixelRatio*(TEL_NATIF||VHE_MODE||(window.CC_DPR_CADRE&&/[?&]vhd15=0\b/.test(location.search))?1:1.5),Math.sqrt(bud/px),(TEL_NATIF&&!MENU_MAX)?(v9?v9.dpr:PAL.b('vhdDprTel',2)):4));} /* (2026-10-24, passe perf PC) `?vhdecran=1|2` : sans le ×1,5 sur l'ordi (voir LA VITRINE À LA MESURE DE L'ÉCRAN) */
 function vhdAniso(on){ const m=renderer.capabilities.getMaxAnisotropy(),n=on?m:Math.min(IMG_TEL?4:8,m); /* (2026-11-14) IMG_TEL : l'image PC du profil a l'anisotropie de l'ordi */
   for(const t of [ASPH_TEX,LIGNE_TEX])if(t&&t.anisotropy!==n){t.anisotropy=n;t.needsUpdate=true;}}
@@ -19626,6 +19705,9 @@ let VHD_RZ=0;addEventListener('resize',function(){if(!VHD.on)return;const f9=fun
        de la course (plus de réallocation des cibles et de la carte d'ombre à chaque mort ET à chaque REJOUER).
    `dbgQual(k)` (banc) passe outre qlMin. `?palier=2` rend exactement le comportement d'avant. */
 PAL.B.bloomOff=[/[?&]bloom=1/.test(location.search)?0:1,0,0];PAL.B.qlDepart=[5,2,0];PAL.B.qlMin=[4,0,0];PAL.B.vhdPx=[.45e6,1.4e6,1.4e6]; /* (2026-10-20, Léo) MOYEN et RÉCENT plafonnés à 1,4 M (densité ~2 sur iPhone 15) : à 3,2 M (densité 3) le garage et la boutique tombaient à 41-58 i/s avec des accrocs de 200-700 ms, mesuré sur l'iPhone 15 de Léo le 16/10 ; c'est le réglage de son appli */PAL.B.vhdOmbre=[1024,2048,2048];PAL.B.vhdMort=[0,0,1];
+/* (2026-12-24) le cran d'où part l'ordinateur : le premier dont l'image tient dans les pixels que sa carte tient (POSTE.mpx0 : mesurés au chargement, ou appris en course) ; 0 = rien à retirer */
+function posteCran(mpx){const b=qlBornes(),pt=innerWidth*innerHeight/1e6;for(let k=0;k<b.kMax;k++){const d=Math.min(qlDpr(k,b),devicePixelRatio);if(d*d*pt<=mpx*1.04)return k?Math.max(k,QL.N_EFF):0;}return b.kBas;}
+if(POSTE_NEUF&&POSTE.auto&&POSTE.mpx0>0)try{POSTE.k0=Math.max(POSTE.k0,posteCran(POSTE.mpx0));}catch(e){}
 {const qd9=Math.max(PAL.bT('imgQlDepart',PAL.b('qlDepart',0),'c'),POSTE.k0|0) /* (2026-11-10) l'ordi repart du cran appris à sa dernière course — voir POSTE */;if(qd9>0){try{qlPose(qd9);}catch(e){}}} /* (2026-11-07, passe perf 3, P2 · levier c) téléphone récent : départ au cran 1 (voir `imgQlDepart`), avant 0 */
 /* ===== LE PROFIL À CHAUD — prfRegle (2026-11-14, Sacha : « passer de BASSE à HAUTE s'applique tout de suite ») =====
    `prfRegle(q)` ('fast' = BASSE, 'haute' = HAUTE, autre = le défaut de la classe) change le niveau SANS recharger : plafond de résolution (DPR_CAP puis qlReprise, une réallocation),
@@ -43966,9 +44048,9 @@ Object.assign(I18N,{"Ton nom pour le record":"Your name for the record","Volume 
 var I18N_FR={'GAME OVER':'PERDU','RAPIDE':'BASSE','NETTE':'MOYENNE','MONTE':'MONTER','PLONGE':'PLONGER','HOME':'MENU'}; // var : hissée, TR() peut tourner avant cette ligne sans toucher une zone morte
 /* (2026-11-08, sortie du jeu, TEL-N04) LE RÉGLAGE IMAGE A TROIS CRANS, DONC TROIS MOTS : RAPIDE → BASSE · LOW, NETTE → MOYENNE · MEDIUM, HAUTE → HAUTE · HIGH.
    « NETTE » se lisait « HAUTE » comme le cran du dessus (BASSE → HAUTE → HAUTE) : le joueur touchait la ligne sans voir de changement. */
-Object.assign(I18N,{'SAUVEGARDE':'SAVE DATA','RAPIDE':'LOW','NETTE':'MEDIUM','LOCALE':'LOCAL','VERSION':'VERSION'});
+Object.assign(I18N,{'SAUVEGARDE':'SAVE DATA','RAPIDE':'LOW','NETTE':'MEDIUM','AUTO':'AUTO'/* le cran du milieu sur ordinateur (qLbl) */,'LOCALE':'LOCAL','VERSION':'VERSION'});
 /* ===== HAUTE / BASSE (2026-11-14, Sacha : « plus de MOYENNE, seulement HAUTE et BASSE ») ===== sur TÉLÉPHONE le réglage IMAGE n'a plus que deux crans
-   (BASSE · LOW = 'fast', HAUTE · HIGH = 'haute'), et une ligne sous le choix dit ce qu'il fait. L'ordinateur garde ses trois crans (MOYENNE · MEDIUM reste pour lui).
+   (BASSE · LOW = 'fast', HAUTE · HIGH = 'haute'), et une ligne sous le choix dit ce qu'il fait. L'ordinateur garde ses trois crans : BASSE · AUTO · HAUTE (2026-12-25 ; AUTO s'appelait MOYENNE · MEDIUM, et l'est encore sous `?sans=detectpc`).
    HIGH reste posé par le bloc mobile (mobile-tactile.js, qui tourne sur tout téléphone) : l'ordinateur anglais ne change pas d'une lettre. */
 Object.assign(I18N,{'Le plus beau que ton téléphone sait afficher (quelques accrocs possibles)':'The best your phone can show (a few hiccups possible)','La fluidité d\'abord':'Smoothness first'});
 Object.assign(I18N,{'Tu pourras changer dans les réglages.':'You can change this in the settings.','Virages aidés, 3 vies':'Assisted turns, 3 lives','Sans aide, une seule vie':'No assists, one life','TOUCHE POUR JOUER':'TAP TO PLAY'}); // (2026-10-14, charte 6 · accueil) le choix FACILE / NORMAL en cartes, l'invitation du splash
@@ -102079,7 +102161,7 @@ const HUD_SOBRE=/[?&]hudsobre=1\b/.test(location.search); /* (2026-11-12) LE HUD
 function cadSaute(now){ // en tête de loop : rend true si cette image d'écran se saute
   if(MOB_GOUV)mobGouvTick(now); /* (2026-10-25) la dose de chaleur suit l'horloge — voir moteur/gouverneur-thermique.js */
   const d=now-CAD.rp;CAD.rp=now;CAD.rN=(CAD.rN|0)+1;if(PIL_ON)pilRaf(d); /* (2026-11-17, LE PILOTE) l'histogramme des images d'écran */if(d>3&&!(d>=CAD.rMin))CAD.rMin=d; /* (2026-11-12, ios-ultime vague 2) la boîte de vol compte les images d'ÉCRAN reçues (avant tout saut) : dit si l'écran lui-même est bridé à 30 */if(MOB_ECRAN){if(d>3&&d<100)MOB_EA[MOB_EN++]=d;}else if(d>3&&d<CAD.eMin)CAD.eMin=d;
-  if(MOB_ECRAN?MOB_EN>=90:++CAD.eN>=90){const m=MOB_ECRAN?(MOB_EA.sort(),MOB_EN=0,MOB_EA[45]):CAD.eMin;CAD.eM=m; /* (2026-11-17, LE PILOTE) la médiane brute : un rAF à 30 imposé par la chaleur sans économie, que CAD.ecran ne voit pas */CAD.eN=0;CAD.eMin=99;CAD.ecran=m<7.7?1000/144:m<9.7?1000/120:m<12.6?1000/90:m<15?1000/75:1000/60;CAD.tol=(CAD_E30&&m>=24)?CAD.per*.5:CAD.ecran*.5;CAD.eco=CAD_E30&&m>=24&&(window.__ccEco===1||CAD_ECO_F);if(CAD.eco&&CAD.gel&&!(MOB_GOUV&&mobChaud()))CAD.gel=false;} /* (2026-11-12, ios-ultime vague 2, MESURÉ sur le 13 Pro, build 52) L'ÉCRAN DÉJÀ À 30 : le téléphone n'envoie que ~32 images d'écran par seconde (chaud ou en économie d'énergie), à intervalles irréguliers (22 à 33 ms). Avec la tolérance d'un écran 60 Hz (8,3 ms), une image arrivée 22-24 ms après la précédente était SAUTÉE et la suivante partait à ~55 ms : 22 i/s en vol au lieu de 30 (au sol 29). Quand la médiane des images d'écran dépasse 24 ms, la tolérance devient une demi-période de 30 (16,7 ms) : plus rien ne se saute, il n'y a rien à sauter. `?cad_e30=0` = comme avant. */ // 30 Hz imposé (m ≈ 33) : on garde 60, rien ne se saute de toute façon
+  if(MOB_ECRAN?MOB_EN>=90:++CAD.eN>=90){const m=MOB_ECRAN?(MOB_EA.sort(),MOB_EN=0,MOB_EA[45]):CAD.eMin;CAD.eM=m;if(POSTE.auto&&MOB_ECRAN)pcEcranLit(MOB_EA); /* (2026-12-24) la période vraie de l'écran d'un ordinateur (poste-juge.js) */ /* (2026-11-17, LE PILOTE) la médiane brute : un rAF à 30 imposé par la chaleur sans économie, que CAD.ecran ne voit pas */CAD.eN=0;CAD.eMin=99;CAD.ecran=m<7.7?1000/144:m<9.7?1000/120:m<12.6?1000/90:m<15?1000/75:1000/60;CAD.tol=(CAD_E30&&m>=24)?CAD.per*.5:CAD.ecran*.5;CAD.eco=CAD_E30&&m>=24&&(window.__ccEco===1||CAD_ECO_F);if(CAD.eco&&CAD.gel&&!(MOB_GOUV&&mobChaud()))CAD.gel=false;} /* (2026-11-12, ios-ultime vague 2, MESURÉ sur le 13 Pro, build 52) L'ÉCRAN DÉJÀ À 30 : le téléphone n'envoie que ~32 images d'écran par seconde (chaud ou en économie d'énergie), à intervalles irréguliers (22 à 33 ms). Avec la tolérance d'un écran 60 Hz (8,3 ms), une image arrivée 22-24 ms après la précédente était SAUTÉE et la suivante partait à ~55 ms : 22 i/s en vol au lieu de 30 (au sol 29). Quand la médiane des images d'écran dépasse 24 ms, la tolérance devient une demi-période de 30 (16,7 ms) : plus rien ne se saute, il n'y a rien à sauter. `?cad_e30=0` = comme avant. */ // 30 Hz imposé (m ≈ 33) : on garde 60, rien ne se saute de toute façon
   if(CAD.on&&now-CAD.der<cadPer()-CAD.tol)return true;
   CAD.der=now;if(PIL_ON)pilImg(now);return false;}
 /* ===== LA CADENCE DE SURCHAUFFE (2026-11-13, ios-ultime — Sacha : « j'ai eu des gros freeze au palier 1 », puis « oui fais-le et surtout trouve des leviers pour baisser la chaleur ») =====
@@ -102121,9 +102203,10 @@ function cadFin(now){ // en fin de loop (avant la sonde, qui attend la puce) : l
   if(GDX_G.lent>0&&started&&running&&!gameOver&&!paused&&!garageOn){const f=performance.now()+GDX_G.lent*Math.pow(curDPR/GDX_G.ref,2);while(performance.now()<f){}} /* (banc, dbgGouvLent) */
   if(CAD.on&&GDX_GEL&&gdxOn())CAD.gel=gdxGel(now); /* (2026-11-14, LE GOUVERNEUR DOUX) calé, l'échelle remonte quand même — après 20 s tenues (voir gdxGel) */
   if(!(started&&running&&!gameOver&&!garageOn)){CAD.crs=false;CAD.lT=0;if(CAD.on){cadPose(false,now);CAD.sorties--;}return;} // hors course : jamais calé (et ce n'est pas une « sortie »)
-  if(paused&&(CAD.crs||!(GRILLE30&&MULTI.on&&MULTI._retenue&&(PAL.b('cadenceDepart',0)||(MOB_GOUV&&mobChaud())))))return; // en pause : l'état reste tel quel — (24/12/2026) sauf à la 1re image de la ligne de départ du SURVIVANT : voir GRILLE30
-  if(!CAD.crs){CAD.crs=true;CAD.lT=0;CAD.essT=0;if((PAL.b('cadenceDepart',0)||(MOB_GOUV&&mobChaud()))&&!loop._r30)cadPose(true,now,(MOB_GOUV&&mobChaud())?'chaud':'depart');return;} // le départ de la course (2026-10-25 : et d'une course qui démarre déjà chaude — gouverneur thermique)
+  if(paused&&(CAD.crs||!(GRILLE30&&MULTI.on&&MULTI._retenue&&((PAL.b('cadenceDepart',0)&&!pcActif())||(MOB_GOUV&&mobChaud())))))return; // en pause : l'état reste tel quel — (24/12/2026) sauf à la 1re image de la ligne de départ du SURVIVANT : voir GRILLE30
+  if(!CAD.crs){CAD.crs=true;CAD.lT=0;CAD.essT=0;if(((PAL.b('cadenceDepart',0)&&!pcActif()/* l'ordinateur : pcCarte, poste-juge.js */)||(MOB_GOUV&&mobChaud()))&&!loop._r30)cadPose(true,now,(MOB_GOUV&&mobChaud())?'chaud':'depart');return;} // le départ de la course (2026-10-25 : et d'une course qui démarre déjà chaude — gouverneur thermique)
   if(MOB_GOUV&&!CAD.on&&!loop._r30&&mobChaud()){CAD.essT=0;cadPose(true,now,'chaud');return;} /* (2026-10-25) la course devient chaude (dose ou état iOS) : calage immédiat, sans attendre les images ratées */
+  if(pcActif())return; /* (2026-12-24) l'ordinateur : l'entrée et la sortie de la cadence sont à son pilote (PCP, moteur/poste-juge.js) ; `?sans=detectpc` ou IMAGE = HAUTE : la règle ci-dessous */
   if(!CAD.calme||QL.essai){CAD.lT=0;CAD.calT=now;return;}
   if(!CAD.on){const ess9=CAD.essT>0&&now-CAD.essT<10000;
     CAD.lT=QLR.p75>19?CAD.lT+d:0;
@@ -102628,7 +102711,7 @@ window.dbgVeille=function(f){if(f==='entre'){veilleEntre();}else if(f==='reveil'
    sont jamais jugés. En fin de course, le cran moyen de l'échelle est retenu : la course suivante en repart (POSTE.k0).
    `posteCadOk` : sur l'ordi au palier 2, la cadence stable n'entre qu'en DERNIER — l'échelle QL d'abord (elle peut rendre le 60), sauf si c'est le processeur qui bute (> 12 ms de travail par image :
    baisser la résolution n'y changerait rien) ou si un cran de résolution vient de ne rien rapporter (le plafond de l'échelle). */
-const PJ={t:0,t0:0,crs:false,sec:0,mal:0,bien:0,cad:0,kS:0,fait:0,averti:false,pq:''};
+const PJ={t:0,t0:0,crs:false,sec:0,mal:0,bien:0,cad:0,kS:0,gT:0,fait:0,averti:false,pq:''};
 function posteCadOk(now){ if(!POSTE.auto||PAL.n<2||qHaute())return true;
   const b=qlBornes();return QL.k>=b.kNet||CAD.w>12||!!(QL.plafT&&now-QL.plafT<45000&&QL.k>=QL.plafK);}
 function posteChange(d,pq){ const r=Math.max(0,Math.min(3,POSTE.r+d));if(r===POSTE.r)return;
@@ -102638,33 +102721,181 @@ function posteChange(d,pq){ const r=Math.max(0,Math.min(3,POSTE.r+d));if(r===POS
 /* DEUX COURSES LENTES POUR BAISSER : la 1re ne laisse qu'un AVERTISSEMENT (`av` = régime + 1) — l'ordi était peut-être occupé ailleurs (une mise à jour, un autre programme) ; la 2e baisse.
    Une course qui se passe bien entre-temps efface l'avertissement. Pendant ce temps l'échelle QL et la cadence stable tiennent la course. */
 function posteBaisse(pq){ const a=posteLit();
-  if(!(a&&a.av===POSTE.r+1)){posteEcrit({av:POSTE.r+1});PJ.averti=true;PJ.pq='averti : '+pq;return;}
+  if(!(a&&a.av===POSTE.r+1)&&!(PCP.on&&POSTE.banc>=POSTE_BANC[0])){ /* (2026-12-24) le banc du chargement disait déjà ce processeur lent : une seule course suffit */posteEcrit({av:POSTE.r+1});PJ.averti=true;PJ.pq='averti : '+pq;return;}
   posteChange(-1,pq);}
 function posteJugeable(){return POSTE.auto&&POSTE.src!=='?poste'&&!qHaute();}
 function posteFin(){ /* la course vient de finir */
   if(!posteJugeable()||PJ.sec<15)return;
-  try{posteEcrit({k:Math.max(0,Math.min(qlBornes().kNet,Math.round(PJ.kS/PJ.sec))),kr:PJ.fait?-1:POSTE.r});}catch(e){}
+  if(!PCP.on)try{posteEcrit({k:Math.max(0,Math.min(qlBornes().kNet,Math.round(PJ.kS/PJ.sec))),kr:PJ.fait?-1:POSTE.r});}catch(e){}
   const bonne=PJ.cad<=PJ.sec*.1&&PJ.bien>=PJ.sec*.8;
   if(bonne&&PJ.sec>=30&&!PJ.averti){const a0=posteLit();if(a0&&a0.av)posteEcrit({av:0});}
   if(PJ.fait||POSTE.r>=3||POSTE.logiciel||PJ.sec<60||!bonne)return;
+  if(PCP.on&&!(PJ.gT&&QLR.vraiT>PJ.gT&&pcCout(PJ.gT,{w:CAD.w,moy:16.7}).gpu<8))return; /* (2026-12-24) un régime plus haut coûte environ deux fois plus à la carte (mesuré) : il faut une marge VUE, pas seulement 60 images/s */
   const a=posteLit(),m=a&&a.mur;if(m&&m.r===POSTE.r+1&&Date.now()-m.t<Math.min(14,Math.pow(2,(m.n||1)-1))*864e5)return;
   posteChange(1,'une course de '+PJ.sec+' s avec de la marge');}
 function posteJuge(now){ /* appelé par cadFin à chaque image ; ne travaille qu'une fois par seconde */
+  if(PCP.on)pcPilote(now); /* (2026-12-24) LE PILOTE DE L'ORDINATEUR, plus bas */
   if(now-PJ.t<1000)return;PJ.t=now;
   const enCourse=started&&running&&!gameOver&&!garageOn;
   if(!enCourse){if(PJ.crs){PJ.crs=false;posteFin();}return;}
-  if(paused)return;
-  if(!PJ.crs){PJ.crs=true;PJ.t0=now;PJ.sec=PJ.mal=PJ.bien=PJ.cad=PJ.kS=0;PJ.averti=false;}
+  if(paused||(PCP.on&&PCP.d>700&&!POSTE.logiciel))return; /* (2026-12-25) la page freinée par le navigateur à une image par seconde : voir pcPilote */
+  if(!PJ.crs){PJ.crs=true;PJ.t0=now;PJ.sec=PJ.mal=PJ.bien=PJ.cad=PJ.kS=PJ.gT=0;PJ.averti=false;}
   if(!CAD.calme||now-PJ.t0<15000)return; /* les 15 premières secondes ne comptent pas : après un changement de régime, les programmes de la carte graphique se recompilent (des à-coups qui ne disent rien du poste) */
-  const b=qlBornes();PJ.sec++;PJ.kS+=QL.k;if(CAD.on)PJ.cad++;
-  if((CAD.on||QL.k>=b.kNet)&&QLR.p50>(CAD.on?21:24))PJ.mal++;
-  else if(!CAD.on&&QL.k<=PAL.b('qlMin',0)&&QLR.p90<17.8&&CAD.w<7)PJ.bien++;
+  const b=qlBornes(),pc9=pcActif();PJ.sec++;PJ.kS+=QL.k;if(CAD.on&&(!pc9||PCP.proc))PJ.cad++; /* (2026-12-24) sous le pilote : 30 régulières parce que la CARTE bute ne condamnent pas le régime, un contenu plus léger ne rendrait pas 60 ; parce que le PROCESSEUR bute, si */
+  if(pc9?PCP.bout||(CAD.on&&!PCP.proc&&!PCP.autre&&QL.k>=b.kNet):(CAD.on||QL.k>=b.kNet)&&QLR.p50>(CAD.on?21:24))PJ.mal++; /* sous le pilote : à bout de leviers, ou 30 images/s ET une image sous 64 % — un régime plus léger rendra les deux */
+  else if(!CAD.on&&QL.k<=PAL.b('qlMin',0)&&QLR.p90<17.8&&CAD.w<7){PJ.bien++;if(pc9&&POSTE.r<3&&!PJ.gT&&PJ.bien>=30){PJ.gT=now;qlSondeArme();}} /* une sonde, une fois par course, pour connaître cette marge */
   if(PJ.fait||PJ.averti||POSTE.r<=0||!posteJugeable())return;
   if(PJ.mal>=20&&PJ.mal>=PJ.sec*.4)posteBaisse(PJ.mal+' s en retard sur '+PJ.sec+' s, à bout de leviers');
   else if(PJ.sec>=45&&PJ.cad>=PJ.sec*.5)posteBaisse('calé sur 30 i/s '+PJ.cad+' s sur '+PJ.sec);}
+/* ===== LE PILOTE DE L'ORDINATEUR — PCP (2026-12-24, Sacha : « ça booste le jeu dans les plus belles performances possibles, aucun lag ») =====
+   LE TROU : en course, l'échelle QL attendait 5 s, descendait d'un ou deux crans toutes les 1,1 s en commençant par cinq crans d'effets qui ne rapportent presque rien (MESURÉ, puce Intel P530, nuages, 1920×1080 : 24 → 21 ms),
+   puis 3,3 s après chaque cran de résolution, et la cadence n'entrait qu'au bout : 24 s avant la première image fluide. Une carte à 25 ms par image, que l'écran synchronise à 33 ms PILE, passait pour « un écran bridé à 30 » et
+   n'était jamais aidée ; un écran à 144 Hz se calait sur 30 alors que le jeu y faisait 65 images/s.
+   LA RÈGLE. Tant que les images arrivent à l'heure : RIEN — ni sonde, ni appel à la carte, seulement une moyenne quatre fois par seconde. En retard depuis 0,6 s, LA SONDE (cinq images ; sans attente là où la puce a un
+   chronomètre) dit qui bute ; on lit la deuxième plus rapide des cinq : un à-coup ne compte jamais pour une faiblesse.
+     · NOS COÛTS TIENNENT dans la cadence : ce n'est pas nous. Des intervalles réguliers = l'ÉCRAN bride (économie d'énergie, 50 Hz) : c'est lui la mesure, rien ne bouge. Irréguliers = des programmes qui se compilent, un
+       autre programme : on attend 3,5 à 5 s (et la fin des 4 premières secondes) avant de prendre la cadence régulière. L'IMAGE N'EST JAMAIS TOUCHÉE pour ça.
+     · LE PROCESSEUR : la résolution n'y changerait rien. La cadence régulière, l'image entière.
+     · LA CARTE : son coût suit les pixels, coût = pente × (c + Mpx). On va DROIT au premier cran qui tient 60 images/s ; s'il faut descendre sous 64 % de la définition, à la cadence régulière la plus rapide qui tient, avec la
+       plus belle image qui y tient. La deuxième correction connaît la pente vraie de cette carte (deux points mesurés) et ce que les autres programmes lui prennent.
+   REMONTER : la sonde après 8 s sans changement et 6 s à l'heure (12 s si un autre programme gênait, 20 si le processeur butait), puis de plus en plus rarement. On ne remonte que vers un cran qui laisserait 23 % de marge MAINTENANT et
+   qui aurait tenu au pire moment vu sur cette carte du jeu (`pire` ; ou 40 % de marge), la page comprise (elle se compose sur la même carte, 4 à 5 ms que notre chronomètre ne compte pas), alors qu'on ne descend que passé la limite : entre les deux rien ne bouge. Une remontée qui rate dans les 20 s est défaite, et la résolution ne remonte
+   plus de la course : UN aller-retour au plus. Une cadence régulière prise à cause d'un gêneur (un programme voisin, des programmes qui se compilent au départ : `v60`) n'est pas un plafond : au calme, 60 s'essaie au cran qui le tient. Un gêneur se reconnaît à la sonde : la carte met deux fois plus de temps que cette puce n'en met seule (`POSTE.ref`) ; quand il s'en va, 60 revient en 5 s.
+   LA PREMIÈRE FOIS sur une carte du jeu : l'image se devine. La vitesse de la puce (`m` : mesurée au chargement, puis corrigée par chaque sonde en course) × le poids de cette carte (PC_POIDS) donne le cran et la cadence qui
+   tiendront ; ils se posent sous la transition, et la sonde vérifie dans les deux secondes. Une carte graphique forte n'est ni mesurée ni devinée : elle part au maximum.
+   LA CADENCE RÉGULIÈRE est un multiple entier de l'écran : 30 images/s à 60 Hz, mais 48 ou 36 à 144 Hz, 40 à 120 Hz, 37 à 75 Hz.
+   UN RÉGLAGE PAR CARTE DU JEU : une image de Jade coûte quatre fois celle des nuages. Ce qui a tenu 8 s est retenu pour cette carte, ce régime et cette puce (`cashcarPoste.cartes` : [Mpx, ms, cran d'effets, pire coût, courses sans remontée]) et reposé dès
+   la première image, au départ comme au passage d'un portail. Ce qu'un autre programme a imposé n'est pas retenu, sauf deux courses de suite : la suivante part alors calée, et essaie 60 plus loin.
+   IMAGE = HAUTE : le pilote dort (jamais baissé). `?sans=detectpc` = l'échelle et la cadence d'avant. `dbgPoste().pilote` : l'état et le journal. Banc sans navigateur : outils/banc-pc/pilote.cjs. */
+const PCP={on:POSTE_NEUF&&POSTE.auto,I:new Float32Array(160),W:new Float32Array(160),T:new Float64Array(160),L:new Float32Array(160),M:new Float32Array(160),i:0,n:0, /* l'anneau des images : intervalle, travail, instant */
+  vu:0,t:0,sauf:0,crs:false,t0:0,cT:0,V:1000/60,bride:0,retT:0,okT:0,mT:0,arm:0,sT:0,sD:8000,rienT:-1e9,rienD:1000, /* la carte du jeu a commencé ; l'écran, sa bride ; en retard / à l'heure depuis ; dernier changement ; sonde en route ; sonde de marge ; sonde sans remède */
+  c:.6,fixe:false,O:0,pt:null,pire:0,pireT:0,ess:null,mont:0,clos:false,reste:0,d:0,legT:0,page:0,proc:false,autre:false,v60:0,bout:false,neuve:false,murT:-1e9,murD:30000,carte:null,vues:0,perF:0,
+  m:POSTE.vit||0, /* la vitesse de la puce : ms par (0,6 + Mpx) de la carte des nuages au MAX ; 0 = inconnue (carte forte, jamais mesurée) */sondes:0,C:null,
+  au:(function(){const a=POSTE.appris;return a&&a.au&&a.au.n?a.au:{n:0,per:0};})(), /* des courses d'affilée finies calées par un autre programme : à partir de deux, la suivante part calée */
+  E:(function(){const a=POSTE.appris;return a&&a.mr===POSTE.r&&a.cartes&&typeof a.cartes==='object'?Object.assign({},a.cartes):{};})(),J:[],Q:[]}; /* J : le journal des changements ; Q : les fois où il a regardé sans rien changer */
+const PC_POIDS={nuages:1,espace:1,ville:1.1,crypto:1.15,grotte:1.2,canyon:1.3,jade:2.4}; /* ce que coûte une image à la carte graphique, en parts des nuages (MESURÉ le 24/12/2026, FirePro W4100, 1920×1080, crans 5 et 7) ; une carte du jeu absente d'ici : 1,2 */
+if(PCP.on&&POSTE.r<3&&(POSTE.vit||POSTE.faible))try{LOUPE.force=0;}catch(e){} /* la LOUPE (rendu/loupe-caisse.js) repeint la toile à la taille de l'écran à chaque image : sur un écran dense, 4 à 8 Mpx de plus pour une puce qui n'en tient déjà pas un et demi */
+function pcPoids(c){return (PC_POIDS[c]||1.2)*[.65,.7,.8,1][POSTE.r];} /* et ce que coûte un pixel à chaque régime, en parts du MAX */
+function pcActif(){return PCP.on&&!qHaute();}
+function pcModeste(){return !!(POSTE.vit||POSTE.r<3);} /* une carte mesurée ou classée modeste ; une carte forte n'est jamais mesurée, et rien de ce qui suit ne la concerne */
+/* la période de l'écran, même quand le jeu rame (cadSaute, toutes les 90 images d'écran, a triée) : la médiane si presque toutes arrivent à l'heure ; sinon le paquet des plus courtes, s'il est serré */
+function pcEcranLit(a){const p=a[9],m=a[45],v=m<1.35*p?m:a[14]-a[4]<=Math.max(1.05,.12*p)?p:0;if(v>2.6&&v<PCP.V-.2)PCP.V=v;}
+function pcBase(){return CAD.on?CAD.per:Math.max(1000/60,PCP.bride);} /* la durée d'image visée */
+function pcMpx(d){return innerWidth*innerHeight*d*d/1e6;}
+function pcCle(){const c=LVL.cur;return c?c.carte||c.id||'':'';} /* la carte du jeu qu'on roule */
+function pcCadences(){const V=PCP.V,L=[];for(let n=2;n<13;n++){const p=n*V;if(p>=19.9&&p<=35)L.push(p);}return L.length?L:[1000/30];} /* les cadences régulières de cet écran, de la plus rapide à la plus lente */
+function pcProche(p){return p>0?pcCadences().reduce(function(a,q){return Math.abs(q-p)<Math.abs(a-p)?q:a;}):0;}
+function pcCrans(b){const L=[];for(let k=PAL.b('qlMin',0);k<=b.kMax;k=!k&&pcLissePeut()?1:k<QL.N_EFF?QL.N_EFF:k+1)L.push(k);return L;} /* les crans d'effets se prennent en bloc : un par un ils ne rapportent que 1,4 % chacun ; au MAX, le cran 1 = l'image entière sans le lissage temporel */
+function pcCranDe(e){return e[0]>0&&!POSTE.fixe?posteCran(e[0]):e[2]|0;}
+function pcLit(now,jeune){ /* la dernière seconde (8 images au moins, 2 s au plus ; 6 images si le jeu se traîne) : la moyenne sans les images les plus longues (un pic isolé ne compte pas), la médiane, la régularité, la part d'images en retard, le travail */
+  const P=PCP,L=P.L,M=P.M,lim=1.4*pcBase();let n=0,tard=0;
+  for(let j=1;j<=P.n;j++){const q=(P.i-j+160)%160,a=now-P.T[q];if((a>1000&&n>=8)||(a>2000&&n>=6))break;M[n]=P.W[q];L[n++]=P.I[q];if(P.I[q]>lim)tard++;}
+  if(n<6)return null;const v=L.subarray(0,n).sort(),x=M.subarray(0,n).sort(),m=n-Math.max(1,(n*(jeune?.25:.1))|0);let s=0;for(let j=0;j<m;j++)s+=v[j]; /* les 4 premières secondes d'une carte : le quart le plus long est écarté (les programmes qui se compilent) */
+  return {n:n,moy:s/m,med:v[n>>1],ecart:v[(n*.75)|0]-v[(n*.25)|0],tard:tard/n,w:x[n>>1]};}
+function pcSonde(now){PCP.arm=now;PCP.sondes++;qlSondeArme();}
+function pcCout(arm,S){ /* ce qu'a dit la sonde, en ms : le processeur et la carte, la deuxième plus rapide des cinq images */
+  const n=QLR.vraiT>arm&&QLR.dern?QLR.dern.length:0;if(!n)return {cpu:S.w,gpu:Math.max(0,S.moy-S.w*.5-8)}; /* aucune réponse en 2,5 s : la carte est noyée, on s'en remet aux intervalles */
+  const bas=function(v){v.sort(function(x,y){return x-y;});return v[Math.min(1,v.length-1)];};
+  if(QLT.ok&&QLR.cg&&QLR.cg.length>=n){const a=QLR.cg.slice(-n);return {cpu:bas(a.map(function(x){return x[0];})),gpu:bas(a.map(function(x){return x[1];}))};}
+  return {cpu:S.w,gpu:Math.max(0,bas(QLR.dern.slice())-.5*S.w)};} /* sans chronomètre (Firefox, Safari) : du début de l'image à la fin de la carte, qui travaille en partie en même temps que le processeur */
+function pcLissePeut(){return typeof LISSE!=='undefined'&&!!LISSE.permis;}
+function pcLisse(k){return pcLissePeut()&&k<1;} /* LE LISSAGE TEMPOREL (rendu/lissage-temporel.js, au MAX seulement ; une passe plein écran) saute LE PREMIER, seul (cran 1), avant les effets et avant le moindre pixel ; le FXAA reprend sa place. Il revient avec le cran 0, donc comme tout ce qui remonte : marge durable, un essai, jamais de va-et-vient (l'allumer ou l'éteindre réalloue la cible de la 3D) */
+function pcEffet(k){return (k>=qlBornes().kMax?.86:k>=5?.93:1-.014*k)*(pcLissePeut()&&!pcLisse(k)?.88:1);} /* ce que rapportent les cinq crans d'effets (mesuré : 6 à 14 % à eux tous), puis le halo, puis le lissage */
+function pcPart(k,b){return pcEffet(k)/pcEffet(QL.k)*(PCP.c+pcMpx(Math.min(qlDpr(k,b),devicePixelRatio)))/(PCP.c+pcMpx(curDPR));} /* le coût du cran k, en part de celui du cran posé */
+function pcPrevoit(gpu,k,b,dur){const r=pcPart(k,b);return gpu*r+PCP.O*(dur||PCP.fixe?1:Math.min(1,r));} /* ce que les autres prennent suit nos pixels (une carte partagée) ou non (dur : on ne parie pas dessus) */
+function pcChoisit(C,S,per,b){ /* la plus belle image qui tient : la cadence la plus rapide d'abord, puis le cran le plus haut ; à la cadence qui vient d'échouer, seulement plus léger */
+  const P=PCP,L=pcCadences(),K=pcCrans(b),fin=L[L.length-1],T0=per?L.filter(function(p){return p>=per-.5;}):P.pt&&P.pt.per===0&&S.med>.93*P.pt.med?L:[0].concat(L); /* 60 vient d'être essayé avec moins de pixels et les intervalles n'ont pas raccourci : on n'insiste pas */
+  for(const p of T0){const T=p||pcBase();if(C.cpu>T*.9&&p!==fin)continue;
+    for(const k of K)if(!(p===per&&k<=QL.k)&&k<=(p===fin?b.kMax:b.kNet)&&pcPrevoit(C.gpu,k,b,!p)<=T*.85)return {k:k<QL.k&&QL.k-k<2?QL.k:k,per:p};}
+  return {k:b.kMax,per:fin};}
+function pcPose(now,k,per,pq){const P=PCP,p0=CAD.on?CAD.per:0;
+  if(Math.abs(per-p0)>.5){if(!per){cadPose(false,now);CAD.per=1000/30;}else{CAD.per=per;if(CAD.on){CAD.der=now;QLR.i=QLR.n=0;}else cadPose(true,now,'pilote');}}
+  if(pcLissePeut())LISSE.coupe=pcLisse(k)?0:1;if(k!==QL.k)qlPose(k);
+  P.mT=now;P.sauf=now+350;P.n=0;P.retT=P.okT=P.arm=0;P.bout=false;P.sD=8000;P.rienD=1000;P.J.push([+((now-P.t0)/1000).toFixed(1),pq,QL.k,+curDPR.toFixed(2),CAD.on?Math.round(CAD.per):0]);if(P.J.length>24)P.J.shift();}
+function pcDevine(c){ /* { k, per } : ce que la puce tiendra sur cette carte du jeu, ou null */
+  const P=PCP,b=qlBornes(),K=pcCrans(b),L=pcCadences(),fin=L[L.length-1],T6=Math.max(1000/60,P.bride),M=P.m*pcPoids(c),n=function(k){return M*(.6+pcMpx(Math.min(qlDpr(k,b),devicePixelRatio)))*pcEffet(k);};if(!(M>0))return null;
+  const dep=PAL.b('cadenceDepart',0)?pcProche(1000/30):0;if(!dep&&n(K[0])<=T6*1.03)return {k:K[0],per:0}; /* à la limite, on part au maximum : il ne faut rien retirer à une machine qui tient */
+  for(const p of dep?[dep]:[0].concat(L))for(const k of K)if(k<=(p===fin?b.kMax:b.kNet)&&n(k)<=(p||T6)*.88)return {k:k,per:p};
+  return {k:b.kMax,per:fin};}
+function pcCarte(now,depart){if(!PCP.sondes&&POSTE.vit)PCP.m=POSTE.vit; /* le chronomètre de la carte a répondu pendant l'écran d'attente */ /* une carte du jeu commence (départ, portail) : ce qu'elle tient sur ce poste se pose tout de suite, sous la transition ; jamais vue : on continue, et la marge se cherche plus tôt */
+  const P=PCP,c=P.carte=pcCle(),e=P.E[c],au=depart&&P.au.n>1,proc=P.proc&&CAD.on?CAD.per:depart?P.perF:0; /* proc : le processeur tenait la cadence régulière sur la carte d'avant */
+  let d=e?{k:pcCranDe(e),per:pcProche(+e[1]||0)}:pcDevine(c)||(depart&&!P.vues?{k:POSTE.k0,per:PAL.b('cadenceDepart',0)?pcProche(1000/30):0}:null);
+  if(!e&&proc)d={k:d?d.k:QL.k,per:Math.max(d?d.per:0,pcProche(proc))};if(au)d={k:d?d.k:QL.k,per:Math.max(d?d.per:0,pcProche(P.au.per))};
+  P.vues++;P.cT=now;P.neuve=!e;P.c=.6;P.fixe=false;P.O=0;P.pt=null;P.ess=null;P.mont=0;P.reste=e?Math.max(0,(e[4]|0)-1):0;P.clos=!!(e&&e[4]>0);P.proc=P.bout=false;P.v60=P.page=P.legT=0;P.autre=au;P.pire=(e&&+e[3]||0)*.8;P.pireT=now;P.n=0;P.retT=P.okT=P.arm=0;P.mT=now;P.sD=8000;P.rienD=1000;P.rienT=-1e9;
+  if(d&&(d.k!==QL.k||Math.abs(d.per-(CAD.on?CAD.per:0))>.5))pcPose(now,d.k,d.per,(e?'retenu · ':'devinée · ')+c);}
+function pcVu(now,pq,C,S){const Q=PCP.Q;Q.push([+((now-PCP.t0)/1000).toFixed(1),pq,Math.round(C.cpu),Math.round(C.gpu),Math.round(S.moy)]);if(Q.length>12)Q.shift();}
+function pcRien(now){PCP.rienT=now;PCP.rienD=Math.min(QLT.ok===false?30000:8000,PCP.rienD*1.6);} /* rien à faire pour l'instant : la sonde se tait un peu plus longtemps à chaque fois */
+function pcBout(now){const P=PCP;P.bout=true;P.rienT=now;P.rienD=8000;pcRetient();} /* plus de levier : on garde le plus léger, le juge du régime prend la suite (à la prochaine visite) */
+function pcPire(now,n0,g){const P=PCP,r=POSTE.ref,a=pcPoids(P.carte)*(.6+pcMpx(curDPR))*pcEffet(QL.k);let x=g/a;
+  if(r){if(x>2.2*r)P.autre=true;x=Math.max(r/2,Math.min(r*2,x));} /* deux fois plus lente que ce que la puce sait faire seule : un autre programme (un jeu, une vidéo) l'occupe en ce moment. L'image s'adapte, mais rien n'en est retenu */
+  P.m=P.m?.5*(P.m+x):x; /* la vitesse de la puce, vue en course */P.pire=Math.max(P.pire*Math.pow(.5,(now-P.pireT)/90000),n0);P.pireT=now;} /* le pire coût vu sur cette carte du jeu, oublié de moitié toutes les 90 s */
+function pcDefait(now){const P=PCP,e=P.ess;P.ess=null;P.murT=now;P.murD=Math.min(1800000,P.murD*2);if(e.k!==QL.k){P.clos=true;P.reste=4;}P.pt=null;P.proc=e.proc;P.autre=e.autre;pcPose(now,e.k,e.per,'remontée défaite');} /* l'essai a raté : tout revient, et le suivant attend deux fois plus longtemps */
+function pcDescend(now,C,S,jeune,leger){ /* en retard, et la sonde a parlé */
+  const j9=PCP.J.length,m9=PCP.mT;pcDecide(now,C,S,jeune,leger);if(PCP.mT===m9&&PCP.J.length===j9)pcVu(now,'en retard',C,S);}
+function pcDecide(now,C,S,jeune,leger){
+  if(jeune&&POSTE.banc>0&&POSTE.banc<9)C.cpu=Math.min(C.cpu,2.5*POSTE.banc); /* les premières secondes d'une carte, des programmes se compilent et le travail du processeur est gonflé : pas plus de 2,5 fois ce que dit son banc */
+  const P=PCP,b=qlBornes(),V=P.V,per=CAD.on?CAD.per:0,base=pcBase(),L=pcCadences(),fin=L[L.length-1],p0=pcMpx(curDPR),n0=C.gpu/pcEffet(QL.k)/(P.c+p0),banc=POSTE.banc||0,attend=banc&&banc<7&&C.cpu>4*banc&&(jeune||S.ecart>4),haut=Math.max(attend?0:C.cpu,C.gpu),chezNous=C.gpu>base*.4&&QL.k<b.kMax; /* attend : un processeur rapide au banc qui « travaille » quatre fois son coût normal attend en fait la carte, ou un programme qui se compile */
+  if(P.ess){pcPire(now,n0,C.gpu);return pcDefait(now);}
+  if(leger){ /* UN PEU EN RETARD, longtemps (50 à 57 images/s, une image doublée de temps en temps) : seulement si c'est notre image, et jamais la cadence : le premier cran qui rend les 60, sinon 64 % */
+    if(!(C.gpu>base*.6&&C.gpu>C.cpu)||QL.k>=b.kNet)return pcRien(now);
+    const O=Math.min(8,Math.max(0,S.moy-C.gpu)),k=pcCrans(b).find(function(q){return q>QL.k&&(q>=b.kNet||C.gpu*pcPart(q,b)+O<=base*.92);});pcPire(now,n0,C.gpu);P.O=O;P.pt={p:p0,g:C.gpu,k:QL.k,O:O,per:0,med:S.med};return pcPose(now,k,0,'carte '+C.gpu.toFixed(0)+'+'+O.toFixed(0)+' ms, un peu en retard');}
+  const page=pcModeste()&&!per&&!jeune&&now-P.retT>2500&&C.gpu>base*.6&&C.gpu>C.cpu&&S.moy-C.gpu<8; /* LA PAGE : en retard depuis 2,5 s, notre image tient tout juste, et le peu qui manque est ce que la carte met à composer la page, que notre chronomètre ne compte pas (MESURÉ, FirePro W4100 : 4 à 5 ms). C'est la carte, pas un autre programme : moins de pixels, tout de suite, et c'est retenu */
+  if(haut<=base*.93&&!page&&!(per>=fin-.5&&chezNous)){ /* CE N'EST PAS NOUS */
+    if(!per&&S.ecart<1.5&&S.med>base*1.08){P.bride=S.med;P.rienT=now;if(P.pt&&P.pt.per===0&&P.pt.k<QL.k&&S.med>.93*P.pt.med)pcPose(now,P.pt.k,0,'écran à '+Math.round(1000/S.med)+' Hz');return;} /* l'écran ; les pixels qu'on venait de lui retirer reviennent */
+    if(per>=fin-.5)return pcRien(now);
+    const net=S.med>1.5*base&&!!(POSTE.vit||POSTE.r<3),des=Math.max(P.retT,P.cT+(P.pt||net?2000:3500))+((P.pt&&S.tard>.3&&S.moy<3*base)||net?1500:5000);if(now<des){P.rienT=now;P.rienD=Math.max(500,Math.min(des-now-300,QLT.ok===false?2500:1200));return;} /* un poste déjà corrigé dont un tiers des images traîne un peu : une carte partagée, on n'attend guère ; une puce qu'on sait modeste et la moitié des images une fois et demie trop longues (net) : non plus ; un poste qui allait bien, ou quelques images très longues (des programmes qui se compilent) : ça passe */
+    const p=L.find(function(q){return q>per+.5&&q>=S.moy*.97;})||fin,O=Math.max(0,S.moy-C.gpu); /* la cadence seule : les pixels ne bougent pas pour un gêneur */
+    if(!per)P.v60=C.gpu<=base*.85?1:2;P.autre=true;P.O=O;P.pt=null;return pcPose(now,QL.k,p,'autre programme');}
+  if(C.cpu>=12&&!attend&&(C.cpu>1.15*C.gpu||(banc>=9&&C.cpu>.8*C.gpu))&&!(per>=fin-.5&&C.gpu>fin*.45&&QL.k<b.kBas)){ /* LE PROCESSEUR (sauf à la cadence la plus lente si la carte pèse aussi) */
+    if(jeune&&banc<9)return pcRien(now); /* des programmes se compilent peut-être encore */
+    P.proc=true;const p=per>=fin-.5?0:L.find(function(q){return q>per+.5&&C.cpu<=q*.86;})||fin;if(!p)return pcBout(now);
+    P.O=0;let k=QL.k;for(const q of pcCrans(b))if(q<k&&pcPrevoit(C.gpu,q,b)<=p*.72){k=q;break;}return pcPose(now,k,p,'processeur '+C.cpu.toFixed(0)+' ms');}
+  pcPire(now,n0,C.gpu);const partage=haut<=base*.93,O=partage?S.moy-C.gpu:Math.max(0,S.moy-Math.max(base,V*Math.ceil(haut/V-.05))); /* LA CARTE : son coût, et ce que les autres lui prennent (l'intervalle au-delà de ce que ce coût explique) */
+  if(P.pt&&p0<P.pt.p*.9){const q=C.gpu/pcEffet(QL.k)*pcEffet(P.pt.k)/Math.max(.1,P.pt.g);P.c=q<.97?Math.max(.1,Math.min(2,(P.pt.p*q-p0)/(1-q))):2;P.fixe=P.pt.O>3&&O>.8*P.pt.O;}if(partage&&!page)P.autre=P.fixe=true; /* deux points : la pente vraie de cette carte ; et si les autres n'ont rien rendu, ils ne rendront rien */
+  if(QL.k>=b.kMax&&per>=fin-.5)return pcBout(now);
+  if(now-P.cT<6000&&per>=fin-.5&&O>.8*C.gpu&&C.gpu<base*.85)return pcRien(now); /* les premières secondes, notre image tient dans la cadence et le reste vient d'ailleurs (des programmes qui se compilent) : ça passe */
+  if(!per&&POSTE.ref&&C.gpu>2.2*POSTE.ref*pcPoids(P.carte)*(.6+p0)*pcEffet(QL.k)){const p=L.find(function(q){return C.gpu<=q*.92;})||(C.gpu<=fin*1.2?fin:0);if(p){P.v60=1;P.autre=true;P.O=0;P.pt=null;return pcPose(now,QL.k,p,'autre programme ('+C.gpu.toFixed(0)+' ms)');}} /* deux fois ce que cette puce met toute seule : un autre programme l'occupe (sous Windows son travail entre dans notre chronomètre). Lui céder des pixels ne rendrait presque rien : la cadence d'abord, les pixels seulement si le retard continue */
+  P.O=0;const z=O>=1&&!per?pcChoisit(C,S,per,b):null;P.O=O;const c=pcChoisit(C,S,per,b);if(!per){P.page=page?O:0;P.v60=z&&!z.per&&c.per?z.k>QL.k?2:1:0;if(P.v60&&c.k<QL.k)c.k=QL.k;} /* v60 : sans ce que les autres ont pris, la carte tenait 60 (1 : avec ces pixels ; 2 : avec moins) : on y reviendra, donc les pixels ne remontent pas entre-temps */
+  P.pt={p:p0,g:C.gpu,k:QL.k,O:O,per:per,med:S.med};pcPose(now,c.k,c.per,'carte '+C.gpu.toFixed(0)+(O>=1?'+'+O.toFixed(0):'')+' ms');}
+function pcMonte(now,C){ /* à l'heure depuis longtemps, et la sonde a parlé : une cadence plus rapide sans perdre un pixel, ou une image nettement plus belle (deux crans, ou l'entière) */
+  const P=PCP,b=qlBornes(),K=pcCrans(b),per=CAD.on?CAD.per:0,n0=C.gpu/pcEffet(QL.k)/(P.c+pcMpx(curDPR));P.O=per?P.O*.5:Math.max(P.O*.5,Math.min(P.O,5)); /* ce que les autres prennent s'oublie de moitié ; à 60, sauf les 5 premières ms : la page elle-même */pcPire(now,n0,C.gpu);const pire=C.gpu*P.pire/Math.max(.01,n0);
+  for(const p of per?[0].concat(pcCadences().filter(function(q){return q<per-.5;}),[per]):[0]){const T=p||Math.max(1000/60,P.bride);if(C.cpu>T*.7||(P.autre&&p===per&&!P.mont))continue; /* tant qu'un autre programme gêne, la cadence s'essaie d'abord ; s'il est toujours là, les pixels que cette cadence laisse */
+    const v=!p&&per&&P.v60,tient=function(q){if(q>b.kNet||(v&&q>QL.k+(P.v60<2?0:P.mont?1:9))||(q<QL.k&&now-P.cT<20000&&POSTE.ref*pcPoids(P.carte)*(.6+pcMpx(Math.min(qlDpr(q,b),devicePixelRatio)))*pcEffet(q)>T*.9))return false; /* les 20 premières secondes d'une carte du jeu, le départ de la route est souvent plus léger que la suite (Jade) : plus de pixels seulement si la vitesse de la puce le prévoit aussi */if(v&&q===QL.k&&C.gpu+Math.min(5,P.page)<=T*.85)return true;const g=v?C.gpu*pcPart(q,b)+Math.min(5,P.page):pcPrevoit(C.gpu,q,b,true),h=v?pire*pcPart(q,b)+Math.min(5,P.page):pcPrevoit(pire,q,b,true);return g<=T*(h<=T*.95?(v?.85:.77):v?.7:.6);},k=p<per-.5&&tient(QL.k)?QL.k:K.find(tient); /* une cadence s'essaie avec les pixels du moment, s'ils tiennent : ratée, rien ne se voit */
+    if(k!=null&&!(P.clos&&k!==QL.k)&&(p<per-.5?k<=QL.k||v:k<=QL.k-2||(k<QL.k&&k<=QL.N_EFF))){P.ess={k:QL.k,per:per,t:now,proc:P.proc,autre:P.autre};P.mont++;P.pt=null;P.proc=P.autre=false;return pcPose(now,k,p,'marge ('+C.gpu.toFixed(0)+' ms)');}}
+  P.sD=P.v60&&QLT.ok?5000:Math.min(64000,P.sD*2);}
+function pcRetient(){const P=PCP;if(!posteJugeable()||!P.carte||P.autre)return; /* l'état posé, pour cette carte du jeu */
+  const e=[QL.k>QL.N_EFF&&!POSTE.fixe?+pcMpx(curDPR).toFixed(2):0,CAD.on?+CAD.per.toFixed(1):0,Math.min(QL.k,5),+P.pire.toFixed(1)],a=P.E[P.carte];if(P.reste)e.push(P.reste); /* une remontée qui a raté ne se retente pas avant quatre courses */
+  if(a?a[0]===e[0]&&a[1]===e[1]&&a[2]===e[2]&&(a[4]|0)===(e[4]|0)&&Math.abs(a[3]-e[3])<=.25*Math.max(e[3],a[3]):!(e[0]||e[1]||e[2]||POSTE.k0||POSTE.vit))return; /* rien de neuf ; et un poste qui tient tout n'écrit rien */
+  P.E[P.carte]=e;posteEcrit(Object.assign({mr:POSTE.r,cartes:P.E},P.m&&P.sondes?{vit:+P.m.toFixed(2)}:{}));}
+function pcPilote(now){ /* appelé par posteJuge, à chaque image calculée */
+  const P=PCP,d=now-P.vu,w=performance.now()-QLR.t0;P.vu=now;
+  if(!(started&&running&&!gameOver&&!garageOn)){if(P.crs){P.crs=false;if(P.okT?now-P.mT>4000:P.J.length&&now-P.t0>10000)pcRetient();if(now-P.t0>20000&&posteJugeable()){const n=P.autre?Math.min(9,P.au.n+1):0;if(n!==P.au.n){P.au={n:n,per:n&&CAD.on?+CAD.per.toFixed(1):0};posteEcrit({au:P.au});}}P.perF=CAD.on&&P.proc?CAD.per:0;if(CAD.on&&!CAD.force)cadPose(false,now);CAD.per=1000/30;}return;}
+  const libre=pcActif()&&!RESPIN&&!QL.force&&!CAD.force;
+  if(!P.crs){P.crs=true;P.t0=now;P.J.length=P.Q.length=0;if(libre)pcCarte(now,true);return;}
+  if(!libre||paused||document.hidden||VHD.on){P.n=0;P.retT=P.okT=P.arm=0;return;}
+  if(pcCle()!==P.carte){pcCarte(now,false);return;}
+  P.d=d;if(!(d>0&&d<(POSTE.logiciel?2500:700))/* une image par seconde, toutes les secondes : le navigateur freine la page (fenêtre recouverte ou en arrière-plan, sans toujours le dire). VU le 25/12/2026 : la carte y « mettait » 999 ms, l'image tombait à 50 % et le régime baissait pour la visite suivante. Ce rythme ne juge personne */||now<P.sauf||now-(loop._rebuildT||0)<900){P.n=0;P.retT=P.okT=P.arm=0;return;}
+  P.I[P.i]=d;P.W[P.i]=w;P.T[P.i]=now;P.i=(P.i+1)%160;if(P.n<160)P.n++;
+  if(now-P.t<250)return;P.t=now;const jeune=now-P.cT<4000,S=pcLit(now,jeune),base=pcBase();if(!S)return;
+  const tard=S.moy>base*(CAD.on?1.2:1.12)||S.tard>(jeune?.35:CAD.on?.15:.2)||(CAD.on&&S.ecart>3&&S.moy>base*1.08);
+  if(!(pcModeste()&&!CAD.on&&!jeune&&S.tard>.06&&S.moy>base*1.02))P.legT=0;else if(!P.legT)P.legT=now;
+  if(tard||(P.legT&&now-P.legT>6000)){ /* EN RETARD (calé : des intervalles RÉGULIERS un peu plus longs que prévu, 36 ms pour 33, sont le pas vrai de l'écran, pas un retard) */
+    if(P.ess&&P.ess.k===QL.k&&now-P.mT<4000&&S.n>=10&&(S.tard>.3||S.med>1.3*base))return pcDefait(now); /* 60 s'essayait sans toucher aux pixels : une demi-seconde suffit à voir que non */
+    if(P.okT&&!P.retT)P.arm=0;P.okT=0;if(!P.retT)P.retT=tard?now:P.legT;
+    if(!P.arm){if(now-P.rienT>P.rienD)pcSonde(now);return;}
+    if(now-P.retT<600||(QLR.vraiT<=P.arm&&now-P.arm<2500))return;
+    const C=pcCout(P.arm,S);P.arm=0;P.C=C;pcDescend(now,C,S,jeune,!tard);return;}
+  if(!P.okT)P.okT=now;if(P.retT){if(now-P.okT<1000)return;P.arm=P.retT=0;P.bout=false;P.rienD=1000;} /* À L'HEURE, et depuis plus d'une seconde (un poste à la limite passe sans cesse d'un côté à l'autre) */
+  if(P.bride&&!CAD.on&&S.med<P.bride*.8)P.bride=0; /* l'écran n'est plus bridé */
+  if(P.ess&&now-P.ess.t>20000)P.ess=null;
+  if(now-P.mT>=8000&&now-P.okT>=6000)pcRetient();
+  const calme=P.v60?8000*Math.max(1,P.au.n):P.autre?12000*Math.max(1,P.au.n):P.proc||P.O>.25*(P.C?P.C.gpu:0)?20000:P.neuve?3000:8000;
+  if((!CAD.on&&QL.k<=PAL.b('qlMin',0))||(P.clos&&!CAD.on)||P.mont>=3||POSTE.logiciel||now-P.murT<P.murD||now-P.mT<calme||now-P.okT<Math.min(6000,calme-500)||(!CAD.on&&S.moy>base*1.05&&S.tard>.03))return; /* quelques images en retard, pas assez pour descendre : pas de marge, quoi que dise le chronomètre */
+  if(!P.arm){if(now-P.sT>(QLT.ok===false?Math.max(30000,P.sD):P.sD)){P.sT=now;pcSonde(now);}return;}
+  if(QLR.vraiT>P.arm){const C=pcCout(P.arm,S);P.arm=0;P.C=C;P.neuve=false;pcMonte(now,C);}else if(now-P.arm>3000)P.arm=0;}
 window.dbgPoste=function(x){ if(x==='oubli'){try{localStorage.removeItem('cashcarPoste');}catch(e){}return 'oublié : la prochaine visite reclasse ce poste';}
   return {r:POSTE.r,nom:['MINIMUM','LÉGER','ALLÉGÉ','MAX'][POSTE.r],src:POSTE.src,auto:POSTE.auto,palier:PAL.n,allege:ALLEGE,puce:String(POSTE.puce).slice(0,70),logiciel:POSTE.logiciel,faible:POSTE.faible,
-    coeurs:POSTE.coeurs,mem:POSTE.mem,banc:POSTE.banc,k0:POSTE.k0,juge:{sec:PJ.sec,mal:PJ.mal,bien:PJ.bien,cale:PJ.cad,cran:PJ.sec?+(PJ.kS/PJ.sec).toFixed(1):0,change:PJ.fait,averti:PJ.averti,pq:PJ.pq},appris:posteLit()};}; /* (banc) */
+    coeurs:POSTE.coeurs,mem:POSTE.mem,banc:POSTE.banc,k0:POSTE.k0,juge:{sec:PJ.sec,mal:PJ.mal,bien:PJ.bien,cale:PJ.cad,cran:PJ.sec?+(PJ.kS/PJ.sec).toFixed(1):0,change:PJ.fait,averti:PJ.averti,pq:PJ.pq},carte:POSTE.carte,mpx0:POSTE.mpx0,pilote:{on:pcActif(),carte:PCP.carte,ecran:+PCP.V.toFixed(1),bride:+PCP.bride.toFixed(1),cale:CAD.on?+CAD.per.toFixed(1):0,c:+PCP.c.toFixed(2),O:+PCP.O.toFixed(1),pire:+PCP.pire.toFixed(1),vu:PCP.C?[+PCP.C.cpu.toFixed(1),+PCP.C.gpu.toFixed(1)]:null,vit:+PCP.m.toFixed(2),sondes:PCP.sondes,remontees:PCP.mont,bout:PCP.bout,proc:PCP.proc,journal:PCP.J.slice(),sansAgir:PCP.Q.slice()},appris:posteLit()};}; /* (banc) */
 /* ===== LE GOUVERNEUR THERMIQUE — MOB_G (2026-10-25, passe perf mobile : « 30 i/s stables si chaud » — Sacha ; mesure du 25/10 sur l'iPhone 13 Pro, dans l'app, jeu v897) =====
    MESURÉ : cinq courses de 75 s de suite (nuages niv. 1, puis niv. 2 à 9 en 25 s, tenue en ville niv. 9, pilote automatique) : 56,8 / 57,7 / 51,2 / 49,4 / 37,9 i/s
    (niveau 9 : 56,0 / 56,6 / 43,4 / 52,4 / 33,4), images > 25 ms : 52 / 38 / 262 / 109 / 425, sonde CPU 4 → 3, 4 → 3, 5 → 7, 4 → 5, 8 → 9. Le capteur de batterie ne gagne
