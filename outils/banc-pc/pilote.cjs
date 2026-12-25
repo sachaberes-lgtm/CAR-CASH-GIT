@@ -109,13 +109,14 @@ function joue(M, graine) {
       const ts = vs * V, enMenu = ts < menu; if (H.t < ts) H.t = ts; echeances();
       if (!enMenu && !finC) { finC = ts + dur; C.t0 = ts; J.course(true); der = 0; }
       const tc = (ts - C.t0) / 1000; if (!enMenu && M.portail) for (const p of M.portail) if (tc >= p[0] && J.LVL.cur.id !== p[1] && !(p[2] && tc >= p[2])) { J.LVL.cur = { id: p[1] }; J.loop._rebuildT = ts; H.gene += 120; }
+      const frein = !enMenu && M.frein && tc > M.frein[0] && tc < M.frein[1];
       if (!enMenu && M.cache) J.document.hidden = tc > M.cache[0] && tc < M.cache[1];
       if (finC && ts >= finC) break;
       const g = !enMenu && M.gene ? M.gene(tc, r) || {} : {}, debut = H.t;
-      const fait = J.document.hidden ? false : J.image(ts, function () {
+      const fait = J.document.hidden || (frein && vs % Math.round(1000 / V)) ? false : J.image(ts, function () {
         const poids = enMenu ? .3 : (M.poids || {})[J.LVL.cur.id] || 1, effets = J.QL.k >= J.qlBornes().kMax ? .86 * (J.LISSE.coupe ? .88 : 1) : (J.QL.k >= 5 ? .93 : 1 - .014 * J.QL.k) * (J.LISSE.coupe ? .88 : 1);
         const cpu = (M.cpu || 4) * (enMenu ? .7 : 1) * (g.cpuX || 1) * (.93 + .14 * r()) + (g.cpu || 0) + H.gene, gpu = ((M.gpu ? (M.gpu.c + J.mpx()) * M.gpu.g : 3) * effets * poids * (g.gpuX || 1)) * (.96 + .08 * r()) + (g.gpu || 0); H.gene = 0;
-        const dans = M.dansChrono ? (g.autre || 0) : 0, g0 = Math.max(debut + cpu * .35, gFin); gFin = Math.max(g0 + gpu, debut + cpu + .5) + (g.autre || 0); gFins.push(gFin); gFins.shift(); H.t = debut + cpu; H.coutG = gpu + dans; /* dansChrono : une puce dont le chronomètre compte aussi ce que les autres lui prennent */
+        const dans = M.dansChrono ? (g.autre || 0) : 0, g0 = Math.max(debut + cpu * .35, gFin); gFin = Math.max(g0 + gpu, debut + cpu + .5) + (g.autre || 0); gFins.push(gFin); gFins.shift(); H.t = debut + cpu; H.coutG = frein ? 999 : gpu + dans; /* dansChrono : une puce dont le chronomètre compte aussi ce que les autres lui prennent */
       });
       if (fait) { if (H.aFinir) { H.aFinir.fin = Math.max(gFin, H.t) + V; H.aFinir.ms = gFin - Math.max(debut, gFins[0]) > H.coutG ? H.coutG * (1 + .1 * r()) : H.coutG; H.aFinir = null; } if (H.barriere) { H.barriere.fin = gFin + 4; H.barriere = null; }
         if (!enMenu) { if (der) C.im.push([tc, ts - der]); der = ts; const e = J.QL.k + '|' + J.dpr().toFixed(3) + '|' + (J.CAD.on ? Math.round(J.CAD.per * 10) / 10 : 0); if (e !== etat) { if (etat || e !== '0|' + J.dpr().toFixed(3) + '|0') C.ch.push([+tc.toFixed(1), J.QL.k, +J.dpr().toFixed(2), J.CAD.on ? +J.CAD.per.toFixed(1) : 0]); etat = e; } } }
@@ -160,6 +161,8 @@ const MACHINES = [
   ['PC moyen (20 ms), écran bridé à 30 Hz', { cpu: 5, gpu: { g: 7.5, c: .6 }, hz: 30, duree: 90 }, (B, R) => B.ch <= 2 && R.J.QL.k === 0 && !R.J.CAD.on],
   ['PC rapide, écran à 50 Hz', { cpu: 5, gpu: { g: 4, c: .8 }, hz: 50, duree: 60 }, INTACT],
   ['PC rapide, l\'onglet caché 20 s', { cpu: 4, gpu: { g: 2, c: .8 }, duree: 60, cache: [20, 40] }, INTACT],
+  ['PC rapide, la fenêtre recouverte 30 s : une image par seconde, sans que la page le sache', { cpu: 4, gpu: { g: 2, c: .8 }, duree: 90, frein: [20, 50] }, INTACT], /* VU le 25/12 dans un navigateur : « carte 999 ms », cran 11, régime baissé pour la visite suivante */
+  ['carte modeste, la fenêtre recouverte 40 s', { cpu: 5, m: 9.6, gpu: { g: 9.6, c: .55 }, duree: 120, frein: [30, 70] }, (B, R) => B.ch <= 4 && B.vvR <= 1 && B.ipsFin >= 55 && !(R.courses[0].poste && R.courses[0].poste.de != null)],
   ['carte lente (25 ms)', { cpu: 5, gpu: { g: 9.6, c: .55 }, duree: 120 }, B => B.jouable <= 3 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 55],
   ['carte lente (25 ms), une seule image en vol', { cpu: 5, gpu: { g: 9.6, c: .55 }, duree: 120, file: 1 }, B => B.jouable <= 3 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 55],
   ['carte lente (25 ms), 144 Hz', { cpu: 5, gpu: { g: 9.6, c: .55 }, hz: 144, duree: 120 }, B => B.jouable <= 3 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 47],

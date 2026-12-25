@@ -102460,7 +102460,7 @@ function posteJuge(now){ /* appelé par cadFin à chaque image ; ne travaille qu
   if(now-PJ.t<1000)return;PJ.t=now;
   const enCourse=started&&running&&!gameOver&&!garageOn;
   if(!enCourse){if(PJ.crs){PJ.crs=false;posteFin();}return;}
-  if(paused)return;
+  if(paused||(PCP.on&&PCP.d>700&&!POSTE.logiciel))return; /* (2026-12-25) la page freinée par le navigateur à une image par seconde : voir pcPilote */
   if(!PJ.crs){PJ.crs=true;PJ.t0=now;PJ.sec=PJ.mal=PJ.bien=PJ.cad=PJ.kS=PJ.gT=0;PJ.averti=false;}
   if(!CAD.calme||now-PJ.t0<15000)return; /* les 15 premières secondes ne comptent pas : après un changement de régime, les programmes de la carte graphique se recompilent (des à-coups qui ne disent rien du poste) */
   const b=qlBornes(),pc9=pcActif();PJ.sec++;PJ.kS+=QL.k;if(CAD.on&&(!pc9||PCP.proc))PJ.cad++; /* (2026-12-24) sous le pilote : 30 régulières parce que la CARTE bute ne condamnent pas le régime, un contenu plus léger ne rendrait pas 60 ; parce que le PROCESSEUR bute, si */
@@ -102491,7 +102491,7 @@ function posteJuge(now){ /* appelé par cadFin à chaque image ; ne travaille qu
    IMAGE = HAUTE : le pilote dort (jamais baissé). `?sans=detectpc` = l'échelle et la cadence d'avant. `dbgPoste().pilote` : l'état et le journal. Banc sans navigateur : outils/banc-pc/pilote.cjs. */
 const PCP={on:POSTE_NEUF&&POSTE.auto,I:new Float32Array(160),W:new Float32Array(160),T:new Float64Array(160),L:new Float32Array(160),M:new Float32Array(160),i:0,n:0, /* l'anneau des images : intervalle, travail, instant */
   vu:0,t:0,sauf:0,crs:false,t0:0,cT:0,V:1000/60,bride:0,retT:0,okT:0,mT:0,arm:0,sT:0,sD:8000,rienT:-1e9,rienD:1000, /* la carte du jeu a commencé ; l'écran, sa bride ; en retard / à l'heure depuis ; dernier changement ; sonde en route ; sonde de marge ; sonde sans remède */
-  c:.6,fixe:false,O:0,pt:null,pire:0,pireT:0,ess:null,mont:0,clos:false,reste:0,legT:0,page:0,proc:false,autre:false,v60:0,bout:false,neuve:false,murT:-1e9,murD:30000,carte:null,vues:0,perF:0,
+  c:.6,fixe:false,O:0,pt:null,pire:0,pireT:0,ess:null,mont:0,clos:false,reste:0,d:0,legT:0,page:0,proc:false,autre:false,v60:0,bout:false,neuve:false,murT:-1e9,murD:30000,carte:null,vues:0,perF:0,
   m:POSTE.vit||0, /* la vitesse de la puce : ms par (0,6 + Mpx) de la carte des nuages au MAX ; 0 = inconnue (carte forte, jamais mesurée) */sondes:0,C:null,
   au:(function(){const a=POSTE.appris;return a&&a.au&&a.au.n?a.au:{n:0,per:0};})(), /* des courses d'affilée finies calées par un autre programme : à partir de deux, la suivante part calée */
   E:(function(){const a=POSTE.appris;return a&&a.mr===POSTE.r&&a.cartes&&typeof a.cartes==='object'?Object.assign({},a.cartes):{};})(),J:[],Q:[]}; /* J : le journal des changements ; Q : les fois où il a regardé sans rien changer */
@@ -102596,7 +102596,7 @@ function pcPilote(now){ /* appelé par posteJuge, à chaque image calculée */
   if(!P.crs){P.crs=true;P.t0=now;P.J.length=P.Q.length=0;if(libre)pcCarte(now,true);return;}
   if(!libre||paused||document.hidden||VHD.on){P.n=0;P.retT=P.okT=P.arm=0;return;}
   if(pcCle()!==P.carte){pcCarte(now,false);return;}
-  if(!(d>0&&d<2500)||now<P.sauf||now-(loop._rebuildT||0)<900){P.n=0;P.retT=P.okT=P.arm=0;return;}
+  P.d=d;if(!(d>0&&d<(POSTE.logiciel?2500:700))/* une image par seconde, toutes les secondes : le navigateur freine la page (fenêtre recouverte ou en arrière-plan, sans toujours le dire). VU le 25/12/2026 : la carte y « mettait » 999 ms, l'image tombait à 50 % et le régime baissait pour la visite suivante. Ce rythme ne juge personne */||now<P.sauf||now-(loop._rebuildT||0)<900){P.n=0;P.retT=P.okT=P.arm=0;return;}
   P.I[P.i]=d;P.W[P.i]=w;P.T[P.i]=now;P.i=(P.i+1)%160;if(P.n<160)P.n++;
   if(now-P.t<250)return;P.t=now;const jeune=now-P.cT<4000,S=pcLit(now,jeune),base=pcBase();if(!S)return;
   const tard=S.moy>base*(CAD.on?1.2:1.12)||S.tard>(jeune?.35:CAD.on?.15:.2)||(CAD.on&&S.ecart>3&&S.moy>base*1.08);
