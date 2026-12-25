@@ -111,3 +111,16 @@ Le contrôle : la même course (graine 901, nuages de nuit), avec et sans ses 64
   première mine est passée 4 fois sans frein, 12 fois avec ; il finit quand même par mourir plus loin. Parmi les 17 bots classés, un seul (« avance »,
   classe A) freine au sol.
 - Sur les 17 bots, dix partagent le même cerveau avec une main plus ou moins rapide : les classes E à S mesurent surtout la vitesse de la main.
+
+## Le plan long de l'expert, en écran partagé (25/12/2026)
+
+À gauche le vrai jeu, à droite ce qui décide et les touches, à vitesse réelle, tirés de la même course (graine 6000296, 340 s à 436,5 s, palier 30).
+
+- **Ce n'est pas un réseau de neurones.** L'expert à main de robot (d1760aa670de) a deux petits réseaux dont tous les poids de sortie sont à zéro :
+  ils calculent, rien ne sort. Il décide avec un programme écrit à la main et 129 réglages évolués. Le panneau montre donc ce qu'il voit, les
+  manœuvres qu'il imagine et note, et ses touches ; il n'écrit jamais « neurones ».
+- `outils/decisions-expert.js` : rejoue la course sans écran avec son vrai pilote et garde ses décisions (20 par seconde). Il refuse d'écrire si une
+  seule touche diffère du rejeu. `--reseaux coupes|hasard` : la contre-épreuve.
+- `expert-panneau.js` : le panneau de droite, et le bandeau palier / compteur du haut à gauche.
+- `expert-ecran-partage/plan-essai.json` (10 s) et `plan-long.json` (96,5 s) : les plans du studio (`--labo` = casting/max-expert), en 960 × 1080.
+- `expert-ecran-partage/assembler.sh` : contrôle le film, rend le panneau et les sons du jeu (sans musique), assemble.
