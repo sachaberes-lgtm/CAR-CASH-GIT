@@ -1,14 +1,14 @@
 # NUAGES, VILLE, CRYPTO CITY, ESPACE, GROTTES, ACCUEIL : clignotement et finitions (25/12/2026, version ordinateur)
 
 Branche `claude/cartes-peaufinees-e17a91`, réunion avec le Mac comprise (`5c733868a`, v1810). Rien n'est poussé sur `main`, `sw.js` n'est pas touché.
-Toutes mes corrections sont réservées à l'ordinateur au maximum (`!ALLEGE`), sauf `grtciel` et `esproche`, qui valent aussi pour les PC modestes ; aucune ne touche le téléphone. Chacune a son interrupteur `?sans=…`.
+Toutes mes corrections sont réservées à l'ordinateur au maximum (`!ALLEGE`), sauf `grtciel`, `esproche` et `refletnet`, qui valent aussi pour les PC modestes ; aucune ne touche le téléphone. Chacune a son interrupteur `?sans=…`.
 
 **Comment c'est mesuré** : `outils/banc-clignote/qui.cjs decor`, graine 7, 1920 × 1080, poste au maximum, cinq endroits par carte. Un point « clignote » quand il monte puis redescend
-(ou l'inverse) de plus de 10 niveaux sur trois images, la caméra avançant de 0,4 m par image. En ‰ de l'écran, sans la route. Pas de durées : l'usine de bots occupe le processeur. ⚠ Tout vient de la puce Intel P530, rien de la FirePro (voir « Pas vérifié »).
+(ou l'inverse) de plus de 10 niveaux sur trois images, la caméra avançant de 0,4 m par image. En ‰ de l'écran, sans la route. Pas de durées : l'usine de bots occupe le processeur. ⚠ Ces mesures viennent de la puce Intel P530. La ville, l'espace, la grotte et les nuages ont été revus en photo sur la FirePro (voir « Regardé »).
 
-## Deuxième passe (25/12/2026, 7 h 12 à 8 h 45)
+## Deuxième passe (25/12/2026, 7 h 12 à 9 h 00)
 
-Partie de `ca7a163b3` (v1812). Ordinateur seulement, un interrupteur par correction, `sw.js` intact. Photos à 1920 × 1080, graine 7.
+Partie de `ca7a163b3` (v1812) ; les reflets de la ville, ajoutés à 8 h 50, partent de `7982a63da` (v1813). Ordinateur seulement, un interrupteur par correction, `sw.js` intact. Photos à 1920 × 1080, graine 7.
 
 ![Grotte du soir : avant à gauche, après à droite](finale-autres-cartes/passe2-grottes.jpg)
 - **Grottes : plus de découpes sombres au bout des tunnels** (`grtciel`). Ce n'étaient pas des rochers : au-delà de la brume, un tronçon n'est plus dessiné, et l'on voyait derrière lui le dôme du ciel, plus sombre que la brume
@@ -27,6 +27,10 @@ Partie de `ca7a163b3` (v1812). Ordinateur seulement, un interrupteur par correct
 ![Nuages : avant à gauche, après à droite](finale-autres-cartes/passe2-nuages.jpg)
 - **Les nuages naissent de la couleur du ciel** (`nufondu`) au lieu d'une trame de points, pendant les 2,4 s de chaque départ.
 
+![Route mouillée, même endroit : avant à gauche, après à droite](finale-autres-cartes/passe2-reflet.jpg)
+- **Ville : les reflets des néons n'ont plus de bord net sur la route mouillée** (`refletnet`, dans `code/rendu/bitume-beton.js`). Chaque colonne de lumière finit maintenant à zéro au bord de sa case, et le tour complet compte un nombre entier de cases.
+  Coût sur la FirePro, les deux formules alternées dans la même page : **−0,12 ms** sous la pluie et **−0,07 ms** de nuit (40 paires chacune), donc rien. Le téléphone garde son programme, au caractère près.
+
 **Mesuré** (décor qui clignote, ‰ de l'écran) :
 
 | Endroit (1920 × 1080, maximum) | Avant | Après |
@@ -35,19 +39,20 @@ Partie de `ca7a163b3` (v1812). Ordinateur seulement, un interrupteur par correct
 | Grotte du soir, s 900 (des pièces tournent devant la caméra, la roche est toute proche) | 4,11 | 3,83 |
 | Saturne, s 300 et s 2400 | 0,05 (moyenne de la première passe) | 0,00 et 0,00 |
 | Mars, s 300 et s 1200 | 0,05 (moyenne de la première passe) | 0,00 et 0,01 |
+| Ville, nuit d'orage, s 300 et s 900 (FirePro, reflets sans puis avec la correction) | 0,06 et 0,02 | 0,06 et 0,02 |
 
 Réglage allégé (1024 × 576), après : grotte 0,00, Mars 0,01.
 Prix de la planète Mars, chronomètre de la puce Intel (planète montrée moins planète cachée, caméra braquée dessus) : **3,31 ms** (quartiles 3,22 à 3,38) contre **3,25 ms** avant (quartiles 1,35 à 4,89, PC plus chargé à ce moment).
 Dans les grottes, 85, 113 et 88 appels de dessin contre 84, 112 et 87 avant : un de plus, que je n'explique pas.
 Programmes de la carte graphique : 148 à 189 selon la carte, aucun en faute, maximum et allégé.
 **Regardé** : au maximum, la grotte (matin, midi, soir, nuit), l'espace (Terre, Mars, Saturne), les nuages au départ (midi, soir, orage) ; en allégé, la grotte et les nuages du soir, la ville la nuit, Mars. Le passage grotte puis nuages rend bien son ciel au jeu.
+Sur la FirePro, avec la v1813 : au maximum, la ville sous la pluie et de nuit (en roulant et à l'arrêt), Mars, Saturne, la grotte et les nuages du soir ; en allégé, la ville sous la pluie seulement. Aucun programme en faute.
 
 **Pas vérifié** :
-- Les images par seconde en vraie course : le PC était trop chargé. Seul le prix de Mars et du globe est mesuré.
+- Les images par seconde en vraie course : le PC était trop chargé. Seuls les prix de Mars, du globe et des reflets sont mesurés.
 - La grotte de glace avec le nouveau dôme.
 - Un vrai téléphone. Les programmes qu'il reçoit ont été comparés par le texte : identiques, sauf des constantes éteintes.
-- **La FirePro de ce PC**, et toute autre carte graphique. Mon banc n'avait pas de réglage de carte : d'après la note partagée `DEUX-CARTES-GRAPHIQUES.md`, lue après coup, il est parti sur la puce Intel P530.
-  Toutes mes images et mes mesures, première passe comprise, viennent donc de là. Les deux cartes n'arrondissent pas pareil : à regarder une fois sur la FirePro.
+- D'autres cartes graphiques que les deux de ce PC. Et sur la FirePro, les durées : seul le coût des reflets y est mesuré, tout le reste vient de la puce Intel P530.
 - Firefox.
 
 **Resté comme avant** : en allégé, les nuages naissent encore en trame de points (leur fondu a besoin d'une passe que ce réglage n'a pas), et Mars et Saturne gardent leur ancienne peinture.
@@ -122,10 +127,7 @@ Nuages `nuloin`, `nucouture`, `nupeaufond`, `nubordnet`, `nucreux` et le halo `h
 4. Terre peinte sur 1024 × 512 seulement (choix de Sacha : la Terre d'avant). Le bord anguleux des planètes est corrigé par `globerond`.
 5. `cameraPosition` vaut zéro dans les matières Lambert et Basic : corrigé en ville, pas vérifié au canyon, à Jade, aux dunes ni au glacier (note partagée `CAMERAPOSITION-LAMBERT-BASIC.md`).
 
-6. **Ville sous la pluie ou l'orage : les reflets des néons sont coupés net par des bords verticaux sur la route mouillée** (`code/rendu/bitume-beton.js`, pas mon fichier).
-   Le remède est prêt et vu au navigateur, au maximum : quatre constantes. Il est dans le dossier de notes partagé, `REFLET-MOUILLE-COUPE.md` et `reflet-mouille.cjs`. Pas essayé en allégé.
-
-   ![Reflets : corrigés à gauche, jeu actuel à droite (un autre endroit, en allégé)](finale-autres-cartes/passe2-reflet.jpg)
+6. **Corrigé par `refletnet`** (deuxième passe). Ville sous la pluie ou l'orage : les reflets des néons étaient coupés net par des bords verticaux sur la route mouillée.
 
 ## Pas vérifié (première passe)
 - Les traînées du lissage temporel à pleine vitesse : aucune vue sur les photos, mais la caméra n'y avançait que de 0,4 m par image.
