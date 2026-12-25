@@ -1,2 +1,2 @@
-S.jour=async(nom,o)=>{const r=[];await S.charge({c:o.c,m:o.m||'matin',g:o.g||7,car:o.car||97,l:o.l||'fr',q:'fps=0'});await S.js("dbgAuto(1,0,{nit:1,vol:1});return 1");await S.pas(o.avant||200,16,1);
+S.jour=async(nom,o)=>{const r=[];await S.charge({c:o.c,m:o.m||'matin',g:o.g||7,car:o.car||97,l:o.l||'fr',q:'fps=0'+(o.q||'')});await S.js("dbgAuto(1,0,{nit:1,vol:1});return 1");await S.pas(o.avant||200,16,1);
  for(let k=0;k<o.n;k++){await S.pas(o.k-4,16,1);await S.pas(4,16,3);const e=JSON.parse(await S.etat());if(e.go){r.push('mort '+k);break;}await S.cap('r/'+nom+'-'+String(k).padStart(2,'0'),95);r.push(k+':'+e.s+' '+e.mode+' '+e.vA+' n'+(e.on?1:0));}return r.join(' | ');};

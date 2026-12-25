@@ -47,7 +47,7 @@ et veut du texte sur une ou deux images seulement. Les premiers du classement «
 | 2 8 PILOTES 1 SURVIVANT | un serveur de salles local (`PORT=8897 JOURNAL=0 node serveur-multi/serveur.cjs`), `base menu hook surv prises pas`, puis `S.surv('fr',15,'nuages',{classe:'A'})` et `S.pasapas('g',24,560,9)` ; le titre : `compose.py --haut .170 --max 16 --voile .1` |
 | 3 PLUS DE 40 VOITURES | l'affiche de `scenes/`, inchangée |
 | 4 le garage, LE MASTODONTE | `base menu acga gb`, `S.gb('fr')` |
-| 5 la ville de nuit | `S.jour('vil',{c:'ville',m:'nuit',g:7,n:18,k:26,avant:260})`, vue 13 (rien à traduire : la même en anglais) |
+| 5 la ville de nuit, ciel violet | FR : `S.jour('vilV',{c:'ville',m:'nuit',g:7,n:3,k:13,avant:598,q:'&teinte=violet'})`, vue 01 ; EN : la même avec `l:'en'` (les panneaux du décor sont traduits : « VITE VITE » / « QUICK QUICK ») |
 | 6 la boutique, LE FLAMANT | `base menu acga tourne bnat`, `S.bnat('fr',2.42)` |
 | 7 l'accueil, LA SYMPHONIE | `base menu acc` |
 
