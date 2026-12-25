@@ -28,7 +28,7 @@ Runner arcade 3D dans le ciel
 <!-- /sous-titre-fr -->
 
 <!-- promo-fr -->
-Une route dans le ciel, une seule vie. Fonce, drifte, lâche la NITRO et amasse une fortune avant la chute. Se joue même hors ligne.
+Une route dans le ciel, une seule vie. Fonce, drifte, lâche la NITRO, amasse une fortune… ou affronte 7 pilotes en ligne : le dernier en vie gagne.
 <!-- /promo-fr -->
 
 <!-- description-fr -->
@@ -44,30 +44,35 @@ DEUX POUCES, C'EST TOUT
 LE CIEL CHANGE À CHAQUE PARTIE
 • Mer de nuages, ville de nuit, orage, orbite au-dessus de la Terre, pics de jade…
 • Chaque départ tire une carte et une météo ; chaque portail t'emmène ailleurs.
-• La musique suit le monde que tu traverses.
+• Un morceau tiré à chaque course, qui monte avec ton moteur.
 
 DU STYLE, PAS SEULEMENT DE LA VITESSE
 • Drift, rase-bord, figures en vol : le style remplit ta jauge et multiplie tes gains.
-• Enchaîne sans faute et déclenche la FRÉNÉSIE.
+• Jauge pleine, pose une figure : la FRÉNÉSIE démarre.
+
+SURVIVANT, LE MODE EN LIGNE
+• Jusqu'à 8 pilotes sur la même route : le dernier en vie gagne.
+• Les places vides sont prises par des pilotes de l'ordinateur.
+• Monte de classe en classe pour gagner six voitures.
 
 UN GARAGE À REMPLIR
 • Plus de 40 voitures, de l'épave aux légendes.
-• Plus de 80 peintures, des ailes et des traînées à essayer en 3D sur ta voiture.
-• Presque tout se gagne en jouant, avec l'argent ramassé en course.
+• Plus de 80 peintures, et des ailes, à essayer en 3D sur ta voiture.
+• La plupart se gagnent en jouant : argent ramassé en course, missions et défis.
 
 MISSIONS ET MONDES
 • Des missions à remplir pour débloquer des voitures.
 • Des mondes qui s'enchaînent : nuages, ville au néon, pics de jade, orbite, profondeurs, canyon…
 
 JOUE PARTOUT
-• Se joue même hors ligne : dans le métro, en avion, partout.
+• En solo, se joue même hors ligne : dans le métro, en avion, partout.
 • Gratuit, avec des pubs : une vidéo que tu choisis de regarder pour CONTINUER ou doubler ton gain, et de temps en temps une pub entre deux courses.
 • Aucun compte. Des voitures et des peintures en option s'achètent une fois, pour toujours.
 • Ta sauvegarde reste sur ton iPhone.
 <!-- /description-fr -->
 
 <!-- mots-cles-fr -->
-course,arcade,voiture,ciel,nitro,drift,runner,nuages,cascade,vitesse,pixel,garage,hors ligne,3d
+course,voiture,nitro,drift,nuages,cascade,vitesse,pixel,garage,hors ligne,multijoueur,survie,saut
 <!-- /mots-cles-fr -->
 
 <!-- nouveautes-fr -->
@@ -85,7 +90,7 @@ CASH CAR
 <!-- /sous-titre-en -->
 
 <!-- promo-en -->
-A road in the sky and a single life. Speed, drift, hit the NITRO and stack up a fortune before you fall. Plays offline too.
+A road in the sky and a single life. Speed, drift, hit the NITRO, stack up a fortune… or face 7 drivers online: last one alive wins.
 <!-- /promo-en -->
 
 <!-- description-en -->
@@ -101,30 +106,35 @@ TWO THUMBS, THAT'S ALL
 THE SKY CHANGES EVERY RUN
 • Sea of clouds, city at night, thunderstorm, orbit above the Earth, jade peaks…
 • Every start draws a map and a weather; every portal takes you somewhere else.
-• The music follows the world you are crossing.
+• A track drawn for every run, building up with your engine.
 
 STYLE, NOT JUST SPEED
 • Drifts, edge grazes, mid-air tricks: style fills your gauge and multiplies your earnings.
-• Chain them without a mistake to trigger the FRENZY.
+• Fill it, land a trick, and the FRENZY starts.
+
+SURVIVOR, THE ONLINE MODE
+• Up to 8 drivers on the same road: last one alive wins.
+• Empty spots are filled with computer drivers.
+• Climb the classes to win six cars.
 
 A GARAGE TO FILL
 • More than 40 cars, from the wreck to the legends.
-• More than 80 paint jobs, wings and trails to try in 3D on your car.
-• Almost everything is earned by playing, with the cash you collect on the road.
+• More than 80 paint jobs, plus wings, to try in 3D on your car.
+• Most of it is earned by playing: cash from your runs, missions and challenges.
 
 MISSIONS AND WORLDS
 • Missions to complete to unlock cars.
 • Worlds that keep coming: clouds, neon city, jade peaks, orbit, the depths, canyon…
 
 PLAY ANYWHERE
-• Plays offline too: on the subway, on a plane, anywhere.
+• Solo plays offline too: on the subway, on a plane, anywhere.
 • Free, with ads: a video you choose to watch to CONTINUE or double your cash, and now and then an ad between two runs.
 • No account. Optional cars and paint jobs are one-time purchases, yours forever.
 • Your save stays on your iPhone.
 <!-- /description-en -->
 
 <!-- mots-cles-en -->
-racing,arcade,car,sky,nitro,drift,runner,clouds,stunt,speed,pixel,garage,offline,endless,3d
+racing,car,nitro,drift,clouds,stunt,speed,pixel,garage,offline,endless,multiplayer,survival,jump
 <!-- /mots-cles-en -->
 
 <!-- nouveautes-en -->
@@ -183,7 +193,7 @@ les musiques, les voix et les images ont été faites avec Claude (11/11 : plus 
 | Violence réaliste, contenu sexuel, nudité, grossièretés, horreur, contenu médical | Aucun |
 | Alcool, tabac, drogues | **Aucun** — vrai seulement depuis le 24/12 : la voiture du menu, tapée du doigt, crachait des bouteilles de vin, de champagne et des cigares, et une peinture disait « un verre à la main, un virage à fond ». `preparer-www.js` les ôte de l'app. Pour les remettre : `CC_VINS=1`, et répondre ici « Rare / légère » (13+) |
 | Jeux d'argent simulés, paris | **Aucun** (24/12, après le refus du 21/12) — la machine à sous FINAL SPIN n'existe plus dans le jeu, ni ses rouleaux, ni son levier, ni ses 777. À la place, LES TROIS COFFRES : une clé trouvée sur la route ouvre un coffre de voiture, sans mise, sans pari, sans achat. ⚠ À changer dans App Store Connect avant de renvoyer |
-| Concours (Contests) | ⚠ **Peu fréquent** (24/12) — Apple décrit les concours comme des épreuves où les utilisateurs se mesurent « for rankings, rewards… » : la partie classée du SURVIVANT (classes D à S) semble en être un, même sans aucun prix réel. Répondre oui est le choix prudent, et ne relève pas la note au-dessus de la violence de dessin animé d'après le tableau d'Apple. À relire dans le questionnaire au moment de remplir |
+| Concours (Contests) | ⚠ **Peu fréquent** (24/12) — Apple décrit les concours comme des épreuves où les utilisateurs se mesurent « for rankings, rewards… » : la partie classée du SURVIVANT (classes E à S) semble en être un, même sans aucun prix réel. Répondre oui est le choix prudent, et ne relève pas la note au-dessus de la violence de dessin animé d'après le tableau d'Apple. À relire dans le questionnaire au moment de remplir |
 | Boîtes à butin (Loot Boxes) | **Non** — Apple les décrit comme des objets virtuels tirés au hasard « for purchase ». Les clés de coffre ne se vendent pas et aucune pub n'en donne. La page d'Apple ne parle pas des boîtes gagnées en jouant : la note au testeur l'explique donc en clair, et les chances exactes sont affichées dans le jeu (bouton « ? ») |
 | Contenu généré par les utilisateurs | **Oui** (15/12) — le seul texte qu'un joueur montre aux autres est son **pseudo** du mode SURVIVANT (9 caractères au clavier). Filtré au jeu et au serveur, signaler et bloquer en touchant un pilote, règles acceptées avant la 1re course en ligne (règle 1.2) |
 | Navigation web libre, messagerie, discussion | Non — pas de chat : les emotes sont retirées |
@@ -199,8 +209,8 @@ CASH CAR is an arcade racing game, playable offline, with an optional online mod
 
 WHAT CHANGED SINCE THE REJECTION OF 1.1.0
 1. The slot machine (FINAL SPIN) is gone: no reels, no lever, no 777, no bet, nothing hidden or switched off. The age rating no longer declares simulated gambling.
-2. It is replaced by the SURPRISE TRUNK: a key found on the road (or given by the daily goal and the 7-day streak) opens one of three car trunks after a run. Keys are never sold and no ad gives any. There is no stake. The exact odds are shown in the game (the "?" button) and are the same for the three cars. Prizes are in-game items only.
-3. "Enter a code": this settings line only restored a player's own save. It is now called RESTORE MY SAVE and accepts only the text produced by COPY MY SAVE, one line above. The app has no code to enter: no code unlocks content and we distribute none. Items sold for real money are never restored this way, only through RESTORE PURCHASES.
+2. It is replaced by the SURPRISE TRUNK: a key found on the road (or given by the 7-day login streak, or won in a trunk) opens one of three car trunks after a run. Keys are never sold and no ad gives any. There is no stake. The exact odds are shown in the game (the "?" button) and are the same for the three cars. Prizes are in-game items only.
+3. "Enter a code": this settings line only restored a player's own save. It is now called RESTORE MY SAVE and accepts only the text produced by COPY MY SAVE, one line above. The app has no code to enter: no code unlocks content and we distribute none. Items sold for real money are never restored this way, only by Apple (at launch or with RESTORE PURCHASES).
 
 HOW TO PLAY
 Tap the logo, then PLAY. The first run is a one-minute driving school that cannot be failed. Left thumb steers, right thumb fires the NITRO. Portrait and landscape.
@@ -210,13 +220,13 @@ To reach it: finish the driving school, go back to the home screen, tap PLAY: th
 Up to 8 drivers; empty spots are filled with computer drivers (the online rules say so). The only user-generated content is the nickname (9 characters; no chat, no images). Before the first race the player accepts the rules. Nicknames are filtered in the app and on our server. Tapping a driver offers REPORT and BLOCK. Reports are reviewed within 24 hours; two reports in a race hide the name for everyone, three from different players exclude the driver for 24 hours. The padlock button reopens the rules and the blocked list. Contact: 16180contact@gmail.com.
 
 MONEY
-The € collected on the road is a fictional currency earned only by playing. It cannot be bought, sold or exchanged. Optional purchases: 9 cars and 29 paint jobs, one-time, non-consumable, handled by StoreKit at the price Apple displays, each a known item, never a random draw. RESTORE PURCHASES is on the purchase page.
+The € collected on the road is a fictional currency earned only by playing. It cannot be bought, sold or exchanged. Optional purchases: 9 cars and 29 paint jobs, one-time, non-consumable, handled by StoreKit at the price Apple displays, each a known item, never a random draw. RESTORE PURCHASES: home screen › BUY, bottom of the page.
 
 ADS (Google AdMob)
-On first launch, Google's consent form (EEA/UK), then Apple's tracking prompt (optional). Two places only: a video the player chooses to watch after a crash (CONTINUE, or x2 to double the run's cash), and now and then a full-screen ad when tapping PLAY AGAIN, never during a run. Offline, or when no video is available, a 5-second promo of one of our own cars replaces it and the reward is still given. Ad choices (EEA/UK): Settings › Help › AD CHOICES. Ads are limited to a general / parental guidance rating.
+On first launch, Google's consent form (EEA/UK), then Apple's tracking prompt (optional). Two places only: a video the player chooses to watch after a crash (CONTINUE, or x2 to double the run's cash), and now and then a full-screen ad when tapping REPLAY, never during a run. Offline, or when no video is available, a 5-second promo of one of our own cars replaces it and the reward is still given. Ad choices (EEA/UK): Settings › Help › AD CHOICES. Ads are limited to a general / parental guidance rating.
 
 NETWORK
-Ads, SURVIVOR, and an optional check for new versions of the game content (public files, no identifier sent).
+Ads, SURVIVOR, and an automatic check for new versions of the game content, applied later (public files, no identifier sent).
 
 Language: French or English, following the device; it can be changed in Settings.
 <!-- /notes-revue -->
@@ -239,9 +249,9 @@ Hello,
 
 Thank you for your review. We have made these changes in the new build:
 
-Simulated gambling: the slot machine at the end of a run has been completely removed from the app (not hidden, not disabled). It is replaced by a surprise trunk opened with a key found on the road while playing. Keys cannot be bought and are not given by ads, there is no bet or stake, the odds are displayed in the game, and prizes are in-game items only. We have updated the age rating answers accordingly.
+Simulated gambling: the slot machine at the end of a run has been completely removed from the app (not hidden, not disabled). It is replaced by a surprise trunk opened with a key found on the road while playing, or given by the 7-day login streak. Keys cannot be bought and are not given by ads, there is no bet or stake, the odds are displayed in the game, and prizes are in-game items only. We have updated the age rating answers accordingly.
 
-Guideline 2.1, codes: the "Enter a code" line in Settings was there to restore a player's own save, using the text given by "Copy my save" on the same screen. Its name was misleading. It is now called "Restore my save" and accepts nothing else. We do not distribute any code, and no code unlocks content in this build. In-app purchases are only restored through "Restore Purchases". There is no other code to enter anywhere in the app.
+Guideline 2.1, codes: the "Enter a code" line in Settings was there to restore a player's own save, using the text given by "Copy my save" on the same screen. Its name was misleading. It is now called "Restore my save" and accepts nothing else. We do not distribute any code, and no code unlocks content in this build. In-app purchases are only restored by Apple, at launch or with "Restore Purchases". There is no other code to enter anywhere in the app.
 
 Full details are in the review notes.
 
