@@ -48,7 +48,7 @@ function cielDeuxTemps(r9,cam){
   else
   if(U.uCanyon.value>.9999&&C.cy&&skyDome.visible&&!cielHorsCourse()){CIEL2.mode='C';if(skyDome.material!==C.cy)skyDome.material=C.cy;return;} // (2026-10-14) LE CANYON SEUL : son programme à lui
   CIEL2.mode=md;
-  if(!md){if(CIELP.on&&!skyDome.visible)return;if(!CIELP.on||cielPleinPret()){if(skyDome.material!==C.plein)skyDome.material=C.plein;return;}
+  if(!md){if(CIELP.on&&!skyDome.visible)return;if((!CIELP.on||cielPleinPret())&&mprCielPlein(C)){if(skyDome.material!==C.plein)skyDome.material=C.plein;return;} /* (25/12/2026) mprCielPlein : au téléphone aussi, le ciel complet pas encore rendu par la puce laisse la place à celui de la map (moteur/monde-pret.js) */
     /* (2026-12-24, voir cielApres) pas encore lié : le ciel de la carte la plus présente */
     CIELP.coupes++;
     const j9=U.uJade.value>=.5&&C.jd,k9=!j9&&U.uCanyon.value>=.5&&C.cy;

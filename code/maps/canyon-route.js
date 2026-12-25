@@ -669,6 +669,7 @@ function* cyBatitG(seed,av){ // av : (le pré-bâti) le travail de la route d'en
   if(!av){cyEteindre();CY.job=(CY.job||0)+1;}
   if(PARK.on||!LVL.cur||LVL.cur.piste!=='canyon'||!(NP>1)||!CANYON_OK){if(!av)cyLiberer();return;} /* (2026-11-03) hors du canyon : sa mémoire rendue */
   const t0=performance.now(),LV=lvPiste(),K=Math.sqrt(LV),r=mulberry32((seed^0xCA4F0A)>>>0);
+  if(av)while(cyBruitsPas())yield; /* (25/12/2026) d'avance, en course : les quatre bruits un par tranche, plus d'un bloc (jamais préparés au menu, ils prenaient une image entière chacun) */
   cyBruits();cyTerrain();
   const C={},D9=CY_DECO.on?cyTirage(seed):null;C.deco=D9;if(CY_V3.on&&D9&&CY.hz&&CY.hz.p&&CY.hz.p.some(function(p){return p[0]==='riviere';})&&D9.riviere==='asec'){D9.riviere='basse';D9.eau=.45;} /* (V3) la pièce « rivière » a toujours de l'eau (MESURÉ, graine 9 : un lit à sec sous la route) */if(D9&&!av)cyStratesTeinte(D9.strates); // (2026-10-20) LE DÉCOR TIRÉ : la palette des strates d'abord (le tunnel la relit) — d'avance : au passage (cyAvPrend)
   // ---- 1. LES ÉCHANTILLONS : la route tous les 8 m ----

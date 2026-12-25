@@ -330,6 +330,20 @@ function canyonChauffe(){ // au menu (chauffeDivers) : la matière du relief com
   const P9=cyPousPoints(),pv9=P9.visible;P9.visible=true; /* (2026-10-21) + la poussière dorée : son programme compilé au menu, lui aussi */
   try{chauffeRendu([m,g9,P9]);}finally{m.visible=v;P9.visible=pv9;CY.geo.instanceCount=n;scene.remove(g9);bx9.dispose();}
   try{const C=skyDome.userData.ciel;if(C.cy){const sc=new THREE.Scene(),me=new THREE.Mesh(skyDome.geometry,C.cy),t=cielCible(8,8,true),cib=renderer.getRenderTarget();me.frustumCulled=false;sc.add(me);renderer.setRenderTarget(t);renderer.render(sc,camera);renderer.setRenderTarget(cib);t.dispose();}}catch(e){console.warn('canyonChauffe ciel',e);}}
+/* LES PROGRAMMES DU CANYON EN ROULANT VERS LUI (25/12/2026, voir moteur/monde-pret.js). La liaison d'avance (prebLie) ne connaissait que la jade et la grotte : arrivé par un portail avant la fin de la chauffe
+   du menu, le canyon trouvait la puce vide. Les mêmes objets d'essai que canyonChauffe — ceux que la map dessine vraiment : le relief, les ouvrages, les arbres, les parois du tunnel, son dedans, ses anneaux,
+   la façade, les cristaux, la poussière, le ciel —, un par pas, sous les lumières de la scène, lancés en doux et jamais dessinés : MESURÉ, exactement les programmes du vrai canyon. Rend vrai s'il a travaillé. */
+const CY_PRG={t:null,k:0,L:null,n:0,P:[]}; /* P : ces programmes (l'objet WebGL), pour ranger la file du menu */
+function canyonProgs(t){
+  if(!CANYON_OK||!CY.mesh)return false; /* le relief n'est pas encore là : le pré-bâti le prépare (cyBatitG), on y revient */
+  if(CY_PRG.t!==t){CY_PRG.t=t;CY_PRG.k=0;}
+  if(!CY_PRG.L){const M9=cyMonuMats(),bx=new THREE.BoxGeometry(1,1,1),ar=cyArbreGeo(),me=function(g,m){return function(){return new THREE.Mesh(g,m);};};
+    CY_PRG.L=[function(){return CY.mesh;},me(bx,M9.a),me(bx,M9.r)];if(CY_T2ROC)CY_PRG.L.push(me(ar,M9.l));if(TUN2_ON)CY_PRG.L.push(me(bx,cyT2Mats().o));
+    CY_PRG.L.push(function(){const i=new THREE.InstancedMesh(ar,M9.t,1);i.setMatrixAt(0,new THREE.Matrix4());return i;},me(ar,M9.g),me(cyPlein(bx.clone()),M9.b),function(){return cyPousPoints();},function(){const C=skyDome.userData.ciel;return C&&C.cy?new THREE.Mesh(skyDome.geometry,C.cy):null;});}
+  if(CY_PRG.k>=CY_PRG.L.length)return false;
+  const o=CY_PRG.L[CY_PRG.k++]();if(!o)return true;mprNait([o]);CY_PRG.n++;
+  const X=renderer.properties.get(o.material).programs;if(X)X.forEach(function(p){const r=p&&p.program&&GUI.E.get(p.program);if(!r||r.e>=3)return;if(CY_PRG.P.indexOf(p.program)<0)CY_PRG.P.push(p.program);if(r.e===0&&started&&!gameOver)r.rang=0;}); /* né au menu mais resté en file (le « reste », envoyé au repos seulement) : il part maintenant, sans doubler ce que l'écran attend */
+  return true;}
 const CY_BQ=new THREE.Vector3();
 window.dbgCanyon=function(k,a,b,c){
   if(k==='test'){if(!CY.on)return 'pas de canyon';let dessus=0,dessous=0,pire=1e9,ou=[];const F9={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};

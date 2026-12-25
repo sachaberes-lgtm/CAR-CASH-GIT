@@ -263,11 +263,11 @@ function chuteRender(dt){
       if(CHUTE.sous){const f9=CHUTE.sous;CHUTE.sous=null;try{f9();}catch(e){console.warn('chute: piste sous le voile',e);}} // (2026-10-15) la piste tirée par JOUER se bâtit ICI, sous le nuage blanc (voir classiqueJouer)
       const wasStarted=started;GAR.go=null;CHUTE.go=null;carGroup.scale.set(1,1,1);
       closeGarage(wasStarted);
-      if(wasStarted)resetGame();else{start();fireLaunchBoost();}
+      if(wasStarted)resetGame();else{start();mondeDepart(fireLaunchBoost);} /* (25/12/2026) l'élan part quand la map est prête à être dessinée (moteur/monde-pret.js) */
       if(!departPose())voileSerpent(false); /* (2026-12-24) departPose : l'ordinateur chauffe le monde neuf sous le voile, qui se lève après (moteur/charge-ordi.js) */ /* (2026-11-09, sortie du jeu : joueur neuf, JOUER tapé pendant la chauffe) le voile blanc du serpent que departAttend allume après 250 ms ne s'éteignait JAMAIS sur ce chemin (le piqué du ciel) : la course se jouait sous un écran blanc. Comme garage-rendu.js, on le lève sur la piste. */
       /* le nuage se déchire SUR la piste — (2026-10-15) après la 1re image de la course RENDUE (deux rAF, au lieu d'un minuteur de 60 ms qui
          pouvait découvrir une image pas encore dessinée), en s'ouvrant vers nous */
-      requestAnimationFrame(function(){requestAnimationFrame(function(){v.style.transition='opacity .6s var(--ease,cubic-bezier(.32,.72,0,1)),transform .6s var(--ease,cubic-bezier(.32,.72,0,1))';v.style.opacity='0';v.style.transform='scale(1.6)';});});
+      mprQuand(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){v.style.transition='opacity .6s var(--ease,cubic-bezier(.32,.72,0,1)),transform .6s var(--ease,cubic-bezier(.32,.72,0,1))';v.style.opacity='0';v.style.transform='scale(1.6)';});});}); /* (25/12/2026) mprQuand : tout de suite, ou dès que la map est prête */
     }}
 }
 /* LE GARAGE SOBRE (2026-09-29, Léo : « le point de vue est bizarre, on dirait un effet loupe ; je veux un garage plus sobre, la voiture au

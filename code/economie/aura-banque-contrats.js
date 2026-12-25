@@ -283,6 +283,7 @@ function wipePxEnd(){const P=WIPEPX;if(P.ph==='out'&&P.cov>0){TRANS.coupe=P.cov;
    (la bande de `#spCharge`, classe `.serpentCh.neg`, voir debut-corps.html). Il n'existe que pour une ATTENTE : le départ d'une course qui attend la chauffe (departAttend, > 250 ms) et un fondu dont `fn` rend une promesse
    (> 350 ms). Un fondu court n'en montre jamais. Créé à la demande, au-dessus du volet (301 > 300), il fond en 200 ms. */
 function voileSerpent(on){
+  if(!on&&MPR.voile)return; /* (25/12/2026) le départ attend que la map soit prête à être dessinée : le voile se retire dans mprOuvre (moteur/monde-pret.js) */
   let v=document.getElementById('voileSerpent');
   if(!v){if(!on)return;v=document.createElement('div');v.id='voileSerpent';v.setAttribute('aria-hidden','true');v.innerHTML='<div class="serpentCh neg"></div>';document.body.appendChild(v);void v.offsetWidth;}
   v.classList.toggle('on',!!on);
@@ -299,7 +300,7 @@ function ecranWipe(fn,apres){
     /* (2026-10-31) `fn` peut rendre une PROMESSE : le volet reste baissé jusqu'à ce qu'elle tienne (le REJOUER finit d'y bâtir son départ — voir rejoueAttend) */
     const suite9=function(){
     let leve=false;
-    const lever=function(){ if(leve)return;leve=true;clearTimeout(ecranWipe._att);voileSerpent(false);transUI(750); /* (2026-11-13, transitions-ui) le volet se lève (280 ms) et l'écran découvert joue son entrée : 60 i/s, photos après */
+    const lever=function(){ if(leve)return;if(MPR.voile){mprQuand(lever);return;} /* (25/12/2026) le volet tient tant que la map n'est pas prête (moteur/monde-pret.js) */leve=true;clearTimeout(ecranWipe._att);voileSerpent(false);transUI(750); /* (2026-11-13, transitions-ui) le volet se lève (280 ms) et l'écran découvert joue son entrée : 60 i/s, photos après */
       w.style.pointerEvents='';w.className='out';if(px)wipePxStart(w,'out');ecranWipe._on=false; // la main revient DÈS que l'écran se redécouvre (le voile qui s'efface ne bloque plus rien)
       try{typeof sfx==='function'&&sfx('ui.voletSort');}catch(e){}
       document.body.classList.add('voletSort');clearTimeout(ecranWipe._vs);ecranWipe._vs=setTimeout(function(){document.body.classList.remove('voletSort');},480); // (charte v4) le contenu est DÉJÀ en place quand le volet le découvre

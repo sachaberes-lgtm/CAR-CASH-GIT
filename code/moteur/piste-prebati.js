@@ -569,6 +569,7 @@ function prebLie(c){ // (prebTick) vrai : ce pas a travaillé, le pré-bâti att
   try{
     if(p9==='jade'){if(JADE_CHP.fait<4){const k9=JADE_CHP.fait;if(PLIE.jk!==k9){PLIE.jk=k9;PLIE.j=0;} /* (2026-11-09, debug) le morceau `j` appartient à SON lot : la chauffe du menu (écran de fin) a pu finir ce lot entre deux courses, le suivant repart de son 1er morceau */let encore=false;LIER.doux=true;try{encore=jadeChauffeProgs(k9,PLIE.j);}finally{LIER.doux=false;} // un MORCEAU du lot par pas (un seul pas pour la mer entière faisait attendre la puce 120-170 ms à froid)
       if(encore)PLIE.j++;else{PLIE.j=0;JADE_CHP.fait=Math.max(JADE_CHP.fait,k9+1);}PLIE.lots++;w=true;}}
+    else if(p9==='canyon'&&mprActif())w=canyonProgs(c.t); /* (25/12/2026) LE CANYON AUSSI : ses programmes partent à la puce pendant qu'on roule vers lui (maps/canyon-mine.js) */
     else if(PREB.W&&PREB.fait&&!PREB.dep&&c.t===PREB.t&&PREB.W.piste===p9)w=prebLieDecor(PREB.W);
   }catch(e){PLIE.err=String(e&&e.message||e);console.warn('prelie',e);try{window.__ccNote('panne','prélie · '+PLIE.err);}catch(_){}w=false;}
   if(w){const t1=performance.now(),d9=t1-now;PLIE.tL=t1;PLIE.n++;PLIE.ms+=d9;if(d9>PLIE.max)PLIE.max=d9;chauffeGrace(); // (une étape de chauffe est un chargement : la qualité auto ne la lit pas comme une puce à genoux)
@@ -659,7 +660,7 @@ window.dbgPortv=function(r){if(r){PVM.trMx=0;PVM.trL.length=0;PVM.l.length=0;}re
 const PVE={ph:0,apres:[],g:null,tok:0,so:null,t0:0,tr:22,n:0,mx:0,act:0,ser:false,serT:0,prem:false,lib:[],libT:0,libN:0,dedans:false,ms:[],Q:null,i:0,chN:0,chMs:0,
   ann:[],annJette:false,mort:false,tient:0,v0:0,attT0:0,attFin:0,tz:0,sus:0,susMs:0,regles:[],
   chauffe:!/[?&]sans=[^&]*\bportvchauffe\b/.test(location.search)};
-function portvPorte(tok,so){PVE.pb=0;PVE.tok=tok;PVE.so=so;PVE.mort=false;PVE.ann.length=0;PVE.annJette=false;PVE.tz=0;PVE.g=newTrackG();PVE.ph=1;PVE.t0=performance.now();
+function portvPorte(tok,so){if(mprActif()){mprRaz();MPR.dep=false;MPR.av=new Set(scene.children);} /* (25/12/2026, moteur/monde-pret.js) la scène d'avant : ce qui s'y ajoutera est du monde neuf */PVE.pb=0;PVE.tok=tok;PVE.so=so;PVE.mort=false;PVE.ann.length=0;PVE.annJette=false;PVE.tz=0;PVE.g=newTrackG();PVE.ph=1;PVE.t0=performance.now();
   PVE.v0=(PVE.attFin&&PVE.t0-PVE.attFin<80)?PVE.attT0:PVE.t0; /* le voile est posé depuis l'attente du pré-bâti, s'il y en a eu une juste avant */PVE.n=0;PVE.mx=0;PVE.act=0;PVE.prem=true;PVE.chN=0;PVE.chMs=0;
   PVE.ser=false;if(GV_PORT&&PVE.serT&&PVE.t0-PVE.serT<80){PVE.ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}} /* l'attente du pré-bâti avait le serpent : il reste (pas de clignement) */
 }
@@ -693,23 +694,26 @@ function pveChauffeUn(m){ /* un morceau : la chaîne de ses parents réduite à 
     chauffeRendu([C[0]]);}
   finally{for(let k=0;k<sv.length;k++)C[k].children=sv[k];}}
 function pveChauffe(lim){ /* vrai : finie */
-  const t0=performance.now();
-  while(PVE.i<PVE.Q.length){const m=PVE.Q[PVE.i++];const o0=m.ch.length?m.ch[0]:m.o;if(!o0||o0.parent!==scene)continue;CHAUFFE_R.saute=0;pveChauffeUn(m);PVE.chN++;if(performance.now()>lim)break;}
+  const t0=performance.now(),m0=mprActif(),l0=LIERC.libre;
+  try{while(PVE.i<PVE.Q.length){const m=PVE.Q[PVE.i++];const o0=m.ch.length?m.ch[0]:m.o;if(!o0||o0.parent!==scene)continue;CHAUFFE_R.saute=0;
+    const u9=m0&&mprUtile(o0),n9=LIERC.nes+LIERC.sautes;LIERC.libre=u9;pveChauffeUn(m);if(u9&&LIERC.nes+LIERC.sautes!==n9)MPR.R.push(m); /* (25/12/2026, moteur/monde-pret.js) ce que le monde neuf montre naît sans budget ; ce qui n'était pas prêt est redessiné une fois, prêt */
+    PVE.chN++;if(performance.now()>lim)break;}}finally{LIERC.libre=l0;}
   PVE.chMs+=performance.now()-t0;
   return PVE.i>=PVE.Q.length;}
 function pveFinit(){if(!PVE.ph)return;PVE.chOk=false;PVE.annJette=true;if(PVE.ph===1)while(!pvePas(Infinity));pveSort();} /* (un autre newTrack arrive : ses annonces à lui, pas celles-ci) */ /* d'un trait (un autre newTrack arrive) : la chauffe restante se fera à la 1re image, comme avant */
-function pveSort(){const tok=PVE.tok,so=PVE.so;PVE.g=null;PVE.so=null;PVE.ph=0;PVE.Q=null;
+function pveSort(){const tok=PVE.tok,so=PVE.so,dep9=MPR.dep;PVE.g=null;PVE.so=null;PVE.ph=0;PVE.Q=null;MPR.dep=false;mprFin(dep9?'départ':'portail'); /* (25/12/2026) dep9 : le départ d'une partie, pas un portail (moteur/monde-pret.js) */
   PVE.ms.push([Math.round(performance.now()-PVE.t0),Math.round(PVE.act),PVE.n,Math.round(PVE.mx),PVE.chN,Math.round(PVE.chMs)]);if(PVE.ms.length>12)PVE.ms.shift();
-  if(PVM.der&&PVM.der.etale){PVM.der.pas=PVE.n;PVM.der.pasMx=Math.round(PVE.mx);PVM.der.sousVoile=Math.round(performance.now()-PVE.t0);PVM.der.chauffe=Math.round(PVE.chMs);}
+  if(!dep9&&PVM.der&&PVM.der.etale){PVM.der.pas=PVE.n;PVM.der.pasMx=Math.round(PVE.mx);PVM.der.sousVoile=Math.round(performance.now()-PVE.t0);PVM.der.chauffe=Math.round(PVE.chMs);}
   loop._rebuildT=performance.now(); /* la construction vient de finir : la qualité auto ne lit pas les images qui suivent comme une faiblesse (comme à la fin d'un newTrack d'un trait) */
   if(PVE.ser){PVE.ser=false;if(PORTV.ser){PORTV.ser=false;try{voileSerpent(false);}catch(e){}}}
-  try{const d=performance.now()-PVE.t0;if(TEL_NATIF&&d>300)window.__ccNote('portail','construction étalée '+Math.round(d)+' ms sous le voile',PVE.n+' tranches, pire '+Math.round(PVE.mx)+' ms');}catch(e){}
+  try{const d=performance.now()-PVE.t0;if(!dep9&&TEL_NATIF&&d>300)window.__ccNote('portail','construction étalée '+Math.round(d)+' ms sous le voile',PVE.n+' tranches, pire '+Math.round(PVE.mx)+' ms');}catch(e){}
   PVE.libT=performance.now()+800;
   const chOk=PVE.chOk;PVE.chOk=false;
   if(PORTV.att===tok){PORTV.att=0;PORTV.vol=false;if(so)so();}
   try{if(MULTI&&MULTI.PF)MULTI.PF.leve();}catch(e){} /* (2026-12-13) le voile des trois feux du multi se lève ici, avec la caisse rendue */
   {const A=PVE.ann.splice(0),ok=!PVE.annJette&&!PVE.mort&&started&&!gameOver&&mode!=='boom';PVE.annJette=false; /* LES ANNONCES DU NIVEAU (bannière, musique, porte de l'orbite) : retenues pendant l'étalement, elles partent à l'ouverture du voile — jamais sur une partie finie */
    if(ok)for(const f of A){try{f();}catch(e){console.warn('annonce',e);}}PVE.regles.push([PVE.mort?'mort':'ok',A.length,ok?1:0]);if(PVE.regles.length>12)PVE.regles.shift();}
+  if(dep9)mprLeve();
   if(chOk){CHAUFFE_R.t=0;ccConstr('chauffe');}} /* la chauffe du monde neuf est FAITE (sous le voile, par morceaux) : la passe entière de la 1re image (CHAUFFE_R.t) n'aurait plus rien à monter */
 /* (2e tour) LA RÈGLE DE L'ÉTALEMENT (contrôle adverse : « elle roulait après sa mort ») :
    · PAUSE ou ARRIÈRE-PLAN (document caché) : l'étalement SE SUSPEND (rien ne se bâtit, le voile reste) et reprend où il en était ; le temps suspendu ne compte pas dans la borne du voile ;
@@ -728,16 +732,18 @@ function pveTick(now){ /* (loop) vrai : cette image est celle de la construction
   if(!PVE.ph)return pveTient();
   const t00=performance.now(),mort=!started||gameOver||mode==='boom';if(mort)PVE.mort=true;
   if(PVE.ph===4){if(mort||!(MULTI&&MULTI.PF&&MULTI.PF.attend()))pveSort();return true;} /* (2026-12-13, LE PORTAIL À TROIS FEUX du multi, multi/multi-portail.js) la construction est finie : la boucle reste gelée et la caisse tenue jusqu'aux 3 s communes à tous */
-  if(!mort&&(paused||document.hidden)){if(!PVE.tz)PVE.tz=t00;return true;} /* suspendu */
+  if(!mort&&((paused&&!MPR.dep)||document.hidden)){if(!PVE.tz)PVE.tz=t00;return true;} /* suspendu — (25/12/2026) au départ d'une partie, la pause n'arrête pas l'attente : la feuille PAUSE est sous le voile */
   if(PVE.tz){const d9=t00-PVE.tz;PVE.tz=0;PVE.t0+=d9;PVE.v0+=d9;PVE.sus++;PVE.susMs+=d9;}
-  const pr9=PVE.ph===1&&PVE.prem&&pvePrebReste(),t0=performance.now(),lim=t0+(pr9&&PVE.ser?PREBF.voileGros:PVE.tr); /* le reste du pré-bâti sous le serpent (rien ne se dessine) : des tranches de 45 ms, comme l'attente d'avant (prebRetient) */
+  const pr9=PVE.ph===1&&PVE.prem&&pvePrebReste(),t0=performance.now(),lim=t0+((pr9&&PVE.ser)||MPR.dep?PREBF.voileGros:PVE.tr); /* le reste du pré-bâti sous le serpent (rien ne se dessine) : des tranches de 45 ms, comme l'attente d'avant (prebRetient) */
   if(GV_PORT&&!PVE.ser&&t0-PVE.t0>PREBF.serpent*1000){PVE.ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}}
   let fini=false;
   if(pr9){prebTravaille(lim);PVE.pb=(PVE.pb||0)+1;} /* le pré-bâti pas fini (attente coupée, passage en vol…) : son reste en tranches ICI, jamais d'un trait dans prebGraine */
-  else if(PVE.ph===1){if(pvePas(lim)){if(PVE.chauffe&&PORTV.att===PVE.tok){PVE.ph=2;pveChauffePrep();}else fini=true;}}
-  else if(PVE.ph===2){if(!PVE.jcn){PVE.jcn=true;try{jadeChauffeNiveau();}catch(e){}} /* la chauffe propre à la jade (monuments de loin, grue) : sa propre image */
+  else if(PVE.ph===1){if(pvePas(lim)){if(PVE.chauffe&&PORTV.att===PVE.tok){PVE.ph=2;MPR.pi=new Set(trackMeshes);pveChauffePrep();}else fini=true;}}
+  else if(PVE.ph===2&&mprRelief())MPR.refaire=true; /* (25/12/2026) le relief du canyon est encore chez son travailleur : on l'attend sous le voile (il surgissait d'un bloc) */
+  else if(PVE.ph===2){if(MPR.refaire){MPR.refaire=false;pveChauffePrep();}if(!PVE.jcn){PVE.jcn=true;const l9=LIERC.libre;LIERC.libre=mprActif();try{jadeChauffeNiveau();}catch(e){}finally{LIERC.libre=l9;}} /* la chauffe propre à la jade (monuments de loin, grue) : sa propre image */
     else if(pveChauffe(lim)){PVE.chOk=true;PVE.ph=3;}}
-  else if(PVE.ph===3){if(pveVide(lim))fini=true;} /* sous le voile encore : les tâches remises pendant la construction (la carte postale du portail suivant, la jade qu'on quitte) et la route d'avant */
+  else if(PVE.ph===3){if(pveVide(lim)){if(mprActif()&&!mort){if(mprSolo()&&PVE.chOk)PVE.ph=5;else{mprListe();fini=true;}}else fini=true;}} /* (25/12/2026) phase 5 : le voile attend les programmes du monde neuf (moteur/monde-pret.js) ; à plusieurs ils passent seulement devant */
+  else if(PVE.ph===5){if(mort||mprPas())fini=true;} /* sous le voile encore : les tâches remises pendant la construction (la carte postale du portail suivant, la jade qu'on quitte) et la route d'avant */
   const d=performance.now()-t0;PVE.n++;PVE.act+=d;if(d>PVE.mx)PVE.mx=d;
   try{if(d>8&&MG.lent)MG.lent('PV:etale',d);}catch(e){} /* la boîte de vol : les tranches sous le voile (Q « PV:etale » : nombre, total, pire) */
   if(fini){if(!mort&&MULTI&&MULTI.on&&MULTI.PF&&MULTI.PF.attend())PVE.ph=4;else pveSort();} /* (2026-12-13) en course à plusieurs : pas avant les 3 s des trois feux (ph 4) */

@@ -448,7 +448,7 @@ const LIER={attR:[0,0,0],X:null,T:false,bar:null,barT:0,barOk:0,mes:0,mesT:0,mes
    (`LIER.mes`), et la marge de course ne descend jamais sous 1,3 fois cette durée (120 ms au moins, 900 au plus). La liaison d'avance du pré-bâti
    (prebLie) tourne aussi dans ce mode. Un navigateur qui lie DANS linkProgram (sans processus de puce) attend à chaque lancement : là, on ne peut qu'étaler (un par un).
    Hors course rien ne change. `?garde=0` : la course comme avant. `dbgLier().garde` : l'état. */
-const LIERC={on:!/[?&]garde=0\b/.test(location.search),enC:false,tImg:0,tQ:0,bud:0,nes:0,sautes:0,refus:0,refusC:0,images:0};
+const LIERC={on:!/[?&]garde=0\b/.test(location.search),libre:false,enC:false,tImg:0,tQ:0,bud:0,nes:0,sautes:0,refus:0,refusC:0,images:0};
 function lierAttend(p){ /* (three, setProgram) faux : ce programme n'est pas encore lié, l'objet n'est pas dessiné cette image */
   if(p.__ccAtt===1){LIERC.sautes++;if(GUI.on&&p.program)guichetDevant(p.program);return false;} /* (lot 3) un dessin l'attend : il passe en tête du guichet, au rang 0 */
   if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=performance.now();LIERC.nes++;if(!GUI.on)tgAct(TGK.lance,1);return false;} /* né dans ce dessin : lancé, pas lu */
@@ -463,6 +463,7 @@ function lierImage(){ /* une fois par IMAGE du jeu (QLR.t0 : le début de l'imag
   LIERC.tImg=t0||now;LIERC.images++;LIERC.bud=LIER.X?3:1;
   if(LIER.att.length&&(GUI.on||!LIER.X||(now-LIER.tLance>400&&now-LIERC.tQ>100))){LIERC.tQ=now;lierPret();}} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone lierPret ne demande plus rien à la puce : lu à chaque image */ /* avec l'extension, la question n'est posée que 0,4 s après le dernier lancement (posée tout de suite, elle attend la file de la puce) */
 function lierBudget(cle){ /* (three, initMaterial) faux : assez de programmes neufs pour cette image — une clé déjà connue (le programme existe, une autre matière l'a fait naître) ne compte pas */
+  if(LIERC.libre)return true; /* (25/12/2026, moteur/monde-pret.js) sous le voile, rien ne se dessine : tout ce que le monde neuf montre naît */
   if(cle!==undefined){const P=renderer.info.programs||[];for(let i=0;i<P.length;i++)if(P[i].cacheKey===cle)return true;}
   if(LIERC.bud>0&&(LIER.X||!LIER.att.length)){LIERC.bud--;return true;}LIERC.refus++;return false;} /* sans l'extension : jamais deux programmes en vol */
 /* les scènes gardées en course : celle du jeu, et la VIGNETTE DU MOTEUR (carte NOUVEAU MOTEUR, dessinée en course à chaque palier gagné — MESURÉ, pile d'appel à l'appui :
@@ -646,7 +647,7 @@ const SANS_CHAUFFE=/[?&]chauffe=0\b/.test(location.search)||(CTX_RELANCE&&GUI.on
 function departAttend(G){ /* vrai : cette image, la course ne part pas encore (le voile reste) */
   if(!G||SANS_CHAUFFE||/[?&]attente=0\b/.test(location.search))return false;
   const now=performance.now();if(!G.att0)G.att0=now;
-  const chaud=PAQ.on?PAQ.course:(engChaudI>ENGINE_TIERS.length&&CHAUFFE_R.fait&&lierPret()); /* (2026-12-14, LES PAQUETS) au téléphone : le paquet « course » lié suffit ; le reste se compile au repos */
+  const chaud=mprAttend()||(PAQ.on?PAQ.course:(engChaudI>ENGINE_TIERS.length&&CHAUFFE_R.fait&&lierPret())); /* (25/12/2026) mprAttend : la piste posée, le départ attend EXACTEMENT ce que la map montre (mondeDepart, moteur/monde-pret.js) — plus tout le paquet « course », 60 programmes dont la moitié ne sert pas */ /* (2026-12-14, LES PAQUETS) au téléphone : le paquet « course » lié suffit ; le reste se compile au repos */
   let pb=true;try{pb=!PREB.on||!PREB.W||PREB.fait||!prebDepCible();}catch(e){} /* le départ d'avance n'est attendu que s'il est DÉJÀ en route (MESURÉ, iPhone à froid : pas commencé avant le JOUER, il ne démarre pas sous le voile — le voile tenait jusqu'aux 20 s pour rien ; la piste se bâtit alors au départ, ~0,6 s de JS, sans compilation) */
   if(chaud&&pb||now-G.att0>20000){if(G.attend){DEPART_ATT.n++;DEPART_ATT.ms=Math.round(now-G.att0);DEPART_ATT.sortie=chaud&&pb?'prêt':'20 s';G.attend=false;
     if(TEL_NATIF&&DEPART_ATT.ms>1500)try{window.__ccNote('attente','départ attendu '+DEPART_ATT.ms+' ms ('+DEPART_ATT.sortie+') · map '+((typeof SF!=='undefined'&&SF.tirage&&SF.tirage[0]&&SF.tirage[0].carte)||'?'));}catch(e){}} /* (2026-11-12, ios-ultime) la boîte noire dit combien de temps le voile a tenu */
@@ -655,6 +656,7 @@ function departAttend(G){ /* vrai : cette image, la course ne part pas encore (l
 window.dbgDepart=function(){return Object.assign({},DEPART_ATT);};
 function engChauffe(){ /* (LA LIAISON EN ARRIÈRE-PLAN) l'étape d'avant se lie encore : le menu tourne, la suivante attend ; l'étape compile en doux */
   if(SANS_CHAUFFE)return;
+  if(PAQ.on){const r8=GUI.rang;GUI.rang=1;try{mprMenu();}finally{GUI.rang=r8;}} /* (25/12/2026) la file du menu dans l'ordre utile (moteur/monde-pret.js) */
   if(PAQ.on&&!paqChauffeTour())return; /* (2026-12-14, LES PAQUETS) rien sous le serpent ni pendant le film ; au menu, une étape à la fois, le reste au repos */
   if(!froidLanceur()&&!(PAQ.on&&!PAQ.course?lierPretRang(1):lierPret())&&!denseMoteur())return; /* (LE FILM LIE LE RESTE) à froid, sous le serpent : l'étape suivante n'attend pas la liaison de la précédente */
   const r9=GUI.rang;LIER.doux=true;if(PAQ.on)GUI.rang=PAQ.course?2:1;try{engChauffe1();}finally{LIER.doux=false;GUI.rang=r9;if(FROID.on)froidCompte();}} /* (LES PAQUETS) le rang de ce que l'étape lance : 1 la course, 2 le reste, qui attend le repos (rendu/guichet-puce.js) */
@@ -793,12 +795,16 @@ function paqChauffeTour(){ /* (engChauffe) vrai : une étape de chauffe peut tou
   if(t-PAQ.tPas<PAQ_PAS)return false; /* une étape toutes les 100 ms au plus (chacune bâtit ses objets : du calcul) */
   if(PAQ.course&&t-GUI.tTouche<GUI_REPOS)return false; /* le reste : au repos seulement */
   PAQ.tPas=t;PAQ.pas++;return true;}
+/* (25/12/2026) LA MAP DU PROCHAIN DÉPART. L'ordre des étapes ne regardait que SF.tirage[0], vide tant que JOUER n'est pas tapé : la boîte noire de Sacha disait « départ attendu 20001 ms · map ? ». Le Canyon
+   tiré pour la partie passait à son rang de la liste, derrière tout le reste, et le JOUER partait sans lui. On demande la map au départ d'avance (prebDepCible), qui la connaît dès le menu. */
+function paqCarte(){let c='';if(mprActif())try{const d=prebDepCible();c=(d&&d.t&&d.t.carte)||'';}catch(e){}
+  if(!c)try{c=(SF.tirage&&SF.tirage[0]&&SF.tirage[0].carte)||'';}catch(e){}return c;}
 function paqOrdre(n){ /* l'ordre des étapes de chauffeDivers sous les paquets : d'abord ce que la première course demande (CHAUFFE_PAQ), puis le reste, dans l'ordre d'avant */
-  if(PAQ.ord&&PAQ.ord.n===n)return PAQ.ord;
-  let carte='';try{carte=(SF.tirage&&SF.tirage[0]&&SF.tirage[0].carte)||'';}catch(e){}
+  const carte=paqCarte();if(PAQ.ord&&PAQ.ord.n===n&&(!mprActif()||PAQ.ord.carte===carte))return PAQ.ord;
   const T=CHAUFFE_PAQ.length===n?CHAUFFE_PAQ:null,C=[],R=[];
-  for(let i=0;i<n;i++){const k=T?T[i]:'';if(k==='c'||(k&&k!=='r'&&carte&&(','+k+',').indexOf(','+carte+',')>=0))C.push(i);else R.push(i);}
-  return PAQ.ord={n:n,o:C.concat(R),nc:T?C.length:n,carte:carte};} /* (la table n'a plus la taille de la liste : quelqu'un a ajouté une étape sans son paquet — l'ordre d'avant, tout est « course ») */
+  const D=PAQ.ord&&PAQ.ord.n===n?PAQ.ord.o.slice(0,CHAUFFE_R.div|0):[]; /* (25/12/2026) la map a changé en route : ce qui est fait garde sa place, le reste se range d'après la nouvelle */
+  for(let i=0;i<n;i++){if(D.indexOf(i)>=0)continue;const k=T?T[i]:'';if(k==='c'||(k&&k!=='r'&&carte&&(','+k+',').indexOf(','+carte+',')>=0))C.push(i);else R.push(i);}
+  return PAQ.ord={n:n,o:D.concat(C,R),nc:T?D.length+C.length:n,carte:carte};} /* (la table n'a plus la taille de la liste : quelqu'un a ajouté une étape sans son paquet — l'ordre d'avant, tout est « course ») */
 function paqCoursePrete(){PAQ.course=true;PAQ.tCourse=performance.now();try{PAQ.nCourse=dbgGuichet().lus;}catch(e){}
   guichetNoteProg('course prête');
   try{if(window.__ccNote)window.__ccNote('paquets','menu '+PAQ.nMenu+' programmes liés à '+(Math.round(PAQ.tLie/100)/10)+' s · course '+PAQ.nCourse+' à '+(Math.round(PAQ.tCourse/100)/10)+' s (map '+((PAQ.ord&&PAQ.ord.carte)||'?')+')');}catch(e){}}

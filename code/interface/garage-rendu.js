@@ -259,7 +259,7 @@ function garageRender(dt){ // la caisse sur son plateau, la caméra tourne à 36
       if(GAR.sous){const f9=GAR.sous;GAR.sous=null;try{f9();}catch(e){console.warn('lâcher : piste sous le voile',e);}} // (2026-10-15) la piste tirée par le JOUER de l'atelier se bâtit ICI, sous le voile chaud (voir classiqueJouer)
       const wasStarted=started;
       closeGarage(wasStarted);
-      if(wasStarted)resetGame();else{start();fireLaunchBoost();}
+      if(wasStarted)resetGame();else{start();mondeDepart(fireLaunchBoost);} /* (25/12/2026) l'élan part quand la map est prête à être dessinée (moteur/monde-pret.js) */
       departVoileLeve($('gFade')); // il se retire SUR la piste — (2026-11-13, transitions-ui) quand la course tourne déjà fluide, voir departVoileLeve
       if(!departPose())voileSerpent(false); // (2026-12-24) departPose : moteur/charge-ordi.js — le voile blanc de l'attente (s'il a paru) se lève sur la piste
     }
@@ -371,10 +371,10 @@ function departVoileLeve(f){
   if(!f)return;departVoileLeve.t0=performance.now();
   const fin=function(){if(fin.f)return;fin.f=1;departVoileLeve.dt=Math.round(performance.now()-(departVoileLeve.t0||0));f.classList.remove('on');try{transUI(500);}catch(e){}};
   if(!ALLEGE||/[?&]sans=[^&]*departvoile/.test(location.search)||REDUCED_MOTION){setTimeout(fin,60);return;}
-  const t0=performance.now();let der=0,bons=0;
-  const pas=function(now){if(fin.f)return;if(der){bons=(now-der)<40?bons+1:0;}der=now;
+  let t0=performance.now(),der=0,bons=0;
+  const pas=function(now){if(fin.f)return;if(MPR.voile){t0=performance.now();der=0;bons=0;requestAnimationFrame(pas);return;} /* (25/12/2026) la map n'est pas prête : le voile tient, le compte reprendra (moteur/monde-pret.js) */if(der){bons=(now-der)<40?bons+1:0;}der=now;
     const e=performance.now()-t0;if((e>=60&&bons>=2)||e>=450){fin();return;}requestAnimationFrame(pas);};
   requestAnimationFrame(pas);
-  setTimeout(fin,700); /* filet : onglet caché = aucune image, le voile ne reste jamais collé */
+  mprQuand(function(){setTimeout(fin,700);}); /* filet : onglet caché = aucune image, le voile ne reste jamais collé */
   departVoileLeve.n=(departVoileLeve.n|0)+1;departVoileLeve.f=fin;}
 window.dbgDepartVoile=function(){return {n:departVoileLeve.n|0,dt:departVoileLeve.dt,leve:!!(departVoileLeve.f&&departVoileLeve.f.f),apres:departVoileLeve.f&&departVoileLeve.f.f?null:Math.round(performance.now()-(departVoileLeve.t0||0))};};

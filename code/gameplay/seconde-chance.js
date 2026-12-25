@@ -547,8 +547,7 @@ function resetGame(){
   // 3 s de BOOST OFFERT (`startBoostT`) — « pas dur à gérer » pour le joueur puisqu'il n'a RIEN à
   // tenir, la poussée tient la touche à sa place — et le logo qui brille au-dessus de la caisse.
   musicStartRun(true); // nouvelle partie → la playlist repart du début, en fondu, PENDANT le boost offert (LE DÉPART EN MUSIQUE)
-  fireLaunchBoost();
-  showMsg(pickL(GO_LINES),'#7dff9b');
+  mondeDepart(function(){fireLaunchBoost();showMsg(pickL(GO_LINES),'#7dff9b');}); /* (25/12/2026) l'élan et le cri du départ partent quand la map est prête à être dessinée (moteur/monde-pret.js) — sur l'ordinateur et cache chaud : tout de suite */
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
   engAvance(); /* (25/12/2026) les moteurs d'après se fabriquent dans la première demi-seconde, un à la fois, plus en pleine course (interface/vignette-moteur.js) */
