@@ -139,7 +139,7 @@ function nuSkinMat(){
       '  float ch=clamp((uSunC.r-uSunC.b-.18)*3.5,0.,.45);',
       '  vec3 soleil=mix(vec3(1.,.99,.975),uSunC/max(uSunC.r,.01),ch)*dot(uSunC,vec3(.3,.59,.11))*uK.y;',
       '  vec3 col=mix(vec3(1.,.985,.96)*(.8+.2*lit),mix(ombre,soleil,lit),.3)+vec3(.9,.92,1.)*uSk.z;', // le voile laiteux du verre : surtout BLANC (la lumière à 30 % seulement) — plus de voile bleu
-      '  float fr=1.-'+(ALLEGE?'abs(dot(N,V))':'min(abs(dot(N,V)),1.)')+';float a=uSk.x+uSk.y*pow(fr,2.2);',                               // plus épais sur le bord : un vernis, pas un brouillard
+      '  float fr=1.-min(abs(dot(N,V)),1.);float a=uSk.x+uSk.y*pow(fr,2.2);',                               // plus épais sur le bord : un vernis, pas un brouillard
       '  a*=(vF<0.?-vF:1.-vF)*smoothstep(uNearF.x+uPeauP.x,uNearF.y+uPeauP.y,length(vW-cameraPosition));if(uPeauP.y>0.&&a<.004)discard;', /* (2026-11-15) uPeauP : sur la route des nuages, la peau s efface entre ~40 et ~180 m (ses grandes facettes plates vues de près = les pans bleus translucides) ; ce qu on ne voit plus n est plus mélangé */            // fondue comme le corps entre deux finesses, et près de l objectif
       N8_BRUME, /* (24/12/2026) la peau se dissout dans la brume avec le corps : elle restait seule, un contour rouge (pluie) ou bleu (orage) sans nuage dedans */
       '  gl_FragColor=vec4(col,clamp(a,0.,.85));','#include <fog_fragment>','}'].join('\n')});

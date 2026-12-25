@@ -52,7 +52,7 @@ const GT_LUNE_FS=['uniform vec3 uSol,uTerre,uFog,uPlan,uTeinte;uniform float uOp
   '  float d=dot(N,uSol),dif=clamp((d+.12)/1.12,0.,1.);vec3 sunC=vec3(1.,.97,.92);',
   '  vec3 col=alb*sunC*dif*1.45;',
   '  vec3 H=normalize(uSol+V);col+=sunC*pow(max(dot(N,H),0.),56.)*.40*step(0.,d)*(1.-min(1.,lin)*.7);',
-  '  float fr=pow(1.-'+(ALLEGE?'max(dot(N,V),0.)':'clamp(dot(N,V),0.,1.)')+',4.);col+=vec3(.35,.62,1.)*fr*(.18+.55*max(d,0.));',
+  '  float fr=pow(1.-clamp(dot(N,V),0.,1.),4.);col+=vec3(.35,.62,1.)*fr*(.18+.55*max(d,0.));',
   '  col+=alb*uPlan*max(dot(N,uTerre),0.)*.5;',
   '  col+=alb*vec3(.05,.08,.14)*(1.-max(d,0.));',
   '  col=mix(col,uFog,smoothstep(2600.,8500.,length(vW-cameraPosition)));',

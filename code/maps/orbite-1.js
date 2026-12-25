@@ -224,7 +224,7 @@ const SAT_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true},
     '  else if(p==13.){vec3 q=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vLoc*60.+vPh*3.;'+SAT_ECAILLE('.36','.18','40.'), // l isolant terni : des facettes froissées, un gris chaud — plus d or
     '    alb=vec3(.39,.375,.36);ks=1.;'+(SAT_FIN?'':'sh=40.;')+'met=.5;rf=.25;}',
     '  alb*=.86+.28*vTon;',
-    '  float d=dot(N,uSol),dif=max(d,0.),w=clamp(d*.6+.4,0.,1.),fr=pow(1.-'+(ALLEGE?'max(dot(N,V),0.)':'clamp(dot(N,V),0.,1.)')+',5.);',
+    '  float d=dot(N,uSol),dif=max(d,0.),w=clamp(d*.6+.4,0.,1.),fr=pow(1.-clamp(dot(N,V),0.,1.),5.);',
     '  vec3 H=normalize(uSol+V),sunC=vec3(1.,.97,.92),tint=mix(vec3(1.),alb,met);',
     '  float sp=pow(max(dot(N,H),0.),sh)*ks*(sh+8.)/32.*step(0.,d);',
     '  vec3 col=alb*sunC*dif*1.75*(1.-met*.65);',                                                          // UN soleil, dur, blanc
@@ -233,9 +233,9 @@ const SAT_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true},
     '  col+=alb*vec3(.26,.40,.72)*max(dot(N,uTerre),0.)*.30*(1.-met*.5);',                                  // la Terre éclaire par-dessous (un bleu doux, pas un aplat)
     '  col+=alb*met*vec3(.10,.07,.03)*(1.-dif);',                                                         // l or garde sa couleur dans l ombre
     '  col+=vec3(.11,.016,.19)*(1.-w)*.22;',                                                                // l ombre à l ENCRE
-    '  col+=vec3(1.,.92,.78)*pow(1.-'+(ALLEGE?'max(dot(Nv,normalize(-vVP)),0.)':'clamp(dot(Nv,normalize(-vVP)),0.,1.)')+',3.)*.14*smoothstep(-.2,.5,d);',        // le liseré côté soleil
+    '  col+=vec3(1.,.92,.78)*pow(1.-clamp(dot(Nv,normalize(-vVP)),0.,1.),3.)*.14*smoothstep(-.2,.5,d);',        // le liseré côté soleil
     '  col+=emi;',
-    '  if(vDg>.5){float fz=pow(1.-'+(ALLEGE?'max(dot(Nv,normalize(-vVP)),0.)':'clamp(dot(Nv,normalize(-vVP)),0.,1.)')+',2.);col+=vec3(1.,.28,.10)*(.30+1.3*fz)*(.65+.35*sin(uT*6.+vPh*3.));col+=alb*.45;}', // (2026-09-30) L OBSTACLE se lit dans le noir : liseré rouge qui pulse, coque éclaircie
+    '  if(vDg>.5){float fz=pow(1.-clamp(dot(Nv,normalize(-vVP)),0.,1.),2.);col+=vec3(1.,.28,.10)*(.30+1.3*fz)*(.65+.35*sin(uT*6.+vPh*3.));col+=alb*.45;}', // (2026-09-30) L OBSTACLE se lit dans le noir : liseré rouge qui pulse, coque éclaircie
     '#ifdef EMPILE',                                                                                     // les GROS DÉBRIS et les ÉCLATS (pièces ≥ 10) : l éclairage reste, la couleur s éteint — de l acier, pas des confettis
     '  col=mix(vec3(dot(col,vec3(.30,.59,.11))),col,.42);if(p>9.5)col+=(.4+alb)*.06;',
     '#else',

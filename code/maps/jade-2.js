@@ -116,7 +116,7 @@ const JADE_VR_FS=[
   '  float opB=m==4?.9:m==3?.88:m==2?.76:m==10?.13:m>=5?.95:.72,op=opB*(1.-fo);op=mix(op,0.,hm*.85);op=max(op,fe9*.92*(1.-fo));', // l OPACITÉ du bloc (la brume l efface au loin)
   '#ifdef VITRAIL',                                                                // (v10) LES ÉCAILLES : opaques, écartées (la lumière du cœur passe par les joints)
   '  if(m==10)discard;float dd=length(vW-cameraPosition),e9=min(min(f.x,1.-f.x),min(f.y,1.-f.y)),jw=(1.-uEcart)*.5*(1.-smoothstep(70.,160.,dd));',
-  '  float on=exp(-pow((vW.y-onde(vJ.x))/16.,2.));vec3 gl=vec3(.50,.95,.78);',
+  '  float on=(vW.y-onde(vJ.x))/16.;on=exp(-on*on);vec3 gl=vec3(.50,.95,.78);', /* (25/12/2026) un carré, plus une puissance : la base est négative sous l'onde, et GLSL n'y promet rien (NaN possible sur des puces Android) */
   'col=mix(col,mix(uCielH,uCielZ,.5),pow(1.-nv,3.)*.35);',                     // le verre par-dessus : le ciel en rasant
   '#ifdef JOINT_LUM',
   '  col=mix(col,col*vec3(.72,.98,.90),.65);col=mix(col,gl*(.30+1.1*on),smoothstep(jw+.012,jw*.4,e9)*dF*dF*.45*(1.-smoothstep(40.,110.,dd)));',              // l arche, le pont : rien derrière, le joint EST la lumière

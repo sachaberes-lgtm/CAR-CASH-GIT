@@ -43,10 +43,11 @@ const cdp=async(method,params,delai)=>{if(method!=='Page.captureScreenshot'||del
 const cdp1=(method,params,delai)=>new Promise((res,rej)=>{const i=++id;const t=setTimeout(()=>{pend.delete(i);rej(new Error('timeout '+method));},delai||600000);pend.set(i,d=>{clearTimeout(t);d.error?rej(new Error(JSON.stringify(d.error))):res(d.result);});ws.send(JSON.stringify({id:i,method,params}));});
 const ev=async(expr,delai)=>{const r=await cdp('Runtime.evaluate',{expression:expr,awaitPromise:true,returnByValue:true},delai);if(r.exceptionDetails)throw new Error((r.exceptionDetails.exception&&r.exceptionDetails.exception.description||JSON.stringify(r.exceptionDetails)).slice(0,600));return r.result.value;};
 const attend=async(expr,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await ev(expr).catch(()=>false))return true;await sleep(250);}return false;};
-const taille=async(l,h,dpr)=>cdp('Emulation.setDeviceMetricsOverride',{width:l,height:h,deviceScaleFactor:dpr||2,mobile:true});
+let SOURIS=args.format==='ordi'; /* (25/12/2026) un vrai ordinateur : souris, pas de doigt. Avant, tel=0 simulait quand même le doigt : TEL_NATIF restait vrai, poste= était ignoré, et les vues « ordinateur » montraient le téléphone */
+const taille=async(l,h,dpr)=>cdp('Emulation.setDeviceMetricsOverride',{width:l,height:h,deviceScaleFactor:dpr||2,mobile:!SOURIS});
 const photo=async f=>{fs.mkdirSync(path.dirname(f),{recursive:true});const r=await cdp('Page.captureScreenshot',{format:'png'});fs.writeFileSync(f,Buffer.from(r.data,'base64'));return f;};
 const api={ev,photo,taille,dort:sleep,attend,cdp,erreurs,log:(...a)=>console.log(...a),racine:RACINE,
-  async charger(o){o=o||{};const T=o.taille||[844,390,2];await taille(T[0],T[1],T[2]);erreurs.length=0;
+  async charger(o){o=o||{};SOURIS=o.tel===0;await cdp('Emulation.setTouchEmulationEnabled',{enabled:!SOURIS});const T=o.taille||[844,390,2];await taille(T[0],T[1],T[2]);erreurs.length=0;
     const url=`http://127.0.0.1:${PS}/index.html?intro=ancien&attente=0&carte=${o.carte||'canyon'}&meteo=${o.meteo||'matin'}&pistegraine=${o.graine||1}${o.tel===0?'&colonne=0&poste=max':'&tel=1'}${o.q?'&'+o.q:''}`;
     await cdp('Page.navigate',{url:'about:blank'});await cdp('Page.navigate',{url});
     if(!await attend('window.__gameReady',180000))throw new Error('__gameReady jamais levé');
