@@ -89,33 +89,51 @@ function charge(){
   const fond=DEMANDE?cles.filter(garde):cles,file=[];
   S.nTot=cles.length;let i=0,enCours=0,etalon=B.d.__etalon?0:2;
   const tete=B.tete||.03;
-  const attaque=function(buf){
-    if(S.t0!=null)return S.t0;
+
+
+
+
+
+
+  const ATT_ST=!/[?&]sans=[^&]*attaquestereo/.test(String((G.location&&G.location.search)||''));
+  const entier=function(ab){
+    const u=new Uint8Array(ab,0,Math.min(ab.byteLength,900));
+    for(let i=4;i<u.length-12;i++){const X=u[i]===88&&u[i+1]===105&&u[i+2]===110&&u[i+3]===103,I=u[i]===73&&u[i+1]===110&&u[i+2]===102&&u[i+3]===111;
+      if(X||I)return u[i+7]&1?((u[i+8]<<24)+(u[i+9]<<16)+(u[i+10]<<8)+u[i+11])*1152:0;}
+    return 0;};
+  const rogne=function(buf,n){return n>0?buf.duration*(B.sr||32000)<n-64:null;};
+  const attaque=function(buf,n){
+    if(S.t0!=null){const r=ATT_ST?rogne(buf,n):null;if(r===null||S.etR==null||r===S.etR)return S.t0;S.recales=(S.recales|0)+1;return r?Math.max(0,tete-.0015):S.t0+.018;}
     const d=buf.getChannelData(0),sr=buf.sampleRate,lim=Math.min(d.length,Math.round((tete+.08)*sr));let k=0;
     while(k<lim&&Math.abs(d[k])<2e-4)k++;
     return k>=lim?tete:Math.max(0,(k-Math.round(.0015*sr))/sr);
   };
-  const decode=function(c,b64,ok){let fait=false;const une=function(x){if(!fait){fait=true;ok(x);}};
-    try{const p=c.decodeAudioData(b64ab(b64),une,function(){une(null);});if(p&&p.catch)p.catch(function(){une(null);});}catch(e){une(null);}};
+  const decode=function(c,b64,ok){let fait=false,nE=0;const une=function(x){if(!fait){fait=true;ok(x,nE);}};
+    try{const ab=b64ab(b64);nE=entier(ab); const p=c.decodeAudioData(ab,une,function(){une(null);});if(p&&p.catch)p.catch(function(){une(null);});}catch(e){une(null);}};
   const suivant=function(){
     const c=ctx||S.ac;if(!c)return;
     if(etalon<2){if(etalon===1)return;etalon=1;
-      decode(c,B.d.__etalon,function(buf){
+      decode(c,B.d.__etalon,function(buf,nE){
         if(buf){const d=buf.getChannelData(0);let k=0,m=0;for(let j=0;j<Math.min(d.length,Math.round(.12*buf.sampleRate));j++){const a=Math.abs(d[j]);if(a>m){m=a;k=j;}}
-          if(m>.05)S.t0=Math.max(0,(k-Math.round(.0015*buf.sampleRate))/buf.sampleRate);}
+          if(m>.05){S.t0=Math.max(0,(k-Math.round(.0015*buf.sampleRate))/buf.sampleRate);S.etR=rogne(buf,nE);}}
         B.d.__etalon=null;etalon=2;suivant();});
       return;}
     while(enCours<4&&(file.length||i<fond.length)){
       const cle=file.length?file.shift():fond[i++],b64=B.d[cle];if(!b64||S.buf[cle]){delete S.enFile[cle];continue;}
       enCours++;
-      decode(c,b64,function(buf){enCours--;delete S.enFile[cle];
-        if(buf){S.buf[cle]=buf;S.off[cle]=(B.m[cle.split('#')[0]]||{}).pcm?Math.max(0,tete-.0015):attaque(buf);S.nDec++;S.use[cle]=performance.now();if(S.amF&&!S.amT&&S.amF[cle.split('#')[0]]===0)amorceSuite();}
+      decode(c,b64,function(buf,nE){enCours--;delete S.enFile[cle];
+        if(buf){S.buf[cle]=buf;S.off[cle]=(B.m[cle.split('#')[0]]||{}).pcm?Math.max(0,tete-.0015):attaque(buf,nE);S.nDec++;S.use[cle]=performance.now();if(S.amF&&!S.amT&&S.amF[cle.split('#')[0]]===0)amorceSuite();}
         if(!DEMANDE||garde(cle))B.d[cle]=null;
-        const a=S.att[cle];if(a){delete S.att[cle];const ret9=Math.round(performance.now()-a.t);S.tardIds=S.tardIds||{};S.tardIds[a.id]=Math.max(S.tardIds[a.id]|0,ret9); if(buf&&ret9<TARD){S.tard++;try{play(a.id,a.o);}catch(e){}}else S.perdus++;}
+        const a=S.att[cle];if(a){delete S.att[cle];const ret9=Math.round(performance.now()-a.t);S.tardIds=S.tardIds||{};S.tardIds[a.id]=Math.max(S.tardIds[a.id]|0,ret9); const du9=(a.o&&a.o.t>0?a.o.t*1000:0);if(buf&&ret9<TARD+du9){S.tard++;try{play(a.id,du9?Object.assign({},a.o,{t:Math.max(0,du9-ret9)/1000}):a.o);}catch(e){}}else S.perdus++;} 
         suivant();});
     }
   };
   S.demande=function(cle){if(!DEMANDE||S.buf[cle]||S.enFile[cle]||!B.d[cle])return false;S.enFile[cle]=1;file.push(cle);suivant();return true;};
+
+
+
+  const PRESSE=!/[?&]sans=[^&]*sonpresse/.test(location.search);
+  S.presse=function(cle){if(S.demande(cle))return true;if(!PRESSE||!S.enFile[cle])return false;const k=file.indexOf(cle);if(k>0){file.splice(k,1);file.unshift(cle);}return true;};
 
 
 
@@ -239,7 +257,7 @@ function play(id,o){
   let v=0;if(o.var!=null)v=Math.max(0,Math.min(f.v-1,o.var|0));else if(f.v>1){v=Math.floor(Math.random()*f.v);if(v===S.dern[id])v=(v+1)%f.v;}
   let cle=id+'#'+v+'#'+base,ab=S.buf[cle];
   if(!ab){const voulu=cle;for(let k=0;k<f.v&&!ab;k++){cle=id+'#'+k+'#'+base;ab=S.buf[cle];}
-    if(!ab){if(S.demande&&S.demande(voulu)&&!o.loop)S.att[voulu]={id:id,o:o,t:performance.now()};return null;}} 
+    if(!ab){if(S.presse&&S.presse(voulu)&&!o.loop)S.att[voulu]={id:id,o:o,t:performance.now()};return null;}} 
 
 
 
@@ -271,7 +289,7 @@ function play(id,o){
     let dep=off;
     if(o.loop){
 
-      s.loop=true;const B0=G.CCSON_BANQUE;dep=(S.t0!=null?S.t0+.0015:(B0&&B0.tete)||.03);
+      s.loop=true;const B0=G.CCSON_BANQUE;dep=(S.t0!=null?off+.0015:(B0&&B0.tete)||.03); 
       s.loopStart=dep;s.loopEnd=f.lg?Math.min(ab.duration,dep+f.lg):ab.duration;}
     let dD=0;
     if(S.shelf&&!o.loop&&(o.bus||f.bus)==='rec'&&(o.t||0)<.12){ 
@@ -333,7 +351,7 @@ G.CCSON={charge:charge,init:init,play:play,amorce:amorce,chauffe:function(ids,fi
     return{amorces:S.amN|0,amorcesRefusees:S.amNon|0,ok:S.ok,ton:S.ton,decodes:S.nDec,total:S.nTot,salle:!!S.salOn,residents:n,mo:Math.round(oct/104857.6)/10,tardifs:S.tard,perdus:S.perdus,tardIds:S.tardIds||{},plafonnes:S.plaf|0,evinces:S.evinces,enAttente:Object.keys(S.att).length,banqueTard:S.banqueTard|0,banqueFilm:S.banqueFilm?{debut:S.banqueFilm.t0,lu:S.banqueFilm.tLu,fin:S.banqueFilm.tFin,sons:S.banqueFilm.n,tranches:S.banqueFilm.tr,ms:Math.round(S.banqueFilm.ms),pire:Math.round(S.banqueFilm.pire*10)/10,err:S.banqueFilm.err,delai:S.banqueFilm.tDelai||0}:null};},
 
   attaques:function(){const v=Object.keys(S.off).map(function(k){return Math.round(S.off[k]*1000);}).sort(function(a,b){return a-b;});
-    return {etalon:S.t0==null?null:Math.round(S.t0*10000)/10,n:v.length,min:v[0],med:v[v.length>>1],max:v[v.length-1],hors:Object.keys(S.off).filter(function(k){return S.off[k]<.02||S.off[k]>.07;})};}};
+    return {etalon:S.t0==null?null:Math.round(S.t0*10000)/10,etalonRogne:S.etR==null?null:S.etR,recales:S.recales|0,n:v.length,min:v[0],med:v[v.length>>1],max:v[v.length-1],hors:Object.keys(S.off).filter(function(k){return S.off[k]<.02||S.off[k]>.07;})};}};
 
 
 
