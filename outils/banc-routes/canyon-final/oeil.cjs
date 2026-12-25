@@ -3,7 +3,7 @@
      node outils/banc-routes/canyon-final/oeil.cjs ouvre  --cdp 9721 --http 8721 [--graine 7 --meteo matin --vie 600 --q "sans=x" --dir "VERSION PRINCIPALE"]   (à laisser tourner)
      node …/oeil.cjs piste  --cdp 9721 --graine 3 [--meteo soir]            rebâtit et résume (longueur, tubes, tunnel, plan)
      node …/oeil.cjs photo  --cdp 9721 --s 600,1200 --out dossier --tag x   [--ht 5 --av 80 --lat 0 --cap 0 --rec -12 --haut monde|dalle --cols 3 --larg 640 --separe 1]
-     node …/oeil.cjs vues   --cdp 9721 --f vues.json --out dossier --tag x  une planche de vues libres : [{s,lat,ht,rec,cap,av,haut,fov,titre} ou {p:[x,y,z],c:[x,y,z],up:[…],fov,titre}]
+     node …/oeil.cjs vues   --cdp 9721 --f vues.json --out dossier --tag x  une planche de vues libres : [{s,lat,ht,rec,cap,av,haut,fov,titre} ou {p:[x,y,z],c:[x,y,z],up:[…],fov,titre}] ; {g,m} en plus : la graine et la météo de la vue
      node …/oeil.cjs ouvrages --cdp 9721 [--graine 3 --meteo soir --quoi tube,porte,galerie,pont,tunnel] --out dossier --tag x   une planche de tous les points sensibles de la graine
      node …/oeil.cjs roule  --cdp 9721 --s 9000 [--n 6 --ms 500 --lat 0] --out dossier --tag x   la vraie course et la vraie caméra (pilote automatique) : une photo toutes les ms
      node …/oeil.cjs mesure --cdp 9721 --s 300,900 [--n 10 --pas .4 --seuil 10 --out dossier --tag x --haut monde|dalle]   le clignotement : la formule de banc-clignote/labo.cjs, au pixel près
@@ -120,7 +120,11 @@ const num = (v, d) => v == null ? d : +v, vue = s => ({ s: +s, ht: num(A.ht, 5),
     if (A.graine) await piste(c, A.graine, A.meteo || 'matin');
     if (cmd === 'vues' && A.separe) { /* une photo par vue : {nom, g, m, s, ht, haut, …} ; la graine et la météo changent sur place quand la vue les nomme */
       let ici = ''; for (const v of JSON.parse(fs.readFileSync(A.f, 'utf8'))) { const cle = (v.g || '') + (v.m || ''); if (v.g && cle !== ici) { await piste(c, v.g, v.m || A.meteo || 'matin'); ici = cle; } const f = path.join(out, `${tag}-${v.nom}.jpg`); ecrit(f, await c.ev(`__oeil.photo(${JSON.stringify(Object.assign({ ht: 5, av: 80, rec: -12, haut: 'dalle', fov: 72 }, v))})`, 60000)); console.log(f); } return sort(0); }
-    if (cmd === 'vues') { const V = JSON.parse(fs.readFileSync(A.f, 'utf8')); const f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(V)},${cols},${larg})`, 120000)); console.log(f); return sort(0); }
+    if (cmd === 'vues') { const V = JSON.parse(fs.readFileSync(A.f, 'utf8')), f = path.join(out, tag + '.jpg'), G = []; /* les vues qui nomment une graine ou une météo {g, m} se suivent par bandes, l'une sous l'autre */
+      for (const v of V) { const cle = (v.g || '') + (v.m || ''); if (!G.length || G[G.length - 1].cle !== cle) G.push({ cle, g: v.g, m: v.m, V: [] }); G[G.length - 1].V.push(v); }
+      if (G.length < 2 && !G[0].g) { ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(V)},${cols},${larg})`, 120000)); console.log(f); return sort(0); }
+      await c.ev('window.__pi=[];1'); for (const q of G) { if (q.g) await piste(c, q.g, q.m || A.meteo || 'matin'); await c.ev(`__oeil.planche(${JSON.stringify(q.V)},${cols},${larg}).then(function(u){window.__pi.push(u);return 1;})`, 120000); }
+      ecrit(f, await c.ev(`(async function(){const I=await Promise.all(window.__pi.map(function(u){return new Promise(function(r){const i=new Image();i.onload=function(){r(i);};i.src=u;});}));window.__pi=null;const C=document.createElement('canvas');C.width=I[0].width;C.height=I.reduce(function(t,i){return t+i.height;},0);const g=C.getContext('2d');let y=0;for(const i of I){g.drawImage(i,0,y);y+=i.height;}return C.toDataURL('image/jpeg',.88);})()`, 60000)); console.log(f); return sort(0); }
     if (cmd === 'ouvrages') { const V = await c.ev(`__oeil.ouvrages(${JSON.stringify(A.quoi || '')})`), f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(V)},${cols},${larg})`, 120000)); console.log(f, V.length + ' vues'); return sort(0); }
     if (cmd === 'roule') { /* la vraie course, la vraie caméra : la caisse posée à s, le pilote automatique, une photo toutes les --ms */
       const n = +(A.n || 6), T = []; await c.ev(`dbgAuto(1,${num(A.lat, 0)},{nit:0});dbgJadeAller(${+A.s})`); await dormir(+(A.avant || 700));
