@@ -14714,8 +14714,17 @@ html.pcClavier:not(.sans-pcsurvol) body #garage#garage.shopRet:not(.menu):not(.v
 }
 
 /* 6. LA TOUCHE CHOISIE AU CLAVIER (Tab ou les flèches, interface/clavier-menus.js) — le contour manquait sur JOUER, et SOLO / SURVIVANT le rognaient avec leurs coins coupés */
-html.pcClavier #mHome .mPlay.mMot:focus-visible{outline:2px solid var(--or)!important;outline-offset:2px}
-html.pcClavier #multi .muMode:focus-visible{outline-offset:-13px;filter:brightness(1.18)}
+html.pcClavier body #mHome#mHome .mPlay.mMot:focus-visible{background:linear-gradient(var(--or),var(--or)) 50% 100%/196px 3px no-repeat!important;filter:brightness(1.12) drop-shadow(0 0 .5em rgba(255,200,80,.75)) drop-shadow(0 3px 10px rgba(4,20,48,.55))}
+html.pcClavier #multi .muMode:focus-visible{outline-width:5px;outline-offset:-5px;filter:brightness(1.18)}
+/* 7. LA SUITE EST PLUS BAS (pcdefile) — à la souris, rien ne disait qu'ACHAT cache quatre voitures de plus sous le bandeau, ni RÉGLAGES sa dernière touche : une flèche au milieu du bandeau, qui
+   s'éteint toute seule en bas de page et n'existe pas si tout tient (l'animation suit le défilement ; un navigateur qui ne connaît pas ça ne montre rien, comme avant) */
+@supports (animation-timeline:scroll()){
+html.pcClavier:not(.sans-pcdefile) #mob :is(#mShop,#mSet)>.mDock::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:12px;margin:-6px 0 0 -11px;pointer-events:none;opacity:0;background:var(--neoC);
+  clip-path:polygon(0 0,100% 0,100% 25%,90% 25%,90% 45%,77% 45%,77% 63%,64% 63%,64% 82%,50% 82%,50% 100%,50% 100%,50% 82%,36% 82%,36% 63%,23% 63%,23% 45%,10% 45%,10% 25%,0 25%);
+  animation:pcSuite linear both,pcSuitePas 1.2s steps(2) infinite;animation-timeline:scroll(nearest block),auto}
+@keyframes pcSuite{0%,70%{opacity:1}95%,100%{opacity:0}}
+@keyframes pcSuitePas{50%{translate:0 3px}}
+}
 /* la touche choisie aux flèches ne se range pas sous le bandeau du RETOUR */
 html.pcClavier #overlay{scroll-padding:16px 0 84px}
 /* le contour du clavier sur une ligne de réglages : en dedans (le panneau rogne ses bords) */
@@ -14982,7 +14991,7 @@ const ECR_OFF=(function(){const m=/[?&]sans=([^&]*)/.exec(location.search);retur
 /* ÉTEINTES PAR DÉFAUT (25/12) : écrites, pas encore vérifiées par une photo. `?avec=<nom>` les allume une à une, `?avec=ecrans` toutes ; une fois vues, les retirer d'ECR_ATT.  (0 h 25 : sept des huit vues en 430x932 FR et EN, 375x667, 844x390 et 1440x900, 0 erreur : allumées) */
 const ECR_ATT=[],ECR_AVEC=(function(){const m=/[?&]avec=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
 function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0||(ECR_ATT.indexOf(n)>=0&&ECR_AVEC.indexOf(n)<0&&ECR_AVEC.indexOf('ecrans')<0);}
-for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq','pconglet','pcretour','pcregl','pcachat','pcsurvol','pcfleches'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
+for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq','pconglet','pcretour','pcregl','pcachat','pcsurvol','pcfleches','pcdefile'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
 /* COUCHÉ, UNE SEULE DÉFINITION (2026-11-05, Opus : jury INT-26) : le CSS dit « couché » quand l'écran est en paysage ET bas (≤ 540 px), ou en
    paysage large (≥ 3/2) jusqu'à 820 px de haut ; le JS avait deux autres règles (ratio > 1,25 aux missions, > 1 au HUD des figures). estCouche()
    lit la MÊME requête que le CSS (et que GT_COUCHE du garage). `?couche=ancien` : les anciennes règles. */
