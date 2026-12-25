@@ -14,6 +14,7 @@ calculé par Node (`outils/moteur-lumiere.js`), sur les vraies données du proje
 | `classes.js` | les 17 bots de E à S (résultat) |
 | `arbre-genealogique.js` | l'arbre de l'évolution du Ryzen qui pousse, puis la lignée du champion |
 | `bots-ensemble.js` | 26 bots sur la même route, qui coupent une boucle par les airs (point 1) |
+| `adn.js`, `compteur.js` | les 129 réglages du champion qui changent de père en fils ; un point = une course, 135 379 courses |
 | `graphiques.js` | les graphiques de l'inventaire, animés : 16 clips, un nom chacun (`CLIP=<nom>`) |
 | `outils/film.js` | ce que tous ces clips partagent : couleurs, textes, route, voiture, calcul du film |
 | `outils/evolution-24.js`, `outils/donnees-*.js`, `outils/scene-rejeu.js` | fabriquent les données des clips |
@@ -44,6 +45,8 @@ Chaque fichier le dit en tête. En résumé :
 | crash | deux courses de l'étude du 30/11, même grotte, refaites à l'image près | vu de haut, 2,6 fois plus lent, voiture 9 fois plus grande |
 | classes | le niveau moyen de chaque bot sur 32 courses (`ml/paquet/echelle/classes.json`) | une route droite, la même voiture et la même vitesse pour tous |
 | arbre | 2 534 pilotes, 419 générations, lignée de 64 | un seul parent tracé quand il y en a deux ; gauche ou droite ne veut rien dire |
+| adn | la lignée du champion (64 pilotes, `outils/donnees-lignee.js`) : 84 réglages sur 129 sont différents à l'arrivée | les 312 forces de ses deux petits réseaux ne sont pas montrées |
+| compteur | 135 379 courses, 419 générations, 17,6 jours de calcul sur un PC ; un point par course, aucun de trop | jouées dans le simulateur rapide du projet, pas dans le navigateur ; le rythme est celui du recul de la caméra |
 | bots ensemble | 26 vraies courses sur la même route | courues séparément puis superposées ; voiture 5 fois plus grande |
 
 ## Les graphiques animés (`graphiques.js`)

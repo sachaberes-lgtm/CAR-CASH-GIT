@@ -29,7 +29,7 @@ CLIPS['progres-de-zero']={duree:13,faire(O){const {a,b}=O.zero,n=a.length,X=g=>2
 
 /* 2. EST-CE QUE CA APPREND ? 40 courses jamais vues a l'entrainement, toujours les memes (le « coffre »), evolution du PC Ryzen. Le niveau moyen sur 30.
    Le trait monte d'un coup quand un nouveau champion est mesure. */
-CLIPS['champion-contre-depart']={duree:12,faire(O){const C=O.coffre,X=g=>330+1180*g/401,Y=p=>880-600*p/12,P=[];C.forEach((c,i)=>{if(i&&C[i-1].champion!==c.champion){P.push([X(c.g)-22,Y(C[i-1].champion)]);}P.push([X(c.g),Y(c.champion)]);});
+CLIPS['champion-contre-depart']={duree:12,faire(O){const C=O.coffre,X=g=>330+1180*g/401,Y=p=>880-600*p/12,P=[];C.forEach((c,i)=>{if(i&&C[i-1].champion!==c.champion){P.push([Math.max(X(c.g)-22,X(C[i-1].g)+1),Y(C[i-1].champion)]);}P.push([X(c.g),Y(c.champion)]);});
   return (T,t)=>{const x=mel(330,1510,lisse(1.4,8,t)),d=C[0].depart,f=C[C.length-1].champion,fin=lisse(8.4,9.2,t);grille(T,330,1510,[[Y(0),0],[Y(4),4],[Y(8),8],[Y(12),12]],t);titre(T,'EST-CE QUE ÇA APPREND ?',t);sousT(T,'NIVEAU MOYEN SUR 40 COURSES JAMAIS VUES',t);
     T.seg(330,Y(d),mel(330,1510,lisse(.6,1.4,t)),Y(d),1.8,GRIS,.95);const q=courbe(T,P,x,2.8,OR,.95);point(T,q[0],q[1],9,OR,lisse(1.2,1.5,t));
     for(let i=1;i<C.length;i++)if(C[i].champion!==C[i-1].champion)point(T,X(C[i].g),Y(C[i].champion),7,OR,lisse(0,30,x-X(C[i].g)));
