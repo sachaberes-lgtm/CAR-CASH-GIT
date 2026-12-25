@@ -103,7 +103,8 @@ const JADE_VR_FS=[
   // LE VERRE DE JADE (v6, Léo : « je parlais de la transparence des CUBES qui font la montagne ; c est trop clair là ») : chaque bloc est une
   // brique de jade teinté — on voit au travers les blocs de derrière, l autre face de la montagne et ses plans intérieurs (matière 10), assombris
   // et verdis ; les arêtes des cubes absorbent plus (on lit les blocs). Une lueur discrète au contre-jour et dans les joints, rien de plus.
-  '  float nv=abs(dot(Ng,V)),rim=pow(1.-nv,2.5),tr=pow(max(dot(-V,uSunDir),0.),3.)*(1.-max(dot(Ng,uSunDir),0.));',
+  /* (25/12/2026) nv borné à 1 : vu pile de face, le produit de deux vecteurs normés passe un cheveu au-dessus, et une base négative à la puissance 2,5 n'existe pas (NaN mesuré sur Metal) */
+  '  float nv=min(abs(dot(Ng,V)),1.),rim=pow(1.-nv,2.5),tr=pow(max(dot(-V,uSunDir),0.),3.)*(1.-max(dot(Ng,uSunDir),0.));',
   '  vec3 ir9=mix(vec3(1.,.58,.90),vec3(.50,.95,1.),.5+.5*sin(nv*8.+vW.y*.012+vJ.x*6.));col+=ir9*(rim*.13+tr*.16)*vJ.y;',     // (v17) FÉERIQUE : le bord du verre s irise (rose ↔ turquoise selon l angle)
   '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm*hm*(3.-2.*hm));',
   '  float fo=0.;',
