@@ -20739,6 +20739,11 @@ try{Object.assign(PAL.B,{grotteTaille:[0,1,1]});}catch(e){}
 
 
 function grtTailleD(N){return jadeFini(grtTailleDG(N));}
+let GRT_TAILLE_IT=null;
+function grtTaillePas(){ 
+  if(GRT_TAILLE_T||!GRT_TAILLE||!PAL_B9('grotteTaille',1)){GRT_TAILLE_IT=null;return false;}
+  const it=GRT_TAILLE_IT||(GRT_TAILLE_IT=grtTailleG()),l0=JF.lim;JF.lim=performance.now()+(denseActif()?30:8);let r;try{r=it.next();}finally{JF.lim=l0;}
+  if(r.done)GRT_TAILLE_IT=null;return !r.done;}
 function* grtTailleG(){if(GRT_TAILLE_T||!GRT_TAILLE||!PAL_B9('grotteTaille',1))return;const D=yield* grtTailleDG(256);if(!GRT_TAILLE_T)grtTailleTex(D);}
 function* grtTailleDG(N){const D=new Uint8Array(N*N*4),F=new Float32Array(N*N*4),r=mulberry32(0x7A111E);
   const jeu=function*(G,pen,haut,bord,marche,kc,kt){const n=G*G,p=N/G,C=new Float32Array(n*6),W=new Float32Array(n*36),M=new Int16Array(n*12); 
@@ -49315,7 +49320,7 @@ const ENG_AV={on:!/[?&]sans=([^&]*,)?engavance(,|&|$)/.test(location.search),n:0
 function engAvance1(i){ if(i<0||i>=ENGINE_TIERS.length||ENG_PRET[i])return;const t0=performance.now();
   try{const g=engPret(i);if(!g.userData.bb&&!g.parent)g.userData.bb=new THREE.Box3().setFromObject(g);ENG_AV.n++;ENG_AV.ms=Math.round(performance.now()-t0);}catch(e){console.warn('engAvance',e);}}
 function engAvance(){ if(!ENG_AV.on||!ENG_GARDER)return;const t=engVigTier()|0;engAvance1(t+1);
-  requestAnimationFrame(function(){engAvance1(t+2);requestAnimationFrame(function(){engAvance1(t+3);requestAnimationFrame(function(){try{lotSprites();}catch(e){}});});});} 
+  requestAnimationFrame(function(){engAvance1(t);requestAnimationFrame(function(){engAvance1(t+2);requestAnimationFrame(function(){engAvance1(t+3);const lot9=function(){try{if(lotSpritesPas())requestAnimationFrame(lot9);}catch(e){}};requestAnimationFrame(lot9);});});});} 
 ;
 
 
@@ -49954,7 +49959,7 @@ function engChauffe1(){
   if(PAQ.on&&!PAQ.course&&engChaudI<0&&CHAUFFE_R.div>=paqOrdre(CHAUFFE_PAQ.length).nc)paqCoursePrete(); 
   if(PAQ.on&&PAQ.course&&PAQ.ciel<2){chauffeGrace();if(!PAQ.ciel){PAQ.ciel=1;cielChauffeLance();}else{PAQ.ciel=2;cielChauffe();}return;} 
   if(FROID.R.length&&!froidLanceur()){chauffeGrace();if(FD.ok&&FD.F){FD.np=1;froidEtape();}else froidRejoue();return;}  
-  if(engChaudI<0){chauffeGrace();const k9=CHAUFFE_R.div;CHAUFFE_R.saute=0;const r9=chauffeDivers(k9);if(CHAUFFE_R.encore){CHAUFFE_R.encore=0;return;} if(CHAUFFE_R.saute&&froidLanceur())FROID.R.push(k9); else if(CHAUFFE_R.saute&&CHAUFFE_R.rejoue!==k9){CHAUFFE_R.rejoue=k9;return;}CHAUFFE_R.div=k9+1;if(!r9)engChaudI=0;return;} 
+  if(engChaudI<0){chauffeGrace();const k9=CHAUFFE_R.div;CHAUFFE_R.saute=0;CHAUFFE_R.tr=1;const r9=chauffeDivers(k9);CHAUFFE_R.tr=0;if(CHAUFFE_R.encore){CHAUFFE_R.encore=0;return;} if(CHAUFFE_R.saute&&froidLanceur())FROID.R.push(k9); else if(CHAUFFE_R.saute&&CHAUFFE_R.rejoue!==k9){CHAUFFE_R.rejoue=k9;return;}CHAUFFE_R.div=k9+1;if(!r9)engChaudI=0;return;} 
   if(engChaudI>ENGINE_TIERS.length){if(!CHAUFFE_R.fait){if(froidLanceur()){if(!FROID.lance){FROID.lance=true;FROID.tLance=performance.now();}return;} 
     if(FD.ok&&FD.F&&FROID.on&&!FROID.fini&&FD.fin<FD_FIN){chauffeGrace();const l9=froidLot();FD.fin++;if(l9.n||l9.reste)return;CHAUFFE_R.fait=true;CHAUFFE_R.tFait=performance.now();FROID.fini=true;FROID.tFini=CHAUFFE_R.tFait;froidNote();return;} 
     chauffeGrace();CHAUFFE_R.saute=0;const n9=LIERC.nes+LIERC.sautes;chauffeRendu();if((CHAUFFE_R.saute||(FROID.on&&!FROID.fini&&LIERC.nes+LIERC.sautes!==n9))&&!CHAUFFE_R.refait){CHAUFFE_R.refait=1;return;}CHAUFFE_R.fait=true;CHAUFFE_R.tFait=performance.now();if(PAQ.on){if(!PAQ.course)paqCoursePrete();PAQ.tFini=CHAUFFE_R.tFait;}if(FROID.on&&!FROID.fini){FROID.fini=true;FROID.tFini=CHAUFFE_R.tFait;froidNote();}return;}
@@ -50111,7 +50116,7 @@ function chauffeDivers(k){
   function(){try{arChauffe();}catch(e){console.warn('arChauffe',e);}}, 
   function(){if(SF_HORS.crypto&&!(SF.force&&SF.force.carte==='crypto'))return;  try{cryptoChauffe();}catch(e){console.warn('cryptoChauffe',e);}},
   function(){try{vitreChauffe();}catch(e){console.warn('vitreChauffe',e);}},
-  function(){try{grotteChauffe();}catch(e){console.warn('grotteChauffe',e);}},
+  function(){try{if(CHAUFFE_R.tr&&grtTaillePas()){CHAUFFE_R.encore=1;return;}  grotteChauffe();}catch(e){console.warn('grotteChauffe',e);}},
   function(){try{banqChauffe();}catch(e){console.warn('banqChauffe',e);}},
   function(){if(carWingL&&carWingR&&carGroup.parent===scene){const v9=carWingL.visible;carWingL.visible=carWingR.visible=true;chauffeRendu([carGroup]);carWingL.visible=carWingR.visible=v9;}},
   function(){try{bqChauffe(0);}catch(e){console.warn('bqChauffe',e);}},function(){try{bqChauffe(1);}catch(e){console.warn('bqChauffe',e);}},function(){try{bqChauffe(2);}catch(e){console.warn('bqChauffe',e);}},
@@ -59906,11 +59911,16 @@ const LOT_SPR=[
     '................',
     '................']}];
 function lotSprites(){ 
-  if(lotSprites.ok)return;lotSprites.ok=true;let css='';lotSprites.cv=[];
-  LOT_SPR.forEach(function(S,i){const Z=8,cv=document.createElement('canvas');cv.width=cv.height=16*Z;const c=cv.getContext('2d');
+  while(lotSpritesPas()){}}
+
+
+const LOT_PAS={i:0,css:''};
+function lotSpritesPas(){
+  if(lotSprites.ok)return false;const i=LOT_PAS.i,S=LOT_SPR[i];if(!i)lotSprites.cv=[];
+  if(S){const Z=8,cv=document.createElement('canvas');cv.width=cv.height=16*Z;const c=cv.getContext('2d');
     for(let y=0;y<16;y++)for(let x=0;x<16;x++){const ch=S.r[y][x];if(ch==='.')continue;c.fillStyle=S.pal[ch]||'#ff00ff';c.fillRect(x*Z,y*Z,Z,Z);}
-    let u='';try{u=cv.toDataURL('image/png');}catch(e){}lotSprites.cv.push(cv);css+='.lotIco.lotS'+i+'{background-image:url('+u+')}';});
-  const st=document.createElement('style');st.id='lotSpr';st.textContent=css;document.head.appendChild(st);}
+    let u='';try{u=cv.toDataURL('image/png');}catch(e){}lotSprites.cv.push(cv);LOT_PAS.css+='.lotIco.lotS'+i+'{background-image:url('+u+')}';LOT_PAS.i++;return true;}
+  lotSprites.ok=true;const st=document.createElement('style');st.id='lotSpr';st.textContent=LOT_PAS.css;LOT_PAS.css='';document.head.appendChild(st);return false;}
 function lotIco(i,cl){lotSprites();return '<i class="lotIco lotS'+i+(cl?' '+cl:'')+'" aria-hidden="true"></i>';}
 function cleSvg(n){ 
   const S=LOT_SPR[5];let g='';for(let y=0;y<16;y++)for(let x=0;x<16;){const ch=S.r[y][x];let w=1;while(x+w<16&&S.r[y][x+w]===ch)w++;if(ch!=='.')g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="1" fill="'+S.pal[ch]+'"/>';x+=w;}
