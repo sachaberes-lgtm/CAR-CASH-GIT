@@ -169,7 +169,7 @@
   P.sym(sd=>{const x=sd*(xw+.004);
     P.tri('F',[x,1.93,2.32],[x,2.07,2.32],[x,2.07,.95]);P.tri('F',[x,1.93,2.32],[x,2.07,.95],[x,1.93,.95]);
     for(const [z0,ya,yb,zt,yt] of [[1.00,1.95,2.07,-.58,2.03],[.62,1.80,1.98,-.42,1.86],[.60,1.64,1.82,-.18,1.66]]){
-      P.tri('F',[x,ya,z0],[x,yb,z0],[x,yt,zt]);P.tri('Y',[x,ya+.03,z0],[x,yb-.03,z0],[x,yt,(zt+z0)/2]);}
+      P.tri('F',[x,ya,z0],[x,yb,z0],[x,yt,zt]);{const x2=x+sd*.004;P.tri('Y',[x2,ya+.03,z0],[x2,yb-.03,z0],[x2,yt,(zt+z0)/2]);}} /* (25/12/2026) le jaune 4 mm devant l'orange : dans le même plan, ils se battaient */
   });
   K.commit(P);
   return {hl:[.74,1.86,ZE+.03],tl:[.86,1.86,-ZE-.03],wx:1.00,wzF:ZF,wzR:-ZR,pots:[[-.57,.50,-2.39],[.57,.50,-2.39]], // (pots) la bouche des deux pots qui plongent
