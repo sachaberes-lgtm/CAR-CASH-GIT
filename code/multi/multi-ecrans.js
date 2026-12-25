@@ -1225,7 +1225,10 @@ MULTI.choix=null;
     if(!E.ouvert)return;
     /* (13/12, DEBUG MULTI 3) les RELÂCHEMENTS passent : avant, une touche tenue à l'ouverture d'ABANDONNER ? et lâchée dessous restait enfoncée pour le jeu
        (la caisse braquait seule, la nitro tenait) après CONTINUER */
-    if(t==='keyup')return;
+    /* (25/12/2026, équipe ordinateur) LE CHOIX SOLO / SURVIVANT AU CLAVIER : ENTRÉE sur l'accueil l'ouvre, puis ni ENTRÉE ni les flèches n'y faisaient rien ; il fallait tabuler, et le contour ne se voyait pas.
+       Au relâcher d'ENTRÉE, le choix se pose sur SOLO, cerclé : ENTRÉE encore = en course ; ← → passe d'un mode à l'autre. Au relâcher, pas à l'ouverture : une ENTRÉE tenue ne lance rien. `?sans=choixclav` = avant */
+    const clav=E.ouvert==='muChoix'&&!/[?&]sans=[^&]*choixclav/.test(location.search);
+    if(t==='keyup'){ if(clav&&e.key==='Enter'&&!R.contains(document.activeElement))el('muSolo').focus(); return; }
     e.stopImmediatePropagation();
     if(t!=='keydown')return;
     const id=e.target&&e.target.id;
@@ -1237,6 +1240,7 @@ MULTI.choix=null;
       else if(E.ouvert==='muRecherche')ACTIONS.muAnnuler(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon();
       else if(E.ouvert==='muPerdu')el('muPerduOk').click(); else if(E.ouvert==='muFin'&&!e.repeat&&Date.now()-(E.ouvT||0)>500)el('muMenu').click(); /* (2026-12-13) ÉCHAP = l'accueil depuis la fin, OK sur « connexion perdue » */
     }
+    else if(clav&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); el(e.key==='ArrowLeft'?'muSolo':'muSurv').focus(); }
     else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
     /* (2026-12-13, session JOUABILITÉ, l'ordinateur) ENTRÉE = la touche d'or de l'écran (JOUER, REJOUER, CONTINUER, OK) ; jamais ESPACE (c'est le NITRO : on le
        martèle encore quand la fin arrive), jamais une touche tenue, jamais dans la demi-seconde où l'écran s'ouvre. */

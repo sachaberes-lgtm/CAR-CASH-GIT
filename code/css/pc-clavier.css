@@ -52,4 +52,6 @@ html[data-reduced-motion] #pcTouches.plein .pckEsp:not(.on){animation:none}
 /* (2026-12-10, passe debug Vercel) LE RAPPEL DES FIGURES AU BORD : en vol, #fhLeg se calait contre la flamme NITRO (hud-leger.css), invisible au clavier — il flottait loin du bord, devant la route ; sans flamme, il rejoint le bord (et le bord gauche en gaucher). Avec ?touches=1, la touche ESPACE tient ce coin : on n'y touche pas */
 html.pcClavier:not(.pckOn) body.touch.play.figVol.figDir:not(.gaucher) #fhLeg{right:calc(var(--hudD) + 8px)} /* (2026-12-10, passe debug Vercel) html.pckOn (pckMonte) au lieu de :has(#pcTouches) : la règle vaut aussi sur Firefox ESR 115 */
 html.pcClavier:not(.pckOn) body.gaucher.touch.play.figVol.figDir #fhLeg{left:calc(var(--hudG) + 8px)}
+/* (25/12/2026, équipe ordinateur) SOLO / SURVIVANT : le contour du clavier était posé DEHORS, la coupe des angles (clip-path) l'effaçait entièrement ; dedans, on voit laquelle ENTRÉE va lancer (voir « LE CHOIX SOLO / SURVIVANT AU CLAVIER », multi/multi-ecrans.js) */
+html.pcClavier:not(.sans-ecrfocus) #multi .muMode:focus-visible{outline:3px solid #fff;outline-offset:-8px;filter:brightness(1.18)}
 </style>
