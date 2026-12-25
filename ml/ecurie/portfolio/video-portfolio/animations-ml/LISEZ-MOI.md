@@ -8,7 +8,8 @@ calculé par Node (`outils/moteur-lumiere.js`), sur les vraies données du proje
 | fichier | ce que c'est |
 |---|---|
 | `inventaire.html` | tous les graphiques, arbres, réseaux et films déjà faits, avec une image de chacun |
-| `reseau-10s.js` | l'essai de 10 secondes : le réseau qui s'allume (point 2 du texte) |
+| `reseau-simple.js` | **la version à suivre** : le réseau qui s'allume, façon documentaire (point 2 du texte) |
+| `reseau-10s.js` | le premier essai, tout en néons ; refusé par Sacha le 25/12 (« ça clignote de partout »), gardé pour mémoire |
 | `outils/octobre.js` | fait conduire le bot d'octobre dans le vrai jeu et garde ses calculs, sa route et sa voiture |
 | `outils/modele-voiture.js` | le modèle 3D de la voiture du jeu, dans un fichier |
 | `outils/moteur-lumiere.js`, `outils/vite.c` | le rendu : traits, halos, neurones, voiture (les étapes lourdes en C, compilées toutes seules ; sinon JavaScript) |
@@ -17,7 +18,12 @@ Refaire l'essai (depuis ce dossier, `D` = un dossier hors du dépôt) :
 
     node outils/octobre.js 901 --labo D --tmax 17 --regime max --carte nuages --meteo nuit --scene 8.5,16.5
     node outils/modele-voiture.js D/voiture.json
-    node reseau-10s.js --donnees D --sortie D/essai.mp4 --coeurs 2
+    node reseau-simple.js --donnees D --sortie D/reseau-simple.mp4 --coeurs 2
+
+## Le style (Sacha, 25/12/2026 : « juste un truc cool et simple à comprendre », une vidéo documentaire)
+
+Fond sombre uni, gris violet pour ce qui attend, UNE seule couleur de lumière (l'or) pour ce qui agit. Une étape après l'autre, des mouvements lents,
+rien qui clignote, pas de décor. La voiture garde ses vraies couleurs. Les prochains clips suivent la même règle.
 
 ## Le réseau montré : celui d'octobre, parce qu'il conduit vraiment
 
@@ -30,7 +36,14 @@ Le contrôle : la même course (graine 901, nuages de nuit), avec et sans ses 64
 | réseau entier | 1 506 m en 17 s | roule encore |
 | liaisons de sortie coupées | 63 m | tombe dans le vide, 10,3 s |
 
-## Ce qui est vrai dans l'image
+## La version simple : ce qui est vrai, ce qui est simplifié
+
+- vrai : la route, la trajectoire, la voiture ; l'épaisseur d'une liaison ; la lumière, qui ne passe que là où le réseau pousse vraiment vers cette
+  décision (11,3 s) ; les trois touches enfoncées ;
+- simplifié : 8 neurones sur 16 (ceux qui pèsent le plus dans cette décision) ; les 15 entrées réunies en 3, avec VIDE = la distance au bord seule ;
+  le frein n'est pas dessiné ; la course est au ralenti (1/9, puis 1/5 de la vitesse réelle) et la lumière met du temps à traverser.
+
+## Le premier essai : ce qui est vrai dans l'image
 
 - la route, la trajectoire de la voiture, son modèle 3D, l'instant où chaque touche est enfoncée ;
 - l'épaisseur d'une liaison : sa force réelle ; l'éclat d'un neurone : son activation réelle, à cet instant ;
@@ -38,7 +51,7 @@ Le contrôle : la même course (graine 901, nuages de nuit), avec et sans ses 64
 - les deux barres bleues sur la route : 120 m et 300 m devant, les deux distances que le réseau regarde ;
 - le ralenti : une seule décision, celle de 11,3 s, où il tourne, accélère et met la nitro ensemble.
 
-## Ce qui est simplifié
+## Le premier essai : ce qui est simplifié
 
 - la lumière met du temps à traverser ; en vrai, le calcul est instantané (10 décisions par seconde) ;
 - dans le ralenti, les entrées s'allument groupe par groupe ; en vrai, elles arrivent ensemble ;

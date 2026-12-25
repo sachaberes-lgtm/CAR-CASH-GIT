@@ -33,10 +33,10 @@ class Toile{
     }
   }
   /* une liaison du reseau : une courbe en S de (x0,y0) a (x1,y1), dessinee colonne par colonne. f(u,sortie) remplit [r,v,b,epaisseur] a la fraction u du trajet */
-  liaison(x0,y0,x1,y1,f){
+  liaison(x0,y0,x1,y1,f,droit){
     const {w,h,d}=this,D=x1-x0,H=y1-y0,o4=[0,0,0,1],xa=Math.max(0,Math.ceil(x0)),xb=Math.min(w-1,Math.floor(x1));
     for(let x=xa;x<=xb;x++){const u=(x-x0)/D;f(u,o4);const r=o4[0],g=o4[1],b=o4[2];if(r+g+b<.0006)continue;
-      const y=y0+H*u*u*(3-2*u),pe=H*6*u*(1-u)/D,ec=Math.sqrt(1+pe*pe);let s=o4[3],k=1;if(s<.62){k=s/.62;s=.62;}s*=ec;
+      const y=droit?y0+H*u:y0+H*u*u*(3-2*u),pe=droit?H/D:H*6*u*(1-u)/D,ec=Math.sqrt(1+pe*pe);let s=o4[3],k=1;if(s<.62){k=s/.62;s=.62;}s*=ec;
       const m=s*3.1,q=GM/(2*s*s),ya=Math.max(0,Math.ceil(y-m)),yb=Math.min(h-1,Math.floor(y+m));
       for(let Y=ya;Y<=yb;Y++){const e=Y-y,v=k*GA[(e*e*q)|0],o=(Y*w+x)*3;d[o]+=r*v;d[o+1]+=g*v;d[o+2]+=b*v;}}
   }
