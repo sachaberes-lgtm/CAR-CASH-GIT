@@ -28,7 +28,7 @@ LA PREMIÈRE VISITE (2026-12-24) : sans adresse, lent.cjs sert lui-même le jeu 
   --lots="carte=jade;carte=canyon" : plusieurs adresses dans le même Chrome · --visites=2 : une deuxième visite · --luid=haut,bas : la carte graphique, sur un PC qui en a deux (Get-Counter '\GPU Engine(*)' montre
   les luid et qui les occupe) · --fige=5,7,5,7 : le coût d'une image à chaque cran, processeur et carte · --cles=1 : chaque image dans le JSON · --attend=60 : minutes d'attente d'une place de navigateur.
   AVANT ET APRÈS DANS LE MÊME CHROME : --lots="carte=nuages;@56b9705b4 carte=nuages" (@commit : l'index.html de ce commit, sur sa propre origine : rien d'appris de l'autre). Une option par lot après un # :
-  #cpux=4 (processeur 4 fois plus lent) #duree=30 #fige=0,7 #passes=1 #montre=26. Un seul Chrome pour tout : une place sur les trois de la machine, et le cache des programmes déjà chaud pour tous.
+  #cpux=4 (processeur 4 fois plus lent) #duree=30 #fige=0,7 #passes=1 #montre=26 ; #libre=1 avec #fige : aucune cadence calée, les images/s disent ce que la carte tient à chaque cran. Un seul Chrome pour tout : une place sur les trois de la machine, et le cache des programmes déjà chaud pour tous.
   --calme=40 (avec --luid) : la part de la carte prise par les AUTRES programmes est relevée pendant chaque course ; au-dessus de 15 %, la course est rejouée à la fin (deux fois au plus ; --rejoue=1 : une). Deux bancs sur la même carte
   ne mesurent que l'autre : le résultat donne « nous X %, les autres Y % », et une course à plus de 15 % ne vaut que comparée à une course de l'autre version prise juste après, dans le même partage.
   --passes=1 : ce que chaque dessin de l'image coûte à la carte graphique, au chronomètre de la carte (EXT_disjoint_timer_query), la médiane sur 40 images · --montre=26 : les 26 plus chers.
@@ -36,12 +36,18 @@ LA PREMIÈRE VISITE (2026-12-24) : sans adresse, lent.cjs sert lui-même le jeu 
   petite fenêtre pour qu'une vieille carte tienne 60) ; #w #h #dsf changent l'écran (#dsf=2 : un 4K à 200 %).
   LA MÊME IMAGE ? chaque course relève son `etat` (toile, ombres, passes, programmes, régime, cran) ; `node outils/banc-pc/compare-etat.cjs <tag>` compare les lots « @commit … » aux mêmes lots sans commit.
   --script=fichier.js : une expression jouée dans une page vide avant les lots (un essai de la carte seule), son résultat est imprimé.
+  LES GELS ET LEUR CAUSE (2026-12-25) : --gels=1 : chaque trou de plus de 120 ms en course, avec ce qui l'a rempli : CARTE (un appel WebGL qui attend la puce, son nom, qui l'a demandé), MÉMOIRE (ramasse-miettes),
+  CODE (le JavaScript du jeu), DEHORS (le fil était libre : navigateur, Windows, un autre programme) ; et tous les nettoyages de mémoire. Un lot avec #trace=1 relève aussi ce que Chrome décide à chaque image d'écran :
+  « ThrottleUndrawnFrames » = plus de trois images de la page attendent d'être affichées, il ne redonne la main qu'une seconde plus tard (une piste pour les arrêts nets de 0,9 à 1,3 s, pas prouvée : l'arrêt de 2,7 s tracé au canyon le 25/12 ne venait pas de là). Sous chaque arrêt de plus de 300 ms, « pendant : » donne les travaux de plus de 30 ms de Chrome et du pilote graphique. La longueur entre parenthèses après ShaderMaterial (« 3578 car. ») identifie un programme sans nom.
   Il imprime les secondes INJOUABLES (médiane > 40 ms), HACHÉES (plus d'une image sur cinq dure 1,5 fois la médiane), chaque changement de réglage daté, et la charge du PC. Une durée seule ne prouve rien quand le PC
   travaille à côté : alterner avant / après, et relever la charge.
 
 LE BANC DU PILOTE (2026-12-24) : outils/banc-pc/pilote.cjs — SANS navigateur, une dizaine de secondes. Le vrai code du pilote (moteur/poste-juge.js, la sonde et les crans de rendu/nettete-qualite.js, moteur/cadence.js)
-sur une horloge simulée : écran, processeur, carte graphique, et ce qui les dérange. 60 machines, chacune avec son exigence (jamais un réglage touché sur un PC qui tient ; corrigé en tant de secondes ; pas de va-et-vient).
+sur une horloge simulée : écran, processeur, carte graphique, et ce qui les dérange. 126 machines, chacune avec son exigence (jamais un réglage touché sur un PC qui tient ; corrigé en tant de secondes ; pas de va-et-vient).
   node outils/banc-pc/pilote.cjs [mot] [--journal] [--trace] [--graines=8] [--fils=4] [--avant]       À LANCER après toute retouche de ces fichiers : sortie 1 si une exigence casse.
+  node outils/banc-pc/pilote.cjs --grille [--hz=120,144] [--ms=12,14,16] [--dpr=2] [--ecran=3840x2160] [--graines=1] [--journal]   LA GRILLE : dix écrans (50 à 240 Hz) × quatorze coûts d'image (8 à 50 ms) :
+  les images par seconde à la fin, celles qui tombent de travers, les réglages changés, les va-et-vient, le cran et la cadence. ✘ = plus d'un va-et-vient, plus de quatre changements, ou moins de 27 images/s.
+  Dans la table des machines, veille:[[20,60,1]] : à 20 s, l'horloge saute de 60 s (mise en veille) ; le 1 : la page l'a su (onglet quitté).
 
 LA MÊME IMAGE, PIXEL PAR PIXEL (2026-12-25) : outils/banc-pc/pixels.cjs — la même course dans deux versions, sur une horloge fabriquée (chaque image avance de 16,67 ms, hasard semé, chargement compris : un PC qui tient 60 sans
 une image en retard), puis la toile comparée pixel par pixel et le texte de tous les programmes de la carte graphique. Trois chargements : avant, après, avant (le troisième dit ce que vaut la comparaison).
