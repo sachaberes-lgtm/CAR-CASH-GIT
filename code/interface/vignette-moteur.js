@@ -664,7 +664,6 @@ const ORDI_ATT=CHARGE_ORDI&&!/[?&]sans=([^&]*,)?ordiattente(,|&|$)/.test(locatio
 function ordiAttente(lim){
   while(performance.now()<lim){
     if(!JADE.geos&&!GAB_FOND.fini){const f9=CHAUFFE_R.fait,n9=GAB_FOND.n;CHAUFFE_R.fait=true;try{jadeGabFond();}catch(e){}finally{CHAUFFE_R.fait=f9;}if(GAB_FOND.n===n9&&!lierPret()){break;}}
-    else if(CHO.pompe)return lierPret(); /* (2026-12-24, LA POMPE) elle redemande 4 ms plus tard : attendre ici en boucle volait le processeur à la compilation */
     else{const t9=performance.now();while(performance.now()-t9<1.5);} /* plus rien à calculer : la puce n'est pas harcelée */
     if(lierPret())return true;}
   return false;}
