@@ -3,13 +3,14 @@
      node outils/banc-clignote/accueil.cjs ouvre    --cdp 9731 --http 8731 [--q "sans=x" --w 1280 --h 720 --dsf 1.5 --vie 600]   (à laisser tourner)
      node outils/banc-clignote/accueil.cjs recharge --cdp 9731 [--q "sans=x"]
      node outils/banc-clignote/accueil.cjs ecran    --cdp 9731 --out dossier --tag x [--t 0,3,6 --pose 1 --ui 0 --clip x,y,l,h --zoom 3]
-   --pose 1 : sept cumulus posés aux mêmes endroits, la chute arrêtée (avant / après au même point) ; sans lui, l'accueil tel qu'il vit. `ferme` et `ev` : ceux de labo.cjs. */
+   --pose 1 : sept cumulus posés aux mêmes endroits, la chute arrêtée (avant / après au même point) ; sans lui, l'accueil tel qu'il vit. `ferme` et `ev` : ceux de labo.cjs.
+   `colonne=0` : sans lui, la page de l'ordinateur met le jeu dans un cadre (une page dans la page) et les crochets dbgXxx n'y sont pas à la surface. */
 const fs = require('fs'), path = require('path');
 const { serveur, portLibre, lanceChrome, tueChrome, CDP, dormir, tmp } = require('../banc-trainees/cdp.cjs');
 const cmd = process.argv[2], A = {}; for (let i = 3; i < process.argv.length; i += 2) A[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const JEU = path.resolve(A.dir || path.resolve(__dirname, '..', '..', 'VERSION PRINCIPALE')), HTTP = +(A.http || 8731), P = +(A.cdp || 9731), W = +(A.w || 1280), H = +(A.h || 720), D = +(A.dsf || 1.5);
 const SAVE = { v: 2, sfx: false, mus: false, vox: false, tuto: 1, permis: 1, bank: 48500, owned: [0, 1, 2, 3], ex: { runs: 12 }, plq: { m: 'fr', x: 'BANC', ok: 1 } };
-const adresse = (q, port) => `http://127.0.0.1:${port || HTTP}/index.html?intro=ancien&attente=0&poste=${A.poste || 'max'}` + (q ? '&' + q : '');
+const adresse = (q, port) => `http://127.0.0.1:${port || HTTP}/index.html?intro=ancien&attente=0&colonne=0&poste=${A.poste || 'max'}` + (q ? '&' + q : '');
 /* [droite, devant, rayon, gabarit (celui de la place dans CHUTE_NU : 0 1 2 3 4 3 0), vitesse, hauteur] : de près, de côté, en haut, au loin */
 const POSE = [[-34, 120, 17, 0, 0, 6], [30, 105, 14, 1, 0, 14], [6, 170, 20, 2, 0, -26], [-90, 260, 34, 3, 0, 40], [96, 280, 36, 4, 0, -14], [-14, 88, 8, 3, 0, 18], [58, 170, 20, 0, 0, 34]];
 async function branche() { const t = await (await fetch(`http://127.0.0.1:${P}/json`)).json(), pg = t.find(x => x.type === 'page' && /127\.0\.0\.1/.test(x.url)) || t.find(x => x.type === 'page'), c = new CDP(pg.webSocketDebuggerUrl); await c.ok; c.url = pg.url; return c; }

@@ -95667,6 +95667,9 @@ function chuteCumulus(){
   /* LEUR MATIÈRE : celle des nuages v8 (même programme, déjà compilé), avec SES réglages de lumière (uK : albédo, soleil, lisière, vapeur ·
      uR : frontière d'ombre, clarté de l'ombre) — le titre veut des blancs plus clairs et des ombres bleutées plus douces que la course */
   const m0=nuage8Solo(),mT=m0.clone();mT.uniforms=Object.assign({},m0.uniforms,{uK:{value:new THREE.Vector4().fromArray(CHUTE_P.K)},uR:{value:new THREE.Vector4().fromArray(CHUTE_P.R)}});
+  /* (2026-12-25, session finale : « le liseré clair autour de chaque boule est aussi très marqué ») LE LISERÉ ADOUCI : le vernis des nuages pose un blanc crème sur les bords vus de biais ; il ne suit pas la
+     lumière, et de nuit chaque boule de l'accueil sortait cernée. L'accueil a son propre réglage (bord .2 au lieu de .45), la course garde le sien. Ordinateur seul. ?sans=nulisere : comme avant */
+  if(!ALLEGE&&!/[?&]sans=[^&]*\bnulisere\b/.test(location.search))mT.uniforms.uSk={value:new THREE.Vector4(.2,.2,.06,0)};
   mT.defines={};mT.customProgramCacheKey=function(){return 'nuage8solo';};CHUTE.nuM=mT;
   const N=[];
   for(const d of CHUTE_NU){if(d[6])for(let k9=0;k9<d[6];k9++)rg(); /* (7e champ) des tirages sautés : voir les tours de l'horizon */
