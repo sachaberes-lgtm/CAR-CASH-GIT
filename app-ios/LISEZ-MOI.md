@@ -18,8 +18,10 @@ qui affiche le jeu dans une vue web, sans navigateur autour). Le jeu n'est **pas
 
 ## Avant de renvoyer l'app à Apple (2026-12-24)
 
-- **(25/12/2026) BUILD 152 PRÊT, PAS ENVOYÉ** (le jeu v1816 : le choix SOLO / SURVIVANT dès le premier JOUER après l'auto-école) : archive et IPA dans `build/152/`, faites par `CC_BUILD=152 sh archiver.sh`
-  (l'archive 151 reste dans `build/`). L'envoyer, sur l'accord de Sacha seulement : `CC_BUILD=152 sh app-ios/envoyer-archive.sh`. ⚠ `sh archiver.sh` sans `CC_BUILD` vide tout `build/`, la 152 comprise.
+- **(25/12/2026, le soir) LE JEU DE CETTE BRANCHE EST EN v1818, PAS CHEZ APPLE** : le Canyon corrigé (v1817, la roche, le tunnel, les raccords, le surgissement) et le monde prêt avant d'être montré (v1818, `code/moteur/monde-pret.js`).
+  `www/` est refait depuis la v1818. La 152 en examen a l'ancien Canyon. Prochain envoi : 153 (`CC_BUILD=153 sh archiver.sh`), sur l'accord de Sacha seulement.
+- **(25/12/2026) BUILD 152 SOUMIS À L'EXAMEN à 17 h 27** (le jeu v1816 : le choix SOLO / SURVIVANT dès le premier JOUER après l'auto-école), publication automatique si Apple l'accepte : archive et IPA dans `build/152/`, faites par
+  `CC_BUILD=152 sh archiver.sh` (l'archive 151 reste dans `build/`). ⚠ `sh archiver.sh` sans `CC_BUILD` vide tout `build/`, la 152 comprise.
 - **(25/12/2026) BUILD 151 ENVOYÉ à App Store Connect à 13 h 25, PAS ENCORE SOUMIS à l'examen** : archive 1.1.0 (151) faite sur la v1815 (site v1814 + corrections du Mac v1813), captures, textes et réponse ; la marche à suivre est dans `fiche/ENVOI-APPLE.md`.
 - **L'app n'est plus « 100 % hors ligne ni sans pub »** (les passages plus bas datent d'avant) : pubs de Google AdMob, mode en ligne SURVIVANT (une seule adresse, `MULTI.ADRESSE`), achats, mises à jour en direct.
 - **Ce que `preparer-www.js` garantit** : il s'arrête si un mot du refus revient (entrer un code, code cadeau, machine à sous, casino, jackpot, enseignes de cartes…), si une œuvre ou une marque
