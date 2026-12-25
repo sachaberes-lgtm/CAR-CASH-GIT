@@ -153,4 +153,37 @@ html:not(.sans-ecrrang) body #garage:not(.menu) #gLvl{color:var(--tx2,#c9bdf0);t
 /* 22. LA VOITURE DU 7E JOUR PAS ENCORE PHOTOGRAPHIÉE (ecrserq) — son « ? » s'effaçait à 1,5 s avec la case du jour (.plein), photo là ou pas : le cadre restait VIDE jusqu'à elle.
    Le « ? » attend la photo. */
 html:not(.sans-ecrserq) #serieW.plein .swHero.futur .swPh img.n:not([src])~.swQ{opacity:1}
+/* ===== 320 DE LARGE (25/12/2026, Sacha : « aucun texte coupé, superposé, hors de l'écran, ni bouton trop petit ou caché ») =====
+   L'iPhone SE 1re génération, et TOUT iPhone SE ou mini réglé en « Zoom d'affichage » ; 375 × 553, c'est aussi un SE dans Safari, barres sorties. Jamais photographiés jusqu'ici :
+   trouvés par outils/banc-ecrans/tri.cjs. Rien ne change au-dessus de 640 px de haut (ni de 340 px de large pour les largeurs). */
+/* 25. L'ENTRÉE DU SURVIVANT (ecrpetsur) — « SURVIVANT » passait sous la touche « i », la prime sortait de sa carte (« €50,0 »), le blason S était tranché, et JOUER, plus large que
+   l'écran, ne montrait que 18 px de haut. Tout tient dans la largeur, et JOUER reste en bas de l'écran quand la page est plus haute que lui. */
+@media (orientation:portrait) and (max-width:340px){
+  html:not(.sans-ecrpetsur) #multi #muEntree .muHaut{gap:10px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muHaut>.mHead{min-width:0}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muHaut>.mHead h3{font-size:var(--f5);letter-spacing:0}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muCarte{min-width:0;max-width:100%;box-sizing:border-box}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muProg{gap:0;padding-left:0;padding-right:0}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muCran{flex:1 1 0;min-width:0}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muFiche{gap:8px;padding:6px 8px 6px 4px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muRecPh{width:72px;height:44px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muRecN{letter-spacing:0;white-space:normal;line-height:1.3}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muFi{flex-wrap:wrap;row-gap:3px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muDefMini{min-width:76px;padding:0 8px}
+  html:not(.sans-ecrpetsur) #multi #muEntree #muJouerClasse{min-width:0;padding:0 8px;gap:8px}
+}
+@media (orientation:portrait) and (max-width:374px){html:not(.sans-ecrpetsur) #multi #muEntree .muLong{display:none}} /* « LES CLASSES » et « VOIR LES RÉCOMPENSES » se touchaient à 360, se chevauchaient à 320 */
+@media (orientation:portrait) and (max-height:640px){
+  html:not(.sans-ecrpetsur) #multi #muEntree>.muGrille{gap:8px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muCarte{gap:6px;padding-top:8px;padding-bottom:8px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muRegle{display:none} /* la durée est déjà dans la fiche, « survis » dans l'écran d'avant */
+  html:not(.sans-ecrpetsur) #multi #muEntree .muBas{position:sticky;bottom:0;z-index:6;margin-bottom:calc(-1*(var(--sB,0px) + 10px));padding:8px 0 calc(var(--sB,0px) + 10px);background:linear-gradient(180deg,rgba(10,8,24,0),#0a0818 10px)}
+  html:not(.sans-ecrpetsur) #multi #muEntree.muDefOuv .muDefis{left:0;right:0} /* la carte des défis se pose maintenant sur la barre, déjà dans les marges */
+}
+/* 27. LA FICHE D'UNE CLASSE SOUS 390 PX (ecrpetprix) — « 1ST PRIZE €200,000 » (191 px) dépassait sa fiche : 171 px à 360 de large, 186 à 375 */
+@media (orientation:portrait) and (max-width:389px){
+  html:not(.sans-ecrpetprix) #multi #muEntree .muFiche{gap:8px;padding-left:6px;padding-right:6px}
+  html:not(.sans-ecrpetprix) #multi #muEntree .muRecPh{width:80px;height:50px}
+  html:not(.sans-ecrpetprix) #multi #muEntree .muFi :is(small,b){letter-spacing:0}
+}
 </style>
