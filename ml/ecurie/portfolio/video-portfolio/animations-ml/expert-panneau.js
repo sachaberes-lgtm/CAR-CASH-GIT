@@ -74,7 +74,7 @@ function scene(dir){
   const cadre=(T,x,y,w,h,e,c,i)=>{T.seg(x,y,x+w,y,e,c,i);T.seg(x+w,y,x+w,y+h,e,c,i);T.seg(x+w,y+h,x,y+h,e,c,i);T.seg(x,y+h,x,y,e,c,i);};
   const FL={G:[[16,0,-16,0],[-16,0,-4,-12],[-16,0,-4,12]],D:[[-16,0,16,0],[16,0,4,-12],[16,0,4,12]],H:[[0,16,0,-16],[0,-16,-12,-4],[0,-16,12,-4]],B:[[0,-16,0,16],[0,16,-12,4],[0,16,12,4]]};
   return function dessiner(T,t){
-    fond(T,.6);
+    fond(T,.6);const lum=[];                                       /* lum : ce qui a le droit de rayonner (la trajectoire choisie) */
     const f=(DE+t)*60,q=cl((f-P.base)/3,0,P.Q.length-1.001),i=q|0,fr=q-i,fi=cl(Math.round(f)-P.i0,0,P.T.G.length-1);
     const c=P.C.map(L=>lire(L,q)),n=P.N.map(L=>lire(L,q)),a=LT.map(k=>P.A[k][fi]),env=lire(P.V,q);
     /* ----- la scene ----- */
@@ -101,28 +101,28 @@ function scene(dir){
       for(const or of [0,1])for(const [D,w] of W2)for(const r of D.ray){
         if(r.i>=0){const z=c[r.i],mal=MAL[r.issue];
           if(!or){const m=trace(D,r,w,(mal?.30:.12+.42*n[r.i])*(1-z),mal?ROUGE:TXT,1.1);if(m&&!mal&&BIEN[r.issue])T.anneau(m[0],m[1],6,1.1,TXT,.7*w*vis*(1-z));if(m&&mal)T.dessin([[m[0]-5,m[1]-5,m[0]+5,m[1]+5],[m[0]-5,m[1]+5,m[0]+5,m[1]-5]],1.1,ROUGE,.6*w*vis);}
-          else if(z>.02){const m=trace(D,r,w,.95*z,OR,2.4);if(m){T.anneau(m[0],m[1],10,1.8,OR,.9*z*w*vis);T.disque(m[0],m[1],4.5,OR,.9*z*w*vis,0);}}}
-        else{const mal=MAL[r.issue];if(!or&&!r.pris)trace(D,r,w,mal?.22:.34,mal?ROUGE:TXT,1.1);if(or&&r.pris)trace(D,r,w,.95,OR,2.4);}}
+          else if(z>.02){const m=trace(D,r,w,.95*z,OR,2.4);lum.push(()=>trace(D,r,w,.95*z,OR,2.4));if(m){T.anneau(m[0],m[1],10,1.8,OR,.9*z*w*vis);T.disque(m[0],m[1],4.5,OR,.9*z*w*vis,0);}}}
+        else{const mal=MAL[r.issue];if(!or&&!r.pris)trace(D,r,w,mal?.22:.34,mal?ROUGE:TXT,1.1);if(or&&r.pris){trace(D,r,w,.95,OR,2.4);lum.push(()=>trace(D,r,w,.95,OR,2.4));}}}
       /* au sol : vers la ligne qu'il vise, en 0,9 s, comme la loi de ses doigts */
       const sol=1-env;if(sol>.02&&!A.vol){const L9=D=>(D.o.ligne||0),li=mel(L9(A),suite&&!B.vol?L9(B):L9(A),U),l0=mel(A.v.lat,suite&&!B.vol?B.v.lat:A.v.lat,U),dd=suite&&!B.vol?Math.max(100,(B.v.s-A.v.s)*20):300,sg=A.v.dessous?-1:1;
         let p9=null;for(let k=0;k<=24;k++){const u=k*.09,m=pj(Pi.pt(s+dd*u,(li+(l0-li)*Math.exp(-u/.9))*sg,.5*sg));if(m&&p9)T.seg(p9[0],p9[1],m[0],m[1],2.4,OR,.85*sol*vis*(1-k/27));p9=m;}}
       const m=pj(v);if(m){T.disque(m[0],m[1],9,TXT,1*vis,1);T.anneau(m[0],m[1],15,1.6,TXT,.7*vis);}
     }
     /* la scene s'arrete au bord gauche du panneau et se fond dans le fond vers le bas */
-    for(let y=0;y<H;y++){const k=y<120?1-lisse(62,120,y):y<BAS-90?0:lisse(BAS-90,BAS,y);for(let x=0;x<(k>0?W:X0);x++){const o=(y*W+x)*3,g=x<X0?1:k;for(let z=0;z<3;z++)T.d[o+z]=mel(T.d[o+z],FOND[z],g);}}
+    const borner=F9=>{for(let y=0;y<H;y++){const k=y<160?1-lisse(92,160,y):y<BAS-90?0:lisse(BAS-90,BAS,y);for(let x=0;x<(k>0?W:X0);x++){const o=(y*W+x)*3,g=x<X0?1:k;for(let z=0;z<3;z++)T.d[o+z]=mel(T.d[o+z],F9[z],g);}}};borner(FOND);
     /* ----- les notes : une barre par manoeuvre, seulement en vol ----- */
     if(env>.02)for(let k=0;k<NM;k++){const x=CX+(k-(NM-1)/2)*34,h=6+58*n[k];rect(T,x-9,BAS+4-h,18,h,mc(mc(FOND,GRIS,.55),OR,c[k]),env*(.5+.5*Math.max(c[k],n[k])));}
     texte(T,"CE QU'IL IMAGINE",CX,40,3,TXT,.92,.5);
     for(const z of P.noms){const g=lisse(z.a,z.a+2,q)*(1-lisse(z.b-2,z.b,q));if(g>.01)texte(T,z.n,CX,BAS+30,3,mc(TXT,OR,.55),.96*g,.5);}
-    for(const z of P.figs){const g=lisse(z.a,z.a+2,q)*(1-lisse(z.b-1,z.b+2,q));if(g>.01)texte(T,z.n,CX+44,CYS+302,3,TXT,.96*g,0);}
+    for(const z of P.figs){const g=lisse(z.a,z.a+2,q)*(1-lisse(z.b-1,z.b+2,q));if(g>.01){const x=CX+44,y=CYS+302,l=F.larg(z.n,3);for(let Y=y-14;Y<y+38;Y++)for(let X=x-14;X<x+l+14;X++){const m9=.92*g*lisse(0,12,Math.min(X-x+14,x+l+14-X))*lisse(0,12,Math.min(Y-y+14,y+38-Y)),o=(Y*W+X)*3;for(let q9=0;q9<3;q9++)T.d[o+q9]=mel(T.d[o+q9],FOND[q9],m9);}texte(T,z.n,x,y,3,TXT,.96*g,0);}}
     /* ----- les touches : le dessin s'enfonce avec la vraie touche ----- */
-    LT.forEach((k,j)=>{const [x,y,w,h]=TOU[k],e=5*a[j],l=a[j];rect(T,x,y+7,w,h,mc(FOND,GRIS,.16),1);rect(T,x,y+e,w,h,mc(mc(FOND,GRIS,.10),OR,.50*l),1);cadre(T,x,y+e,w,h,1.5,mc(GRIS,OR,l),.75+.25*l);
+    LT.forEach((k,j)=>{const [x,y,w,h]=TOU[k],e=5*a[j],l=a[j];rect(T,x,y+7,w,h,mc(FOND,GRIS,.16),1);rect(T,x,y+e,w,h,mc(mc(FOND,GRIS,.10),OR,.62*l),1);cadre(T,x,y+e,w,h,1.5,mc(GRIS,OR,l),.75+.25*l);
       if(k==='N')texte(T,'ESPACE',x+w/2,y+e+h/2-13,4,mc(mc(GRIS,TXT,.35),FOND,lisse(.28,.45,l)),1,.5);else T.dessin(FL[k].map(z=>[x+w/2+z[0],y+e+h/2+z[1],x+w/2+z[2],y+e+h/2+z[3]]),2.6,mc(GRIS,TXT,.45+.55*l),1);});
     T.seg(X0,0,X0,1080,1.5,GRIS,.45);
     /* le bandeau pose en haut du film (assembler.sh le decoupe : 960 x 92) */
     const pal=P.palier(f);if(pal!=null)texte(T,'PALIER '+pal,40,34,3,OR,1,0);
     if(P.kmh&&P.kmh.length){const k=String(P.kmh[cl(Math.floor(t*60/12),0,P.kmh.length-1)]).replace(/\B(?=(\d{3})+$)/g,' ');texte(T,k+' KM/H',920,34,3,TXT,1,1);}
     T.seg(0,91,X0,91,1.5,GRIS,.45);
-    return F.finir(T,t);};}
+    return F.finirNet(T,t,()=>{for(const z of lum)z();borner([0,0,0]);LT.forEach((k,j)=>{const [x,y,w,h]=TOU[k];if(a[j]>.02)rect(T,x,y+5*a[j],w,h,OR,.5*a[j]);});},LT.map((k,j)=>[TOU[k][0],TOU[k][1]+5*a[j],TOU[k][2],TOU[k][3]]));};}
 module.exports={preparer,MAN,NOMS};
 F.lancer(__filename,DUREE,scene);

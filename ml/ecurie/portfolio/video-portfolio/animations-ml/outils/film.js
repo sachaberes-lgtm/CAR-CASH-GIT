@@ -13,6 +13,10 @@ const nor=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);},sous=(a,b)=>[a[
 /* le fond : presque noir, un rien plus clair en bas */
 function fond(T,bas=1){const d=T.d;T.gros.fill(0);for(let y=0;y<H;y++){const k=1+.55*bas*lisse(300,760,y),r=FOND[0]*k,g=FOND[1]*k,b=FOND[2]*k;for(let o=y*W*3,e=o+W*3;o<e;o+=3){d[o]=r;d[o+1]=g;d[o+2]=b;}}}
 const finir=(T,t)=>{T.halo([.07,.30,.25,.2,.1,.1]);return T.octets(.86,(t*IPS+1)|0);};
+/* la meme fin, mais seules les sources donnees rayonnent (textes, contours et traits restent nets) ; sources() redessine la lumiere seule sur du noir ;
+   nets : rectangles [x,y,l,h] ou la lueur ne revient pas (l'interieur d'une touche : son dessin reste lisible) */
+const finirNet=(T,t,sources,nets=[],force=.5)=>{const n=T.d.length,A=T.net||(T.net=new Float32Array(n)),B=T.src||(T.src=new Float32Array(n));A.set(T.d);T.d.fill(0);T.gros.fill(0);sources();B.set(T.d);T.halo([.07,.30,.25,.2,.1,.1]);
+  const d=T.d;for(let i=0;i<n;i++)d[i]=(d[i]-B[i])*force;for(const [x,y,l,h] of nets)for(let Y=Math.max(0,Math.round(y));Y<Math.min(H,y+h);Y++)d.fill(0,(Y*W+Math.round(x))*3,(Y*W+Math.round(x+l))*3);for(let i=0;i<n;i++)d[i]+=A[i];return T.octets(.86,(t*IPS+1)|0);};
 /* un texte dans la police du jeu ; e = taille d'un pixel de lettre ; cale : 0 gauche, .5 centre, 1 droite */
 const larg=(m,e)=>m.length*8*e-e;
 function texte(T,m,x,y,e,c,i,cale=0){if(i<=.003)return;m=String(m);x=Math.round(x-larg(m,e)*cale);y=Math.round(y);const d=T.d;for(const ch of m){const q=POLICE[ch];if(q){const pix=(l9,dy)=>l9.forEach((l,r)=>{for(let k=0;k<l.length;k++)if(l[k]==='#')for(let yy=0;yy<e;yy++){const Y=y+(r+dy)*e+yy;if(Y<0||Y>=H)continue;for(let xx=0;xx<e;xx++){const X=x+k*e+xx;if(X<0||X>=W)continue;const o=(Y*W+X)*3;for(let z=0;z<3;z++)d[o+z]=d[o+z]*(1-i)+c[z]*i;}}});pix(q.l,0);if(q.dessus)pix(q.dessus,-q.dessus.length);if(q.dessous)pix(q.dessous,8);}x+=8*e;}}
@@ -71,4 +75,4 @@ function lancer(fichier,DUREE,scene){
   for(let k=0;k<n;k++){const w=new Worker(fichier,{workerData:{dir,film:1}});w.on('message',m=>{att[m.i]=Buffer.from(m.b.buffer);ch=ch.then(vider);envoi(w);});w.on('error',e=>{console.error('ECHEC',e);process.exit(1);});envoi(w);}
   ff.on('close',c=>{if(!c)fs.renameSync(tmp,sortie);console.log(c?'ECHEC ffmpeg '+c:'film pret : '+path.basename(sortie)+' · '+((Date.now()-t0)/1000).toFixed(0)+' s');process.exit(c||0);});
 }
-module.exports={W,H,IPS,cl,lisse,mel,cloche,mc,hex,FOND,GRIS,OR,TXT,ROUGE,nor,sous,plus,vec,sca,fond,finir,larg,texte,rond,voiture,vignette,poser,Monde,adoucir,lire,pose,lancer,Toile,Caisse};
+module.exports={W,H,IPS,cl,lisse,mel,cloche,mc,hex,FOND,GRIS,OR,TXT,ROUGE,nor,sous,plus,vec,sca,fond,finir,finirNet,larg,texte,rond,voiture,vignette,poser,Monde,adoucir,lire,pose,lancer,Toile,Caisse};

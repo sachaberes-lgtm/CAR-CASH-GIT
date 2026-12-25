@@ -19,10 +19,16 @@ Il faut Node 18 ou plus, Chrome ou Edge, `ffmpeg` et `ffprobe`, 8 Go libres. Dep
 
 ## 2. Contrôler la course, puis filmer
 
-`VIDEO_LABO` = un dossier vide du PC, pour les films (PowerShell : `$env:VIDEO_LABO="D:\video-labo"`).
+`VIDEO_LABO` = un dossier du PC pour les films. Dans PowerShell, depuis `video-pc`, avec `$P` = le dossier de ce paquet :
 
-    node ml/ecurie/portfolio/video-portfolio/studio/tourner.js <paquet>/plans/expert-essai.json --labo <paquet>/labo --controle-seul
-    node ml/ecurie/portfolio/video-portfolio/studio/tourner.js <paquet>/plans/expert-essai.json --labo <paquet>/labo
+    $P = "D:\paquet-pc"
+    New-Item -ItemType Directory -Force "D:\video-labo" | Out-Null
+    $env:VIDEO_LABO = "D:\video-labo"
+    $T = "ml/ecurie/portfolio/video-portfolio/studio/tourner.js"
+    node $T "$P\plans\expert-essai.json" --labo "$P\labo" --controle-seul --sortie "D:\video-labo\controle-expert"
+    node $T "$P\plans\expert-essai.json" --labo "$P\labo"
+
+La deuxième commande `node` ne se lance que si la première a dit « exact ». Changer `D:` si besoin.
 
 Dans l'ordre :
 
@@ -39,20 +45,36 @@ Ce sont des moitiés gauches d'écran : 960 × 1080, c'est voulu.
 
 Dans `$VIDEO_LABO/studio/films/<nom>/controle.json`, pour chaque voiture : `"exact": true`, `"ecartMaxMetres": 0`, `"imageCoupee": 0`, `"hasardDecale": 0`.
 
-- L'expert : `"decisions": [15665, 15665]`, et dans le journal « EXACT · empreinte 6e00cf7202a4 ».
-- Le film : 600 images pour 10 s, 5 790 pour le long.
+- L'expert (`labo/rejeux/expert-g6000481.json`, SHA-1 `eded69c719744b5e6580c8787c9e58f175a21d42`, 46 992 images ; d'autres fichiers portent ce nom) :
+  `"decisions": [15665, 15665]`, et dans le journal « EXACT · empreinte 6e00cf7202a4 ».
+- Le premier bot : `"decisions": [340, 340]`, empreinte 9d6e902bba4a.
 
 **Si ce n'est pas exact, ne pas filmer, ne pas forcer : m'envoyer `controle.json` et la version de Node et de Chrome.** Chrome et Node
 n'arrondissent pas toujours pareil au dernier chiffre ; sur certaines courses, la voiture finit par prendre un autre chemin. Une course exacte
 sur le Mac peut donc demander un nouveau contrôle sur le PC.
 
-## 4. Renvoyer
+## 4. Renvoyer : 100 Mo au plus par fichier
 
-Pour chaque plan, tout le dossier `$VIDEO_LABO/studio/films/<nom>/` : `<nom>.mp4`, `controle.json`, `sons.json`, `images.json`, `camera.json`,
-`planche.jpg`. `sons.json` est indispensable : le son et le compteur de vitesse en viennent.
+Pour chaque plan, les petits fichiers du dossier `$VIDEO_LABO/studio/films/<nom>/` (`controle.json`, `sons.json`, `images.json`, `camera.json`,
+`planche.jpg`) et le film. `sons.json` est indispensable : le son et le compteur de vitesse en viennent. Le film du studio, en pleine qualité, reste
+sur le PC. S'il dépasse 100 Mo, en renvoyer une copie allégée, coupée en morceaux de 30 s au plus (le Mac les recolle) :
 
-## 5. Les autres courses du paquet (`labo/`)
+    ffmpeg -i <nom>.mp4 -an -c:v libx264 -preset slow -crf 14 -maxrate 24M -bufsize 48M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -force_key_frames "expr:gte(t,n_forced*30)" -f segment -segment_time 30 -reset_timestamps 1 <nom>-%02d.mp4
 
-Même jeu, même studio, régime « max » sauf mention contraire. « Vu exact » = déjà passé le contrôle du navigateur sur le Mac.
+Le total des images doit rester le même : 600 pour 10 s, 5 790 pour le plan long de l'expert, 1 800 pour celui du premier bot.
+
+## 5. Tous les plans, un par un
+
+Même jeu, même studio, vitesse réelle, caméra simple derrière la voiture. Même commande : seul le nom du plan change.
+
+- **Seule la première route est la même pour toutes les voitures d'une graine.** Après le premier portail, chacune a la sienne. Toutes les fenêtres
+  ci-dessous sont dans la première route, sauf l'expert et la grotte.
+- **M8 est une épreuve** (grotte et palier 30 imposés, régime allégé) : garder « epreuve » dans le nom du film.
+- **M3, M4, M5** : les voitures partent du même point et se traversent au début. Le studio finit alors par « TRAVERSEE » et le code 1, mais le film
+  est fait : le garder et me le signaler.
+- **M10** : copier d'abord le dossier `trainees` du paquet dans `VIDEO_LABO`.
+- **Si le contrôle refuse encore** et qu'il faut filmer le bot en direct : les pilotes sont dans `labo/cerveaux/` (celui de l'expert est déjà sur le PC),
+  la graine, le régime et la main sont dans le tableau. La course ne sera alors plus forcément la même que l'enregistrée : me le dire.
+- Une course montre une course : ne pas présenter ces images comme une preuve.
 
 COURSES
