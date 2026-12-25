@@ -54,4 +54,6 @@ html.pcClavier:not(.pckOn) body.touch.play.figVol.figDir:not(.gaucher) #fhLeg{ri
 html.pcClavier:not(.pckOn) body.gaucher.touch.play.figVol.figDir #fhLeg{left:calc(var(--hudG) + 8px)}
 /* (25/12/2026, équipe ordinateur) SOLO / SURVIVANT : le contour du clavier était posé DEHORS, la coupe des angles (clip-path) l'effaçait entièrement ; dedans, on voit laquelle ENTRÉE va lancer (voir « LE CHOIX SOLO / SURVIVANT AU CLAVIER », multi/multi-ecrans.js) */
 html.pcClavier:not(.sans-ecrfocus) #multi .muMode:focus-visible{outline:3px solid #fff;outline-offset:-8px;filter:brightness(1.18)}
+/* (25/12/2026, équipe ordinateur) LA MOLETTE DANS L'INVENTAIRE : l'aimant de la grille (scroll-snap) ramenait chaque cran à zéro, on ne voyait jamais le bas de la liste (MESURÉ : 3 crans, défilement 0 sur 183 ; sans l'aimant, 183). Au doigt, il reste. `?sans=ecrmolette` = avant */
+html.pcClavier:not(.sans-ecrmolette) body #garage #gStrip.gModeInv{scroll-snap-type:none!important}
 </style>
