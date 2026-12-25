@@ -17,7 +17,7 @@ Pour la session qui publie le site. Sacha a partagé le travail : elle s'occupe 
 | `icones-fenetre.js` | les deux listes d'interrupteurs réunies |
 
 ## Contrôlé
-Huit contrôles Node verts, construction du site réussie, vraie partie SOLO en 390 × 844, 844 × 390 et 1920 × 1080 : aucune erreur.
+Huit contrôles Node verts, construction du site réussie, vraie partie SOLO en 390 × 844, 844 × 390 et 1920 × 1080 : aucune erreur. Grottes (midi au téléphone, soir à l'ordinateur) et nuages sous l'orage au téléphone : images propres, 0 erreur.
 
 ## Pas contrôlé
-Les grottes et la fenêtre 21:9 de l'ordinateur après la réunion, ni les flèches dans les menus : à regarder avant de publier le site.
+La fenêtre 21:9 de l'ordinateur après la réunion et les flèches dans les menus : à regarder avant de publier le site.
