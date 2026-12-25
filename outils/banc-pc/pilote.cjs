@@ -6,6 +6,7 @@
 
    node outils/banc-pc/pilote.cjs            toutes les machines (sortie 1 si une exigence casse)
    node outils/banc-pc/pilote.cjs lent       seulement celles dont le nom contient « lent » ; --journal : chaque changement ; --graines=5 : autant de tirages par machine ; --trace : chaque réponse de la sonde ; --fils=6 : sur combien de fils
+   node outils/banc-pc/pilote.cjs --grille   écran (50 à 240 Hz) × vitesse de carte : où ça se pose, et si ça hésite (--hz=144 --ms=14,16 --dpr=2)
    node outils/banc-pc/pilote.cjs --avant    la règle d'avant (?sans=detectpc) sur les mêmes machines, sans exigence (pour comparer) */
 'use strict';
 const fs = require('fs'), path = require('path'), FIL = require('worker_threads');
@@ -52,7 +53,7 @@ const PRELUDE = `
   function posteEcrit(o){const a=Object.assign(posteLit()||{v:1},o,{t:Date.now()});localStorage.setItem('cashcarPoste',JSON.stringify(a));return a;}
   const SAVE={d:{q:M.q||'net'}},VHD={on:false},VDA={pT:-1e9},LVL={cur:{id:M.carte||'nuages'}},PAL={n:[0,1,2,2][M.r==null?3:M.r],B:{qlMin:[4,0,0],cadence30:[1,1,0],cadenceDepart:[1,0,0],bloomOff:[1,0,0]},b:function(k,d){const a=this.B[k];return a?a[this.n]:d;},bT:function(k,d){return d;},imgOn:function(){return false;}};
   let started=false,running=false,gameOver=false,garageOn=false,paused=false,RESPIN=false,BLOOM_RES=.5,FLOU_OK=true,QUAL_MED=false,QUAL_LOW=false;const BLOOM_BASE=.5;
-  const LISSE={permis:(M.r==null?3:M.r)===3,coupe:0},LOUPE={force:null}; /* le lissage temporel et la loupe */
+  const LISSE_LEG=(M.r==null?3:M.r)<3,LISSE={permis:M.lisse!==false,coupe:0},LOUPE={force:null}; /* le lissage temporel et la loupe ; LISSE_LEG (25/12) : sous le MAX, il tourne à tous les crans (rendu/soleil-planete.js) */
   function loop(){} loop._ms=16;loop._rebuildT=-1e9;
   const sun={shadow:{mapSize:{x:1024,set:function(a){this.x=a;}},map:null}},bloomPass={enabled:true};
   const ALLEGE=(M.r==null?3:M.r)<=2;
@@ -85,7 +86,7 @@ const SUITE = `
     b1Centiles(now);b1Echelle(now,Math.min(.05,rawMs/1000),CAD.calme,qlBornes());
     travail();
     if(CAD.ok)cadFin(now);if(QLR.sN>0)qlSonde();return true;}
-  return {image:image,QL:QL,QLR:QLR,CAD:CAD,PCP:PCP,PJ:PJ,sun:sun,bloomPass:bloomPass,POSTE:POSTE,LVL:LVL,SAVE:SAVE,document:document,loop:loop,postePrevoit:postePrevoit,posteForte:posteForte,posteVitesse:posteVitesse,POSTE_K:POSTE_K,qlBornes:qlBornes,qlDpr:qlDpr,posteCran:posteCran,dbgPoste:window.dbgPoste,LISSE:LISSE,
+  return {image:image,FPS:FPS,QL:QL,QLR:QLR,CAD:CAD,PCP:PCP,PJ:PJ,sun:sun,bloomPass:bloomPass,POSTE:POSTE,LVL:LVL,SAVE:SAVE,document:document,loop:loop,postePrevoit:postePrevoit,posteForte:posteForte,posteVitesse:posteVitesse,POSTE_K:POSTE_K,qlBornes:qlBornes,qlDpr:qlDpr,posteCran:posteCran,dbgPoste:window.dbgPoste,LISSE:LISSE,
     choisit:function(q){SAVE.d.q=q;QL.mur=0;QL.up=0;curDPR=-1;qlPose(Math.min(QL.k,QL.N_EFF));},dpr:function(){return curDPR;},mpx:function(){return innerWidth*innerHeight*curDPR*curDPR/1e6;},course:function(on){started=running=on;gameOver=!on;if(on)loop._rebuildT=H.t-2000;},pause:function(v){paused=v;}};
 `;
 let FAB; try { FAB = new Function('M', 'H', PRELUDE + CORPS + SUITE); } catch (e) { console.error('le code du jeu ne se monte plus dans le banc : ' + e.message); process.exit(2); }
@@ -104,11 +105,12 @@ function joue(M, graine) {
   for (let c = 0; c < n0; c++) {
     /* 3 s de menu (l'écran se fait connaître), puis la course */
     if (M.cartes) J.LVL.cur = { id: M.cartes[c % M.cartes.length] };
-    const C = { im: [], ch: [], t0: 0 }; let der = 0, etat = ''; const menu = H.t + 3000, dur = (M.duree || 60) * 1000; let finC = 0;
+    const C = { im: [], ch: [], t0: 0 }; let der = 0, etat = '', dodo = 0; const menu = H.t + 3000, dur = (M.duree || 60) * 1000; let finC = 0;
     for (; ;) {
       const ts = vs * V, enMenu = ts < menu; if (H.t < ts) H.t = ts; echeances();
       if (!enMenu && !finC) { finC = ts + dur; C.t0 = ts; J.course(true); der = 0; }
       const tc = (ts - C.t0) / 1000; if (!enMenu && M.portail) for (const p of M.portail) if (tc >= p[0] && J.LVL.cur.id !== p[1] && !(p[2] && tc >= p[2])) { J.LVL.cur = { id: p[1] }; J.loop._rebuildT = ts; H.gene += 120; }
+      if (!enMenu && M.veille && dodo < M.veille.length && tc >= M.veille[dodo][0]) { const v = M.veille[dodo++]; vs += Math.round(v[1] * 1000 / V); der = 0; if (v[2]) { J.document.hidden = true; J.image(ts, function () { }); J.document.hidden = false; J.loop._rebuildT = vs * V; } continue; } /* la mise en veille : l'horloge saute ; v[2] : la page l'a su (visibilitychange) */
       const frein = !enMenu && M.frein && tc > M.frein[0] && tc < M.frein[1];
       if (!enMenu && M.cache) J.document.hidden = tc > M.cache[0] && tc < M.cache[1];
       if (!enMenu && M.choix && tc >= M.choix[0] && J.SAVE.d.q !== M.choix[1]) J.choisit(M.choix[1]);
@@ -119,7 +121,8 @@ function joue(M, graine) {
         const cpu = (M.cpu || 4) * (enMenu ? .7 : 1) * (g.cpuX || 1) * (.93 + .14 * r()) + (g.cpu || 0) + H.gene, gpu = ((M.gpu ? (M.gpu.c + J.mpx()) * M.gpu.g : 3) * effets * poids * (g.gpuX || 1)) * (.96 + .08 * r()) + (g.gpu || 0); H.gene = 0;
         const dans = M.dansChrono ? (g.autre || 0) : 0, g0 = Math.max(debut + cpu * .35, gFin); gFin = Math.max(g0 + gpu, debut + cpu + .5) + (g.autre || 0); gFins.push(gFin); gFins.shift(); H.t = debut + cpu; H.coutG = frein ? 999 : gpu + dans; /* dansChrono : une puce dont le chronomètre compte aussi ce que les autres lui prennent */
       });
-      if (fait && J.LISSE.permis && !!J.LISSE.coupe !== J.QL.k >= 1) C.desaccord = (C.desaccord || 0) + 1; /* le lissage temporel et le cran posé vont ensemble, tout le temps */
+      if (!enMenu && tc > 3) { if (C.fn && C.fn !== J.FPS.n) C.fnN = (C.fnN || 0) + 1; C.fn = J.FPS.n; } /* le saut d'images (une image d'écran sur n) : n doit rester celui de l'écran */
+      if (fait && J.LISSE.permis && !!J.LISSE.coupe !== (J.POSTE.r === 3 && J.QL.k >= 1)) C.desaccord = (C.desaccord || 0) + 1; /* le lissage temporel et le cran posé vont ensemble, tout le temps */
       if (fait) { if (H.aFinir) { H.aFinir.fin = Math.max(gFin, H.t) + V; H.aFinir.ms = gFin - Math.max(debut, gFins[0]) > H.coutG ? H.coutG * (1 + .1 * r()) : H.coutG; H.aFinir = null; } if (H.barriere) { H.barriere.fin = gFin + 4; H.barriere = null; }
         if (!enMenu) { if (der) C.im.push([tc, ts - der]); der = ts; const e = J.QL.k + '|' + J.dpr().toFixed(3) + '|' + (J.CAD.on ? Math.round(J.CAD.per * 10) / 10 : 0); if (e !== etat) { if (etat || e !== '0|' + J.dpr().toFixed(3) + '|0') C.ch.push([+tc.toFixed(1), J.QL.k, +J.dpr().toFixed(2), J.CAD.on ? +J.CAD.per.toFixed(1) : 0]); etat = e; } } }
       else H.t += .15;
@@ -162,9 +165,18 @@ const MACHINES = [
   ['PC rapide, écran bridé à 30 Hz (économie d\'énergie)', { cpu: 4, gpu: { g: 2, c: .8 }, hz: 30, duree: 60 }, INTACT],
   ['PC moyen (20 ms), écran bridé à 30 Hz', { cpu: 5, gpu: { g: 7.5, c: .6 }, hz: 30, duree: 90 }, (B, R) => B.ch <= 2 && R.J.QL.k === 0 && !R.J.CAD.on],
   ['PC rapide, écran à 50 Hz', { cpu: 5, gpu: { g: 4, c: .8 }, hz: 50, duree: 60 }, INTACT],
+  ['carte moyenne (16,5 ms), écran à 50 Hz : elle le tient, tous les pixels', { cpu: 5, gpu: { g: 6.18, c: .6 }, hz: 50, duree: 120 }, (B, R) => B.ch <= 2 && R.J.QL.k === 0 && !R.J.CAD.on && B.ipsFin >= 49],
+  ['carte lente (26 ms), écran à 50 Hz : moins de pixels, jamais 25 images/s', { cpu: 5, gpu: { g: 9.74, c: .6 }, hz: 50, duree: 120 }, (B, R) => B.ch <= 2 && B.vvR <= 1 && !R.J.CAD.on && B.ipsFin >= 48], /* (25/12) elle rendait tous ses pixels à « l'écran à 50 Hz », puis tombait à 25 */
+  ['carte lente (28 ms), écran à 240 Hz : le saut d\'images reste celui de l\'écran', { cpu: 5, gpu: { g: 10.5, c: .6 }, hz: 240, duree: 120 }, (B, R) => B.ch <= 3 && B.vvR <= 1 && !R.courses[0].fnN && B.ipsFin >= 55],
   ['PC rapide, l\'onglet caché 20 s', { cpu: 4, gpu: { g: 2, c: .8 }, duree: 60, cache: [20, 40] }, INTACT],
   ['PC rapide, la fenêtre recouverte 30 s : une image par seconde, sans que la page le sache', { cpu: 4, gpu: { g: 2, c: .8 }, duree: 90, frein: [20, 50] }, INTACT], /* VU le 25/12 dans un navigateur : « carte 999 ms », cran 11, régime baissé pour la visite suivante */
   ['carte modeste, la fenêtre recouverte 40 s', { cpu: 5, m: 9.6, gpu: { g: 9.6, c: .55 }, duree: 120, frein: [30, 70] }, (B, R) => B.ch <= 4 && B.vvR <= 1 && B.ipsFin >= 55 && !(R.courses[0].poste && R.courses[0].poste.de != null)],
+  /* LA MISE EN VEILLE (25/12/2026) : l'horloge saute, puis le PC se réveille lentement (la carte à basse vitesse, tous les programmes qui repartent) */
+  ['PC rapide, en veille 60 s, réveil lent pendant 4 s', { cpu: 4, gpu: { g: 2, c: .8 }, duree: 150, veille: [[30, 60]], gene: (t, r) => t > 90 && t < 94 ? { cpuX: 3, gpuX: 3.2, cpu: r() < .2 ? 60 * r() : 0 } : {} }, INTACT],
+  ['PC rapide, l\'onglet quitté 60 s, retour lent pendant 4 s', { cpu: 4, gpu: { g: 2, c: .8 }, duree: 150, veille: [[30, 60, 1]], gene: (t, r) => t > 90 && t < 94 ? { cpuX: 3, gpuX: 3.2, cpu: r() < .2 ? 60 * r() : 0 } : {} }, INTACT],
+  ['carte modeste bien réglée, en veille 60 s, réveil lent pendant 4 s : rien ne bouge', { cpu: 5, m: 9.6, gpu: { g: 9.6, c: .55 }, duree: 180, veille: [[40, 60]], gene: (t, r) => t > 100 && t < 104 ? { cpuX: 3, gpuX: 2.4, cpu: r() < .2 ? 60 * r() : 0 } : {} }, (B, R) => R.courses[0].ch.every(c => c[0] < 40) && B.ch <= 3 && B.ipsFin >= 55],
+  ['carte modeste, cinq changements d\'onglet de 10 s, chaque retour lent pendant 3 s', { cpu: 5, m: 9.6, gpu: { g: 9.6, c: .55 }, duree: 200, veille: [[30, 10, 1], [60, 10, 1], [90, 10, 1], [120, 10, 1], [150, 10, 1]], gene: (t, r) => [40, 70, 100, 130, 160].some(q => t > q && t < q + 3) ? { cpuX: 2.5, gpuX: 2.2 } : {} }, (B, R) => R.courses[0].ch.every(c => c[0] < 30) && B.ch <= 3 && B.ipsFin >= 55],
+  ['PC rapide, réveil très lent (25 s de mises à jour), deux courses de suite : l\'image et le régime ne bougent pas', { cpu: 4, gpu: { g: 2, c: .8 }, duree: 150, courses: 2, veille: [[30, 60]], gene: (t, r) => t > 90 && t < 115 ? { cpuX: 3.5 + 2 * r(), cpu: r() < .3 ? 40 * r() : 0 } : {} }, (B, R) => R.H.poses === 0 && B.fin[2] === 0 && B.vvC <= 1 && !R.courses.some(c => c.poste && (c.poste.de != null || c.poste.av))],
   ['carte lente, le joueur choisit HAUTE à 20 s : tous les pixels, et le lissage revient', { cpu: 5, gpu: { g: 9.6, c: .55 }, duree: 40, choix: [20, 'haute'] }, (B, R) => R.J.QL.k === 0 && !R.J.LISSE.coupe],
   ['carte moyenne au MAX, un cran déjà posé au chargement', { cpu: 5, m: 5.2, r: 3, mpx0: 1.5, gpu: { g: 5.2, c: .6 }, duree: 60 }, (B, R) => B.ch <= 3 && B.vvR <= 1],
   ['carte lente (25 ms)', { cpu: 5, gpu: { g: 9.6, c: .55 }, duree: 120 }, B => B.jouable <= 3 && B.ch <= 3 && B.vvR <= 1 && B.ipsFin >= 55],
@@ -208,9 +220,15 @@ const MACHINES = [
   ['Mac (résolution fixe), carte lente (25 ms)', { cpu: 5, gpu: { g: 9.6, c: .55 }, fixe: true, duree: 120 }, (B, R) => R.H.poses === 0 && B.ch <= 3 && B.ipsFin >= 28],
   ['IMAGE = HAUTE sur une carte lente : jamais baissé', { cpu: 5, gpu: { g: 9.6, c: .55 }, q: 'haute', duree: 60 }, (B, R) => R.H.poses === 0 && R.J.QL.k === 0],
 ];
+(async () => {
 const G = +(opt.graines || 3); let casse = 0, n = 0; const T0 = Date.now(), L = (s, k) => String(s).padEnd(k), D = (s, k) => String(s).padStart(k);
 const LISTE = MACHINES.filter(m => !filtre || m[0].toLowerCase().includes(filtre)); n = LISTE.length;
-(async () => {
+/* LA GRILLE (--grille ; --hz=120,144 ; --ms=12,14,16 ; --dpr=2) : écran × coût d'une image entière. Pour chaque case : les images par seconde à la fin, les réglages changés, les va-et-vient, la part d'images de travers
+   (plus de 1,4 fois la médiane) sur la dernière minute, le cran et la cadence où ça se pose. Une case fautive (un va-et-vient de trop, moins de 27 images/s) porte un ✘. */
+if (opt.grille) { const HZ = String(opt.hz || '50,60,75,90,100,120,144,165,180,240').split(',').map(Number), MS = String(opt.ms || '8,11,12.5,13.5,14.5,15.5,16.5,17.5,19,21,24,28,35,50').split(',').map(Number), dpr = +(opt.dpr || 1), px = Math.min(dpr > 1.4 ? 2 : 3.2, 2.0736 * dpr * dpr); let mal = 0;
+  for (const hz of HZ) { console.log('— écran ' + hz + ' Hz' + (dpr > 1 ? ', densité ' + dpr : '')); for (const ms of MS) { let P = null; for (let g = 1; g <= G; g++) { const M = { cpu: 5, gpu: { g: ms / (.6 + px), c: .6 }, hz, dpr, duree: +(opt.duree || 150), gene: t => ({ gpuX: 1 + .07 * Math.sin(t / 7) }) }, X = joue(Object.assign({}, M, { memoire: {} }), g * 7919), B = bilan(X.courses[0], hz), D = X.courses[0].im.filter(x => x[0] > M.duree - 60).map(x => x[1]), m = D.slice().sort((a, b) => a - b)[D.length >> 1]; B.trav = Math.round(100 * D.filter(d => d > 1.4 * m || d < m / 1.4).length / D.length); B.med = m; B.k = X.J.QL.k; B.per = X.J.CAD.on ? X.J.CAD.per : 0; B.J = X.J.PCP.J; B.fnN = X.courses[0].fnN || 0; if (!P || B.vvR + B.vvC > P.vvR + P.vvC || (B.vvR + B.vvC === P.vvR + P.vvC && B.ch > P.ch)) P = B; }
+      const ko = P.vvR > 1 || P.vvC > 1 || P.ch > 4 || (P.ipsFin < 27 && ms < 60); if (ko) mal++; console.log((ko ? '  ✘ ' : '    ') + D(ms, 5) + ' ms : ' + D(P.ipsFin, 5) + ' i/s · médiane ' + D(P.med.toFixed(1), 5) + ' · de travers ' + D(P.trav, 3) + ' % · réglages ' + P.ch + ' · va-et-vient ' + P.vvR + ',' + P.vvC + (P.fnN ? ' · saut d\'images changé ' + P.fnN + ' fois' : '') + ' · cran ' + D(P.k, 2) + (P.per ? ' à ' + P.per.toFixed(1) + ' ms' : '') + (ko || opt.journal ? '\n          ' + JSON.stringify(P.J) : '')); } }
+  console.log(mal ? '✘ ' + mal + ' case(s) fautive(s)' : '✔ aucune case fautive'); process.exitCode = mal ? 1 : 0; return; }
 if (FIL.isMainThread) console.log(L('', 62) + ' i/s 0-5  5-15   fin │ jouable après │ s. mauvaises │ réglages │ va-et-vient (rés., cadence) │ sondes');
 function passe([nom, M, exige]) { /* une machine, tous ses tirages : ses lignes, et si une exigence casse */
   const T = []; let pire = null; const faux = [];
