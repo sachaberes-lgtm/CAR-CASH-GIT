@@ -174,7 +174,7 @@ envoie à notre serveur le pseudo et, quand un joueur en signale un autre, le si
 | Diagnostics › Autres données de diagnostic | Publicité tierce, Analyses | Non | Non |
 
 « Liées à l'identité : Oui » sur quatre lignes (corrigé le 24/12) : l'app n'a ni compte ni nom, mais le manifeste livré DANS le kit de Google (GoogleMobileAds 13.11.0) les
-déclare liées ; répondre Non le contredirait. ⚠ À relire par Sacha avec la page de Google au moment de remplir. Le même contenu est dans
+déclare liées ; répondre Non le contredirait. FAIT dans App Store Connect le 25/12 (accord de Sacha). Le même contenu est dans
 `ios/App/App/PrivacyInfo.xcprivacy`. La fiche affichera « Données utilisées pour vous suivre », « Données liées à vous » et « Données non liées à vous ».
 
 **Chiffrement** (Export Compliance) : déjà réglé dans l'app (`ITSAppUsesNonExemptEncryption = NO`) : aucune question à l'envoi.

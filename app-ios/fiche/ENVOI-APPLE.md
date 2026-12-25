@@ -2,7 +2,7 @@
 
 **SOUMIS À L'EXAMEN le 25/12/2026 à 17 h 27, sur l'accord de Sacha (« Oui, envoie tout »).** État chez Apple : « En attente de vérification », 39 éléments (la version 1.1.0 (152) et les 38 achats). Tout ce qui suit est FAIT : build 152 envoyé et choisi, 7 images en français et 7 en anglais (celles d'octobre retirées), âge 9+ enregistré, réponse au refus envoyée à 17 h 26. Si Apple accepte, le jeu sort tout seul (publication automatique). Le jeu dedans est la v1816 : la v1815 de l'app, plus le choix SOLO / SURVIVANT proposé dès le premier JOUER même quand le serveur dormait.
 
-**Reste à décider par Sacha** : la page Confidentialité (publiée le 16/12) dit que les données de la pub ne sont PAS liées à l'identité ; le manifeste de Google livré dans l'app dit le contraire pour quatre lignes (`FICHE-APP-STORE.md` § 5). Se corrige sur la page, sans nouveau build.
+**Confidentialité CORRIGÉE et publiée le 25/12, juste après la soumission (accord de Sacha)** : position approximative, identifiant de l'appareil, interactions et données publicitaires sont maintenant « liées à l'identité », comme dans le manifeste de Google et dans `PrivacyInfo.xcprivacy`. Relue après rechargement.
 
 | Prêt | Où |
 |---|---|
