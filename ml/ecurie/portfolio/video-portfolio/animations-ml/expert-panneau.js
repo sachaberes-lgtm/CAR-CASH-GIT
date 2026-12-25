@@ -8,7 +8,7 @@
                                       point est cette note (100 = une pose droite). Au sol : suivre la route, freiner, ou couper par un bord ;
      en bas      SES TOUCHES        : les vraies touches, image par image.
    Une liaison existe seulement si le code du pilote se sert de cette valeur pour cette manoeuvre ; elle s'allume quand la manoeuvre est examinee.
-   Simplifie : les valeurs (20 par seconde) sont lissees sur 0,1 s et une touche relachee s'eteint en 0,2 s, pour que rien ne clignote ;
+   Simplifie : les valeurs (20 par seconde) sont lissees sur 0,1 s et une touche relachee s'eteint en un peu plus de 0,1 s, pour que rien ne clignote ;
    « planer » reunit deux manoeuvres, « viser plus bas » aussi.
    usage : node expert-panneau.js --donnees <dossier avec expert-decisions.json.gz> --sortie panneau.mp4 [--coeurs 2] [--image 60 --png im%d.png]
    DE=340 DUREE=96.5 : la fenetre de la course (s). Avec le sons.json du film dans <dossier>, le bandeau du haut porte aussi le compteur du jeu.
@@ -17,22 +17,22 @@
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
 const F=require('./outils/film'),{cl,lisse,mel,cloche,mc,FOND,GRIS,OR,TXT,texte,larg,adoucir,lire}=F;
 const DE=+(process.env.DE||340),DUREE=+(process.env.DUREE||96.5),X0=960,CX=1440;
-/* ----- la 2e rangee : de gauche a droite, comme les manoeuvres ; sol = au sol, vol = en vol ; v = ce que le code lit pour elle (indices de VOIT) ----- */
+/* ----- la 2e rangee : de gauche a droite, comme les manoeuvres ; sol = au sol ; t = les touches qu'elle commande (releve de ses ordres) ; v = ce que le code lit pour elle (indices de VOIT) ----- */
 const VOIT=['ROUTE','BORD','PIÈCES','VITESSE','NITRO','AIR'];
 const MAN=[
-  {n:'COUPER À GAUCHE',sol:1,v:[0,1,3],g:[[-1,.9],[-1,.2],[-.6,-.5],[.2,-.9]]},
-  {n:'VIRER À GAUCHE',f:['gauche'],v:[0,3,5],g:[[.5,1],[.4,.1],[-.2,-.5],[-1,-.7]]},
-  {n:'PIQUER',f:['pique'],v:[0,3,5],g:[[-.9,-.8],[-.1,-.6],[.5,0],[.8,.9]]},
-  {n:'REVENIR SUR LA ROUTE',f:['versRoute'],v:[0,3,5],g:[[-.9,-.7],[.3,-.9],[.7,0],[-.1,.8]]},
-  {n:'SUIVRE LA ROUTE',sol:1,v:[0,1,2,3,4],g:[[0,1],[.35,.35],[-.35,-.35],[0,-1]]},
-  {n:'FREINER',sol:1,v:[0,3],g:[[-.8,.55],[.8,.55],[0,.55],[0,-.8]]},
-  {n:'TOUT DROIT',f:['rien'],v:[0,3,5],g:[[0,1],[0,.3],[0,-.3],[0,-1]]},
-  {n:'REVENIR AVEC LA NITRO',f:['versRoutePlane'],v:[0,3,4,5],g:[[.9,-.7],[-.3,-.9],[-.7,0],[.1,.8]]},
-  {n:'PLANER',f:['plane','planeCabre'],v:[0,3,4,5],g:[[-1,.4],[-.3,-.2],[.4,-.3],[1,-.2]]},
-  {n:'LEVER LE NEZ',f:['cabre'],v:[0,3,5],g:[[-.9,.8],[-.1,.6],[.5,0],[.8,-.9]]},
-  {n:'VISER PLUS BAS',f:['viser','viserPlane'],v:[0,3,5],g:[[-1,-.7],[-.2,-.6],[.3,.1],[.4,1]]},
-  {n:'VIRER À DROITE',f:['droite'],v:[0,3,5],g:[[-.5,1],[-.4,.1],[.2,-.5],[1,-.7]]},
-  {n:'COUPER À DROITE',sol:1,v:[0,1,3],g:[[1,.9],[1,.2],[.6,-.5],[-.2,-.9]]}];
+  {n:'COUPER À GAUCHE',t:'GDN',sol:1,v:[0,1,3],g:[[-1,.9],[-1,.2],[-.6,-.5],[.2,-.9]]},
+  {n:'VIRER À GAUCHE',t:'G',f:['gauche'],v:[0,3,5],g:[[.5,1],[.4,.1],[-.2,-.5],[-1,-.7]]},
+  {n:'PIQUER',t:'H',f:['pique'],v:[0,3,5],g:[[-.9,-.8],[-.1,-.6],[.5,0],[.8,.9]]},
+  {n:'REVENIR SUR LA ROUTE',t:'GDHB',f:['versRoute'],v:[0,3,5],g:[[-.9,-.7],[.3,-.9],[.7,0],[-.1,.8]]},
+  {n:'SUIVRE LA ROUTE',t:'GDN',sol:1,v:[0,1,2,3,4],g:[[0,1],[.35,.35],[-.35,-.35],[0,-1]]},
+  {n:'FREINER',t:'GDB',sol:1,v:[0,3],g:[[-.8,.55],[.8,.55],[0,.55],[0,-.8]]},
+  {n:'TOUT DROIT',t:'',f:['rien'],v:[0,3,5],g:[[0,1],[0,.3],[0,-.3],[0,-1]]},
+  {n:'REVENIR AVEC LA NITRO',t:'GDHBN',f:['versRoutePlane'],v:[0,3,4,5],g:[[.9,-.7],[-.3,-.9],[-.7,0],[.1,.8]]},
+  {n:'PLANER',t:'BN',f:['plane','planeCabre'],v:[0,3,4,5],g:[[-1,.4],[-.3,-.2],[.4,-.3],[1,-.2]]},
+  {n:'LEVER LE NEZ',t:'B',f:['cabre'],v:[0,3,5],g:[[-.9,.8],[-.1,.6],[.5,0],[.8,-.9]]},
+  {n:'VISER PLUS BAS',t:'GDHBN',f:['viser','viserPlane'],v:[0,3,5],g:[[-1,-.7],[-.2,-.6],[.3,.1],[.4,1]]},
+  {n:'VIRER À DROITE',t:'D',f:['droite'],v:[0,3,5],g:[[-.5,1],[-.4,.1],[.2,-.5],[1,-.7]]},
+  {n:'COUPER À DROITE',t:'GDN',sol:1,v:[0,1,3],g:[[1,.9],[1,.2],[.6,-.5],[-.2,-.9]]}];
 const NM=MAN.length,DE_FACON={};MAN.forEach((m,i)=>(m.f||[]).forEach(f=>DE_FACON[f]=i));
 const Y1=205,Y2=470,XV=VOIT.map((_,i)=>CX+(i-2.5)*146),XM=MAN.map((_,i)=>CX+(i-(NM-1)/2)*68);
 /* ----- le clavier : fleches a gauche, espace a droite ; x, y, largeur, hauteur ----- */
@@ -53,14 +53,13 @@ function preparer(dir){
       for(const [c,i] of [['gauche',0],['droite',12]]){const X=p.sorties&&p.sorties[c];if(!X)continue;let m=.10;for(const r of X.r)if((r[1]==='pose'||r[1]==='portail')&&r[4]&&!r[5])m=Math.max(m,r[1]==='portail'?.8:.2+.7*cl((r[3]||0)/600,0,1));note[i]=m;}
       ch=s?(s.cote>0?0:12):frein?5:4;}
     V.forEach((L,i)=>L.push(val[i]));N.forEach((L,i)=>L.push(note[i]));C.forEach((L,i)=>L.push(i===ch?1:0));choix.push(ch);mode.push(vol?1:0);}
-  /* le nom de la manoeuvre choisie : un nom reste au moins 0,45 s, un choix plus court ne s'ecrit pas */
+  /* le nom de la manoeuvre choisie : jamais au-dela de son choix ; un choix de moins de 0,4 s, illisible, ne s'ecrit pas */
   const seg=[];choix.forEach((c,i)=>{const d=seg[seg.length-1];if(d&&d.c===c)d.b=i+1;else seg.push({c,a:i,b:i+1});});
-  const noms=[];for(const s of seg){if(s.c<0||s.b-s.a<9)continue;const d=noms[noms.length-1];if(d&&d.c===s.c&&s.a-d.b<14)d.b=s.b;else noms.push({c:s.c,a:s.a,b:s.b});}
-  for(let i=0;i<noms.length-1;i++)noms[i].b=Math.max(noms[i].b,Math.min(noms[i+1].a,noms[i].b+30));
-  /* les touches : enfoncee ou non a chaque image ; la lueur monte en 2 images et s'eteint en 0,2 s */
+  const noms=[];for(const s of seg){if(s.c<0||s.b-s.a<8)continue;const d=noms[noms.length-1];if(d&&d.c===s.c&&s.a-d.b<4)d.b=s.b;else noms.push({c:s.c,a:s.a,b:s.b});}
+  /* les touches : enfoncee ou non a chaque image ; la lueur monte en 2 images et s'eteint en un peu plus de 0,1 s */
   const n=i1-i0+1,T={},A={},etat=Object.assign({},J.tenues_au_debut);let k=0;for(const c of LT){T[c]=new Uint8Array(n);A[c]=new Float32Array(n);}
   for(let f=(J.de-3)*60;f<=i1;f++){while(k<J.touches.length&&J.touches[k][0]<=f){etat[J.touches[k][1]]=J.touches[k][2]?1:0;k++;}if(f>=i0)for(const c of LT)T[c][f-i0]=etat[c]?1:0;}
-  for(const c of LT){let a=0;for(let i=0;i<n;i++){a=T[c][i]?Math.min(1,a+.5):a*Math.exp(-1/12*1.0);A[c][i]=a;}}
+  for(const c of LT){let a=0;for(let i=0;i<n;i++){a=T[c][i]?Math.min(1,a+.5):a*Math.exp(-1/7);A[c][i]=a;}}
   /* le compteur du jeu : la colonne km/h du sons.json du film tourne (le chiffre que le jeu ecrit), relu 5 fois par seconde pour rester lisible */
   const fs9=path.join(dir,'sons.json');let kmh=null;
   if(fs.existsSync(fs9)){const I=JSON.parse(fs.readFileSync(fs9,'utf8')).voitures[0].images;let d=0;kmh=[];for(let i=0;i<I.length;i+=12){if(+I[i][3]>=0)d=Math.round(+I[i][3]);kmh.push(d);}}
@@ -82,7 +81,7 @@ function scene(dir){
     /* ce que chaque manoeuvre recoit de ce qu'il voit : la valeur lue, si la manoeuvre est examinee ; la manoeuvre choisie ressort */
     MAN.forEach((m,j)=>m.v.forEach(i=>trait(T,XV[i],Y1+31,XM[j],Y2-20,cl(v[i]*(.16*n[j]+.84*c[j]*Math.max(.5,n[j])),0,1),.11)));
     /* de la manoeuvre choisie vers les touches enfoncees */
-    MAN.forEach((m,j)=>LT.forEach((k,i)=>{const l=c[j]*a[i];if(l>.012||c[j]>.05)trait(T,XM[j],Y2+20,TOU[k][0]+TOU[k][2]/2,TOU[k][1]-3,l,.10*c[j]);}));
+    MAN.forEach((m,j)=>LT.forEach((k,i)=>{if(!m.t.includes(k))return;const l=c[j]*a[i];if(l>.012||c[j]>.05)trait(T,XM[j],Y2+20,TOU[k][0]+TOU[k][2]/2,TOU[k][1]-3,l,.10*c[j]);}));
     VOIT.forEach((m,i)=>{F.rond(T,XV[i],Y1,30,v[i]);if(v[i]>.02)T.disque(XV[i],Y1,30*.80*Math.sqrt(v[i]),OR,.62,0);texte(T,m,XV[i],Y1-62,2,mc(GRIS,TXT,.35+.65*v[i]),.95,.5);});
     MAN.forEach((m,j)=>{const x=XM[j],l=cl(n[j]*.75,0,1);F.rond(T,x,Y2,21,cl(Math.max(l,c[j]),0,1));
       const g=m.g,s=11.5,co=mc(mc(GRIS,OR,l),TXT,.8*c[j]),L=[];for(let k=0;k<3;k++)L.push([x+g[k][0]*s,Y2+g[k][1]*s,x+g[k+1][0]*s,Y2+g[k+1][1]*s]);T.dessin(L,1.25,co,.55+.45*Math.max(l,c[j]));
@@ -91,7 +90,7 @@ function scene(dir){
     ecrit(T,"CE QU'IL IMAGINE",CX,Y2+150,1);
     /* les touches : le dessin s'enfonce avec la vraie touche */
     LT.forEach((k,i)=>{const [x,y,w,h]=TOU[k],e=5*a[i],l=a[i];rect(T,x,y+7,w,h,mc(FOND,GRIS,.16),1);rect(T,x,y+e,w,h,mc(mc(FOND,GRIS,.10),OR,.50*l),1);cadre(T,x,y+e,w,h,1.5,mc(GRIS,OR,l),.75+.25*l);
-      if(k==='N')texte(T,'ESPACE',x+w/2,y+e+h/2-13,4,mc(mc(GRIS,TXT,.35),FOND,lisse(.25,.8,l)),1,.5);else T.dessin(FL[k].map(z=>[x+w/2+z[0],y+e+h/2+z[1],x+w/2+z[2],y+e+h/2+z[3]]),2.6,mc(GRIS,TXT,.45+.55*l),1);});
+      if(k==='N')texte(T,'ESPACE',x+w/2,y+e+h/2-13,4,mc(mc(GRIS,TXT,.35),FOND,lisse(.28,.45,l)),1,.5);else T.dessin(FL[k].map(z=>[x+w/2+z[0],y+e+h/2+z[1],x+w/2+z[2],y+e+h/2+z[3]]),2.6,mc(GRIS,TXT,.45+.55*l),1);});
     texte(T,"CE QU'IL VOIT",CX,64,3,TXT,.92,.5);
     T.seg(X0,0,X0,1080,1.5,GRIS,.45);
     /* le bandeau pose en haut du film (assembler.sh le decoupe : 960 x 92) */
