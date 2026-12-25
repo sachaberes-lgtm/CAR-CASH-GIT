@@ -64618,15 +64618,19 @@ function engPret(i){
   return g;}
 /* ===== LE MOTEUR D'APRÈS SE FABRIQUE SOUS LE VOILE DU DÉPART (25/12/2026) =====
    MESURÉ (JOUER tapé dès que le menu paraît, donc avant que la chauffe ait gardé les moteurs) : à la 1re montée de palier, vers la 10e seconde de course, `engVigBuild`
-   fabriquait le moteur et ses matières d'un bloc — 67 ms sur ce Mac et 67 Mo jetés, deux à quatre images perdues au téléphone en plein pilotage. Le départ tient déjà l'écran
-   couvert pendant qu'il bâtit (~170 ms) : le palier suivant s'y fabrique ; celui du moment (l'écran PERDU
-   le montre : 53 ms à son ouverture) et les deux d'après aux images qui suivent.
+   fabriquait le moteur et ses matières d'un bloc — 67 ms sur ce Mac et 67 Mo jetés, deux à quatre images perdues au téléphone en plein pilotage. Le palier
+   suivant, celui du moment (l'écran PERDU le montre : 53 ms à son ouverture) et les deux d'après se fabriquent donc dans la première demi-seconde, un à la fois.
    Mêmes pièces, gardées comme celles de la chauffe (ENG_PRET) : déjà là, rien à faire. `?sans=engavance` = comme avant · dbgEngAvance() */
-const ENG_AV={on:!/[?&]sans=([^&]*,)?engavance(,|&|$)/.test(location.search),n:0,ms:0};
+const ENG_AV={on:!/[?&]sans=([^&]*,)?engavance(,|&|$)/.test(location.search),n:0,ms:0,tour:0};
 function engAvance1(i){ if(i<0||i>=ENGINE_TIERS.length||ENG_PRET[i])return;const t0=performance.now();
   try{const g=engPret(i);if(!g.userData.bb&&!g.parent)g.userData.bb=new THREE.Box3().setFromObject(g);ENG_AV.n++;ENG_AV.ms=Math.round(performance.now()-t0);}catch(e){console.warn('engAvance',e);}}
-function engAvance(){ if(!ENG_AV.on||!ENG_GARDER)return;const t=engVigTier()|0;engAvance1(t+1);
-  requestAnimationFrame(function(){engAvance1(t);requestAnimationFrame(function(){engAvance1(t+2);requestAnimationFrame(function(){engAvance1(t+3);const lot9=function(){try{if(lotSpritesPas())requestAnimationFrame(lot9);}catch(e){}};requestAnimationFrame(lot9);});});});} /* lot9 : les petits dessins de la CLÉ, un par image (voir lotSpritesPas, economie/coffres.js) */
+/* (25/12/2026, MESURÉ sur l'iPhone 13 Pro) le palier suivant se fabriquait DANS l'appel du départ : ce premier instant passait de 107-119 ms à 161-168. Tout attend maintenant que le départ soit rendu, et chaque
+   pièce a son propre battement d'écran, un sur quatre (le jeu dessine un battement sur deux) : les quatre moteurs en un quart de seconde, puis les petits dessins de la CLÉ un par un (lotSpritesPas, economie/coffres.js). */
+function engAvance(){ if(!ENG_AV.on||!ENG_GARDER)return;const t=engVigTier()|0,L=[t+1,t,t+2,t+3],tour=++ENG_AV.tour;let n=0;
+  const pas=function(){ if(tour!==ENG_AV.tour)return; /* une autre partie est partie entre-temps : sa liste à elle suffit */
+    if(++n%4===0){try{if(L.length)engAvance1(L.shift());else if(!lotSpritesPas())return;}catch(e){return;}}
+    requestAnimationFrame(pas);};
+  requestAnimationFrame(pas);}
 window.dbgEngAvance=function(){return {on:ENG_AV.on,faits:ENG_AV.n,msDernier:ENG_AV.ms,gardes:ENG_PRET.filter(Boolean).length};};
 /* LES SHADERS DES MOTEURS SE PRÉPARENT AU MENU (2026-09-26, passe perf, lot 4). MESURÉ : la 1re montée de moteur d'une session
    figeait l'image 180 ms EN PLEINE COURSE (5 shaders compilés pour la scène du moteur — ses 4 lumières font des programmes à part), la
@@ -89375,7 +89379,7 @@ function resetGame(){
   showMsg(pickL(GO_LINES),'#7dff9b');
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
-  engAvance(); /* (25/12/2026) le moteur d'après se fabrique ici, sous le voile du départ, plus en pleine course (interface/vignette-moteur.js) */
+  engAvance(); /* (25/12/2026) les moteurs d'après se fabriquent dans la première demi-seconde, un à la fois, plus en pleine course (interface/vignette-moteur.js) */
 }
 // Fin de run : les exploits de la partie rejoignent les compteurs À VIE. Cumuls pour ce qui se
 // collectionne (figures, gaps, bumps), records pour ce qui se bat (zones, chaîne, vitesse).
@@ -89570,7 +89574,7 @@ function start(){
   musicStartRun(true); // la bande-son démarre avec la partie, en fondu, pendant le boost offert (LE DÉPART EN MUSIQUE)
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
-  engAvance(); /* (25/12/2026) le moteur d'après se fabrique ici, sous le voile du départ, plus en pleine course (interface/vignette-moteur.js) */
+  engAvance(); /* (25/12/2026) les moteurs d'après se fabriquent dans la première demi-seconde, un à la fois, plus en pleine course (interface/vignette-moteur.js) */
 }
 /* ============================================================================
    LE MENU — LE LOGO QU'ON CASSE (2026-08-18)
