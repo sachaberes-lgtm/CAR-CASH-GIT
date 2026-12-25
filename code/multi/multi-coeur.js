@@ -367,6 +367,13 @@ MULTI.rattraper=function(m){
     const meme=function(c){ return !!(c&&MULTI.course&&(c.n!=null&&MULTI.course.n!=null?c.n===MULTI.course.n:c.graine===MULTI.course.graine)); };
     if(m.fin&&MULTI.on&&meme(m.fin))MULTI.recu(m.fin);
     else if(C&&!meme(C))MULTI.recu(Object.assign({t:'depart'},C));
+  /* (25/12/2026, « une partie ne casse jamais ») REVENU TROP TARD : l'app est passée derrière juste à « PARTIE TROUVÉE » ; au retour ma course est déjà finie, ou elle roule et le serveur m'en a
+     sorti, sans que je l'aie jamais courue. Le jeu restait sur « TOUT LE MONDE EST LÀ » sans bouton pour en sortir, ou bâtissait la piste et me laissait conduire une caisse que personne ne voyait.
+     On rend la place et on le dit : l'écran relance une recherche. Banc : serveur-multi/tests/imprevus.cjs (trouvee, trouveeAmis). `?sans=troptard` = avant. */
+  if(!MULTI._annule&&!MULTI.on&&!/[?&]sans=[^&]*troptard/.test(location.search)){
+    const J=(S.joueurs||[]).find(function(x){ return x.id===moi; });
+    if((S.phase==='fin'&&m.fin&&MULTI._finVue!==S.code+m.fin.n)||(S.phase==='course'&&J&&!J.vivant)){ MULTI.quitter(); MULTI.appel('perdu','hors_salle'); return; }
+  }
     else if(C){
       if(C.t0>0&&!(MULTI.course.t0>0)){ MULTI.course.t0=C.t0; MULTI.appel('feu',{t:'feu',t0:C.t0}); } else if(C.t0>0)MULTI.course.t0=C.t0;
       /* (13/12, DEBUG MULTI 3) l'heure du prochain couperet (un répit a pu la repousser pendant la coupure) ; les AUTRES éliminés pendant la coupure sont rejoués
@@ -488,7 +495,7 @@ MULTI.recu=function(m){
       }
       MULTI.appel('elimine',m); return; }
     case 'fin':
-      MULTI.classement=m.classement;
+      MULTI.classement=m.classement; MULTI._finVue=(MULTI.moi?MULTI.moi.code:'')+m.n; /* cette fin-là est jugée : voir REVENU TROP TARD (rattraper) */
       /* le survivant roule encore : sa partie se termine ici, AVANT arreter() pour que la seconde chance soit encore coupée.
          Tout le monde arrive ainsi à l'écran de fin dans le même état (started && gameOver). */
       MULTI.solder();

@@ -1049,7 +1049,8 @@ MULTI.choix=null;
     /* (24/12/2026, grande optimisation) LE RÉSULTAT RESTE À L'ÉCRAN : la course est finie et jugée, la salle peut se fermer ; REJOUER cherche une nouvelle partie */
     if(E.finVue&&!MULTI.on&&!(started&&!gameOver)&&(E.attendFin||E.ouvert==='muFin'||(MULTI.PODIUM&&MULTI.PODIUM.on))){ clearInterval(E.minuterie); E.attente=false; E.salle=null; if(E.ouvert==='muFin')E.boutonRejouer(); return; }
     /* une recherche dont la place a été rendue (l'app en arrière-plan plus de 15 s) : le serveur va bien, on cherche une autre partie */
-    if(E.ouvert==='muRecherche'&&c!=='injoignable'&&!(E.rech&&E.rech.trouve)&&!(started&&!gameOver)){ E.salle=null; E.jouerClasse(); return; }
+    /* (25/12/2026) partie trouvée ou pas : la course perdue ne s'était pas lancée ici, rien à juger. MULTI.course vidée : une piste en train de se bâtir pour elle s'arrête (perdu9, multi-coeur.js) */
+    if(E.ouvert==='muRecherche'&&c!=='injoignable'&&(!(E.rech&&E.rech.trouve)||!/[?&]sans=[^&]*troptard/.test(location.search))&&!(started&&!gameOver)){ MULTI.course=null; E.salle=null; E.jouerClasse(); return; }
     E.attendFin=false; clearTimeout(E.mortT);
     try{ E.spectStop(); }catch(e){} /* (13/12, DEBUG MULTI 3) perdu en regardant la course : l'écran de mort du solo revient (avant : caché, et réaffiché à tort à la fin d'une course suivante) */
     clearInterval(E.minuterie); clearTimeout(E.delai); E.attente=false; E.parti=false; E.salle=null; E.classee=false;
