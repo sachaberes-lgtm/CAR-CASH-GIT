@@ -219,7 +219,7 @@ const CY_RAIDE=CY_PC&&!/[?&]sans=([^&]*,)?cyraide(,|&|$)/.test(location.search);
    À a = 1 et rvb = 0 c'est la paroi, au bit près ; dedans (a < .9) ni soleil, ni brume de fond, ni sable, ni maquis, ni averse, et la brume d'horizon s'éteint avec a (celle du soir noyait
    le tunnel de rouge). Un plafond se lit par-dessus (x·z), plus de traînées. La variante REMPLACE la matière double face des ouvrages (`.b`, à qui il ne manque que l'attribut : sa valeur par
    défaut est « dehors ») : aucun programme de plus, et les deux matières sans éclairage s'en vont. L'ordinateur seulement ; `?sans=cyroche` = l'avant. */
-const CY_ROCHE=CY_PC&&CY_TEX&&!/[?&]sans=([^&]*,)?cyroche(,|&|$)/.test(location.search);
+const CY_ROCHE=!ALLEGE&&CY_TEX&&!/[?&]sans=([^&]*,)?cyroche(,|&|$)/.test(location.search);
 /* PAS DE PIXEL NOIR (2026-12-24) : le produit de deux directions normées dépasse 1 d'un rien quand on regarde une face bien en face ; `pow` d'un nombre négatif n'est pas défini, la carte graphique rend NaN
    (même multiplié par 0 : le terme de la pluie se calcule aussi par temps sec) et le halo l'étale en tache noire. Vu et mesuré sur les nuages par une autre session ; ici, la base est bornée PAR
    PRÉCAUTION, sur toutes les versions : la valeur ne change nulle part ailleurs. `?sans=cynunoir` = l'avant. */
