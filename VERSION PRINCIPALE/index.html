@@ -63162,7 +63162,7 @@ const JDM={
   elargi(P,k,sd,W,R,j,x0,ep,h,seuil,haut){
     const ar=JDM.arche(R,j,seuil).slice(1,haut?3:4),A=ar.slice().reverse().map(p=>[-p[0],p[1]]).concat(ar);    /* la bande suit l'arche, pan par pan ; `haut` : seulement l'arc du dessus (sans les pans qui descendent au seuil : de profil, ils faisaient des équerres) */
     for(let i=0;i<A.length-1;i++){const a=A[i],b=A[i+1],dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy),nz=-dy/L,ny=dz/L;
-      P.box(k,ep+.085,h,L+h*.75,sd*(x0+ep/2-.0275),(a[1]+b[1])/2+ny*h*.32,W+(a[0]+b[0])/2+nz*h*.32,-Math.atan2(dy,dz));}
+      P.box(k,ep+.085,h,L+h*.75,sd*(x0+ep/2-.0275+(i%2)*.002), /* (25/12/2026) un pan sur deux ressort de 2 mm : aux joints, deux pans dans le même plan grésillaient */(a[1]+b[1])/2+ny*h*.32,W+(a[0]+b[0])/2+nz*h*.32,-Math.atan2(dy,dz));}
   },
   /* UN CANARD : l'ailette plantée dans le coin du bouclier avant, relevée vers l'arrière, l'extrémité qui remonte */
   canard(P,k,sd,x,y,z,l,c){P.box(k,l,.016,c||.15,sd*(x+l/2-.03),y,z,.24,sd*.18,sd*.16);},
