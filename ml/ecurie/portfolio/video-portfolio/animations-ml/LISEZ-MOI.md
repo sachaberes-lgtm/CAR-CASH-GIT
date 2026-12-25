@@ -132,6 +132,7 @@ La première course choisie, 6000296, diverge dans le navigateur dès 89 s : éc
   Extraits : `plan-extrait.json` (721 à 736,9 s) et `plan-extrait-2.json` (644,2 à 661,2 s ; ajouter `TROU=16`, sinon l'écran fait un aller-retour de 0,75 s vers « CE QU'IL VISE »).
   Films longs : `plan-68s.json` (668,5 à 736,9 s) et `plan-expert-2.json` (423 à 453 s, relevés `--de 419 --a 457`). Au sol, le petit titre dit ce qu'il fait surtout pendant une demi-seconde ;
   les touches s'enfoncent au vrai rythme, mais leur lumière ne retombe pas entre deux coups rapprochés (moins de 0,3 s).
+  Film du PC collé de plusieurs morceaux : `expert-ecran-partage/remettre-numeros.py <annexes>` avant l'assemblage (numéro d'image = heure de course x 60, contrôle à plat ; refuse s'il y a un trou).
 - `expert-ecran-partage/assembler.sh` : contrôle le film, rend le panneau et les sons du jeu (sans musique), assemble.
 - `expert-ecran-partage/garde.sh` : attend la fin des captures en cours sur le Mac, refuse de partir sous 2 000 Mio libres, s'arrête et nettoie sous 1 500.
 
