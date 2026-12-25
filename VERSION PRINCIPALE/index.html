@@ -35695,7 +35695,7 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   /* LES FILONS (embellir, 2026-10-24) : des lignes de minerai qui courent sur les parois et les voûtes (jamais le sol) — l'isoligne d'une onde plane tordue (aucun bruit, ~30 opérations),
      par zones de ~30 m, qui s'élargit avec la distance (fwidth : pas de scintillement de pixel) et s'efface avant 420 m ; ils scintillent par bandes qui montent le long de la paroi.
      La couleur du filon suit la salle (or, or, rose, miel, braise, rose) — écrite ici, en constantes : aucun varying de plus (les vieux GPU en ont 8) */
-  '    if(uVein>.001){vec3 q=vW*.05,vv=sal<1.5?vec3(1.,.73,.29):sal<2.5?vec3(1.,.40,.78):sal<3.5?vec3(1.,.70,.32):sal<4.5?vec3(1.,.50,.10):vec3(1.,.30,.78);',
+  '    if(uVein>.001){vec3 q=vW*.05,vv=sal<1.5?vec3(1.,.73,.29):sal<2.5?vec3(1.,.40,.78):sal<3.5?vec3(1.,.70,.32):sal<4.5?vec3(1.,.50,.10):vec3(1.,.30,.78);'+(/[?&]sans=([^&]*,)?grtfilgel(,|&|$)/.test(location.search)?'':'vv=mix(vv,vec3(.60,.92,1.),uIce);'), /* (25/12/2026, VU : graine 7, s 4350 à 7600 — l'or à mi-force dans la glace bleue faisait des traces de boue) en GLACE, les filons ont gelé : du givre clair. ?sans=grtfilgel = avant */
   GRT_TAILLE?'      if(up<.99&&fh3(floor(vW*.032)+sal*3.)>.7){vec3 zf=abs(fract(vW*.032)-.5);float w1=sin(q.x*.7+q.y*1.9-q.z*.5+sin(q.z*1.2+q.y*.8)*.8+sal*2.3+(tg.w-.5)*.22),ef=smoothstep(0.,.14,.5-max(zf.x,max(zf.y,zf.z)));\n'+
     '      float fv=(1.-up)*ef*(1.-smoothstep(0.,.13*ef+pas*.18,abs(w1)))*(1.-smoothstep(160.,420.,length(cameraPosition-vW)));\n'+
     '      float gl=pow(max(0.,sin(uTime*1.9+vW.y*.21+tg.w*30.)),14.);alb=mix(alb,vv*.4,fv*.7);em+=vv*fv*(.3+.45*gl*uGlint)*uVein;}}}'
