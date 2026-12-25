@@ -1,6 +1,6 @@
 # CASH CAR — la fiche App Store (à recopier dans App Store Connect)
 
-Tout ce qu'App Store Connect demande pour la version 1.1.0 (relu contre le jeu le 24/12/2026), prêt à coller. Les textes ne promettent **que** ce que
+Tout ce qu'App Store Connect demande pour la version 1.1.0 (relu contre le jeu le 25/12/2026), prêt à coller. Les textes ne promettent **que** ce que
 l'app iPhone contient vraiment (pas de compte ; des achats intégrés en option ; depuis le 23/11, des pubs de Google AdMob). Les longueurs sont
 vérifiées par `node verifier-fiche.js` (les limites d'Apple : nom 30, sous-titre 30, promo 170, mots-clés 100).
 
@@ -206,7 +206,7 @@ HOW TO PLAY
 Tap the logo, then PLAY. The first run is a one-minute driving school that cannot be failed. Left thumb steers, right thumb fires the NITRO. Portrait and landscape.
 
 SURVIVOR (Guideline 1.2)
-To reach it: finish the driving school, go back to the home screen, tap PLAY: the game asks SOLO or SURVIVOR. It needs a connection. Our small server sleeps when nobody plays and may need one minute to wake up: if SURVIVOR is not offered yet, wait on the home screen, then tap PLAY again.
+To reach it: finish the driving school, go back to the home screen, tap PLAY: the game asks SOLO or SURVIVOR. It needs a connection. Our small server sleeps when nobody plays and may need one minute to wake up: if SURVIVOR is not offered yet, wait on the home screen, then tap PLAY again. While it wakes up the game says so and offers PLAY SOLO.
 Up to 8 drivers; empty spots are filled with computer drivers (the online rules say so). The only user-generated content is the nickname (9 characters; no chat, no images). Before the first race the player accepts the rules. Nicknames are filtered in the app and on our server. Tapping a driver offers REPORT and BLOCK. Reports are reviewed within 24 hours; two reports in a race hide the name for everyone, three from different players exclude the driver for 24 hours. The padlock button reopens the rules and the blocked list. Contact: 16180contact@gmail.com.
 
 MONEY
@@ -226,11 +226,9 @@ Language: French or English, following the device; it can be changed in Settings
 1. ~~Deux adresses publiques~~ — FAIT le 14/10 (Sacha : « publie ») : https://car-cash-git.vercel.app/confidentialite.html et
    https://car-cash-git.vercel.app/assistance.html (contact `16180contact@gmail.com`). Elles sont servies depuis `pages-app/` sur `main`
    (commit cc61d24) : une retouche ici doit être recopiée là-bas, puis poussée.
-2. ⚠ **Captures d'écran : À REFAIRE.** Celles du 14/10 (`fiche/captures-t8/jpg/`, hors git) montrent le jeu d'il y a deux mois ; Apple refuse des captures qui ne montrent pas
-   l'app telle qu'elle est (2.3.3). iPhone 6,9 pouces (1320 × 2868) en JPEG, français et anglais, sur le binaire envoyé : accueil, course, vol, garage, boutique.
-   Ni coffre, ni bouteille, ni prix barré sur une capture.
-3. ⚠ **Une capture par produit** : chacun des 38 achats demande la sienne (la page d'achat), et la 1re fois ils partent AVEC la version (page de la version › « Achats intégrés »).
-4. **L'archive** : à refaire (la 1.1.0 build 150 est celle qu'Apple a refusée). `sh archiver.sh`, puis `sh envoyer-archive.sh`, avec le compte Apple dans Xcode › Réglages › Accounts.
+2. ~~Captures d'écran~~ — REFAITES le 25/12 sur le jeu du build 151 : `fiche/captures/fr` et `fiche/captures/en` (hors git), 1320 × 2868. Pour les refaire : `outils/captures-fiche/`.
+3. ~~Une capture par produit~~ — REFAITES le 25/12 : `fiche/captures/achats/<identifiant>.png` (hors git), avec `outils/captures-achats/captures.cjs`. Les 38 partent AVEC la version.
+4. ~~L'archive~~ — FAITE le 25/12 : 1.1.0 (151), jeu v1815, pas envoyée. La marche à suivre : `fiche/ENVOI-APPLE.md`.
 
 ## 8. Brouillon de réponse au refus du 21/12/2026 (1.1.0, build 150)
 

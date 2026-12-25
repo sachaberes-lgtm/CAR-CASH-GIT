@@ -1,0 +1,37 @@
+# Envoyer CASH CAR 1.1.0 (151) à Apple : la marche à suivre
+
+Préparé le 25/12/2026. **Rien n'est parti chez Apple.** Le jeu dedans est la v1815 : la v1814 du site et les corrections de la v1813 réunies.
+
+| Prêt | Où |
+|---|---|
+| L'app signée pour l'App Store, 1.1.0 (151) | `app-ios/build/ipa/App.ipa`, et dans Xcode › Window › Organizer |
+| Les textes, la note au testeur, la réponse au refus | `app-ios/fiche/FICHE-APP-STORE.md` |
+| 7 captures en français, 7 en anglais (1320 × 2868) | `app-ios/fiche/captures/fr` et `/en` |
+| 38 captures, une par achat (1290 × 2796) | `app-ios/fiche/captures/achats` |
+
+## Dans l'ordre
+
+1. **Envoyer l'app.** Dans Xcode › Organizer : choisir CASH CAR 1.1.0 (151), puis Distribute App › App Store Connect › Upload. Ou `sh app-ios/envoyer-archive.sh`. Elle apparaît dans App Store Connect environ un quart d'heure plus tard.
+2. **Choisir ce build.** App Store Connect › CASH CAR › la version 1.1.0 : enlever le build 150, mettre le 151.
+3. **Refaire la classification d'âge** (Informations sur l'app). C'est le point du refus :
+   - Jeux d'argent simulés : **Aucun**
+   - Boîtes à butin : **Non**
+   - Violence de dessin animé : **Peu fréquente / légère**
+   - Concours : **Peu fréquent**
+   - Contenu des utilisateurs : **Oui** (le pseudo) ; Publicité : **Oui** ; Achats intégrés : **Oui**
+4. **Changer les captures** : enlever les anciennes, mettre celles de `captures/fr` et `captures/en`, dans l'ordre des numéros (format 6,9 pouces).
+5. **Vérifier les textes** : description, mots-clés et note au testeur (fiche, § 2, 3 et 6). La note au testeur a changé : la recoller en entier.
+6. **Confidentialité** : comparer avec le tableau du § 5. Quatre lignes sont « liées à l'identité ».
+7. **Les achats** : si un produit manque ou n'a pas de capture, les identifiants et les prix sont dans `app-ios/outils/produits.csv`. Les 38 partent avec la version.
+8. **Répondre au refus** dans la conversation d'App Review avec le texte du § 8, puis « Soumettre à nouveau ».
+
+## Pendant l'examen
+
+Le serveur du mode SURVIVANT s'endort au bout de 15 minutes sans joueur et met jusqu'à une minute à se réveiller. La note le dit au testeur. Garder le jeu ouvert sur l'accueil le tient éveillé.
+
+## Ce qui reste un risque
+
+- **Le prix barré de L'ICEBERG** (1,99 € barré, 0,99 €) : le prix barré n'a jamais été pratiqué. Pour l'enlever : ôter `av:'1,99 €'` de sa ligne dans `code/voitures/deblocage.js`, puis refaire l'archive.
+- **Des dessins proches de marques ou de films** : LE BLINDÉ NOIR et quelques peintures (ÉCLAIR 95, ECTO, CAPTURE). Apple ne les a pas relevés le 21/12.
+- **Aucun achat réel n'a été essayé** : seulement un faux App Store sur le Mac. Un achat en bac à sable avec TestFlight est le vrai contrôle.
+- **Le build 151 lui-même n'a pas tourné sur un iPhone** : la v1813 oui (iPhone 13 Pro, le 25/12 au matin). Installer le 151 par TestFlight avant de soumettre.
