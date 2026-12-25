@@ -242,6 +242,41 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
 })();
 </script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) LES DEUX POLICES AUSSI : posées sans condition en tête de page, elles étaient préchargées par la page-cadre de l'ordi, qui ne dessine aucun texte (FontFace « unloaded » dans son document) ; Chrome et Firefox écrivaient deux « preloaded but not used » en console à chaque visite. Le jeu (l'iframe, l'app, le téléphone) les précharge toujours, au même endroit que three.js. */ /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
 <script>
+/* ===== LE SCRIPT DISPARU (25/12/2026, vu sur le site : un téléphone ouvrait la page pendant une publication, jeu.<empreinte>.js venait d'être remplacé, 404, et le jeu restait sur l'écran de chargement) =====
+   Un script SANS LEQUEL le jeu ne démarre pas (three.js, jeu.*.js ; pas figures.js : sans lui le jeu démarre, le message cacherait un jeu qui marche) n'arrive pas : la page se relit UNE fois toute seule (la page elle-même est toujours revalidée : la relecture reçoit la
+   nouvelle version et le nouveau nom), après avoir écrasé la 404 que vercel.json fait garder un an au navigateur (`cache:'reload'`, comme RELANCER). Si le script manque encore, il est redemandé : arrivé
+   (la 404 gardée venait de la relecture elle-même : mesuré au banc), une dernière relecture ; sinon l'écran « a calé » le dit tout de suite, avec RELANCER. Hors ligne, il vient sans relecture inutile, et
+   le retour du réseau relance. La garde contre la boucle est dans sessionStorage (10 min, effacée quand le jeu tourne) ; sans sessionStorage : pas de relecture, le message. Rien dans l'app (ses scripts sont dans l'app) ni dans la page-cadre de l'ordinateur (le jeu est dans son
+   iframe, qui se répare elle-même). `?sans=scriptrate` : comme avant (8 s d'attente, puis « n'a jamais démarré »). */
+(function(){
+  if(/[?&]sans=[^&]*scriptrate/.test(location.search))return;
+  var CLE='ccScriptRate',VITAL=/(^|\/)(jeu\.[0-9a-f]+|three\.min)\.js(\?|$)/,pris=false;
+  function relit(){try{location.reload();}catch(_){}}
+  function sonde(u,suite){ /* redemande le fichier SANS le cache et le range : suite(arrivé ?). 4 s pour répondre, puis 40 s pour arriver en entier */
+    var f=0,m,g=function(ok){if(f)return;f=1;clearTimeout(m);suite(ok);};m=setTimeout(function(){g(false);},4000);
+    try{fetch(u,{cache:'reload'}).then(function(r){if(!r.ok)return g(false);clearTimeout(m);m=setTimeout(function(){g(false);},40000);return r.arrayBuffer().then(function(){g(true);});}).catch(function(){g(false);});}catch(_){g(false);}}
+  addEventListener('error',function(e){
+    var t=e.target,u=t&&t.tagName==='SCRIPT'?t.getAttribute('src')||'':'';
+    if(!u||pris||/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u)||!VITAL.test(u)||window.Capacitor||window.CC_COLONNE||window.__gameReady)return;
+    pris=true;var hors=navigator.onLine===false,fois=3,n=u.split('?')[0].split('/').pop(); /* fois : les relectures déjà faites (3 = plus une) */
+    if(!hors)try{var o=JSON.parse(sessionStorage.getItem(CLE)||'null');fois=o&&Date.now()-o.t<6e5?o.n|0:0;
+      if(fois<2){sessionStorage.setItem(CLE,JSON.stringify({t:Date.now(),n:fois+1}));if(!sessionStorage.getItem(CLE))fois=3;}}catch(_){fois=3;}
+    try{window.__ccNote('chargement','script disparu : '+n+(fois<1?' — la page se relit':hors?' — hors ligne':' — encore'));}catch(_){}
+    if(fois<2){window.__ccRendAttend=1; /* les erreurs qui suivent (le jeu sans three.js) ne posent pas l'écran « a calé » : la page repart */
+      sonde(t.src,function(ok){if(ok||fois<1)relit();else{window.__ccRendAttend=0;ecran(n,hors);}});return;}
+    ecran(n,hors);
+  },true);
+  function ecran(n,hors){
+    addEventListener('online',relit);
+    var en=true;try{var L=[localStorage.ccLang].concat(navigator.languages||[navigator.language]);for(var i=0;i<L.length;i++){var k=String(L[i]).slice(0,2).toLowerCase();if(k==='fr'||k==='en'){en=k==='en';break;}}}catch(_){} /* la même règle que ccEn (page/debut-corps.html) */
+    var dit=function(){window.__crash(hors?(en?'No network: part of the game is missing.':'Pas de réseau : il manque une partie du jeu.')
+      :(en?'Part of the game did not arrive. A new version may be going live: try again in a moment.':'Une partie du jeu n\'est pas arrivée. Une nouvelle version est peut-être en train de sortir : réessaie dans un instant.'),n);};
+    if(window.__crash)dit();else addEventListener('DOMContentLoaded',function(){if(window.__crash)dit();});
+  }
+  addEventListener('load',function(){setTimeout(function(){if(window.__gameReady)try{sessionStorage.removeItem(CLE);}catch(_){}},10000);});
+})();
+</script>
+<script>
 /* LA RÉGIE ADSENSE (2026-10-15 soir, Sacha : « branche les vraies pubs sur le site web avec Google AdSense (jeux H5) ») — le chargeur de
    l'Ad Placement API de Google (« H5 Games Ads »), côté page ; le côté jeu (adBreak de type reward → la SECONDE CHANCE) est le bloc
    « LA RÉGIE ADSENSE, CÔTÉ JEU », juste au-dessus de LA PUB QUI RESSUSCITE.

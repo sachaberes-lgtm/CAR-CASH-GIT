@@ -103,6 +103,9 @@ PHOTOS=$(find code/voitures code/rendu code/interface/photos-films.js code/gamep
 [ -n "$PHOTOS" ] || PHOTOS="$JEU"
 sed "s/__CC_BUILD__/$JEU/;s/__CC_PHOTOS__/$PHOTOS/" .vercel-static/jouer/index.html > .vercel-static/jouer/index.tmp && mv .vercel-static/jouer/index.tmp .vercel-static/jouer/index.html
 printf '{"v":"%s","commit":"%s"}\n' "$JEU" "$SHA" > .vercel-static/jouer/version.json
+# (25/12/2026) LE SCRIPT DE LA VERSION D'AVANT RESTE EN LIGNE : une page reçue une seconde avant la publication demande encore l'ancien jeu.<empreinte>.js (404 vue sur le site,
+# jeu bloqué au chargement). Il est recopié depuis le site en ligne, vérifié par son empreinte. APRÈS l'empreinte du jeu ($JEU), qu'il ne doit pas changer ; jamais bloquant (outils/garde-script-avant.cjs).
+node outils/garde-script-avant.cjs .vercel-static/jouer || echo "⚠ garde-script-avant : échec, la page en cours de chargement se relira toute seule"
 # (2026-10-14, Sacha : « publie ») LES DEUX PAGES QUE L'APP STORE EXIGE, à la racine du site : /confidentialite.html et /assistance.html
 # (dossier pages-app/ ; leur source est app-ios/fiche/ sur la branche ios-capacitor). Rien du jeu n'en dépend.
 cp pages-app/confidentialite.html pages-app/assistance.html .vercel-static/
