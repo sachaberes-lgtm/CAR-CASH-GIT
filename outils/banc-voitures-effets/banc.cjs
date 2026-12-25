@@ -41,7 +41,7 @@ async function prepare(c, url) {
   try {
     if (cmd === 'ferme') { await c.send('Browser.close').catch(() => {}); return sort(0); }
     if (cmd === 'recharge') { const u = new URL(c.url), O = Object.assign({ poste: u.searchParams.get('poste'), carte: u.searchParams.get('carte'), meteo: u.searchParams.get('meteo'), graine: u.searchParams.get('pistegraine') }, A); await prepare(c, adresse(+u.port, O)); console.log('PRÊT', P, c.lieu); return sort(0); }
-    if (cmd === 'js') { const r = await c.ev(A.f ? fs.readFileSync(A.f, 'utf8') : A.e, +(A.delai || 90000)); console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 1)); return sort(0); }
+    if (cmd === 'js') { if (A.avant) await c.ev(A.avant); const r = await c.ev(A.f ? fs.readFileSync(A.f, 'utf8') : A.e, +(A.delai || 90000)); if (A.sortie) { ecrit(A.sortie, r); console.log('→', A.sortie); return sort(0); } console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 1)); return sort(0); }
     if (cmd === 'film') { const clip = A.clip ? A.clip.split(',').map(Number) : null, ext = clip ? 'png' : 'jpg', t0 = Date.now();
       const photo = async n => ecrit(path.join(A.out, `${A.tag || 'x'}-${n}.${ext}`), await c.ev(`__film.img(.92,${JSON.stringify(clip)})`, 60000));
       const etat = () => c.ev("JSON.stringify({m:__ev('mode'),n:dbgNitro().on,s:Math.round(__ev('s')),k:Math.round(Math.abs(__ev('vA'))*3.6),go:dbgState().gameOver})").then(JSON.parse);
