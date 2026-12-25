@@ -74,7 +74,7 @@ node outils/publie-musique-figee.cjs "VERSION PRINCIPALE" .vercel-static/jouer |
 # publiée perd ses commentaires (index.html 7,6 → 4,5 Mo, ≈ −1 Mo téléchargé par joueur) et les crochets window.dbgX que rien de publié
 # n'appelle ; le SOURCE garde tout. Chaque fichier n'est réécrit que si ses jetons restent identiques (voir outils/publie-allege.cjs) ;
 # en cas d'échec, la copie part telle quelle. AVANT l'empreinte : elle couvre donc ce qui est vraiment publié.
-node outils/publie-allege.cjs .vercel-static/jouer || echo "⚠ publie-allege : échec, la copie part avec ses commentaires"
+node outils/publie-allege.cjs .vercel-static/jouer ${GARDE_DBG:+--garde-dbg "$GARDE_DBG"} || echo "⚠ publie-allege : échec, la copie part avec ses commentaires"
 # (2026-11-24, Sacha : « mets à jour le Vercel intelligemment, inspire-toi des dernières modifs iOS ») LE POIDS, COMME DANS L'APP : la mer de nuages en webp
 # sans perte (847 → 297 Ko, le fichier de app-ios/ressources/, pixels identiques) et musique-moteur.json recompacté (525 → 155 Ko). La copie publiée
 # seulement ; au moindre doute le fichier reste tel quel (outils/publie-poids.cjs). APRÈS publie-allege, AVANT publie-script-externe et l'empreinte. POIDS_SITE=0 la coupe.

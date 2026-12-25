@@ -96,7 +96,7 @@ PAL.B.cryptoReflets=[0,1,1];
    Trois motifs étaient tranchés net quelle que soit leur taille à l'écran : le BANDEAU DE COURS passait d'un coup de ses chiffres à une couleur unie quand un point LED tombait sous deux pixels (et ses
    chiffres fourmillaient juste avant), le CADRE doré du bandeau (0,9 m) sautait d'une ligne de pixels à l'autre, et la clarté propre à chaque BUREAU restait tirée au hasard sous la taille d'un pixel.
    Maintenant les chiffres se fondent dans leur moyenne, le cadre est compté en part de pixel, et le bureau lointain prend la clarté moyenne. Même dessin de près. `?sans=cryptofin` = avant. */
-const CRYPTO_FIN=!/[?&]sans=([^&]*,)?cryptofin(,|&|$)/.test(location.search);
+const CRYPTO_FIN=!ALLEGE&&!/[?&]sans=([^&]*,)?cryptofin(,|&|$)/.test(location.search);
 // LES TOURS DE VERRE — la tour de la ville (même sommet : tri hors champ, portée des lampes, pied noyé), une autre façade : le jour.
 const CRYPTO_VERRE=
   '{vec3 an=abs(vNrm9);float fv=step(an.y,.5)*step(9.,min(vSc9.x,vSc9.z));'+
@@ -115,7 +115,7 @@ const CRYPTO_VERRE=
   '   sky*=.86+.3*(.5+.5*sin(ux*.052+vB9*.024+s2*6.28));}'+ // …et de larges BANDES de reflet glissent en diagonale (un nuage, la tour d'en face)
   '  float lu=dot(sky,vec3(.3,.59,.11)),sd=max(dot(R9,uSun9),0.),or9=step(.5,sty)*step(sty,1.5),ag9=step(1.5,sty)*step(sty,2.5),mt9=step(2.5,sty)*step(sty,3.5),bl9=step(3.5,sty);'+
   '  float gl=mix(pow(sd,220.)*5.+pow(sd,14.)*.25,pow(sd,36.)*1.7+pow(sd,7.)*.3,mt9);'+ // l'éclat du soleil : une pointe sur le verre, une traînée large sur le métal brossé
-  '  float fr=clamp((.50+.50*pow(1.-min(abs(dot(V9,N9)),1.),5.))*(1.+.4*or9+.6*ag9+.25*mt9),0.,1.);vec3 rf=mix(sky,vec3(lu),.4-.28*ag9+.35*or9+.38*mt9);'+ // FRESNEL : de face l'intérieur, de biais le ciel ; l'or renvoie la LUMIÈRE du ciel ; l'ARGENT est un miroir (il garde le bleu) ; le MÉTAL brouille son reflet
+  '  float fr=clamp((.50+.50*pow(1.-'+(ALLEGE?'abs(dot(V9,N9))':'min(abs(dot(V9,N9)),1.)')+',5.))*(1.+.4*or9+.6*ag9+.25*mt9),0.,1.);vec3 rf=mix(sky,vec3(lu),.4-.28*ag9+.35*or9+.38*mt9);'+ // FRESNEL : de face l'intérieur, de biais le ciel ; l'or renvoie la LUMIÈRE du ciel ; l'ARGENT est un miroir (il garde le bleu) ; le MÉTAL brouille son reflet
   '  vec3 tint=sty<.5?vec3(.50,.84,.98):sty<1.5?vec3(1.,.74,.34):sty<2.5?vec3(.95,.98,1.04):sty<3.5?vec3(.68,.70,.76):vec3(.62,.76,.94);'+ // verre bleu-vert · or · argent · titane · le verre des tours blanches
   '  vec2 f=fract(uv),hw=vec2(mix(.41,.47,s2),mix(.40,.46,s1));if(bl9>0.)hw*=vec2(.56,.78);if(mt9>0.)hw.x*=.4;'+ // le BLANC : une résille de céramique autour de baies étroites ; le MÉTAL : des lames verticales
   '  vec2 dd=(hw-abs(f-.5))/fw;float far=smoothstep(.3,.75,max(fw.x,fw.y)),pane=mix(clamp(dd.x+.5,0.,1.)*clamp(dd.y+.5,0.,1.),4.*hw.x*hw.y,far);'+
@@ -216,15 +216,15 @@ function cryptoPubAtlas(){
 }
 function cryptoMatPub(){
   if(CRYPTO.mat.pub){cryptoPubAtlas();return CRYPTO.mat.pub;} /* (2026-12-09, passe debug Vercel) l'atlas relit la langue (repeint seulement si elle a changé) */
-  const m=new THREE.MeshBasicMaterial({map:cryptoPubAtlas(),side:THREE.DoubleSide});m.extensions={derivatives:true};
+  const m=new THREE.MeshBasicMaterial({map:cryptoPubAtlas(),side:THREE.DoubleSide});if(NEON_CALME)m.extensions={derivatives:true};
   m.onBeforeCompile=function(sh){sh.uniforms.uT9=CITY.uT;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9,vP9;')
-      .replace('#include <uv_vertex>','#include <uv_vertex>\nvP9=vUv.y;\n#ifdef USE_INSTANCING\n'+
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9'+(NEON_CALME?',vP9':'')+';')
+      .replace('#include <uv_vertex>','#include <uv_vertex>\n'+(NEON_CALME?'vP9=vUv.y;\n':'')+'#ifdef USE_INSTANCING\n'+
         'vS9=fract(instanceMatrix[3].x*.0713+instanceMatrix[3].z*.0419+instanceMatrix[3].y*.017);float c9=floor(vS9*32.);'+
         (NEON_CALME?'float gl9=0.;':'float gl9=step(.95,fract(uT9*(.3+vS9*.4)+vS9*9.))*(fract(sin(floor(uT9*12.)+vS9*50.)*43.7)-.5)*.3;')+
         'vUv=(vec2(clamp(vUv.x+gl9,0.,1.),vUv.y)*.97+.015+vec2(mod(c9,8.),3.-floor(c9/8.)))/vec2(8.,4.);\n#else\nvS9=0.;\n#endif');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9,vP9;')
-      .replace('#include <fog_fragment>','{'+PUB_LIGNES('.14')+'}gl_FragColor.rgb*=(1.25+.15*sin(uT9*(3.+vS9*4.)));\n#include <fog_fragment>');};
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9'+(NEON_CALME?',vP9':'')+';')
+      .replace('#include <fog_fragment>',(NEON_CALME?'{'+PUB_LIGNES('.14')+'}gl_FragColor.rgb*=':'gl_FragColor.rgb*=(.86+.14*step(.5,fract(gl_FragCoord.y*.25-uT9*6.)))*')+'(1.25+.15*sin(uT9*(3.+vS9*4.)));\n#include <fog_fragment>');};
   m.customProgramCacheKey=function(){return 'pubsCrypto2';};m.dispose=function(){};
   CRYPTO.mat.pub=m;return m;
 }

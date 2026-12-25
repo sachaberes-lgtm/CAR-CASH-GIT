@@ -376,15 +376,19 @@ function engPret(i){
   return g;}
 /* ===== LE MOTEUR D'APRÈS SE FABRIQUE SOUS LE VOILE DU DÉPART (25/12/2026) =====
    MESURÉ (JOUER tapé dès que le menu paraît, donc avant que la chauffe ait gardé les moteurs) : à la 1re montée de palier, vers la 10e seconde de course, `engVigBuild`
-   fabriquait le moteur et ses matières d'un bloc — 67 ms sur ce Mac et 67 Mo jetés, deux à quatre images perdues au téléphone en plein pilotage. Le départ tient déjà l'écran
-   couvert pendant qu'il bâtit (~170 ms) : le palier suivant s'y fabrique ; celui du moment (l'écran PERDU
-   le montre : 53 ms à son ouverture) et les deux d'après aux images qui suivent.
+   fabriquait le moteur et ses matières d'un bloc — 67 ms sur ce Mac et 67 Mo jetés, deux à quatre images perdues au téléphone en plein pilotage. Le palier
+   suivant, celui du moment (l'écran PERDU le montre : 53 ms à son ouverture) et les deux d'après se fabriquent donc dans la première demi-seconde, un à la fois.
    Mêmes pièces, gardées comme celles de la chauffe (ENG_PRET) : déjà là, rien à faire. `?sans=engavance` = comme avant · dbgEngAvance() */
-const ENG_AV={on:!/[?&]sans=([^&]*,)?engavance(,|&|$)/.test(location.search),n:0,ms:0};
+const ENG_AV={on:!/[?&]sans=([^&]*,)?engavance(,|&|$)/.test(location.search),n:0,ms:0,tour:0};
 function engAvance1(i){ if(i<0||i>=ENGINE_TIERS.length||ENG_PRET[i])return;const t0=performance.now();
   try{const g=engPret(i);if(!g.userData.bb&&!g.parent)g.userData.bb=new THREE.Box3().setFromObject(g);ENG_AV.n++;ENG_AV.ms=Math.round(performance.now()-t0);}catch(e){console.warn('engAvance',e);}}
-function engAvance(){ if(!ENG_AV.on||!ENG_GARDER)return;const t=engVigTier()|0;engAvance1(t+1);
-  requestAnimationFrame(function(){engAvance1(t);requestAnimationFrame(function(){engAvance1(t+2);requestAnimationFrame(function(){engAvance1(t+3);const lot9=function(){try{if(lotSpritesPas())requestAnimationFrame(lot9);}catch(e){}};requestAnimationFrame(lot9);});});});} /* lot9 : les petits dessins de la CLÉ, un par image (voir lotSpritesPas, economie/coffres.js) */
+/* (25/12/2026, MESURÉ sur l'iPhone 13 Pro) le palier suivant se fabriquait DANS l'appel du départ : ce premier instant passait de 107-119 ms à 161-168. Tout attend maintenant que le départ soit rendu, et chaque
+   pièce a son propre battement d'écran, un sur quatre (le jeu dessine un battement sur deux) : les quatre moteurs en un quart de seconde, puis les petits dessins de la CLÉ un par un (lotSpritesPas, economie/coffres.js). */
+function engAvance(){ if(!ENG_AV.on||!ENG_GARDER)return;const t=engVigTier()|0,L=[t+1,t,t+2,t+3],tour=++ENG_AV.tour;let n=0;
+  const pas=function(){ if(tour!==ENG_AV.tour)return; /* une autre partie est partie entre-temps : sa liste à elle suffit */
+    if(++n%4===0){try{if(L.length)engAvance1(L.shift());else if(!lotSpritesPas())return;}catch(e){return;}}
+    requestAnimationFrame(pas);};
+  requestAnimationFrame(pas);}
 window.dbgEngAvance=function(){return {on:ENG_AV.on,faits:ENG_AV.n,msDernier:ENG_AV.ms,gardes:ENG_PRET.filter(Boolean).length};};
 /* LES SHADERS DES MOTEURS SE PRÉPARENT AU MENU (2026-09-26, passe perf, lot 4). MESURÉ : la 1re montée de moteur d'une session
    figeait l'image 180 ms EN PLEINE COURSE (5 shaders compilés pour la scène du moteur — ses 4 lumières font des programmes à part), la
@@ -536,7 +540,7 @@ function lierPret0(){
     if(!p.program){p.__ccAtt=0;continue;} /* (libéré entre-temps) */
     let ok=true;try{ok=g.getProgramParameter(p.program,K);}catch(e){ok=true;}
     if(!ok){R.push(p);continue;}
-    LIER.lies++;p.__ccAtt=0;
+    LIER.lies++;p.__ccAtt=0;p.__ccLie=1;
     try{if(g.getProgramParameter(p.program,g.LINK_STATUS)===false){LIER.rates++;console.error('LIER : programme non lié',p.name,g.getProgramInfoLog(p.program));}}catch(e){}}
   LIER.att=R;return !R.length;}
 /* (2026-11-15, lot programmes2 : LES PROGRAMMES EN DOUBLE, voir rendu/soleil-planete.js) LES MATIÈRES DU HALO QUE PERSONNE NE DESSINE. lierPasses préparait TOUTES les matières des passes ; sur le chemin fusionné et plié
@@ -566,7 +570,7 @@ function lierPasses(){ /* les matières des passes de l'image (bloom, ACES…), 
   geo.dispose();}
 function lierDemarrage(now){ /* (loop) vrai : cette image ne dessine pas, les programmes de la 1re image se lient encore */
   if(LIER.dem===2)return false;
-  if(LIER.dem===0){LIER.dem=1;lierInit();if(!LIER.X){LIER.dem=2;cielChauffe();return false;}
+  if(LIER.dem===0){LIER.dem=1;lierInit();cielApres();if(!LIER.X){LIER.dem=2;cielChauffe();return false;}
     LIER.t0=performance.now();
     if(PAQ.on){ /* (2026-12-14, LES PAQUETS) le paquet « menu » : les passes de l'image et la caisse (l'écran titre ne s'ouvre pas sans elle : audit P7), lancées ici ; le reste naît AU DESSIN des vraies images du menu,
          en doux (froidRendu) — donc seulement ce que le menu dessine vraiment : ni le caché, ni le hors-champ, ni ce que la première mise à jour de la boucle cache aussitôt */
@@ -676,6 +680,7 @@ const ORDI_ATT=CHARGE_ORDI&&!/[?&]sans=([^&]*,)?ordiattente(,|&|$)/.test(locatio
 function ordiAttente(lim){
   while(performance.now()<lim){
     if(!JADE.geos&&!GAB_FOND.fini){const f9=CHAUFFE_R.fait,n9=GAB_FOND.n;CHAUFFE_R.fait=true;try{jadeGabFond();}catch(e){}finally{CHAUFFE_R.fait=f9;}if(GAB_FOND.n===n9&&!lierPret()){break;}}
+    else if(CHO.pompe)return lierPret(); /* (2026-12-24, LA POMPE) elle redemande 4 ms plus tard : attendre ici en boucle volait le processeur à la compilation */
     else{const t9=performance.now();while(performance.now()-t9<1.5);} /* plus rien à calculer : la puce n'est pas harcelée */
     if(lierPret())return true;}
   return false;}
@@ -801,7 +806,7 @@ function paqCoursePrete(){PAQ.course=true;PAQ.tCourse=performance.now();try{PAQ.
 window.dbgPaq=function(){return {on:PAQ.on,filmtot:{on:FILM_TOT.on,max:FILM_TOT.max,parti:Math.round(FILM_TOT.parti),quoi:FILM_TOT.quoi,attendus:FILM_TOT.reste,boule:Math.round(FILM_TOT.boule),fini:Math.round(FILM_TOT.fini),plafondBoule:FILM_TOT.plaf,vraiesSerpent:FILM_TOT.nV,vraiesBoule:FILM_TOT.nVF,essentiel:GUI.on?guichetEssentiel():null},menu:{programmes:PAQ.nMenu,t:Math.round(PAQ.tLie)},course:{pret:PAQ.course,programmes:PAQ.nCourse,t:Math.round(PAQ.tCourse)},reste:{fini:!!CHAUFFE_R.fait,t:Math.round(PAQ.tFini)},pas:PAQ.pas,ordre:PAQ.ord?{carte:PAQ.ord.carte,course:PAQ.ord.nc,etapes:PAQ.ord.n}:null,divers:CHAUFFE_R.div,moteurs:engChaudI};};
 const FILM_TR={fin:0}; /* (2026-11-15, qualité · lot lancement2) l'échéance de la tranche de chargement en cours pendant le film d'intro (0 : hors du film) — voir filmTranche, moteur/intro-161.js */
 function denseActif(){return DENSE.ok&&!started&&!SANS_CHAUFFE&&!window.__introCouvre&&!window.__ccFilmPart&&!CHAUFFE_R.tMenu&&!!document.getElementById('splash');} /* filets : le menu révélé (cc:revele) ou le voile retiré — une intro sautée, plantée ou l'ancienne (?intro=ancien) ne laisse jamais le menu à une image par seconde */
-function denseMoteur(){return denseActif()&&!!GAR.chaud&&engChaudI>=0&&engChaudI<=ENGINE_TIERS.length&&!ENG_BB.length;} /* un palier de moteur (ou la flamme) : compilé, pas dessiné — il n'attend pas la liaison du précédent */
+function denseMoteur(){return (denseActif()||CHO.dense)&&!!GAR.chaud&&engChaudI>=0&&engChaudI<=ENGINE_TIERS.length&&!ENG_BB.length;} /* un palier de moteur (ou la flamme) : compilé, pas dessiné — il n'attend pas la liaison du précédent */
 function denseCle(){return engChaudI+'|'+CHAUFFE_R.div+'|'+(CHAUFFE_R.fait?1:0)+'|'+CHAUFFE_R.ap+'|'+(GAR.chaud?1:0)+'|'+(GAR.root?1:0)+'|'+ENG_BB.length+'|'+CHAUFFE_R.refait+'|'+CHAUFFE_R.rejoue+'|'+(atelierChauffe.rejoue|0)+'|'+FROID.R.length+(FROID.lance?'L':'');}
 function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fait que du chargement */
   if(!denseActif()){if(DENSE.t0&&!DENSE.tFin)DENSE.tFin=now;return false;}
@@ -1120,6 +1125,10 @@ const PHOTO_VUE=(ALLEGE||CHARGE_ORDI)&&!/[?&]sans=[^&]*photovue/.test(location.s
 const PHOTO_APRES=(ALLEGE||CHARGE_ORDI)&&!/[?&]photoapres=0\b/.test(location.search);document.addEventListener('cc:revele',function(){CHAUFFE_R.tMenu=performance.now();}); /* (A2.d) l'instant où le menu paraît : les photos de caisses attendent la fin de la chauffe, 12 s au plus (voir photoCalme) */
 function photoInvVu(){try{const e=document.getElementById('gInv');return !!(e&&e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility!=='hidden');}catch(x){return false;}}
 window.__ccCharge=function(){return CHARGEMENT.fini;};window.__ccChargeTout=chargementTout;window.dbgChargement=function(){return {on:CHARGEMENT.on,fini:CHARGEMENT.fini,reste:CHARGEMENT.E.map(function(e){return e[0];}),ms:CHARGEMENT.ms};};
+/* (2026-12-24, chargement de l'ordinateur) UN PROGRAMME LIÉ LE RESTE. chauffeRendu redemandait à la puce, à chaque étape de chauffe, l'état de TOUS les programmes de la scène (~150). Chrome ne répond sans
+   attendre que pour les derniers liés ; pour les autres, la question fait la queue derrière tout ce que la puce a à faire : 2,2 s au menu, 1,3 s sous le serpent (MESURÉ, PC chargé). La réponse « lié » est
+   gardée sur le programme (`__ccLie`) : elle ne change jamais. L'ordinateur seulement (au téléphone, le guichet répond déjà sans rien demander). `?sans=dejalie` : tout redemander, comme avant. */
+const DEJA_LIE=CHARGE_ORDI&&!/[?&]sans=([^&]*,)?dejalie(,|&|$)/.test(location.search);
 function chauffeRendu(que){ try{ // `que` (chasse aux gels) : ne dessiner QUE ces sous-arbres, sous l'éclairage de la scène (l'atelier, au menu)
   if(!CHAUFFE_R.rt){const t9=(composer&&composer.renderTarget1)?composer.renderTarget1.texture.type:THREE.UnsignedByteType;
     CHAUFFE_R.rt=new THREE.WebGLRenderTarget(8,8,{format:THREE.RGBAFormat,type:t9,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});}
@@ -1156,7 +1165,7 @@ function chauffeRendu(que){ try{ // `que` (chasse aux gels) : ne dessiner QUE ce
     const g9=renderer.getContext(),K9=LIER.X.COMPLETION_STATUS_KHR,etat=new Map();
     scene.traverse(function(o){const L=o.material?(Array.isArray(o.material)?o.material:[o.material]):null;if(!L)return;
       for(const m of L){if(!m||!m.visible)continue;const p=renderer.properties.get(m).currentProgram;if(!p||!p.program)continue;
-        let ok=etat.get(p);if(ok===undefined){try{ok=!!g9.getProgramParameter(p.program,K9);}catch(e){ok=true;}etat.set(p,ok);}
+        let ok=etat.get(p);if(ok===undefined){if(DEJA_LIE&&p.__ccLie===1)ok=true;else{try{ok=!!g9.getProgramParameter(p.program,K9);}catch(e){ok=true;}if(ok)p.__ccLie=1;}etat.set(p,ok);}
         if(!ok){m.visible=false;caches9.push(m);}}});
     CHAUFFE_R.saute+=caches9.length;}
   ob9=scene.onBeforeRender;scene.onBeforeRender=function(){}; // pisteLoin remettrait ses visibilités pendant le rendu

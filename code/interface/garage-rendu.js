@@ -261,7 +261,7 @@ function garageRender(dt){ // la caisse sur son plateau, la caméra tourne à 36
       closeGarage(wasStarted);
       if(wasStarted)resetGame();else{start();fireLaunchBoost();}
       departVoileLeve($('gFade')); // il se retire SUR la piste — (2026-11-13, transitions-ui) quand la course tourne déjà fluide, voir departVoileLeve
-      voileSerpent(false); // le voile blanc de l'attente (s'il a paru) se lève sur la piste
+      if(!departPose())voileSerpent(false); // (2026-12-24) departPose : moteur/charge-ordi.js — le voile blanc de l'attente (s'il a paru) se lève sur la piste
     }
     return;                                                // ⚠ on ne rejoue pas l'orbite derrière
   }

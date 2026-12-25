@@ -103,7 +103,7 @@ function cyVouteRoche(iv){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals(); /* les normales : vers l'axe au dedans, vers celui qui arrive sur le front */
   g.setAttribute('aOc',new THREE.BufferAttribute(new Uint8Array(O),1,true));g.computeBoundingSphere();const tri=I.length/3;
   if(typeof memLibere==='function')memLibere(g);
-  const m=new THREE.Mesh(g,cyMonuMats().r);m.name='tube';m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);
+  const m=new THREE.Mesh(g,cyMonuMats().r);m.name='tube';m.userData.jeter=1;m.userData.abri=[iv[0],iv[1]];m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);
   return {s0:iv[0],s1:iv[1],tri:tri};}
 /* (V3, la supervision après les photos : « la bouche ressemble à un autocollant flou… l'intérieur est un flou olive et gris ») LE TUBE EN ROCHE : des FACETTES (une couleur par
    case : les gros pixels des parois), la couleur des STRATES à la hauteur de chaque case, des ANNEAUX (deux rangées sur quatre plus sombres : la vitesse et le sens du roulis

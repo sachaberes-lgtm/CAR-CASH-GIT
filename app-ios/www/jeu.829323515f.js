@@ -49315,12 +49315,16 @@ function engPret(i){
 
 
 
-
-const ENG_AV={on:!/[?&]sans=([^&]*,)?engavance(,|&|$)/.test(location.search),n:0,ms:0};
+const ENG_AV={on:!/[?&]sans=([^&]*,)?engavance(,|&|$)/.test(location.search),n:0,ms:0,tour:0};
 function engAvance1(i){ if(i<0||i>=ENGINE_TIERS.length||ENG_PRET[i])return;const t0=performance.now();
   try{const g=engPret(i);if(!g.userData.bb&&!g.parent)g.userData.bb=new THREE.Box3().setFromObject(g);ENG_AV.n++;ENG_AV.ms=Math.round(performance.now()-t0);}catch(e){console.warn('engAvance',e);}}
-function engAvance(){ if(!ENG_AV.on||!ENG_GARDER)return;const t=engVigTier()|0;engAvance1(t+1);
-  requestAnimationFrame(function(){engAvance1(t);requestAnimationFrame(function(){engAvance1(t+2);requestAnimationFrame(function(){engAvance1(t+3);const lot9=function(){try{if(lotSpritesPas())requestAnimationFrame(lot9);}catch(e){}};requestAnimationFrame(lot9);});});});} 
+
+
+function engAvance(){ if(!ENG_AV.on||!ENG_GARDER)return;const t=engVigTier()|0,L=[t+1,t,t+2,t+3],tour=++ENG_AV.tour;let n=0;
+  const pas=function(){ if(tour!==ENG_AV.tour)return; 
+    if(++n%4===0){try{if(L.length)engAvance1(L.shift());else if(!lotSpritesPas())return;}catch(e){return;}}
+    requestAnimationFrame(pas);};
+  requestAnimationFrame(pas);}
 ;
 
 

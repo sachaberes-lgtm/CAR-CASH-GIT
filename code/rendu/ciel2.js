@@ -29,6 +29,7 @@ PAL.B.cielImg=[2,1,1]; /* (2026-11-05, C4) voir cielDeuxTemps : la passe lisse u
 const CIEL2={on:!/[?&]ciel=plein/.test(location.search),rt:null,sc:new THREE.Scene(),me:null,v:new THREE.Vector2(),mode:'',n:0};
 CIEL2.sc.autoUpdate=false; // la matrice du maillage est recopiée de celle du dôme (déjà à jour) : rien à recalculer
 CIEL2.me=new THREE.Mesh(skyDome.geometry,skyDome.userData.ciel.basN);CIEL2.me.frustumCulled=false;CIEL2.me.matrixAutoUpdate=false;CIEL2.sc.add(CIEL2.me);
+const CIELP={on:CHARGE_ORDI&&CIEL2.on&&!GUI.on&&!/[?&]sans=([^&]*,)?cielapres(,|&|$)/.test(location.search),etat:0,p:null,tL:0,tP:0,tQ:0,it:0,coupes:0,retard:(function(){const m=/[?&]cielretard=(\d+)/.exec(location.search);return m?m[1]*1000:0;})()}; /* (2026-12-24) LE CIEL COMPLET NE RETIENT PLUS LE CHARGEMENT : voir cielApres */
 const JADE_CIEL_F=(function(){const m=/[?&]jadeciel=([0-9.]+)/.exec(location.search);return m?Math.max(.25,Math.min(1,+m[1]||1)):ALLEGE?.5:1;})(); /* (2026-11-11) la part de résolution du ciel de Jade : ½ sur le téléphone, 1 (le programme direct, comme avant) sur l'ordi ; `?jadeciel=1` = avant, `?jadeciel=.7` pour comparer */
 const CIEL2_IMG0=/[?&]cielimg=0/.test(location.search); /* (2026-11-10) lu une fois, plus à chaque image */
 const cielType=()=>(composer&&composer.renderTarget1)?composer.renderTarget1.texture.type:THREE.UnsignedByteType;
@@ -47,7 +48,12 @@ function cielDeuxTemps(r9,cam){
   else
   if(U.uCanyon.value>.9999&&C.cy&&skyDome.visible&&!cielHorsCourse()){CIEL2.mode='C';if(skyDome.material!==C.cy)skyDome.material=C.cy;return;} // (2026-10-14) LE CANYON SEUL : son programme à lui
   CIEL2.mode=md;
-  if(!md){if(skyDome.material!==C.plein)skyDome.material=C.plein;return;}
+  if(!md){if(CIELP.on&&!skyDome.visible)return;if(!CIELP.on||cielPleinPret()){if(skyDome.material!==C.plein)skyDome.material=C.plein;return;}
+    /* (2026-12-24, voir cielApres) pas encore lié : le ciel de la carte la plus présente */
+    CIELP.coupes++;
+    const j9=U.uJade.value>=.5&&C.jd,k9=!j9&&U.uCanyon.value>=.5&&C.cy;
+    if(k9||(j9&&JADE_CIEL_F>=1)){const m9=k9?C.cy:C.jd;CIEL2.mode=k9?'C':'J';if(skyDome.material!==m9)skyDome.material=m9;return;}
+    CIEL2.mode=md=j9?'J':U.uVille.value>=.5?'V':'N';}
   r9.getDrawingBufferSize(CIEL2.v);
   const f9=md==='J'?JADE_CIEL_F:C.f,w=Math.max(1,Math.round(CIEL2.v.x*f9)),h=Math.max(1,Math.round(CIEL2.v.y*f9));
   if(!CIEL2.rt){CIEL2.rt=cielCible(w,h,false);U.uBasTex.value=CIEL2.rt.texture;U.uBasTr.value=CIEL2.rt.texture.type===THREE.UnsignedByteType?160/255:0;} // (trame d'UN niveau de 8 bits : cielTrame vaut ±1/320)
@@ -71,18 +77,54 @@ function cielDeuxTemps(r9,cam){
    · `cielChauffeLance()` (appelée par `lierDemarrage`, avec la scène du menu et les passes) : les 7 programmes sont lancés en DOUX (`compileDoux`, KHR_parallel_shader_compile), sur les mêmes cibles 8×8 ;
    · `cielChauffe()` : quand tout est lié (ou sans l'extension, ou `?lier=0`), les dessins d'avant, au pixel près — la puce d'Apple fabrique son état de pipeline au premier dessin — sur des programmes prêts. */
 CIEL2.ch=null;
+/* ===== LE CIEL COMPLET NE RETIENT PLUS LE CHARGEMENT (2026-12-24, Sacha : « beau, chargement fluide, aucun lag, le jeu qui s'adapte à chaque ordinateur ») =====
+   MESURÉ (chaque programme du jeu relevé avec sa source, son lancement et sa fin ; 1re visite, PC 4 cœurs, AMD, Direct3D) : 209 programmes sur 211 sont prêts 6 à 7 s après leur lancement, et DEUX le
+   sont au bout de 29 et 33 s — le même ciel « plein » (36 000 caractères), fabriqué deux fois : par la scène, puis par la chauffe ci-dessous (sa scène n'a pas de lumière, la clé du programme change
+   d'un mot que le ciel ne lit pas). La 1re image, le film, la boule et le JOUER attendent que TOUT soit lié : chacun allait à son plafond de 20 s pour un programme que ni le menu ni le départ ne
+   dessinent (il ne sert qu'aux fondus de ciel d'une carte à l'autre, à l'atelier et à l'étal). Sur l'ordinateur, désormais :
+   · le dôme naît avec le ciel du menu (`netN`), qui n'est donc plus refait par la chauffe ; les deux programmes du ciel de Jade au téléphone (`jdB`, `jdN`) ne sont plus fabriqués : l'ordinateur dessine `jd` ;
+   · `plein` est lancé UNE fois, quand le film part (`cielPleinLance`, introPartir), derrière tout le reste, et personne ne l'attend : il se lie à côté, puis se dessine une fois hors écran, au menu ;
+   · un fondu qui le demande avant qu'il soit lié montre le ciel de la carte la plus présente (une coupe au lieu d'un fondu) : jamais un écran figé.
+   Même image dès qu'il est lié. Sans KHR_parallel_shader_compile (on ne peut pas demander « est-il lié ? » sans attendre) : comme avant. `?sans=cielapres` : comme avant. `?cielretard=S` (banc) : tenu pour non lié pendant S secondes. `dbgChargeOrdi().ciel`. */
+function cielApres(){ /* (lierDemarrage, avant le 1er compile) */
+  if(CIELP.on&&!LIER.X)CIELP.on=false;
+  if(CIELP.on)skyDome.material=skyDome.userData.ciel.netN;}
+function cielPleinLance(){
+  const X=CIELP;if(!X.on||X.etat)return;
+  const b=cielCible(8,8,true),cible=renderer.getRenderTarget(),sc=new THREE.Scene(),m=skyDome.userData.ciel.plein;sc.add(new THREE.Mesh(skyDome.geometry,m));
+  try{renderer.setRenderTarget(b);compileDoux(sc,camera);}catch(e){console.warn('cielPleinLance',e);}finally{renderer.setRenderTarget(cible);b.dispose();}
+  const p=X.p=renderer.properties.get(m).currentProgram;if(!p)return; /* (en course, le budget de naissances l'a remis à plus tard) */
+  const i=LIER.att.indexOf(p);if(i>=0){LIER.att.splice(i,1);LIER.n--;} /* hors des attendus : ni la boule, ni le JOUER ne le regardent */
+  X.etat=1;X.tL=performance.now();X.it=setInterval(cielPleinSuit,500);}
+function cielPleinPret(){ /* est-il lié ? Une question sans attente, cinq fois par seconde au plus ; jamais lancé, il l'est ici */
+  const X=CIELP;if(X.etat===2)return true;
+  if(!X.etat){cielPleinLance();return false;}
+  const t=performance.now();if(t-X.tQ<200||t<X.retard)return false;X.tQ=t;let ok=true;
+  try{ok=renderer.getContext().getProgramParameter(X.p.program,LIER.X.COMPLETION_STATUS_KHR);}catch(e){}
+  if(ok===false)return false;
+  X.etat=2;X.tP=t;X.p.__ccAtt=0;cielPleinDessin();return true;}
+function cielPleinDessin(){ /* dès qu'il est lié, AVANT que la vraie scène ne le dessine : son 1er dessin, hors écran, dans la même sorte de scène qu'à son lancement (la puce y fabrique son état). MESURÉ (2026-12-25) : dessiné d'abord
+  par la vraie scène, three le croyait à refaire (le nombre de lumières est dans sa clé, même s'il ne les lit pas) — 22 s, le fil bloqué, dans le garage. Une fois dessiné ainsi, il ne se refait plus */
+  const b=cielCible(8,8,true),cible=renderer.getRenderTarget(),sc=new THREE.Scene(),me=new THREE.Mesh(skyDome.geometry,skyDome.userData.ciel.plein);me.frustumCulled=false;sc.add(me);
+  try{renderer.setRenderTarget(b);renderer.render(sc,camera);}catch(e){console.warn('cielPleinDessin',e);}finally{renderer.setRenderTarget(cible);b.dispose();}}
+function cielPleinSuit(){ /* au menu : est-il lié ? (cielPleinPret le dessine alors une fois hors écran), pas dans le fondu qui le demandera */
+  const X=CIELP;if(window.__introCouvre||!cielPleinPret())return;
+  clearInterval(X.it);X.it=0;try{if(window.__ccNote)window.__ccNote('ciel','complet lié en '+(Math.round((X.tP-X.tL)/100)/10)+' s, prêt à '+(Math.round(X.tP/100)/10)+' s · '+X.coupes+' images sans lui');}catch(e){}}
+function cielListe(q){ /* les matières de la chauffe : 0 les passes lisses, 1 les passes nettes */
+  if(!CIELP.on)return q?['netN','netV','plein','cy','jd','jdN']:['basN','basV','jdB'];
+  const t=JADE_CIEL_F<1;return q?(t?['netV','cy','jd','jdN']:['netV','cy','jd']):(t?['basN','basV','jdB']:['basN','basV']);}
 function cielChauffeLance(){ if(!CIEL2.on||CIEL2.ch)return; try{
   const C=skyDome.userData.ciel,a=cielCible(8,8,false),b=cielCible(8,8,true),cible=renderer.getRenderTarget(),t0=skyU.uBasTex.value;
   const fait=function(ks,rt){const sc=new THREE.Scene(),ms=[];ks.forEach(function(k){const m=new THREE.Mesh(skyDome.geometry,C[k]);m.frustumCulled=false;sc.add(m);ms.push(m);});
     skyU.uBasTex.value=a.texture;renderer.setRenderTarget(rt);compileDoux(sc,camera);return {sc:sc,rt:rt,ks:ks};};
-  CIEL2.ch=[fait(['basN','basV','jdB'],a),fait(['netN','netV','plein','cy','jd','jdN'],b)];CIEL2.ch.a=a;CIEL2.ch.b=b;
+  CIEL2.ch=[fait(cielListe(0),a),fait(cielListe(1),b)];CIEL2.ch.a=a;CIEL2.ch.b=b;
   renderer.setRenderTarget(cible);skyU.uBasTex.value=t0;
 }catch(e){console.warn('cielChauffeLance',e);CIEL2.ch=null;} }
 function cielChauffe(){ if(!CIEL2.on)return; if(CIEL2.chFait){try{if(CIEL2.ch){CIEL2.ch.a.dispose();CIEL2.ch.b.dispose();}}catch(e){}CIEL2.ch=null;return;} /* (2026-12-13, LE FILM DESSINE LE RESTE) à froid, le film les a déjà dessinées une à une (froidCiel, interface/vignette-moteur.js) */ try{
   const C=skyDome.userData.ciel,a=CIEL2.ch?CIEL2.ch.a:cielCible(8,8,false),b=CIEL2.ch?CIEL2.ch.b:cielCible(8,8,true),sc=new THREE.Scene(),me=new THREE.Mesh(skyDome.geometry,C.plein);
   me.frustumCulled=false;sc.add(me);const cible=renderer.getRenderTarget(),t0=skyU.uBasTex.value;skyU.uBasTex.value=a.texture;
-  renderer.setRenderTarget(a);for(const k of ['basN','basV','jdB']){me.material=C[k];renderer.render(sc,camera);}
-  renderer.setRenderTarget(b);for(const k of ['netN','netV','plein','cy','jd','jdN']){me.material=C[k];renderer.render(sc,camera);}
+  renderer.setRenderTarget(a);for(const k of cielListe(0)){me.material=C[k];renderer.render(sc,camera);}
+  renderer.setRenderTarget(b);for(const k of cielListe(1)){me.material=C[k];renderer.render(sc,camera);}
   renderer.setRenderTarget(cible);skyU.uBasTex.value=t0;a.dispose();b.dispose();CIEL2.ch=null; // (les matières restent : leurs programmes vivent)
 }catch(e){console.warn('cielChauffe',e);} }
 {const ob=scene.onBeforeRender;scene.onBeforeRender=function(r9,s9,cam,rt9){ob.call(this,r9,s9,cam,rt9);cielDeuxTemps(r9,cam);};} // ⚠ CHAÎNÉ (pisteLoin passe d'abord)
