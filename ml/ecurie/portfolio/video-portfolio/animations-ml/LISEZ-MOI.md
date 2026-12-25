@@ -145,3 +145,9 @@ le mode d'emploi pour cette machine. `outils/octobre.js --cerveau gen011.json#5 
 
 Le même bot, liaisons coupées (`plan-reseau-coupe.json`, 1 à 10,2 s ; rejeu : `octobre.js 901 --coupe sorties --nom octobrenuages-coupe`) : ses neurones
 réagissent encore, mais il ne reste que le réglage fixe de chaque touche. Il garde GAUCHE et ESPACE enfoncées, quitte la route à 1,9 s et tombe à 63 m.
+
+## Poser les sons du jeu sur un film muet du studio
+
+`outils/poser-sons.sh` : à partir du film et de ses annexes (sons.json, images.json, camera.json), pose la conduite, la nitro, le vent et les pièces,
+sans musique et sans réencoder l'image (contrôlée octet pour octet). Il lui faut la course rejouée ici, pour l'instant des pièces :
+`casting/jouer-lot.js` la joue sans écran (environ 25 s), et `outils/meme-course.js` refuse si ce n'est pas exactement la course filmée.
