@@ -129,5 +129,5 @@ function scene(dir){
     if(P.kmh&&P.kmh.length){const k=String(P.kmh[cl(Math.floor(t*60/12),0,P.kmh.length-1)]).replace(/\B(?=(\d{3})+$)/g,' ');texte(T,k+' KM/H',920,34,3,TXT,1,1);}
     T.seg(0,91,X0,91,1.5,GRIS,.45);
     return F.finirNet(T,t,()=>{for(const z of lum)z();borner([0,0,0]);LT.forEach((k,j)=>{const [x,y,w,h]=TOU[k];if(a[j]>.02)rect(T,x,y+5*a[j],w,h,OR,.5*a[j]);});},LT.map((k,j)=>[TOU[k][0],TOU[k][1]+5*a[j],TOU[k][2],TOU[k][3]]));};}
-module.exports={preparer,MAN,NOMS,IDX,TOU,LT,DE,DUREE};
+module.exports={SOL,COUPE,FREIN,preparer,MAN,NOMS,IDX,TOU,LT,DE,DUREE};
 if(!global.SANS_LANCER)F.lancer(__filename,DUREE,scene);

@@ -57,6 +57,12 @@ function preparer(dir){
   /* l'ordre : au sol, le volant que la main tire de la ligne visee (la formule du pilote) */
   const tourner=d=>{const v=d.v,o=d.o;if(typeof o.volant==='number')return Math.abs(o.volant);if(typeof o.ligne!=='number')return 0;
     return cl(Math.abs(((+v.lacetRoute||0)+(cl((o.ligne-v.lat)/(.9*Math.max(6,v.vitesse)),-.4,.4)-(+v.cap||0))*3)/Math.max(.05,v.lacetMax||1)),0,1);};
+  /* le petit titre au sol : il donne souvent des coups de frein de 0,05 a 0,2 s ; on ecrit ce qu'il fait SURTOUT pendant une demi-seconde (suivre ou freiner),
+     et un titre dure au moins 0,6 s. En vol, et quand il coupe par le bord, rien ne change. Les touches gardent leur vrai rythme. */
+  const au=P.choix.slice(),fr=au.map((c,i)=>{let a=0,k=0;for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++)if(au[j]===E.SOL||au[j]===E.FREIN){k++;a+=au[j]===E.FREIN?1:0;}return k?a/k:0;});
+  let etat=0;const nm=au.map((c,i)=>{if(c!==E.SOL&&c!==E.FREIN){etat=0;return c;}etat=fr[i]>.65?1:fr[i]<.4?0:etat;return etat?E.FREIN:E.SOL;});
+  for(let i=0;i<n;){let j=i;while(j<n&&nm[j]===nm[i])j++;if(j-i<12&&(nm[i]===E.SOL||nm[i]===E.FREIN)&&i>0&&(nm[i-1]===E.SOL||nm[i-1]===E.FREIN))nm.fill(nm[i-1],i,j);i=j;}
+  P.noms=[];nm.forEach((c,i)=>{const d=P.noms[P.noms.length-1],t=c<0?null:E.NOMS[c];if(d&&d.n===t&&d.b===i)d.b=i+1;else P.noms.push({n:t,a:i,b:i+1});});P.noms=P.noms.filter(z=>z.n&&z.b-z.a>=8);
   P.ord={t:adoucir(ser(tourner),1),i:adoucir(ser(d=>Math.abs(+d.o.manche||0)),2),n:adoucir(ser(d=>d.o.nitro?1:0),1)};
   /* combien de vols simules dans la seconde ecoulee (20 decisions) ; relu quatre fois par seconde */
   P.parSec=sim.map((_,i)=>{let a=0,n=0;for(let j=Math.max(0,i-19);j<=i;j++){a+=sim[j];n++;}return Math.round(a*20/n);});P.parSecL=adoucir(P.parSec,3);
