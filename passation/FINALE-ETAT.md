@@ -56,6 +56,6 @@ Banc : `node outils/banc-clignote/labo.cjs` (mode d'emploi en tête ; `--chauffe
 ## Publication et deuxième session (25/12/2026, à partir de 7 h 05)
 - **v1812 PUBLIÉE à 7 h 17** (Sacha : « Oui, publie ») : `ca7a163b3` poussé sur `main` en avance directe, sans force. Le Mac avait déjà poussé la v1811 (`517a50ba5`) sur `main` ; elle est comprise dedans.
 - GitHub a signalé en passant : « Bypassed rule violations, Changes must be made through a pull request ». Le compte de Sacha a le droit de passer outre cette règle de `main`.
-- Sacha a ensuite ouvert le travail jusqu'à 18 h, en plusieurs sessions. Vague 1 jusqu'à 10 h 30, réunion jusqu'à 11 h 30 ; vague 2 jusqu'à 15 h, réunion jusqu'à 16 h ; essais longs jusqu'à 17 h 30 ; rapport à 18 h.
+- Sacha avait ouvert le travail jusqu'à 18 h, puis l'a ramené à un seul tour (« finis juste le tour que tu fais la puis finis ton travail bien ») : sessions rendues à 8 h 45 au plus tard, puis réunion, contrôles, rapport. Pas de deuxième vague.
 - Huit chantiers : `jade-max`, `ecrans-pc`, `voitures-effets`, `navigateurs` (nouveaux, partis de `ca7a163b3`), et la deuxième passe de chargement, détection, canyon, autres cartes.
 - La suite n'est PAS couverte par ce « Oui, publie » : la prochaine version attend un nouvel accord.
