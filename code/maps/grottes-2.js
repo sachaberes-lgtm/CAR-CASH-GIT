@@ -298,12 +298,23 @@ const GRT_BASALTE=!/[?&]sans=([^&]*,)?grtbasalte(,|&|$)/.test(location.search),
   +'float bh=abs(fract(vW.y/13.+fh2(bi+3.))-.5)*2.,bj=max(smoothstep(.40,.49,be),smoothstep(.955,.985,bh)*.7*(1.-smoothstep(.6,.9,abs(n.y))));'
   +'alb*=mix(1.,(.74+.52*fh2(bi+11.))*(1.-.7*bj),bn);'
   +'if(sal>3.5&&sal<4.5&&uLacW.x>-1e4){float bl=exp(-max(0.,vW.y-uLacW.x)/30.)*(1.-uIce)*uLav;em+=vec3(1.,.27,.04)*bl*(.085+bj*bn*.75*(.6+.4*sin(uTime*1.4+bi.x*2.1+bi.y)));}';
-const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGlint,uIce;uniform vec3 uAmb,uTorchC,uLantC,uLantP;uniform vec2 uLacW;uniform float uPhR;uniform vec4 uProf;uniform vec3 uJour;uniform sampler2D uTaille;uniform float uGr;','varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_fragment>',FG_BRUIT,HLW_GLSL,
+/* ===== L'AIR DU FOND (25/12/2026, Sacha : « les plus beaux graphismes possibles ») =====
+   VU (téléphone, midi graine 23, s 300 et s 7540 ; noté aussi par la passe finale : « grands aplats sombres ») : au loin, des découpes plates — un trou rouge vif aux bords de papier déchiré
+   au milieu d'une paroi noire, une silhouette brune devant une brume grise.
+   CAUSE : LA DESCENTE SE VOIT assombrit et refroidit la BRUME avec la profondeur (jusqu'à −48 %), et la fait grise près de la bouche ; le DÔME, qu'on voit partout où un tronçon est trop loin
+   pour être dessiné, gardait la couleur de la salle : deux aplats différents, coupés au couteau sur le bord des tronçons.
+   CE QUI CHANGE : une seule couleur d'air pour la paroi noyée et pour le vide derrière elle, et un DÉGRADÉ au lieu d'un aplat — l'air luit à hauteur de route et s'éteint vers la voûte.
+   Le même calcul des deux côtés (cielFond : horizon → milieu → zénith), donc aucun bord. Ni programme, ni appel, ni triangle de plus. `?sans=grtair` = l'avant. */
+const GRT_AIRF=!/[?&]sans=([^&]*,)?grtair(,|&|$)/.test(location.search),GRT_AIRK={h:1.60,m:1.15,z:.45};
+const GRT_AIRF_GLSL=GRT_AIRF?'vec3 grAir(vec3 F){vec3 d9=vW-cameraPosition;float y=max(0.,d9.y*inversesqrt(dot(d9,d9)));return F*mix(mix('+GRT_AIRK.h.toFixed(2)+','+GRT_AIRK.m.toFixed(2)+',smoothstep(0.,.16,y)),'+GRT_AIRK.z.toFixed(2)+',smoothstep(.12,.92,y));}':'';
+function grtAirPose(f){ /* (grotteTick) le dôme prend la brume de CETTE image ; bioApply lui rend la couleur de l'ambiance à la première occasion */
+  const k=1/(1+(skyU.uPulse.value||0)*.13),h=GRT_AIRK.h*k,m=GRT_AIRK.m*k,z=GRT_AIRK.z*k;skyU.uJHor.value.set(f.r*h,f.g*h,f.b*h);skyU.uJMid.value.set(f.r*m,f.g*m,f.b*m);skyU.uJZen.value.set(f.r*z,f.g*z,f.b*z);skyU.uJSol.value.set(0,0,0);skyU.uFogCol.value.copy(f);}
+const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGlint,uIce;uniform vec3 uAmb,uTorchC,uLantC,uLantP;uniform vec2 uLacW;uniform float uPhR;uniform vec4 uProf;uniform vec3 uJour;uniform sampler2D uTaille;uniform float uGr;','varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_fragment>',FG_BRUIT,HLW_GLSL,GRT_AIRF_GLSL,
   'void main(){',
   '  vec3 dx9=dFdx(vW),dy9=dFdy(vW),n=normalize(cross(dx9,dy9));if(dot(n,cameraPosition-vW)<0.)n=-n;', // la FACETTE
   /* (2026-11-14, optimisation de la grotte) LE FOND DE LA BRUME SANS CALCUL : au-delà de fogFar (en profondeur, donc aussi en distance) le pixel vaut EXACTEMENT la brume
      (mix(…, 1) et l'éclat éteint à fogFar, voir la fin) — on le rend tout de suite. ?sans=brumefin : comme avant */
-  GRT_OPT.brumefin?'  #ifdef USE_FOG\n  if(fogDepth>=fogFar){gl_FragColor=vec4(fogColor,1.);return;}\n  #endif':'',
+  GRT_OPT.brumefin?'  #ifdef USE_FOG\n  if(fogDepth>=fogFar){gl_FragColor=vec4('+(GRT_AIRF?'grAir(fogColor)':'fogColor')+',1.);return;}\n  #endif':'',
   /* (2026-11-10, Sacha : « des triangles très visibles sur l'eau et la lave ») vF.w = le bord d'un lac (0 · 1 lave · 2 eau) + 4 × le TON de la facette (0-63, tiré par triangle : grtR6) — fc ne vient plus d'un hash par pixel sur des cubes qui coupaient les facettes en carrés.
      LA LIGNE D'EAU : sur un triangle qui touche le lac, la matière dépend de la HAUTEUR du fragment (sous le niveau du lac + 0,9 m : lave ou eau ; au-dessus : la roche) — avant, la majorité des coins de chaque triangle décidait : des dents de 12 m, lave / magma / roche en damier le long du rivage */
   '  float mt=floor(vF.x+.5),sal=floor(vF.y+.5),w4=floor(vF.w+.5),lk=w4-4.*floor(w4*.25),fc=floor(w4*.25)/63.;vec3 alb;vec3 em=vec3(0.);',
@@ -390,7 +401,7 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   /* (2026-11-11, Sacha : « dans la grotte sombre les phares n'éclairent pas assez ; des feux de route ») LA ROCHE REÇOIT LE FAISCEAU DES PHARES : elle n'avait que la lanterne (une boule
      de 40 m autour de la caisse) — le sol, les parois, les voûtes, les piliers prennent maintenant le faisceau du bitume (hlMonde : le croisement, et dans le noir les feux de route à 200-300 m) */
   '  col+=alb*hlMonde(vW,nn)*(uPhR*(.45+.55*ao));',
-  '  #ifdef USE_FOG','  float ff=smoothstep(fogNear,fogFar,fogDepth);col=mix(col,fogColor,ff)+em*(1.-ff*.55)*(1.-smoothstep(fogFar*.85,fogFar,length(cameraPosition-vW)));','  #else','  col+=em;','  #endif',
+  '  #ifdef USE_FOG','  float ff=smoothstep(fogNear,fogFar,fogDepth);col=mix(col,'+(GRT_AIRF?'grAir(fogColor)':'fogColor')+',ff)+em*(1.-ff*.55)*(1.-smoothstep(fogFar*.85,fogFar,length(cameraPosition-vW)));','  #else','  col+=em;','  #endif',
   '  gl_FragColor=vec4(col,1.);}'].join('\n');
 /* LES POUSSIÈRES (700 points ronds et doux autour de la caméra, comme les braises du volcan) : la poussière de la mine, les spores, les paillettes
    de la géode, les gouttes, les braises, les âmes — chaque salle les siennes, fondues en ~1 s. */
@@ -582,7 +593,7 @@ function grotteTick(dt){
      La brume brute est recopiée chaque image par la boucle (updateClouds) : on la reprend telle quelle, sauf si personne ne l'a réécrite depuis nous (en pause) — jamais de teinte sur teinte. */
   if(GRT_DSC.lumiere){const j9=GRT_JOUR[GROTTE.met]||GRT_JOUR.matin;U.uJour.value.setRGB(j9[0],j9[1],j9[2]);
     if(scene.fog){const P9=U.uProf.value,dp=Math.max(0,Math.min(1,(P9.x-camera.position.y)/Math.max(1,P9.x-P9.y))),f=scene.fog.color,W=GRT_FOGW,jr=1-THREE.MathUtils.smoothstep(dp,0,P9.z*1.4);
-      if(!W.ok||!f.equals(W.w))W.r.copy(f);W.ok=1;f.copy(W.r).multiply(W.t.setRGB(1-.48*dp,1-.42*dp,1-.28*dp));if(jr>0)f.lerp(W.t.setRGB(j9[0]*.5,j9[1]*.5,j9[2]*.5),.42*jr);W.w.copy(f);GROTTE.dp=dp;}}
+      if(!W.ok||!f.equals(W.w))W.r.copy(f);W.ok=1;f.copy(W.r).multiply(W.t.setRGB(1-.48*dp,1-.42*dp,1-.28*dp));if(jr>0)f.lerp(W.t.setRGB(j9[0]*.5,j9[1]*.5,j9[2]*.5),.42*jr);W.w.copy(f);GROTTE.dp=dp;if(GRT_AIRF&&vit)grtAirPose(f);}}
   GRT_V.set(0,0,1).applyQuaternion(carGroup.quaternion);U.uLantP.value.copy(carGroup.position).addScaledVector(GRT_V,12);U.uLantP.value.y+=2;
   // LA SALLE : sous la caisse (en vol, la route survolée) ; en entrant, l'ambiance de la salle (2,4 s)
   if(GROTTE.envPret!==GROTTE.root){GROTTE.envPret=GROTTE.root;for(const m9 in GRT_MET)for(let k9=0;k9<GRT_SALLES.length;k9++)envPrepare(BIOMES[grtBioNom(m9,k9)]);} /* (2026-10-24, passe perf) les ciels des reflets de TOUTES les salles, à tous les temps (la grotte change de temps en route : 24 ciels), partent au travailleur (envPrepare) : chaque entrée de salle recalculait le cube des reflets en JS — 210 ms d'image figée sur PC, en pleine course */
