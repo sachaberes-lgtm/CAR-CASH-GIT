@@ -551,6 +551,7 @@ function resetGame(){
   showMsg(pickL(GO_LINES),'#7dff9b');
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
+  engAvance(); /* (25/12/2026) le moteur d'après se fabrique ici, sous le voile du départ, plus en pleine course (interface/vignette-moteur.js) */
 }
 // Fin de run : les exploits de la partie rejoignent les compteurs À VIE. Cumuls pour ce qui se
 // collectionne (figures, gaps, bumps), records pour ce qui se bat (zones, chaîne, vitesse).
@@ -745,4 +746,5 @@ function start(){
   musicStartRun(true); // la bande-son démarre avec la partie, en fondu, pendant le boost offert (LE DÉPART EN MUSIQUE)
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
+  engAvance(); /* (25/12/2026) le moteur d'après se fabrique ici, sous le voile du départ, plus en pleine course (interface/vignette-moteur.js) */
 }
