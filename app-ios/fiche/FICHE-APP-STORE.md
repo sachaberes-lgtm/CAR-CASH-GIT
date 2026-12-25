@@ -228,7 +228,7 @@ Language: French or English, following the device; it can be changed in Settings
    (commit cc61d24) : une retouche ici doit être recopiée là-bas, puis poussée.
 2. ~~Captures d'écran~~ — REFAITES le 25/12 sur le jeu du build 151 : `fiche/captures/fr` et `fiche/captures/en` (hors git), 1320 × 2868. Pour les refaire : `outils/captures-fiche/`.
 3. ~~Une capture par produit~~ — REFAITES le 25/12 : `fiche/captures/achats/<identifiant>.png` (hors git), avec `outils/captures-achats/captures.cjs`. Les 38 partent AVEC la version.
-4. ~~L'archive~~ — FAITE le 25/12 : 1.1.0 (151), jeu v1815, pas envoyée. La marche à suivre : `fiche/ENVOI-APPLE.md`.
+4. ~~L'archive~~ — FAITE le 25/12 : 1.1.0 (151), jeu v1815, envoyée à App Store Connect à 13 h 25, pas encore soumise à l'examen. La marche à suivre : `fiche/ENVOI-APPLE.md`.
 
 ## 8. Brouillon de réponse au refus du 21/12/2026 (1.1.0, build 150)
 

@@ -1,6 +1,6 @@
 # Envoyer CASH CAR 1.1.0 (151) à Apple : la marche à suivre
 
-Préparé le 25/12/2026. **Rien n'est parti chez Apple.** Le jeu dedans est la v1815 : la v1814 du site et les corrections de la v1813 réunies.
+Préparé le 25/12/2026. **Le build 151 est envoyé à App Store Connect (25/12, 13 h 25, sur l'accord de Sacha) ; il n'est pas encore soumis à l'examen.** Un prochain envoi devra porter le numéro 152. Le jeu dedans est la v1815 : la v1814 du site et les corrections de la v1813 réunies.
 
 | Prêt | Où |
 |---|---|
@@ -11,7 +11,7 @@ Préparé le 25/12/2026. **Rien n'est parti chez Apple.** Le jeu dedans est la v
 
 ## Dans l'ordre
 
-1. **Envoyer l'app.** Dans Xcode › Organizer : choisir CASH CAR 1.1.0 (151), puis Distribute App › App Store Connect › Upload. Ou `sh app-ios/envoyer-archive.sh`. Elle apparaît dans App Store Connect environ un quart d'heure plus tard.
+1. ~~**Envoyer l'app.**~~ FAIT. Pour une prochaine fois : dans Xcode › Organizer : choisir CASH CAR 1.1.0 (151), puis Distribute App › App Store Connect › Upload. Ou `sh app-ios/envoyer-archive.sh`. Elle apparaît dans App Store Connect environ un quart d'heure plus tard.
 2. **Choisir ce build.** App Store Connect › CASH CAR › la version 1.1.0 : enlever le build 150, mettre le 151.
 3. **Refaire la classification d'âge** (Informations sur l'app). C'est le point du refus :
    - Jeux d'argent simulés : **Aucun**
