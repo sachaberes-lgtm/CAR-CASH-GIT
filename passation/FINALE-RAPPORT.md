@@ -7,7 +7,8 @@ Tout est réuni sur la branche `finale-ordinateur`. **Rien n'est publié ni pous
 
 | Sujet | Avant | Maintenant |
 |---|---|---|
-| Jade, clignotement | 22 à 38 ‰ de l'image | 1,9 ‰ |
+| Jade, clignotement, PC au réglage maximum | 22 à 38 ‰ de l'image | 1,9 ‰ |
+| Jade, clignotement, PC modeste (mode allégé, le cas de ce PC) | 8,7 ‰ | **6,1 à 6,7 ‰ seulement : ça clignote encore** |
 | Jade, à-coup quand une montagne se détaille | 262 ms figées | plus de blocage à ce moment |
 | Jade, image | forêt et horizon mal définis | forêt refaite, brume et mer de nuages, orage et nuit lisibles |
 | Menu jouable, première visite | 36,8 s | 28,5 s (dont 12 s de film et d'appui) |
@@ -49,6 +50,10 @@ Une partie du gain vient d'un choix : sur un PC modeste, le jeu dessine moins de
 - Sur un défaut réglé des deux côtés, l'ordinateur garde sa version et le téléphone celle réglée sur l'iPhone. Pour les grottes, les vautours et le tube du canyon, tout le monde prend celle du Mac.
 - `app-ios/www` vient du Mac (v1811) et n'a pas été refait : à refaire là-bas avant le prochain envoi (`cd app-ios && npm run sync`).
 - Un choix d'art à valider : les néons de la ville ne clignotent plus (`?sans=nucalme` rend l'ancien effet).
+
+## Ce qui reste : Jade clignote encore sur un PC modeste
+L'anti-clignotement (lissage temporel) ne tourne qu'au réglage maximum. Mesuré le 25/12 à 4 h 45 (Jade midi, graine 7, `poste=2`, 4 endroits, pas de 40 cm) : site publié 8,7 ‰ (829×466 points), nouvelle version 6,1 puis 6,7 ‰ (691×388 points). Les deux ne dessinent pas le même nombre de points : l'écart est à prendre avec prudence.
+Essayé puis retiré : le même lissage en mode allégé. 7,9 ‰ avec, 6,7 ‰ sans, donc aucun gain à cette finesse. Pistes : rendre plus de points sur Jade en retirant autre chose, ou simplifier de loin les feuilles et les arêtes des monts.
 
 ## Pas vérifié
 - À l'œil sur un vrai écran, et le son : tous les essais étaient muets et sans fenêtre.
