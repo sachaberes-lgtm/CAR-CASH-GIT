@@ -60,10 +60,11 @@ Le dernier chiffre contredit les autres et je n'ai pas pu refaire la mesure : le
 - Le clignotement n'a pas de chiffre avant/après : la mesure variait trop avec le décor. Seul le glissement de l'ombre est chiffré.
 - Le PC, surchargé, a fait baisser la résolution du jeu tout seul (jusqu'à 1228×691) pour une partie des images, dont celles de nuit.
 - Le ramassage des pièces se voit sur les images, mais n'a pas été étudié à part. Les lignes de route au loin non plus.
-- 32 voitures n'ont pas été vues à l'écran. Rien n'a été essayé sur un téléphone.
+- 32 voitures n'ont pas été vues à l'écran. Le garage n'a pas été regardé, ni les cartes autres que les nuages et la ville. Rien n'a été essayé sur un téléphone.
 
 ## Ce qui reste
 
+- D'abord, après la fusion : une course de contrôle au réglage MAX (feux de LA VETTE, console sans erreur), puis le coût du réglage final contre `?sans=ombrecale,rubansordi,facesnettes,plage`.
 - Pièces qui se battent encore : LE SHIBA (464 cm²), LE CHARGEUR 69 (367), SQUALE (158), LE SPECTRE (118), puis huit voitures sous 100 cm².
 - La traînée en vol des téléphones, plus discrète, n'est pas reprise sur ordinateur : elle efface presque la traînée. À Sacha de dire s'il la veut (`dbgRubans({vol:1,volFin:1,volCaisse:1})`).
 
