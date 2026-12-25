@@ -30062,10 +30062,10 @@ function canyonSoleil(){const k=LVL.canyon||0,kv=VIT.solK||0; // (2026-10-17) + 
 /* ===== LA RIVIÈRE DE NUIT (2026-12-25, Sacha : « magnifique, sans bug ») ===== l'eau de la nuit n'avait presque pas de couleur (.008, .02, .04) : au fond de la gorge elle sortait en noir pur, bords
    en dents de scie, comme un trou dans le sol (graines 5, 8 et 12). Elle prend le bleu du ciel qu'elle reflète ; deux couleurs changées, aucun calcul en plus. L'ordinateur seulement ; `?sans=cyeaunuit` = l'avant. */
 const CY_EAUN=CY_PC&&!/[?&]sans=([^&]*,)?cyeaunuit(,|&|$)/.test(location.search)?[new THREE.Color(.36,.52,.66),new THREE.Color(.16,.30,.46)]:null;
-/* ===== LES LISERÉS DE NUIT, VERSION DOUCE (2026-12-25, au goût de Sacha : ÉTEINTE par défaut, `?cynuitdouce=1` pour la voir) ===== sous la lune bleue, le lit froid des parois (un liseré bleu canard de 7 m)
+/* ===== LES LISERÉS DE NUIT, VERSION DOUCE (2026-12-25, Sacha a choisi « B » sur les deux photos : ALLUMÉE sur l'ordinateur ; `?sans=cynuitdouce` = l'avant, le bleu vif) ===== sous la lune bleue, le lit froid des parois (un liseré bleu canard de 7 m)
    sort en ruban bleu vif, comme peint sur la roche. Ici, la nuit seulement, il devient une veine de lavande pâle : 85 % de la clarté des lits d'à côté, mêlée à 80 % avec eux, et à 30 % sur ses bords, qui se fondent.
    Ce sont des octets de la colonne des strates, réécrits une fois par piste : aucun calcul de plus par image. */
-const CY_NUITD=/[?&]cynuitdouce=1(&|$)/.test(location.search)?{c:[.78,.66,.70],g:.85,k:.8,b:.3,v:-1,n:-1}:null;
+const CY_NUITD=CY_PC&&!/[?&]sans=([^&]*,)?cynuitdouce(,|&|$)/.test(location.search)?{c:[.78,.66,.70],g:.85,k:.8,b:.3,v:-1,n:-1}:null;
 function cyLitsNuit(){const q=CY_NUITD,t=CY.tStr,n9=(LVL.nuit||0)>.5?1:0;if(!t||(t.version===q.v&&n9===q.n))return;
   if(t.version===q.v)cyStratesTeinte(CY.deco&&CY.deco.strates); /* la météo a changé sur place : on repart des lits du jour */
   if(n9){const d=t.image.data,s0=d.slice(),N=s0.length/4,lu=function(o){return s0[o]*.3+s0[o+1]*.55+s0[o+2]*.15;},lc=q.c[0]*.3+q.c[1]*.55+q.c[2]*.15;
