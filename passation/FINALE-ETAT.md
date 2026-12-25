@@ -60,9 +60,9 @@ Banc : `node outils/banc-clignote/labo.cjs` (mode d'emploi en tête ; `--chauffe
 - Huit chantiers : `jade-max`, `ecrans-pc`, `voitures-effets`, `navigateurs` (nouveaux, partis de `ca7a163b3`), et la deuxième passe de chargement, détection, canyon, autres cartes.
 - La suite n'est PAS couverte par ce « Oui, publie » : la prochaine version attend un nouvel accord.
 
-## Clôture de la v1813 (25/12/2026, 9 h 15)
-- Les huit chantiers sont réunis dans `finale-ordinateur`, plus deux retouches de 9 h (noms des voitures en boutique, reflets des néons). Code final : `d28afe7e1`, `cashcar-v1813`. **RIEN n'est poussé : la v1813 attend l'accord de Sacha.**
+## Clôture de la v1814 (25/12/2026, 9 h 15)
+- Les huit chantiers sont réunis dans `finale-ordinateur`, plus deux retouches de 9 h (noms des voitures en boutique, reflets des néons). Code du jeu : `d28afe7e1`, puis le seul numéro `cashcar-v1814`. **RIEN n'est poussé : la v1814 attend l'accord de Sacha.**
 - Contrôles, chiffres et limites : `passation/FINALE-RAPPORT.md`, première moitié.
 - ⚠ Banc des voitures : la fiche n° 63 (LA GROUPE B) est une voiture RETIRÉE, vide. La mettre au volant à la main (`level=63`) rend la position de la caméra « NaN » et l'écran noir pour de bon. Un joueur ne peut pas y arriver : `code/sauvegarde.js:169` remet la voiture 0. Prendre les numéros dans `CARS.findIndex`, pas en comptant les lignes.
 - Pour publier : `git fetch`, vérifier que `origin/main` est toujours compris dans la branche, puis avance directe de `main` (jamais de force).
-- Le Mac a 14 commits d'avance sur `session-12h`, non compris ici ; quatre fichiers à réunir à la main.
+- Le Mac a 56 commits d'avance sur `session-12h` à 9 h 10, non compris ici ; quelques fichiers à réunir à la main.

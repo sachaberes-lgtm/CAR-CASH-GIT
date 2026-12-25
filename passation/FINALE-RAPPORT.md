@@ -1,12 +1,14 @@
-# LA SESSION FINALE DE L'ORDINATEUR — 25/12/2026, v1812 puis v1813
+# LA SESSION FINALE DE L'ORDINATEUR — 25/12/2026, v1812 puis v1814
 
 Demande de Sacha : le site magnifique, chaque ordinateur détecté tout seul, un chargement fluide, aucun lag, et les montagnes chinoises (Jade) qui ne clignotent plus.
 **v1812 publiée le 25/12/2026 à 7 h 17**, avec l'accord de Sacha (branche `finale-ordinateur`, `ca7a163b3`).
 
-**v1813 prête, PAS publiée** : elle attend l'accord de Sacha. Tout ce qui suit la concerne d'abord ; la v1812 est décrite plus bas.
+(Numéro : la 1813 est prise par le Mac, qui a préparé la sienne sur `session-12h` à 8 h 58, avec d'autres changements ; celle-ci a donc sauté à 1814 après les contrôles, sans autre changement.)
 
-## v1813 : ce qui s'ajoute à la version en ligne
-| Sujet | Version en ligne (1812) | Nouvelle (1813) |
+**v1814 prête, PAS publiée** : elle attend l'accord de Sacha. Tout ce qui suit la concerne d'abord ; la v1812 est décrite plus bas.
+
+## v1814 : ce qui s'ajoute à la version en ligne
+| Sujet | Version en ligne (1812) | Nouvelle (1814) |
 |---|---|---|
 | Jade au réglage maximum, clignotement à 1 800 m et 3 000 m, quatre heures du jour | 1,1 à 2 ‰ de l'image | **0,4 à 0,7 ‰** |
 | Cause trouvée à Jade | deux forêts dessinées l'une sur l'autre (celle du Mac et celle de l'ordinateur) | une seule |
@@ -29,10 +31,10 @@ Demande de Sacha : le site magnifique, chaque ordinateur détecté tout seul, un
 - Seize courses jouées sur l'ensemble réuni (huit cartes et heures en réglage automatique, huit au maximum) : aucune erreur de page ni de la carte graphique. Les huit dernières sur le code final.
 - `vercel-build.sh` : code 0 sur `d28afe7e1` (la première fabrication avait échoué : un commentaire nommait « LA VETTE », que la fabrication de l'app compte ; corrigé).
 
-### Première visite complète, le vrai site contre la fabrication 1813
-Même banc, l'une après l'autre, 2560×1350, puce Intel. Le vrai site passe par Internet, la 1813 est servie par ce PC : les durées de chargement ne se comparent donc pas exactement.
+### Première visite complète, le vrai site contre la fabrication 1814
+Même banc, l'une après l'autre, 2560×1350, puce Intel. Le vrai site passe par Internet, la 1814 est servie par ce PC : les durées de chargement ne se comparent donc pas exactement.
 
-| | En ligne (1812) | Nouvelle (1813) |
+| | En ligne (1812) | Nouvelle (1814) |
 |---|---|---|
 | Jeu prêt | 16,9 s | 16,7 s |
 | Menu jouable (film compris) | 29,5 s | 28,4 s |
@@ -54,7 +56,7 @@ La course n'est pas la même des deux côtés (route tirée au sort) : 52 contre
 - Première ouverture de la boutique : le jeu se fige environ 1,5 s ; trois arrêts de 0,2 s dans le menu, 3 à 5 s après l'ouverture.
 - Un arrêt isolé de 0,7 à 2,7 s vu au canyon sur la puce Intel, cause inconnue.
 - Perte définitive de la 3D en pleine partie : environ 5 s d'écran blanc avant le message.
-- Le Mac continue sur `session-12h` (14 commits après la v1812), PAS compris ici. Réunion essayée à blanc : quatre fichiers à reprendre à la main (`fruits-auras.js`, `nuages-v8.js`, `portails.js`, `atchoum-feu.js`), les mêmes protections contre les pixels noirs des deux côtés.
+- Le Mac continue sur `session-12h` (56 commits après la v1812 à 9 h 10, et ça continue), PAS compris ici. Réunion essayée à blanc : quelques fichiers à reprendre à la main (`fruits-auras.js`, `nuages-v8.js`, `portails.js`, `atchoum-feu.js`), les mêmes protections contre les pixels noirs des deux côtés.
 
 ### Questions de goût pour Sacha
 - Canyon la nuit : liserés vifs (aujourd'hui) ou adoucis (`?cynuitdouce=1`), photos dans `photos-canyon/nuit-liseres-*.jpg`.
