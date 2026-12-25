@@ -222,25 +222,36 @@ function cyFalaise(iv,e){if(iv.fal&&iv.fal[e])return iv.fal[e];iv.fal=iv.fal||[]
 /* l'intervalle du tube, avancé au nu de la falaise à ses deux bouts */
 function cyAvance(iv){if(!CY_FALAISE||!CY_V3.on||!CY_VOUROC||!CY_TEX||!CY.Z||!(iv[1]-iv[0]>60))return iv;try{const a=cyFalaise(iv,0),b=cyFalaise(iv,1);return [Math.max(4,iv[0]-a.F),Math.min(L-4,iv[1]+b.F)];}catch(e){console.warn('canyon : falaise',e);return iv;}}
 /* le rideau d'une bouche, ajouté à P (positions) et I (triangles). Colonnes : 8 de chaque côté (de l'angle jusque dans la roche), 7 entre les deux */
-function cyRideau(A9,P,I){const K=A9.K,o=A9.o,sg=A9.sg,y0=66,n=Math.max(3,Math.ceil((A9.yr-y0)/27)),NC=23,b0=P.length/3;
+function cyRideau(A9,P,I,T){const K=A9.K,o=A9.o,sg=A9.sg,bas=u=>T?T.hc-.4+T.hk*Math.max(0,1-u*u/(T.W*T.W)):66,y0=bas(1e9),m9=Math.max(3,Math.ceil((A9.yr-y0)/27)),n=T?m9+1:m9,NC=23,b0=P.length/3;let C0=null; /* T : une PORTE (sans tube) ; son rideau part de l'arc du plafond */
+  const rang=j=>!T?Math.min(j,n)/n:j<1?0:j<2?6/(A9.yr-y0):Math.min(1,(j-1)/m9);
   const cote=(r,q)=>{const c=q?1:-1,w=r.w[q],f=r.f[q],T=[];if(f){T.push([c*(w-6),r.F]);for(let i=0;i<7;i++){const d=CY_RIDD[i];let k9=0;while(k9<5&&CY_FALD[k9+1]<d)k9++;const t9=(d-CY_FALD[k9])/(CY_FALD[k9+1]-CY_FALD[k9]);T.push([c*(w+d),f[k9]+(f[k9+1]-f[k9])*t9+CY_RIDO[i]]);}T[1][1]=(T[0][1]+T[2][1])*.5;}
     else{const H=(u,f9)=>cyHauteur(o.x+o.tx*sg*f9+A9.rx*u,o.z+o.tz*sg*f9+A9.rz*u)-o.y;let u=12;while(u<w&&H(c*u,r.F)<r.y)u+=4;T.push([c*(u-6),r.F]);for(let i=1;i<8;i++)T.push([c*(u+5*i),r.F-i]);} /* la paroi qui file : le rideau y entre droit */
     return T;};
   const G=K.map(r=>[cote(r,0),cote(r,1)]);
   const pose=(u,y,f)=>P.push(o.x+o.tx*sg*f+A9.rx*u,o.y+y,o.z+o.tz*sg*f+A9.rz*u);
-  for(let j=0;j<=n+1;j++){const y=y0+(A9.yr-y0)*Math.min(j,n)/n;let k=0;while(k<K.length-2&&K[k+1].y<y)k++;const v=Math.max(0,(y-K[k].y)/(K[k+1].y-K[k].y)),L9=[];
+  for(let j=0;j<=n+1;j++){const q9=rang(j),y=y0+(A9.yr-y0)*q9,z9=T?Math.min(1,(y-y0)/60):1;let k=0;while(k<K.length-2&&K[k+1].y<y)k++;const v=Math.max(0,(y-K[k].y)/(K[k+1].y-K[k].y)),L9=[];
     for(const q of [0,1])L9.push(G[k][q].map((a,i)=>{const b=G[k+1][q][i];return [a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v];}));
-    const g=L9[0],d=L9[1],C=g.slice().reverse();for(let i=1;i<=7;i++){const t=i/8,u=g[0][0]+(d[0][0]-g[0][0])*t,h9=cyNz((o.x+u)/310+sg*.3,(o.z+y)/260,2)-.5;C.push([u,g[0][1]+(d[0][1]-g[0][1])*t+7*h9*Math.sin(Math.PI*t)]);}for(const a of d)C.push(a);
-    for(const a of C){const cr=j>=n?10*(cyNz((o.x+a[0])/190,(o.z+a[0])/190,3)-.5)-4:0;pose(a[0],y+cr,a[1]-(j>n?46:0));}} /* la crête ondule comme le bord du plateau, et part en arrière */
+    const g=L9[0],d=L9[1],C=g.slice().reverse();for(let i=1;i<=7;i++){const t=i/8,u=g[0][0]+(d[0][0]-g[0][0])*t,h9=cyNz((o.x+u)/310+sg*.3,(o.z+y)/260,2)-.5;C.push([u,g[0][1]+(d[0][1]-g[0][1])*t+7*z9*h9*Math.sin(Math.PI*t)]);}for(const a of d)C.push(a);if(!j)C0=C;
+    C.forEach((a,i)=>{const cr=j>=n?10*(cyNz((o.x+a[0])/190,(o.z+a[0])/190,3)-.5)-4:0,b9=T&&!j&&(i<7||i>15)?1:0,y9=T?bas(a[0])+(A9.yr-bas(a[0]))*q9+2.5*b9:y;pose(a[0],y9+cr,j>n?(T?-(T.s1-T.s0)/2-1:a[1]-46):a[1]-15*b9);});} /* la crête ondule comme le bord du plateau, et part en arrière (une porte : jusqu'au milieu de l'aileron) ; le bas d'une porte, de part et d'autre de l'ouverture, rentre dans la roche, au-dessus du plafond */
   for(let j=0;j<=n;j++)for(let i=0;i<NC-1;i++){const a=b0+j*NC+i,b=a+1,c=a+NC,d=c+1;if(sg<0)I.push(a,c,b,b,c,d);else I.push(a,b,c,b,d,c);}
-  return [b0,n+2,NC];}
-function cyRideauGeo(T){if(!CY_FALAISE||!T.tube||!CY.vou)return null;const L9=Array.isArray(CY.vou[0])?CY.vou:[CY.vou],iv=L9.find(v=>Math.abs(v[0]-T.s0)<1&&Math.abs(v[1]-T.s1)<1);if(!iv)return null;
-  const a=cyFalaise(iv,0),b=cyFalaise(iv,1);if(!a.K||!b.K)return null;T.yc=Math.min(a.yr+a.o.y,b.yr+b.o.y);T.av=[a.F,b.F];const P=[],I=[],R9=[cyRideau(a,P,I),cyRideau(b,P,I)];
+  return [b0,n+2,NC,C0];}
+function cyRideauGeo(T){if(!CY_FALAISE)return null;let iv=null;if(!T.tube){if(CY_PORTE&&T.s1-T.s0>30)iv=T.iv9=T.iv9||[T.s0,T.s1];}else if(CY.vou){const L9=Array.isArray(CY.vou[0])?CY.vou:[CY.vou];iv=L9.find(v=>Math.abs(v[0]-T.s0)<1&&Math.abs(v[1]-T.s1)<1);}if(!iv)return null;
+  const a=cyFalaise(iv,0),b=cyFalaise(iv,1);if(!a.K||!b.K)return null;T.yc=Math.min(a.yr+a.o.y,b.yr+b.o.y);T.av=[a.F,b.F];const P=[],I=[],t9=T.tube?null:T,R9=[cyRideau(a,P,I,t9),cyRideau(b,P,I,t9)],np=P.length/3;if(t9)cyPlafond(T,[a,b],R9,P,I);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
-  {const N=g.attributes.normal.array;for(const r of R9)for(let j=0;j<r[1];j++){const b9=(r[0]+j*r[2])*3;for(let i=0;i<4;i++)for(let k=0;k<3;k++){N[b9+i*3+k]=N[b9+12+k];N[b9+(22-i)*3+k]=N[b9+54+k];}}} /* les colonnes qui plongent gardent la lumière de la face : pas de trait au raccord */
-  cyParoi(g);g.computeBoundingSphere();return g;}
+  {const N=g.attributes.normal.array;for(const r of R9)for(let j=0;j<r[1];j++){const b9=(r[0]+j*r[2])*3;for(let i=0;i<4;i++)for(let k=0;k<3;k++){N[b9+i*3+k]=N[b9+12+k];N[b9+(22-i)*3+k]=N[b9+54+k];}
+    if(t9)for(const r of R9)for(let j=0;j<2;j++)for(let i=0;i<23;i++)if(i<7||i>15)for(let k=0;k<3;k++)N[(r[0]+j*r[2]+i)*3+k]=N[(r[0]+2*r[2]+i)*3+k];}} /* les colonnes qui plongent gardent la lumière de la face : pas de trait au raccord */
+  cyParoi(g,np);g.computeBoundingSphere();return g;}
+/* ===== LA PORTE AUSSI (25/12/2026, le même défaut que le tunnel, en plus petit) ===== VU (graine 8, matin, s 1950 à 2150) : le bouchon d'une porte de grès était un panneau plat, tout droit : 7 m devant l'aileron en haut
+   d'un côté, 9 m derrière de l'autre ; des bords verticaux et des bandes décalées. CORRIGÉ : le même rideau que le tunnel, descendu jusqu'à l'arc du plafond, et le plafond va d'un rideau à l'autre.
+   `?sans=cyporte` = l'avant. */
+const CY_PORTE=!/[?&]sans=([^&]*,)?cyporte(,|&|$)/.test(location.search);
+function cyPlafond(T,A,R9,P,I){const NA=12,o={},b0=P.length/3,n=Math.max(2,Math.ceil((T.s1-T.s0)/8));let nr=0;
+  const bout=(A9,C)=>{for(let a=0;a<=NA;a++){const u=Math.max(C[7][0]-1,Math.min(C[15][0]+1,(-1+2*a/NA)*T.W)),e=u/T.W;let k=7;while(k<14&&C[k+1][0]<u)k++;const v=Math.max(0,Math.min(1,(u-C[k][0])/(C[k+1][0]-C[k][0]))),f=Math.max(.5,C[k][1]+(C[k+1][1]-C[k][1])*v-.3);
+    P.push(A9.o.x+A9.o.tx*A9.sg*f+A9.rx*u,A9.o.y+T.hc+T.hk*(1-e*e),A9.o.z+A9.o.tz*A9.sg*f+A9.rz*u);}nr++;};
+  bout(A[0],R9[0][3]);for(let k=0;k<=n;k++){cyV3Fr(T.s0+(T.s1-T.s0)*k/n,o);for(let a=0;a<=NA;a++){const e=-1+2*a/NA;P.push(o.x+o.tz*e*T.W,o.y+T.hc+T.hk*(1-e*e),o.z-o.tx*e*T.W);}nr++;}bout(A[1],R9[1][3]);
+  for(let k=0;k<nr-1;k++)for(let q=0;q<NA;q++){const a=b0+k*(NA+1)+q,b=a+1,c=a+NA+1,d=c+1;if(CY_ENVERS)I.push(a,b,c,b,d,c);else I.push(a,c,b,b,c,d);}}
 /* une normale de longueur 2 = une PAROI : elle prend le soleil comme le relief (voir CY_MVS) */
-function cyParoi(g){const N=g.attributes.normal;if(CY_FALAISE&&N)for(let i=0;i<N.array.length;i++)N.array[i]*=2;return g;}
+function cyParoi(g,np){const N=g.attributes.normal;if(CY_FALAISE&&N)for(let i=0,n=np?np*3:N.array.length;i<n;i++)N.array[i]*=2;return g;}
 /* le BOUCHON d'une porte : la fente de l'aileron fermée au-dessus du tunnel — un plafond voûté (hc au bord, hc + hk au milieu), deux flancs pris dans la roche (±W), un dessus au sommet de l'aileron */
 function cyBouchonGeo(T){const n=Math.max(2,Math.ceil((T.s1-T.s0)/6)),NA=12,R=NA+3,P=[],I=[],o={},ce=[];
   for(let k=0;k<=n;k++){cyV3Fr(T.s0+(T.s1-T.s0)*k/n,o);const rx=o.tz,rz=-o.tx,pt=(lat,y)=>{P.push(o.x+rx*lat,y,o.z+rz*lat);};
@@ -275,7 +286,7 @@ function cyToits(){CY.toitsN=0;const L9=CY.toits;if(!L9||!L9.length||!CY.grp||!C
   for(const T of L9){let g=null;try{g=T.t==='bouchon'?cyRideauGeo(T)||cyBouchonGeo(T):T.t==='galerie'?cyGalerieGeo(T):T.t==='pont'?cyPontGeo(T):null;}catch(e){console.warn('canyon : ouvrage',T.t,e);}
     if(!g)continue;const m=new THREE.Mesh(T.t==='pont'?g:cyPlein(g),T.t==='pont'?M9.a:M9.b);m.name='ouvrage '+T.t;m.userData.jeter=1;if(T.t!=='pont')m.userData.abri=[T.s0,T.s1];m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);CY.toitsN++;}}
 /* EN VOL : la roche des ouvrages tue (canyonHeurt, cinq points de la caisse) — un rejet par boîte, puis le repère de la route au plus près */
-const CY_V3O={};
+const CY_V3O={},CY_AV0=[0,0];
 function cyToitHeurt(p){const L9=CY.toits;if(!L9||!L9.length||!CY.S)return false;const S=CY.S,RH=ROAD_HALF,TH=THICK;
   for(let q=0;q<L9.length;q++){const T=L9[q];if(T.bb&&(p.x<T.bb[0]||p.x>T.bb[1]||p.z<T.bb[2]||p.z>T.bb[3]))continue;
     if(T.t==='pont'){const dx=p.x-T.cx,dz=p.z-T.cz,u=dx*T.ux+dz*T.uz,la=dx*T.lx+dz*T.lz;if(Math.abs(u)>T.Ua)continue;
@@ -284,7 +295,7 @@ function cyToitHeurt(p){const L9=CY.toits;if(!L9||!L9.length||!CY.S)return false
     const i0=Math.max(0,Math.floor((T.s0-14)/S.ds)),i1=Math.min(S.n-1,Math.ceil((T.s1+14)/S.ds));let bi=-1,bd=1e18;
     for(let i=i0;i<=i1;i++){const dx=p.x-S.x[i],dz=p.z-S.z[i],d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i;}}
     if(bi<0)continue;const o=cyV3Fr(bi*S.ds,CY_V3O),s9=bi*S.ds+(p.x-o.x)*o.tx+(p.z-o.z)*o.tz;cyV3Fr(s9,o);const lat=(p.x-o.x)*o.tz-(p.z-o.z)*o.tx,up=p.y-o.y;
-    if(T.t==='bouchon'){if(s9<T.s0-1||s9>T.s1+1||Math.abs(lat)>T.W)continue;const e=lat/T.W;if(up>T.hc+T.hk*(1-e*e)-1.6&&p.y<(T.yc||T.yt)+2)return true;continue;}
+    if(T.t==='bouchon'){const v9=T.av&&!T.tube?T.av:CY_AV0;if(s9<T.s0-1-v9[0]||s9>T.s1+1+v9[1]||Math.abs(lat)>T.W)continue;const e=lat/T.W;if(up>T.hc+T.hk*(1-e*e)-1.6&&p.y<(T.yc||T.yt)+2)return true;continue;}
     if(T.t==='galerie'){if(s9<T.s0-1||s9>T.s1+1)continue;const lc=lat*T.cs; /* + : vers la falaise */
       if(up>T.hb-1.4&&up<T.hb+T.ht+10&&lc>-(RH+14)&&lc<RH+40)return true;                                    // le toit
       if(lc<-(RH-5)&&lc>-(RH+14)&&up>-TH-10&&up<-TH+.5)return true;                                           // le seuil (sous le bord de la dalle)
