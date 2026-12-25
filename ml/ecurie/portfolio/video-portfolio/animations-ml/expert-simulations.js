@@ -143,7 +143,7 @@ function scene(dir){
     /* ----- les textes ----- */
     const si=lisse(.35,.65,env+se);texte(T,"CE QU'IL SIMULE",CX,34,3,TXT,.92*lisse(.5,1,si),.5);texte(T,"CE QU'IL VISE",CX,34,3,TXT,.92*(1-lisse(0,.5,si)),.5);
     for(const z of P.noms){const g9=lisse(z.a,z.a+2,q)*(1-lisse(z.b-2,z.b,q));if(g9>.01)texte(T,z.n,CX,74,2,mc(TXT,OR,.75),.96*g9,.5);}
-    const nb=P.parSec[Math.floor(i/5)*5],vu=lisse(25,70,lire(P.parSecL,q));if(vu>.01){texte(T,nb+' SIMULATIONS',1886,744,2,TXT,.92*vu,1);texte(T,'PAR SECONDE',1886,768,2,mc(GRIS,TXT,.5),.92*vu,1);}
+    const nb=P.parSec[Math.floor(i/5)*5],vu=lire(P.S,q)*lisse(5,30,lire(P.parSecL,q));if(vu>.01&&nb){texte(T,nb+' SIMULATIONS',1886,744,2,TXT,.92*vu,1);texte(T,'PAR SECONDE',1886,768,2,mc(GRIS,TXT,.5),.92*vu,1);}
     /* ----- les touches : comme expert-panneau.js ----- */
     LT.forEach(k=>{const [x,y,w,h]=TOU[k],e=5*a[k],l=a[k];T.quad([x,y+e,x+w,y+e,x+w,y+h+7,x,y+h+7],[0,1,2].map(z=>FOND[z]),1);rect(T,x,y+7,w,h,mc(FOND,GRIS,.16),1);rect(T,x,y+e,w,h,mc(mc(FOND,GRIS,.10),OR,.62*l),1);cadre(T,x,y+e,w,h,1.5,mc(GRIS,OR,l),.75+.25*l);
       if(k==='N')texte(T,'ESPACE',x+w/2,y+e+h/2-13,4,l>.4?FOND:mc(GRIS,TXT,mel(.35,1,cl(l/.3,0,1))),1,.5);else T.dessin(FL[k].map(z=>[x+w/2+z[0],y+e+h/2+z[1],x+w/2+z[2],y+e+h/2+z[3]]),2.6,mc(GRIS,TXT,.45+.55*l),1);});
