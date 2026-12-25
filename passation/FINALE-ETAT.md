@@ -74,3 +74,8 @@ Banc : `node outils/banc-clignote/labo.cjs` (mode d'emploi en tête ; `--chauffe
 - La copie publiée n'a pas `dbgScene` (publie-allege) : un banc lancé sur le vrai site ne doit pas l'appeler.
 - Le Mac (`origin/session-12h`, « v1813 ») doit repartir de `main` et prendre un numéro au-dessus de 1814 avant de publier. Conflits connus : voir « Clôture de la v1814 ».
 - La suite n'est PAS couverte par ce « Oui, publie ».
+
+## v1815 PRÊTE, pas publiée (25/12/2026)
+- Un seul changement : `CY_NUITD` (`code/maps/canyon-relief.js`) allumé d'office sur l'ordinateur, choix « B » de Sacha. Le téléphone ne change pas (`CY_PC`).
+- Vérifié sur `67614b259` : la nuit change et revient pareille après matin et orage ; matin et orage identiques à l'octet près (strates) ; réglage automatique et MAX ; téléphone identique avec et sans ; aucune erreur ; `vercel-build.sh` code 0 (`jeu.bb95145ce2.js`).
+- Attend l'accord de Sacha pour partir sur `main`.

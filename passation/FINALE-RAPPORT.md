@@ -59,8 +59,8 @@ La course n'est pas la même des deux côtés (route tirée au sort) : 52 contre
 - Le Mac continue sur `session-12h` (56 commits après la v1812 à 9 h 10, et ça continue), PAS compris ici. Réunion essayée à blanc : quelques fichiers à reprendre à la main (`fruits-auras.js`, `nuages-v8.js`, `portails.js`, `atchoum-feu.js`), les mêmes protections contre les pixels noirs des deux côtés.
 
 ### Questions de goût pour Sacha
-- Canyon la nuit : liserés vifs (aujourd'hui) ou adoucis (`?cynuitdouce=1`), photos dans `photos-canyon/nuit-liseres-*.jpg`.
-- PC à puce Intel : 30 images/s nettes et régulières (aujourd'hui), ou 43 à 50 moins régulières et plus floues.
+- **Tranché par Sacha (25/12) : B, adoucis** (v1815, ordinateur ; `?sans=cynuitdouce` = l'avant). Canyon la nuit : liserés vifs ou adoucis, photos dans `photos-canyon/nuit-liseres-*.jpg`.
+- **Laissé à mon choix par Sacha : rien ne change.** PC à puce Intel : 30 images/s nettes et régulières (aujourd'hui), ou 43 à 50 moins régulières et plus floues.
 
 # LA v1812 (EN LIGNE)
 ## Ce qui change pour un joueur sur ordinateur

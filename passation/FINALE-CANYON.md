@@ -13,9 +13,9 @@ Photos dans `passation/photos-canyon/`.
 | **PC lent : les parois du réglage MAX** | Un PC passé en ALLÉGÉ gardait l'ancien canyon : larges bandes bleues, murs en quadrillage, eau noire la nuit. Il reçoit les corrections de la première passe, sauf la roche des tunnels (`cyroche`), réservée au MAX | `?sans=cypc` | `pc-lent-avant`, `pc-lent-apres` |
 | **La mine (graine 25)** | La poutre et les poteaux de l'entrée se battaient (hachures en dents de scie), et un rectangle plus clair se voyait au-dessus de la bouche | `?sans=cybouches` | `mine-portique-…`, `mine-facade-…` |
 | **Moins de travail pour la carte graphique** | Rien : les morceaux du relief se dessinent du plus proche au plus lointain, la carte saute ce qui est caché | `?sans=cytri` | aucune |
-| **La nuit aux bleus plus doux, ÉTEINTE par défaut** | Les rubans bleu vif deviennent des veines mauve pâle. À Sacha de choisir | `?cynuitdouce=1` l'allume | `nuit-liseres-avant`, `nuit-liseres-apres` |
+| **La nuit aux bleus plus doux** (ALLUMÉE sur l'ordinateur depuis la v1815) | Les rubans bleu vif deviennent des veines mauve pâle. Choix de Sacha (« B »), 25/12 | `?sans=cynuitdouce` rend l'avant | `nuit-liseres-avant`, `nuit-liseres-apres` |
 
-Pour comparer la nuit : `/jouer/?carte=canyon&meteo=nuit&pistegraine=8`, puis la même adresse avec `&cynuitdouce=1`.
+Pour comparer la nuit : `/jouer/?carte=canyon&meteo=nuit&pistegraine=8`, puis la même adresse avec `&sans=cynuitdouce` (l'avant).
 
 Les deux photos du PC lent n'ont pas la même définition (843×474 puis 1231×692) : le jeu l'avait changée entre les deux prises.
 
