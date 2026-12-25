@@ -18873,12 +18873,15 @@ const PORTAL={c:new THREE.Vector3(),R:55,noy:null,halo:null,geo:null,mat:null};
    caisse suit sa propre matrice). En huit images chaque pixel a donc vu son contenu huit fois : bords nets et détails fins stables, à toute vitesse. Ce que la nouvelle image ne confirme pas (un objet
    qui passe, ce qu'on découvre) est ramené aux couleurs de ses voisins : pas de fantôme.
    L'ORDINATEUR QUI TIENT SES IMAGES seulement (ni ALLEGE ni téléphone : leur programme de sortie ne change pas d'un caractère) ; le pilote de qualité peut le couper (LISSE.coupe). Il remplace le FXAA.
-   ?sans=lisse = l'avant · console : dbgLissage({on,a,g,net}) */
+   L'HISTOIRE SÛRE (25/12/2026, Jade au réglage maximum) : l'alpha de l'histoire garde l'inverse de la profondeur. Au-delà de 80 m, si le point d'avant et celui d'ici ont le même déplacement à 0,4 pixel près,
+   rien n'a pu être découvert : l'image du moment n'y compte que pour moitié. Les bornes des voisins restent strictes : les élargir calmait encore plus, mais les lucioles et les pétales (sans profondeur)
+   laissaient des traînées de comète. ?sans=lissefoi = l'avant.
+   ?sans=lisse = l'avant · console : dbgLissage({on,a,g,net,foi}) ; {brut:1} rend l'objet (banc) */
 if(!TEL_NATIF)try{const gl9=renderer.getContext(),r9=gl9.renderbufferStorage; /* la profondeur de la 3D : three r128 demande 16 bits ; sur une puce qui les prend au mot (Mac), deux surfaces à moins de 14 m se mélangent à 300 m. 24 bits partout sur ordinateur */
   if(renderer.capabilities.isWebGL2&&gl9.DEPTH_COMPONENT24)gl9.renderbufferStorage=function(t,f,w,h){return r9.call(gl9,t,f===gl9.DEPTH_COMPONENT16?gl9.DEPTH_COMPONENT24:f,w,h);};}catch(e){}
 function lisseCourse(){try{return !!started;}catch(e){return false;}} /* `started` naît plus loin que les premiers rendus de préparation */
 const LISSE={menu:false,permis:!!composer&&W2_POST&&!LISSE_NON&&!TEL_NATIF&&FXAA_ON&&composer.renderTarget2.texture.type===THREE.HalfFloatType&&!/[?&]sans=([^&]*,)?lisse(,|&|$)/.test(location.search),
-  on:true,coupe:0,a:.09,g:1.15,net:.38,actif:false,raz:true,k:0,i:0,images:0,razs:0,jx:0,jy:0,h:null,pass:null,
+  on:true,coupe:0,a:.09,g:1.15,net:.38,foi:/[?&]sans=([^&]*,)?lissefoi(,|&|$)/.test(location.search)?0:1,actif:false,raz:true,k:0,i:0,images:0,razs:0,jx:0,jy:0,h:null,pass:null,
   suite:[[.5,1/3],[.25,2/3],[.75,1/9],[.125,4/9],[.625,7/9],[.375,2/9],[.875,5/9],[.0625,8/9]].map(function(p){return [p[0]-.5,p[1]-.5];}),
   Pv:new THREE.Matrix4(),Cp:new THREE.Matrix4(),pos:new THREE.Vector3(),fov:0,t1:new THREE.Matrix4(),t2:new THREE.Matrix4()};
 if(LISSE.permis)try{(function(){
@@ -18887,27 +18890,28 @@ if(LISSE.permis)try{(function(){
      Tout écran dont hauteur × densité ne tombe pas juste (Windows à 125 ou 150 %, toute échelle réduite). `?sans=lisseent` = l'avant. */
   const ENT=!/[?&]sans=([^&]*,)?lisseent(,|&|$)/.test(location.search);
   const mat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tC:{value:null},tD:{value:null},tH:{value:null},uM:{value:new THREE.Matrix4()},uMc:{value:new THREE.Matrix4()},uVc:{value:new THREE.Matrix4()},
-      uB0:{value:new THREE.Vector3()},uB1:{value:new THREE.Vector3()},uPr:{value:new THREE.Vector4()},uJ:{value:new THREE.Vector2()},uPx:{value:new THREE.Vector2()},uA:{value:.09},uG:{value:1.15},uRaz:{value:1}},
+      uB0:{value:new THREE.Vector3()},uB1:{value:new THREE.Vector3()},uPr:{value:new THREE.Vector4()},uJ:{value:new THREE.Vector2()},uPx:{value:new THREE.Vector2()},uA:{value:.09},uG:{value:1.15},uRaz:{value:1},uF:{value:0}},
     vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:['uniform sampler2D tC,tH;uniform highp sampler2D tD;uniform mat4 uM,uMc,uVc;uniform vec3 uB0,uB1;uniform vec4 uPr;uniform vec2 uJ,uPx;uniform float uA,uG,uRaz;',
+    fragmentShader:['uniform sampler2D tC,tH;uniform highp sampler2D tD;uniform mat4 uM,uMc,uVc;uniform vec3 uB0,uB1;uniform vec4 uPr;uniform vec2 uJ,uPx;uniform float uA,uG,uRaz,uF;',
       'vec3 tn(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}vec3 dt(vec3 c){return c/max(1.-max(c.r,max(c.g,c.b)),.002);}', /* les hautes lumières tassées le temps du mélange : un reflet d'une seule image ne scintille pas */
       'vec3 yc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}vec3 cy(vec3 c){float t=c.x-c.z;return vec3(t+c.y,c.x+c.z,t-c.y);}',
-      'vec3 hist(vec2 uv){vec2 p=uv/uPx,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w9=w1+w2,t0=(c-1.)*uPx,t3=(c+2.)*uPx,t9=(c+w2/w9)*uPx;', /* l'histoire relue en Catmull-Rom (5 lectures) : elle ne se floute pas d'une image à l'autre */
+      'vec4 hist(vec2 uv){vec2 p=uv/uPx,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w9=w1+w2,t0=(c-1.)*uPx,t3=(c+2.)*uPx,t9=(c+w2/w9)*uPx;', /* l'histoire relue en Catmull-Rom (5 lectures) : elle ne se floute pas d'une image à l'autre */
       ' float a=w9.x*w0.y,b=w0.x*w9.y,m=w9.x*w9.y,e=w3.x*w9.y,g=w9.x*w3.y;',
-      ' return max((textureLod(tH,vec2(t9.x,t0.y),0.).rgb*a+textureLod(tH,vec2(t0.x,t9.y),0.).rgb*b+textureLod(tH,t9,0.).rgb*m+textureLod(tH,vec2(t3.x,t9.y),0.).rgb*e+textureLod(tH,vec2(t9.x,t3.y),0.).rgb*g)/(a+b+m+e+g),0.);}',
+      ' vec4 c9=textureLod(tH,t9,0.);return vec4(max((textureLod(tH,vec2(t9.x,t0.y),0.).rgb*a+textureLod(tH,vec2(t0.x,t9.y),0.).rgb*b+c9.rgb*m+textureLod(tH,vec2(t3.x,t9.y),0.).rgb*e+textureLod(tH,vec2(t9.x,t3.y),0.).rgb*g)/(a+b+m+e+g),0.),c9.a);}',
       'void main(){ivec2 ip=ivec2(gl_FragCoord.xy),tm=textureSize(tC,0)-1;vec3 c0=max(texelFetch(tC,ip,0).rgb,0.);',
-      ' if(uRaz>.5){gl_FragColor=vec4(c0,1.);return;}',
+      ' if(uRaz>.5){gl_FragColor=vec4(c0,0.);return;}',
       ' vec3 cc=yc(tn(c0)),m1=cc,m2=cc*cc,mn=cc,mx=cc;float dm=texelFetch(tD,ip,0).r;ivec2 dp=ivec2(0);',
       ' for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){if(x==0&&y==0)continue;ivec2 o=ivec2(x,y),q=clamp(ip+o,ivec2(0),tm);if(x*y!=0){float d=texelFetch(tD,q,0).r;if(d<dm){dm=d;dp=o;}continue;}vec3 s=yc(tn(max(texelFetch(tC,q,0).rgb,0.)));m1+=s;m2+=s*s;mn=min(mn,s);mx=max(mx,s);}', /* la profondeur aux quatre coins, la couleur en croix : 5 + 5 lectures au lieu de 9 + 5 (mesuré sur Intel HD P530 à 1080p : -2,7 ms par image, clignotement 1,95 contre 1,85 pour mille) */
       /* le plus proche des voisins donne le mouvement : le bord d'un objet suit l'objet */
-      ' vec2 uv=(vec2(ip)+.5)*uPx,n=(vec2(ip+dp)+.5)*uPx*2.-1.-uJ;vec4 q4;',
+      ' vec2 uv=(vec2(ip)+.5)*uPx,n=(vec2(ip+dp)+.5)*uPx*2.-1.-uJ;vec4 q4;float iz=0.,fi=uF;',
       ' if(dm>=1.)q4=uM*vec4(n*uPr.xy,-1.,0.);', /* le ciel : une direction */
-      ' else{float z=2.*uPr.z*uPr.w/(uPr.w+uPr.z-(dm*2.-1.)*(uPr.w-uPr.z));vec4 P=vec4(n*uPr.xy*z,-z,1.);q4=uM*P;vec3 k=(uVc*P).xyz;if(all(greaterThan(k,uB0))&&all(lessThan(k,uB1)))q4=uMc*vec4(k,1.);}',
+      ' else{float z=2.*uPr.z*uPr.w/(uPr.w+uPr.z-(dm*2.-1.)*(uPr.w-uPr.z));iz=1./z;vec4 P=vec4(n*uPr.xy*z,-z,1.);q4=uM*P;vec3 k=(uVc*P).xyz;if(all(greaterThan(k,uB0))&&all(lessThan(k,uB1))){q4=uMc*vec4(k,1.);fi=0.;}}',
       ' vec2 v=(q4.xy/q4.w-n)*.5,hu=uv+v;',
-      ' if(q4.w<=0.||any(lessThan(hu,vec2(0.)))||any(greaterThan(hu,vec2(1.)))){gl_FragColor=vec4(c0,1.);return;}',
-      ' vec3 mu=m1/5.,sg=sqrt(max(m2/5.-mu*mu,0.))*uG,lo=max(mn,mu-sg),hi=min(mx,mu+sg),h=yc(tn(hist(hu)));h=clamp(h,min(lo,cc),max(hi,cc));',
-      ' float a=mix(uA,min(uA*2.2,.5),clamp(length(v/uPx)/40.,0.,1.));vec3 r=dt(cy(mix(h,cc,a)));',
-      ' gl_FragColor=vec4(r.r>=0.&&r.g>=0.&&r.b>=0.?r:c0,1.);}'].join('\n')});
+      ' if(q4.w<=0.||any(lessThan(hu,vec2(0.)))||any(greaterThan(hu,vec2(1.)))){gl_FragColor=vec4(c0,iz);return;}',
+      ' vec3 mu=m1/5.,sg=sqrt(max(m2/5.-mu*mu,0.))*uG,lo=max(mn,mu-sg),hi=min(mx,mu+sg);vec4 H4=hist(hu);vec3 h=clamp(yc(tn(H4.rgb)),min(lo,cc),max(hi,cc));',
+      ' if(fi>0.){vec4 A9=uM*vec4(n*uPr.xy,-1.,0.),q0=A9+iz*uM[3],q1=A9+H4.a*uM[3];fi*=(1.-smoothstep(.4,1.5,length((q1.xy/max(q1.w,1e-4)-q0.xy/max(q0.w,1e-4))*.5/uPx)))*(1.-smoothstep(.0125,.05,max(iz,H4.a)));}', /* L'HISTOIRE SÛRE (plus haut) : l'écart, en pixels, entre le déplacement à la profondeur d'ici et à celle d'avant */
+      ' float a=mix(uA,min(uA*2.2,.5),clamp(length(v/uPx)/40.,0.,1.));a=mix(a,uA*.5,fi);vec3 r=dt(cy(mix(h,cc,a)));',
+      ' gl_FragColor=vec4(r.r>=0.&&r.g>=0.&&r.b>=0.?r:c0,iz);}'].join('\n')});
   const pass=L.pass=new THREE.Pass();pass.needsSwap=false;pass.enabled=false;pass.material=mat;pass.fsQuad=new THREE.FullScreenQuad(mat);
   const cible=function(w,h){const t=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false});t.texture.generateMipmaps=false;return t;};
   L.allume=function(){ /* la profondeur de la scène devient une texture ; les deux images d'histoire naissent à la première image lissée */
@@ -18921,7 +18925,7 @@ if(LISSE.permis)try{(function(){
     const V=camera.matrixWorldInverse,W=camera.matrixWorld,x=W.elements,d2=(x[12]-L.pos.x)*(x[12]-L.pos.x)+(x[13]-L.pos.y)*(x[13]-L.pos.y)+(x[14]-L.pos.z)*(x[14]-L.pos.z);
     if(d2>14400||Math.abs(camera.fov-L.fov)>12)L.raz=true; /* un saut de caméra (120 m) : une autre vue, l'histoire ne vaut plus rien */
     U.tC.value=rb.texture;U.tD.value=rb.depthTexture;U.tH.value=H[L.k].texture;U.uPx.value.set(1/w,1/h);U.uJ.value.set(L.jx*2/w,L.jy*2/h);
-    U.uPr.value.set(1/p[0],1/p[5],camera.near,camera.far);U.uA.value=L.a;U.uG.value=L.g;U.uRaz.value=L.raz?1:0;
+    U.uPr.value.set(1/p[0],1/p[5],camera.near,camera.far);U.uA.value=L.a;U.uG.value=L.g;U.uF.value=L.foi;U.uRaz.value=L.raz?1:0;
     if(L.raz)L.razs++;
     U.uM.value.multiplyMatrices(L.Pv,W);
     const c=carGroup.matrixWorld,C=CARS[level]||{};L.t1.copy(c).invert();U.uVc.value.multiplyMatrices(L.t1,W);U.uMc.value.multiplyMatrices(L.Pv,L.Cp);
@@ -18940,7 +18944,7 @@ if(LISSE.permis)try{(function(){
     const s=L.suite[L.i=(L.i+1)&7],e=camera.projectionMatrix.elements;L.jx=s[0];L.jy=s[1];L.dx=-2*s[0]/(ENT?Math.floor(rt.width):rt.width);L.dy=-2*s[1]/(ENT?Math.floor(rt.height):rt.height);e[8]+=L.dx;e[9]+=L.dy;
     try{return r0.apply(this,arguments);}finally{if(L.dx||L.dy){e[8]-=L.dx;e[9]-=L.dy;L.dx=L.dy=0;}composer.readBuffer=rt;}};
   })();}catch(e){LISSE.permis=false;if(LISSE.pass){const i=composer.passes.indexOf(LISSE.pass);if(i>=0)composer.passes.splice(i,1);}}
-window.dbgLissage=function(o){if(o){for(const k of ['on','a','g','net','coupe','menu'])if(o[k]!=null)LISSE[k]=o[k];if(o.raz)LISSE.raz=true;}return {permis:LISSE.permis,actif:LISSE.actif,on:LISSE.on,coupe:LISSE.coupe,a:LISSE.a,g:LISSE.g,net:LISSE.net,images:LISSE.images,razs:LISSE.razs};};
+window.dbgLissage=function(o){if(o&&o.brut)return LISSE;if(o){for(const k of ['on','a','g','net','foi','coupe','menu'])if(o[k]!=null)LISSE[k]=o[k];if(o.raz)LISSE.raz=true;}return {permis:LISSE.permis,actif:LISSE.actif,on:LISSE.on,coupe:LISSE.coupe,a:LISSE.a,g:LISSE.g,net:LISSE.net,foi:LISSE.foi,images:LISSE.images,razs:LISSE.razs};};
 /* ===== LA LOUPE : LA CAISSE NETTE À LA RÉSOLUTION DE L'ÉCRAN (2026-11-13, finition iPhone, Sacha : « la voiture EN JEU pourrait être plus belle et plus NETTE ») =====
    CE QUI RENDAIT LA CAISSE MOLLE (vu au banc, iPhone 13 Pro, zooms ×3) : ni le modèle ni les matières — l'AGRANDISSEMENT. La 3D est calculée à 1055×487 (DPR 1,25)
    puis c'est le NAVIGATEUR qui l'étire ×2,4 en bilinéaire sur les 2532×1170 de l'écran : chaque arête de cube devient une rampe de 3 à 5 pixels d'écran.
@@ -40808,6 +40812,7 @@ function jadeCascLibre(proches,c){
    La pose, le hasard de la vallée et les nombres tirés ne bougent pas : seuls le dessin et les bords changent. ?sans=jadeforet = la planche d'avant. */
 const FORET={on:!TEL_NATIF&&!/[?&](tel|mobile|allege)=1\b/.test(location.search)&&!/[?&]sans=([^&]*,)?jadeforet(,|&|$)/.test(location.search),W:POSTE.r>=2?512:256,lis:false,fini:false,it:null,tex:null,ms:0};
 FORET.lis=FORET.on&&POSTE.r>=2&&!/[?&]sans=([^&]*,)?jadelisiere(,|&|$)/.test(location.search); /* la lisière fondue : MAX et ALLÉGÉ ; un poste LÉGER ou MINIMUM garde la planche neuve (deux fois moins fine), en une passe */
+FORET.tete=!/[?&]sans=([^&]*,)?jadetete(,|&|$)/.test(location.search);
 /* la texture naît vide (un pixel) : les programmes se compilent au menu sans elle ; elle se peint par tranches dans le bâti de la vallée (jadeBatit), puis monte au GPU aussitôt */
 function foretTex(){if(FORET.tex)return FORET.tex;const v=document.createElement('canvas');v.width=v.height=1;const t=new THREE.CanvasTexture(v);t.premultiplyAlpha=true;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.minFilter=THREE.LinearMipmapLinearFilter;return FORET.tex=t;}
 function* foretG(){if(!FORET.on||FORET.fini)return;const t=foretTex();if(!FORET.it)FORET.it=jadeForetPeintG(FORET.W);
@@ -40880,6 +40885,12 @@ function* jadeForetPeintG(W){
     {const fr=[];for(let k=0;k<=16;k++)fr.push(96*(1-.5*Math.pow(Math.abs(k/8-1),2.6))*(.55+.75*rg())); /* la frange : une masse de feuillage sous la roche */
      c.setTransform(K,0,0,K,ox,oy);c.fillStyle=col(.6);c.beginPath();c.moveTo(26,H);for(let k=0;k<=16;k++)c.lineTo(26+k/16*460,H-fr[k]*.9);c.lineTo(486,H);c.closePath();c.fill();
      for(let i=0;i<230;i++){const v=i/230,x=26+rg()*460,q=(x-26)/460*16,e=fr[Math.min(16,q|0)],yy=(1-v)*e*(.25+.85*rg());pose(1,.5+1.5*(yy/110)+v*1.5+(rg()-.5)*1.1,x,H-yy-8,44+rg()*16,(rg()-.5)*.9,1.2);}}
+    /* LA TÊTE DE LA LIANE (25/12/2026, Jade au maximum) : posée contre une paroi, et non sous un surplomb, on voyait son haut coupé net, un rectangle sombre. Le haut est mordu en arrondi, par petites
+       bouchées de feuille ; le milieu garde presque toute sa hauteur (sous la roche, rien ne change). Un hasard à part : le reste de la planche ne bouge pas. ?sans=jadetete = l'avant. */
+    if(FORET.tete){const rt=mulberry32(0x7E7E+n);c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.setTransform(K,0,0,K,ox,oy);
+      const d9=function(x){return 9+150*Math.pow(Math.abs(x-256)/250,3.2);};c.beginPath();c.moveTo(-4,H+4);for(let x=-4;x<=516;x+=7)c.lineTo(x,H-d9(x)-rt()*17);c.lineTo(516,H+4);c.closePath();c.fill();
+      for(let i=0;i<70;i++){const x=rt()*512,a=(x>256?-1:1)*(.35+rt()*.8);c.beginPath();c.ellipse(x,H-d9(x)-rt()*12,9+rt()*13,3+rt()*3.5,a,0,PI2);c.fill();}
+      c.globalCompositeOperation='source-over';}
     ferme();if(performance.now()>JF.lim)yield;}
   /* ---- LES CRISTAUX (jade-embellie.js) : les mêmes, deux fois plus fins ---- */
   for(let v=0;v<2;v++){c.save();c.setTransform(1,0,0,1,(2+v)*W,2*W);c.beginPath();c.rect(2,2,W-4,W-2);c.clip();jadeCristalPeint(c,W,v);c.restore();}
@@ -40903,9 +40914,15 @@ const JADE_FENTES_GLSL=JADE_FENTES?['#if __VERSION__>=300&&(defined(OPAQUE)||def
   '  {int k9=gl_VertexID&3;float a9=k9==1||k9==2?1.:-1.,b9=k9>1?1.:-1.;vec3 n9=abs(normal),d9=n9.x>.5?vec3(0.,a9,b9):n9.y>.5?vec3(b9,0.,a9):vec3(a9,b9,0.);',
   '   wp.xyz+=normalize(mat3(mw)*d9)*distance(wp.xyz,cameraPosition)*'+(JADE_FENTES*1e-4).toFixed(7)+';}',
   '#endif'].join('\n'):'';
+/* ===== LA BRUME DU LOINTAIN, LA NUIT ET SOUS L'ORAGE (25/12/2026, Sacha : « les montagnes de Jade sont très mal définies ») =====
+   Sous l'horizon, la brume qui couvre une montagne lointaine imite la mer de nuages derrière elle (jAir, scene-ciel.js) ; elle y ajoutait un blanc FIXE (.40), réglé pour le jour. La mer, elle, blanchit
+   selon la clarté de l'horizon (lu9 dans jAbime) : la nuit la brume était jusqu'à deux fois plus claire que la mer, et sous l'orage les montagnes étaient des découpes gris pâle posées dessus.
+   Le même lu9 règle donc ce blanc. Le jour (matin, midi, soir) lu9 vaut 1 : on retire zéro, l'image d'avant. Le téléphone n'a pas jAir. `?sans=jadebrume` = l'avant. */
+const JADE_BRUME=JADE_AIR&&!/[?&]sans=([^&]*,)?jadebrume(,|&|$)/.test(location.search);
+const JADE_BRUME_GLSL=JADE_BRUME?'vec3 jAirN(vec3 d){return jAir(d)-(vec3(1.)-uJdH*1.1)*(.12*(1.-clamp(dot(uJdH,vec3(.299,.587,.114))*1.25,0.,1.))*(1.-smoothstep(-.2,-.03,d.y))*(1.-(1.-smoothstep(0.,.05,-d.y))*.35));}':JADE_AIR?'vec3 jAirN(vec3 d){return jAir(d);}':'';
 const JADE_VR_VS=[
   'attribute float aM,aAO;attribute vec4 aJ;varying vec3 vW,vO,vN,vNo;varying float vM,vAO;varying vec4 vJ;',
-  JADE_AIR?'#ifdef OPAQUE\nuniform vec3 uSunDir;varying vec3 vAi;\n'+JADE_AIR_GLSL+'\n#endif':'',
+  JADE_AIR?'#ifdef OPAQUE\nuniform vec3 uSunDir;varying vec3 vAi;\n'+JADE_AIR_GLSL+'\n'+JADE_BRUME_GLSL+'\n#endif':'',
   '#include <fog_pars_vertex>',
   'void main(){',
   '#ifdef USE_INSTANCING',
@@ -40917,7 +40934,7 @@ const JADE_VR_VS=[
   JADE_FENTES_GLSL,
   '  vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;',
   '#include <fog_vertex>',
-  JADE_AIR?'#ifdef OPAQUE\n  vAi=jAir(normalize(wp.xyz-cameraPosition));\n#endif':'', /* (24/12/2026) la couleur de l'air au sommet : le lointain est fait de petites faces, le calcul par pixel coûtait 20 % de l'image */
+  JADE_AIR?'#ifdef OPAQUE\n  vAi=jAirN(normalize(wp.xyz-cameraPosition));\n#endif':'', /* (24/12/2026) la couleur de l'air au sommet : le lointain est fait de petites faces, le calcul par pixel coûtait 20 % de l'image */
   (JADE_PLEIN?'#ifdef OPAQUE\n  if(aM>9.5&&aM<10.5)gl_Position=vec4(2.,2.,2.,1.);\n#endif':''), /* (2026-12-24, LA MONTAGNE OPAQUE EST PLEINE, jade-1.js) les faces intérieures ne passent pas dans l'opaque */
   '}'].join('\n');
 /* ===== LE LOINTAIN SE FOND DANS SON CIEL (2026-12-24, l'équipe Jade : « plus belle et pas plus lourde ») =====
@@ -41107,7 +41124,11 @@ const JADE_COL_FS=['uniform vec3 uSunDir,uSunC,uSky,uGnd,uMist;uniform float uMe
    profondeur — un bord posé devant une montagne laisse donc voir la montagne. La couverture vient de la taille du pixel sur la planche (uPl) : près, un bord d'un pixel ; loin, l'alpha
    moyen du mip. La planche est prémultipliée (plus de liseré noir), deux fois plus fine, avec de vraies petites feuilles. Les arbres s'éteignent en fondu avant leur limite (JADE_LOD.pin)
    au lieu de disparaître par quartiers. Un appel de dessin de plus pour les arbres, un pour les cristaux. `?feuil=0` : avant · `?feuil=1` : l'essayer sur téléphone (ALLEGE garde l'ancien). */
-const JADE_FEUIL=(function(){const u=location.search,m=/[?&]feuil=([012])\b/.exec(u);return m?+m[1]:/[?&]sans=([^&]*,)?jadefeuil(,|&|$)/.test(u)?0:ALLEGE?0:1;})(),JADE_FEUIL_S=JADE_FEUIL&&!ALLEGE?2:1,JADE_FEUIL_T={ms:0};
+/* (25/12/2026, Jade au réglage MAXIMUM : « très mal définies, elles clignotent ») UNE SEULE FORÊT. Deux feuillages refaits le même jour (celui-ci au Mac, jade-foret.js sur l'ordinateur) se sont
+   retrouvés allumés ENSEMBLE au réglage maximum : la passe du BORD d'ici lisait la planche de l'autre avec son vieux découpage (4 × 2 cases au lieu de 4 × 3). De gros paquets vert fluo et des
+   cristaux posés à la place des lianes, par-dessus tout, sans profondeur : le lissage temporel les déplaçait comme le ciel et ils clignotaient. Un PC allégé ne la dessinait pas.
+   Quand la forêt de l'ordinateur est là, elle est seule. `?sans=jadeseule` = l'avant. */
+const JADE_FEUIL=(function(){const u=location.search,m=/[?&]feuil=([012])\b/.exec(u);if(FORET.on&&!/[?&]sans=([^&]*,)?jadeseule(,|&|$)/.test(u))return 0;return m?+m[1]:/[?&]sans=([^&]*,)?jadefeuil(,|&|$)/.test(u)?0:ALLEGE?0:1;})(),JADE_FEUIL_S=JADE_FEUIL&&!ALLEGE?2:1,JADE_FEUIL_T={ms:0};
 function jadeArbresTex(){const t9f=performance.now(),W=256,cv=document.createElement('canvas');cv.width=W*4*JADE_FEUIL_S;cv.height=W*2*JADE_FEUIL_S;const c=cv.getContext('2d'),rg=mulberry32(0xA7B3),rf=mulberry32(0xFE11);c.scale(JADE_FEUIL_S,JADE_FEUIL_S);
   let sorte=0; /* 0 aiguilles · 1 feuilles · 2 lianes */
   const touche=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();
@@ -41155,7 +41176,7 @@ const JADE_ARB_VS=['attribute vec4 aJ;uniform float uTime;varying vec2 vUv,vL;va
   '  vUv=(vec2(mod(k,4.),floor(k/4.))+vec2(position.x+.5,1.-y))*vec2(.25,.5);vUv.y=1.-vUv.y;vL=vec2(y,aJ.w);',
   '#endif',
   '  vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');
-const JADE_ARB_FS=FORET.on?['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',JADE_AIR_GLSL,
+const JADE_ARB_FS=FORET.on?['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',JADE_AIR_GLSL,JADE_BRUME_GLSL,
   'void main(){vec4 t=texture2D(uTex,vUv);',
   '#ifdef FORET', /* (24/12/2026) LA COUVERTURE du pixel : de près le bord de la feuille est resserré sur un pixel, de loin l'alpha des mips EST la couverture ; cœur opaque au-delà de .8, lisière fondue en deçà */
   '  vec2 dx9=dFdx(vUv)*vec2('+(FORET.W*4)+'.,'+(FORET.W*3)+'.),dy9=dFdy(vUv)*vec2('+(FORET.W*4)+'.,'+(FORET.W*3)+'.);float ro9=sqrt(max(dot(dx9,dx9),dot(dy9,dy9))),a9=clamp((t.a-.5)/clamp(ro9,.2,1.)+.5,0.,1.);',
@@ -41172,7 +41193,7 @@ const JADE_ARB_FS=FORET.on?['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd
   '#endif',
   '  vec3 col=mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.15)*(.8+.25*vL.y)*(mix(uGnd,uSky,.35+.5*vL.x)*.9+uSunC*(.35+.4*vL.x));',
   '  col+=t.rgb*vCr*(.20+.60*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)))))*(.82+.18*sin(uTime*1.7+vL.y*50.));'+(JADE_AIR?'col+=t.rgb*vec3(.20,.29,.38)*(.4+.6*vL.y)*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333))));':''), // (embellie) les CRISTAUX luisent (un peu le jour, franchement la nuit) et scintillent chacun à son rythme
-  '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);',JADE_AIR?'#ifdef USE_FOG\n  gl_FragColor.rgb=mix(gl_FragColor.rgb,jAir(normalize(vW-cameraPosition)),smoothstep(fogNear,fogFar,fogDepth));\n#endif':'#include <fog_fragment>',
+  '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);',JADE_AIR?'#ifdef USE_FOG\n  gl_FragColor.rgb=mix(gl_FragColor.rgb,jAirN(normalize(vW-cameraPosition)),smoothstep(fogNear,fogFar,fogDepth));\n#endif':'#include <fog_fragment>',
   '#ifdef LISIERE','  gl_FragColor.a=a9;','#endif','}'].join('\n')
  :['uniform sampler2D uTex;uniform vec2 uPl,uPin;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',
   'void main(){vec4 t=texture2D(uTex,vUv);float al=1.;',
