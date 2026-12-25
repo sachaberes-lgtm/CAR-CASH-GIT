@@ -560,10 +560,10 @@ const CY_PALS={classique:null,sedona:{m:[.90,.46,.30,.36,.96],n:[.72,.28,.20,.4,
    (l'ordre des lits ne s'inverse pas ; rien au-dessus du seuil ne bouge ; le test ne regarde que la clarté : 41 à 48 % des texels de la colonne changent, dont quelques texels « massifs » sombres — contrôle du 23/11). Posé en DERNIER dans cyStratesDonnees : vaut pour les cinq palettes tirées par graine et pour
    les pistes A, B, C et 0. Ce sont des OCTETS de la texture 1×1024 : zéro instruction de shader, zéro texture, zéro uniforme, zéro triangle en plus.
    `?cydoux=0..1` : la force · `?sans=cydoux` (ou `?cydoux=0`) : la colonne d'avant, à l'octet près. */
-/* ===== LE PC MODESTE A LE MÊME CANYON (2026-12-25, Sacha : « ça doit s'adapter à chaque ordi », « ni clignotement ») =====
-   Un ordinateur qui ne tient pas le maximum passe en ALLÉGÉ (POSTE), et ALLEGE y éteignait aussi des corrections qui ne coûtent rien, ou qui rendent du temps : la grille des gros pixels y scintillait
-   au pied des parois, les parois y grisonnaient, et la roche s'y peignait encore sous la route. CY_PC = un ordinateur, quel que soit son régime ; un téléphone (ou `?tel=1`) garde les siennes, au caractère près.
-   `?sans=cypc` = l'avant (les corrections au régime MAX seulement). */
+/* ===== LE PC MODESTE A LE MÊME CANYON (2026-12-25, Sacha : « ça doit s'adapter à chaque ordi ») =====
+   Un ordinateur qui ne tient pas le maximum passe en ALLÉGÉ (POSTE), et ALLEGE y éteignait aussi des corrections qui ne coûtent rien : les murs y gardaient leur quadrillage de gros pixels et de larges bandes
+   bleues, l'eau de la nuit y restait noire, et la roche s'y peignait encore sous la route. CY_PC = un ordinateur, quel que soit son régime ; un téléphone (ou `?tel=1`) garde les siennes, au caractère près.
+   La roche des tunnels (CY_ROCHE) reste au régime MAX : ailleurs les tunnels se posent sur plusieurs images, un chemin jamais essayé avec elle. `?sans=cypc` = l'avant. */
 const CY_PC=!ALLEGE||(!TEL_NATIF&&!/[?&](tel|mobile)=1\b/.test(location.search)&&!/[?&]sans=([^&]*,)?cypc(,|&|$)/.test(location.search));
 const CY_GRIS=CY_PC&&!/[?&]sans=([^&]*,)?cygris(,|&|$)/.test(location.search); /* LES PAROIS NE GRISONNENT PLUS : voir CY_GRISK (canyon-relief.js) */
 const CY_DOUX=(function(){if(/[?&]sans=([^&]*,)?cydoux(,|&|$)/.test(location.search))return 0;const m=/[?&]cydoux=([0-9.]+)/.exec(location.search);return m?Math.max(0,Math.min(1,+m[1]||0)):.5;})();
