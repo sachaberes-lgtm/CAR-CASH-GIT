@@ -384,7 +384,7 @@ const ENG_AV={on:!/[?&]sans=([^&]*,)?engavance(,|&|$)/.test(location.search),n:0
 function engAvance1(i){ if(i<0||i>=ENGINE_TIERS.length||ENG_PRET[i])return;const t0=performance.now();
   try{const g=engPret(i);if(!g.userData.bb&&!g.parent)g.userData.bb=new THREE.Box3().setFromObject(g);ENG_AV.n++;ENG_AV.ms=Math.round(performance.now()-t0);}catch(e){console.warn('engAvance',e);}}
 function engAvance(){ if(!ENG_AV.on||!ENG_GARDER)return;const t=engVigTier()|0;engAvance1(t+1);
-  requestAnimationFrame(function(){engAvance1(t+2);requestAnimationFrame(function(){engAvance1(t+3);});});}
+  requestAnimationFrame(function(){engAvance1(t+2);requestAnimationFrame(function(){engAvance1(t+3);requestAnimationFrame(function(){try{lotSprites();}catch(e){}});});});} /* lotSprites : les petits dessins de la CLÉ (14 ms, une fois par session), qui se peignaient au premier ramassage */
 window.dbgEngAvance=function(){return {on:ENG_AV.on,faits:ENG_AV.n,msDernier:ENG_AV.ms,gardes:ENG_PRET.filter(Boolean).length};};
 /* LES SHADERS DES MOTEURS SE PRÉPARENT AU MENU (2026-09-26, passe perf, lot 4). MESURÉ : la 1re montée de moteur d'une session
    figeait l'image 180 ms EN PLEINE COURSE (5 shaders compilés pour la scène du moteur — ses 4 lumières font des programmes à part), la
