@@ -6,7 +6,7 @@ Le studio ouvre le vrai jeu dans Chrome, le met en pause, pose les voitures et l
 | Affiche | Voiture | Décor | Scène |
 |---|---|---|---|
 | 1 FONCE DANS LE CIEL | LÉONIE | nuages, soir | `scenes/1-heros.js` (prise A8) |
-| 2 8 PILOTES, 1 SURVIVANT | LA SPÉCIALE et 7 autres | canyon, matin | `scenes/2-survivant.js` (B4) |
+| 2 8 PILOTES 1 SURVIVANT, dans l'espace | serveur de salles local avec la SEULE route espace : `BOTS=<dossier où l'on copie bots/espace-530303.json> PORT=8897 JOURNAL=0 node serveur-multi/serveur.cjs` ; `base menu hook surv prises pas`, `S.pl=[[6.4,6.9,-.03],[9.5,-1.6,.05],[13,3.4,.02],[17,8.2,.04],[18,-3.2,-.05],[22,1.6,.03],[-24,5,0]]`, `S.surv('fr',15,'espace',{classe:'A'})`, `S.pasapas('p',6,785,6)`, vue 03 ; `compose.py --haut .166 --max 14 --voile 0` |
 | 3 DÉCOLLE ET VOLE | LE DRAGON D'OR | Jade | `scenes/3-vol.js` (C9) |
 | 4 LA NUIT EST À TOI | LA SYMPHONIE | ville | `scenes/4-ville.js` (D7) |
 | 5 PLUS DE 40 VOITURES | SQUALE et 12 autres | Jade | `scenes/5-voitures.js` (K0) |
@@ -43,13 +43,13 @@ et veut du texte sur une ou deux images seulement. Les premiers du classement «
 
 | Image | Comment elle est prise (`vraies-vues/`) |
 |---|---|
-| 1 la course, Jade le matin | `base.js jour.js`, puis `S.jour('jad',{c:'jade',g:7,n:9,k:22})`, vue 05 |
+| 1 la course, Jade le matin (la même en anglais : aucun mot à l'écran) | `S.jour('jf',{c:'jade',g:7,n:8,k:4,avant:304})`, vue 04 : voiture au centre, pièces en l'air ; `poli.py --force .5` |
 | 2 8 PILOTES 1 SURVIVANT | un serveur de salles local (`PORT=8897 JOURNAL=0 node serveur-multi/serveur.cjs`), `base menu hook surv prises pas`, puis `S.surv('fr',15,'nuages',{classe:'A'})` et `S.pasapas('g',24,560,9)` ; le titre : `compose.py --haut .170 --max 16 --voile .1` |
 | 3 PLUS DE 40 VOITURES | l'affiche de `scenes/`, inchangée |
-| 4 le garage, LE MASTODONTE | `base menu acga gb`, `S.gb('fr')` |
-| 5 la ville de nuit, ciel violet | FR : `S.jour('vilV',{c:'ville',m:'nuit',g:7,n:3,k:13,avant:598,q:'&teinte=violet'})`, vue 01 ; EN : la même avec `l:'en'` (les panneaux du décor sont traduits : « VITE VITE » / « QUICK QUICK ») |
-| 6 la boutique, LE FLAMANT | `base menu acga tourne bnat`, `S.bnat('fr',2.42)` |
-| 7 l'accueil, LA SYMPHONIE | `base menu acc` |
+| 4 le garage, LE MASTODONTE | `base menu acga gb`, `S.gb('fr')` ; `poli.py --ombres .55 --force .4 --sat 1.06` |
+| 5 la ville de nuit, ciel violet | FR : `S.jour('vf',{c:'ville',m:'nuit',g:7,n:9,k:5,avant:570,q:'&teinte=violet'})`, vue 07 ; EN : `avant:600,n:3,l:'en'`, vue 01 (les panneaux sont traduits : « VITE VITE » / « QUICK QUICK ») ; `poli.py --force .5` |
+| 6 la boutique, LE FLAMANT | `base menu acga tourne bnat`, `S.bnat('fr',2.42)` ; `poli.py --force .35 --sat 1.05` |
+| 7 l'accueil, LA SYMPHONIE | `base menu acc` ; `gomme.py` efface le filet de vent dans le ciel, puis `poli.py --force .8 --sat 1.05` |
 
 Pièges : `app=1` seul envoie la page vers le VRAI serveur en ligne : toujours `&serveur=ws://127.0.0.1:8897`. En boutique, ne jamais forcer `GBQ.yaw`
 (la voiture et son nom se décalent à gauche) : laisser le plateau tourner et déclencher au bon angle. Changer la voiture d'un pilote passe par
