@@ -20,7 +20,7 @@
       seulement, rien ne rejoue) et repartent d'où elles étaient à l'ouverture. `?sans=voilefige` : comme avant.
    6. LA CARTE EN RETARD (`carteCharge`). Demander à la carte si un programme est fini attend toute sa file : sur une carte prise ailleurs, le fil restait bloqué 3 à 6 s d'un coup. Une barrière
       (fenceSync) suit chaque envoi ; tant que la carte ne l'a pas atteinte, rien ne lui est demandé ni envoyé, et le fil avance du calcul pur (gabarits, piste du départ), CARTE_MAX ms au plus par barrière.
-      ⚠ À FROID seulement (FROID.on : la carte fabrique vraiment les programmes). MESURÉ (2026-12-25, visite suivante, cache chaud) : 141 barrières pour rien, le film à 20,5 s au lieu de 13,5.
+      ⚠ À FROID seulement (FROID.on : la carte fabrique vraiment les programmes). MESURÉ (2026-12-25, visite suivante, cache chaud) : 101 et 141 barrières pour rien, le film à 17,7 et 20,5 s au lieu de 13,5 et 17,4.
       `?sans=cartelibre` : comme avant.
    AILLEURS : le ciel complet qui ne retient plus le chargement (`?sans=cielapres`, rendu/ciel2.js) ; les petites toiles 2D peintes au processeur jusqu'au menu (`?sans=toiles2d`, page/debut-corps.html) ;
    un programme déjà lié n'est plus redemandé (`?sans=dejalie`, interface/vignette-moteur.js).
