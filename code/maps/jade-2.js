@@ -17,9 +17,15 @@ const JADE_FENTES_GLSL=JADE_FENTES?['#if __VERSION__>=300&&(defined(OPAQUE)||def
   '  {int k9=gl_VertexID&3;float a9=k9==1||k9==2?1.:-1.,b9=k9>1?1.:-1.;vec3 n9=abs(normal),d9=n9.x>.5?vec3(0.,a9,b9):n9.y>.5?vec3(b9,0.,a9):vec3(a9,b9,0.);',
   '   wp.xyz+=normalize(mat3(mw)*d9)*distance(wp.xyz,cameraPosition)*'+(JADE_FENTES*1e-4).toFixed(7)+';}',
   '#endif'].join('\n'):'';
+/* ===== LA BRUME DU LOINTAIN, LA NUIT ET SOUS L'ORAGE (25/12/2026, Sacha : « les montagnes de Jade sont très mal définies ») =====
+   Sous l'horizon, la brume qui couvre une montagne lointaine imite la mer de nuages derrière elle (jAir, scene-ciel.js) ; elle y ajoutait un blanc FIXE (.40), réglé pour le jour. La mer, elle, blanchit
+   selon la clarté de l'horizon (lu9 dans jAbime) : la nuit la brume était jusqu'à deux fois plus claire que la mer, et sous l'orage les montagnes étaient des découpes gris pâle posées dessus.
+   Le même lu9 règle donc ce blanc. Le jour (matin, midi, soir) lu9 vaut 1 : on retire zéro, l'image d'avant. Le téléphone n'a pas jAir. `?sans=jadebrume` = l'avant. */
+const JADE_BRUME=JADE_AIR&&!/[?&]sans=([^&]*,)?jadebrume(,|&|$)/.test(location.search);
+const JADE_BRUME_GLSL=JADE_BRUME?'vec3 jAirN(vec3 d){return jAir(d)-(vec3(1.)-uJdH*1.1)*(.12*(1.-clamp(dot(uJdH,vec3(.299,.587,.114))*1.25,0.,1.))*(1.-smoothstep(-.2,-.03,d.y))*(1.-(1.-smoothstep(0.,.05,-d.y))*.35));}':JADE_AIR?'vec3 jAirN(vec3 d){return jAir(d);}':'';
 const JADE_VR_VS=[
   'attribute float aM,aAO;attribute vec4 aJ;varying vec3 vW,vO,vN,vNo;varying float vM,vAO;varying vec4 vJ;',
-  JADE_AIR?'#ifdef OPAQUE\nuniform vec3 uSunDir;varying vec3 vAi;\n'+JADE_AIR_GLSL+'\n#endif':'',
+  JADE_AIR?'#ifdef OPAQUE\nuniform vec3 uSunDir;varying vec3 vAi;\n'+JADE_AIR_GLSL+'\n'+JADE_BRUME_GLSL+'\n#endif':'',
   '#include <fog_pars_vertex>',
   'void main(){',
   '#ifdef USE_INSTANCING',
@@ -31,7 +37,7 @@ const JADE_VR_VS=[
   JADE_FENTES_GLSL,
   '  vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;',
   '#include <fog_vertex>',
-  JADE_AIR?'#ifdef OPAQUE\n  vAi=jAir(normalize(wp.xyz-cameraPosition));\n#endif':'', /* (24/12/2026) la couleur de l'air au sommet : le lointain est fait de petites faces, le calcul par pixel coûtait 20 % de l'image */
+  JADE_AIR?'#ifdef OPAQUE\n  vAi=jAirN(normalize(wp.xyz-cameraPosition));\n#endif':'', /* (24/12/2026) la couleur de l'air au sommet : le lointain est fait de petites faces, le calcul par pixel coûtait 20 % de l'image */
   (JADE_PLEIN?'#ifdef OPAQUE\n  if(aM>9.5&&aM<10.5)gl_Position=vec4(2.,2.,2.,1.);\n#endif':''), /* (2026-12-24, LA MONTAGNE OPAQUE EST PLEINE, jade-1.js) les faces intérieures ne passent pas dans l'opaque */
   '}'].join('\n');
 /* ===== LE LOINTAIN SE FOND DANS SON CIEL (2026-12-24, l'équipe Jade : « plus belle et pas plus lourde ») =====
@@ -273,7 +279,7 @@ const JADE_ARB_VS=['attribute vec4 aJ;uniform float uTime;varying vec2 vUv,vL;va
   '  vUv=(vec2(mod(k,4.),floor(k/4.))+vec2(position.x+.5,1.-y))*vec2(.25,.5);vUv.y=1.-vUv.y;vL=vec2(y,aJ.w);',
   '#endif',
   '  vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');
-const JADE_ARB_FS=FORET.on?['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',JADE_AIR_GLSL,
+const JADE_ARB_FS=FORET.on?['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',JADE_AIR_GLSL,JADE_BRUME_GLSL,
   'void main(){vec4 t=texture2D(uTex,vUv);',
   '#ifdef FORET', /* (24/12/2026) LA COUVERTURE du pixel : de près le bord de la feuille est resserré sur un pixel, de loin l'alpha des mips EST la couverture ; cœur opaque au-delà de .8, lisière fondue en deçà */
   '  vec2 dx9=dFdx(vUv)*vec2('+(FORET.W*4)+'.,'+(FORET.W*3)+'.),dy9=dFdy(vUv)*vec2('+(FORET.W*4)+'.,'+(FORET.W*3)+'.);float ro9=sqrt(max(dot(dx9,dx9),dot(dy9,dy9))),a9=clamp((t.a-.5)/clamp(ro9,.2,1.)+.5,0.,1.);',
@@ -290,7 +296,7 @@ const JADE_ARB_FS=FORET.on?['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd
   '#endif',
   '  vec3 col=mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.15)*(.8+.25*vL.y)*(mix(uGnd,uSky,.35+.5*vL.x)*.9+uSunC*(.35+.4*vL.x));',
   '  col+=t.rgb*vCr*(.20+.60*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)))))*(.82+.18*sin(uTime*1.7+vL.y*50.));'+(JADE_AIR?'col+=t.rgb*vec3(.20,.29,.38)*(.4+.6*vL.y)*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333))));':''), // (embellie) les CRISTAUX luisent (un peu le jour, franchement la nuit) et scintillent chacun à son rythme
-  '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);',JADE_AIR?'#ifdef USE_FOG\n  gl_FragColor.rgb=mix(gl_FragColor.rgb,jAir(normalize(vW-cameraPosition)),smoothstep(fogNear,fogFar,fogDepth));\n#endif':'#include <fog_fragment>',
+  '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);',JADE_AIR?'#ifdef USE_FOG\n  gl_FragColor.rgb=mix(gl_FragColor.rgb,jAirN(normalize(vW-cameraPosition)),smoothstep(fogNear,fogFar,fogDepth));\n#endif':'#include <fog_fragment>',
   '#ifdef LISIERE','  gl_FragColor.a=a9;','#endif','}'].join('\n')
  :['uniform sampler2D uTex;uniform vec2 uPl,uPin;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',
   'void main(){vec4 t=texture2D(uTex,vUv);float al=1.;',
