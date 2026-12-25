@@ -21,7 +21,8 @@ Les coûts (appels de dessin, triangles) sont relevés aux mêmes endroits. Les 
   `max(0., .5+.5*sin(x))` ne protège pas ; `.5001+.4999*sin(x)` oui. Détails et lignes à risque dans les autres fichiers : note partagée `POW-NEGATIF-TROUS-NOIRS.md`.
 - **Les nuages lointains prennent la vraie couleur du ciel** derrière eux par tous les temps (`?sans=nuciel`) : plus de silhouettes bleues sur un ciel rose par orage.
 - **Le changement de finesse se fait en fondu** (`?sans=nufondfin`).
-- **Le halo rond** (`?sans=halorond`) : regardé midi, nuit, orage aux mêmes trois endroits.
+- **La brume d'orage** (`?sans=nuair`) : le ciel peint donnait à chaque temps la brume de son horizon, sauf à l'orage, oublié ; la route au loin sortait en ruban bleu vif. Elle se fond maintenant dans le ciel.
+- **Le halo rond** (`?sans=halorond`), gardé : regardé midi, nuit et orage aux mêmes trois endroits, rien de cassé. Autour d'une bille claire posée dans la nuit, il pèse 2 à 4 niveaux sur 255, autant en diagonale que sur les axes.
 
 ## Espace
 | Décor, 5 endroits | avant | après | route avant | route après |
@@ -30,7 +31,13 @@ Les coûts (appels de dessin, triangles) sont relevés aux mêmes endroits. Les 
 | Mars | 0,05 ‰ | 0,05 ‰ | 1,88 | 1,93 |
 | Saturne | 0,05 ‰ | 0,05 ‰ | 3,01 | 3,04 |
 
-Le décor ne clignotait pas. Ce qui bouge encore (0,2 ‰ à s 3600) : de petits débris qui tournent.
+Le décor ne clignotait pas ; ce qui bouge encore (0,2 ‰ à s 3600), ce sont de petits débris qui tournent. Deux choses étaient laides :
+- **Les côtes de la Terre en marches d'escalier** (`?sans=espcote`) : la toile fait 1024 × 512 et le globe plus de 1 200 pixels. Le globe relit la même peinture en courbe, avec un bord d'un pixel. La Terre peinte ne change pas (demande de Sacha du 13/11).
+- **La route noire à l'ombre** (`?sans=espombre`) : dos au soleil, 80 à 99 % de ses pixels étaient noir pur. Elle reste sombre, bleu-violet, mais sa surface se lit. Valable aussi au téléphone (une valeur, aucun coût).
 
 ## Grottes
-0,04 à 0,05 ‰ dans les cinq ambiances (torches, cristaux, magma, noir complet, glace) : rien à corriger côté clignotement.
+0,04 à 0,05 ‰ dans les cinq ambiances (torches, cristaux, magma, noir complet, glace) : rien ne clignotait. Ce qui était laid :
+- **Des parois en grands triangles lisses** (`?sans=grograin`, ordinateur seulement) : une tuile de roche taillée, une lecture par pixel, éteinte avant 190 m.
+- **Les filons d'or coupés au couteau** (`?sans=grofilons`) et **la roche mouillée en grands carrés pâles** (`?sans=gromouille`) : leurs zones étaient des cubes tirés au hasard ; elles ont maintenant des bords fondus.
+- **Une marche de ton en travers des facettes** (`?sans=grostrate`) : elle tombe maintenant dans le joint sombre entre deux couches.
+- Après : 0,03 ‰ (torches), 0,04 ‰ (glace). Appels 74, 47, 77, 106, 139 (avant 73, 46, 76, 111, 138) ; triangles à 0,3 % près.

@@ -482,7 +482,7 @@ N8_U.uSk={value:new THREE.Vector4(.2,.45,.06,0)}; /* le vernis : base · bord ·
    son ambiance, la boucle la saute, et BIOMES.tempete gardait la brume d'avant le ciel peint, un bleu saturé (38,68,192 à l'écran) devant un ciel gris-violet (48,37,108). La route au loin
    sortait en ruban bleu uni et les nuages lointains s'y découpaient en silhouettes noires. La brume prend la couleur du ciel d'orage à hauteur d'horizon. Une valeur, aucun coût ; posée quand
    tout le programme est lu (l'étalonnage écrit après ce morceau) ; villeOrage et banqBlizzard sont des copies plus anciennes : elles ne bougent pas. `?sans=nuair` = avant. */
-const NU_AIR=!/[?&]sans=[^&]*\bnuair\b/.test(location.search),NU_AIR_ORAGE=[.135,.100,.205];
+const NU_AIR=!ALLEGE&&!/[?&]sans=[^&]*\bnuair\b/.test(location.search),NU_AIR_ORAGE=[.135,.100,.205];
 if(NU_AIR)Promise.resolve().then(function(){try{BIOMES.tempete.fog=NU_AIR_ORAGE.slice();}catch(e){}});
 /* ===== LE NUAGE LOINTAIN PREND LA COULEUR DU CIEL QU'IL CACHE (24/12/2026, session finale ordinateur, Sacha : « magnifique, tous les graphismes peaufinés ») =====
    VU en images (midi, graine 7) : passé 3 km, un cumulus devenait une silhouette d'un seul bleu vif posée sur un ciel gris doré. La brume n'a qu'UNE couleur, le ciel derrière en a mille. Or le ciel lisse est déjà
@@ -499,7 +499,7 @@ function n8CielTick(){let f=0;try{f=N8_CIEL&&CIEL2.mode==='N'&&CIEL2.rt&&scene.f
    La fenêtre dure 2 ms par quartier et par tour de sept secondes : à soixante quartiers visibles, à peu près un flash par seconde. ⚠ Un max(0.,.5+.5*sin(x)) ne protège de RIEN (essayé, mesuré : autant de trous) : le compilateur
    de Windows « sait » que ce calcul est dans [0,1] et retire le max. La base s'écrit .5001+.4999*sin(x) : jamais nulle, la même image, sans le trou.
    Règle pour tout le GLSL du jeu : la base d'un pow() se borne à zéro, et un sinus s'y écrit avec cette petite marge. `?sans=nunoir` = avant. */
-const N8_NOIR=!/[?&]sans=[^&]*\bnunoir\b/.test(location.search);
+const N8_NOIR=!ALLEGE&&!/[?&]sans=[^&]*\bnunoir\b/.test(location.search);
 function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
   const U=THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);for(const k in N8_U)U[k]=N8_U[k];
   U.uSunC.value=sun.color;U.uSky.value=hemi.color;U.uGnd.value=hemi.groundColor;
@@ -549,7 +549,7 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       '  vec3 soleil=mix(vec3(1.,.99,.975),uSunC/max(uSunC.r,.01),ch)*dot(uSunC,vec3(.3,.59,.11))*uK.y;',   /* (SON, mesuré) au matin les nuages sortaient BEIGE-SABLE : un blanc franc côté soleil */
       '  vec3 col=alb*mix(ombre,soleil,lit);',
       '  col=mix(col,max(col,alb*soleil*.97),tr9*.75);',                                           /* (2026-11-14) la lèvre d une trouée prend le soleil */
-      '  float fr=1.-clamp(dot(N,V),0.,1.),bk=pow(max(dot(-V,uSunW),0.),3.);',
+      '  float fr=1.-'+(ALLEGE?'max(dot(N,V),0.)':'clamp(dot(N,V),0.,1.)')+',bk=pow(max(dot(-V,uSunW),0.),3.);',
       ...(N8_VAP?['  float nz=n8vap(vP),kq=smoothstep(.0045,.013,vQ)*uVapK.w,e9=smoothstep(.62,.95,fr)*kq;']:[]), /* (coton-blanc) UNE lecture : nz la vapeur, e9 la frange (3-8 % du rayon au bord de la silhouette) */
       N8_VAP?'  col+=soleil*mix(vec3(1.),vec3(1.,.9,.7),uVapK.z*smoothstep(.3,.8,dot(uSunC,vec3(.3,.59,.11))))*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;':'  col+=soleil*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;',   /* (SON, mesuré) la lueur de contre-jour ne teinte plus TOUTE la face en sable : le liseré, et un voile léger */                                  /* à contre-jour : la LISIÈRE d argent, et la vapeur éclairée par derrière */
       N8_VAP?'  col+=alb*vec3(dot(soleil,vec3(.3,.59,.11)))*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);':'  col+=alb*soleil*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);',                                     /* de face, le bord qui tourne s ALLÈGE (la vapeur mince diffuse la lumière) */
