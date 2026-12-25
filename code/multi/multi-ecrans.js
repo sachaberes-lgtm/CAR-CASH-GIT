@@ -1224,6 +1224,7 @@ MULTI.choix=null;
   for(const t of ['keydown','keyup','keypress'])window.addEventListener(t,function(e){
     if(!E.ouvert)return;
     /* (13/12, DEBUG MULTI 3) les RELÂCHEMENTS passent : avant, une touche tenue à l'ouverture d'ABANDONNER ? et lâchée dessous restait enfoncée pour le jeu
+  E.actions=ACTIONS; /* (bancs : serveur-multi/tests/imprevus.cjs) toucher un bouton sans page */
        (la caisse braquait seule, la nitro tenait) après CONTINUER */
     if(t==='keyup')return;
     e.stopImmediatePropagation();
