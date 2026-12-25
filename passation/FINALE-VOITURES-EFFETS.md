@@ -46,7 +46,7 @@ Le dernier chiffre contredit les autres et je n'ai pas pu refaire la mesure : le
 - Au réglage MAX, de jour (nuages) : dix voitures au sol, en nitro et en vol, dont huit aussi à l'atterrissage. Sept autres vues au sol seulement.
 - De nuit (ville sous l'orage) : LA VETTE, ATCHOUM, LE LOUP, LE DRAGON D'OR.
 - Sur PC modeste (`?poste=2`) : LA VETTE et LA BÊTE.
-- Aucune erreur WebGL sur 1 500 images de course (25 s de jeu), ni sur 12 autres voitures en nitro et en vol.
+- Aucune erreur WebGL sur 1 500 images de course (25 s de jeu), ni sur 12 voitures essayées à la suite en nitro et en vol (réglage PC modeste).
 - Aucun pixel noir isolé sur 180 images (ATCHOUM, LA VETTE, LE LOUP).
 
 ## Deux corrections essayées puis retirées
