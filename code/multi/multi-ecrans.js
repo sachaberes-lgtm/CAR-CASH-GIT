@@ -511,7 +511,10 @@ MULTI.choix=null;
   };
   /* ----- LE SURVIVANT : pseudo, partie classée, salle privée ----- */
   E.pseudo=function(){
-    const p=String(el('muPseudo').value||'').replace(/\s+/g,' ').trim().slice(0,12).toUpperCase()||'JOUEUR';
+    /* (25/12/2026, pseudos bizarres au banc) 12 signes au plus SANS couper un émoji en deux (« ABCDEFGHIJK » + un demi-émoji partait chez les autres), et sans les signes invisibles qui retournent le
+       texte de celui qui le lit (U+202E…) */
+    let p=''; for(const c of String(el('muPseudo').value||'').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').replace(/\s+/g,' ').trim().toUpperCase()){ if(p.length+c.length>12)break; p+=c; }
+    p=p.replace(/[\s\u200d]+$/,'')||'JOUEUR';
     MULTI.plaque=E.plaqueTxt(); try{ plqRepeint(); }catch(e){} /* la plaque de la caisse porte le pseudo pendant la course à plusieurs (plaque.js : plqRepeint) */
     try{ localStorage.setItem('cashcarMultiPseudo',p); }catch(e){}
     return p;
