@@ -43,9 +43,9 @@ const M2=[
   {id:'car5',f:'collection',k:'cars',v:8,u:'',r:{cash:50000},t:'COLLECTE {v} VOITURES',en:'COLLECT {v} CARS'},
   {id:'car10',f:'collection',k:'cars',v:15,u:'',r:{cash:150000},t:'COLLECTE {v} VOITURES',en:'COLLECT {v} CARS'},
   {id:'car20',f:'collection',k:'cars',v:20,u:'',r:{cash:300000},t:'COLLECTE {v} VOITURES',en:'COLLECT {v} CARS'},
-  {id:'carall',f:'collection',k:'carsT',v:'tot',u:'',r:{car:'LE TRÔNE CENTRAL'},t:'COLLECTE TOUTES LES VOITURES',en:'COLLECT EVERY CAR'},
+  {id:'carall',f:'collection',k:'carsT',v:'tot',u:'',r:{car:'LE TRÔNE CENTRAL'},t:'COLLECTE TOUTES LES VOITURES EN ARGENT DU JEU',en:'COLLECT EVERY CAR SOLD FOR GAME MONEY'},
   /* (2026-10-22, Sacha : « tableau des voitures ») LA DOLORÈS : « débloque toutes les voitures rares » (celles qui s'achètent : les rares gagnées par mission ne comptent pas, sinon elle se bloquerait elle-même) ; l'ancienne mission « DÉPASSE 1000 KM/H » paie 20 000 $ à la place (À VALIDER PAR SACHA) */
-  {id:'rares',f:'collection',k:'raresT',v:'tot',u:'',r:{cash:150000}, /* (2026-11-18, Sacha) avant : LA DOLORÈS — elle devient la secrète `mois1`, l'argent à la place — montant posé par Claude, À VALIDER PAR SACHA */t:'DÉBLOQUE TOUTES LES VOITURES RARES',en:'UNLOCK EVERY RARE CAR'},
+  {id:'rares',f:'collection',k:'raresT',v:'tot',u:'',r:{cash:150000}, /* (2026-11-18, Sacha) avant : LA DOLORÈS — elle devient la secrète `mois1`, l'argent à la place — montant posé par Claude, À VALIDER PAR SACHA */t:'ACHÈTE TOUTES LES VOITURES RARES',en:'BUY EVERY RARE CAR'},
   /* (2026-10-22, Sacha) LE CHARGEUR : « réussir 10 missions » — secrète, comme dans le tableau */
   /* (2026-10-22, Sacha : « tableau des voitures ») les caisses à compteur À VIE (m2Val : pu, nitS, nmaxS, figs, airS, revives, glace) */
   {id:'pu100',f:'exploit',k:'pu',v:250,u:'',r:{car:'LE DÉFIEUR'},t:'RAMASSE {v} POWER-UPS',en:'PICK UP {v} POWER-UPS'},
@@ -64,14 +64,14 @@ const M2=[
   {id:'mis10',f:'exploration',k:'misok',v:15,u:'',r:{car:'LE CHARGEUR'},t:'RÉUSSIS {v} MISSIONS',en:'COMPLETE {v} MISSIONS'},
   {id:'col5',f:'collection',k:'peint',v:8,u:'',r:{cash:10000},t:'COLLECTE {v} COULEURS',en:'COLLECT {v} PAINTS'},
   {id:'col10',f:'collection',k:'peint',v:15,u:'',r:{cash:10000},t:'COLLECTE {v} COULEURS',en:'COLLECT {v} PAINTS'},
-  {id:'colall',f:'collection',k:'peintT',v:'tot',u:'',r:{cash:50000},t:'COLLECTE TOUTES LES COULEURS',en:'COLLECT EVERY PAINT'}, /* (2026-10-22, Sacha : « tableau des peintures ») SUPER GUERRIER devient une peinture secrète (palier 24) ; la collection paie de l'argent — À VALIDER */
+  {id:'colall',f:'collection',k:'peintT',v:'tot',u:'',r:{cash:50000},t:'COLLECTE TOUTES LES COULEURS HORS OFFRES PAYANTES',en:'COLLECT EVERY PAINT EXCEPT PREMIUM OFFERS'}, /* (2026-10-22, Sacha : « tableau des peintures ») SUPER GUERRIER devient une peinture secrète (palier 24) ; la collection paie de l'argent — À VALIDER */
   {id:'ai5',f:'collection',k:'aile',v:8,u:'',r:{cash:3000},t:'COLLECTE {v} AILES',en:'COLLECT {v} WINGS'},
   {id:'ai10',f:'collection',k:'aile',v:12,u:'',r:{cash:10000},t:'COLLECTE {v} AILES',en:'COLLECT {v} WINGS'},
-  {id:'aiall',f:'collection',k:'aileT',v:'tot',u:'',r:{cash:50000},t:'COLLECTE TOUTES LES AILES',en:'COLLECT EVERY WING'},
+  {id:'aiall',f:'collection',k:'aileT',v:'tot',u:'',r:{cash:50000},t:'ACHÈTE TOUTES LES AILES',en:'BUY EVERY WING'},
   {id:'fig3',f:'collection',k:'figure',v:5,u:'',r:{cash:3000},t:'COLLECTE {v} FIGURES',en:'COLLECT {v} TRICKS'},
   {id:'fig8',f:'collection',k:'figure',v:12,u:'',r:{cash:10000},t:'COLLECTE {v} FIGURES',en:'COLLECT {v} TRICKS'},
   {id:'figall',f:'collection',k:'figureT',v:'tot',u:'',r:{cash:50000},t:'COLLECTE TOUTES LES FIGURES',en:'COLLECT EVERY TRICK'},
-  {id:'toutall',f:'collection',k:'toutT',v:'tot',u:'',r:{cash:500000},t:'COLLECTE TOUS LES OBJETS DU JEU',en:'COLLECT EVERYTHING IN THE GAME'}, // (2026-10-19, Sacha) avant : {vide:1}, la récompense à définir — c'est l'argent
+  {id:'toutall',f:'collection',k:'toutT',v:'tot',u:'',r:{cash:500000},t:'COLLECTE TOUS LES OBJETS HORS OFFRES PAYANTES',en:'COLLECT EVERYTHING EXCEPT PREMIUM OFFERS'}, // (2026-10-19, Sacha) avant : {vide:1}, la récompense à définir — c'est l'argent
   // EXPLORATION
   {id:'maps',f:'exploration',k:'cartes',v:'tot',u:'',r:{cash:30000},t:'JOUE SUR CHAQUE MAP AU MOINS UNE FOIS',en:'PLAY EVERY MAP AT LEAST ONCE'}, /* (2026-10-22, Sacha : « tableau des voitures » : L'ORIGAMI passe à l'argent ; avant : L\'ORIGAMI — À VALIDER */
   /* (2026-10-22, Sacha : « tableau des voitures ») LE ROUGE-GORGE : « avoir exploré chaque map » — même mesure que L'ORIGAMI (à confirmer : deux missions identiques) */
@@ -114,6 +114,11 @@ const M2=[
   {id:'ligue4',f:'multi',k:'ligue',lg:4,v:1,u:'b',r:{car:'L\'INDESTRUCTIBLE'},t:'ATTEINS LA LIGUE\u00a0B',en:'REACH LEAGUE\u00a0B'},
   {id:'ligue5',f:'multi',k:'ligue',lg:5,v:1,u:'b',r:{car:'LA FOUDRE BLEUE'},t:'ATTEINS LA LIGUE\u00a0A',en:'REACH LEAGUE\u00a0A'},
   {id:'ligue6',f:'multi',k:'ligue',lg:6,v:1,u:'b',r:{car:'LA SYMPHONIE'},t:'ATTEINS LA LIGUE\u00a0S',en:'REACH LEAGUE\u00a0S'}];
+/* ===== « TOUTES LES … » DIT CE QU'ELLE COMPTE (25/12/2026, « chaque chiffre affiché est vrai ») ===== COLLECTE TOUTES LES VOITURES montrait 1 / 18 quand le garage en a 40 : elle ne
+   compte que celles qui s'achètent en argent du jeu (m2Col : ni les récompenses de mission, ni les offres payantes). Pareil pour les rares (6 sur 16), les couleurs (50 sur 83), les
+   ailes (14 sur 15, le phénix se gagne) et « tous les objets » (95). Les FIGURES sont bien toutes là. Aucun compte ne change, seulement les mots. `?sans=toutesjustes` = avant */
+if(/[?&]sans=[^&]*toutesjustes/.test(location.search))for(const x of [['carall','COLLECTE TOUTES LES VOITURES','COLLECT EVERY CAR'],['rares','DÉBLOQUE TOUTES LES VOITURES RARES','UNLOCK EVERY RARE CAR'],['colall','COLLECTE TOUTES LES COULEURS','COLLECT EVERY PAINT'],
+  ['aiall','COLLECTE TOUTES LES AILES','COLLECT EVERY WING'],['toutall','COLLECTE TOUS LES OBJETS DU JEU','COLLECT EVERYTHING IN THE GAME']]){const m=M2.find(function(q){return q.id===x[0];});if(m){m.t=x[1];m.en=x[2];}}
 /* les réglages des détections (mesurés : voir le journal) — `partie` : une « partie entière » dure au moins ça (s de conduite), sinon trois
    caisses tombaient en mourant à la 2e seconde ; `frole` : la distance (m) d'un flanc de tour qui compte comme frôlé ; `prof` : le fond de
    la mer de Jade (m sous la surface) — EAU.fond n'est jamais atteint (la poussée ramène avant), le seuil est le fond qu'on atteint vraiment. */
