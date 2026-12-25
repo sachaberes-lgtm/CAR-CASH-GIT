@@ -114,7 +114,8 @@ Le contrôle : la même course (graine 901, nuages de nuit), avec et sans ses 64
 
 ## Le plan long de l'expert, en écran partagé (25/12/2026)
 
-À gauche le vrai jeu, à droite ce qui décide et les touches, à vitesse réelle, tirés de la même course (graine 6000296, 340 s à 436,5 s, palier 30).
+À gauche le vrai jeu, à droite ce qui décide et les touches, à vitesse réelle, tirés de la même course (graine 6000481, 635 s à 731,5 s ; essai : 637 à 647 s).
+La première course choisie, 6000296, diverge dans le navigateur dès 89 s : écartée.
 
 - **Ce n'est pas un réseau de neurones.** L'expert à main de robot (d1760aa670de) a deux petits réseaux dont tous les poids de sortie sont à zéro :
   ils calculent, rien ne sort. Il décide avec un programme écrit à la main et 129 réglages évolués. Le panneau montre (choix validé par Sacha) la
@@ -127,3 +128,16 @@ Le contrôle : la même course (graine 901, nuages de nuit), avec et sans ses 64
 - `expert-panneau.js` : le panneau de droite, et le bandeau palier / compteur du haut à gauche.
 - `expert-ecran-partage/plan-essai.json` (10 s) et `plan-long.json` (96,5 s) : les plans du studio (`--labo` = casting/max-expert), en 960 × 1080.
 - `expert-ecran-partage/assembler.sh` : contrôle le film, rend le panneau et les sons du jeu (sans musique), assemble.
+
+## Le premier bot et son vrai réseau, en écran partagé (plan M2)
+
+`reseau-panneau.js` : même principe, avec le champion d'octobre, que son réseau conduit seul (contrôle plus haut : sorties coupées, il tombe à 63 m).
+Ses 15 entrées, ses 16 neurones, ses 304 liaisons jusqu'aux touches ; une liaison est en or quand elle pousse vraiment, à cet instant, vers ce qui
+s'allume au bout. Course : graine 901, nuages de nuit, 34 s, exacte dans le navigateur (340 décisions sur 340). Plans : `plan-reseau-essai.json`
+(7 à 17 s) et `plan-reseau-long.json` (1 à 31 s). Assemblage : le même `assembler.sh`, avec `PANNEAU=reseau-panneau.js PALIER=1 LABOR=<labo du rejeu>`
+et `neurones/octobrenuages-g901.json` à la place des décisions.
+
+## Filmer sur une autre machine
+
+`expert-ecran-partage/paquet-pc/` : `fabriquer.js` réunit les plans, les courses et leur contrôle dans un dossier hors du dépôt ; `LISEZ-MOI.md` est
+le mode d'emploi pour cette machine. `outils/octobre.js --cerveau gen011.json#5 --nom s11-v5` rejoue une voiture de la sélection en vrai rejeu.
