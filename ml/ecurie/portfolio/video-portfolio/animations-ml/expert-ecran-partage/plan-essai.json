@@ -1,6 +1,6 @@
 {
  "nom": "expert-partage-essai",
- "note": "Moitie gauche de l'ecran partage (960 x 1080) : la vraie course de l'expert a main de robot (d1760aa670de), graine 6000296, casting max-expert, vitesse reelle, une seule prise. Essai de 10 s : 370 a 380 s (sol, bord, salto, portail espace vers jade).",
+ "note": "Moitie gauche de l'ecran partage (960 x 1080) : la vraie course de l'expert a main de robot (d1760aa670de), graine 6000481, casting max-expert, vitesse reelle, une seule prise. Essai : 637 a 647 s.",
  "priorite": 1,
  "ips": 60,
  "duree": 10,
@@ -16,19 +16,19 @@
  },
  "voitures": [
   {
-   "rejeu": "expert-g6000296",
+   "rejeu": "expert-g6000481",
    "nom": "l'expert"
   }
  ],
- "hote": "expert-g6000296",
+ "hote": "expert-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 370
+   "course": 637
   },
   {
    "a": 10,
-   "course": 380
+   "course": 647
   }
  ],
  "plans": [
@@ -36,7 +36,7 @@
    "de": 0,
    "a": 10,
    "camera": "poursuite",
-   "cible": "expert-g6000296",
+   "cible": "expert-g6000481",
    "recul": 8,
    "hauteur": 2.8,
    "vise": 4,

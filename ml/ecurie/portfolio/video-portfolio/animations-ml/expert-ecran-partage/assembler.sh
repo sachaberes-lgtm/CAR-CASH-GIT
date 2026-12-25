@@ -9,7 +9,7 @@
 set -euo pipefail
 : "${VIDEO_LABO:?VIDEO_LABO manquant}"
 PLAN=$(cd "$(dirname "$1")" && pwd)/$(basename "$1"); FILM=$(cd "$2" && pwd); DECISIONS=$3; SORTIE=$4
-ICI=$(cd "$(dirname "$0")" && pwd); LABOR=casting/max-expert
+ICI=$(cd "$(dirname "$0")" && pwd); LABOR=${LABOR:-casting/max-expert}; PALIER=${PALIER:-30}; PANNEAU=${PANNEAU:-expert-panneau.js}   # M2 : PANNEAU=reseau-panneau.js PALIER=1 LABOR=<labo du rejeu>
 lire() { node -e 'const p=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(eval(process.argv[2]))' "$PLAN" "$1"; }
 NOM=$(lire p.nom); DE=$(lire 'p.temps[0].course'); DUREE=$(lire p.duree); IMAGES=$(lire 'Math.round(p.duree*p.ips)')
 T=$VIDEO_LABO/anim-ml/expert/travail-$NOM; mkdir -p "$T"
@@ -24,11 +24,11 @@ EOF
 VU=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$FILM/$NOM.mp4"); [ "$VU" = "$IMAGES" ] || { echo "refuse : $VU images dans le film"; exit 1; }
 [ "${JUSQUA:-9}" -lt 2 ] && exit 0
 : "${DEPOT_VIDEO:?DEPOT_VIDEO manquant}"; VP=$DEPOT_VIDEO/ml/ecurie/portfolio/video-portfolio
-panneau() { cp "$DECISIONS" "$T/expert-decisions.json.gz"; cp "$FILM/sons.json" "$T/sons.json"; DE=$DE DUREE=$DUREE nice -n 15 node "$ICI/../expert-panneau.js" --donnees "$T" --sortie "$T/panneau.mp4" --coeurs 2 > "$T/panneau.log" 2>&1; }
+panneau() { if [ "$PANNEAU" = reseau-panneau.js ]; then cp "$DECISIONS" "$T/reseau.json"; else cp "$DECISIONS" "$T/expert-decisions.json.gz"; fi; cp "$FILM/sons.json" "$T/sons.json"; DE=$DE DUREE=$DUREE nice -n 15 node "$ICI/../$PANNEAU" --donnees "$T" --sortie "$T/panneau.mp4" --coeurs 2 > "$T/panneau.log" 2>&1; }
 son() {
   node "$VP/chapitres/6-expert/montage/sons-corriges.cjs" "$FILM" "$VIDEO_LABO/$LABOR" "$T/sons" &&
   REL=$(python3 -c "import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))" "$T/sons" "$VIDEO_LABO/studio/films") &&
-  ( cd "$VP" && node reglages/lancer-page.cjs son "conduite.html?plan=$REL&voiture=0&palier=30&nom=conduite" "$T" --qui "expert partage, son" ) &&
+  ( cd "$VP" && node reglages/lancer-page.cjs son "conduite.html?plan=$REL&voiture=0&palier=$PALIER&nom=conduite" "$T" --qui "expert partage, son" ) &&
   printf '{"images":%s,"graine":6,"pistes":[{"fichier":"%s","image":0}],"studio":[{"plan":"%s","image":0}]}\n' "$IMAGES" "$T/conduite.wav" "$T/sons" > "$T/partition.json" &&
   ( cd "$VP/son" && node mixer.cjs "$T/partition.json" --sortie "$T/mixe.wav" && node masteriser.cjs "$T/maitre" "$T/mixe.wav" ); }
 echo "== 2 et 3. panneau et sons, en meme temps"

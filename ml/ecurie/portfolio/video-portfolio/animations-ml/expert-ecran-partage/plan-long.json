@@ -1,6 +1,6 @@
 {
  "nom": "expert-partage-long",
- "note": "Moitie gauche de l'ecran partage (960 x 1080) : la vraie course de l'expert a main de robot (d1760aa670de), graine 6000296, casting max-expert, vitesse reelle, une seule prise. Plan long : 340 a 436,5 s, palier 30 du debut a la fin.",
+ "note": "Moitie gauche de l'ecran partage (960 x 1080) : la vraie course de l'expert a main de robot (d1760aa670de), graine 6000481, casting max-expert, vitesse reelle, une seule prise. Plan long : 635 a 731,5 s.",
  "priorite": 2,
  "ips": 60,
  "duree": 96.5,
@@ -16,19 +16,19 @@
  },
  "voitures": [
   {
-   "rejeu": "expert-g6000296",
+   "rejeu": "expert-g6000481",
    "nom": "l'expert"
   }
  ],
- "hote": "expert-g6000296",
+ "hote": "expert-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 340
+   "course": 635
   },
   {
    "a": 96.5,
-   "course": 436.5
+   "course": 731.5
   }
  ],
  "plans": [
@@ -36,7 +36,7 @@
    "de": 0,
    "a": 96.5,
    "camera": "poursuite",
-   "cible": "expert-g6000296",
+   "cible": "expert-g6000481",
    "recul": 8,
    "hauteur": 2.8,
    "vise": 4,

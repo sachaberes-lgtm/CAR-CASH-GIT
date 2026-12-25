@@ -1,0 +1,53 @@
+{
+ "nom": "reseau-partage-long",
+ "note": "Moitie gauche de l'ecran partage (960 x 1080), plan M2 : le champion d'octobre (ml/reel, generation 43), que son reseau conduit seul. Graine 901, nuages de nuit, vitesse reelle, une seule prise, de 1 a 31 s.",
+ "priorite": 2,
+ "ips": 60,
+ "duree": 30,
+ "sortie": {
+  "largeur": 960,
+  "hauteur": 1080,
+  "rendu": [
+   1920,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "octobrenuages-g901",
+   "nom": "le bot d'octobre"
+  }
+ ],
+ "hote": "octobrenuages-g901",
+ "temps": [
+  {
+   "a": 0,
+   "course": 1
+  },
+  {
+   "a": 30,
+   "course": 31
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 30,
+   "camera": "poursuite",
+   "cible": "octobrenuages-g901",
+   "recul": 8,
+   "hauteur": 2.8,
+   "vise": 4,
+   "fov": 62,
+   "haut": "caisse",
+   "hautLissage": 20,
+   "lissage": 9
+  }
+ ],
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ }
+}

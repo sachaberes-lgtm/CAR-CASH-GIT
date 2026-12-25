@@ -5,6 +5,7 @@
    studio refilme dans le vrai jeu en verifiant qu'elle est identique a chaque decision.
    usage (racine du depot) : node …/octobre.js <graine> --labo <dossier> [--tmax 40] [--regime max|allege] [--coupe sorties|entrees] [--carte nuages --meteo nuit] [--sans-rejeu]
    --scene 9,16 : garde aussi, image par image entre 9 et 16 s, la pose de la caisse, la camera du jeu, la route (points, normales) et les aretes de la caisse
+   --cerveau gen011.json#5 --nom <id> : un autre cerveau de la meme forme (voiture 5 de la generation 11 d'evolution-24.js), a la place du champion
    --coupe sorties : les 64 liaisons neurones -> touches mises a zero (le controle : le reseau agit-il vraiment ?). */
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
@@ -15,7 +16,8 @@ const LABO=path.resolve(opt('labo','.'));process.env.LABO_DIR=LABO;
 for(const d of ['journal','cerveaux','rejeux','trajectoires','tampon','videos','neurones'])fs.mkdirSync(path.join(LABO,d),{recursive:true});
 const L=require(path.join(RACINE,'ml/labo/labo')),C=require(path.join(RACINE,'ml/reel/cerveau')),Y=require(path.join(RACINE,'ml/bot/yeux'));
 const {ouvrir}=require(path.join(RACINE,'ml/bot/piloter')),{TOUCHE}=require(path.join(RACINE,'ml/bot/doigts')),{mesures}=require(path.join(RACINE,'ml/bot/mesures'));
-const FCH=path.join(RACINE,'ml/reel/results/champion-reel-g1.json'),ch=JSON.parse(fs.readFileSync(FCH,'utf8')),w=Float64Array.from(ch.w);
+const CERV=opt('cerveau',null),NOM=opt('nom',null);if(CERV&&!NOM){console.error('--cerveau demande --nom');process.exit(1);}
+const FCH=CERV?CERV.replace(/#\d+$/,''):path.join(RACINE,'ml/reel/results/champion-reel-g1.json'),ch=JSON.parse(fs.readFileSync(FCH,'utf8')),NC=CERV?+CERV.split('#')[1]:-1,w=Float64Array.from(CERV?ch.pop[NC]:ch.w);
 const b2=C.NIN*C.NH+C.NH;
 if(COUPE==='sorties')for(let i=b2;i<b2+C.NH*C.NOUT;i++)w[i]=0;
 const r3=v=>Math.round(v*1e4)/1e4;
@@ -66,11 +68,11 @@ const R=L.ensilence(()=>{
   const bilan=Object.assign({graine:graine,images:fr,decisions:decisions,empreinte:h.digest('hex').slice(0,12)},mesures(partie));
   return {partie,touches,bilan,serie,dist,scene};
 });
-const id='octobre'+(COUPE?'coupe':'')+(CARTE||''),code='cerveaux/'+id+'-pilote.js';
+const id=NOM||'octobre'+(COUPE?'coupe':'')+(CARTE||''),code='cerveaux/'+id+'-pilote.js';
 if(A.indexOf('--sans-rejeu')<0){
   fs.writeFileSync(path.join(LABO,code),'/* le champion d octobre : voir ml/reel/cerveau.js et ml/reel/results/champion-reel-g1.json */\nmodule.exports={nom:"octobre",decide(){return {};}};\n');
-  L.garder({id:id,nom:'octobre',sha:crypto.createHash('sha1').update(fs.readFileSync(FCH)).digest('hex').slice(0,12),code:code,etape:'0',generation:43,
-    jeu:Object.assign({},L.versionJeu(),{regime:REGIME}),tmax:tmax},{graine:graine,bilan:R.bilan,partie:R.partie,touches:R.touches},['animations ML : le champion ml/reel du 20/10/2026, regime '+REGIME+(COUPE?', '+COUPE+' coupees':'')]);
+  L.garder({id:id,nom:NOM||'octobre',sha:crypto.createHash('sha1').update(CERV?JSON.stringify(ch.pop[NC]):fs.readFileSync(FCH)).digest('hex').slice(0,12),code:code,etape:'0',generation:CERV?ch.gen:43,
+    jeu:Object.assign({},L.versionJeu(),{regime:REGIME}),tmax:tmax},{graine:graine,bilan:R.bilan,partie:R.partie,touches:R.touches},['animations ML : '+(CERV?'generation '+ch.gen+' de la selection de 24 voitures, voiture '+NC:'le champion ml/reel du 20/10/2026')+', regime '+REGIME+(COUPE?', '+COUPE+' coupees':'')]);
 }
 fs.writeFileSync(path.join(LABO,'neurones',id+'-g'+graine+'.json'),JSON.stringify({graine,regime:REGIME,coupe:COUPE,noms:{entrees:15,caches:16,sorties:['volant','gaz','nitro','frein']},w:Array.from(w,r3),serie:R.serie}));
 if(SCENE)fs.writeFileSync(path.join(LABO,'neurones',id+'-g'+graine+'-scene.json'),JSON.stringify(R.scene));
