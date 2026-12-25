@@ -23,6 +23,20 @@ Tout est réuni sur la branche `finale-ordinateur`. **Rien n'est publié ni pous
 Conditions : ce PC (Xeon E3-1245 v5, FirePro W4100 et puce Intel P530), processeur pris à 70-100 % par d'autres programmes. Les chiffres viennent des rapports de chaque chantier :
 `FINALE-DETECTION-PC.md`, `FINALE-CHARGEMENT.md`, `FINALE-CANYON.md`, `FINALE-AUTRES-CARTES.md`, `FINALE-ETAT.md`. Les limites y sont écrites aussi.
 
+## Le site publié contre la nouvelle version, sur ce PC
+Les deux jouent **en même temps**, même route, 12 s de course, réglage automatique, 1920×1080. Temps entre deux images, valeur du milieu (plus petit = plus fluide). Deux passages, le second dans l'ordre inverse et avec un troisième navigateur qui tournait à côté.
+
+| Carte | Publié | Nouveau | Publié (2e) | Nouveau (2e) | Pire à-coup, publié → nouveau |
+|---|---|---|---|---|---|
+| Jade | 85 ms | **27 ms** | 189 ms | **57 ms** | 1 248 → 142 ms ; 840 → 207 ms |
+| Canyon | 45 ms | **22 ms** | 106 ms | **53 ms** | 219 → 144 ms ; 333 → 233 ms |
+| Nuages | 37 ms | **23 ms** | 96 ms | **73 ms** | 197 → 151 ms ; 395 → 415 ms |
+| Ville, nuit | 40 ms | **22 ms** | 92 ms | **23 ms** | 180 → 196 ms ; 478 → 253 ms |
+
+Une partie du gain vient d'un choix : sur un PC modeste, le jeu dessine moins de points (60 % ici) pour rester fluide. L'image y est donc un peu moins fine que sur le site publié. RÉGLAGES › IMAGE › HAUTE rend tous les points.
+
+**Première visite, copie exacte du site** (écran 3816×1883, puce Intel P530, fichiers servis par ce PC, donc sans le temps de téléchargement) : film à 16,1 s, menu à 27,8 s, course 2,4 s après JOUER, une seule image de plus de 40 ms pendant le film, 52 images/s en course, pire image 118 ms, aucune erreur.
+
 ## Le téléphone
 - Comparé en course à la version du Mac (v1811) sur sept cartes, tous les programmes de la carte graphique réunis (151 et 154) : les écarts sont des protections contre les pixels noirs, des noms changés et du texte inactif. Aucun autre calcul d'image ne change.
 - Une exception voulue, ajoutée après : les éclairs recousus à leurs coudes, sans coût pour la carte graphique.
