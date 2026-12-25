@@ -18791,12 +18791,15 @@ const PORTAL={c:new THREE.Vector3(),R:55,noy:null,halo:null,geo:null,mat:null};
    caisse suit sa propre matrice). En huit images chaque pixel a donc vu son contenu huit fois : bords nets et détails fins stables, à toute vitesse. Ce que la nouvelle image ne confirme pas (un objet
    qui passe, ce qu'on découvre) est ramené aux couleurs de ses voisins : pas de fantôme.
    L'ORDINATEUR QUI TIENT SES IMAGES seulement (ni ALLEGE ni téléphone : leur programme de sortie ne change pas d'un caractère) ; le pilote de qualité peut le couper (LISSE.coupe). Il remplace le FXAA.
-   ?sans=lisse = l'avant · console : dbgLissage({on,a,g,net}) */
+   L'HISTOIRE SÛRE (25/12/2026, Jade au réglage maximum) : l'alpha de l'histoire garde l'inverse de la profondeur. Au-delà de 80 m, si le point d'avant et celui d'ici ont le même déplacement à 0,4 pixel près,
+   rien n'a pu être découvert : l'image du moment n'y compte que pour moitié. Les bornes des voisins restent strictes : les élargir calmait encore plus, mais les lucioles et les pétales (sans profondeur)
+   laissaient des traînées de comète. ?sans=lissefoi = l'avant.
+   ?sans=lisse = l'avant · console : dbgLissage({on,a,g,net,foi}) ; {brut:1} rend l'objet (banc) */
 if(!TEL_NATIF)try{const gl9=renderer.getContext(),r9=gl9.renderbufferStorage; /* la profondeur de la 3D : three r128 demande 16 bits ; sur une puce qui les prend au mot (Mac), deux surfaces à moins de 14 m se mélangent à 300 m. 24 bits partout sur ordinateur */
   if(renderer.capabilities.isWebGL2&&gl9.DEPTH_COMPONENT24)gl9.renderbufferStorage=function(t,f,w,h){return r9.call(gl9,t,f===gl9.DEPTH_COMPONENT16?gl9.DEPTH_COMPONENT24:f,w,h);};}catch(e){}
 function lisseCourse(){try{return !!started;}catch(e){return false;}} /* `started` naît plus loin que les premiers rendus de préparation */
 const LISSE={menu:false,permis:!!composer&&W2_POST&&!LISSE_NON&&!TEL_NATIF&&FXAA_ON&&composer.renderTarget2.texture.type===THREE.HalfFloatType&&!/[?&]sans=([^&]*,)?lisse(,|&|$)/.test(location.search),
-  on:true,coupe:0,a:.09,g:1.15,net:.38,foi:/[?&]sans=([^&]*,)?lissefoi(,|&|$)/.test(location.search)?0:.8,actif:false,raz:true,k:0,i:0,images:0,razs:0,jx:0,jy:0,h:null,pass:null,
+  on:true,coupe:0,a:.09,g:1.15,net:.38,foi:/[?&]sans=([^&]*,)?lissefoi(,|&|$)/.test(location.search)?0:1,actif:false,raz:true,k:0,i:0,images:0,razs:0,jx:0,jy:0,h:null,pass:null,
   suite:[[.5,1/3],[.25,2/3],[.75,1/9],[.125,4/9],[.625,7/9],[.375,2/9],[.875,5/9],[.0625,8/9]].map(function(p){return [p[0]-.5,p[1]-.5];}),
   Pv:new THREE.Matrix4(),Cp:new THREE.Matrix4(),pos:new THREE.Vector3(),fov:0,t1:new THREE.Matrix4(),t2:new THREE.Matrix4()};
 if(LISSE.permis)try{(function(){
@@ -18823,9 +18826,9 @@ if(LISSE.permis)try{(function(){
       ' else{float z=2.*uPr.z*uPr.w/(uPr.w+uPr.z-(dm*2.-1.)*(uPr.w-uPr.z));iz=1./z;vec4 P=vec4(n*uPr.xy*z,-z,1.);q4=uM*P;vec3 k=(uVc*P).xyz;if(all(greaterThan(k,uB0))&&all(lessThan(k,uB1))){q4=uMc*vec4(k,1.);fi=0.;}}',
       ' vec2 v=(q4.xy/q4.w-n)*.5,hu=uv+v;',
       ' if(q4.w<=0.||any(lessThan(hu,vec2(0.)))||any(greaterThan(hu,vec2(1.)))){gl_FragColor=vec4(c0,iz);return;}',
-      ' vec3 mu=m1/5.,sg=sqrt(max(m2/5.-mu*mu,0.))*uG,lo=max(mn,mu-sg),hi=min(mx,mu+sg);vec4 H4=hist(hu);vec3 h0=yc(tn(H4.rgb)),h=clamp(h0,min(lo,cc),max(hi,cc));',
-      ' if(fi>0.){vec4 A9=uM*vec4(n*uPr.xy,-1.,0.),q0=A9+iz*uM[3],q1=A9+H4.a*uM[3];fi*=(1.-smoothstep(.4,1.5,length((q1.xy/max(q1.w,1e-4)-q0.xy/max(q0.w,1e-4))*.5/uPx)))*(1.-smoothstep(.0125,.05,max(iz,H4.a)));h=mix(h,h0,fi);}', /* L'HISTOIRE DIGNE DE FOI (voir plus haut) */
-      ' float a=mix(uA,min(uA*2.2,.5),clamp(length(v/uPx)/40.,0.,1.));vec3 r=dt(cy(mix(h,cc,a)));',
+      ' vec3 mu=m1/5.,sg=sqrt(max(m2/5.-mu*mu,0.))*uG,lo=max(mn,mu-sg),hi=min(mx,mu+sg);vec4 H4=hist(hu);vec3 h=clamp(yc(tn(H4.rgb)),min(lo,cc),max(hi,cc));',
+      ' if(fi>0.){vec4 A9=uM*vec4(n*uPr.xy,-1.,0.),q0=A9+iz*uM[3],q1=A9+H4.a*uM[3];fi*=(1.-smoothstep(.4,1.5,length((q1.xy/max(q1.w,1e-4)-q0.xy/max(q0.w,1e-4))*.5/uPx)))*(1.-smoothstep(.0125,.05,max(iz,H4.a)));}', /* L'HISTOIRE SÛRE (plus haut) : l'écart, en pixels, entre le déplacement à la profondeur d'ici et à celle d'avant */
+      ' float a=mix(uA,min(uA*2.2,.5),clamp(length(v/uPx)/40.,0.,1.));a=mix(a,uA*.5,fi);vec3 r=dt(cy(mix(h,cc,a)));',
       ' gl_FragColor=vec4(r.r>=0.&&r.g>=0.&&r.b>=0.?r:c0,iz);}'].join('\n')});
   const pass=L.pass=new THREE.Pass();pass.needsSwap=false;pass.enabled=false;pass.material=mat;pass.fsQuad=new THREE.FullScreenQuad(mat);
   const cible=function(w,h){const t=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false});t.texture.generateMipmaps=false;return t;};
