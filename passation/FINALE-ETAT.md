@@ -44,3 +44,10 @@ Banc : `node outils/banc-clignote/labo.cjs` (mode d'emploi en tête ; `--chauffe
 - Téléphone en course contre la version du Mac (nuages, canyon, jade) : les seules différences sont les corrections de l'éclair noir et des satellites filtrés, que la session des cartes a réservées à l'ordinateur (`ea8d3df5d`, à fusionner). À refaire sur l'ensemble final.
 - Échéance avancée par Sacha : tout réuni avant 5 h ; sessions attendues à 4 h 30 avec un commit « PRÊT À FUSIONNER ».
 - Outils dans le dossier temporaire de la session : `fusion.sh <branche>`, `js/cadence.cjs <dossier>` (conflit prévu avec la détection), `js/telc.cjs` (téléphone en course, avant = `zz-mac.html` à recréer depuis `origin/session-12h`), `attend.sh`.
+
+## Clôture (25/12/2026, 4 h 30) — remplace les points ouverts plus haut
+- Les quatre branches sont réunies (`01e5b86ec` chargement, `43630aadc` détection, `40cd2a0e9` canyon, `d214d98c4` cartes) ; `origin/session-12h` (v1811) et `origin/main` n'ont rien de plus. Version montée : `cashcar-v1812`. Rien n'est poussé.
+- Téléphone « à trancher » : réglé. En course sur sept cartes, 151 programmes contre 154 dans la version du Mac ; les écarts sont des protections contre les pixels noirs, un nom changé et du texte inactif. Le halo est celui du Mac.
+- Contrôles sur l'ensemble : assembleur (395 morceaux), `garde-allege.sh`, `outils/noms-orphelins.cjs` (aucun nom nouveau), `vercel-build.sh` code 0, dix courses (régime automatique et `?poste=max`) sans erreur graphique.
+- Éclairs recousus : 130 coudes relevés, écart 0 (`?sans=eclcoude` = avant ; la mesure « avant » a échoué, le banc n'a pas trouvé d'éclair).
+- Rapport pour Sacha : `passation/FINALE-RAPPORT.md`.
