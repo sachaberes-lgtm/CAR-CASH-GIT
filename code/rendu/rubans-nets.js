@@ -16,9 +16,13 @@
 function rnProfil(){ /* (fonction hissée : triptyque-bloom.js la lit au chargement, avant ce morceau) */
   const q=location.search;if(/[?&]rubans=0\b/.test(q))return false;if(/[?&]rubans=1\b/.test(q))return !!ALLEGE; /* (2026-11-14, intégration) le forçage du banc : téléphone ou `?tel=1` seulement, l'ordinateur n'en voit rien */
   try{return typeof PRF!=='undefined'&&!!PRF&&!!PRF.on;}catch(e){return false;}}
-const RNET=(function(){const q=location.search,p=rnProfil(),s=function(n){return new RegExp('[?&]sans=[^&]*\\b'+n+'\\b').test(q);};
+/* ===== LES RUBANS NETS SUR L'ORDINATEUR (25/12/2026, Sacha : « magnifique, tous les graphismes peaufinés ») ===== l'ordinateur gardait la traînée d'avant : un cœur sans bord, un fil qui grésille au
+   loin, et en vol deux barres qui passent devant la caisse. Il prend le profil (A), le plancher (B) et le vol (E, F) : de la géométrie et une texture de 256 × 2, aucun programme, aucune lecture de plus.
+   Le masque du flou (C) et la loupe (D) restent au téléphone. `?sans=rubansordi` = avant ; `?rubans=0` aussi. */
+const RN_ORDI=!TEL_NATIF&&!/[?&](tel|mobile)=1\b/.test(location.search)&&!/[?&]rubans=0\b/.test(location.search)&&!/[?&]sans=([^&]*,)?rubansordi(,|&|$)/.test(location.search);
+const RNET=(function(){const q=location.search,pT=rnProfil(),p=pT||RN_ORDI,s=function(n){return new RegExp('[?&]sans=[^&]*\\b'+n+'\\b').test(q);};
   let mq=false;try{mq=!!(typeof NET_NITRO2!=='undefined'&&NET_NITRO2&&ACESShader._netNitro2);}catch(e){}
-  return {p:p,net:p&&!s('rubannet'),larg:p&&!s('rubanlarg'),masque:mq,long:p&&!s('loupelong'),kC:1.15,op:20,minTx:4.4,bordT:1.5,P:[.2,.36,.9,.22,5,.08,.2,.1,.5],
+  return {p:p,net:p&&!s('rubannet'),larg:p&&!s('rubanlarg'),masque:mq,long:pT&&!s('loupelong'),kC:1.15,op:20,minTx:4.4,bordT:1.5,P:[.2,.36,.9,.22,5,.08,.2,.1,.5],
     tex:null,garde:false,v9:new THREE.Vector2(),st:{rangees:0,elargies:0,bandeMin:1e9,txAng:0}};})();
 /* ===== LES RUBANS EN VOL (2026-11-14 soir, Sacha, build 115 sur son 13 Pro : « retravaille encore les shaders, je trouve qu'en mode AIR TIME les traînées rouges qui partent
    des feux arrière sont mal gérées ») — VU AU BANC (outils/banc-qualite-vol/vol.cjs, image par image, passation/qualite/vol.md) :
