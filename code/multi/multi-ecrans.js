@@ -130,7 +130,7 @@ MULTI.choix=null;
       const vi=E.voitureDe(c); let a=false; try{ a=vi>=0&&carOwned(vi); }catch(e){}
       el('muFiche').innerHTML=(vi>=0?'<span class="muRecPh">'+E.phHtml(vi,E.couleurCar(vi))+'</span>':'')+'<span class="muRecTx">'+
         (vi>=0?'<span class="muRecN">'+E.nomV(vi)+'</span><span class="muRecE'+(a?' muOk':'')+'">'+(a?'DEJA DANS TON GARAGE':'A GAGNER EN CLASSE '+c)+'</span>':'<span class="muRecN">CLASSE '+c+'</span>')+
-        '<span class="muRecP"><span class="muFi"><small>1ER PRIX</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
+        '<span class="muRecP"><span class="muFi"><small>1ER PRIX</small><b class="muFiOr">€ '+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+'</b></span>'+
         '<span class="muFi"><small>COURSE</small><b>'+mn+' MIN'+(sc?' '+sc:'')+'</b><i>MAX</i></span></span></span>';
       if(vi>=0)E.phDemande(vi);
     }catch(e){ el('muFiche').innerHTML=''; }
@@ -153,7 +153,7 @@ MULTI.choix=null;
          le vide et rend le blason du dessous, sobrement ; « BOUCLIER » quand il a évité la descente ; la prime en or. En S : les points seuls.
      window.dbgJauge({c0:0,p0:60,c:0,p:82,d:22,saut:0,prime:20000}) la joue sans courir. */
   const P_MONTEE=function(){ try{ return PILOTE.MONTEE||100; }catch(e){ return 100; } },P_ZONE=function(){ try{ return PILOTE.ZONE||75; }catch(e){ return 75; } };
-  const euros=function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' ')+' €'; };
+  const euros=function(n){ return '€ '+String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») ; l'anglais (€1,500) se fait dans multi-langue.js, qui lit CETTE forme */
   E.jaugePose=function(H,o){
     if(!H.firstChild)H.innerHTML='<span class="muJgG"></span><div class="muJgM"><div class="muJgH"><b class="muJgP"></b><span class="muJgD"></span></div>'+
       '<div class="muJgR"><i class="muJgF"></i><i class="muJgV"></i><i class="muJgZ"></i><i class="muJgC"></i></div><span class="muJgI"></span></div><span class="muJgDr"></span>';
@@ -165,7 +165,7 @@ MULTI.choix=null;
     const V=s('muJgV'); V.style.left=pc(a)+'%'; V.style.width=(pc(b)-pc(a))+'%'; V.className='muJgV'+(v>v0?' muPlus':v<v0?' muMoins':'');
     s('muJgC').style.left=pc(v)+'%';
     texte(s('muJgP'),S?Math.round(v)+' PTS':Math.round(v)+' / '+M);
-    const D=s('muJgD'),d=Math.round(o.d||0); texte(D,d?((d>0?'+':'−')+Math.abs(d)):''); D.className='muJgD'+(d>0?' muPlus':d<0?' muMoins':'');
+    const D=s('muJgD'); let d=Math.round(o.d||0); if(d<0&&v<=0&&v0<=0)d=0; /* (25/12/2026) déjà à 0 point : rien n'est perdu, « −2 » était faux */ texte(D,d?((d>0?'+':'−')+Math.abs(d)):''); D.className='muJgD'+(d>0?' muPlus':d<0?' muMoins':'');
     const I=s('muJgI'); if(I._h!==(o.info||'')){ I._h=o.info||''; I.innerHTML=I._h; }
   };
   const bouclierHtml=function(n,t){ return '<span class="muJgB">'+pix('bouclier','#7fe3ff',2)+(t||('× '+n))+'</span>'; };
@@ -1032,6 +1032,19 @@ MULTI.choix=null;
     if(E.ouvert==='muRecherche'||E.ouvert==='muCharge'){ clearInterval(E.minuterie); E.classee=false; MULTI.quitter(); E.montre('muEntree'); }
     texte(E.errZone(),t);
   };
+  /* (24/12/2026, serveur coupé au banc) AU TÉLÉPHONE LE MESSAGE NE SE VOYAIT PAS : `#msg` y est masqué (l'écran nu, css/socle-2-menu.css) et le fil du bas se tait. Les sept rivaux, la bombe et la place
+     disparaissaient d'un coup, sans un mot. Une plaque du Survivant le dit 4,5 s, en haut au centre ; elle part d'elle-même si la partie finit. `?sans=ditsolo` = avant.
+     ⚠ Son nom est `muSoloDit` : `muSolo` est le bouton SOLO du choix de mode (page/ecrans-multi.html), la 1re version écrivait dedans et l'effaçait */
+  E.DIT_SOLO=!/[?&]sans=[^&]*ditsolo/.test(location.search);
+  E.ditSolo=function(){
+    try{ if(!E.DIT_SOLO||!document.body.classList.contains('touch'))return false;
+      let d=document.getElementById('muSoloDit'); if(!d){ d=document.createElement('div'); d.id='muSoloDit'; d.setAttribute('role','status');
+        d.style.cssText='position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:max-content;max-width:86vw;padding:8px 13px;background:rgba(12,9,25,.8);box-shadow:inset 3px 0 0 #ff4a64;color:#ffd0d6;font:10px/1.6 var(--pix,ui-monospace,monospace);text-align:center;pointer-events:none'; document.body.appendChild(d); }
+      d.textContent=MT('CONNEXION PERDUE · TU CONTINUES EN SOLO'); d.style.display='block'; const fin=Date.now()+4500; clearInterval(E.soloT);
+      E.soloT=setInterval(function(){ if(Date.now()<fin&&started&&!gameOver&&!MULTI.on)return; clearInterval(E.soloT); d.style.display='none'; },200);
+      return true;
+    }catch(e){ return false; }
+  };
   MULTI.sur.perdu=function(c){
     /* (24/12/2026, grande optimisation) LE RÉSULTAT RESTE À L'ÉCRAN : la course est finie et jugée, la salle peut se fermer ; REJOUER cherche une nouvelle partie */
     if(E.finVue&&!MULTI.on&&!(started&&!gameOver)&&(E.attendFin||E.ouvert==='muFin'||(MULTI.PODIUM&&MULTI.PODIUM.on))){ clearInterval(E.minuterie); E.attente=false; E.salle=null; if(E.ouvert==='muFin')E.boutonRejouer(); return; }
@@ -1045,7 +1058,7 @@ MULTI.choix=null;
        et le gaz automatique du Survivant reste jusqu'à la fin de CETTE partie (rendu par resetGame / endGame : MULTI.gazRend). */
     if(started&&!gameOver){
       E.montre(null);
-      try{ showMsg('CONNEXION PERDUE — TU CONTINUES EN SOLO'); }catch(e){}
+      if(!E.ditSolo())try{ showMsg('CONNEXION PERDUE — TU CONTINUES EN SOLO'); }catch(e){}
       if(!AUTO_GAS&&MULTI._gazFin==null){ MULTI._gazFin=AUTO_GAS; AUTO_GAS=true; }
       return;
     }
@@ -1184,7 +1197,7 @@ MULTI.choix=null;
     muMenu:function(){ E.sortir(); },
     muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); },
     muAbandNon:function(){ E.montre(null); },
-    muAbandOui:function(){ E.montre(null); /* (12/12) abandonner = une vraie mort : la caisse explose, le serveur l'apprend (cause « abandon »), puis ÉLIMINÉ et le spectateur comme pour toute mort. MULTI.solder() fermait la partie sans rien dire au serveur et ouvrait la machine de fin du solo. */ try{ if(MULTI.on&&started&&!gameOver&&mode!=='boom'){ paused=false; explode('abandon'); } }catch(e){ MULTI.solder(); } },
+    muAbandOui:function(){ E.montre(null); /* (12/12) abandonner = une vraie mort : la caisse explose, le serveur l'apprend (cause « abandon »), puis ÉLIMINÉ et le spectateur comme pour toute mort. MULTI.solder() fermait la partie sans rien dire au serveur et ouvrait la machine de fin du solo. */ try{ if(MULTI.on&&started&&!gameOver&&mode!=='boom'){ paused=false; if(!/[?&]sans=[^&]*abandonnet/.test(location.search)){ MULTI._chanceMu=true; CHANCE.inv=0; } /* (24/12/2026) en vol avant la 1re explosion, la seconde chance de la 1re minute (ou son bouclier d'une seconde) prenait l'abandon pour une chute et rattrapait la caisse : on roulait toujours */ explode('abandon'); } }catch(e){ MULTI.solder(); } },
     muSpectG:function(){ E.spectPas(-1); },
     muSpectD:function(){ E.spectPas(1); },
     muSpectQuit:function(){ E.spectStop(); E.sortir(); },

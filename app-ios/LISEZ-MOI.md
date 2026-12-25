@@ -6,7 +6,7 @@ qui affiche le jeu dans une vue web, sans navigateur autour). Le jeu n'est **pas
 
 | Quoi | Où |
 |---|---|
-| Identifiant de l'app | `com.sachaberes.carcash` · nom sous l'icône : **CASH CAR** · version **1.1.0 (134)** (la pub AdMob, 24/11) · équipe Apple `M532TDYCH2` |
+| Identifiant de l'app | `com.sachaberes.carcash` · nom sous l'icône : **CASH CAR** · version **1.1.0 (151)** (la 150 a été refusée par Apple le 21/12 : jeu d'argent simulé, codes) · équipe Apple `M532TDYCH2` |
 | Le jeu embarqué (généré, ne pas éditer) | `www/` |
 | La colle native (chargée en premier, inerte hors de l'app) | `natif/natif.js` |
 | Le projet Xcode | `ios/App/App.xcodeproj` (Swift Package Manager, pas de CocoaPods) |
@@ -15,6 +15,15 @@ qui affiche le jeu dans une vue web, sans navigateur autour). Le jeu n'est **pas
 | Le manifeste de confidentialité exigé par Apple | `ios/App/App/PrivacyInfo.xcprivacy` |
 | Les images sources de l'icône et de l'écran de lancement | `ressources/` (→ `assets/` → `Assets.xcassets`) |
 | **iOS minimum** | **16.4** (depuis le 2026-11-05, jury IOS-10) |
+
+## Avant de renvoyer l'app à Apple (2026-12-24)
+
+- **L'app n'est plus « 100 % hors ligne ni sans pub »** (les passages plus bas datent d'avant) : pubs de Google AdMob, mode en ligne SURVIVANT (une seule adresse, `MULTI.ADRESSE`), achats, mises à jour en direct.
+- **Ce que `preparer-www.js` garantit** : il s'arrête si un mot du refus revient (entrer un code, code cadeau, machine à sous, casino, jackpot, enseignes de cartes…), si une œuvre ou une marque
+  d'autrui se lit, ou si une adresse réseau inattendue (http, https, ws, wss) est livrée. ⚠ `vercel-build.sh` lance la même fabrication : un de ces mots arrête aussi la publication du SITE (`GARDE_APP=0` en urgence).
+- **Preuves** (Node seul, rien d'envoyé) : `node app-ios/outils/temoin-test.cjs` (la version saine passe, chaque mot interdit arrête ; 5 min) · `node app-ios/outils/maj-garde-test.cjs` (jamais une
+  publication plus ancienne) · `node app-ios/outils/achats-test.cjs` · `node app-ios/fiche/verifier-fiche.js`.
+- **Dans l'app seulement** : ni bouteilles ni cigares au menu (`CC_VINS=1` les rend, avec une note 13+), cinq peintures renommées, pubs limitées à « ParentalGuidance » (`admob.json`, `agePub`).
 
 ## Ce qui a changé le 2026-11-05 (audit du jury, branche `jury/opus`) — à vérifier le jour Mac
 

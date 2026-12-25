@@ -291,6 +291,9 @@ html body.touch #airPie{width:78px!important;height:78px!important;filter:none;i
   html .modIn{max-width:520px;padding:20px 22px 18px;gap:10px}
   html .modB{flex-direction:row-reverse;gap:16px;margin-top:6px}
   html .modB .pbtn{flex:1}
+  /* (25/12/2026, VU : « pourquoi signaler ce pilote ? ») quatre boutons sur une ligne débordaient, ANNULER sortait rogné à gauche : deux par deux */
+  html .modB{flex-wrap:wrap}
+  html .modB>.pbtn:first-child:nth-last-child(n+4),html .modB>.pbtn:first-child:nth-last-child(n+4)~.pbtn{flex:1 1 40%}
 }
 /* (2026-09-30, Léo : « la voiture est toujours pas cadrée ») LE GARAGE EN COLONNE vaut aussi pour l'écran d'ORDI pas très haut (large, ≤ 820 px) :
    à 1000 × 570 les commandes empilées en bas mangeaient la moitié de l'écran et la fiche le haut — la caisse, coincée entre les deux, passait

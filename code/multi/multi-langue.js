@@ -22,6 +22,7 @@ const MU_EN={
  'Cette salle n\'existe pas.':'This room does not exist.','Cette salle est pleine.':'This room is full.','La course est déjà partie : attends la suivante.':'The race has already started: wait for the next one.',
  'Ta version du jeu est trop ancienne : recharge la page.':'Your game is out of date: please update it.','Il faut au moins 2 voitures.':'At least 2 cars are needed.','Seul l\'hôte peut faire ça.':'Only the host can do that.',
  'Le serveur est plein. Réessaie dans un instant.':'The server is full. Try again in a moment.','Termine l\'auto-école avant de jouer en ligne.':'Finish driving school before playing online.','Tu es déjà dans une salle.':'You are already in a room.',
+ 'Ce pseudo n\'est pas autorisé. Choisis-en un autre.':'This name is not allowed. Please choose another one.','Tu as été exclu du mode en ligne pour 24 h après plusieurs signalements.':'You are banned from online play for 24 hours after several reports.',
  'Le serveur ne répond pas. Réessaie dans un instant.':'The server is not responding. Try again in a moment.','Pas de connexion internet. Vérifie ton réseau et réessaie.':'No internet connection. Check your network and try again.',
  'Tu es parti trop longtemps : ta place est perdue.':'You were away too long: your spot is gone.','Le serveur ne répond plus.':'The server stopped responding.','Connexion perdue, on te reconnecte...':'Connection lost, reconnecting...',
  /* la recherche */
@@ -31,11 +32,11 @@ const MU_EN={
  'CONSTRUCTION DE LA PISTE...':'BUILDING THE TRACK...','EN ATTENTE DES AUTRES...':'WAITING FOR THE OTHERS...','EN ATTENTE DES AUTRES…':'WAITING FOR THE OTHERS…','DEPART DANS':'STARTING IN',
  /* le départ */
  'LE DERNIER EN VIE GAGNE':'LAST ONE ALIVE WINS','DEPART PARFAIT !':'PERFECT START!','BON DEPART':'GOOD START','FAUX DEPART':'FALSE START','LACHEE TROP TOT':'RELEASED TOO SOON','DEPART NORMAL':'NORMAL START',
- 'TIENS LA NITRO JUSQU\'AU VERT':'HOLD NITRO UNTIL GREEN','NITRO TENUE DES LE 3e FEU = ELAN':'HOLD NITRO FROM THE 3rd LIGHT = BOOST','NITRO BLOQUEE':'NITRO LOCKED','x2 FIGURE':'x2 TRICK','ESPACE':'SPACE','PLUS ASSEZ DE NITRO':'NOT ENOUGH NITRO',
+ 'TIENS LA NITRO JUSQU\'AU VERT':'HOLD NITRO UNTIL GREEN','NITRO TENUE DES LE 3e FEU = ELAN':'HOLD NITRO AT 3rd LIGHT = BOOST','NITRO BLOQUEE':'NITRO LOCKED','x2 FIGURE':'x2 TRICK','ESPACE':'SPACE','PLUS ASSEZ DE NITRO':'NOT ENOUGH NITRO',
  'TOUPIE':'SPIN','TONNEAU':'BARREL ROLL','SALTO':'FLIP',
  /* la course */
  'TU ES DERNIER !':'YOU ARE LAST!','TU N\'ES PLUS DERNIER !':'NOT LAST ANYMORE!','NITRO DE SURVIE !':'SURVIVAL NITRO!','DUEL FINAL':'FINAL DUEL','SECONDE CHANCE !':'SECOND CHANCE!',
- 'CONNEXION PERDUE · ON TE RECONNECTE':'CONNECTION LOST · RECONNECTING','CONNEXION RETABLIE':'CONNECTION RESTORED','CONNEXION PERDUE':'CONNECTION LOST','ELIMINE':'WRECKED','LE COUPERET T\'A EU':'THE CUT GOT YOU','DANS LE VIDE':'INTO THE VOID','ABANDON':'GAVE UP',
+ 'CONNEXION PERDUE · ON TE RECONNECTE':'CONNECTION LOST · RECONNECTING','CONNEXION RETABLIE':'CONNECTION RESTORED','CONNEXION PERDUE · TU CONTINUES EN SOLO':'CONNECTION LOST · YOU CARRY ON SOLO','CONNEXION PERDUE':'CONNECTION LOST','ELIMINE':'WRECKED','LE COUPERET T\'A EU':'THE CUT GOT YOU','DANS LE VIDE':'INTO THE VOID','ABANDON':'GAVE UP',
  'SPECTATEUR':'SPECTATOR','TU REGARDES':'YOU ARE WATCHING','LA COURSE CONTINUE':'THE RACE GOES ON','TA PLACE :':'YOUR PLACE:','ABANDONNER ?':'GIVE UP?','ABANDONNER':'GIVE UP','ECHAP = CONTINUER':'ESC = CONTINUE',
  'Ta voiture roule toute seule pendant que tu choisis. Si tu abandonnes, tu es éliminé tout de suite.':'Your car drives itself while you choose. If you give up, you are knocked out right away.',
  /* la fin */
@@ -55,12 +56,12 @@ const MU_EN={
 const MU_ORD=function(n){n|=0;const d=n%100;return n+(d>10&&d<14?'th':n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th');};
 const MU_EUR=function(n){return '€'+String(n).replace(/\s/g,',');};
 const MU_RX=[
- [/^([+−-]?)(\d[\d ]*) €$/,(m,s,n)=>s+MU_EUR(n)],
+ [/^([+−-]?)€ ?(\d[\d ]*)$/,(m,s,n)=>s+MU_EUR(n)],
  [/^(\d+)(?:er|e)$/i,(m,n)=>MU_ORD(n)],
  [/^(\d)E ([^ ].*)$/,(m,n,a)=>MU_ORD(n).toUpperCase()+' '+a], /* le bas du podium : « 4E LILOU_77 » */
  [/^CLASSE ([A-S])$/,'CLASS $1'],[/^CLASSE ([A-S]) !$/,'CLASS $1!'],[/^A GAGNER EN CLASSE ([A-S])$/,'WIN IT IN CLASS $1'],
  [/^(\d[\d ]*) EN LIGNE$/,(m,n)=>n.replace(/ /g,',')+' ONLINE'],[/^(\d[\d ]*) PILOTES EN LIGNE$/,(m,n)=>n.replace(/ /g,',')+' DRIVERS ONLINE'],[/^(\d+) PILOTES$/,'$1 DRIVERS'],
- [/^DEFIS DU JOUR · (\d[\d ]*) € CHACUN$/,(m,n)=>'DAILY GOALS · '+MU_EUR(n)+' EACH'],
+ [/^DEFIS DU JOUR · € ?(\d[\d ]*) CHACUN$/,(m,n)=>'DAILY GOALS · '+MU_EUR(n)+' EACH'],
  [/^TOP (\d) : TU GAGNES DES POINTS$/,'TOP $1: YOU EARN POINTS'],[/^MATCH DE MONTEE : CLASSE ([A-S]) · SA PRIME SI TU FINIS SUR LE PODIUM$/,'PROMOTION RACE: CLASS $1 · ITS PRIZE IF YOU MAKE THE PODIUM'],
  [/^MATCH DE MONTEE · CLASSE ([A-S])$/,'PROMOTION RACE · CLASS $1'],[/^CLASSE ([A-S]) · TOUT LE MONDE EST LA$/,'CLASS $1 · EVERYONE IS HERE'],[/^CLASSE ([A-S]) · PARTIE CLASSEE$/,'CLASS $1 · RANKED RACE'],
  [/^COURSES?$/,m=>m==='COURSES'?'RACES':'RACE'],[/^VICTOIRES?$/,m=>m==='VICTOIRES'?'WINS':'WIN'],[/^PODIUMS?$/,m=>m],
@@ -71,6 +72,7 @@ const MU_RX=[
  [/^\/ (\d+) EN VIE$/,'/ $1 ALIVE'],[/^(\d+) \/ (\d+) EN VIE$/,'$1 / $2 ALIVE'],[/^EN VIE : (\d+) \/ (\d+)$/,'ALIVE: $1 / $2'],[/^SUR (\d+)$/,'OF $1'],
  [/^SORTI PAR (.+)$/,'KNOCKED OUT BY $1'],[/^(.+) SORTI PAR TOI$/,'YOU KNOCKED OUT $1'],[/^(.+) EXPLOSE$/,'$1 EXPLODES'],[/^(.+) RELANCE\.\.\.$/,'$1 RESTARTS...'],
  [/^La course continue : (\d+) en vie\.$/,'The race goes on: $1 alive.'],[/^Éliminé : (.+)\.$/,(m,c)=>'Knocked out: '+(MU_EN[sansAcc(c).toUpperCase()]||c).toLowerCase()+'.'],[/^Erreur : (.+)$/,'Error: $1'],
+ [/^Course quittée en cours : comptée (\d+)(?:er|e) \(([+−]\d+) pts\)\.$/,(m,n,d)=>'Race left early: counted as '+MU_ORD(n)+' ('+d+' pts).'],[/^SURVIVANT : course quittée en route, ([+−-]?\d+) pts de pilote$/,'SURVIVOR: race left early, $1 driver pts'],
  [/^PRIME DE LA CLASSE ([A-S])$/,'CLASS $1 PRIZE'],[/^PRIME DU (\d)E$/,(m,n)=>MU_ORD(n).toUpperCase()+' PLACE PRIZE'],[/^(\d+) PODIUMS D'AFFILEE : \+(\d+) PTS$/,'$1 PODIUMS IN A ROW: +$2 PTS'],
  [/^DEFI REUSSI : (.+)$/,(m,t)=>'GOAL DONE: '+(MU_EN[t]||t)],[/^(.+) EST TROP LOIN DEVANT$/,'$1 IS TOO FAR AHEAD'],[/^(.+) EST HORS DE VUE$/,'$1 IS OUT OF SIGHT'],[/^(.+) · (\d+)(?:er|e)$/,(m,a,n)=>a+' · '+MU_ORD(n)],
  [/^(\d+) DEPARTS PARFAITS !$/,'$1 PERFECT STARTS!'],[/^TOI · PLACE (\d+)$/,'YOU · SPOT $1'],[/^(.*) · PLACE (\d+)( · BOT)?$/,'$1 · SPOT $2$3'],

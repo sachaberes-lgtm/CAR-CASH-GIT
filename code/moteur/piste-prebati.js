@@ -93,8 +93,15 @@ function pisteMaigre(att,c,lz,pas9){ // la tranche lointaine : mêmes attributs,
    10 appels. Quand iOS dit SERIOUS ou CRITICAL (`gpuChaud()`), une tranche dont le point le plus proche est à plus de PISTE_MOY_D de profondeur prend sa tranche moyenne (une rangée sur PISTE_MOY,
    comme le bitume) : à 400 m une rangée de 4 m fait moins d'un pixel en profondeur ; la flèche d'un virage serré déplace le trait de quelques centimètres. Rien au frais, rien sur l'ordinateur ;
    la tranche maigre au-delà du brouillard reste comme avant (absente au palier 2). `?sans=railchaud` = comme avant. */
-window.dbgGpuChaud=function(o){o=o||{};if(o.rail!=null)RAIL_CHAUD=!!o.rail;if(o.nu!=null)NU_CHAUD=!!o.nu;if(o.force!=null)GPU_CHAUD_F=o.force; /* (banc) les allègements à chaud allumés/éteints ; force : true/false = l'état chaud imposé, null = le capteur */
-  return {chaud:gpuChaud(),rail:RAIL_CHAUD,nu:NU_CHAUD,force:GPU_CHAUD_F};};
+/* ===== LES RAILS AU LOIN, EN PERMANENCE (24/12/2026, session fluidité : « à image égale, donc moins de chauffe ») ===== la tranche moyenne des rails et de leur nappe est bâtie de toute
+   façon (`moChaud`, moteur/depart-avance.js) mais n'était dessinée qu'à SERIOUS : c'est quand le téléphone est encore froid qu'il faut l'empêcher de chauffer. Même règle que le
+   bitume, même distance (PISTE_MOY_D), même fenêtre par l'abscisse là où la route se replie : rails et bitume d'une tranche ont désormais les mêmes points, froid ou chaud.
+   COMPTÉ (outils/banc-fluidite/ab.cjs, 13 Pro simulé, même image avant / après, médiane de trois) : nuages et Jade −28 800 triangles, canyon, ville, grotte,
+   volcan et Paris −14 400 ; image identique (0 à 2 niveaux, le témoin en fait autant ; canyon : 0,004 % des pixels, 4 niveaux au plus). SAUF L'ORBITE (pisteOrbOn) : sur son ruban torsadé le rail moyen coupait
+   les virages et laissait deux petites taches (1 426 pixels au-delà de 8 niveaux) — là, seulement à chaud, comme avant. Téléphone seulement ; `?sans=railloin` = seulement à chaud, comme avant ; `dbgGpuChaud({loin:0|1})` en direct. */
+let RAIL_LOIN=ALLEGE&&!/[?&]sans=[^&]*\brailloin\b/.test(location.search);
+window.dbgGpuChaud=function(o){o=o||{};if(o.rail!=null)RAIL_CHAUD=!!o.rail;if(o.loin!=null)RAIL_LOIN=!!o.loin&&ALLEGE;if(o.nu!=null)NU_CHAUD=!!o.nu;if(o.force!=null)GPU_CHAUD_F=o.force; /* (banc) les allègements à chaud allumés/éteints ; force : true/false = l'état chaud imposé, null = le capteur */
+  return {chaud:gpuChaud(),rail:RAIL_CHAUD,loin:RAIL_LOIN,nu:NU_CHAUD,force:GPU_CHAUD_F};};
 let GPU_CHAUD_F=null;
 function gpuChaud(){if(GPU_CHAUD_F!=null)return !!GPU_CHAUD_F;try{return TEL_NATIF&&MOB_S.capteur&&MOB_S.thermo>=2;}catch(e){return false;}} /* l'état thermique d'iOS (capteur) : serious ou critical — comme cyDetPose (canyon-relief.js) */
 let RAIL_CHAUD=ALLEGE&&!/[?&]sans=[^&]*\brailchaud\b/.test(location.search);
@@ -145,7 +152,7 @@ window.dbgHorizon=function(on,d){if(on!=null)HZ.on=!!on&&ALLEGE;if(d)HZ.d=+d;ret
 function pisteLoin(cam){ // chaque tranche : entière de près, moyenne au-delà de PISTE_MOY_D (téléphone), maigre (ou absente) quand elle est TOUTE au-delà du brouillard
   if(!PISTE_LOD.length)return;
   if(PISTE_TEMOIN||PISTE_SANSLOIN){for(const E of PISTE_LOD){E.loin=false;E.et=0;E.hi.visible=true;if(E.lo)E.lo.visible=false;if(E.mo)E.mo.visible=false;}return;}
-  const f=scene.fog,far=f&&f.isFog?f.far:Infinity,e=cam.matrixWorld.elements,ch9=RAIL_CHAUD&&gpuChaud();
+  const f=scene.fog,far=f&&f.isFog?f.far:Infinity,e=cam.matrixWorld.elements,ch9=RAIL_CHAUD&&((RAIL_LOIN&&!pisteOrbOn())||gpuChaud());
   const il=1/Math.hypot(e[8],e[9],e[10]),fx=-e[8]*il,fy=-e[9]*il,fz=-e[10]*il,px=e[12],py=e[13],pz=e[14];
   const orb9=ORB_LODS.on&&pisteOrbOn();if(orb9){ORB_LODS.vu.clear();while(ORB_LODS.pris.length)ORB_LODS.lib.push(ORB_LODS.pris.pop());}
   const hz9=HZ.on||(HZ.chaud&&gpuChaud());HZ.n=0;
@@ -393,7 +400,7 @@ function prebDecor(W,nom){ // (buildTrack) le décor bâti d'avance entre en sc�
 function* prebJob(sd,W){yield* pisteRoute(sd,W);if(PARK.on)return;
   if(W.piste==='jade')yield* prebJade(sd,W);
   else if(W.piste==='banquise')yield* prebDecorG(W,'banquise',BANQ,function(){return buildBanqG(sd);});
-  else if(W.piste==='grotte')yield* prebDecorG(W,'grotte',GROTTE,function(){return buildGrotteG(sd);}); // (2026-10-18) LES PROFONDEURS
+  else if(W.piste==='grotte'){yield* grtTailleG();yield* prebDecorG(W,'grotte',GROTTE,function(){return buildGrotteG(sd);});} // (2026-10-18) LES PROFONDEURS
   else if(W.piste==='canyon')yield* cyBatitG(sd,W); // (2026-10-23) LE CANYON D'AVANCE : son monde part au travailleur pendant l'approche (voir cyAvPart)
   else if(W.piste==='dunes'){W.dunes=prebDunes(sd,W);const a=W.dunes;if(a){yield;const K9=DN_AV_MON?Object.keys(DN_MOD):[];let k9=0;
     while(!a.R){if(jfDirect()||!DN.w)break;while(k9<K9.length&&performance.now()<JF.lim)dnMod(K9[k9++]);yield k9>=K9.length?'attente':undefined;} /* (2026-11-13) plus rien à faire ici : 'attente' (la tranche rend la main, voir prebDecorG) */ /* (2026-11-01) en attendant le travailleur : les modèles des monuments, un par un */
@@ -508,13 +515,13 @@ function prebAttendTravailleur(){try{return !!(GRW.cur&&!GRW.cur.fini&&!GRW.cur.
 function prebRetient(tok,suite,vol){ /* le passage du portail : le travail d'avance n'est pas fini → il se poursuit par tranches DERRIÈRE LE VOILE (la caisse est tenue, PORTV.att), puis `suite` fait le passage */
   if(!PREBFIN||!PREB.W||PREB.fait||PREB.dep||PREB.echecs>=3)return false;
   if(GV_PORT){const zn9=Math.max(0,(runStats.zones|0)-(LVL.tutoZ|0));if(SF.tirage[zn9]!==PREB.t||PREB.z!==(runStats.zones|0))return false;} /* (2026-11-12) on n'attend que le travail que CE portail va prendre — la règle de prebGraine (le portail a déjà compté sa zone) ; un tirage changé en route serait jeté au passage */
-  const t0=performance.now();PREB.tenu=(PREB.tenu|0)+1;let ser=false;const carte=PREB.carte;
+  const t0=performance.now();PREB.tenu=(PREB.tenu|0)+1;PVE.tient=tok;let ser=false;const carte=PREB.carte;
   const fin=function(){PREB.tenuMs=Math.round(performance.now()-t0);PVE.attT0=t0;PVE.attFin=performance.now(); /* (lot portv) la construction étalée qui suit compte son voile depuis t0 (une seule borne : voir pveMax) */if(ser){PORTV.ser=false;voileSerpent(false);PVE.serT=performance.now();} /* (lot portv) serT : la construction qui suit garde le serpent */
     if(GV_PORT&&TEL_NATIF&&PREB.tenuMs>300)try{window.__ccNote('portail','attente '+PREB.tenuMs+' ms sous le voile',(vol?'vol':'sol')+' · '+carte+(PREB.fait?'':' · pas fini'));}catch(e){}};
   const pas=function(){ if(PORTV.att!==tok){if(ser&&PORTV.ser){PORTV.ser=false;voileSerpent(false);}return;} /* un passage abandonné (mort, seconde chance…) */
     if(!PREB.W){fin();suite();return;}
     const dt9=performance.now()-t0;
-    if(GV_PORT&&!ser&&dt9>PREBF.serpent*1000){ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}}
+    if(GV_PORT&&!ser&&dt9>PREBF.serpent*1000){ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}}
     const tw9=performance.now();prebTravaille(tw9+(PORTV_ON?PVE.tr:ser?PREBF.voileGros:PREBF.voile)); /* (lot portv) sous le voile, des tranches de PVE.tr ms (22) comme la construction : aucune image de plus de ~30 ms au banc ×10 */const dw9=performance.now()-tw9;
     const max9=(GV_PORT&&prebAttendTravailleur()?PREBF.voileTrav:PREBF.voileMax)*1000;
     if(!PREB.W||PREB.fait||performance.now()-t0>max9){fin();suite();return;}
@@ -650,11 +657,11 @@ window.dbgPortv=function(r){if(r){PVM.trMx=0;PVM.trL.length=0;PVM.l.length=0;}re
    Le monde est le même : mêmes générateurs, mêmes tirages, dans le même ordre ; seule la place des pauses change. Un newTrack venu d'ailleurs pendant l'étalement
    (rejouer, banc) finit d'abord celui en cours d'un trait (pveFinit). Une attente qui dure montre le voile du serpent, comme l'attente du pré-bâti (prebRetient). */
 const PVE={ph:0,apres:[],g:null,tok:0,so:null,t0:0,tr:22,n:0,mx:0,act:0,ser:false,serT:0,prem:false,lib:[],libT:0,libN:0,dedans:false,ms:[],Q:null,i:0,chN:0,chMs:0,
-  ann:[],annJette:false,mort:false,v0:0,attT0:0,attFin:0,tz:0,sus:0,susMs:0,regles:[],
+  ann:[],annJette:false,mort:false,tient:0,v0:0,attT0:0,attFin:0,tz:0,sus:0,susMs:0,regles:[],
   chauffe:!/[?&]sans=[^&]*\bportvchauffe\b/.test(location.search)};
 function portvPorte(tok,so){PVE.pb=0;PVE.tok=tok;PVE.so=so;PVE.mort=false;PVE.ann.length=0;PVE.annJette=false;PVE.tz=0;PVE.g=newTrackG();PVE.ph=1;PVE.t0=performance.now();
   PVE.v0=(PVE.attFin&&PVE.t0-PVE.attFin<80)?PVE.attT0:PVE.t0; /* le voile est posé depuis l'attente du pré-bâti, s'il y en a eu une juste avant */PVE.n=0;PVE.mx=0;PVE.act=0;PVE.prem=true;PVE.chN=0;PVE.chMs=0;
-  PVE.ser=false;if(GV_PORT&&PVE.serT&&PVE.t0-PVE.serT<80){PVE.ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}} /* l'attente du pré-bâti avait le serpent : il reste (pas de clignement) */
+  PVE.ser=false;if(GV_PORT&&PVE.serT&&PVE.t0-PVE.serT<80){PVE.ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}} /* l'attente du pré-bâti avait le serpent : il reste (pas de clignement) */
 }
 function pvePas(lim){ /* une tranche de la construction jusqu'à l'échéance lim ; vrai : finie */
   const g=PVE.g;let r=null;const pr=PVE.prem;PVE.prem=false;const l0=JF.lim;PVE.dedans=true;
@@ -710,14 +717,21 @@ function pveSort(){const tok=PVE.tok,so=PVE.so;PVE.g=null;PVE.so=null;PVE.ph=0;P
      (PVE.mort) : la fin de newTrack0G pose la caisse au départ de la piste neuve (le monde reste cohérent pour l'écran de fin et la réanimation) mais ne touche plus à l'état de la
      partie — ni mode='drive', ni vitesse, ni sons de course, ni campDebut — et les annonces du niveau sont jetées ;
    · NOUVELLE COURSE (resetGame, REJOUER, RECOMMENCER) ou tout autre newTrack : celui en cours se finit d'abord d'un trait (pveFinit), ses annonces jetées, puis la piste neuve se bâtit (état propre). */
+/* (24/12/2026, session gameplay : « ni mort injuste ») L'ATTENTE DU PRÉ-BÂTI GÈLE LA BOUCLE COMME LA CONSTRUCTION. La caisse était « tenue » mais la partie courait encore derrière l'écran
+   couvert : au couloir du canyon la paroi la tuait, un double-tap la faisait décoller et tomber, et les pouvoirs, la nitro, la frénésie et le bouclier s'usaient (jusqu'à 25 s, 60 s à la
+   grotte). PVE.tient = le jeton du passage qui attend (prebRetient) : tant que c'est lui, l'image ne fait rien. La pause, la mort et la fin de partie gardent leur boucle, et
+   l'image à recopier (PCV.copie) est dessinée d'abord. `?sans=portgel` = comme avant. */
+const PORT_GEL=!/[?&]sans=[^&]*\bportgel\b/.test(location.search);
+/* (24/12/2026, demande de la session principale) PAS EN COURSE À PLUSIEURS : les rivaux et le serveur n'attendent pas, et les poses envoyées tomberaient de 15 à 10 par seconde (le filet de MULTI) — le Survivant garde l'attente d'avant */
+function pveTient(){return PORT_GEL&&!MULTI.on&&PORTV.att>0&&PVE.tient===PORTV.att&&!paused&&started&&!gameOver&&mode!=='boom'&&!PCV.copie;}
 function pveTick(now){ /* (loop) vrai : cette image est celle de la construction */
-  if(!PVE.ph)return false;
+  if(!PVE.ph)return pveTient();
   const t00=performance.now(),mort=!started||gameOver||mode==='boom';if(mort)PVE.mort=true;
   if(PVE.ph===4){if(mort||!(MULTI&&MULTI.PF&&MULTI.PF.attend()))pveSort();return true;} /* (2026-12-13, LE PORTAIL À TROIS FEUX du multi, multi/multi-portail.js) la construction est finie : la boucle reste gelée et la caisse tenue jusqu'aux 3 s communes à tous */
   if(!mort&&(paused||document.hidden)){if(!PVE.tz)PVE.tz=t00;return true;} /* suspendu */
   if(PVE.tz){const d9=t00-PVE.tz;PVE.tz=0;PVE.t0+=d9;PVE.v0+=d9;PVE.sus++;PVE.susMs+=d9;}
   const pr9=PVE.ph===1&&PVE.prem&&pvePrebReste(),t0=performance.now(),lim=t0+(pr9&&PVE.ser?PREBF.voileGros:PVE.tr); /* le reste du pré-bâti sous le serpent (rien ne se dessine) : des tranches de 45 ms, comme l'attente d'avant (prebRetient) */
-  if(GV_PORT&&!PVE.ser&&t0-PVE.t0>PREBF.serpent*1000){PVE.ser=true;PORTV.ser=true;try{voileSerpent(true);}catch(e){}}
+  if(GV_PORT&&!PVE.ser&&t0-PVE.t0>PREBF.serpent*1000){PVE.ser=true;PORTV.ser=true;try{portSerpent();}catch(e){}}
   let fini=false;
   if(pr9){prebTravaille(lim);PVE.pb=(PVE.pb||0)+1;} /* le pré-bâti pas fini (attente coupée, passage en vol…) : son reste en tranches ICI, jamais d'un trait dans prebGraine */
   else if(PVE.ph===1){if(pvePas(lim)){if(PVE.chauffe&&PORTV.att===PVE.tok){PVE.ph=2;pveChauffePrep();}else fini=true;}}

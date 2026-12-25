@@ -36,6 +36,12 @@ function jadeDecoTire(seed){
   D.nua=ch([.6,1,1.4]);li.push('nuages ×'+D.nua);
   {const b=ch([.6,1,1.5]),lo=ch([.25,.45,.7]);D.brume={n:b,bas:lo};li.push('brume ×'+b+' ('+Math.round(lo*100)+' % au ras de l\'eau)');}
   D.li=li;return D;}
+/* (2026-12-24, LE FEUILLAGE EN UNE PASSE, `?feuil=2`) l'ordre des arbres d'un quartier : du bout de la route vers son début (l'abscisse du point de route le plus proche de leur montagne, plus
+   l'avance de l'arbre le long de la route). Rangés une fois, à la pose ; `famille` les regroupe ensuite par quartier sans changer cet ordre (tri stable). Aucun tirage au hasard. */
+function jadeArbTri(A){const K=new Map(),ds=L/(NP-1),st=Math.max(1,NP>>8);
+  for(const a of A){let e=K.get(a.pq);if(!e){const x=a.m[12],z=a.m[14];let bi=0,bd=1e18;for(let i=0;i<NP;i+=st){const p=pts[i],dx=p.x-x,dz=p.z-z,d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i;}}K.set(a.pq,e={s:bi*ds,p:pts[bi],t:T[bi]});}
+    a.o=e.s+(a.m[12]-e.p.x)*e.t.x+(a.m[14]-e.p.z)*e.t.z;}
+  A.sort(function(a,b){return b.o-a.o;});return A;}
 function* jadeBatit(seed,cle){
   const t00=performance.now(),M9=jadeMats(),G=jadeGabarits(),jr=mulberry32((seed^0x1ADE5EED)>>>0),Q=JADE.Q||{};
   if(FORET.on&&!FORET.fini)yield* foretG(); /* (24/12/2026) la planche de la forêt (jade-foret.js), par tranches, une fois par session */
@@ -216,9 +222,11 @@ function* jadeBatit(seed,cle){
     const g=vue(geo);F.im=new THREE.InstancedMesh(g,mat,n);F.im.frustumCulled=false;F.im.matrixAutoUpdate=false;
     F.aJ=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);F.aJ.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aJ',F.aJ);
     F.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);F.im.count=0;root.add(F.im);JADE.fam.push(F);
-    if(mat===M9.vr){F.im.renderOrder=3;F.im2=new THREE.InstancedMesh(g,M9.vrX,n);F.im2.instanceMatrix=F.im.instanceMatrix;F.im2.frustumCulled=false;F.im2.matrixAutoUpdate=false;F.im2.renderOrder=2;F.im2.count=0;root.add(F.im2); // la passe d'ABSORPTION jumelle (mêmes tampons)
-      F.im3=new THREE.InstancedMesh(g,M9.vrP,n);F.im3.instanceMatrix=F.im.instanceMatrix;F.im3.frustumCulled=false;F.im3.matrixAutoUpdate=false;F.im3.renderOrder=2.5;F.im3.count=0;root.add(F.im3);} // …et celle de la PROFONDEUR
-    if(mat===M9.arb&&M9.arbL){F.imL=new THREE.InstancedMesh(g,M9.arbL,n);F.imL.instanceMatrix=F.im.instanceMatrix;F.imL.frustumCulled=false;F.imL.matrixAutoUpdate=false;F.imL.renderOrder=3.5;F.imL.count=0;F.imL.visible=false;root.add(F.imL);} /* (24/12/2026) la LISIÈRE du feuillage : les mêmes instances, fondues par-dessus le verre des montagnes */
+    if(mat===M9.vr){F.im.renderOrder=JADE_RO[2];F.im2=new THREE.InstancedMesh(g,M9.vrX,n);F.im2.instanceMatrix=F.im.instanceMatrix;F.im2.frustumCulled=false;F.im2.matrixAutoUpdate=false;F.im2.renderOrder=JADE_RO[0];F.im2.count=0;root.add(F.im2); // la passe d'ABSORPTION jumelle (mêmes tampons)
+      F.im3=new THREE.InstancedMesh(g,M9.vrP,n);F.im3.instanceMatrix=F.im.instanceMatrix;F.im3.frustumCulled=false;F.im3.matrixAutoUpdate=false;F.im3.renderOrder=JADE_RO[1];F.im3.count=0;root.add(F.im3);} // …et celle de la PROFONDEUR
+    if(mat===M9.arb&&JADE_FEUIL===2){F.loin1=1;F.im.renderOrder=JADE_RO[3];} /* (2026-12-24) le feuillage en UNE passe (téléphone) : après le verre, les quartiers du plus loin au plus près (jadeTri) */
+    if(mat===M9.arb&&M9.arbB){F.imB=new THREE.InstancedMesh(g,M9.arbB,n);F.imB.instanceMatrix=F.im.instanceMatrix;F.imB.frustumCulled=false;F.imB.matrixAutoUpdate=false;F.imB.renderOrder=JADE_RO[3];F.imB.count=0;root.add(F.imB);} // (2026-12-24, LE FEUILLAGE FONDU) la passe du BORD, après le verre (mêmes tampons)
+    if(mat===M9.arb&&M9.arbL){F.imL=new THREE.InstancedMesh(g,M9.arbL,n);F.imL.instanceMatrix=F.im.instanceMatrix;F.imL.frustumCulled=false;F.imL.matrixAutoUpdate=false;F.imL.renderOrder=JADE_RO[3];F.imL.count=0;F.imL.visible=false;root.add(F.imL);} /* (24/12/2026) la LISIÈRE du feuillage : les mêmes instances, fondues par-dessus le verre des montagnes */
     return F;};
   /* ===== JADE, BANDE 1 OPAQUE SUR TÉLÉPHONE (2026-11-14, optimiseur : « fluide d'abord » ; la variété des îlots coûtait +15 % d'appels sur téléphone) =====
      Sur ALLEGE seulement, les montagnes de 220 à 750 m (bande 1, cubes de 3,5 m) passent en UNE passe opaque, comme au-delà de 750 m :
@@ -255,8 +263,8 @@ function* jadeBatit(seed,cle){
   if(FIN.on)for(let t=0;t<G.p.length;t++)if(G.p[t]&&G.p[t].fin)finFamille(t);
   FIN.stamp=new Int32Array(PIL.length);FIN.was=new Uint8Array(PIL.length);FIN.gen=0;
   {const enArb=function(a){const o=qDe(a.x,a.z);ext(o,a.x,a.y-80,a.y+25,a.z,20);return {q:o,m:Mt.makeTranslation(a.x,a.y,a.z).toArray(),j:a.j,pq:a.pq};};
-   if(JADE_PBT){if(performance.now()>JF.lim)yield;const a9=ARB.map(enArb);if(performance.now()>JF.lim)yield;famille(G.arbreQ,M9.arb,a9,0,2);if(performance.now()>JF.lim)yield;const c9=CRI.map(enArb);if(performance.now()>JF.lim)yield;famille(G.arbreQ,M9.arb,c9,0,3);} /* (lot JADEPREBATI) les arbres et les cristaux : 59 ms d'un bloc au banc ×10 — mêmes appels, dans le même ordre, l'échéance entre deux */
-   else{famille(G.arbreQ,M9.arb,ARB.map(enArb),0,2);
+   if(JADE_PBT){if(performance.now()>JF.lim)yield;const a9=ARB.map(enArb);if(performance.now()>JF.lim)yield;if(JADE_FEUIL===2){jadeArbTri(a9);if(performance.now()>JF.lim)yield;}famille(G.arbreQ,M9.arb,a9,0,2);if(performance.now()>JF.lim)yield;const c9=CRI.map(enArb);if(performance.now()>JF.lim)yield;famille(G.arbreQ,M9.arb,c9,0,3);} /* (lot JADEPREBATI) les arbres et les cristaux : 59 ms d'un bloc au banc ×10 — mêmes appels, dans le même ordre, l'échéance entre deux */
+   else{famille(G.arbreQ,M9.arb,JADE_FEUIL===2?jadeArbTri(ARB.map(enArb)):ARB.map(enArb),0,2);
    famille(G.arbreQ,M9.arb,CRI.map(enArb),0,3);}} /* (2026-11-05) les cristaux : leur propre famille, dessinée jusqu'à la bande 3 (1 300 m) et fondue en trame dans le shader (900 → 1 250 m) — ils apparaissaient d'un coup à 900 m, 25 m de haut, « de nulle part » */
   // (v16, « évite les clichés en mode Chine ») plus de pagodes ni de pavillons sur les cimes
   JADE.quart=[];for(const o of quart.values())JADE.quart[o.k]={c:new THREE.Vector3((o.x0+o.x1)/2,(o.y0+o.y1)/2,(o.z0+o.z1)/2),r:Math.hypot(o.x1-o.x0,o.y1-o.y0,o.z1-o.z0)/2+10,b:[o.x0,o.x1,o.y0,o.y1,o.z0,o.z1]};

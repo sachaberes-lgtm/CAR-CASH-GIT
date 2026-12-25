@@ -22,7 +22,7 @@ MULTI.GAINS={racine:null,el:null,lignes:[],fin:0,duree:0,etat:null};
   const THEME={1:['#ffd75e','#8a4a00','rgba(255,190,40,.55)'],2:['#e6ecff','#3a4566','rgba(160,220,255,.5)'],3:['#ffb27a','#6a2c08','rgba(255,140,70,.5)'],0:['#00eaff','#0a3a55','rgba(0,234,255,.4)']};
   const leger=function(){ try{ return !!ALLEGE; }catch(e){ return false; } };
   const dire=function(etape,o){ try{ MULTI.appel('podium',Object.assign({etape:etape},o||{})); }catch(e){} };
-  const euros=function(n){ return String(Math.max(0,Math.round(n))).replace(/\B(?=(\d{3})+$)/g,' ')+' €'; };
+  const euros=function(n){ return '€ '+String(Math.max(0,Math.round(n))).replace(/\B(?=(\d{3})+$)/g,' '); }; /* (25/12/2026) le symbole DEVANT, comme partout ailleurs dans le jeu (« € 1 500 ») ; l'anglais (€1,500) se fait dans multi-langue.js, qui lit CETTE forme */
   const esc=function(s){ return String(s).replace(/[&<>"']/g,function(c){ return '&#'+c.charCodeAt(0)+';'; }); };
   const borne=function(u){ return u<0?0:u>1?1:u; };
   const sortie=function(u){ u=borne(u); return 1-Math.pow(1-u,3); };
@@ -144,10 +144,10 @@ MULTI.GAINS={racine:null,el:null,lignes:[],fin:0,duree:0,etat:null};
     let h='<div class="mpGh"><span>TES GAINS</span><span class="mpBq"><i class="mpCo"></i><b>'+euros(D.banque0)+'</b></span></div>';
     L.forEach(function(x,i){
       h+='<div class="mpGl'+(x.or?' mpOr':'')+(x.vert?' mpVert':'')+'" data-i="'+i+'">'+(x.med?'<i class="mpMed">'+x.med+'</i>':x.ico?'<i class="mpCo"></i>':'')+
-        '<span class="mpGt">'+esc(x.t)+(x.sous?'<small>'+esc(x.sous)+'</small>':'')+'</span>'+(x.x2?'<em class="mpX2">×2</em>':'')+'<b class="mpGv">+0 €</b></div>';
+        '<span class="mpGt">'+esc(x.t)+(x.sous?'<small>'+esc(x.sous)+'</small>':'')+'</span>'+(x.x2?'<em class="mpX2">×2</em>':'')+'<b class="mpGv">+€ 0</b></div>';
     });
     const avecTot=L.length>=2;
-    if(avecTot)h+='<div class="mpGl mpTot"><span class="mpGt">TOTAL</span><b class="mpGv">+0 €</b></div>';
+    if(avecTot)h+='<div class="mpGl mpTot"><span class="mpGt">TOTAL</span><b class="mpGv">+€ 0</b></div>';
     const P=D.pil;
     if(P){
       const c0=Math.max(0,Math.min(5,P.c0|0));

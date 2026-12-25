@@ -166,7 +166,7 @@ function* voxFormeG(F,Rm,Hm,graine){
     if(!coeur)for(let k=0;k<D9.length&&!coeur;k++)if(D9[k])coeur=[k%N,Math.floor(k/NN),Math.floor((k%NN)/N)];}
   if(performance.now()>JF.lim)yield;
   const G1=(yield* voxDemiG(G)),G2=(yield* voxDemiG(G1)),G3=(yield* voxDemiG(G2));
-  const geo=[yield* voxMeshG(G,4),yield* voxMeshG(G1,2),yield* voxMeshG(G2,1),yield* voxMeshG(G3)];
+  const geo=[yield* voxMeshG(G,JADE_INT[0]),yield* voxMeshG(G1,JADE_INT[1]),yield* voxMeshG(G2,JADE_INT[2]),yield* voxMeshG(G3)];
   return {G:G,M:M,H:yM,Hb:Hb0,yTop:yTop,rmax:rmax,N:N,ly:LY,harm:harm,can:can,tr:tr,graine:graine,tops:tops,cor:cor,des:des,geo:geo,coeur:coeur,parts:D.corps.length>1?D.corps.length:0,fmin:FMIN,trous:trous};}
 /* ---- LES GABARITS, UN PAR UN (formes allumées) : GABF.p est LA liste (JADE.geos.p), à trous — un gabarit n'existe que s'il a servi ou que le fond l'a taillé ---- */
 const GABF={p:[],it:null,k:-1,n:0};

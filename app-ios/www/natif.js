@@ -363,7 +363,11 @@
 
 
 
-        if(der.date&&ici.date&&Date.parse(der.date)<=Date.parse(ici.date)){dit('maj : '+der.version+' est plus ancienne que cette app, ignorée');return null;}
+
+
+        var dI=Date.parse(ici.date||''),dD=Date.parse(der.date||'');
+        if(!ici.version||!(dI>0)||!(dD>0)){dit('maj : version ou date illisible, rien');return null;}
+        if(dD<=dI){dit('maj : '+der.version+' est plus ancienne que cette app, ignorée');return null;}
         if(refus().indexOf(der.version)>=0){dit('maj : '+der.version+' a déjà échoué ici, ignorée');return null;}
         if(der.natifMin&&!vSup(natif,der.natifMin)){dit('maj : demande une app plus récente',der.natifMin,natif);return null;}
         return U.list().then(function(l){

@@ -211,6 +211,11 @@ const CIEL_DESAT=/[?&]ciel=vif\b/.test(location.search)?0:.5;
    pourtant un peu de lumière (,03 à ,05), mais le contraste de l'étalonnage écrase tout ce qui est sous ,07. En orbite seulement, la clarté de niveau du béton monte d'un cran bleu-violet (« la nuit
    en clair de lune, jamais grise ») : la face à l'ombre se lit, le vide reste noir, la face éclairée ne gagne que quelques pour cent. Une valeur d'uniforme, aucun coût. `?sans=espombre` = avant. */
 const ESP_OMBRE=/[?&]sans=([^&]*,)?espombre(,|&|$)/.test(location.search)?null:[.052,.047,.064];
+/* LES NÉONS DANS LA ROUTE MOUILLÉE (24/12/2026, la demande : « plus belle à coût égal ») — VU sur les trois teintes de CRYPTO CITY : à mi-distance l'eau renvoyait surtout la couleur
+   de la BRUME (`uSheenCol`), un voile laiteux qui délavait les traînées des enseignes. La brume n'y compte plus que pour 30 %, les enseignes ×1,6 : la chaussée se lit noire et mouillée,
+   les reflets verts, jaunes ou roses descendent jusqu'à la caisse. Deux NOMBRES d'uniformes, sous la pluie de la VILLE seulement (× LVL.pluie × LVL.ville, au fondu du portail) : aucun
+   programme, aucun appel, aucun triangle, aucun calcul de plus à la puce. ?sans=eauneon = l'avant */
+const EAU_NEON=/[?&]sans=([^&]*,)?eauneon(,|&|$)/.test(location.search)?null:{brume:.3,neon:1.6};
 function routeTick(){ // le bitume suit le NIVEAU (fondu du portail : LVL.route / LVL.sheen, voir lvlStep)
   renderer.getDrawingBufferSize(_px9);TRAIT_U.uPx.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,_px9.y); // la taille d'un pixel à 1 m (suit le FOV de vol et la résolution adaptative)
   const r=LVL.route;ROAD_U.uLift.value.setRGB(.010+.15*r,.009+.13*r,.016+.16*r); // (Paris) un gris d'asphalte NEUTRE, pas le violet de la nuit // ⚠ l'étalonnage de la pluie écrase le rouge et le vert : la clarté doit être NEUTRE et franche pour se lire (mesuré : (0,0,17) → (2,0,47) avec une clarté bleutée de .05)
@@ -219,6 +224,7 @@ function routeTick(){ // le bitume suit le NIVEAU (fondu du portail : LVL.route 
   ROAD_U.uGlace.value=GLACE.k*(GLACE.nuages*LVL.mer+GLACE.espace*LVL.espace+GLACE.jade*(LVL.jade||0)+GLACE.crypto*(LVL.crypto||0))*(1-LVL.pluie);
   {const j9=Math.max(LVL.mer,LVL.crypto||0)*skyU.uJour.value,jd9=LVL.jade||0;ROAD_U.uTeinte.value.setRGB((1+(ROUTE_JOUR[0]-1)*j9)*(1+(ROUTE_JADE[0]-1)*jd9),(1+(ROUTE_JOUR[1]-1)*j9)*(1+(ROUTE_JADE[1]-1)*jd9),(1+(ROUTE_JOUR[2]-1)*j9)*(1+(ROUTE_JADE[2]-1)*jd9));} // (2026-09-30) LE JOUR D'ALTITUDE : l'asphalte des NUAGES en gris d'anthracite (le violet de la nuit, sous un ciel turquoise, se lisait en encre violette) // (passe graphismes mobile) le bitume GLACÉ des routes sèches — voir roadMat
   ROAD_U.uSheenCol.value.copy(scene.fog.color).multiplyScalar(.9); // (2026-09-26) ×1,5 → ×0,9 : la brillance rasante blanchissait tout le lointain
+  if(EAU_NEON){const e9=Math.min(1,LVL.pluie||0)*Math.min(1,LVL.ville||0);if(e9>0){ROAD_U.uSheenCol.value.multiplyScalar(1+(EAU_NEON.brume-1)*e9);ROAD_U.uVil.value*=1+(EAU_NEON.neon-1)*e9;}} /* (24/12/2026) voir EAU_NEON */
   {let rk9=1;try{rk9=BIO.cur.rtK;if(rk9==null)rk9=1;}catch(e9){} /* (2026-10-14, passe graphismes · contrôle) CLARTÉ DU BÉTON PAR AMBIANCE : `rtK` (1 par défaut, voir BIO_ETAL0) multiplie la clarté de niveau ET la teinte — le béton de jour était à L* 50-60 (cible 32-45) */ const jr9=ROUTE_NEUTRE*(1-Math.min(1,LVL.nuit||0))*(1-Math.min(1,LVL.espace||0))*(1-Math.min(1,LVL.jade||0)); /* (2026-10-15 soir) LE BÉTON DE JOUR (voir ROUTE_NEUTRE) */
    for(let c9=0;c9<3;c9++)ROUTE_T9[c9]=BETON.t[c9]+(ROUTE_JOUR_T[c9]-BETON.t[c9])*jr9;
    skyU.uCiel2.value=contiMap()?1:0; // (continuité) le ciel continu sur les six maps

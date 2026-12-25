@@ -487,6 +487,15 @@ function* voxMeshG(G,inner){ // inner : une face INTÉRIEURE (matière 10) tous 
   return g;
   }finally{if(own)VOXM.pris=false;}
 }
+/* ===== LA MONTAGNE OPAQUE EST PLEINE (2026-12-24, Sacha : « les montagnes chinoises sont très mal définies, elles clignotent ») =====
+   LA CAUSE, vue à l'agrandissement (banc clignote.cjs, midi g7, 600 à 900 m) : des plaques bleu pâle, sans arête ni ombre, à la place des dessus et des gradins, qui changeaient de forme
+   quand la caméra avançait. C'étaient les FACES INTÉRIEURES (matière 10), faites pour se voir à travers le verre de près — mais dessinées AUSSI dans la passe opaque du lointain, juste
+   derrière la peau de la montagne. La profondeur de la scène n'a que 16 bits et un plan proche à 0,1 m : 24 m d'écart au moins pour départager deux faces à 400 m, 97 m à 800 m. La face
+   intérieure (à 7 m) passait donc devant la vraie une fois sur deux. Une montagne opaque n'a rien à montrer de son dedans : les niveaux qui ne servent qu'à l'opaque (cubes de 7 m
+   partout ; de 3,5 m aussi sur le téléphone) sont maillés sans elles (−20 à −31 % de triangles), et le sommet les jette dans toute passe opaque (JADE_VR_VS).
+   Le reste de la profondeur : JADE_NEAR (jade-vol.js). `?sans=jadeplein` = l'avant. */
+const JADE_PLEIN=typeof location==='undefined'||!/[?&]sans=([^&]*,)?jadeplein(,|&|$)/.test(location.search);
+const JADE_INT=[4,JADE_PLEIN&&ALLEGE&&!(typeof location!=='undefined'&&/[?&]jadeb1=verre(&|$)/.test(location.search))?0:2,JADE_PLEIN?0:1]; /* un plan intérieur tous les n cubes, par niveau de détail (0 : aucun) */
 function* voxDemiG(G){const H=voxG(Math.ceil(G.nx/2),Math.ceil(G.ny/2),Math.ceil(G.nz/2)),gx=G.nx,gy=G.ny,gz=G.nz,D=G.d,Fe=JM.feuille,He=JM.herbe,Ro=JM.rouille; // (perf) mêmes cases, lues à plat
   for(let y=0;y<H.ny;y++){if(performance.now()>JF.lim)yield;for(let z=0;z<H.nz;z++)for(let x=0;x<H.nx;x++){let n=0,v=0,r=0;
     for(let k=0;k<8;k++){const X=2*x+(k&1),Y=2*y+((k>>1)&1),Z=2*z+(k>>2);if(X>=gx||Y>=gy||Z>=gz)continue;const m=D[X+gx*(Z+gz*Y)];if(m){n++;if(m===Fe||m===He)v++;else if(m===Ro)r++;}}
@@ -550,7 +559,7 @@ function* voxPilierG(R,H,kind,graine){
     if(yh>=0){yTop=Math.max(yTop,yh+1);rmax=Math.max(rmax,Math.hypot(i+.5-M,j+.5-M)+.71);}}
   if(performance.now()>JF.lim)yield;
   const G1=(yield* voxDemiG(G)),G2=(yield* voxDemiG(G1)),G3=(yield* voxDemiG(G2));
-  const geo=[yield* voxMeshG(G,4),yield* voxMeshG(G1,2),yield* voxMeshG(G2,1),yield* voxMeshG(G3)];
+  const geo=[yield* voxMeshG(G,JADE_INT[0]),yield* voxMeshG(G1,JADE_INT[1]),yield* voxMeshG(G2,JADE_INT[2]),yield* voxMeshG(G3)];
   return {G:G,M:M,H:H,Hb:Hb,yTop:yTop,rmax:rmax,N:N,ly:LY,harm:harm,can:can,tr:tr,graine:graine,tops:tops.filter(function(c){return !voxAt(G,c[0],c[1]+1,c[2]);}),cor:cor.filter(function(c){return !voxAt(G,c[0],c[1]+1,c[2]);}),des:des,
     geo:geo}; // les plans intérieurs tous les 7 m à chaque niveau (le verre garde la même teinte) — en vitrail : la peau et le cœur lisses (jadeLisse) // les plans intérieurs tous les 7 m à chaque niveau (le verre garde la même teinte) — en vitrail : la peau et le cœur lisses (jadeLisse)
 }

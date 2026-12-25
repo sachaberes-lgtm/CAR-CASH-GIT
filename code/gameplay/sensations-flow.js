@@ -321,6 +321,7 @@ function flowLieu(nom){
   if(!FLOW2._base){FLOW2._base={};for(const k in FLOW2.lieux.ville)FLOW2._base[k]=JSON.parse(JSON.stringify(FLOW2[k]));}
   for(const k in FLOW2._base)FLOW2[k]=JSON.parse(JSON.stringify(L&&L[k]?L[k]:FLOW2._base[k]));
   FLOW2.lieu=L?nom:'';
+  try{for(const t in FREN.tr)FREN.tr[t]=Math.min(FREN.tr[t],FLOW2.triade[t].mem);}catch(e){} /* (24/12/2026) sortir de la VILLE en frénésie : ses mémoires sont plus longues, les trois barres dépassaient leur cadre dans la map suivante (au démarrage FREN n'existe pas encore : rien à borner) */
 }
 function flowInterp(P,x){if(x<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(x<=P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return P[P.length-1][1];}
 function flowCel(v,lv){return lv===4?4:Math.min(3,Math.floor(v/25));}

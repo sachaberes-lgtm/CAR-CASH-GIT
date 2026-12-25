@@ -6,7 +6,7 @@ if(window.CC_COLONNE)return; // (2026-09-28) sur l'ordi cette page n'est que le 
    dans Safari sur iPhone (le site). `?app=1` simule l'app au navigateur, pour les bancs. La classe `ccApp` sur <html> sert au CSS.
    DEV : les paramètres d'adresse qui donnent un avantage ou faussent la partie (?pub=0 ?chance=0 ?spin=0 ?cadeau=1 ?lecon=non ?eco=ancien,
    et ceux des autres zones : ?carte= ?niveau= ?simu=1) ne comptent que sur une copie LOCALE (localhost, 127.0.0.1, réseau privé, fichier)
-   ou avec `?dev=…` dans l'adresse. Sur le site public et dans l'app, ils sont ignorés. `qDev(/re/)` = « ce paramètre ET le mode DEV ». */
+   ou avec `?dev=…` dans l'adresse. Sur le site public, ils sont ignorés. (Dans l'app, l'hôte est `localhost` : DEV y est VRAI, mais personne n'y écrit d'adresse.) `qDev(/re/)` = « ce paramètre ET le mode DEV ». */
 const DEV=location.protocol==='file:'||/[?&]dev=/.test(location.search)||
   /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$|\.(local|localhost|test)$/.test(location.hostname);
 const EN_APP=!!window.Capacitor||(DEV&&/[?&]app=1\b/.test(location.search)); /* (2026-12-09, passe debug Vercel) ?app=1 en DEV seulement (DEV est donc posé avant) : sur le site public il coupait la pub et rendait la seconde chance gratuite, comme ?pub=0 ; les bancs tournent en local */
@@ -22,6 +22,14 @@ if(EN_APP)try{document.documentElement.classList.add('ccApp');}catch(e){}
 const BARRE_AIR=!EN_APP&&!/[?&]sans=([^&]*,)?barreair(,|&|$)/.test(location.search);
 if(BARRE_AIR)try{document.documentElement.classList.add('barreAir');if(!/[?&]sans=([^&]*,)?airseul(,|&|$)/.test(location.search))document.documentElement.classList.add('airSeul');}catch(e){}
 window.CC_DEV=DEV;window.CC_EN_APP=EN_APP;
+/* ===== LA PASSE DES ÉCRANS (2026-12-24) : SES INTERRUPTEURS =====
+   Chaque retouche visible de la passe se coupe seule à l'adresse (`?sans=ecrfin`, `?sans=ecrconf,ecrpause`…) ; `?sans=ecrans` les coupe toutes.
+   `sans-<nom>` sur <html> éteint les règles de css/passe-ecrans.css ; ecrSans('nom') sert au JS. */
+const ECR_OFF=(function(){const m=/[?&]sans=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
+/* ÉTEINTES PAR DÉFAUT (25/12) : écrites, pas encore vérifiées par une photo. `?avec=<nom>` les allume une à une, `?avec=ecrans` toutes ; une fois vues, les retirer d'ECR_ATT.  (0 h 25 : sept des huit vues en 430x932 FR et EN, 375x667, 844x390 et 1440x900, 0 erreur : allumées) */
+const ECR_ATT=[],ECR_AVEC=(function(){const m=/[?&]avec=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
+function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0||(ECR_ATT.indexOf(n)>=0&&ECR_AVEC.indexOf(n)<0&&ECR_AVEC.indexOf('ecrans')<0);}
+for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
 /* COUCHÉ, UNE SEULE DÉFINITION (2026-11-05, Opus : jury INT-26) : le CSS dit « couché » quand l'écran est en paysage ET bas (≤ 540 px), ou en
    paysage large (≥ 3/2) jusqu'à 820 px de haut ; le JS avait deux autres règles (ratio > 1,25 aux missions, > 1 au HUD des figures). estCouche()
    lit la MÊME requête que le CSS (et que GT_COUCHE du garage). `?couche=ancien` : les anciennes règles. */
@@ -98,6 +106,7 @@ Object.assign(PXI_G,{ // (2026-10-15, Sacha : « les traînées, les ailes et le
   fg_plat2:'............|............|............|............|.#..........|.#.######...|###......##.|#..........#|#..........#|.##....#..#.|...######...|.......#....',
   fg_demi:'............|............|............|............|............|...###......|.##.........|#...........|#...........|.##..#......|...####.....|.....#......'});
 /* (2026-11-01, Léo : « changer l'icône en haut aussi… oui, partout ») LA FLAMME REMPLACE L'ÉCLAIR dans toute l'interface (barre de boost, réglages, auto-école, orbe de vitesse…) ; l'éclair d'avant reste sous le nom `foudre` (la FOUDRE DIVINE) et revient partout avec ?boost=eclair */
+PXI_G.info='...###...|...###...|.........|..####...|...###...|...###...|...###...|..#####..|.........'; /* (24/12/2026, passe des écrans) les règles du Survivant : leur bouton portait un CADENAS, on le croyait verrouillé. `?sans=ecrregles` */
 PXI_G.foudre=PXI_G.eclair;if(!/[?&]boost=eclair/.test(location.search))PXI_G.eclair=PXI_G.flamme;
 (function(){
   let css='',vars='';
@@ -112,6 +121,7 @@ PXI_G.foudre=PXI_G.eclair;if(!/[?&]boost=eclair/.test(location.search))PXI_G.ecl
     if(w!==n)css+='.pxi.pxi-'+k+'{width:calc('+w+'px*var(--pxs,2));height:calc('+n+'px*var(--pxs,2))}';
   }
   const st=document.createElement('style');st.id='pxiCss';st.textContent=':root{'+vars+'}'+css;document.head.appendChild(st);
+  if(!ecrSans('ecrregles')){const r9=document.querySelector('#muRegles .pxi');if(r9)r9.className='pxi pxi-info';}
 })();
 function pxi(n){return '<i class="pxi pxi-'+n+'" aria-hidden="true"></i>';}
 /* LA FENÊTRE DU JEU (2026-09-24) : remplace prompt()/confirm() — les boîtes GRISES du navigateur cassaient l'immersion
@@ -125,6 +135,10 @@ function feuilleFerme(el,cls){ if(!el||!el.classList.contains(cls))return; try{u
   try{typeof sfx==='function'&&sfx('ui.feuilleFerme');}catch(e){}
   if(document.documentElement.getAttribute('data-reduced-motion')==='1'){el.classList.remove(cls,'sortant');return;}
   el.classList.add('sortant'); el._fermeT=setTimeout(function(){el.classList.remove(cls,'sortant');},el._sortMs||170); }
+/* ===== CE QUI VA ENSEMBLE RESTE SUR LA MÊME LIGNE (2026-12-24, passe des écrans — vu 390 × 844 : « POURQUOI LE SIGNALER » / « ? », « 24 » / « h ») =====
+   Une fenêtre ou un toast coupe ses lignes où il peut : le « ? » du français (précédé d'une espace), l'unité d'un nombre et les tranches d'une somme
+   passaient seuls à la ligne. Leur espace devient insécable ; les mots ne changent pas. `?sans=ecrmots` = les coupures d'avant. */
+function colleTypo(t){t=String(t);if(ecrSans('ecrmots'))return t;if(LANG==='en')t=t.replace(/ +(?=[?!:;](?!\S))/g,'');return t.replace(/ (?=[?!:;»%€])/g,'\u00a0').replace(/([«€]) (?=\S)/g,'$1\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/(\d) (?=(?:h|s|min|km|k|M)(?![a-zà-ÿ])|H(?![A-Z])|S(?![A-Z])|MIN(?![A-Z])|KM)/g,'$1\u00a0');}
 function modale(o){return new Promise(function(res){
   const m=document.getElementById('modale'),c=document.getElementById('modC'),b=m.querySelector('.modB'),fo9=PC_CLAVIER?document.activeElement:null; /* (2026-12-10, passe debug Vercel) au clavier, l'élément qui avait le focus avant la fenêtre (la ligne de pause, la ligne des réglages) : il le retrouve quand la fenêtre se ferme */
   m.classList.toggle('facC6',!!o.cartes); // (2026-10-14, charte 6) les boutons en CARTES
@@ -134,7 +148,7 @@ function modale(o){return new Promise(function(res){
     ck.innerHTML='<i class="mcBox">'+pxi('coche')+'</i><span>'+TR(o.coche)+'</span>';
     ck.addEventListener('click',function(ev){ev.stopPropagation();const on=!ck.classList.contains('on');ck.classList.toggle('on',on);ck.setAttribute('aria-checked',on?'true':'false');uiClic(on?'on':'off');});
     m.querySelector('.modIn').appendChild(ck);}
-  document.getElementById('modT').textContent=TR(o.titre);document.getElementById('modX').textContent=o.texte?TR(o.texte):'';
+  document.getElementById('modT').textContent=colleTypo(TR(o.titre));document.getElementById('modX').textContent=o.texte?colleTypo(TR(o.texte)):'';
   c.style.display=o.champ!=null?'':'none';c.value=o.champ||'';c.readOnly=!!o.lecture;
   b.innerHTML='';
   for(const k of o.boutons){const e=document.createElement('div');e.className='pbtn '+(k.cls||'pb-cyan');e.setAttribute('role','button');if(PC_CLAVIER){e.tabIndex=0;e.addEventListener('keydown',function(ev){if(ev.code!=='Enter'&&ev.code!=='Space')return;ev.preventDefault();ev.stopPropagation();if(!ev.repeat)e.click();});} /* (2026-12-10, passe debug Vercel) LES BOUTONS DE LA FENÊTRE AU CLAVIER : sans tabindex ni écouteur, seul Échap (le dernier bouton, l'annulation) répondait ; VALIDER, QUITTER, RECOMMENCER, EFFACER restaient à la souris. Entrée ou Espace pressent le bouton focalisé, une seule fois (la garde « arme » des boutons rouges reste celle du clic) *//* (2026-12-10, passe debug Vercel) le second écouteur Entrée (le même correctif posé deux fois, html.pcClavier = PC_CLAVIER) est retiré : Entrée pressait chaque bouton DEUX fois (deux clics sonores, deux fermetures) */
@@ -143,7 +157,7 @@ function modale(o){return new Promise(function(res){
     if(arme){e.classList.add('arme');setTimeout(function(){e.classList.remove('arme');},420);}
     e.addEventListener('click',function(ev){ev.stopPropagation();if(e.classList.contains('arme')){hap(6);return;}uiClic(k.cls==='pb-red'?'danger':(k.v||o.cls==='bienv')?'':'retour');try{c.blur();}/* (2026-10-16) un bouton v:0 de la question de bienvenue est un CHOIX, pas un ANNULER */catch(_){}feuilleFerme(m,'on');if(fo9&&fo9!==document.body)setTimeout(function(){try{const a9=document.activeElement;if((!a9||a9===document.body||m.contains(a9))&&fo9.isConnected&&fo9.getClientRects().length)fo9.focus({preventScroll:true});}catch(_){}},(m._sortMs||170)+40); /* (2026-12-10, passe debug Vercel) rendu APRÈS l'animation de fermeture : essayé dans le clic, la ligne de pause encore cachée sous la fenêtre refusait le focus (constaté au banc : le focus restait sur la page) ; seulement si rien d'autre ne l'a pris entre-temps */res({v:k.v,texte:c.value,coche:!!(ck&&ck.classList.contains('on'))});});b.appendChild(e);}
   feuilleOuvre(m,'on');try{typeof sfx==='function'&&sfx('ui.modale');}catch(e){}if(PC_CLAVIER&&o.champ==null)setTimeout(function(){try{const bs=b.querySelectorAll('.pbtn');if(m.classList.contains('on')&&bs.length)bs[bs.length-1].focus({preventScroll:true});}catch(_){}},60); /* (2026-12-10, passe debug Vercel) au clavier, le focus va au DERNIER bouton, l'annulation (comme Échap) : Entrée n'efface ni ne quitte jamais par mégarde, Maj+Tab atteint le bouton qui confirme */
-  if(o.champ!=null)setTimeout(function(){try{c.focus();if(o.lecture)c.select();}catch(e){}},60);
+  if(o.champ!=null)setTimeout(function(){try{c.focus();if(o.lecture)c.select();if(!ecrSans('ecrcode'))c.scrollTop=0;}catch(e){}},60); /* (2026-12-24) select() faisait défiler le code jusqu'à sa fin : la 1re ligne visible était tranchée en deux (`?sans=ecrcode`) */
   else if(document.documentElement.classList.contains('pcClavier')){try{const bs9=b.querySelectorAll('.pbtn');if(bs9.length)bs9[bs9.length-1].focus({preventScroll:true});}catch(e){}} /* (2026-12-10, passe debug Vercel) au clavier, la fenêtre s'ouvre le focus sur son DERNIER bouton, l'annulation (comme Échap) : Maj+Tab mène à QUITTER ou RECOMMENCER, et le focus ne reste plus sur la ligne de pause cachée dessous */
 });}
 /* (2026-10-16, Léo : « premier niveau apprentissage : tu mets un message à la première ouverture, bien designé, en cohérence avec le reste du
@@ -186,7 +200,7 @@ function toast(h,muet){const t=document.getElementById('toast');if(!t)return;
      un seul système dit les choses sans prendre l'écran : le FIL, en bas au centre. Aux menus, au garage, sur l'ordinateur : le toast d'avant. */
   try{const B9=document.body.classList;if(B9.contains('touch')&&B9.contains('play')&&LEFIL.on&&!(LEFIL.muet&&paused)){ /* (2026-12-09, passe debug Vercel) EN PAUSE sous le HUD léger, le toast d'avant revient : le fil muet avalait COPIE !, CODE INCONNU… En course rien ne change */const x9=String(h).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
     if(x9&&fil(x9,/pxi-croix/.test(h)?'#ff5a6a':'#ffd75e',2)){try{if(SONV2&&!muet){if(/pxi-coche/.test(h))sfx('ui.ok');else if(/pxi-croix/.test(h))sfx('ui.erreur');}}catch(e){}return;}}}catch(e){}
-  const deja=t.classList.contains('on');t.innerHTML=String(h).replace(/ · /g,' · ');t.classList.add('on'); /* (2026-11-13, passe des détails) le « · » colle au mot d'avant : un toast sur deux lignes ne commence plus sa 2e ligne par un point (« PEINTURE GAGNEE / · VERT BILLET ») */
+  const deja=t.classList.contains('on');t.innerHTML=String(h).replace(/(^|>)([^<]+)/g,function(m,a9,b9){return a9+colleTypo(b9);}).replace(/ · /g,' · ');t.classList.add('on'); /* (2026-11-13, passe des détails) le « · » colle au mot d'avant : un toast sur deux lignes ne commence plus sa 2e ligne par un point (« PEINTURE GAGNEE / · VERT BILLET ») */
   if(deja&&!REDUCED_MOTION&&t.animate)try{t.animate([{translate:'0 -7px'},{translate:'0 0'}],{duration:180,easing:'ease-out'});}catch(e){} /* (2026-11-07) un 2e toast pendant que le 1er est visible : il re-claque au lieu de changer de texte sans bouger */
   try{if(SONV2&&!muet){if(/pxi-coche/.test(h))sfx('ui.ok');else if(/pxi-croix/.test(h))sfx('ui.erreur');}}catch(e){} /* (2026-09-28) session SON */ /* (2026-10-14, session SON) `muet` : l'appelant a DÉJÀ sonné ce que le toast dit (refus, déblocage, achat) — pas de 2e « non-non » ni de ui.ok sous une récompense */ clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},1900);}
 // une ligne de panneau : icône · libellé · pastille d'état (l'ÉTAT se lit dans la pastille, la plaque ne se grise plus)
