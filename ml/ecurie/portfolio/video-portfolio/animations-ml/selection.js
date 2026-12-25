@@ -23,7 +23,7 @@ function scene(dir){
       for(let i=0;i<24;i++){const d=Math.min(front,D[i]),garde=gard.has(i),r=O.indexOf(i),y=garde?mel(Y(i),Y(r),range):Y(i),x=mel(X(d),X0,garde?lisse(3.7,4.7,u):0),al=app*(garde?1:1-part);if(al<=.003)continue;
         ligne(T,x,y,(garde?mel(.55,.9,juge):.55)*al,garde?mc(GRIS,OR,juge):GRIS);auto(T,x,y,al*(garde?1:mel(1,.45,juge)),0,garde?0:juge*.9);}
       if(nait>0)for(let e=12;e<24;e++){const par=suiv[e],r=O.indexOf(par),a=lisse(0,.75,nait-(e-12)*.055);if(a<=0)continue;const y=mel(Y(r),Y(e),a),xx=X0-26-46*Math.sin(Math.PI*a*.5);
-        let b=null;for(let z=0;z<=14;z++){const w=z/14*a,p=[X0-34-Math.sin(Math.PI*w)*(34+5*(e-12)),mel(Y(r),Y(e),w)];if(b)T.seg(b[0],b[1],p[0],p[1],1.2,OR,.55*(1-lisse(1.5,2,nait)*(q?1:.0)));b=p;}auto(T,X0,y,a);}
+        let b=null;for(let z=0;z<=14;z++){const w=z/14*a,p=[X0-34-Math.sin(Math.PI*w)*(34+5*(e-12)),mel(Y(r),Y(e),w)];if(b)T.seg(b[0],b[1],p[0],p[1],1.2,OR,.55*(1-lisse(q?1.5:1.25,q?2:1.7,nait)));b=p;}auto(T,X0,y,a);}
     }
     if(t>=T3){const g=1+(n-2)*cl((t-T3)/(T4-T3),0,1),aa=lisse(T3,T3+.9,t);gen=Math.round(g)+1;for(let r=0;r<24;r++){const x=mel(X0,X(F.lire(lis[r],g)),aa),h=r<12;ligne(T,x,Y(r),h?.9:.55,h?OR:GRIS);auto(T,x,Y(r),h?1:.75,0,h?0:.35);}}
     F.texte(T,'GÉNÉRATION '+gen,130,104,5,TXT,.95*lisse(.1,.8,t));

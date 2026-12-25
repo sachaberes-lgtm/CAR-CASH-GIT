@@ -23,6 +23,8 @@ calculé par Node (`outils/moteur-lumiere.js`), sur les vraies données du proje
 | `outils/modele-voiture.js` | le modèle 3D de la voiture du jeu, dans un fichier |
 | `outils/moteur-lumiere.js`, `outils/vite.c` | le rendu : traits, halos, neurones, voiture (les étapes lourdes en C, compilées toutes seules ; sinon JavaScript) |
 
+Tout voir d'un coup : `node outils/page-des-clips.js <dossier des films>`, puis ouvrir `clips.html`.
+
 Refaire l'essai (depuis ce dossier, `D` = un dossier hors du dépôt) :
 
     node outils/octobre.js 901 --labo D --tmax 17 --regime max --carte nuages --meteo nuit --scene 8.5,16.5
@@ -40,7 +42,7 @@ Chaque fichier le dit en tête. En résumé :
 
 | clip | données | simplifié |
 |---|---|---|
-| sélection | la recette d'octobre (`ml/reel`), rejouée le 25/12 dans le vrai jeu avec 24 cerveaux au hasard : vraies distances, vrais parents | courses de 15 s (40 s en octobre) ; à partir de la 3e génération, les voitures sont rangées et la suite est lissée, car la route change à chaque génération |
+| sélection | la recette d'octobre (`ml/reel`), rejouée le 25/12 dans le vrai jeu avec 24 cerveaux au hasard : vraies distances, vrais parents | 12 générations, de 153 m à 604 m en moyenne ; courses de 15 s (40 s en octobre) ; à partir de la 3e génération, les voitures sont rangées et la suite est lissée, car la route change à chaque génération |
 | enfant | un parent de la génération 1 et son enfant : 62 liaisons changées sur 304 | ni le signe des liaisons, ni les 20 réglages propres aux neurones |
 | crash | deux courses de l'étude du 30/11, même grotte, refaites à l'image près | vu de haut, 2,6 fois plus lent, voiture 9 fois plus grande |
 | classes | le niveau moyen de chaque bot sur 32 courses (`ml/paquet/echelle/classes.json`) | une route droite, la même voiture et la même vitesse pour tous |
