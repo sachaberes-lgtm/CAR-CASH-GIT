@@ -10,7 +10,7 @@ const OUT=path.resolve(A.out||'tour');fs.mkdirSync(OUT,{recursive:true});
 const FMT=(A.formats||'390x844').split(','),LANGS=(A.langs||'fr,en').split(','),GR=A.groupes?A.groupes.split(','):null,SEUL=A.ecrans?A.ecrans.split(','):null;
 const ORDI=!!A.ordi;
 /* les marges sûres : encoche (iPhone 13), Dynamic Island (430 de large), rien sur les 375 × 667 */
-const marges=(w,h)=>{const p=Math.min(w,h),g=Math.max(w,h);if(ORDI||g<=700)return {top:0,left:0,bottom:0,right:0};const haut=p>=430?59:47;return w>h?{top:0,left:haut,right:haut,bottom:21}:{top:haut,left:0,right:0,bottom:34};};
+const marges=(w,h)=>{const p=Math.min(w,h),g=Math.max(w,h);if(ORDI||g<=700)return {top:0,left:0,bottom:0,right:0};if(p>=700)return {top:24,left:0,bottom:20,right:0}; /* (25/12/2026) tablette */if(p===360)return w>h?{top:0,left:28,right:0,bottom:16}:{top:28,left:0,right:0,bottom:16}; /* Android */const haut=p>=430?59:47;return w>h?{top:0,left:haut,right:haut,bottom:21}:{top:haut,left:0,right:0,bottom:34};};
 const SAVE={bank:48500,aura:1200,auraMax:3000,owned:[92,51],ex:{runs:12},plq:{m:'fr',x:'CC-161-RZ',ok:1},spinJ:0,shopVu:1,jour:{d:'',n:0}};
 const RELEVE=require('./releve.cjs');
 (async()=>{
