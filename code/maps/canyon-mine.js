@@ -241,39 +241,71 @@ function cyEboulis(D,M9){const S=CY.S,t9=performance.now();if(!S||!D.eboulis)ret
     im.userData.jeter=1;im.name='canyon éboulis';CY.grp.add(im);}
   CY.decoN={blocs:n,sommets:CU.n(),ms:Math.round(performance.now()-t9)};}
 const CY_VAU={n:5,im:null,L:[],m4:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(0,0,0,'YXZ'),v:new THREE.Vector3(),sc:new THREE.Vector3()};
-function cyVautourGeo(){const P=[],C=[],t=(a,b,c,col)=>{P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);for(let k=0;k<3;k++)C.push(col[0],col[1],col[2]);};
+/* (24/12/2026) UN VRAI OISEAU. VU en photo (graines 1 et 3, sortie du tunnel) : des découpes noires, souvent avec UNE SEULE aile. Deux causes : les triangles n'avaient qu'une face (l'aile
+   gauche, en miroir, ne se voyait que d'en dessous, la droite que d'en dessus), et des bruns à 8-18 % que le shader met au carré : du noir. Chaque triangle a maintenant ses deux faces (la même
+   matière, aucun programme de plus), le corps a du volume, le plumage deux bruns lisibles, les rémiges claires, la collerette crème, la tête rose. `?sans=cyvautours` = l'oiseau d'avant.
+   Ses couleurs sont écrites 1,5 fois trop claires exprès (CY_VAUL) : la matière lit l'ombre du SOL sous lui, celle du fond de la gorge ; lui vole au soleil. */
+function cyVautourGeo(){const P=[],C=[],OK=CY_VAUOK,t=(a,b,c,col)=>{const f=(x,y,z)=>{P.push(x[0],x[1],x[2],y[0],y[1],y[2],z[0],z[1],z[2]);for(let k=0;k<3;k++)C.push(col[0],col[1],col[2]);};f(a,b,c);if(OK)f(a,c,b);},CY_VAUL=1.5;
+  if(OK){const co=[.50,.38,.30],do9=[.58,.45,.35],ve=[.72,.60,.48],re=[.80,.72,.62],ra=[.36,.29,.26],cr=[.96,.90,.80],te=[.92,.56,.48],be=[.86,.76,.55];
+    const q=(a,b,c,d,col)=>{t(a,b,c,col);t(a,c,d,col);};
+    /* le corps : un fuseau à six pans (du volume), le dos plus foncé que le ventre */
+    const R=[[1.02,.10,.12],[.55,.26,.24],[-.10,.25,.22],[-.62,.10,.10]],an=[90,30,-30,-90,-150,150].map(a=>a*Math.PI/180),pt=(r,k)=>[Math.cos(an[k%6])*r[1],Math.sin(an[k%6])*r[2]+.04,r[0]];
+    for(let r=0;r<3;r++)for(let k=0;k<6;k++)q(pt(R[r],k),pt(R[r],k+1),pt(R[r+1],k+1),pt(R[r+1],k),k===0||k===5?do9:k===1||k===4?co:ve);
+    for(let k=0;k<6;k++)t([0,.10,1.16],pt([.98,.17,.17],k),pt([.98,.17,.17],k+1),cr); /* la collerette */
+    q([-.055,.10,1.12],[.055,.10,1.12],[.05,.02,1.42],[-.05,.02,1.42],te);t([-.055,.10,1.12],[-.05,.02,1.42],[0,.17,1.30],te);t([.055,.10,1.12],[.05,.02,1.42],[0,.17,1.30],te);t([-.04,.03,1.42],[.04,.03,1.42],[0,-.05,1.56],be); /* la tête, le bec */
+    for(let k=0;k<4;k++){const a=-.36+k*.18,b=a+.17;t([0,.04,-.45],[a*1.05,.02,-1.12+Math.abs(a+.09)*.35],[b*1.05,.02,-1.12+Math.abs(b-.09)*.35],k&1?ra:co);} /* la queue en éventail */
+    for(const sd of [-1,1]){const w=(x,y,z)=>[sd*x,y,z];
+      q(w(.16,.10,.52),w(1.45,.30,.66),w(1.50,.29,.24),w(.16,.08,.16),do9);q(w(1.45,.30,.66),w(2.75,.52,.34),w(2.72,.51,.06),w(1.50,.29,.24),co); /* les couvertures : le bras, la main */
+      q(w(.16,.08,.16),w(1.50,.29,.24),w(1.46,.27,-.34),w(.16,.05,-.30),re);q(w(1.50,.29,.24),w(2.72,.51,.06),w(2.46,.45,-.30),w(1.46,.27,-.34),re); /* les rémiges, claires */
+      for(let k=0;k<5;k++){const z=.36-k*.13,x0=2.75-k*.07,x1=3.50-k*.10;t(w(x0,.52-k*.012,z),w(x1,.66-k*.03,z+.02-k*.05),w(x0-.02,.51-k*.012,z-.12),ra);}} /* les doigts */
+  }else{
   const nr=[.10,.08,.07],br=[.18,.14,.11],pl=[.30,.24,.20],ro=[.55,.24,.20];
   t([0,0,1.1],[-.18,0,-.2],[.18,0,-.2],nr);t([0,.12,.5],[-.16,0,-.1],[.16,0,-.1],br);t([0,0,-.2],[-.2,0,-.85],[.2,0,-.85],nr); // le corps, la queue
   t([0,.02,1.1],[-.05,.04,1.35],[.05,.04,1.35],ro); // la tête nue
   for(const sd of [-1,1]){const W=[[sd*.15,0,.35],[sd*1.6,.30,.45],[sd*2.9,.62,.10],[sd*3.2,.66,-.20],[sd*1.6,.30,-.35],[sd*.15,0,-.25]];
     t(W[0],W[1],W[5],nr);t(W[1],W[4],W[5],br);t(W[1],W[2],W[4],nr);t(W[2],W[3],W[4],pl); // l'aile, les rémiges écartées au bout
-    for(let k=0;k<4;k++){const z=.05-k*.08;t([sd*2.9,.62,z],[sd*3.5,.70,z+.02],[sd*3.45,.68,z-.06],nr);}}
+    for(let k=0;k<4;k++){const z=.05-k*.08;t([sd*2.9,.62,z],[sd*3.5,.70,z+.02],[sd*3.45,.68,z-.06],nr);}}}
+  if(OK)for(let i=0;i<C.length;i++)C[i]*=CY_VAUL;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();return g;}
-/* ===== LES VAUTOURS HORS DE LA ROCHE (2026-12-24, Sacha : « des oiseaux entrent dans les parois ») =====
-   REPRODUIT (matin, graine 3, s 816 et s 1592) : un vautour à moitié enfoncé dans la falaise. Son cercle (55 à 135 m de rayon, à 120-380 m au-dessus de la route) se posait sans jamais
-   regarder la roche, alors que la gorge serrée fait ~30 m de demi-largeur : MESURÉ sur dix graines, 198 à 281 cercles sur 400 traversaient une paroi. Le cercle se lit maintenant sous
-   le corps et sous les ailes : l'oiseau vole au moins 18 m au-dessus de tout ce qu'il survole (roche, bouchons, arche) et ne coupe aucune route. Quatre tirages au plus (lus tous les ~18 m),
-   le plus bas gagne et se relit tous les ~4,5 m ; un seul oiseau tiré par image (~1 ms). `?sans=cyvautour` = l'avant. */
-const CY_VOLIBRE=!/[?&]sans=([^&]*,)?cyvautour(,|&|$)/.test(location.search);
-function cyVautourTire(i0){const S=CY.S,R=Math.random,un=function(){const i=Math.min(S.n-1,i0+Math.round((350+R()*900)/S.ds)),lat=(R()-.5)*S.wF[i]*1.6;
-    return {i:i,cx:S.x[i]-S.tz[i]*lat,cz:S.z[i]+S.tx[i]*lat,cy:Math.min(S.R[i]-40,S.y[i]+120+R()*260),r:55+R()*80,a:R()*6.28,w:(.16+R()*.12)*(R()<.5?-1:1),k:6+R()*3};};
-  if(!CY_VOLIBRE)return un();
-  const dessous=(b,e,n,pq)=>{let h=-1e9;for(let j=0;j<n;j++){const c=Math.cos(j/n*6.2832),s9=Math.sin(j/n*6.2832);for(let q=-1;q<=1;q+=pq){const d=b.r+q*e,y=cyHauteur(b.cx+c*d,b.cz+s9*d);if(y>h)h=y;}}return h;}; /* la roche la plus haute sous l'anneau que balaient les ailes */
-  let best=null,bh=1e9;for(let t=0;t<4;t++){const b=un(),e=3.4*b.k,m=b.r+e,A=CY.arche;let h=dessous(b,e,Math.ceil(b.r*.35),1);
-    for(const T of CY.toits||[])if(T.yt!=null&&T.bb&&b.cx+m>T.bb[0]&&b.cx-m<T.bb[1]&&b.cz+m>T.bb[2]&&b.cz-m<T.bb[3])h=Math.max(h,T.yt);
-    if(A&&Math.hypot(b.cx-A.cx,b.cz-A.cz)<A.Ua+m)h=Math.max(h,A.yb+A.rise+A.T);
-    b.cy=Math.max(b.cy,h+14);const u=b.cy-S.y[b.i];if(u<bh){bh=u;best=b;}if(u<380)break;}
-  {const b=best,e=3.4*b.k;b.cy=Math.max(b.cy,dessous(b,e,Math.ceil(b.r*1.4),1/3)+18);for(let g=0;g<2;g++)for(let j=0;j<S.n;j++){const dy=S.y[j]-b.cy;if(dy>26||dy<-26)continue;const d=Math.hypot(S.x[j]-b.cx,S.z[j]-b.cz)-b.r;if(d<e+ROAD_HALF&&d>-e-ROAD_HALF)b.cy=S.y[j]+27;} /* une dalle à la même hauteur : l'oiseau passe au-dessus */}
-  return best;}
+/* ===== LES VAUTOURS NE TRAVERSENT PLUS LES PAROIS (2026-12-24, Sacha : « il y a toujours des problèmes d'oiseaux avec les parois et les oiseaux ») =====
+   CAUSE (lue) : un vautour fait 42 à 63 m d'envergure et tournait sur un cercle de 55 à 135 m, centré jusqu'à ±0,8 demi-gorge de la route, sans jamais regarder le relief, les ponts
+   de roche, la route ni les autres vautours. Un cercle n'est maintenant gardé que s'il est libre sur toute sa largeur (ailes comprises) : 24 m au-dessus de la roche en 108 points, hors
+   des ouvrages et des monuments, à plus de 40 m de la route, à l'écart des autres. Un essai par image au plus (mesuré : 0,8 à 1,1 ms l'essai), un oiseau à la fois ; il naît loin (500 à 1700 m) et grandit en
+   1,5 s au lieu d'apparaître d'un coup ; il est rappelé devant dès qu'on l'a dépassé. `?sans=cyvautours` = l'avant ; `dbgVautours()` compte les vautours et ceux qui touchent. */
+const CY_VAUOK=!/[?&]sans=([^&]*,)?cyvautours(,|&|$)/.test(location.search);
+function cyVauLibre(cx,cy,cz,r,w,i,soi){const S=CY.S,q=CY_BQ;
+  for(let a=0;a<6;a++)if(cyHauteurVite(cx+Math.cos(a*1.0472)*r,cz+Math.sin(a*1.0472)*r)>cy-24)return false; /* d'abord six points : la plupart des cercles tombent ici */
+  for(let a=0;a<36;a++){const c=Math.cos(a*.17453),n=Math.sin(a*.17453);for(let e=-1;e<=1;e++){const R=r+e*w,x=cx+c*R,z=cz+n*R;if(cyHauteurVite(x,z)>cy-24)return false;
+      if(!(a%3)){q.set(x,cy,z);if(cyMonuHeurt(q)||cyToitHeurt(q))return false;}}}
+  const L9=w+ROAD_HALF+14;for(let j=Math.max(0,i-190),m=Math.min(S.n-1,i+190);j<=m;j++){const d=Math.hypot(S.x[j]-cx,S.z[j]-cz);if(Math.abs(d-r)<L9&&Math.abs(S.y[j]-cy)<46)return false;}
+  for(const b of CY_VAU.L){if(!b||b===soi)continue;const d=Math.hypot(b.cx-cx,b.cz-cz);if(Math.abs(b.cy-cy)<34&&d<b.r+r+b.k*3.5+w)return false;}
+  return true;}
+function cyVauTire(i0){const S=CY.S,i=i0+Math.round((500+Math.random()*1200)/S.ds);if(i>S.n-2||i*S.ds>L-CY_TUN2.ev0-500)return null;
+  const k=5+Math.random()*2.4,w=k*3.5,r=46+Math.random()*70,lat=(Math.random()-.5)*2*Math.max(20,S.wF[i]*.7),cx=S.x[i]-S.tz[i]*lat,cz=S.z[i]+S.tx[i]*lat,cy=Math.max(S.R[i]+45,S.y[i]+150)+Math.random()*110; /* toujours AU-DESSUS du bord de la gorge : un vautour se découpe sur le ciel, jamais devant une paroi (vu par la tranche contre le grès, il ressemblait à un gribouillis) */
+  if(!cyVauLibre(cx,cy,cz,r,w,i,null))return null;
+  return {cx:cx,cz:cz,cy:cy,r:r,a:Math.random()*6.28,w:(.16+Math.random()*.12)*(Math.random()<.5?-1:1),k:k,s:i*S.ds,g:0};}
+/* le battement : l'oiseau plane (les ailes en V, à peine mobiles) et donne trois coups d'aile de temps en temps — la hauteur des ailes seule change (l'échelle en y) */
+function cyVauAile(b){const c=((b.a*9.+b.k*37)%14+14)%14;return c<2.4?1+.95*Math.sin(c/2.4*Math.PI*6)*Math.sin(c/2.4*Math.PI):1+.12*Math.sin(c*1.3);}
+function cyVautoursLibres(dt){const V=CY_VAU,S=CY.S,cp=carGroup.position,i0=Math.max(0,Math.min(S.n-1,Math.round(s/S.ds)));let n=0,essais=1;
+  for(let k=0;k<V.n;k++){let b=V.L[k];
+    if(b&&(s>b.s+420||s<b.s-3200||cp.distanceTo(V.v.set(b.cx,b.cy,b.cz))>2400))b=V.L[k]=null;
+    while(!b&&essais>0){essais--;b=V.L[k]=cyVauTire(i0);}
+    if(!b)continue;if(!paused){b.a+=b.w*dt;if(b.g<1)b.g=Math.min(1,b.g+dt/1.5);}
+    const x=b.cx+Math.cos(b.a)*b.r,z=b.cz+Math.sin(b.a)*b.r,y=b.cy+Math.sin(b.a*2.3)*6,k9=b.k*b.g*(2-b.g);
+    V.e.set(Math.sin(b.a*1.7)*.05,b.w>0?-b.a:Math.PI-b.a,b.w>0?.32:-.32);V.q.setFromEuler(V.e);V.m4.compose(V.v.set(x,y,z),V.q,V.sc.set(k9,k9*cyVauAile(b),k9));V.im.setMatrixAt(n++,V.m4);}
+  V.im.count=n;V.im.instanceMatrix.needsUpdate=true;}
+window.dbgVautours=function(){if(!CY.on)return 'pas de canyon';let touche=0;const D=[];for(const b of CY_VAU.L){if(!b)continue;let m=1e9;for(let a=0;a<72;a++)for(let e=-1;e<=1;e+=.5){const R=b.r+e*b.k*3.5;m=Math.min(m,b.cy-cyHauteur(b.cx+Math.cos(a*.08727)*R,b.cz+Math.sin(a*.08727)*R));}if(m<0)touche++;D.push([Math.round(b.s||0),Math.round(b.r),Math.round(b.cy),Math.round(m)]);}return {n:D.length,voulus:CY_VAU.n,touche:touche,liste:D};};
 function cyVautours(dt){const V=CY_VAU,on=CY.on&&started&&!gameOver&&mode!=='boom';
   if(!V.im){if(!on)return;V.im=new THREE.InstancedMesh(cyVautourGeo(),cyMonuMats().t,9); /* (2026-10-20) la place de 9 : le tirage en pose de 2 à 9 (count = V.n) */V.im.frustumCulled=false;V.im.matrixAutoUpdate=false;V.im.count=0;scene.add(V.im);}
-  V.im.visible=on;if(!on){V.L.length=0;return;}if(CY_VOLIBRE&&V.S!==CY.S){V.S=CY.S;V.L.length=0;} /* un autre canyon : les cercles d'avant ne valent plus */
+  V.im.visible=on;if(!on){V.L.length=0;return;}
+  if(CY_VAUOK){cyVautoursLibres(dt);return;}
   const S=CY.S,cp=carGroup.position,i0=Math.max(0,Math.min(S.n-1,Math.round(s/S.ds)));
-  let tire=0;for(let k=0;k<V.n;k++){let b=V.L[k];if(!b&&tire&&CY_VOLIBRE)break; /* un oiseau tiré par image : les suivants entrent aux images d'après */
-    if(!b||cp.distanceTo(V.v.set(b.cx,b.cy,b.cz))>2200){b=V.L[k]=cyVautourTire(i0);tire++;}
+  for(let k=0;k<V.n;k++){let b=V.L[k];
+    if(!b||cp.distanceTo(V.v.set(b.cx,b.cy,b.cz))>2200){const i=Math.min(S.n-1,i0+Math.round((350+Math.random()*900)/S.ds)),lat=(Math.random()-.5)*S.wF[i]*1.6;
+      b=V.L[k]={cx:S.x[i]-S.tz[i]*lat,cz:S.z[i]+S.tx[i]*lat,cy:Math.min(S.R[i]-40,S.y[i]+120+Math.random()*260),r:55+Math.random()*80,a:Math.random()*6.28,w:(.16+Math.random()*.12)*(Math.random()<.5?-1:1),k:6+Math.random()*3};}
     if(!paused)b.a+=b.w*dt;const x=b.cx+Math.cos(b.a)*b.r,z=b.cz+Math.sin(b.a)*b.r,y=b.cy+Math.sin(b.a*2.3)*6;
     V.e.set(Math.sin(b.a*1.7)*.05,b.w>0?-b.a:Math.PI-b.a,b.w>0?.32:-.32);V.q.setFromEuler(V.e);V.m4.compose(V.v.set(x,y,z),V.q,V.sc.set(b.k,b.k,b.k));V.im.setMatrixAt(k,V.m4);}
-  V.im.count=CY_VOLIBRE?Math.min(V.n,V.L.length):V.n;V.im.instanceMatrix.needsUpdate=true;}
+  V.im.count=V.n;V.im.instanceMatrix.needsUpdate=true;}
 function cyMonuHeurt(p){
   const A=CY.arche;if(A){const dx=p.x-A.cx,dz=p.z-A.cz,u=dx*A.px+dz*A.pz,al=dx*A.tx+dz*A.tz;
     if(Math.abs(al)<A.W*1.6&&Math.abs(u)<A.Ua){const P=A.P,f=(u+A.Ua)/(2*A.Ua)*(P.length-1),k=Math.max(0,Math.min(P.length-2,Math.floor(f))),w=f-k,yc=P[k].y+(P[k+1].y-P[k].y)*w,e=Math.abs(u/A.Ua),ab=1+1.4*e*e*e;
@@ -287,7 +319,7 @@ function canyonChauffe(){ // au menu (chauffeDivers) : la matière du relief com
   /* (2026-10-18, PASSE PERF, Léo : « optimisation des performances ») + les deux matières DOUBLE FACE des pièces du canyon (`.b` le grès, `.g` la roche
      à couleurs ; mesas, voûtes, tunnels) : MESURÉ, à chaque 1re visite du canyon leurs 2 programmes naissaient EN COURSE (banc ×4, dbgProgs) —
      `.g` sur une géométrie qui porte des COULEURS (celle des arbres) : sans attribut `color`, la clé du programme diffère d'un détail (vertexAlphas) */
-  const M9=cyMonuMats(),g9=new THREE.Group(),bx9=new THREE.BoxGeometry(1,1,1);g9.add(new THREE.Mesh(bx9,M9.a));g9.add(new THREE.Mesh(cyPlein(bx9.clone()),M9.b));g9.add(new THREE.Mesh(bx9,CY_RAI_M));{const a9=cyArbreGeo(),i9=new THREE.InstancedMesh(a9,M9.t,1);i9.setMatrixAt(0,new THREE.Matrix4());g9.add(i9);g9.add(new THREE.Mesh(a9,M9.g));if(TUN2_ON){const T9=cyT2Mats();if(!CY_ROCHE)g9.add(new THREE.Mesh(a9,T9.m));g9.add(new THREE.Mesh(bx9,T9.o));}} /* (2026-10-19) + LE TUNNEL DE GRÈS : la roche cuite sans brume et l'or des anneaux */const im9=new THREE.InstancedMesh(bx9,M9.i,1);im9.setMatrixAt(0,new THREE.Matrix4());g9.add(im9);g9.traverse(function(o){o.frustumCulled=false;});scene.add(g9);
+  const M9=cyMonuMats(),g9=new THREE.Group(),bx9=new THREE.BoxGeometry(1,1,1);g9.add(new THREE.Mesh(bx9,M9.a));g9.add(new THREE.Mesh(cyPlein(bx9.clone()),M9.b));g9.add(new THREE.Mesh(bx9,M9.r));g9.add(new THREE.Mesh(bx9,CY_RAI_M));{const a9=cyArbreGeo(),i9=new THREE.InstancedMesh(a9,M9.t,1);i9.setMatrixAt(0,new THREE.Matrix4());g9.add(i9);g9.add(new THREE.Mesh(a9,M9.g));if(TUN2_ON){const T9=cyT2Mats();if(!CY_ROCHE)g9.add(new THREE.Mesh(a9,T9.m));g9.add(new THREE.Mesh(bx9,T9.o));if(CY_T2ROC)g9.add(new THREE.Mesh(a9,M9.l));}} /* (2026-10-19) + LE TUNNEL DE GRÈS : la roche cuite sans brume et l'or des anneaux */const im9=new THREE.InstancedMesh(bx9,M9.i,1);im9.setMatrixAt(0,new THREE.Matrix4());g9.add(im9);g9.traverse(function(o){o.frustumCulled=false;});scene.add(g9);
   const P9=cyPousPoints(),pv9=P9.visible;P9.visible=true; /* (2026-10-21) + la poussière dorée : son programme compilé au menu, lui aussi */
   try{chauffeRendu([m,g9,P9]);}finally{m.visible=v;P9.visible=pv9;CY.geo.instanceCount=n;scene.remove(g9);bx9.dispose();}
   try{const C=skyDome.userData.ciel;if(C.cy){const sc=new THREE.Scene(),me=new THREE.Mesh(skyDome.geometry,C.cy),t=cielCible(8,8,true),cib=renderer.getRenderTarget();me.frustumCulled=false;sc.add(me);renderer.setRenderTarget(t);renderer.render(sc,camera);renderer.setRenderTarget(cib);t.dispose();}}catch(e){console.warn('canyonChauffe ciel',e);}}

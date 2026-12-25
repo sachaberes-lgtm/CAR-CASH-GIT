@@ -748,9 +748,13 @@ function* cyBatitG(seed,av){ // av : (le pré-bâti) le travail de la route d'en
   if(TUN2_ON){const a=L-CY_TUN2.ev0-60,b=L-CY_TUN2.ev1; /* (2026-10-19) LE TUNNEL DE GRÈS : la roche s'écarte de la SALLE DU PORTAIL (le dôme fait 78 m de large) — le pied des parois à 106 m de l'axe, sans asymétrie ni alcôve, sur 140 m de fondu (rien ne la traverse : dbgTunnel('test')) */
     for(let i=Math.max(0,Math.floor(a/DS));i<NS;i++){let u=(i*DS-a)/(b-a);u=u<0?0:u>1?1:u;u=u*u*(3-2*u);if(u<=0)continue;S.wF[i]+=(Math.max(S.wF[i],CY_TUN2.A+28)-S.wF[i])*u;S.as[i]*=1-u;S.aw[i]*=1-u;}}
   // ---- 3. LA RIVIÈRE : jamais plus haut qu'en amont, en vasques et en cascades ----
+  /* (25/12/2026, MESURÉ graine 12, s 8516 : le lit à 56 m sous la route, le relief 0,4 m dans le tunnel ; Sacha : « il y a des transparences sur le tunnel ») DANS LE TUNNEL DE LA PHRASE la route
+     roule la tête en bas : le plafond du tube descend alors jusqu'à 60 m sous elle, et une marche de la rivière (jusqu'à 22 × K m au-dessus de « la route moins D ») y entrait : un éclat de
+     falaise en plein jour flottait au plafond. La marche y tombe dès que le lit remonte à moins de 66 m. `?sans=cytublit` = avant */
+  const tubL=CY_V3.on&&C.gabZ&&!/[?&]sans=([^&]*,)?cytublit(,|&|$)/.test(location.search)?C.gabZ.filter(function(z){return z.t==='tube';}):[];
   {let mn=1e9,Lp=null,p0=0;const stepH=22*K;
-   for(let i=0;i<NS;i++){mn=Math.min(mn,S.y[i]-S.D[i]);
-     if(Lp===null||mn<Lp-stepH||(i-p0>Math.round(420/DS)&&mn<Lp-2)){if(Lp!==null&&Lp-mn>3){for(let k=Math.max(0,i-1);k<Math.min(NS,i+4);k++)S.fo[k]=1;}Lp=mn;p0=i;} // une CASCADE : l'écume au pied
+   for(let i=0;i<NS;i++){mn=Math.min(mn,S.y[i]-S.D[i]);const s9=i*DS,bas9=Lp!==null&&S.y[i]-Lp<CY_V3.tubeR-4&&tubL.some(function(z){return s9>=z.a-20&&s9<=z.b+20;});
+     if(Lp===null||mn<Lp-stepH||bas9||(i-p0>Math.round(420/DS)&&mn<Lp-2)){if(Lp!==null&&Lp-mn>3){for(let k=Math.max(0,i-1);k<Math.min(NS,i+4);k++)S.fo[k]=1;}Lp=mn;p0=i;} // une CASCADE : l'écume au pied
      S.F[i]=Lp;}}
   // le PLATEAU voulu (le haut des parois), lissé sur ±300 m ; la PORTÉE de chaque échantillon (jusqu'où il creuse)
   {const w=Math.round(300/DS),c=new Float64Array(NS+1);for(let i=0;i<NS;i++)c[i+1]=c[i]+S.F[i]+S.H[i];

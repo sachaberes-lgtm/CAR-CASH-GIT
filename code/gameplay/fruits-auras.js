@@ -351,6 +351,12 @@ function zapTick(dt){
   // le compteur km/h électrique
   const e=ZAP.el||(ZAP.el=document.getElementById('speedo'));if(e&&ZAP._h!==on){ZAP._h=on;e.classList.toggle('elec',on);}
 }
+/* (24/12/2026) L'EXPLOSION ET L'ÉCRAN DE FIN ARRÊTENT CES HORLOGES : sans cette coupe, les éclairs du citron, son onde, le compteur électrique et celui d'aura restaient figés sur l'image */
+function zapCoupe(){
+  if(ZAP.grp){ZAP.on=0;ZAP.rt=0;ZAP.age=9;ZAP.grp.visible=false;ZAP.ring.visible=false;}
+  if(ZAP.el&&ZAP._h){ZAP._h=false;ZAP.el.classList.remove('elec');}
+  if(DRG_EL.e&&DRG_EL._h){DRG_EL._h=false;DRG_EL.e.classList.remove('hyp');}
+}
 Object.assign(PWR_DEFS.v,{col:0x7af0ff,core:0xfffbc8,tint:'#7af0ff',c2:'#ffe83a',fx:'rgba(122,240,255,.8)',fx2:'rgba(255,232,58,.35)',msg:'⚡ CITRON — VITESSE +25% — 8 s !'});
 {const f9=function(c){return c.replace(/,([.\d]+)\)$/,function(m,a){return ','+(+a*PWR_BORD_K).toFixed(3)+')';});};PWR_DEFS.v.bd=f9(PWR_DEFS.v.fx);PWR_DEFS.v.bd2=f9(PWR_DEFS.v.fx2);}
 {const st=document.createElement('style');st.textContent='#speedo.elec #speedVal,#speedo.elec #speedUnit{color:#7af0ff!important;text-shadow:0 0 6px #5ee6ff,0 0 2px #fff;animation:elecJit .1s steps(2) infinite}@keyframes elecJit{0%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}100%{transform:translate(-1px,1px)}}';document.head.appendChild(st);}

@@ -61,12 +61,12 @@ function shopPop(src){
   const i=+src.getAttribute('data-car'),u=CAR_UNLOCK[i];if(!u||u.k!=='premium'||!CARS[i])return;
   const el=shopPopEl();if(el.classList.contains('on')&&!el.classList.contains('sortant'))return; /* (2026-11-14, qualité boutique, INT-AUDIT 25) la fenêtre qui RENTRE (420 ms, la garde des taps n'en couvre que 320) ne refuse plus une autre vignette : elle se rouvre sur elle */
   clearTimeout(SPOP.t);transUI(600); /* (2026-11-13, transitions-ui) la fenêtre d'achat s'ouvre */
-  const a=carOwned(i),une=!!u.une,im=src.querySelector('.shPhoto img'),ph=PHOTO.cache[i]||(im?im.src:'');
+  const a=carOwned(i),une=!!u.une,im=src.querySelector('.shPhoto img'),ph=PHOTO.cache[i]||(im?im.src:'')||(ecrSans('ecrachat')?'':photoLivree(i)); /* (24/12/2026, passe des écrans) la photo LIVRÉE tout de suite : la fenêtre restait vide (une petite voiture grise) jusqu'à la 1re pose de la ronde ; même angle, la ronde la remplace sans saut. `?sans=ecrachat` : comme avant */
   const RAR={leg:'LÉGENDAIRE',epi:'ÉPIQUE',rar:'RARE'},rar=u.rar||'leg';
   const arc=shArcHtml(i,a).replace('class="shArc"','class="shArc spArc"'); // (2026-10-20) le chat : « + TRAÎNÉE ARC-EN-CIEL INCLUSE » sous son nom
   el.innerHTML='<div class="spCarte '+rar+(arc?' avecArc':'')+'" data-car="'+i+'">'
     +'<span class="spRare">'+sansAcc(TR(RAR[rar]))+'</span>'+promoBandeau(i,'spOffre') /* (2026-11-18) l'offre de l'hiver : son bandeau sous la rareté */
-    +'<div class="shPhoto big">'+(ph?'<img src="'+ph+'" alt="">':'<i class="pxi pxi-voiture shAttente"></i>')+'</div>'
+    +'<div class="shPhoto big">'+(ph?'<img src="'+ph+'" alt="" onerror="this.remove()">':'<i class="pxi pxi-voiture shAttente"></i>')+'</div>'
     +'<b class="spNom" id="spNom">'+insec(TR(CARS[i].name))+'</b>'+arc
     +'<span class="spDesc">'+(LANG==='fr'?CARS[i].desc:TR(CARS[i].desc))+'</span>'
     +(a?'<div class="spPrix aToi">'+pxi('coche')+'<b>'+sansAcc(TR('À TOI'))+'</b></div>'
@@ -341,7 +341,7 @@ function chatPackI(){for(let i=0;i<CARS.length;i++)if(CARS[i]&&CARS[i].shape==='
    ⚠ Un id = 2 à 12 LETTRES (la sauvegarde filtre /^[a-zA-Z]{2,12}$/) et ne se renomme jamais. `?peintures=avant` n'existe plus. */
 const PALETTE_ON=true;
 const PEINT_FUSION={ogre:'billet',vanille:'taxi',abricot:'emeute',amande:'pistache'};
-const PEINT_SERIE={k:'serie',t:"Le 7e jour d'une série de 7 jours."};
+const PEINT_SERIE={k:'serie',t:"Au hasard, le 6e jour d'une série de 7 jours."};
 const PEINT_CAT=[ /* [id, nom, rareté, aspect, description, défi] */
   /* — COMMUNES : les unies, le tour du cercle chromatique — */
   ['bolide','ROUGE BOLIDE','commun',{c:0xe3242b},"Le rouge des grandes marques. Sans le cheval, avec l'arrogance.",{k:'sc:cerise',v:50,t:'Croque 50 cerises.'}],
@@ -378,7 +378,7 @@ const PEINT_CAT=[ /* [id, nom, rareté, aspect, description, défi] */
   ['cameleon','CAMÉLÉON','rare',{grad:[0x0e6a48,0x1d5ed0,0x8a2bd0],g:'c'},'Vert, bleu, violet : elle change de peau à chaque monde.',{k:'b',t:'Traverse 4 maps dans la même partie.'}],
   /* … le métal et la nacre… */
   ['chrome','CHROME MIROIR','rare',{grad:[0x4e5866,0xc4ccd8,0x7d8a9c],g:'c'},'Tu te vois dedans. Les autres aussi.',{k:'sc:nuages',v:5,t:'Joue 5 niveaux dans les nuages.'}],
-  ['orrose','OR ROSE','rare',{grad:[0xc9786a,0xf0a890,0xffe0d2],g:'o'},"L'or des montres dont personne ne regarde l'heure.",{k:'b',t:'Pose-toi en DIVIN à plus de 900 km/h.'}],
+  ['orrose','OR ROSE','rare',{grad:[0xc9786a,0xf0a890,0xffe0d2],g:'o'},"L'or des montres dont personne ne regarde l'heure.",{k:'b',t:'Pose-toi en PARFAIT à plus de 900 km/h.'}],
   ['guerrier','SUPER GUERRIER','rare',{grad:[0xff8a00,0xffd23a,0xfff4a8],g:'o'},'Doré du toit aux pneus. Les cheveux se dressent, le niveau dépasse les 9 000.',{k:'eng',v:24,t:'Atteins le palier 24 du moteur.'}],
   ['cuivre','CUIVRE','rare',{grad:[0x2e1205,0x6a2e10,0xc0682e],g:'k'},'Le métal des vieux tuyaux. Passé au polish.'],
   ['holo','HOLOGRAMME','rare',{grad:[0x9ff2ff,0xf3b4ff,0xfff3ae],g:'c'},'Chrome irisé qui change de couleur à chaque angle. Une carte rare… en voiture.'],
@@ -438,7 +438,7 @@ Object.assign(I18N,{"LA PALETTE":"THE PALETTE","COULEUR":"COLOR","PEINTURE":"PAI
   "BLEU PISCINE":"POOL BLUE","Le bleu d'une piscine de palace. Plongeoir compris.":"Five-star hotel pool blue. Diving board included.","Joue 10 niveaux en plein jour.":"Play 10 levels in broad daylight.",
   "PISTACHE":"PISTACHIO","Le vert des glaciers italiens. Les pneus, eux, sont chauds.":"Italian gelato green. The tires, though, are hot.",
   "LAVE":"LAVA","Du volcan au toit, la coulée ne refroidit jamais. N'y jette pas d'anneau.":"From the volcano to the roof, the flow never cools. Don't throw a ring in.",
-  "BRAISE FIDÈLE":"LOYAL EMBER","Sept jours d'affilée sur l'asphalte : la laque en garde la chaleur.":"Seven days in a row on the asphalt: the paint keeps the heat.","Le 7e jour d'une série de 7 jours.":"Day 7 of a 7-day streak.",
+  "BRAISE FIDÈLE":"LOYAL EMBER","Sept jours d'affilée sur l'asphalte : la laque en garde la chaleur.":"Seven days in a row on the asphalt: the paint keeps the heat.","Au hasard, le 6e jour d'une série de 7 jours.":"Random draw, day 6 of a 7-day streak.",
   "COUCHER DE SOLEIL":"SUNSET","Du miel en bas, du violet en haut : le ciel de 19 h, en laque.":"Honey below, violet above: the 7 pm sky, in gloss.",
   "MONDE À L'ENVERS":"UPSIDE DOWN","Noir en bas, rouge sang en haut : cette caisse vient de l'autre côté.":"Black below, blood red above: this car came from the other side.","Roule 100 km sous la route.":"Drive 100 km on the underside of the road.",
   "LAGON INTERDIT":"FORBIDDEN LAGOON","Une eau que personne n'a le droit de voir. Toi si.":"Water nobody is allowed to see. Except you.",
@@ -450,7 +450,7 @@ Object.assign(I18N,{"LA PALETTE":"THE PALETTE","COULEUR":"COLOR","PEINTURE":"PAI
   "PRISME":"PRISM","La lumière se casse en trois sur ta carrosserie.":"Light splits in three on your bodywork.","Enchaîne 6 figures dans un seul saut.":"Chain 6 tricks in a single jump.",
   "CAMÉLÉON":"CHAMELEON","Vert, bleu, violet : elle change de peau à chaque monde.":"Green, blue, purple: it changes skin in every world.","Traverse 4 maps dans la même partie.":"Cross 4 maps in the same run.",
   "CHROME MIROIR":"MIRROR CHROME","Tu te vois dedans. Les autres aussi.":"You can see yourself in it. So can everyone else.","Joue 5 niveaux dans les nuages.":"Play 5 levels in the clouds.",
-  "OR ROSE":"ROSE GOLD","L'or des montres dont personne ne regarde l'heure.":"The gold of watches nobody checks the time on.","Pose-toi en DIVIN à plus de 900 km/h.":"Land a DIVINE at over 900 km/h.",
+  "OR ROSE":"ROSE GOLD","L'or des montres dont personne ne regarde l'heure.":"The gold of watches nobody checks the time on.","Pose-toi en PARFAIT à plus de 900 km/h.":"Land a PERFECT at over 900 km/h.",
   "SUPER GUERRIER":"SUPER WARRIOR","Doré du toit aux pneus. Les cheveux se dressent, le niveau dépasse les 9 000.":"Gold from roof to tires. Hair stands up, the power level is over 9,000.","Atteins le palier 24 du moteur.":"Reach engine tier 24.",
   "CUIVRE":"COPPER","Le métal des vieux tuyaux. Passé au polish.":"Old-pipe metal. Freshly polished.",
   "HOLOGRAMME":"HOLOGRAM","Chrome irisé qui change de couleur à chaque angle. Une carte rare… en voiture.":"Iridescent chrome that changes color at every angle. A rare card… on wheels.",

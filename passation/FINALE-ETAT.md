@@ -34,3 +34,13 @@ Banc : `node outils/banc-clignote/labo.cjs` (mode d'emploi en tête ; `--chauffe
 - **Aucun programme compilé ni gros envoi en course** sur nuages, ville, crypto, grotte, espace, jade (`outils/banc-clignote/accrocs.js`). Canyon : pas mesuré, la commande du banc a échoué. Crypto : un nettoyage de mémoire du navigateur de 128 ms sur ce PC à 100 %, laissé.
 - JOUER « perdu » une fois sur deux ou trois : c'était le banc (il appuyait 0,1 à 0,3 s après l'ouverture, la protection contre le double-clic l'ignore). Un second clic part. Rien à corriger dans le jeu ; `labo.cjs` attend maintenant l'ouverture du menu.
 - **Téléphone, à trancher avant de publier** : comparé à `d1fef27c7`, le menu en `?tel=1` a changé depuis la réunion des cartes. 16 programmes sur 97 diffèrent (11 de flou du halo, lus deux texels à la fois ; 5 autres) et il y a 7 géométries de moins. Le halo vient de `1abbb17e9` (branche du Mac). Seul le MENU a été comparé (la carte de l'adresse n'y joue pas) : les courses restent à comparer. Construction du site : code 0 sur `797ae4f75`.
+
+## Réunion avec le Mac (25/12/2026, 3 h 05 à 3 h 25)
+- `origin/session-12h` (v1810, 114 commits du Mac) est fusionnée : `5c733868a`, puis `cad575a6f`. Publier cette branche publie donc AUSSI le travail du Mac.
+- Règle : l'ordinateur garde ses versions (forêt, air et bord des feuilles de Jade ; gros pixels, coulées et couleurs de la roche du canyon ; tunnel d'arrivée `CY_ROCHE`), le téléphone garde celles du Mac.
+- Pris au Mac pour les deux : grottes (roche taillée, basalte, salles fondues), vautours, bouchons et galerie du canyon (`CY_ENVERS`), forme et collision du tube (`CY_VOUROC`). Notre tube et notre grain des grottes sont retirés.
+- Tubes comparés en images à l'ordinateur (graine 7, matin et nuit) : celui du Mac se lit comme un trou, le nôtre comme un bouchon avec une fissure brune. Ajout : une faible clarté la nuit dans le tube, à l'ordinateur (`CY_TUBN`, `?sans=cytubnuit`).
+- Construction du site : code 0. Garde des images : passée. Jade filmée en course : propre, 0 erreur graphique.
+- Téléphone en course contre la version du Mac (nuages, canyon, jade) : les seules différences sont les corrections de l'éclair noir et des satellites filtrés, que la session des cartes a réservées à l'ordinateur (`ea8d3df5d`, à fusionner). À refaire sur l'ensemble final.
+- Échéance avancée par Sacha : tout réuni avant 5 h ; sessions attendues à 4 h 30 avec un commit « PRÊT À FUSIONNER ».
+- Outils dans le dossier temporaire de la session : `fusion.sh <branche>`, `js/cadence.cjs <dossier>` (conflit prévu avec la détection), `js/telc.cjs` (téléphone en course, avant = `zz-mac.html` à recréer depuis `origin/session-12h`), `attend.sh`.

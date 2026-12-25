@@ -139,8 +139,11 @@ function fireLaunchBoost(){
   clearTimeout(fireLaunchBoost._t);fireLaunchBoost._t=setTimeout(function(){
     if(ll9)ll9.classList.remove('on');if(lg9)lg9.classList.remove('on');
     if(!started||gameOver)return; /* (24/10, relecture) la course est déjà finie ou quittée (QUITTER, mort dans les 1,9 s) : la bannière « NIVEAU n » ne vient plus après coup sur l'écran de fin ou le garage */
+    const relais9=function(){ /* (24/12/2026) en PAUSE quand le logo s'efface : la bannière (et l'accueil de l'auto-école, dit une seule fois) passait sous la feuille PAUSE, jamais lue — elle attend la reprise */
+      if(!started||gameOver)return;if(paused&&!MULTI.on){fireLaunchBoost._t=setTimeout(relais9,250);return;}
     if(TUTO.on&&TUTO.attente&&started&&!gameOver){TUTO.attente=false;tutoAffiche();}else // l'auto-école prend la parole pile quand le logo s'efface
     lvlAnnonce(); // LE LOGO PASSE LE RELAIS : « NIVEAU 1 — … » arrive quand CASH CAR s'efface (au même endroit, jamais par-dessus)
+    };relais9();
   },1900);
 }
 let pwrNitroT=0,pwrAirT=0,pwrSpdT=0; // POUVOIRS : nitro infinie · airtime infini · speed up +60%

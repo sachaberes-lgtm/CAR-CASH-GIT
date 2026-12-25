@@ -22,8 +22,9 @@ echo "✓ vraies pubs AdMob (blocs de Sacha) dans cette archive"
 if grep -q '"complet":true' www/maj.json || [ -e www/banc.json ] || [ -e www/qs.json ]; then
   echo "✗ archiver : www/ n'est pas l'édition App Store (complet, banc.json ou qs.json) — rien n'est archivé" >&2; exit 1; fi
 rm -rf "$B"; mkdir -p "$B"
+# (25/12/2026) les bibliothèques natives restent aux versions de Package.resolved : le 25/12 une construction avait pris toute seule webview-native-ui 1.3.0 (demandée « from 1.0.10 » par le module AdMob), sortie la veille
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
-  -derivedDataPath "$B/DerivedData" -archivePath "$ARCHIVE" -allowProvisioningUpdates archive
+  -onlyUsePackageVersionsFromResolvedFile -derivedDataPath "$B/DerivedData" -archivePath "$ARCHIVE" -allowProvisioningUpdates archive
 cat > "$B/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

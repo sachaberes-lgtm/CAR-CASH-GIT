@@ -300,7 +300,10 @@
      le budget). Les composantes de travers s'éteignent avec. MESURÉ (film du jeu) : la prise d'avant tournait à vitesse FIXE (6,8 rad/s) puis
      freinait d'un coup ; le ressort du 1er élan faisait un grand balancier de 150°. */
   Corps.prototype.finVise=function(w,h,n0,n1,n2,pf,urg){var P=PHY,dn=w[0]*n0+w[1]*n1+w[2]*n2,b=this.budget;
-    if(!(this.aF>0))this.aF=Math.max(P.aFin,dn>0?dn*dn/(2*pf):0); // la décélération est FIGÉE au début de la fin (recalculée sur la vitesse du moment, elle la gardait : MESURÉ 9,2 rad/s constants)
+    /* (24/12/2026, session gameplay : « ni mort injuste ») la décélération est BORNÉE (400 rad/s²) : quand la fin commençait à quelques degrés de l'endroit, pf ≈ 0 la rendait presque
+       infinie, la caisse vibrait autour de l'axe sans se planter, et une figure finie presque droite était jugée RATÉE. MESURÉ (8 712 vols simulés) : 34 ratées entre 2 et 33° de
+       l'endroit → 0 ; 19 008 poses surprises en pleine figure : 3 617 ratées, les mêmes. */
+    if(!(this.aF>0))this.aF=Math.max(P.aFin,dn>0?Math.min(400,dn*dn/(2*pf)):0); // la décélération est FIGÉE au début de la fin (recalculée sur la vitesse du moment, elle la gardait : MESURÉ 9,2 rad/s constants)
     var a=Math.max(this.aF,b<9?2*pf/Math.pow(Math.max(.12,b-.1),2):0)*(urg?1.6:1),tg=Math.sqrt(2*a*pf);
     var e0=n0*tg-w[0],e1=n1*tg-w[1],e2=n2*tg-w[2],em=Math.hypot(e0,e1,e2),lim=(a*2.2+P.aFin*2.5)*h*(urg?2:1);if(em>lim){e0*=lim/em;e1*=lim/em;e2*=lim/em;}
     w[0]+=e0;w[1]+=e1;w[2]+=e2;};
