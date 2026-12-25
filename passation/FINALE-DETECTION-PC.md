@@ -1,19 +1,89 @@
 # L'ORDINATEUR SE RÈGLE TOUT SEUL DÈS LA PREMIÈRE VISITE — 25/12/2026
 
-Branche `claude/detection-ordinateur-73e02f`. Tout son code est déjà dans `finale-ordinateur` (fusion `098b9a3ea`).
-`?sans=detectpc` rend tout le comportement d'avant. Le téléphone et l'app ne sont pas concernés. Rien n'est poussé, `cashcar-v` n'a pas bougé.
+Branche `claude/detection-ordinateur-73e02f`.
+- **Première passe** : publiée dans v1812 le 25/12 à 7 h 17.
+- **Deuxième passe** : `6672b4043`, `e400fb178`, `5437a15d3`, `980c719cc`, `782ae09ed`. Ni fusionnée ni publiée. `cashcar-v` n'a pas bougé.
+
+`?sans=detectpc` rend tout le comportement d'avant, les deux passes comprises. Le téléphone et l'app ne sont pas concernés.
+
+## Deuxième passe (25/12, 7 h 10 à 8 h 30)
+
+### La puce Intel P530, enfin mesurée libre
+
+Première course, rien d'appris, les autres programmes à 0 % de la puce, processeur à 100 %. Code de `980c719cc`. L'écran du banc bat à 55 Hz : 27,5 est sa moitié exacte, soit 30 sur un écran normal.
+
+| carte du jeu | images/s à 0-5 / 5-10 / 10-20 s | injouable | réglages changés |
+|---|---|---|---|
+| ville de nuit | 23,9 / 27,4 / 27,5 | 0 s sur 17 | 1, avant le départ |
+| espace | 31,4 / 27,3 / 27,5 | 0 sur 16 | 1, avant le départ |
+| grottes | 22,2 / 27,5 / 27,2 | 1 sur 16 | 1, au départ |
+| canyon | 27,2 / 22,2 / 20,7 | 3 sur 25 | 3 |
+| nuages, crypto, Jade | pas mesurées puce libre | | |
+
+Donc : 30 images/s régulières sur trois cartes sur quatre. **Le canyon n'est pas encore fluide** : un arrêt de 0,7 s puis un de 2,7 s, inexpliqués (plus bas), et une image remontée à 19,5 s puis retirée à 21 s (corrigé depuis, dans le simulateur seulement).
+Avec la puce prise à 48-70 % par d'autres programmes, sept des huit courses de 7 h 44 restent entre 14 et 35 images/s ; celle des grottes est tombée à une image par seconde.
+
+### Pourquoi le pilote s'arrête à 30, et ce que donnerait un palier plus bas
+
+En ville de nuit il roule en ALLÉGÉ, cran 7 : 82 % de la définition, 1,08 million de pixels, cadence calée à 30. L'image y tient avec de la marge, et aucun réglage essayé n'atteint 55 régulières. Mesuré à réglage figé, sans cadence calée, deux fois chacun :
+
+| | pixels | images/s |
+|---|---|---|
+| ville, régime LÉGER, cran 7 | 0,81 M | 28, puis 43 |
+| ville, régime LÉGER, cran 9 | 0,49 M | 46, puis 50 |
+| ville, régime LÉGER, cran 11 | 0,30 M | 51, puis 51 |
+| nuages, régime ALLÉGÉ, cran 7 | 1,07 M | 32, puis 41 |
+| nuages, régime ALLÉGÉ, cran 9 | 0,65 M | 47, puis 41 |
+| nuages, régime ALLÉGÉ, cran 11 | 0,40 M | 52, puis 50 |
+
+Descendre donnerait 41 à 52 images/s au lieu de 27,5, mais irrégulières, et avec 1,7 à 3,6 fois moins de pixels. C'est un choix de goût : **rien n'est changé, à Sacha de dire** s'il préfère net et régulier (aujourd'hui) ou plus rapide et flou.
+
+### Ce qui est corrigé
+
+| défaut | avant | après | preuve |
+|---|---|---|---|
+| puce modeste, image à peine trop lourde | 46 à 48 images/s irrégulières pendant 5 s | corrigé à 1,1-1,4 s | simulé |
+| l'image baisse, remonte, rebaisse au départ | 3 courses sur 8 (puce partagée) | aucune fois, 14 machines × 24 tirages | mesuré avant, simulé après |
+| à 30 calées, une image plus belle posée puis retirée | canyon, 19,5 à 21 s | plus essayée si la page ne tient pas aussi | mesuré avant, simulé après |
+| retour d'un onglet ou d'une mise en veille | carte modeste : 50 % et 30 images/s pour une minute ; PC rapide : un régime perdu en deux courses | aucun réglage touché | simulé |
+| écran à 50 Hz, carte de 24 à 28 ms | 25 images/s | 50 | simulé |
+| écran à 240 Hz | cadence irrégulière dans 2 cas sur 14 | régulière | simulé |
+
+Un PC qui tient 60 n'est touché par aucun de ces points : ni sonde, ni réglage.
+
+### L'arrêt de 0,9 s : cerné, pas expliqué
+
+Il n'est pas revenu en ville de nuit (trois courses). Le même genre d'arrêt a été pris sur le fait au canyon : 2,7 s, puce libre, avec la trace de Chrome. Le jeu n'y était pour rien : son fil était libre, aucun appel à la carte n'attendait, et Chrome n'avait refusé aucune image. Il reste Windows, le pilote graphique ou le processus de Chrome.
+Ce qui est écarté : les changements de réglage (3 arrêts sur 42 en sont proches), le ramasse-miettes (240 ms au plus), la compilation en course (225 ms au plus hors du cas des grottes), les changements de taille de l'image (90 à 250 ms).
+Ma piste du « frein de Chrome » (une image par seconde quand trois attendent) reste possible pour les grottes, mais elle n'est pas prouvée. Le banc sait maintenant dire ce que Chrome et le pilote faisaient pendant un arrêt : `--gels=1` et `#trace=1`.
+
+### Écrans rapides et 4K (simulé)
+
+Dix écrans de 50 à 240 Hz × quatorze coûts d'image, en 1080p et en densité 2 : aucun va-et-vient. Un seul défaut reste : sur un écran à 50 Hz, une carte de 35 ms et plus se cale à 25 images/s régulières.
+
+### Trouvé, pas corrigé
+
+- **Un programme se compile en pleine course**, à la première apparition des traits de vent (`gameplay/boost-depart.js:236`, régimes allégés) : 99 à 225 ms d'arrêt sur la puce Intel. Note détaillée pour la session chargement : `PROGRAMME-DU-VENT-EN-COURSE.md`, dossier partagé.
+- **Chaque changement de taille de l'image coûte 90 à 250 ms** sur la puce Intel, processeur saturé. D'où l'intérêt d'en faire peu.
+- Un départ à 60 qui ne tient que 41 à 50 images/s ne passe à 30 régulières qu'après 5 à 9 s (simulé).
+
+### Pas vérifié
+
+- Le dernier commit (`782ae09ed`) n'a tourné que dans le simulateur. Le précédent a fait quatre courses dans Chrome, sans panne.
+- La FirePro n'a pas été remesurée avec cette deuxième passe.
+- Toujours aucun vrai écran 120 ou 144 Hz, ni 4K.
 
 ## Ce que vit un joueur à sa première visite
 
 | machine | avant | maintenant |
 |---|---|---|
 | carte récente, écran 144 Hz | le maximum, 72 images/s | pareil : ni mesurée, ni sondée, aucun réglage touché (simulé à 60, 75, 144 et 240 Hz) |
-| portable à puce Intel | allégé d'après son nom, puis l'image baisse cran par cran pendant 15 à 30 s | part à la définition que sa puce tient ; sur Jade, une seule correction, à 6,5 s |
+| portable à puce Intel | allégé d'après son nom, puis l'image baisse cran par cran pendant 15 à 30 s | 30 images/s régulières à 82 % de la définition, réglées avant le départ (mesuré : ville, espace, grottes) |
 | vieux PC (AMD FirePro W4100) | le maximum ; corrigé seulement après deux courses lentes, à la visite suivante | régime LÉGER dès l'arrivée, corrigé en 2 s |
 | la même carte sur un écran 4K | 16 images/s pendant 10 s | 49 images/s dès le départ |
 | sans carte graphique | 1 image/s, injouable | 1,5 image/s (simulé) : toujours injouable |
 
-## Mesuré : première course, avant et après
+## Mesuré en première passe : première course, avant et après
 
 `outils/banc-pc/lent.cjs`, 1920×1080, rien d'appris. Images par seconde à 0-5 / 5-10 / 10-20 / 20-30 s. « Injouable » : une seconde sous 25 images/s. L'écran de ce banc bat à 55 Hz : 55 veut dire « à l'heure ».
 
@@ -36,7 +106,7 @@ Branche `claude/detection-ordinateur-73e02f`. Tout son code est déjà dans `fin
 | Intel P530, nuages | 23 / 20 / 22 / 19 | 12 sur 21 | 19 / 26 / 31 / 24 | 10 sur 30 (puce prise à 58 %) | 5 → 3 |
 | Intel P530, Jade | 16 / 12 / 23 / 18 | 22 sur 27 | 21 / 18 / 31 / 16 | 15 sur 26 (prise à 47 %) | 5 → 1 |
 
-Sur la puce Intel c'est mieux, pas encore jouable de bout en bout : elle n'a jamais été libre cette nuit. Au banc simulé, sans partage, une puce de cette vitesse est jouable dès la première seconde : 60 images/s sur les nuages, 30 régulières sur Jade.
+Sur la puce Intel, ces chiffres sont ceux d'une puce partagée. Libre, elle fait mieux : voir la deuxième passe.
 
 **La même image au pixel près.** `outils/banc-pc/pixels.cjs` joue la même course dans les deux versions sur une horloge fabriquée (une image toutes les 16,67 ms, hasard semé) et compare la toile aux images 60 et 300. Nuages, `22cc268db` contre `4c940c841` :
 
@@ -47,7 +117,7 @@ Sur la puce Intel c'est mieux, pas encore jouable de bout en bout : elle n'a jam
 
 Le dernier changement (`4056cbe93`, le lissage) est venu après cette comparaison. Il n'agit qu'au cran 1 et au-delà, ou quand le joueur choisit HAUTE ; jamais sur le téléphone.
 
-**Sans navigateur** : `node outils/banc-pc/pilote.cjs` joue le vrai code du pilote sur 60 machines simulées (stable, lente, à la limite, pic isolé, compilation, jeu ouvert à côté, onglet caché…), 24 tirages chacune : tout tient.
+**Sans navigateur** : `node outils/banc-pc/pilote.cjs` joue le vrai code du pilote sur 126 machines simulées (stable, lente, à la limite, pic isolé, compilation, jeu ouvert à côté, onglet caché…), 24 tirages chacune : tout tient.
 Exemples, avant → après : carte lente (25 ms) jouable après 7 s → 1 s ; carte à la limite, 22 changements → 1 ; écran à 50 Hz, tombait à 25 images/s → reste à 50.
 
 ## Comment ça marche
@@ -78,11 +148,11 @@ Tous sont corrigés.
 
 - Une seule vraie carte modeste AMD et une seule puce Intel ici. Les 36 autres familles sont estimées d'après leurs caractéristiques ; la course corrige.
 - Aucun vrai écran 144 Hz, aucun Mac, aucun portable à deux puces, ni Firefox ni Safari : simulé ou lu dans le code.
-- La puce Intel n'a été mesurée que partagée (47 à 58 % pour d'autres programmes) : à refaire sur un PC au repos.
+- La puce Intel libre : quatre cartes du jeu sur sept (deuxième passe). Nuages, crypto et Jade restent à faire.
 - Sans carte graphique, l'« après » n'est que simulé.
 - Sur un PC saturé, la cadence peut encore passer une fois de 30 à 60 puis revenir à 30 (vu : nuages, FirePro, 17 → 26 s). La définition, elle, n'a pas bougé.
 - Processeur 4 fois plus lent : non concluant, la carte était partagée.
-- Pourquoi Chrome freine parfois la page à une image par seconde sur la puce Intel : cause non trouvée.
+- Pourquoi la page tombe parfois à une image par seconde sur la puce Intel : une piste, pas de preuve (deuxième passe).
 
 ## Pour la session principale
 
