@@ -904,6 +904,24 @@
     if(SON){try{SON.master.gain.setTargetAtTime(0,iAC.currentTime+.3,.3);const A2=iAC;setTimeout(function(){try{A2.close();}catch(e){}},2500);}catch(e){}}
     setTimeout(finir,800);
   }
+  /* ===== UN SIMPLE TOUCHER PASSE L'INTRO (25/12/2026, équipe démarrage) =====
+     MESURÉ sur l'iPhone 13 Pro (relevés du matin) : le film part vers 3,8 s et ne refusait plus rien… sauf le doigt. Toucher la planète pendant qu'elle s'écrit (7 s) ne faisait RIEN, et rien ne
+     passait « 1.61 INTERACTIVE » (4 s) : 11 s imposées à CHAQUE lancement, tout chargé ou non (Sacha, 16/12 : « quand tu tapes dessus il se passe rien » ; l'en-tête de ce fichier promettait
+     « un 2e toucher passe », perdu avec la boule). Qui ne touche pas voit le même film, à l'image près. Qui touche :
+     · la planète s'écrit encore : elle explose tout de suite (PASSE_T0 s de film au moins, qu'il y ait quelque chose à voir) SI le jeu est prêt dessous — mêmes conditions que la boule finie,
+       moins la fin du `load` (une image ou une police qui traîne ne tient plus le joueur) ; sinon le toucher est gardé et le reste du chargement prend le budget de la boule qui attend ;
+     · après l'explosion (PASSE_EXPLO s, elle se voit toujours en entier), un toucher de plus ouvre le menu sans attendre la fin du texte, dès que l'image est calme ;
+       le 2e coup d'un double toucher (< 0,35 s) ne compte pas. Un glissement qui tourne la planète n'est pas un toucher (bGlisse).
+     `?sans=passeboule` : comme avant. */
+  const PASSE_B=BOULE&&!/[?&]sans=[^&]*passeboule/.test(location.search),PASSE_T0=1,PASSE_EXPLO=.95;
+  let bPasse=false,presPasse=false; /* le toucher venu avant la boule finie est gardé ; le toucher venu sur « 1.61 INTERACTIVE » */
+  function passeBoule(){ /* rend true si ce toucher est pris ici */
+    if(!PASSE_B||!lance||fini||doux)return false;
+    if(tapT!==null){if((performance.now()-tLance)/1000-latV-tapT>=.35)presPasse=true;return true;}
+    if(pretT!==null)return false; /* la boule est prête : l'appui de toujours */
+    bPasse=true;try{if(iAC&&iAC.state!=='running')acReveil(iAC);}catch(e){} /* le son se libère DANS le geste : l'explosion, elle, viendra d'une image */
+    return true;
+  }
   function tapBoule(){ /* l'appui, une fois que c'est prêt : la boule explose en CASH CAR, le jeu se prépare dessous, puis le voile fond */
     if(!lance||fini||tapT!==null||pretT===null)return;
     tapT=(performance.now()-tLance)/1000-latV;passee=true;FC.tap=performance.now();
@@ -932,6 +950,7 @@
       if(fini||doux)return;
       const d=now-prev;prev=now;calmes=(d<100&&(INTRO_AP||(window.__imagesJeu|0)-imgBase>=3))?calmes+1:0;
       const s=(now-tLance)/1000-latV-tapT;
+      if(presPasse&&s>=PASSE_EXPLO&&calmes>=25){fonduDoux();return;} /* (25/12, UN SIMPLE TOUCHER PASSE L'INTRO) le voile s'efface avec son texte */
       if(!tenu&&s<PRES_FIN-.7){requestAnimationFrame(pas);return;} /* le texte ne commence à s'éteindre qu'à PRES_FIN − 0,7 : c'est là qu'on décide */
       if(!tenu){
         if(calmes>=25){setTimeout(fonduDoux,Math.max(0,(PRES_FIN-s)*1000+80));return;} /* le jeu est calme : l'horaire d'avant */
@@ -944,7 +963,7 @@
   let musIntro=false; /* (plus rien ne la lance avant le ciel : voir tapBoule) */
   function passer(){
     sonDuGeste(); /* (2026-12-10, passe debug Vercel) une touche du clavier (kd) ou un clic est aussi un premier geste : la casse y trouve son contexte */
-    if(BOULE){tapBoule();return;}
+    if(BOULE){if(!passeBoule())tapBoule();return;}
     if(!lance||fini||casse||passee)return;passee=true;
     try{if(iAC&&iAC.state!=='running')acReveil(iAC);}catch(e){} /* le toucher libère le son (film muet) : la casse sonne */
     const t=(performance.now()-tLance)/1000-latV;
@@ -1007,7 +1026,7 @@
     if(!lance){try{attente();}catch(e){}return;}
     try{
       const t=(now-tLance)/1000-latV;
-      if(BOULE){if(pretT===null&&t>=BOULE_PRET_T&&((t>=20&&!paqBouleTient())||(document.readyState==='complete'&&(!document.fonts||document.fonts.status!=='loading')&&(!window.__ccCharge||window.__ccCharge())&&(!FILM_CH||!filmReste())&&!froidFilmAttend()&&!paqBouleAttend()))){FC.pret=performance.now(); /* (2026-12-16, lot H) le film parti avant la fin du paquet « menu » : la boule l'attend (paqBouleAttend) ; passé 20 s, seulement l'indispensable (paqBouleTient) */ /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ni avant la fin estimée de la liaison */ /* (2026-11-15, LE FILM CHARGE LE RESTE) le toucher n'est accepté que le départ d'avance fini */ /* (2026-11-07, chasse SON-N02) une ressource du load qui traîne (police, image, 3G) laissait la boule tourner sans fin, le toucher ignoré : à 20 s elle est prête quoi qu'il arrive */pretT=t;introLigne('à la boule prête');try{if(SON&&!filmMuet)SON.pret(iAC.currentTime+.02);}catch(e){}}if(PCI_60&&tapT===null&&pciSaute(now))return;rendu(t);if(tapT===null&&froidTranche(now,!(FILM_CH&&(!FC.fin||FC.banque===1)))){} /* (2026-12-13, LE FILM DESSINE LE RESTE) à froid : les premiers dessins de ce qui vient d'être lié, peu à la fois, hors écran — appelée à chaque image de la boule (elle mesure le pas du film), elle ne prend l'image que si le départ d'avance ne la demande pas — voir interface/vignette-moteur.js */else if(FILM_CH&&tapT===null&&!FC.fin)filmTranche(now);else if(FILM_CH&&tapT===null&&FC.banque===1)filmBanque(now,performance.now()+FILM_MS);else if(FILM_GAB&&tapT===null&&!FC.gFin)filmGab(now);return;} /* la boule : prête dès que la page est chargée (et après 2,6 s au moins) */
+      if(BOULE){const pb9=bPasse&&t>=PASSE_T0;if(pretT===null&&(t>=BOULE_PRET_T||pb9)&&((t>=20&&!paqBouleTient())||((pb9||(document.readyState==='complete'&&(!document.fonts||document.fonts.status!=='loading')))&&(!window.__ccCharge||window.__ccCharge())&&(!FILM_CH||!filmReste())&&!froidFilmAttend()&&!paqBouleAttend()))){FC.pret=performance.now(); /* (2026-12-16, lot H) le film parti avant la fin du paquet « menu » : la boule l'attend (paqBouleAttend) ; passé 20 s, seulement l'indispensable (paqBouleTient) */ /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ni avant la fin estimée de la liaison */ /* (2026-11-15, LE FILM CHARGE LE RESTE) le toucher n'est accepté que le départ d'avance fini */ /* (2026-11-07, chasse SON-N02) une ressource du load qui traîne (police, image, 3G) laissait la boule tourner sans fin, le toucher ignoré : à 20 s elle est prête quoi qu'il arrive */pretT=t;introLigne('à la boule prête');try{if(SON&&!filmMuet&&!pb9)SON.pret(iAC.currentTime+.02);}catch(e){}if(pb9)tapBoule();}if(PCI_60&&tapT===null&&pciSaute(now))return;rendu(t);if(tapT===null&&froidTranche(now,!(FILM_CH&&(!FC.fin||FC.banque===1)))){} /* (2026-12-13, LE FILM DESSINE LE RESTE) à froid : les premiers dessins de ce qui vient d'être lié, peu à la fois, hors écran — appelée à chaque image de la boule (elle mesure le pas du film), elle ne prend l'image que si le départ d'avance ne la demande pas — voir interface/vignette-moteur.js */else if(FILM_CH&&tapT===null&&!FC.fin)filmTranche(now);else if(FILM_CH&&tapT===null&&FC.banque===1)filmBanque(now,performance.now()+FILM_MS);else if(FILM_GAB&&tapT===null&&!FC.gFin)filmGab(now);return;} /* la boule : prête dès que la page est chargée (et après 2,6 s au moins) */
       if(DEMO){const T=PERIODE_DEMO(),idx=Math.floor(Math.max(0,t)/T);if(idx>0)sonDemo(idx,t-idx*T);else sonDemo(0,t);rendu(t);return;}
       if(!ouvert&&t>=TL.noir)crea('ouvrir',ouvrir);
       if(!revele&&!doux&&!passee){ /* le jeu ne dessine rien derrière le film (voir `loop`), SAUF quelques images dans le NOIR COMPLET : ses accrocs du premier dessin (relecture du ciel, compilations) ne se voient pas là, et il reprend à chaud 0,5 s avant la casse */
@@ -1209,7 +1228,7 @@
     const a=performance.now(),tf=(a-tLance)/1000-latV,noir=tf<NOIR_FIN;
     if(noir&&FC.banque===1)filmBanque(now,a+4); /* la 2e banque : quelques ms en tout, dans le noir si son fichier est déjà lu */
     if(!filmReste()){FC.fin=performance.now();return;}
-    const attend=FILM_FAIM&&BOULE&&pretT===null&&tf>=BOULE_PRET_T; /* la boule est écrite : elle n'attend plus que le départ d'avance */
+    const attend=FILM_FAIM&&BOULE&&pretT===null&&(tf>=BOULE_PRET_T||(bPasse&&!noir)); /* la boule est écrite : elle n'attend plus que le départ d'avance */
     const avant=FAIM_AV>0&&FILM_FAIM&&BOULE&&pretT===null&&!noir&&!attend; /* (`?filmfaimavant=`) le film s'écrit encore */
     const ms=noir?Math.min(FILM_NOIR,(NOIR_FIN-tf)*1000):attend?FAIM_MS:avant?FAIM_AV:FILM_MS;
     if(!(ms>0))return;
