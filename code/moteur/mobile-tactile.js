@@ -1073,13 +1073,16 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
     const non=document.createElement('div');non.id='mChanceNon';non.className='pbtn';non.setAttribute('role','button');non.tabIndex=0;non.hidden=true;
     non.setAttribute('data-fr','NON MERCI');non.textContent=TR('NON MERCI');el.parentNode.insertBefore(non,el.nextSibling);
     const fond=document.createElement('div');fond.id='mChanceFond';fond.hidden=true;fond.setAttribute('aria-hidden','true');el.parentNode.insertBefore(fond,el);
-    let vu=false;
+    let vu=false;const NON_GARDE=!/[?&]sans=([^&]*,)?nonmerci(,|&|$)/.test(location.search);
     const maj=function(){let e=null;try{e=chanceEtat();}catch(_){e=null;}const ok=!!(e&&e.ok);
       const gris=ok&&e.dispo===false; /* (2026-11-23, Sacha) l'app sans vidéo chargée (mode avion…) : CONTINUER est GRIS « PAS DE PUB », l'offre reste là */
       el.classList.toggle('pubGris',gris);el.setAttribute('aria-disabled',gris?'true':'false');
       if(ok){const p9=e.gratuit?(LANG==='en'?'FREE':'GRATUIT'):gris?'<span>'+TR('PAS DE PUB')+'</span>':pxi('lecture')+'<span>'+TR('PUB')+'</span>';if(el._p9!==p9){el._p9=p9;el.querySelector('.chP').innerHTML=p9;}  /* (15/10 soir, Sacha : « au lieu de payer il faut regarder une pub ») CONTINUER ▶ PUB, plus de prix */
         if(!vu){vu=true;el.style.setProperty('--chD',Math.max(300,e.reste||5500)+'ms');el.classList.remove('chOn');void el.offsetWidth;el.classList.add('chOn');}}
       else vu=false;
+      /* (25/12/2026, relecture du jeu) L'OFFRE QUI PART POSE LE VERROU DU DOUBLE-TAP. PROUVÉ (Chrome, deux touchers à 60 et 120 ms) : NON MERCI disparaît au 1er toucher, et le 2e tombait sur la touche qui
+         prend sa place (GARAGE, ou ×2 PUB : une pub que personne n'a demandée) ; pareil pour CONTINUER, touché pile quand l'offre s'éteint : REJOUER. Le même verrou que les feuilles et le volet (320 ms). `?sans=nonmerci` = comme avant */
+      if(!ok&&!el.hidden&&NON_GARDE)try{uiGarde();}catch(_){}
       el.hidden=!ok;non.hidden=!ok;fond.hidden=!ok;el.classList.toggle('pb-gold',ok);el.classList.toggle('pb-cyan',!ok);document.body.classList.toggle('chOffre',ok);};
     const sourd=function(){return !!(TCTL.mortT&&performance.now()-TCTL.mortT<600);};
     const go=function(e){e.preventDefault();e.stopPropagation();if(sourd()||el.hidden)return;uiPop(el);let r=false;try{r=chanceJoue();}catch(_){r=false;}if(!r){uiClic('refus');maj();}};
