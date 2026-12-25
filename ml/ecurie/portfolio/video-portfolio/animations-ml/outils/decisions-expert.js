@@ -8,7 +8,8 @@
    Memes touches dans les deux cas = ces reseaux ne decident de rien chez lui.
    usage (depuis la racine du depot) :
      LABO_DIR=<labo a part> node ml/ecurie/portfolio/video-portfolio/animations-ml/outils/decisions-expert.js \
-       --pilote <champion.js> --rejeu <expert-gN.json> --de 300 --a 515 --sortie <fichier.json.gz> [--reseaux coupes|hasard] [--traces] */
+       --pilote <champion.js> --rejeu <expert-gN.json> --de 300 --a 515 --sortie <fichier.json.gz> [--reseaux coupes|hasard] [--traces]
+   --bref (avec --traces) : une ligne par decision [image, en vol, trajectoires simulees, vitesse m/s, palier], pour chercher une fenetre sans remplir la memoire */
 'use strict';
 const fs=require('fs'),path=require('path'),zlib=require('zlib'),crypto=require('crypto');
 const A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf('--'+k);return i>=0?A[i+1]:d;};
@@ -55,7 +56,7 @@ if(TRACES){const Y=require(path.join(RACINE,'ml','bot','yeux'));let t=Y.YEUX_COD
   return yeux;
 })();`);
   Y.installer=J=>{J.ev(t);return J;};}
-const PISTES=[];let sg9=null;
+const PISTES=[],BREF=A.includes('--bref');let sg9=null;
 const J=L.ensilence(()=>ouvrir({regime:(RJ.jeu&&RJ.jeu.regime)||'max'}));
 const C=L.ensilence(()=>charger('expert.js',{source:texte}));
 const D=[],leger=[];let der=-1;const t0=Date.now();
@@ -64,8 +65,9 @@ C.decide=function(vue){const r=d0.call(this,vue);let p=null;if(r&&r.__pense){p=r
   leger.push([vue.image,(vue.moteur|0)+1,vue.mode==='vol'?1:0]);
   let corps=null,trace=null;
   if(TRACES){const S=J.g.sandbox;if(vue.t>=DE-1&&!S.__TRC)S.__TRC=[];
-    if(S.__TRC){trace=S.__TRC;S.__TRC=[];const g=S.__YEUX.signe9();if(g!==sg9){sg9=g;PISTES.push(JSON.parse(S.__YEUX.piste9()));}corps=JSON.parse(S.__YEUX.corps9()).map(x=>Math.round(x*1000)/1000);}}
-  if(vue.t>=DE&&vue.t<=AA&&SORTIE){const v=JSON.parse(JSON.stringify(vue));if(v.vol&&v.vol.radar)delete v.vol.radar.rayons;delete v.sorties;const o=JSON.parse(JSON.stringify(r));delete o.retours;const e={v:v,o:o,p:p};if(trace){e.c=corps;e.piste=PISTES.length-1;e.tr=trace;}D.push(e);}
+    if(S.__TRC){trace=S.__TRC;S.__TRC=[];const g=S.__YEUX.signe9();if(g!==sg9&&!BREF){sg9=g;PISTES.push(JSON.parse(S.__YEUX.piste9()));}corps=JSON.parse(S.__YEUX.corps9()).map(x=>Math.round(x*1000)/1000);}}
+  if(BREF){if(vue.t>=DE)D.push([vue.image,vue.mode==='vol'?1:0,(trace||[]).filter(x=>x[0]!=='>'&&x.length>4).length,Math.round(vue.vitesse*10)/10,(vue.moteur|0)+1]);}
+  else if(vue.t>=DE&&vue.t<=AA&&SORTIE){const v=JSON.parse(JSON.stringify(vue));if(v.vol&&v.vol.radar)delete v.vol.radar.rayons;delete v.sorties;const o=JSON.parse(JSON.stringify(r));delete o.retours;const e={v:v,o:o,p:p};if(trace){e.c=corps;e.piste=PISTES.length-1;e.tr=trace;}D.push(e);}
   const q=Math.floor(vue.t/60);if(q!==der){der=q;process.stderr.write('course '+Math.round(vue.t)+' s, palier '+((vue.moteur|0)+1)+', '+Math.round((Date.now()-t0)/1000)+' s de calcul\n');}
   return r;};
 const r=L.ensilence(()=>course(J,C,RJ.graine,{tmax:AA}));
