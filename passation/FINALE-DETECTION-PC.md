@@ -2,7 +2,7 @@
 
 Branche `claude/detection-ordinateur-73e02f`.
 - **Première passe** : publiée dans v1812 le 25/12 à 7 h 17.
-- **Deuxième passe** : `6672b4043`, `e400fb178`, `5437a15d3`, `980c719cc`, `782ae09ed`. Ni fusionnée ni publiée. `cashcar-v` n'a pas bougé.
+- **Deuxième passe** : `6672b4043`, `e400fb178`, `5437a15d3` (son filet « carte noyée » est retiré par le suivant), `980c719cc`, `782ae09ed`. Ni fusionnée ni publiée. `cashcar-v` n'a pas bougé.
 
 `?sans=detectpc` rend tout le comportement d'avant, les deux passes comprises. Le téléphone et l'app ne sont pas concernés.
 
@@ -36,14 +36,16 @@ En ville de nuit il roule en ALLÉGÉ, cran 7 : 82 % de la définition, 1,08 mil
 | nuages, régime ALLÉGÉ, cran 9 | 0,65 M | 47, puis 41 |
 | nuages, régime ALLÉGÉ, cran 11 | 0,40 M | 52, puis 50 |
 
-Descendre donnerait 41 à 52 images/s au lieu de 27,5, mais irrégulières, et avec 1,7 à 3,6 fois moins de pixels. C'est un choix de goût : **rien n'est changé, à Sacha de dire** s'il préfère net et régulier (aujourd'hui) ou plus rapide et flou.
+Pendant le lot de la ville, un autre programme est passé (54 % de la puce au plus) : l'écart du cran 7 vient sans doute de là. La ville en régime ALLÉGÉ a été essayée aussi, puis écartée : un autre programme y prenait 49 % de la puce en moyenne.
+
+Aux crans 9 et 11, on aurait 41 à 52 images/s au lieu de 27,5, sans tenir les 55 de l'écran, et avec 1,7 à 3,6 fois moins de pixels. C'est un choix de goût : **rien n'est changé, à Sacha de dire** s'il préfère net et régulier (aujourd'hui) ou plus rapide et flou.
 
 ### Ce qui est corrigé
 
 | défaut | avant | après | preuve |
 |---|---|---|---|
 | puce modeste, image à peine trop lourde | 46 à 48 images/s irrégulières pendant 5 s | corrigé à 1,1-1,4 s | simulé |
-| l'image baisse, remonte, rebaisse au départ | 3 courses sur 8 (puce partagée) | aucune fois, 14 machines × 24 tirages | mesuré avant, simulé après |
+| l'image baisse, remonte, rebaisse au départ | 3 courses sur 8 (puce partagée) | aucune fois, 14 machines à puce partagée × 24 tirages | mesuré avant, simulé après |
 | à 30 calées, une image plus belle posée puis retirée | canyon, 19,5 à 21 s | plus essayée si la page ne tient pas aussi | mesuré avant, simulé après |
 | retour d'un onglet ou d'une mise en veille | carte modeste : 50 % et 30 images/s pour une minute ; PC rapide : un régime perdu en deux courses | aucun réglage touché | simulé |
 | écran à 50 Hz, carte de 24 à 28 ms | 25 images/s | 50 | simulé |
@@ -53,8 +55,8 @@ Un PC qui tient 60 n'est touché par aucun de ces points : ni sonde, ni réglage
 
 ### L'arrêt de 0,9 s : cerné, pas expliqué
 
-Il n'est pas revenu en ville de nuit (trois courses). Le même genre d'arrêt a été pris sur le fait au canyon : 2,7 s, puce libre, avec la trace de Chrome. Le jeu n'y était pour rien : son fil était libre, aucun appel à la carte n'attendait, et Chrome n'avait refusé aucune image. Il reste Windows, le pilote graphique ou le processus de Chrome.
-Ce qui est écarté : les changements de réglage (3 arrêts sur 42 en sont proches), le ramasse-miettes (240 ms au plus), la compilation en course (225 ms au plus hors du cas des grottes), les changements de taille de l'image (90 à 250 ms).
+Il n'est pas revenu en ville de nuit (trois courses). Le même genre d'arrêt a été pris sur le fait au canyon : 2,7 s, puce libre, avec la trace de Chrome. Pendant l'arrêt, le fil du jeu était libre et aucun appel à la carte n'attendait. La trace ne montre aucune image refusée par Chrome, mais je n'ai pas vérifié qu'elle les montrerait. Trois suspects, aucun prouvé : une compilation dans le processus graphique de Chrome (le jeu ne la verrait pas), la mémoire de Windows (0,96 Go libre à 8 h 29), un autre Chrome qui démarre.
+Ce qui est écarté : les changements de réglage (3 arrêts sur 42 en sont proches), le ramasse-miettes (240 ms au plus), la compilation que le jeu attend (225 ms au plus, hors du cas des grottes), les changements de taille de l'image (90 à 250 ms).
 Ma piste du « frein de Chrome » (une image par seconde quand trois attendent) reste possible pour les grottes, mais elle n'est pas prouvée. Le banc sait maintenant dire ce que Chrome et le pilote faisaient pendant un arrêt : `--gels=1` et `#trace=1`.
 
 ### Écrans rapides et 4K (simulé)
