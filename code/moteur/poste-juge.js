@@ -182,7 +182,7 @@ function pcPilote(now){ /* appelé par posteJuge, à chaque image calculée */
   if(P.ess&&now-P.ess.t>20000)P.ess=null;
   if(now-P.mT>=8000&&now-P.okT>=6000)pcRetient();
   const calme=P.v60?8000*Math.max(1,P.au.n):P.autre?12000*Math.max(1,P.au.n):P.proc||P.O>.25*(P.C?P.C.gpu:0)?20000:P.neuve?3000:8000;
-  if((!CAD.on&&QL.k<=PAL.b('qlMin',0))||(P.clos&&!CAD.on)||P.mont>=3||POSTE.logiciel||now-P.murT<P.murD||now-P.mT<calme||now-P.okT<Math.min(6000,calme-500))return;
+  if((!CAD.on&&QL.k<=PAL.b('qlMin',0))||(P.clos&&!CAD.on)||P.mont>=3||POSTE.logiciel||now-P.murT<P.murD||now-P.mT<calme||now-P.okT<Math.min(6000,calme-500)||(!CAD.on&&S.moy>base*1.05))return; /* 55 images/s tenues sans être en retard : il n'y a pas de marge, quoi que dise le chronomètre (la page elle-même se compose sur la même carte, et il ne la compte pas) */
   if(!P.arm){if(now-P.sT>(QLT.ok===false?Math.max(30000,P.sD):P.sD)){P.sT=now;pcSonde(now);}return;}
   if(QLR.vraiT>P.arm){const C=pcCout(P.arm,S);P.arm=0;P.C=C;P.neuve=false;pcMonte(now,C);}else if(now-P.arm>3000)P.arm=0;}
 window.dbgPoste=function(x){ if(x==='oubli'){try{localStorage.removeItem('cashcarPoste');}catch(e){}return 'oublié : la prochaine visite reclasse ce poste';}
