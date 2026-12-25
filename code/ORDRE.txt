@@ -177,6 +177,7 @@ maps/orbite-roches.js                # orbite : les roches immobiles autour de S
 maps/orbite-2.js                     # orbite : le soleil hors cadre, la pose des tranches
 maps/orbite-embellie.js              # orbite embellie : le fond du vide, la Terre de l'orbite basse (nuit, villes, nuages, fil d'air) — façon Gravity
 maps/orbite-saturne.js               # orbite : Saturne (toile, anneaux en un appel de rendu, axe fixe) et la rotation des planètes
+maps/orbite-mars.js                  # Mars en haute définition : la toile fine peinte au menu par tranches (hauteur dans l'alpha), ordinateur seulement
 maps/orbite-soleil.js                # orbite : la planète (cap, soleil du globe), le soleil des trois moments (plein jour, lever, face nuit), l'éclipse
 maps/orbite-geants.js                # orbite : LES GÉANTS au centre des virages (lune glacée, épave et son hangar, comète, plan des anneaux, poussière de Mars), la planète qui grossit, la lueur de la rentrée
 maps/orbite-voyages-decor.js         # orbite : LES VOYAGES, le décor des géants ajusté à la route bâtie (la jante, la roche percée, la petite lune, la nébuleuse), le saut refusé, dbgVoyage

@@ -59,15 +59,18 @@ skyU.uVid={value:1};
    franche (glaces et hauts-fonds, en dégradé, restent tels quels) et où un texel est plus gros qu'un pixel. Ni appel, ni triangle, ni texture en plus.
    Ordinateur seulement. `?sans=espcote` = avant. */
 const TERRE_COTE=!ALLEGE&&!TEL_NATIF&&renderer.capabilities.isWebGL2&&!/[?&]sans=([^&]*,)?espcote(,|&|$)/.test(location.search);
+/* (25/12/2026) MARS EN HAUTE DÉFINITION (orbite-mars.js) : le relief et le grain fin du globe, sous Mars seulement. `?sans=marsfin` = avant. */
+const MARS_FIN=!ALLEGE&&!TEL_NATIF&&renderer.capabilities.isWebGL2&&!/[?&]sans=([^&]*,)?marsfin(,|&|$)/.test(location.search);
 const TERRE_COTE_GLSL=['#ifdef USE_MAP','vec4 texelColor=texture2D(map,vUv);',
-  'if(uTyp<.5){vec2 z9=vec2('+(planetGroup.userData.W9||1024).toFixed(1)+','+(planetGroup.userData.H9||512).toFixed(1)+'),dx9=dFdx(vUv),dy9=dFdy(vUv);float px9=max(length(dx9*z9),length(dy9*z9));', /* px9 : texels par pixel */
+  ...(MARS_FIN?['if(uTyp>.5&&uTyp<1.5){hM9=texelColor.a;vec3 o9=normalize(vON9);float a9=nG9(o9*150.),b9=nG9(o9*150.+vec3(41.,17.,29.)),c9=nG9(o9*330.);vec4 q9=texture2D(map,vUv+(vec2(a9,b9)-.5)*vec2(.0011,.0014));if(hM9<.998){texelColor=q9;texelColor.rgb*=.87+.15*a9+.11*c9;}}']:[]), /* les bords de la toile froissés d'un demi-point, un grain fin : la toile (2,5 pixels par point) ne se voit plus */
+  ...(TERRE_COTE?['if(uTyp<.5){vec2 z9=vec2('+(planetGroup.userData.W9||1024).toFixed(1)+','+(planetGroup.userData.H9||512).toFixed(1)+'),dx9=dFdx(vUv),dy9=dFdy(vUv);float px9=max(length(dx9*z9),length(dy9*z9));', /* px9 : texels par pixel */
   ' if(px9<1.1){vec2 p9=vUv*z9-.5,i9=floor(p9),f9=p9-i9,a9=1.-f9,wA=(4.-3.*f9*f9*(2.-f9))/6.,g0=a9*a9*a9/6.+wA,g1=1.-g0,h0=(i9-.5+wA/g0)/z9,h1=(i9+1.5+f9*f9*f9/(6.*g1))/z9;',
   '  const vec3 K9=vec3(.5,.5,-1.);',                                                                    /* la mer : ≤ -.30 ; la terre : ≥ -.08 (la peinture de terrePinceau) */
   '  float qA=dot(texture2DGradEXT(map,h0,dx9,dy9).rgb,K9),qB=dot(texture2DGradEXT(map,vec2(h1.x,h0.y),dx9,dy9).rgb,K9),qC=dot(texture2DGradEXT(map,vec2(h0.x,h1.y),dx9,dy9).rgb,K9),qD=dot(texture2DGradEXT(map,h1,dx9,dy9).rgb,K9);',
   '  vec2 n9=vec2(mix(qB-qA,qD-qC,g1.y),mix(qC-qA,qD-qB,g1.x));float l9=length(n9),k9=smoothstep(.08,.18,l9)*(1.-smoothstep(.7,1.1,px9));',
   '  if(k9>0.){float q9=mix(mix(qA,qB,g1.x),mix(qC,qD,g1.x),g1.y)+.19,w9=.75*(abs(dot(n9,dx9*z9))+abs(dot(n9,dy9*z9)));vec2 o9=n9*(1.6/l9)/z9;', /* w9 : ce que q9 change d'un pixel à l'autre */
   '   vec4 te9=texture2DGradEXT(map,vUv+o9,dx9,dy9),me9=texture2DGradEXT(map,vUv-o9,dx9,dy9);if(dot(te9.rgb,K9)<-.11)te9=texelColor;if(dot(me9.rgb,K9)>-.27)me9=texelColor;', /* une langue de terre ou un bras de mer trop fins : la lecture simple */
-  '   texelColor=mix(texelColor,mix(me9,te9,clamp(q9/max(w9,1e-4)+.5,0.,1.)),k9);}}}',
+  '   texelColor=mix(texelColor,mix(me9,te9,clamp(q9/max(w9,1e-4)+.5,0.,1.)),k9);}}}']:[]),
   'texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;','#endif'].join('\n');
 /* ---- LA PLANÈTE : le volume, le limbe en deux températures, l'atmosphère qui suit le soleil ---- */
 (function(){
@@ -81,23 +84,23 @@ const TERRE_COTE_GLSL=['#ifdef USE_MAP','vec4 texelColor=texture2D(map,vUv);',
        · JUPITER : une atmosphère de 5 000 km — terminateur doux, nuit chaude et sombre, ASSOMBRISSEMENT DU BORD marqué (le centre brille, le limbe s'éteint).
      Le liseré bleu-blanc et l'aube or-rose du limbe ne sont plus qu'à la Terre : Mars garde son ocre, Jupiter sa crème. */
   gm.onBeforeCompile=function(sh){ob(sh);sh.uniforms.uOrb=OBEAU.u.uOrb;sh.uniforms.uOrbQ=OBEAU.u.uOrbQ;sh.uniforms.uSunO=OBEAU.u.uSunO;sh.uniforms.uNua=OBEAU.u.uNua;sh.uniforms.uNuaT=OBEAU.u.uNuaT;sh.uniforms.uTyp=OBEAU.u.uTyp;
-    sh.vertexShader=orbRempl(sh.vertexShader,'varying vec3 vWN9,vWP9,vL9;','varying vec3 vWN9,vWP9,vL9,vON9;uniform float uOrb;uniform vec3 uSunO;','globe vdef');
-    sh.vertexShader=orbRempl(sh.vertexShader,'vWN9=normalize(mat3(modelMatrix)*normal);','vWN9=normalize(mat3(modelMatrix)*normal);vON9=normal;','globe vobjet');
+    sh.vertexShader=orbRempl(sh.vertexShader,'varying vec3 vWN9,vWP9,vL9;','varying vec3 vWN9,vWP9,vL9,vON9'+(MARS_FIN?',vPo9':'')+';uniform float uOrb;uniform vec3 uSunO;','globe vdef');
+    sh.vertexShader=orbRempl(sh.vertexShader,'vWN9=normalize(mat3(modelMatrix)*normal);','vWN9=normalize(mat3(modelMatrix)*normal);vON9=normal;'+(MARS_FIN?'vPo9=normalize(mat3(modelMatrix)*vec3(0.,1.,0.));':''),'globe vobjet');
     sh.vertexShader=orbRempl(sh.vertexShader,'vL9=normalize(tc9*.5+vec3(0.,.75,0.)+sd9*.45);','vL9=normalize(mix(normalize(tc9*.5+vec3(0.,.75,0.)+sd9*.45),uSunO,uOrb));','globe vsoleil');
-    let f=orbRempl(sh.fragmentShader,'#include <common>','#include <common>\nvarying vec3 vON9;uniform float uOrb,uOrbQ,uNua,uTyp;uniform sampler2D uNuaT;float hG9(vec3 p3){p3=fract(p3*.1031);p3+=dot(p3,p3.zyx+31.32);return fract((p3.x+p3.y)*p3.z);}'+
+    let f=orbRempl(sh.fragmentShader,'#include <common>','#include <common>\nvarying vec3 vON9'+(MARS_FIN?',vPo9;float hM9=1.':'')+';uniform float uOrb,uOrbQ,uNua,uTyp;uniform sampler2D uNuaT;float hG9(vec3 p3){p3=fract(p3*.1031);p3+=dot(p3,p3.zyx+31.32);return fract((p3.x+p3.y)*p3.z);}'+
       'float nG9(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hG9(i),hG9(i+vec3(1.,0.,0.)),f.x),mix(hG9(i+vec3(0.,1.,0.)),hG9(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hG9(i+vec3(0.,0.,1.)),hG9(i+vec3(1.,0.,1.)),f.x),mix(hG9(i+vec3(0.,1.,1.)),hG9(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}','globe def');
     f=orbRempl(f,'  outgoingLight=c; }',[
       '  if(uOrb>0.){float nv=max(dot(N,V),0.);',
       /* (2026-11-12, Sacha : « fais pareil pour Mars et Saturne ») MARS (uTyp 1) : un air de 6 mbar — terminateur NET, nuit noire, rouille éteinte, un voile de poussière fin et pâle au bord.
          SATURNE (uTyp 2) : l'atmosphère épaisse — terminateur doux, l'assombrissement du bord marqué, les bandes crème. Même recette que la Terre, sans ses nuages ni ses villes. */
-      '    if(uTyp>.5){bool ma=uTyp<1.5;',
+      '    if(uTyp>.5){bool ma=uTyp<1.5;'+(MARS_FIN?'float rl9=0.;if(ma){vec3 E9=normalize(cross(vPo9,N)+vec3(1e-5)),O9=cross(N,E9);float z9=dot(vPo9,N),hE=texture2D(map,vUv+vec2(.00048828,0.)).a-hM9,hN=texture2D(map,vUv+vec2(0.,.00097656)).a-hM9;rl9=-11.*(hE/max(.2,sqrt(max(1.-z9*z9,0.)))*dot(E9,uSol)+hN*dot(O9,uSol));ndl+=rl9*.35;}':''),
       '      float jr=ma?smoothstep(-.03,.07,ndl):smoothstep(-.18,.32,ndl),lu=dot(c0,vec3(.30,.59,.11));',
       /* (2026-11-18, LA FINITION DE L'ESPACE) côté jour, la rouille et la crème gardent leur couleur (Mars sortait chocolat à 62 % de saturation) ; côté NUIT, le disque n'est
          plus un trou plus noir que le ciel : (tour 2) une ombre bleu-violet FIXE, ESP_NUIT, au lieu de c0 × un facteur (Mars n'a presque pas de bleu : c0 × bleu restait noir, mesuré [2,1,3]
          sRGB pour un ciel à [15,18,42]) — (reprise du 19/11) le tour 2 avait gardé (.045,.054,.140) : [9-10,11-12,28-30] sRGB, juste sous le ciel du HAUT mais 2,5-3× plus clair que le
          ciel du BAS du cadre ([4,4,12]). Trois essais au banc (Mars g7 portrait, ESP_NUIT .045 / .030 / .022 de rouge) : gardé (.030,.036,.095) = [6,8,20] en haut (70 % du ciel
          voisin [10,11,28]) et [6,7,19] en bas (1,6× le ciel [4,4,12]) : une nuit bleu marine qui ne se lit plus comme une lueur. Une multiplication de MOINS (`?sans=espacefini` = avant). */
-      '      vec3 cj=mix(vec3(lu),c0,ma?'+(ESPACE_FINI?'.80:.60':'.62:.50')+')*(ma?vec3(1.04,.94,.86):vec3(1.,.97,.90));',
+      '      vec3 cj=mix(vec3(lu),c0,ma?'+(ESPACE_FINI?'.80:.60':'.62:.50')+')*(ma?vec3(1.04,.94,.86):vec3(1.,.97,.90));'+(MARS_FIN?'if(ma&&hM9<.998)cj*=clamp(1.+1.5*rl9,.35,1.75)*mix(.92,1.42,smoothstep(0.,.75,ndl));':''),
       '      vec3 ct=mix('+(ESPACE_FINI?'vec3('+ESP_NUIT.map(function(x){return x.toFixed(4);}).join(',')+')':'c0*vec3(.012,.010,.012)')+',cj,jr);',
       '      ct*=ma?.52+.48*smoothstep(0.,.75,nv):.30+.70*pow(nv,.5);',
       '      float fl=pow('+(ALLEGE?'1.-nv':'max(1.-nv,0.)')+',ma?10.:6.),sl=smoothstep(-.15,.6,ndl);',
@@ -113,9 +116,9 @@ const TERRE_COTE_GLSL=['#ifdef USE_MAP','vec4 texelColor=texture2D(map,vUv);',
       '      c+=uOrb*fil*froid*(.35+1.15*so);',
       '      if(uOrbQ>.5)c+=uOrb*fil*mix(vec3(1.,.58,.30),vec3(1.,.36,.62),.35)*1.05*(1.-smoothstep(0.,.55,abs(ndl-.10)));}}',
       '  outgoingLight=c; }'].join('\n'),'globe limbe');
-    if(TERRE_COTE)f=orbRempl(f,'#include <map_fragment>',TERRE_COTE_GLSL,'globe cote');
+    if(TERRE_COTE||MARS_FIN)f=orbRempl(f,'#include <map_fragment>',TERRE_COTE_GLSL,'globe cote');
     sh.fragmentShader=f;};
-  gm.customProgramCacheKey=function(){return 'globeTerreAvant1'+(TERRE_COTE?'c':'');};
+  gm.customProgramCacheKey=function(){return 'globeTerreAvant1'+(TERRE_COTE?'c':'')+(MARS_FIN?'m':'');};
   am.onBeforeCompile=function(sh){oa(sh);sh.uniforms.uOrb=OBEAU.u.uOrb;sh.uniforms.uOrbQ=OBEAU.u.uOrbQ;sh.uniforms.uKh=this.userData.kh;sh.uniforms.uSunO=OBEAU.u.uSunO;sh.uniforms.uTyp=OBEAU.u.uTyp;
     sh.vertexShader=orbRempl(sh.vertexShader,'varying vec3 vN9a,vV9a;','varying vec3 vN9a,vV9a,vS9a;uniform float uOrb;uniform vec3 uSunO;','atmo vdef');
     sh.vertexShader=orbRempl(sh.vertexShader,'vV9a=-mvPosition.xyz;','vV9a=-mvPosition.xyz;vec3 tc9=normalize(cameraPosition-modelMatrix[3].xyz),sd9=normalize(cross(tc9,vec3(0.,1.,0.))+vec3(1e-4));vS9a=mat3(viewMatrix)*normalize(mix(normalize(tc9*.5+vec3(0.,.75,0.)+sd9*.45),uSunO,uOrb));','atmo vsoleil');
@@ -201,6 +204,11 @@ if(ESPACE_FINI){const A9=ESP_AMAS_L.map(function(x){return x.toFixed(3);});
     m.fragmentShader=orbRempl(f,'*(1.-w)*.22;','*(1.-w)*'+A9[4]+';','amas encre sat');}
   let f=orbRempl(ROCHE_MAT.fragmentShader,'*.40*smoothstep(-.1,.4,d)','*'+A9[2]+'*smoothstep(-.1,.4,d)','amas liseré roche');
   ROCHE_MAT.fragmentShader=orbRempl(f,'*.22*(1.-max(d,0.))','*'+A9[3]+'*(1.-max(d,0.))','amas ombre roche');}
+/* ===== LES ROCHES NE SONT PLUS DES TROUS (25/12/2026, deuxième passe, Sacha : « magnifique, sans bug ») =====
+   VU et mesuré (Mars, 1920 × 1080) : la face d'une roche tournée vers nous et à l'ombre sortait à 0, 0, 0 — un trou noir découpé dans la planète, sans une facette. Elle reçoit la lueur du ciel (un peu plus
+   par-dessus) et, sur son bord, la couleur de la planète qui est derrière elle : le relief se lit, l'ombre reste une ombre. Deux additions dans le même programme. Tous les ordinateurs, les modestes aussi ; le téléphone garde le sien. `?sans=esproche` = avant. */
+const ESP_ROCHE=!TEL_NATIF&&(!ALLEGE||!!POSTE.allege)&&!/[?&]sans=([^&]*,)?esproche(,|&|$)/.test(location.search);
+if(ESP_ROCHE)ROCHE_MAT.fragmentShader=orbRempl(ROCHE_MAT.fragmentShader,'col+=alb*vec3(.010,.012,.020)','col+=alb*vec3(.34,.30,.39)*(.62+.38*N.y)*(.5+.5*occ)+uPlan*pow(1.-clamp(dot(N,V),0.,1.),2.5)*.085','roche ombre');
 /* ===== fin de LA FINITION DE L'ESPACE, LES NOMBRES ===== */
 window.dbgBeau=function(k,o){o=o||{};
   if(o.vid!=null)skyU.uVid.value=+o.vid;if(o.pl!=null)OBEAU.kPl=+o.pl;if(o.nua!=null)OBEAU.u.uNua.value=+o.nua;
@@ -214,3 +222,7 @@ window.dbgBeau=function(k,o){o=o||{};
     const url=renderer.domElement.toDataURL('image/jpeg',.9);
     camera.quaternion.copy(OBEAU.q);camera.fov=OBEAU.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();return url;}
   return {vid:skyU.uVid.value,pl:OBEAU.kPl,nua:OBEAU.u.uNua.value,patchsRates:OBEAU.rate.slice(),vel:OBEAU.vel.toArray().map(function(v){return +v.toFixed(1);}),peint:planetGroup.userData.peint};};
+/* ===== LE BORD DES PLANÈTES EST ROND (25/12/2026, deuxième passe, Sacha : « magnifique ») =====
+   VU en course devant Mars et la Terre : le globe avait 44 côtés, et son bord, qui tient la moitié de l'écran, se lisait en segments droits (1 à 2 points d'écart à 1920 × 1080). 144 côtés : l'écart tombe sous
+   0,2 point. Même peinture, même place, un seul objet comme avant ; 24 000 triangles de plus quand une planète est là. L'ordinateur au maximum seulement. `?sans=globerond` = avant. */
+if(!ALLEGE&&!TEL_NATIF&&!/[?&]sans=([^&]*,)?globerond(,|&|$)/.test(location.search)){const m=planetGroup.userData.globe,av=m.geometry;m.geometry=new THREE.SphereGeometry(PLANET_R,144,92);av.dispose();}
