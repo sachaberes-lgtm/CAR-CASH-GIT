@@ -8,6 +8,8 @@
    8 px, la hauteur de la lettre, et rognait ce qui dépassait (la police se cale au pixel de l'écran, jusqu'à 1 px plus haut) */
 html.pcClavier.bqA:not(.sans-pconglet) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button{gap:2px!important}
 html.pcClavier.bqA:not(.sans-pconglet) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button span{line-height:14px!important;overflow:visible!important}
+/* … et les NOMS DES VOITURES sous les boîtes : une lettre de 13 px dans une ligne de 12 px qui coupe ce qui dépasse. 3 px de boîte en plus vers le haut, repris sur la marge : rien d'autre ne bouge */
+html.pcClavier.vtOn:not(.sans-pconglet) body #gBq #gBqPan .bqK.vo.vo .bqKn{padding-top:3px;margin-top:calc(var(--bh) + 10px)}
 
 @media (orientation:landscape) and (max-height:540px){
 /* 2. LE BANDEAU DU RETOUR (pcretour) — 90 px d'encre pleine en bas de RÉGLAGES, d'ACHAT et des MODES : un quart de l'écran en 21:9. La touche a la taille d'une cible de souris (46 px)
