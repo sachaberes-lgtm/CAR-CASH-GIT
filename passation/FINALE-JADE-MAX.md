@@ -12,9 +12,10 @@ Un PC modeste ne dessinait pas cette passe. C'est pour cela qu'il ne clignotait 
 | Une seule forêt au réglage maximum | `code/maps/jade-2.js` (`JADE_FEUIL`) | `?sans=jadeseule` |
 | L'anti-clignotement fait la part de l'image d'avant plus grande, au-delà de 80 m, là où la géométrie prouve qu'on revoit le même point | `code/rendu/lissage-temporel.js` | `?sans=lissefoi` |
 | Le haut des lianes est arrondi et feuillu, au lieu d'un rectangle coupé net quand elles pendent sur une paroi | `code/maps/jade-foret.js` | `?sans=jadetete` |
+| La nuit et sous l'orage, les montagnes lointaines se fondent dans la mer de nuages : la brume qui les couvre ajoutait un blanc fixe, réglé pour le jour | `code/maps/jade-2.js` (`JADE_BRUME`) | `?sans=jadebrume` |
 
 - Le deuxième changement agit sur toutes les cartes de l'ordinateur, PC modestes compris (en course).
-- Le troisième agit sur tous les PC, modestes compris.
+- Le troisième et le quatrième agissent sur tous les PC, modestes compris. Le quatrième ne change rien au matin, à midi ni au coucher (par le calcul) ; il joue aussi, un peu, sous la pluie.
 - Le téléphone ne change pas : il n'a ni ce lissage ni cette forêt, et garde son feuillage.
 
 ## Les chiffres
@@ -44,5 +45,18 @@ Un PC modeste ne dessinait pas cette passe. C'est pour cela qu'il ne clignotait 
 ## Ce qui a été contrôlé
 - Vraie course sur Jade à midi, au maximum : 40 s, 2 400 m, aucune erreur du jeu ni de WebGL, pas de traînée derrière la voiture sur les vues prises.
 - Même course avec le régime d'un PC modeste (`poste=2`) : 25 s, aucune erreur.
+- Même course sous l'orage, au maximum, avec le code final : 25 s, 1 400 m, aucune erreur.
+- La brume, avec et sans, à 3 000 m : sous l'orage, les montagnes du fond passent du gris clair au bleu de la mer. Le scintillement ne bouge pas (0,42 avec, 0,53 sans sous l'orage ; 0,49 et 0,46 la nuit : c'est dans le bruit). À 900 m, les deux essais ne se comparent pas : des pièces sont apparues dans l'un et pas dans l'autre.
+- Téléphone (`?tel=1`, Jade à midi), avec et sans mes quatre changements : les 120 programmes de la carte graphique de la version finale existent tous, identiques, dans celle d'avant. Le lissage y est bien éteint. Je n'ai pas comparé les images, ni essayé sur un vrai téléphone.
 - Vues regardées à midi, au coucher, la nuit et sous l'orage : lianes, pins et cristaux sont à leur place.
 - `assembler --verifier`, les gardes (allègement, charte, burn-out, démarrage), l'essai de l'app et `noms-orphelins` (aucun nom nouveau) : tout passe.
+
+## Ce qui reste, et ce qui n'est pas vérifié
+- **Sous l'orage, les montagnes au-delà d'un kilomètre restent des formes plates**, sans relief : la brume les couvre entièrement (`fogF` 1150 m). Leur couleur est maintenant la bonne. Pour revoir leur roche, il faudrait reculer la brume de l'orage dans `code/maps/biomes.js`, donc changer l'ambiance : à décider par Sacha.
+- Le scintillement qui reste (environ 0,5 pour mille) vient surtout de ce qui est à moins de 200 m, et des lucioles et pétales, qui bougent vraiment.
+- La netteté perdue par le lissage (6 à 8 %) ne se voit pas sur mes vues. Si elle gêne, `?sans=lissefoi` la rend, et la correction principale reste.
+- Pas mesuré : le coût de la brume (quelques opérations par sommet), et celui de la tête des lianes (une texture peinte une fois).
+- Pas essayé : la carte FirePro, un Mac, un écran 4K, la pluie, le matin, et les cartes autres que Ville et Nuages avec le nouveau lissage.
+- Les images par seconde ont été mesurées sur un PC chargé. Un passage sur un PC libre donnerait un chiffre absolu.
+
+L'outil de la mesure « suivie » est dans le dossier de notes partagé de la session principale (`jade-suivi/`).
