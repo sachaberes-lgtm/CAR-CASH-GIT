@@ -3,7 +3,7 @@
      node outils/banc-routes/canyon-final/oeil.cjs ouvre  --cdp 9721 --http 8721 [--graine 7 --meteo matin --vie 600 --q "sans=x" --dir "VERSION PRINCIPALE"]   (à laisser tourner)
      node …/oeil.cjs piste  --cdp 9721 --graine 3 [--meteo soir]            rebâtit et résume (longueur, tubes, tunnel, plan)
      node …/oeil.cjs photo  --cdp 9721 --s 600,1200 --out dossier --tag x   [--ht 5 --av 80 --lat 0 --cap 0 --rec -12 --haut monde|dalle --cols 3 --larg 640 --separe 1]
-     node …/oeil.cjs vues   --cdp 9721 --f vues.json --out dossier --tag x  une planche de vues libres : [{s,lat,ht,rec,cap,av,haut,fov,titre} ou {p:[x,y,z],c:[x,y,z],up:[…],fov,titre}]
+     node …/oeil.cjs vues   --cdp 9721 --f vues.json --out dossier --tag x  une planche de vues libres : [{s,lat,ht,rec,cap,av,haut,fov,titre} ou {p:[x,y,z],c:[x,y,z],up:[…],fov,titre}] ; {g,m} en plus : la graine et la météo de la vue
      node …/oeil.cjs ouvrages --cdp 9721 [--graine 3 --meteo soir --quoi tube,porte,galerie,pont,tunnel] --out dossier --tag x   une planche de tous les points sensibles de la graine
      node …/oeil.cjs roule  --cdp 9721 --s 9000 [--n 6 --ms 500 --lat 0] --out dossier --tag x   la vraie course et la vraie caméra (pilote automatique) : une photo toutes les ms
      node …/oeil.cjs mesure --cdp 9721 --s 300,900 [--n 10 --pas .4 --seuil 10 --out dossier --tag x --haut monde|dalle]   le clignotement : la formule de banc-clignote/labo.cjs, au pixel près
@@ -30,11 +30,13 @@ const PAGE0 = `(function(){if(window.__oeil&&window.__oeil.v===VERSION)return 1;
     return {p:P,c:[P[0]+d[0]*av+n.x*m,P[1]+d[1]*av+n.y*m,P[2]+d[2]*av+n.z*m],up:v.haut==='dalle'?[n.x,n.y,n.z]:[0,1,0],fov:v.fov||72};};
   /* dbgAudit('vue') rend par la chaîne du jeu mais impose le haut du monde : on lui prête un lookAt qui pose le nôtre */
   O.rend=function(v){const c=O.cadre(v),la=cam.lookAt;cam.lookAt=function(x){cam.up.set(c.up[0],c.up[1],c.up[2]);return la.call(cam,x);};try{dbgAudit('vue',{p:c.p,c:c.c,fov:c.fov});}finally{delete cam.lookAt;if(cam.lookAt!==la&&!('lookAt' in Object.getPrototypeOf(cam)))cam.lookAt=la;}};
+  O.lisse=function(){return !!(window.dbgLissage&&dbgLissage().actif);};O.raz=function(){if(window.dbgLissage)dbgLissage({raz:1});}; /* le lissage temporel (rendu/lissage-temporel.js) : raz = l'image suivante part sans histoire */
+  O.pose=function(v,n){O.rend(v);if(O.lisse())for(let i=1;i<(n||20);i++)O.rend(v);}; /* une image arrêtée : vingt rendus décalés d'une fraction de pixel, comme en jeu */
   O.lit=function(){const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;if(!O.px||O.w!==w||O.h!==h){O.px=new Uint8Array(w*h*4);O.w=w;O.h=h;}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,O.px);return O.px;};
   O.vide=function(){let mn=255,mx=0;const px=O.px;for(let j=1;j<px.length;j+=388){if(px[j]<mn)mn=px[j];if(px[j]>mx)mx=px[j];}return mx-mn<12;};
   O.toile=function(f){const w=O.w,h=O.h,px=O.px,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),o=im.data;for(let y=0;y<h;y++){const a=(h-1-y)*w*4;o.set(px.subarray(a,a+w*4),y*w*4);}for(let i=3;i<o.length;i+=4)o[i]=255;if(f)f(o);g.putImageData(im,0,0);return c;};
   O.dort=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
-  O.pret=async function(v,ms){O.rend(v);await O.dort(ms||350);O.rend(v);O.lit();if(O.vide()&&!v.videOk)throw new Error('IMAGE VIDE '+JSON.stringify(v).slice(0,120));};
+  O.pret=async function(v,ms){O.rend(v);await O.dort(ms||350);O.pose(v);O.lit();if(O.vide()&&!v.videOk)throw new Error('IMAGE VIDE '+JSON.stringify(v).slice(0,120));};
   O.photo=async function(v){await O.pret(v);return O.toile().toDataURL('image/jpeg',.93);};
   O.planche=async function(V,cols,larg){const n=V.length,co=Math.min(cols,n),li=Math.ceil(n/co);let g=null,C=null,la=larg,ha=0;
     for(let i=0;i<n;i++){const v=V[i];await O.pret(v,i?220:400);const t=O.toile();if(!C){ha=Math.round(la*O.h/O.w);C=document.createElement('canvas');C.width=co*la;C.height=li*ha;g=C.getContext('2d');g.imageSmoothingQuality='high';}
@@ -42,12 +44,12 @@ const PAGE0 = `(function(){if(window.__oeil&&window.__oeil.v===VERSION)return 1;
     return C.toDataURL('image/jpeg',.9);};
   /* la roche seule : l'éclair (uFlash) n'éclaire que les matières du relief ; les pixels qui s'éclaircissent sont de la roche, le reste est la route, le ciel, la voiture */
   O.roche=function(){if(!O.mr){const S=new Set();sc.scene.traverse(function(o){const m=o.material;if(m&&m.uniforms&&m.uniforms.uFlash&&m.uniforms.uSTR)S.add(m.uniforms);});O.mr=Array.from(S);}return O.mr.length?O.mr:null;};
-  O.mesure=async function(v,N,PAS,SEUIL,img){const a0=v.rec!=null?v.rec:-12,I=[];let nb=0,en=0,url=null,heat=null,masque=null;O.rend(v);await O.dort(700);
+  O.mesure=async function(v,N,PAS,SEUIL,img){const a0=v.rec!=null?v.rec:-12,I=[];let nb=0,en=0,url=null,heat=null,masque=null;O.rend(v);await O.dort(700);if(O.lisse())for(let k=-10;k<0;k++)O.rend(Object.assign({},v,{rec:a0+k*PAS})); /* dix images de chauffe : l'histoire du lissage */
     for(let k=0;k<N;k++){O.rend(Object.assign({},v,{rec:a0+k*PAS}));const px=O.lit(),w=O.w,h=O.h;if(!heat)heat=new Uint8Array(w*h);if(k===0){if(O.vide())throw new Error('IMAGE VIDE à s'+v.s);if(img)url=O.toile().toDataURL('image/jpeg',.93);}
       const L=new Uint8Array(w*h);for(let j=0,q=0;j<L.length;j++,q+=4)L[j]=(px[q]*54+px[q+1]*183+px[q+2]*19)>>8;I.push(L);if(I.length>3)I.shift();
       if(I.length===3){const a=I[0],b=I[1],e=I[2];for(let j=0;j<b.length;j++){const u=b[j]-a[j],z=e[j]-b[j];if((u>SEUIL&&z<-SEUIL)||(u<-SEUIL&&z>SEUIL)){nb++;en+=Math.min(Math.abs(u),Math.abs(z));if(heat[j]<255)heat[j]++;}}}
-      if(k===(N>>1)){const M=O.roche();if(M){const B=I[I.length-1],vk=Object.assign({},v,{rec:a0+k*PAS});for(const m of M)m.uFlash.value=.5;O.rend(vk);const p2=O.lit();masque=new Uint8Array(w*h);for(let j=0,q=0;j<masque.length;j++,q+=4)masque[j]=((p2[q]*54+p2[q+1]*183+p2[q+2]*19)>>8)-B[j]>5?1:0;for(const m of M)m.uFlash.value=0;}}
       if(k%4===3)await O.dort(0);}
+    {const M=O.roche();if(M){const w=O.w,h=O.h,vk=Object.assign({},v,{rec:a0+(N>>1)*PAS});O.raz();O.rend(vk);const B=O.lit().slice();for(const m of M)m.uFlash.value=.5;O.raz();O.rend(vk);const p2=O.lit();masque=new Uint8Array(w*h);for(let j=0,q=0;j<masque.length;j++,q+=4)masque[j]=((p2[q]*54+p2[q+1]*183+p2[q+2]*19)-(B[q]*54+B[q+1]*183+B[q+2]*19)>>8)>5?1:0;for(const m of M)m.uFlash.value=0;O.raz();}}
     const w=O.w,h=O.h;let carte=null,nr=0,cr=0,cr2=0;if(masque)for(let j=0;j<masque.length;j++){if(masque[j]){nr++;cr+=heat[j];}else cr2+=heat[j];}if(img)carte=O.toile(function(o){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=heat[(h-1-y)*w+x],q=(y*w+x)*4;o[q]=u?255:o[q]*.35;o[q+1]=u?Math.max(0,180-u*40):o[q+1]*.35;o[q+2]=u?0:o[q+2]*.35;}}).toDataURL('image/jpeg',.93);
     return {s:v.s,w:w,h:h,partRoche:masque?+(nr/(w*h)).toFixed(2):null,roche:nr>w*h*.02?+(cr/(N-2)/nr*1000).toFixed(2):null,reste:nr<w*h*.98?+(cr2/(N-2)/(w*h-nr)*1000).toFixed(2):null,pourMille:+(nb/(N-2)/(w*h)*1000).toFixed(2),force:+(en/(N-2)/(w*h)).toFixed(3),url:url,carte:carte};};
   /* le temps de la CARTE GRAPHIQUE pour une image entière (EXT_disjoint_timer_query_webgl2) : insensible au processeur occupé ; n images par point, la médiane et le quart bas */
@@ -57,7 +59,7 @@ const PAGE0 = `(function(){if(window.__oeil&&window.__oeil.v===VERSION)return 1;
       if(gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)&&!gl.getParameter(x.GPU_DISJOINT_EXT))T[i].push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);gl.deleteQuery(q);}
     return V.map(function(v,i){const a=T[i].sort(function(a,b){return a-b;});return {s:v.s,n:a.length,med:a.length?+a[a.length>>1].toFixed(2):null,bas:a.length?+a[a.length>>2].toFixed(2):null};});};
   /* la couleur de la roche seule (Lab) : clarté et couleur moyennes, part de GRIS (chroma < 16), part de FROID (b* < 0) — un pixel sur quatre */
-  O.couleur=async function(v,img){O.rend(v);await O.dort(350);O.rend(v);const a=O.lit().slice(),M=O.roche();if(!M)return null;const url=img?O.toile().toDataURL('image/jpeg',.93):null;for(const m of M)m.uFlash.value=.5;O.rend(v);const b=O.lit();for(const m of M)m.uFlash.value=0;
+  O.couleur=async function(v,img){O.rend(v);await O.dort(350);O.raz();O.rend(v);const a=O.lit().slice(),M=O.roche();if(!M)return null;const url=img?O.toile().toDataURL('image/jpeg',.93):null;for(const m of M)m.uFlash.value=.5;O.raz();O.rend(v);const b=O.lit();for(const m of M)m.uFlash.value=0;O.raz();
     if(!O.li){O.li=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;O.li[i]=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}}const f=function(t){return t>.008856?Math.cbrt(t):7.787*t+16/116;};let n=0,g=0,fr=0,sL=0,sC=0;
     for(let q=0;q<a.length;q+=16){if(((b[q]*54+b[q+1]*183+b[q+2]*19)-(a[q]*54+a[q+1]*183+a[q+2]*19)>>8)<=5)continue;const r=O.li[a[q]],u=O.li[a[q+1]],z=O.li[a[q+2]],X=f((.4124*r+.3576*u+.1805*z)/.9505),Y=f(.2126*r+.7152*u+.0722*z),Z=f((.0193*r+.1192*u+.9505*z)/1.089),L=116*Y-16,A=500*(X-Y),B=200*(Y-Z),C=Math.hypot(A,B);n++;sL+=L;sC+=C;if(C<16)g++;if(B<0)fr++;}
     const t=a.length/16;return {s:v.s,part:+(n/t).toFixed(2),L:n?+(sL/n).toFixed(1):0,C:n?+(sC/n).toFixed(1):0,gris:n?+(g/n*100).toFixed(1):0,froid:n?+(fr/n*100).toFixed(1):0,url:url};};
@@ -118,7 +120,11 @@ const num = (v, d) => v == null ? d : +v, vue = s => ({ s: +s, ht: num(A.ht, 5),
     if (A.graine) await piste(c, A.graine, A.meteo || 'matin');
     if (cmd === 'vues' && A.separe) { /* une photo par vue : {nom, g, m, s, ht, haut, …} ; la graine et la météo changent sur place quand la vue les nomme */
       let ici = ''; for (const v of JSON.parse(fs.readFileSync(A.f, 'utf8'))) { const cle = (v.g || '') + (v.m || ''); if (v.g && cle !== ici) { await piste(c, v.g, v.m || A.meteo || 'matin'); ici = cle; } const f = path.join(out, `${tag}-${v.nom}.jpg`); ecrit(f, await c.ev(`__oeil.photo(${JSON.stringify(Object.assign({ ht: 5, av: 80, rec: -12, haut: 'dalle', fov: 72 }, v))})`, 60000)); console.log(f); } return sort(0); }
-    if (cmd === 'vues') { const V = JSON.parse(fs.readFileSync(A.f, 'utf8')); const f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(V)},${cols},${larg})`, 120000)); console.log(f); return sort(0); }
+    if (cmd === 'vues') { const V = JSON.parse(fs.readFileSync(A.f, 'utf8')), f = path.join(out, tag + '.jpg'), G = []; /* les vues qui nomment une graine ou une météo {g, m} se suivent par bandes, l'une sous l'autre */
+      for (const v of V) { const cle = (v.g || '') + (v.m || ''); if (!G.length || G[G.length - 1].cle !== cle) G.push({ cle, g: v.g, m: v.m, V: [] }); G[G.length - 1].V.push(v); }
+      if (G.length < 2 && !G[0].g) { ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(V)},${cols},${larg})`, 120000)); console.log(f); return sort(0); }
+      await c.ev('window.__pi=[];1'); for (const q of G) { if (q.g) await piste(c, q.g, q.m || A.meteo || 'matin'); await c.ev(`__oeil.planche(${JSON.stringify(q.V)},${cols},${larg}).then(function(u){window.__pi.push(u);return 1;})`, 120000); }
+      ecrit(f, await c.ev(`(async function(){const I=await Promise.all(window.__pi.map(function(u){return new Promise(function(r){const i=new Image();i.onload=function(){r(i);};i.src=u;});}));window.__pi=null;const C=document.createElement('canvas');C.width=I[0].width;C.height=I.reduce(function(t,i){return t+i.height;},0);const g=C.getContext('2d');let y=0;for(const i of I){g.drawImage(i,0,y);y+=i.height;}return C.toDataURL('image/jpeg',.88);})()`, 60000)); console.log(f); return sort(0); }
     if (cmd === 'ouvrages') { const V = await c.ev(`__oeil.ouvrages(${JSON.stringify(A.quoi || '')})`), f = path.join(out, tag + '.jpg'); ecrit(f, await c.ev(`__oeil.planche(${JSON.stringify(V)},${cols},${larg})`, 120000)); console.log(f, V.length + ' vues'); return sort(0); }
     if (cmd === 'roule') { /* la vraie course, la vraie caméra : la caisse posée à s, le pilote automatique, une photo toutes les --ms */
       const n = +(A.n || 6), T = []; await c.ev(`dbgAuto(1,${num(A.lat, 0)},{nit:0});dbgJadeAller(${+A.s})`); await dormir(+(A.avant || 700));
