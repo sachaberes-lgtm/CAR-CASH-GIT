@@ -131,18 +131,19 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
     /* LA PAGE-CADRE DE LA VRAIE VERSION PC (voir plus haut) : l'écran du jeu, bord à bord, sans boîtier. La taille logique : 390 px de haut (la hauteur de l'iPhone couché, celle où l'interface est réglée),
        la largeur de la fenêtre ; JAMAIS moins de 844 px de large (l'écran de l'iPhone couché, celui de l'ancien cadre) : une fenêtre 16:9 donne 844 × 475 — la hauteur grandit au lieu que tout grossisse
        (2026-11-16, Sacha : « certains boutons de l'interface ont été mal redimensionnés, notamment l'écran d'accueil » : à 693 × 390 les boutons de l'accueil s'affichaient 47 % plus gros qu'avant) ;
-       une très large s'arrête à 1 000 (bandes noires sur les côtés) ; une fenêtre debout donne au jeu 390 px de large et au moins 844 de haut (sa mise en page debout). Le zoom (ou l'échelle, si le navigateur ne propage pas le zoom) l'agrandit à la fenêtre. */
+       une très large s'arrête à 1 080 (bandes noires sur les côtés au-delà de 2,77 : un écran 32:9) ; une fenêtre debout donne au jeu 390 px de large et au moins 844 de haut (sa mise en page debout). Le zoom (ou l'échelle, si le navigateur ne propage pas le zoom) l'agrandit à la fenêtre. */
     var pose=function(){if(pose.fait||!document.body)return;pose.fait=1; /* (2026-12-09, passe debug Vercel) LE CADRE POSÉ DÈS LE DÉBUT DU CORPS : appelé par le 1er script du <body> (debut-corps.html), sans attendre la fin des ~1 Mo de document inerte ; les deux téléchargements du HTML ne se suivent plus. DOMContentLoaded reste en filet */
       var f=document.createElement('iframe'),u=location.href.split('#')[0],tel=document.createElement('div'),MODE=(/[?&]cadre=scale\b/.test(q)||!(window.CSS&&CSS.supports&&CSS.supports('zoom','2')))?'scale':'zoom',lw=844,lh=390; /* (2026-12-10, passe debug Vercel) SANS ZOOM CSS (Firefox < 126, dont l'ESR 115 de Windows 7/8.1 et des vieux macOS) : f.style.zoom n'y fait rien, l'iframe garde 844 px et le contrôle au chargement (innerWidth = lw) la croyait agrandie, si bien que le jeu restait en petit dans le coin haut-gauche. Là, l'échelle (transform) d'emblée */
       f.id='colonne';f.setAttribute('aria-label','CASH CAR');f.setAttribute('allow',(/Firefox\//.test(navigator.userAgent)?'':'autoplay; ')+'fullscreen; gamepad'); /* (2026-12-10, passe debug Vercel) Firefox ne connaît pas « autoplay » dans allow (fonction expérimentale, éteinte) et écrivait « Feature Policy: Skipping unsupported feature name “autoplay” » à chaque visite ; la colonne est de la même origine, le son y reste permis sans ce jeton */
       f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';tel.id='tel';tel.setAttribute('role','main'); /* (2026-12-10, passe debug Vercel) LE REPÈRE PRINCIPAL DE LA PAGE-CADRE : sans lui, Lighthouse marquait « Document does not have a main landmark » (la page ne contient que ce cadre et son iframe) */tel.appendChild(f);document.body.appendChild(tel);
+      var PCMAX=1080; /* (2026-12-25, finale · écrans PC) 1 000 avant : un écran 21:9 (3440 × 1440) dans un navigateur avec ses barres donne 2,6 à 2,75 de large, et deux bandes noires sur les côtés */
       var cadre=function(){var W=Math.max(1,innerWidth),Hh=Math.max(1,innerHeight),a=W/Hh;
-        if(a>=1){lh=390;lw=lh*a;if(lw<844){lw=844;lh=lw/a;}if(lw>1000)lw=1000;}else{lw=390;lh=lw/a;if(lh<844){lh=844;lw=lh*a;}if(lh>1000)lh=1000;}
-        lw=Math.round(lw);lh=Math.round(lh);var z=Math.min(W/lw,Hh/lh),ts=tel.style;
+        if(a>=1){lh=390;lw=lh*a;if(lw<844){lw=844;lh=lw/a;}if(lw>PCMAX)lw=PCMAX;}else{lw=390;lh=lw/a;if(lh<844){lh=844;lw=lh*a;}if(lh>1000)lh=1000;}
+        lw=Math.round(lw);lh=Math.round(lh);var plein=Math.abs(W/Hh-lw/lh)<.012*W/Hh,z=plein?Math.max(W/lw,Hh/lh):Math.min(W/lw,Hh/lh),ts=tel.style; /* (2026-12-25, finale · écrans PC) LE FILET NOIR AU BORD : la taille logique arrondie (844 × 475 au lieu de 474,75) laissait 1 à 2 points noirs à gauche ou en bas de tous les écrans, et le cadre posé entre deux points. Quand la fenêtre a la forme du jeu, on COUVRE (1 à 2 points rognés à droite ou en bas) et on pose à 0,0 ; les bandes ne restent que pour une fenêtre plus large que PCMAX */
         document.documentElement.classList.toggle('debout',lh>lw);document.documentElement.classList.toggle('couche',lh<=lw);
         f.style.width=lw+'px';f.style.height=lh+'px';
         if(MODE==='zoom'){f.style.transform='';f.style.zoom=z.toFixed(4);}else{f.style.zoom='';f.style.transformOrigin='0 0';f.style.transform='scale('+z.toFixed(4)+')';}
-        ts.width=(lw*z)+'px';ts.height=(lh*z)+'px';ts.padding='0';ts.borderRadius='0';ts.left=((W-lw*z)/2)+'px';ts.top=((Hh-lh*z)/2)+'px';};
+        ts.width=(lw*z)+'px';ts.height=(lh*z)+'px';ts.padding='0';ts.borderRadius='0';ts.left=(plein?0:Math.round((W-lw*z)/2))+'px';ts.top=(plein?0:Math.round((Hh-lh*z)/2))+'px';};
       var rz=function(){cadre();try{f.contentWindow.dispatchEvent(new Event('resize'));}catch(_){}};cadre();addEventListener('resize',rz);
       (function suitDpr(){try{var m=matchMedia('(resolution: '+devicePixelRatio+'dppx)'),h=function(){m.removeEventListener('change',h);rz();suitDpr();};m.addEventListener('change',h);}catch(_){}})(); /* (2026-12-10, passe debug Vercel) L'AUTRE ÉCRAN : glisser la fenêtre vers un écran de densité différente ne change pas sa taille CSS, donc aucun resize. La densité est écoutée ici et le jeu reçoit le même resize qu'au redimensionnement (il relit alors devicePixelRatio, palier-appareil.js) */
       f.addEventListener('load',function(){try{var iw=f.contentWindow.innerWidth,ih=f.contentWindow.innerHeight;if(MODE==='zoom'&&(Math.abs(iw-lw)>3||Math.abs(ih-lh)>3)){MODE='scale';cadre();}}catch(_){}});
@@ -14671,6 +14672,75 @@ html:not(.sans-ecrrang) body #garage:not(.menu) #gLvl{color:var(--tx2,#c9bdf0);t
    Le « ? » attend la photo. */
 html:not(.sans-ecrserq) #serieW.plein .swHero.futur .swPh img.n:not([src])~.swQ{opacity:1}
 </style>
+<style id="ecransPc">
+/* ===== LES ÉCRANS SUR ORDINATEUR (2026-12-25, finale · Sacha : « magnifique, limpide, adaptée à chaque PC ») =====
+   Tous les écrans photographiés dans la vraie page de l'ordinateur (outils/banc-ecrans/ordi-tenu.cjs) en 1366 × 768, 1536 × 730 (125 %), 1920 × 1080, 2560 × 1440, 3440 × 1440 et
+   3840 × 2160. Une fenêtre 16:9 donne au jeu 844 × 475 ; une fenêtre large (navigateur avec ses barres, écran 21:9) 390 à 430 px de haut : c'est là que tout se serrait.
+   Rien ici ne touche le téléphone ni l'app : tout est sous html.pcClavier. `?sans=<nom>` rend l'écran d'avant, `?sans=ecrans` les coupe toutes (interface/icones-fenetre.js). */
+
+/* 1. LA BOUTIQUE, LES MOTS DES RAYONS (pconglet) — PEINTURES, AILES, FIGURES, ACHAT avaient le haut des lettres tranché dans toute fenêtre large : la boîte du mot faisait exactement
+   8 px, la hauteur de la lettre, et rognait ce qui dépassait (la police se cale au pixel de l'écran, jusqu'à 1 px plus haut) */
+html.pcClavier.bqA:not(.sans-pconglet) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button{gap:2px!important}
+html.pcClavier.bqA:not(.sans-pconglet) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button span{line-height:14px!important;overflow:visible!important}
+
+@media (orientation:landscape) and (max-height:540px){
+/* 2. LE BANDEAU DU RETOUR (pcretour) — 90 px d'encre pleine en bas de RÉGLAGES, d'ACHAT et des MODES : un quart de l'écran en 21:9. La touche a la taille d'une cible de souris (46 px)
+   et le bandeau 68 ; il descend 3 px plus bas que l'écran (un liseré du texte qui défile dessous restait visible au bord) */
+html.pcClavier:not(.sans-pcretour) #mob .mscr>.mDock{padding-top:12px;padding-bottom:calc(var(--sB,0px) + 10px)}
+html.pcClavier:not(.sans-pcretour) #mob .mscr>.mDock::before{bottom:-3px}
+html.pcClavier:not(.sans-pcretour) #mob .mscr>.mDock .mBack{min-height:46px}
+
+/* 3. LES RÉGLAGES (pcregl) — SAUVEGARDE et AIDE étaient sous le bandeau : la page tient en une vue en 16:9 (il ne reste que EFFACER MA PROGRESSION plus bas). Le vide sous le titre
+   part, les lignes passent de 58 à 48 px, la glissière du volume se rapproche de son interrupteur */
+html.pcClavier:not(.sans-pcregl) #mSet .c6Tete{margin:0 0 2px}
+html.pcClavier:not(.sans-pcregl) #mSet .mSec{margin:16px 0 8px}
+html.pcClavier:not(.sans-pcregl) #mSet .mLigne{min-height:48px}
+html.pcClavier:not(.sans-pcregl):not(.c6) #mSet .volRow{height:40px;padding-bottom:8px}
+html.pcClavier:not(.sans-pcregl) #mSet .volRow .volS{height:32px}
+html.pcClavier:not(.sans-pcregl):not(.c6) #mSet .c6Corps>.c6Pied{margin-top:34px} /* le haut du cadre rouge dépassait de 2 px au-dessus du bandeau */
+
+/* 4. ACHAT (pcachat) — « OFFRE DE L'HIVER » sur UNE ligne */
+html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shOffre{white-space:nowrap;letter-spacing:0}
+}
+/* … et dans une fenêtre 16:9 l'offre était tassée en haut à gauche au-dessus d'un grand vide : la vitrine prend la largeur de la colonne, le nom et le prix dessous */
+@media (orientation:landscape) and (min-height:440px) and (max-height:540px){
+html.pcClavier:not(.sans-pcachat) #mShop .shUneCadre.shUneBoite{grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "tx" "bas";justify-items:center;gap:8px}
+html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shBx.big{width:320px;max-width:100%}
+html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shUneTx{margin-top:0;gap:8px}
+html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shUneTx b{font-size:16px}
+html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shUneBas{margin-top:4px}
+}
+
+/* 5. LE SURVOL (pcsurvol) — la main de lien sans aucune réponse : les cartes de MISSIONS, les trois gestes des FIGURES, RETOUR à l'inventaire et dans la boutique */
+@media (hover:hover) and (pointer:fine){
+html.pcClavier:not(.sans-pcsurvol) #gmListe :is(.mcL,.mcV,.mcFin):not(.ok):hover{filter:brightness(1.35)}
+html.pcClavier:not(.sans-pcsurvol) :is(#ivDock,#gFigSel) .fsHex:hover{filter:brightness(1.25)}
+html.pcClavier:not(.sans-pcsurvol) #bqFigSel .fsHex:hover{filter:brightness(.96) saturate(1.3)}
+html.pcClavier:not(.sans-pcsurvol) body #garage#garage.atelierInv:not(.menu):not(.vitrine) #gAct>#gvCof.modeOn:hover{filter:brightness(1.2)}
+html.pcClavier:not(.sans-pcsurvol) body #garage#garage.shopRet:not(.menu):not(.vitrine) #gAct>#gShopBas.modeOn:hover{filter:brightness(1.15)!important}
+html.pcClavier:not(.sans-pcsurvol) body #mHome#mHome .mPlay.mMot:hover{filter:brightness(1.1) drop-shadow(0 0 .5em rgba(255,200,80,.7)) drop-shadow(0 3px 10px rgba(4,20,48,.55))!important}
+}
+
+/* 6. LA TOUCHE CHOISIE AU CLAVIER (Tab ou les flèches, interface/clavier-menus.js) — le contour manquait sur JOUER, et SOLO / SURVIVANT le rognaient avec leurs coins coupés */
+html.pcClavier body #mHome#mHome .mPlay.mMot:focus-visible{background:linear-gradient(var(--or),var(--or)) 50% 100%/196px 3px no-repeat!important;filter:brightness(1.12) drop-shadow(0 0 .5em rgba(255,200,80,.75)) drop-shadow(0 3px 10px rgba(4,20,48,.55))}
+html.pcClavier #multi .muMode:focus-visible{outline-width:5px;outline-offset:-5px;filter:brightness(1.18)}
+/* 7. LA SUITE EST PLUS BAS (pcdefile) — à la souris, rien ne disait qu'ACHAT cache quatre voitures de plus sous le bandeau, ni RÉGLAGES sa dernière touche : une flèche au milieu du bandeau, qui
+   s'éteint toute seule en bas de page et n'existe pas si tout tient (l'animation suit le défilement ; un navigateur qui ne connaît pas ça ne montre rien, comme avant) */
+@supports (animation-timeline:scroll()){
+html.pcClavier:not(.sans-pcdefile) #mob :is(#mShop,#mSet)>.mDock::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:12px;margin:-6px 0 0 -11px;pointer-events:none;opacity:0;background:var(--neoC);
+  clip-path:polygon(0 0,100% 0,100% 25%,90% 25%,90% 45%,77% 45%,77% 63%,64% 63%,64% 82%,50% 82%,50% 100%,50% 100%,50% 82%,36% 82%,36% 63%,23% 63%,23% 45%,10% 45%,10% 25%,0 25%);
+  animation:pcSuite linear both,pcSuitePas 1.2s steps(2) infinite;animation-timeline:scroll(nearest block),auto}
+@keyframes pcSuite{0%,70%{opacity:1}95%,100%{opacity:0}}
+@keyframes pcSuitePas{50%{translate:0 3px}}
+}
+/* la touche choisie aux flèches ne se range pas sous le bandeau du RETOUR */
+html.pcClavier #overlay{scroll-padding:16px 0 84px}
+/* le contour du clavier sur une ligne de réglages : en dedans (le panneau rogne ses bords) */
+html.pcClavier .mLigne:focus-visible{outline:2px solid var(--neoC);outline-offset:-4px;background:rgba(0,234,255,.07)}
+html.pcClavier .volS:focus-visible{outline:2px solid var(--neoC);outline-offset:2px}
+html.pcClavier #tPanel .tp:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+html.pcClavier #tPanel .tp.go:focus-visible{outline-color:var(--auT,#2a1600)}
+</style>
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
      Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css
      (la racine, le HUD de course, la ligne de départ) et code/css/multi-ecrans.css (les écrans d'avant et d'après la course).
@@ -14929,7 +14999,7 @@ const ECR_OFF=(function(){const m=/[?&]sans=([^&]*)/.exec(location.search);retur
 /* ÉTEINTES PAR DÉFAUT (25/12) : écrites, pas encore vérifiées par une photo. `?avec=<nom>` les allume une à une, `?avec=ecrans` toutes ; une fois vues, les retirer d'ECR_ATT.  (0 h 25 : sept des huit vues en 430x932 FR et EN, 375x667, 844x390 et 1440x900, 0 erreur : allumées) */
 const ECR_ATT=[],ECR_AVEC=(function(){const m=/[?&]avec=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
 function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0||(ECR_ATT.indexOf(n)>=0&&ECR_AVEC.indexOf(n)<0&&ECR_AVEC.indexOf('ecrans')<0);}
-for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
+for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq','pconglet','pcretour','pcregl','pcachat','pcsurvol','pcfleches','pcdefile'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
 /* COUCHÉ, UNE SEULE DÉFINITION (2026-11-05, Opus : jury INT-26) : le CSS dit « couché » quand l'écran est en paysage ET bas (≤ 540 px), ou en
    paysage large (≥ 3/2) jusqu'à 820 px de haut ; le JS avait deux autres règles (ratio > 1,25 aux missions, > 1 au HUD des figures). estCouche()
    lit la MÊME requête que le CSS (et que GT_COUCHE du garage). `?couche=ancien` : les anciennes règles. */
@@ -99849,6 +99919,47 @@ try{bqNomsVeille();}catch(e){}
    à la nouvelle taille (350 ms : --bqaC est reposé à l'image qui suit le pivot). */
 try{addEventListener('resize',function(){const w=innerWidth;if(!REVUE.w){REVUE.w=w;return;}if(w===REVUE.w)return;REVUE.w=w;clearTimeout(REVUE.rt);
   REVUE.rt=setTimeout(function(){const pan=document.getElementById('gBqPan');if(!pan)return;pan.querySelectorAll('.bqKn[data-lg]').forEach(function(e){e.removeAttribute('data-lg');e.classList.remove('lg','lg2');});REVUE.reste=1;if(!REVUE.raf)REVUE.raf=requestAnimationFrame(bqNomsAjuste);},350);},{passive:true});REVUE.w=innerWidth;}catch(e){}
+/* ===== LES FLÈCHES DANS LES MENUS (2026-12-25, finale · écrans PC) =====
+   Sur l'ordinateur, Entrée, Échap et Tab répondaient dans les menus, mais les flèches restaient mortes : ▲ ▼ ◄ ► passent maintenant d'une touche à la touche voisine, à l'accueil, dans le choix SOLO /
+   SURVIVANT, les RÉGLAGES, ACHAT, la PAUSE, l'écran de fin et les fenêtres. Entrée presse la touche choisie par le chemin qui existait déjà (mobile-tactile.js, icones-fenetre.js). Rien n'est choisi
+   d'avance : la première flèche se pose sur la touche principale (JOUER, SOLO, REPRENDRE, REJOUER). S'il n'y a plus de touche dans ce sens, ▲ ▼ font défiler la page. ◄ ► restent au curseur de volume
+   quand il est choisi, et au changement de caisse dans le garage et la boutique. Le tactile et l'app n'écoutent rien. `?sans=pcfleches` = avant. Console : dbgFleches() = l'écran lu, ses touches, celle choisie. */
+const FLECH={sel:'button,[role="button"],[role="tab"],input[type="range"],[tabindex="0"]',pas:90};
+/* l'écran qui a la main, du plus haut au plus bas : [racine, touche de départ, ce qui défile] ; null = les flèches gardent leur sens d'avant (course, garage, boutique, plaque, coffres) */
+function flechZone(){const q=function(s){return document.querySelector(s);};
+  if(ecranWipe._on||window.__introCouvre||q('#splash,#coffreM.on,#confFen')||PLQ.on||PLQ.prof)return null;
+  let e=q('#modale.on:not(.sortant)');if(e)return [e,'.modB .pbtn',e];
+  e=q('#multi #muChoix');if(e&&e.getClientRects().length)return [e,'#muSolo',null];
+  if([...document.querySelectorAll('#multi .muP')].some(function(p){return p.getClientRects().length;}))return null; /* les autres panneaux du SURVIVANT ont leur clavier */
+  e=q('#tPanel.open:not(.sortant)');if(e&&!window.__setPause)return [e,'.tp.go',e];
+  if(started&&!gameOver&&!window.__setPause)return null;
+  const g=document.getElementById('garage');
+  if(garageOn&&g.classList.contains('missions'))return [null,'',q('#gmListe .mcPan')||q('#gmListe')];
+  if(garageOn&&!document.body.classList.contains('garMenuH'))return null;
+  if(getComputedStyle(overlay).display==='none')return null;
+  e=q('.mscr.on');return e?[e,{mHome:'[data-m="play"]',mDead:'[data-m="replay"]'}[e.id]||'',overlay]:null;}
+function flechTouches(r){return [...r.querySelectorAll(FLECH.sel)].filter(function(e){if(e.disabled||e.tabIndex<0&&!e.matches('button'))return false;const b=e.getBoundingClientRect();
+  return b.width>8&&b.height>8&&getComputedStyle(e).visibility!=='hidden'&&!e.parentNode.closest('button,[role="button"]');});}
+/* la voisine dans ce sens : la plus proche, l'écart de travers compté deux fois et demie (on reste dans sa ligne ou dans sa colonne) */
+function flechVoisine(L,de,dx,dy){const a=de.getBoundingClientRect();let m=null,best=1e9;
+  for(const e of L){if(e===de)continue;const b=e.getBoundingClientRect(),cx=(b.left+b.right-a.left-a.right)/2,cy=(b.top+b.bottom-a.top-a.bottom)/2,av=dx?cx*dx:cy*dy;
+    const tra=dx?Math.max(0,Math.max(a.top,b.top)-Math.min(a.bottom,b.bottom)):Math.max(0,Math.max(a.left,b.left)-Math.min(a.right,b.right));
+    if(av<6||dx&&(dx>0?b.right<=a.right:b.left>=a.left)||dy&&(dy>0?b.bottom<=a.bottom:b.top>=a.top))continue;
+    const s=av+2.5*tra+.2*Math.abs(dx?cy:cx);if(s<best){best=s;m=e;}}
+  return m;}
+if(PC_CLAVIER&&!document.documentElement.classList.contains('sans-pcfleches'))addEventListener('keydown',function(e){
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code];if(!d||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const t=document.activeElement;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&(t.type!=='range'||d[0]))return;
+  let z=null;try{z=flechZone();}catch(x){}if(!z)return;
+  const defile=function(){if(z[2]&&d[1])z[2].scrollBy({top:d[1]*FLECH.pas,behavior:'smooth'});};
+  if(!z[0]){if(!d[1])return;e.preventDefault();e.stopPropagation();defile();return;}
+  e.preventDefault();e.stopPropagation(); /* (pas stopImmediate : le réveil de la veille et le guichet de la puce écoutent les touches au même endroit) */
+  const L=flechTouches(z[0]);if(!L.length){defile();return;}
+  const n=L.indexOf(t)<0?(z[1]&&L.find(function(x){return x.matches(z[1]);})||L[0]):flechVoisine(L,t,d[0],d[1]);
+  if(n){n.focus({preventScroll:true});try{n.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(x){}}else defile();
+},true);
+window.dbgFleches=function(){const z=flechZone(),a=document.activeElement,nom=function(e){return e?(e.id||e.dataset.m||e.dataset.a||(e.textContent||'').trim().slice(0,16)):'';};
+  return {ecran:z?z[0]?z[0].id:'(défile)':null,touches:z&&z[0]?flechTouches(z[0]).map(nom):[],choisie:nom(a)};};
 /* ===== L'INVENTAIRE EN GRAND (2026-11-07, Sacha : « refais les ailes, là on voit pas les voitures, c'est moche » · « l'inventaire est un peu petit, il pourrait être plus haut, l'espace du haut de l'iPhone n'est pas occupé » · « les voitures sont mal présentées, ça donne pas envie : mets-les 2 par 2 au lieu de 3 par 3 ») =====
    Dans l'atelier fermé (le bouton INVENTAIRE), les VOITURES et les AILES passent DEUX par rangée : chaque case est un petit studio (la
    lumière de sa rareté qui tombe d'en haut, un sol éclairé), la grande photo de la caisse — pour une aile, TA caisse qui la porte, la photo
