@@ -4,7 +4,7 @@ Branche `claude/cartes-peaufinees-e17a91`, réunion avec le Mac comprise (`5c733
 Toutes mes corrections sont réservées à l'ordinateur au maximum (`!ALLEGE`), sauf `grtciel` et `esproche`, qui valent aussi pour les PC modestes ; aucune ne touche le téléphone. Chacune a son interrupteur `?sans=…`.
 
 **Comment c'est mesuré** : `outils/banc-clignote/qui.cjs decor`, graine 7, 1920 × 1080, poste au maximum, cinq endroits par carte. Un point « clignote » quand il monte puis redescend
-(ou l'inverse) de plus de 10 niveaux sur trois images, la caméra avançant de 0,4 m par image. En ‰ de l'écran, sans la route. Pas de durées : l'usine de bots occupe le processeur.
+(ou l'inverse) de plus de 10 niveaux sur trois images, la caméra avançant de 0,4 m par image. En ‰ de l'écran, sans la route. Pas de durées : l'usine de bots occupe le processeur. ⚠ Tout vient de la puce Intel P530, rien de la FirePro (voir « Pas vérifié »).
 
 ## Deuxième passe (25/12/2026, 7 h 12 à 8 h 45)
 
@@ -17,7 +17,7 @@ Partie de `ca7a163b3` (v1812). Ordinateur seulement, un interrupteur par correct
 ![Mars : avant à gauche, après à droite](finale-autres-cartes/passe2-mars.jpg)
 - **Mars en haute définition** (`marsfin`, nouveau fichier `code/maps/orbite-mars.js`) : toile de 2048 × 1024 au lieu de 512 × 256 agrandie, avec cratères, canyon, volcans, calotte de glace et un relief éclairé par le vrai soleil.
   La peinture se fait au menu, par tranches de 4 ms (1,7 s de travail étalée sur 13 s ici) et s'arrête pendant une course. **Une course lancée avant la fin garde l'ancienne Mars.**
-- **Le bord des planètes est rond** (`globerond`) : 144 côtés au lieu de 44, soit 24 000 triangles de plus quand une planète est là. Au chronomètre de la carte graphique, 44, 96 et 144 côtés donnent la même image, 37 à 39 ms (18 tours alternés, bruit de ± 3 ms).
+- **Le bord des planètes est rond** (`globerond`) : 144 côtés au lieu de 44, soit 24 000 triangles de plus quand une planète est là. Au chronomètre de la puce Intel, 44, 96 et 144 côtés donnent la même image, 37 à 39 ms (18 tours alternés, bruit de ± 3 ms).
 - **Les roches de l'espace ne sont plus des trous noirs** (`esproche`) : leur face à l'ombre valait 0, 0, 0 ; on y lit maintenant les facettes. En allégé aussi.
 - La Terre n'est pas repeinte : Sacha a voulu celle d'avant.
 
@@ -37,7 +37,7 @@ Partie de `ca7a163b3` (v1812). Ordinateur seulement, un interrupteur par correct
 | Mars, s 300 et s 1200 | 0,05 (moyenne de la première passe) | 0,00 et 0,01 |
 
 Réglage allégé (1024 × 576), après : grotte 0,00, Mars 0,01.
-Prix de la planète Mars, chronomètre de la carte graphique (planète montrée moins planète cachée, caméra braquée dessus) : **3,31 ms** (quartiles 3,22 à 3,38) contre **3,25 ms** avant (quartiles 1,35 à 4,89, PC plus chargé à ce moment).
+Prix de la planète Mars, chronomètre de la puce Intel (planète montrée moins planète cachée, caméra braquée dessus) : **3,31 ms** (quartiles 3,22 à 3,38) contre **3,25 ms** avant (quartiles 1,35 à 4,89, PC plus chargé à ce moment).
 Dans les grottes, 85, 113 et 88 appels de dessin contre 84, 112 et 87 avant : un de plus, que je n'explique pas.
 Programmes de la carte graphique : 148 à 189 selon la carte, aucun en faute, maximum et allégé.
 **Regardé** : au maximum, la grotte (matin, midi, soir, nuit), l'espace (Terre, Mars, Saturne), les nuages au départ (midi, soir, orage) ; en allégé, la grotte et les nuages du soir, la ville la nuit, Mars. Le passage grotte puis nuages rend bien son ciel au jeu.
@@ -46,7 +46,9 @@ Programmes de la carte graphique : 148 à 189 selon la carte, aucun en faute, ma
 - Les images par seconde en vraie course : le PC était trop chargé. Seul le prix de Mars et du globe est mesuré.
 - La grotte de glace avec le nouveau dôme.
 - Un vrai téléphone. Les programmes qu'il reçoit ont été comparés par le texte : identiques, sauf des constantes éteintes.
-- D'autres cartes graphiques que celle de ce PC, et Firefox.
+- **La FirePro de ce PC**, et toute autre carte graphique. Mon banc n'avait pas de réglage de carte : d'après la note partagée `DEUX-CARTES-GRAPHIQUES.md`, lue après coup, il est parti sur la puce Intel P530.
+  Toutes mes images et mes mesures, première passe comprise, viennent donc de là. Les deux cartes n'arrondissent pas pareil : à regarder une fois sur la FirePro.
+- Firefox.
 
 **Resté comme avant** : en allégé, les nuages naissent encore en trame de points (leur fondu a besoin d'une passe que ce réglage n'a pas), et Mars et Saturne gardent leur ancienne peinture.
 **Essayé, pas gardé** : un éclaircissement de l'air des grottes ; aucune différence visible.
