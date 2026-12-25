@@ -136,13 +136,18 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
       var f=document.createElement('iframe'),u=location.href.split('#')[0],tel=document.createElement('div'),MODE=(/[?&]cadre=scale\b/.test(q)||!(window.CSS&&CSS.supports&&CSS.supports('zoom','2')))?'scale':'zoom',lw=844,lh=390; /* (2026-12-10, passe debug Vercel) SANS ZOOM CSS (Firefox < 126, dont l'ESR 115 de Windows 7/8.1 et des vieux macOS) : f.style.zoom n'y fait rien, l'iframe garde 844 px et le contrôle au chargement (innerWidth = lw) la croyait agrandie, si bien que le jeu restait en petit dans le coin haut-gauche. Là, l'échelle (transform) d'emblée */
       f.id='colonne';f.setAttribute('aria-label','CASH CAR');f.setAttribute('allow',(/Firefox\//.test(navigator.userAgent)?'':'autoplay; ')+'fullscreen; gamepad'); /* (2026-12-10, passe debug Vercel) Firefox ne connaît pas « autoplay » dans allow (fonction expérimentale, éteinte) et écrivait « Feature Policy: Skipping unsupported feature name “autoplay” » à chaque visite ; la colonne est de la même origine, le son y reste permis sans ce jeton */
       f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';tel.id='tel';tel.setAttribute('role','main'); /* (2026-12-10, passe debug Vercel) LE REPÈRE PRINCIPAL DE LA PAGE-CADRE : sans lui, Lighthouse marquait « Document does not have a main landmark » (la page ne contient que ce cadre et son iframe) */tel.appendChild(f);document.body.appendChild(tel);
-      var cadre=function(){var W=Math.max(1,innerWidth),Hh=Math.max(1,innerHeight),a=W/Hh;
-        if(a>=1){lh=390;lw=lh*a;if(lw<844){lw=844;lh=lw/a;}if(lw>1000)lw=1000;}else{lw=390;lh=lw/a;if(lh<844){lh=844;lw=lh*a;}if(lh>1000)lh=1000;}
-        lw=Math.round(lw);lh=Math.round(lh);var z=Math.min(W/lw,Hh/lh),ts=tel.style;
+      var cadre=function(){var W=Math.max(1,innerWidth),Hh=Math.max(1,innerHeight),a=W/Hh,z,plein=!/[?&]sans=[^&]*cadrejuste/.test(q);
+        if(a>=1){lh=390;lw=lh*a;if(lw<844){lw=844;lh=lw/a;}if(lh>540&&a>=1.24&&!/[?&]sans=[^&]*cadre43/.test(q)){lh=540;lw=lh*a;} /* (25/12/2026, équipe ordinateur) LA FENÊTRE PRESQUE CARRÉE (4:3, 5:4, un navigateur réduit) : 844 × 633 n'était ni « couché » (540 px de haut au plus, voir COUCHE_MQ) ni « debout » — l'écran de SÉRIE coupait CONTINUER, la bande du RETOUR se voyait comme un rectangle noir. 540 px de haut : la mise en page couchée, comme en 16:9. Sous 1,24 (1000 × 900), il ne resterait que 600 px de large et les touches du garage se chevauchaient (VU au banc) : inchangé. `?sans=cadre43` = avant */if(lw>1000){lw=1000;plein=false;}}else{lw=390;lh=lw/a;if(lh<844){lh=844;lw=lh*a;}if(lh>1000){lh=1000;plein=false;}}
+        /* (25/12/2026, équipe ordinateur) AU PIXEL PRÈS : 844 × 527,5 arrondi à 528 laissait un filet noir au bord gauche (1440 × 900, 1920 × 1080, 2560 × 1080) et une toile de 1438 pixels étirée sur 1439, donc un rien floue au milieu.
+           On prend la taille logique la plus proche (0 à 24 px de plus) dont le zoom retombe sur la fenêtre à moins d'un demi-pixel, et le cadre la couvre. `?sans=cadrejuste` = avant */
+        if(plein){var c=a>=1,s=c&&Math.abs(lh-540)<1?-1:1,p0=Math.round(c?lw:lh),b=null,dp=devicePixelRatio||1;for(var i=0;i<25;i++){var p=p0+s*i,l=c?p:Math.round(p*a),h=c?Math.round(p/a):p;if(c&&h>540&&lh<=540)continue;
+            var z1=Math.ceil(Math.max(W/l,Hh/h)*1e4)/1e4,d=Math.max(l*z1-W,h*z1-Hh)*dp;if(!b||d<b.d)b={l:l,h:h,z:z1,d:d};if(d<.4)break;}
+          if(b){lw=b.l;lh=b.h;z=b.z;}else plein=false;}
+        if(!plein){lw=Math.round(lw);lh=Math.round(lh);z=+Math.min(W/lw,Hh/lh).toFixed(4);}var ts=tel.style;
         document.documentElement.classList.toggle('debout',lh>lw);document.documentElement.classList.toggle('couche',lh<=lw);
         f.style.width=lw+'px';f.style.height=lh+'px';
-        if(MODE==='zoom'){f.style.transform='';f.style.zoom=z.toFixed(4);}else{f.style.zoom='';f.style.transformOrigin='0 0';f.style.transform='scale('+z.toFixed(4)+')';}
-        ts.width=(lw*z)+'px';ts.height=(lh*z)+'px';ts.padding='0';ts.borderRadius='0';ts.left=((W-lw*z)/2)+'px';ts.top=((Hh-lh*z)/2)+'px';};
+        if(MODE==='zoom'){f.style.transform='';f.style.zoom=z;}else{f.style.zoom='';f.style.transformOrigin='0 0';f.style.transform='scale('+z+')';}
+        ts.overflow=plein?'hidden':'';ts.width=(plein?W:lw*z)+'px';ts.height=(plein?Hh:lh*z)+'px';ts.padding='0';ts.borderRadius='0';ts.left=(plein?0:(W-lw*z)/2)+'px';ts.top=(plein?0:(Hh-lh*z)/2)+'px';};
       var rz=function(){cadre();try{f.contentWindow.dispatchEvent(new Event('resize'));}catch(_){}};cadre();addEventListener('resize',rz);
       (function suitDpr(){try{var m=matchMedia('(resolution: '+devicePixelRatio+'dppx)'),h=function(){m.removeEventListener('change',h);rz();suitDpr();};m.addEventListener('change',h);}catch(_){}})(); /* (2026-12-10, passe debug Vercel) L'AUTRE ÉCRAN : glisser la fenêtre vers un écran de densité différente ne change pas sa taille CSS, donc aucun resize. La densité est écoutée ici et le jeu reçoit le même resize qu'au redimensionnement (il relit alors devicePixelRatio, palier-appareil.js) */
       f.addEventListener('load',function(){try{var iw=f.contentWindow.innerWidth,ih=f.contentWindow.innerHeight;if(MODE==='zoom'&&(Math.abs(iw-lw)>3||Math.abs(ih-lh)>3)){MODE='scale';cadre();}}catch(_){}});
@@ -236,6 +241,41 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
   });
 })();
 </script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) LES DEUX POLICES AUSSI : posées sans condition en tête de page, elles étaient préchargées par la page-cadre de l'ordi, qui ne dessine aucun texte (FontFace « unloaded » dans son document) ; Chrome et Firefox écrivaient deux « preloaded but not used » en console à chaque visite. Le jeu (l'iframe, l'app, le téléphone) les précharge toujours, au même endroit que three.js. */ /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
+<script>
+/* ===== LE SCRIPT DISPARU (25/12/2026, vu sur le site : un téléphone ouvrait la page pendant une publication, jeu.<empreinte>.js venait d'être remplacé, 404, et le jeu restait sur l'écran de chargement) =====
+   Un script SANS LEQUEL le jeu ne démarre pas (three.js, jeu.*.js ; pas figures.js : sans lui le jeu démarre, le message cacherait un jeu qui marche) n'arrive pas : la page se relit UNE fois toute seule (la page elle-même est toujours revalidée : la relecture reçoit la
+   nouvelle version et le nouveau nom), après avoir écrasé la 404 que vercel.json fait garder un an au navigateur (`cache:'reload'`, comme RELANCER). Si le script manque encore, il est redemandé : arrivé
+   (la 404 gardée venait de la relecture elle-même : mesuré au banc), une dernière relecture ; sinon l'écran « a calé » le dit tout de suite, avec RELANCER. Hors ligne, il vient sans relecture inutile, et
+   le retour du réseau relance. La garde contre la boucle est dans sessionStorage (10 min, effacée quand le jeu tourne) ; sans sessionStorage : pas de relecture, le message. Rien dans l'app (ses scripts sont dans l'app) ni dans la page-cadre de l'ordinateur (le jeu est dans son
+   iframe, qui se répare elle-même). `?sans=scriptrate` : comme avant (8 s d'attente, puis « n'a jamais démarré »). */
+(function(){
+  if(/[?&]sans=[^&]*scriptrate/.test(location.search))return;
+  var CLE='ccScriptRate',VITAL=/(^|\/)(jeu\.[0-9a-f]+|three\.min)\.js(\?|$)/,pris=false;
+  function relit(){try{location.reload();}catch(_){}}
+  function sonde(u,suite){ /* redemande le fichier SANS le cache et le range : suite(arrivé ?). 4 s pour répondre, puis 40 s pour arriver en entier */
+    var f=0,m,g=function(ok){if(f)return;f=1;clearTimeout(m);suite(ok);};m=setTimeout(function(){g(false);},4000);
+    try{fetch(u,{cache:'reload'}).then(function(r){if(!r.ok)return g(false);clearTimeout(m);m=setTimeout(function(){g(false);},40000);return r.arrayBuffer().then(function(){g(true);});}).catch(function(){g(false);});}catch(_){g(false);}}
+  addEventListener('error',function(e){
+    var t=e.target,u=t&&t.tagName==='SCRIPT'?t.getAttribute('src')||'':'';
+    if(!u||pris||/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u)||!VITAL.test(u)||window.Capacitor||window.CC_COLONNE||window.__gameReady)return;
+    pris=true;var hors=navigator.onLine===false,fois=3,n=u.split('?')[0].split('/').pop(); /* fois : les relectures déjà faites (3 = plus une) */
+    if(!hors)try{var o=JSON.parse(sessionStorage.getItem(CLE)||'null');fois=o&&Date.now()-o.t<6e5?o.n|0:0;
+      if(fois<2){sessionStorage.setItem(CLE,JSON.stringify({t:Date.now(),n:fois+1}));if(!sessionStorage.getItem(CLE))fois=3;}}catch(_){fois=3;}
+    try{window.__ccNote('chargement','script disparu : '+n+(fois<1?' — la page se relit':hors?' — hors ligne':' — encore'));}catch(_){}
+    if(fois<2){window.__ccRendAttend=1; /* les erreurs qui suivent (le jeu sans three.js) ne posent pas l'écran « a calé » : la page repart */
+      sonde(t.src,function(ok){if(ok||fois<1)relit();else{window.__ccRendAttend=0;ecran(n,hors);}});return;}
+    ecran(n,hors);
+  },true);
+  function ecran(n,hors){
+    addEventListener('online',relit);
+    var en=true;try{var L=[localStorage.ccLang].concat(navigator.languages||[navigator.language]);for(var i=0;i<L.length;i++){var k=String(L[i]).slice(0,2).toLowerCase();if(k==='fr'||k==='en'){en=k==='en';break;}}}catch(_){} /* la même règle que ccEn (page/debut-corps.html) */
+    var dit=function(){window.__crash(hors?(en?'No network: part of the game is missing.':'Pas de réseau : il manque une partie du jeu.')
+      :(en?'Part of the game did not arrive. A new version may be going live: try again in a moment.':'Une partie du jeu n\'est pas arrivée. Une nouvelle version est peut-être en train de sortir : réessaie dans un instant.'),n);};
+    if(window.__crash)dit();else addEventListener('DOMContentLoaded',function(){if(window.__crash)dit();});
+  }
+  addEventListener('load',function(){setTimeout(function(){if(window.__gameReady)try{sessionStorage.removeItem(CLE);}catch(_){}},10000);});
+})();
+</script>
 <script>
 /* LA RÉGIE ADSENSE (2026-10-15 soir, Sacha : « branche les vraies pubs sur le site web avec Google AdSense (jeux H5) ») — le chargeur de
    l'Ad Placement API de Google (« H5 Games Ads »), côté page ; le côté jeu (adBreak de type reward → la SECONDE CHANCE) est le bloc
@@ -13053,6 +13093,25 @@ html[data-reduced-motion] #pcTouches.plein .pckEsp:not(.on){animation:none}
 /* (2026-12-10, passe debug Vercel) LE RAPPEL DES FIGURES AU BORD : en vol, #fhLeg se calait contre la flamme NITRO (hud-leger.css), invisible au clavier — il flottait loin du bord, devant la route ; sans flamme, il rejoint le bord (et le bord gauche en gaucher). Avec ?touches=1, la touche ESPACE tient ce coin : on n'y touche pas */
 html.pcClavier:not(.pckOn) body.touch.play.figVol.figDir:not(.gaucher) #fhLeg{right:calc(var(--hudD) + 8px)} /* (2026-12-10, passe debug Vercel) html.pckOn (pckMonte) au lieu de :has(#pcTouches) : la règle vaut aussi sur Firefox ESR 115 */
 html.pcClavier:not(.pckOn) body.gaucher.touch.play.figVol.figDir #fhLeg{left:calc(var(--hudG) + 8px)}
+/* (25/12/2026, équipe ordinateur) LA FENÊTRE PRESQUE CARRÉE (4:3, 5:4) : couchée à 720 × 540 (voir « LA FENÊTRE PRESQUE CARRÉE », page/tete.html), il reste de la hauteur et il manque de la largeur.
+   SURVIVANT : le 1er prix sortait de sa carte (« € 200 00 »), la photo passe au-dessus du texte ; « PREPARATION DE LA COURSE » tombait sur deux lignes l'une sur l'autre. BOUTIQUE : « VOITURES » et « PEINTURES » se touchaient. PERDU : « MISSIONS » passait sous « 0 / 50 ». */
+@media (orientation:landscape) and (max-width:800px) and (min-height:480px){
+  html.pcClavier #multi .muFiche{flex-wrap:wrap}
+  html.pcClavier #multi .muRecTx{flex:1 1 210px}
+  html.pcClavier #multi :is(.muPrepaT,.muRecE){line-height:1.6}
+  html.pcClavier body #mob #mDead.m5 #mObj>.obHd{gap:4px;letter-spacing:.5px}
+  html.pcClavier.bqA:not(.sans-ecrrayons) body #garage #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button{flex:1 1 auto!important} /* chaque rayon prend la largeur de son mot, au lieu d'un cinquième */
+}
+/* (25/12/2026, équipe ordinateur) LE FOCUS QUI DISPARAISSAIT : Tab passait sur JOUER (accueil) et sur l'œil, ⚙ et le trophée du garage sans rien montrer (`outline:0` posé pour leur dessin sans plaque). Le même contour que les autres touches, au clavier seulement. `?sans=ecrfocus` = avant */
+html.pcClavier:not(.sans-ecrfocus) #mHome .mPlay.mMot:focus-visible{outline:2px solid var(--au1)!important;outline-offset:4px}
+html.pcClavier:not(.sans-ecrfocus).hubOn body #gTourne.on:focus-visible{outline:2px solid var(--neoC)!important;outline-offset:0}
+html.pcClavier:not(.sans-ecrfocus) body #garage#garage#garage#garage#garage#garage :is(#gOutils>[data-go="set"],#gOeil#gOeil#gOeil,#gProf#gProf):focus-visible{outline:2px solid var(--au1)!important;outline-offset:2px}
+/* (25/12/2026, équipe ordinateur) LA BANDE DU RETOUR dans une fenêtre plus haute que large (700 × 900) : elle avait la largeur de la colonne, ses deux bords se voyaient comme un rectangle noir. Toute la largeur, comme en couché (charte-6-signatures.css, .mDock::before). `?sans=ecrbande` = avant */
+@media (orientation:portrait) and (min-width:560px){html.pcClavier:not(.sans-ecrbande) .mscr>.mDock::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:-100vw;right:-100vw;background:linear-gradient(180deg,rgba(7,5,15,0),var(--k0) 24px);pointer-events:none}}
+/* (25/12/2026, équipe ordinateur) SOLO / SURVIVANT : le contour du clavier était posé DEHORS, la coupe des angles (clip-path) l'effaçait entièrement ; dedans, on voit laquelle ENTRÉE va lancer (voir « LE CHOIX SOLO / SURVIVANT AU CLAVIER », multi/multi-ecrans.js) */
+html.pcClavier:not(.sans-ecrfocus) #multi .muMode:focus-visible{outline:3px solid #fff;outline-offset:-8px;filter:brightness(1.18)}
+/* (25/12/2026, équipe ordinateur) LA MOLETTE DANS L'INVENTAIRE : l'aimant de la grille (scroll-snap) ramenait chaque cran à zéro, on ne voyait jamais le bas de la liste (MESURÉ : 3 crans, défilement 0 sur 183 ; sans l'aimant, 183). Au doigt, il reste. `?sans=ecrmolette` = avant */
+html.pcClavier:not(.sans-ecrmolette) body #garage #gStrip.gModeInv{scroll-snap-type:none!important}
 </style>
 <style id="reglageImage">
 /* ===== HAUTE / BASSE (2026-11-14, Sacha : « Réglages : plus de MOYENNE, seulement HAUTE (le mieux que le téléphone sait afficher, quelques accrocs acceptés) et BASSE (fluidité optimale) ») =====
@@ -14663,6 +14722,110 @@ html:not(.sans-ecrrang) body #garage:not(.menu) #gLvl{color:var(--tx2,#c9bdf0);t
 /* 22. LA VOITURE DU 7E JOUR PAS ENCORE PHOTOGRAPHIÉE (ecrserq) — son « ? » s'effaçait à 1,5 s avec la case du jour (.plein), photo là ou pas : le cadre restait VIDE jusqu'à elle.
    Le « ? » attend la photo. */
 html:not(.sans-ecrserq) #serieW.plein .swHero.futur .swPh img.n:not([src])~.swQ{opacity:1}
+/* ===== 320 DE LARGE (25/12/2026, Sacha : « aucun texte coupé, superposé, hors de l'écran, ni bouton trop petit ou caché ») =====
+   L'iPhone SE 1re génération, et TOUT iPhone SE ou mini réglé en « Zoom d'affichage » ; 375 × 553, c'est aussi un SE dans Safari, barres sorties. Jamais photographiés jusqu'ici :
+   trouvés par outils/banc-ecrans/tri.cjs. Rien ne change au-dessus de 640 px de haut (ni de 340 px de large pour les largeurs). */
+/* 23. L'INVENTAIRE, ONGLET FIGURES (ecrpetinv) — RETOUR et JOUER étaient poussés sous l'écran (la grille gardait 110 px au moins sous le sélecteur) : on ne pouvait plus sortir de l'inventaire
+   que par un autre onglet. La grille prend la place qui reste, et comme couché l'intertitre « INVENTAIRE » s'efface (l'onglet le dit déjà). */
+@media (orientation:portrait) and (max-height:640px){
+  html:not(.sans-ecrpetinv) body #garage.atelierInv:not(.menu):not(.vitrine) #gStrip.gModeInv{min-height:60px}
+  html:not(.sans-ecrpetinv) body #garage.atelierInv.figTab:not(.menu):not(.vitrine) #gRar{display:none!important}
+}
+@media (orientation:portrait) and (max-width:340px){ /* et, en français, JOUER touchait le bord gauche de son lingot */
+  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage.atelierInv:not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer .lg{font-size:var(--f5)!important;letter-spacing:0!important}
+  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage.atelierInv:not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer .mChev{margin-left:4px!important}
+  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage.atelierInv:not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer{gap:0!important;padding-left:4px!important;padding-right:4px!important}
+}
+/* 24. LA FENÊTRE D'ACHAT (ecrpetach) — ANNULER était sous le bord, il fallait faire défiler pour le trouver : les deux touches côte à côte, comme couché */
+@media (orientation:portrait) and (max-height:640px){
+  html:not(.sans-ecrpetach) #shPop .spCarte{gap:8px;padding:14px 16px 14px}
+  html:not(.sans-ecrpetach) #shPop .spBtns{flex-direction:row;gap:12px;margin-top:4px}
+  html:not(.sans-ecrpetach) #shPop .spBtns .spNon{order:-1;flex:0 0 auto;width:auto;min-height:52px;padding:0 12px}
+  html:not(.sans-ecrpetach) #shPop .spBtns .spOui{flex:1 1 0;width:auto;min-width:0;min-height:52px}
+  html:not(.sans-ecrpetach) #shPop .spNote{min-height:0}
+}
+@media (orientation:portrait) and (max-width:340px) and (max-height:640px){html:not(.sans-ecrpetach) #shPop .spBtns .spOui .pxi{display:none}} /* ACHETER et son caddie faisaient 124 px pour 117 : le mot seul */
+/* 25. L'ENTRÉE DU SURVIVANT (ecrpetsur) — « SURVIVANT » passait sous la touche « i », la prime sortait de sa carte (« €50,0 »), le blason S était tranché, et JOUER, plus large que
+   l'écran, ne montrait que 18 px de haut. Tout tient dans la largeur, et JOUER reste en bas de l'écran quand la page est plus haute que lui. */
+@media (orientation:portrait) and (max-width:340px){
+  html:not(.sans-ecrpetsur) #multi #muEntree .muHaut{gap:10px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muHaut>.mHead{min-width:0}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muHaut>.mHead h3{font-size:var(--f5);letter-spacing:0}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muCarte{min-width:0;max-width:100%;box-sizing:border-box}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muProg{gap:0;padding-left:0;padding-right:0}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muCran{flex:1 1 0;min-width:0}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muFiche{gap:8px;padding:6px 8px 6px 4px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muRecPh{width:72px;height:44px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muRecN{letter-spacing:0;white-space:normal;line-height:1.3}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muFi{flex-wrap:wrap;row-gap:3px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muDefMini{min-width:76px;padding:0 8px}
+  html:not(.sans-ecrpetsur) #multi #muEntree #muJouerClasse{min-width:0;padding:0 8px;gap:8px}
+}
+@media (orientation:portrait) and (max-width:374px){html:not(.sans-ecrpetsur) #multi #muEntree .muLong{display:none}} /* « LES CLASSES » et « VOIR LES RÉCOMPENSES » se touchaient à 360, se chevauchaient à 320 */
+@media (orientation:portrait) and (max-height:640px){
+  html:not(.sans-ecrpetsur) #multi #muEntree>.muGrille{gap:8px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muCarte{gap:6px;padding-top:8px;padding-bottom:8px}
+  html:not(.sans-ecrpetsur) #multi #muEntree .muRegle{display:none} /* la durée est déjà dans la fiche, « survis » dans l'écran d'avant */
+  html:not(.sans-ecrpetsur) #multi #muEntree .muBas{position:sticky;bottom:0;z-index:6;margin-bottom:calc(-1*(var(--sB,0px) + 10px));padding:8px 0 calc(var(--sB,0px) + 10px);background:linear-gradient(180deg,rgba(10,8,24,0),#0a0818 10px)}
+  html:not(.sans-ecrpetsur) #multi #muEntree.muDefOuv .muDefis{left:0;right:0} /* la carte des défis se pose maintenant sur la barre, déjà dans les marges */
+}
+/* 26. LA SÉRIE (ecrpied) — « REVIENS DEMAIN : +3 / CLÉS » : la récompense de demain ne se coupe plus en deux (la règle n'existait que sur les iPhone profilés) */
+html:not(.sans-ecrpied) #serieW .swPied b{white-space:nowrap}
+@media (orientation:portrait) and (max-width:374px){ /* et à 360, en français, « JOUR / 1 » cassait en deux lignes, « / 7 » écrasé au bord */
+  html:not(.sans-ecrpied) #serieW .swHd b{font-size:var(--f7);white-space:nowrap}
+  html:not(.sans-ecrpied) #serieW .swHd b .pxi{--pxs:3}
+}
+/* 27. LA FICHE D'UNE CLASSE SOUS 390 PX (ecrpetprix) — « 1ST PRIZE €200,000 » (191 px) dépassait sa fiche : 171 px à 360 de large, 186 à 375 */
+@media (orientation:portrait) and (max-width:389px){
+  html:not(.sans-ecrpetprix) #multi #muEntree .muFiche{gap:8px;padding-left:6px;padding-right:6px}
+  html:not(.sans-ecrpetprix) #multi #muEntree .muRecPh{width:80px;height:50px}
+  html:not(.sans-ecrpetprix) #multi #muEntree .muFi :is(small,b){letter-spacing:0}
+}
+/* 28. L'ÉCRAN DE FIN (ecrpetmort) — Android 360 × 740, barres du système déduites : avec un gain (la ligne ×2 · PUB) REJOUER finissait à 746 sur 740. Les mêmes resserrements que
+   l'iPhone SE (max-height:700px, css/mort-flottante.css), pour les téléphones étroits juste au-dessus. */
+@media (orientation:portrait) and (min-height:701px) and (max-height:780px){
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5.on{--m6Pas:12px;--m6H:44px;--m6Lg:50px;padding-top:calc(var(--sT,0px) + 14px)!important;padding-bottom:calc(var(--sB,0px) + 10px)!important}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .mHero.m5Hero{grid-template-rows:auto auto}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .m6Aura>.m6Graphe{min-height:34px}
+}
+/* et sous 600 px de haut — la touche d'or (CONTINUER · PUB, REJOUER) ne montrait que 27 de ses 50 px au bas de l'écran : le même cran de plus que l'écran large
+   et bas (css/mort-flottante.css), des cartes et des écarts plus serrés */
+@media (orientation:portrait) and (max-height:600px){
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5.on{--m6Pad:7px 12px 7px 15px;--m6Pas:8px;--m6E:8px;padding-top:calc(var(--sT,0px) + 8px)!important;padding-bottom:calc(var(--sB,0px) + 8px)!important}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .mCashL{margin-top:6px!important;row-gap:4px}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .mHero.m5Hero{margin-top:8px!important;gap:8px}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .m6Mot .m6Scene{min-height:36px}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 .m6Aura>.m6Graphe{min-height:28px}
+  html:not(.sans-ecrpetmort) body #mob #mDead.m5 #mObj{margin-top:8px!important;gap:6px!important}
+}
+/* 29. L'AUTO-ÉCOLE À 320 PX (ecrpetecole) — les six tuiles de l'accueil faisaient 316 px : la première touchait le bord et son numéro en sortait */
+@media (max-width:340px){
+  html:not(.sans-ecrpetecole) #ecole .e3ATu{gap:6px}
+  html:not(.sans-ecrpetecole) #ecole .e3At{width:42px;height:42px}
+}
+/* 30. MISSIONS À 320 PX, EN FRANÇAIS (ecrpetmis) — JOUER (5 lettres à 20 px, 115 px) et ses chevrons touchaient les deux bords du lingot ; 16 px, la taille d'en dessous de la police */
+@media (orientation:portrait) and (max-width:340px){html:not(.sans-ecrpetmis) #gMis #gmBas .gmJouer.gmJouer{font-size:var(--f5);letter-spacing:2px}}
+/* 31. LE GARAGE À 320 PX (ecrpetgar) — BOUTIQUE (8 lettres à 12 px, écartées de 3 : 120 px) était tranché des deux côtés de sa touche de 109, INVENTAIRE (79 px) dépassait la sienne de 73 */
+@media (orientation:portrait) and (max-width:374px){html:not(.sans-ecrpetgar):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>#gShopBas#gShopBas{letter-spacing:1px!important}}
+@media (orientation:portrait) and (max-width:340px){
+  html:not(.sans-ecrpetgar):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>#gShopBas#gShopBas{letter-spacing:0!important}
+  html:not(.sans-ecrpetgar):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>:is(#gvCof#gvCof,#gvMis#gvMis){padding-left:1px!important;padding-right:1px!important}
+  html:not(.sans-ecrpetgar):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>:is(#gvCof#gvCof,#gvMis#gvMis) span{font-size:7px!important}
+}
+/* 32. LE PERMIS, COUCHÉ SOUS 744 PX DE LARGE (ecrpermis) — sur un iPhone SE couché (667) la carte (250 px dans une colonne de 210) sortait de 27 px à gauche : « RMIS DE CONDUIRE »,
+   et la prime cassait en deux lignes (« +€ / 500 ») */
+@media (orientation:landscape) and (max-width:744px){
+  html:not(.sans-ecrpermis) #ecPermis .epCarte{width:min(250px,100%)}
+  html:not(.sans-ecrpermis) #ecPermis .epPrime b{font-size:16px;white-space:nowrap}
+}
+@media (orientation:landscape) and (max-width:600px){ /* 568 × 320 : le même iPhone SE en Zoom d'affichage */
+  html:not(.sans-ecrpermis) #ecPermis .epBande{letter-spacing:0}
+  html:not(.sans-ecrpermis) #ecPermis .epCorps{padding:6px;gap:6px}
+  html:not(.sans-ecrpermis) #ecPermis .epPhoto{width:23%}
+  html:not(.sans-ecrpermis) #ecPermis .epInfos span{letter-spacing:0}
+  html:not(.sans-ecrpermis) #ecPermis .epTampon{right:4px;bottom:3px;font-size:8px;padding:4px 6px 3px;letter-spacing:1px}
+  html:not(.sans-ecrpermis) #ecPermis .epPrime{gap:6px;padding:10px 10px 8px}
+}
 </style>
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
      Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css
@@ -14922,7 +15085,7 @@ const ECR_OFF=(function(){const m=/[?&]sans=([^&]*)/.exec(location.search);retur
 /* ÉTEINTES PAR DÉFAUT (25/12) : écrites, pas encore vérifiées par une photo. `?avec=<nom>` les allume une à une, `?avec=ecrans` toutes ; une fois vues, les retirer d'ECR_ATT.  (0 h 25 : sept des huit vues en 430x932 FR et EN, 375x667, 844x390 et 1440x900, 0 erreur : allumées) */
 const ECR_ATT=[],ECR_AVEC=(function(){const m=/[?&]avec=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
 function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0||(ECR_ATT.indexOf(n)>=0&&ECR_AVEC.indexOf(n)<0&&ECR_AVEC.indexOf('ecrans')<0);}
-for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
+for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq','ecrfocus','ecrbande','ecrmolette','ecrpetinv','ecrpetach','ecrpetsur','ecrpied','ecrpetprix','ecrpetmort','ecrpetecole','ecrpetmis','ecrpetgar','ecrpermis'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
 /* COUCHÉ, UNE SEULE DÉFINITION (2026-11-05, Opus : jury INT-26) : le CSS dit « couché » quand l'écran est en paysage ET bas (≤ 540 px), ou en
    paysage large (≥ 3/2) jusqu'à 820 px de haut ; le JS avait deux autres règles (ratio > 1,25 aux missions, > 1 au HUD des figures). estCouche()
    lit la MÊME requête que le CSS (et que GT_COUCHE du garage). `?couche=ancien` : les anciennes règles. */
@@ -16804,7 +16967,7 @@ const planetGroup=(function(){
         '  float mer=smoothstep(.02,.12,c0.b-max(c0.r,c0.g));vec3 H=normalize(uSol+V);',
         '  c+=vec3(1.,.9,.74)*pow(max(dot(N,H),0.),70.)*mer*jour*.55;',                     // le soleil qui scintille sur l océan
         '  vec3 rim9=mix(mix(vec3(.85,.52,.30),vec3(.92,.82,.58),clamp(opacity*3.,0.,1.)),vec3(.30,.62,1.),step(.9,opacity));diffuseColor.a=1.;', // (2026-10-14, passe graphismes) la couleur du liseré se lit dans `opacity` (uniforme déjà là, inutilisé par un globe opaque) : 1 = bleu de la Terre (inchangé), 0 = ocre (Mars), .3 = crème (Jupiter, Saturne) ; l'alpha reste 1
-        '  c+=rim9*pow(1.-max(dot(N,V),0.),3.)*(.12+.40*jour);',                // l atmosphère vue par la tranche, DANS le disque
+        '  c+=rim9*pow(1.-clamp(dot(N,V),0.,1.),3.)*(.12+.40*jour);',                // l atmosphère vue par la tranche, DANS le disque
         '  outgoingLight=c; }',
         '#include <envmap_fragment>'].join('\n'));
   };
@@ -17675,8 +17838,9 @@ window.dbgVp=function(w,h){if(w)VP.w=w;if(h)VP.h=h;return {vp:[VP.w,VP.h],vue:[i
 function ecranRelit(){const q=location.search;Object.assign(ECRAN,ecranMesure());
   RETINA_OK=!/[?&]retina=0\b/.test(q)&&ECRAN.d>=2&&ECRAN.pts<=2.6e6;PC_4K=!/[?&]4k=0\b/.test(q)&&!RETINA_OK&&ECRAN.px>=4.5e6;
   if(!/[?&]pcpx=[\d.]+/.test(q))PC_PX=PC_4K?2.0e6:3.2e6;if(!/[?&]vhdpc=[\d.]+/.test(q))VHD_PX_PC=PC_4K?2.6e6:4.2e6;if(!/[?&]pcmin=[\d.]+/.test(q))PC_MIN=RETINA_OK?1.5:1.25;}
+const DPR_PAS=/[?&]sans=[^&]*cadrejuste/.test(location.search)?.01:.0004; /* (25/12/2026, équipe ordinateur) une fenêtre retaillée de quelques pixels changeait la densité de moins de ,01 : la toile gardait l'ancienne, jusqu'à 8 pixels d'écart étirés sur l'écran. Le cadre tombe au pixel près (page/tete.html, « AU PIXEL PRÈS »), la toile aussi */
 let DPR_VU=devicePixelRatio,DPR_VU_T=0;
-addEventListener('resize',function(){if(TEL_NATIF||(ALLEGE&&!POSTE.auto)||Math.abs(devicePixelRatio-DPR_VU)<.01)return;clearTimeout(DPR_VU_T); /* (2026-12-09, passe debug Vercel) l'ordinateur en régime ALLÉGÉ / LÉGER / MINIMUM (POSTE.auto) relit lui aussi sa densité au changement de zoom ; le vrai téléphone et ?tel=1 gardent leur plafond */
+addEventListener('resize',function(){if(TEL_NATIF||(ALLEGE&&!POSTE.auto)||Math.abs(devicePixelRatio-DPR_VU)<DPR_PAS)return;clearTimeout(DPR_VU_T); /* (2026-12-09, passe debug Vercel) l'ordinateur en régime ALLÉGÉ / LÉGER / MINIMUM (POSTE.auto) relit lui aussi sa densité au changement de zoom ; le vrai téléphone et ?tel=1 gardent leur plafond */
   DPR_VU_T=setTimeout(function(){DPR_VU=devicePixelRatio;try{ecranRelit();DPR_CAP=dprPlafond(!!(typeof SAVE!=='undefined'&&SAVE.d&&SAVE.d.q==='fast'));if(typeof VHD!=='undefined'&&VHD.on){VHD.dpr=VHD.max=vhdDpr();VHD.murT=0;}qlReprise();}catch(e){}},150);});
 /* ===== LE RESIZE REGROUPÉ (2026-11-07, finition : « des détails plus pro sans vraie différence ») ===== sur l'ordi, tirer le bord de la fenêtre
    lance des dizaines de `resize` par seconde : chacun réallouait les cibles du bloom (composer.setSize) et EFFAÇAIT les toiles 2D en réécrivant leur
@@ -19161,7 +19325,7 @@ function pcubeInit(){ if(PCUBE.grp)return;
       'uniform vec3 uG;varying vec3 vC,vB,vN,vV;varying float vA,vL,vI;'+
       'void main(){vec3 q=abs(vB)*2.;float mx=max(q.x,max(q.y,q.z)),mn=min(q.x,min(q.y,q.z)),md=q.x+q.y+q.z-mx-mn;'+
       'float e=smoothstep(.76,.93,md);'+                                                       // les ARÊTES : la lumière du joint
-      'vec3 n=normalize(vN);float fr=pow(1.-abs(dot(n,normalize(vV))),2.),dif=.42+.58*max(0.,dot(n,normalize(vec3(.3,.85,.45))));'+
+      'vec3 n=normalize(vN);float fr=pow(1.-min(abs(dot(n,normalize(vV))),1.),2.),dif=.42+.58*max(0.,dot(n,normalize(vec3(.3,.85,.45))));'+
       'vec3 c=vC*(.26+.5*dif)+vC*fr*.55+mix(vC,vec3(1.),.6)*e*1.3+uG*(vI*.75+vL*.85);'+       // le verre, sa tranche, la lumière d'en face sur les faces intérieures, l'onde
       'gl_FragColor=vec4(c,clamp(.5+.5*max(e,fr)+vL*.25,0.,1.)*vA);}'});
   im.frustumCulled=false;im.renderOrder=7;im.matrixAutoUpdate=false;PCUBE.cub=im;
@@ -19877,7 +20041,7 @@ function nuageShader(sh){
       '  outgoingLight=mix(outgoingLight,fogColor,.55);',
       '#endif',
       '#else',
-      '{ vec3 V9=normalize(vViewPosition);float fr9=1.-'+(ALLEGE?'abs(dot(normal,V9))':'min(abs(dot(normal,V9)),1.)')+';',
+      '{ vec3 V9=normalize(vViewPosition);float fr9=1.-min(abs(dot(normal,V9)),1.);',
       '  float cs9=max(dot(-V9,uSunV),0.);',                              // 1 = on regarde droit vers le soleil
       // LA LUMIÈRE DE PEINTRE (2026-09-29, « Dragons ») : la ouate garde SA luminance (Phong + modelé cuit) mais sa TEINTE suit la lumière
       // du film — côté soleil crème-or (uNuSun), côté ombre bleu ciel sur les flancs (uNuSky) et lavande sous le ventre (uNuGnd), avec
@@ -20548,8 +20712,9 @@ N8_U.uSk={value:new THREE.Vector4(.2,.45,.06,0)}; /* le vernis : base · bord ·
    Le ciel peint des nuages (NU_FOND, interface/chute-menu.js) donne à chaque temps une brume de la couleur de son horizon — sauf à l'ORAGE : sa fiche (SF_CARTES.nuages.m.orage) ne nomme pas
    son ambiance, la boucle la saute, et BIOMES.tempete gardait la brume d'avant le ciel peint, un bleu saturé (38,68,192 à l'écran) devant un ciel gris-violet (48,37,108). La route au loin
    sortait en ruban bleu uni et les nuages lointains s'y découpaient en silhouettes noires. La brume prend la couleur du ciel d'orage à hauteur d'horizon. Une valeur, aucun coût ; posée quand
-   tout le programme est lu (l'étalonnage écrit après ce morceau) ; villeOrage et banqBlizzard sont des copies plus anciennes : elles ne bougent pas. `?sans=nuair` = avant. */
-const NU_AIR=!ALLEGE&&!/[?&]sans=[^&]*\bnuair\b/.test(location.search),NU_AIR_ORAGE=[.135,.100,.205];
+   tout le programme est lu (l'étalonnage écrit après ce morceau) ; villeOrage et banqBlizzard sont des copies plus anciennes : elles ne bougent pas. `?sans=nuair` = avant.
+   (25/12/2026) AU TÉLÉPHONE AUSSI : VU à la graine 41 (s 300 et 1776), la boucle au loin y sortait encore en ruban bleu uni. La même valeur, aucun calcul en plus. */
+const NU_AIR=!/[?&]sans=[^&]*\bnuair\b/.test(location.search),NU_AIR_ORAGE=[.135,.100,.205];
 if(NU_AIR)Promise.resolve().then(function(){try{BIOMES.tempete.fog=NU_AIR_ORAGE.slice();}catch(e){}});
 /* ===== LE NUAGE LOINTAIN PREND LA COULEUR DU CIEL QU'IL CACHE (24/12/2026, session finale ordinateur, Sacha : « magnifique, tous les graphismes peaufinés ») =====
    VU en images (midi, graine 7) : passé 3 km, un cumulus devenait une silhouette d'un seul bleu vif posée sur un ciel gris doré. La brume n'a qu'UNE couleur, le ciel derrière en a mille. Or le ciel lisse est déjà
@@ -20565,8 +20730,9 @@ function n8CielTick(){let f=0;try{f=N8_CIEL&&CIEL2.mode==='N'&&CIEL2.rt&&scene.f
    (.5+.5*sin) à la puissance 40 ; le sinus d'une carte graphique descend un cheveu sous -1, la base devient négative, la puissance n'existe pas (NaN) et le pixel est noir, même quand l'éclair est éteint (0 × NaN = NaN).
    La fenêtre dure 2 ms par quartier et par tour de sept secondes : à soixante quartiers visibles, à peu près un flash par seconde. ⚠ Un max(0.,.5+.5*sin(x)) ne protège de RIEN (essayé, mesuré : autant de trous) : le compilateur
    de Windows « sait » que ce calcul est dans [0,1] et retire le max. La base s'écrit .5001+.4999*sin(x) : jamais nulle, la même image, sans le trou.
-   Règle pour tout le GLSL du jeu : la base d'un pow() se borne à zéro, et un sinus s'y écrit avec cette petite marge. `?sans=nunoir` = avant. */
-const N8_NOIR=!ALLEGE&&!/[?&]sans=[^&]*\bnunoir\b/.test(location.search);
+   Règle pour tout le GLSL du jeu : la base d'un pow() se borne à zéro, et un sinus s'y écrit avec cette petite marge. `?sans=nunoir` = avant.
+   (25/12/2026) PARTOUT, plus seulement au maximum : l'ordinateur que le jeu ALLÈGE tout seul est justement un PC modeste sous Windows, là où le flash a été vu, et il gardait l'ancienne formule. */
+const N8_NOIR=!/[?&]sans=[^&]*\bnunoir\b/.test(location.search);
 function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
   const U=THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);for(const k in N8_U)U[k]=N8_U[k];
   U.uSunC.value=sun.color;U.uSky.value=hemi.color;U.uGnd.value=hemi.groundColor;
@@ -20616,7 +20782,7 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       '  vec3 soleil=mix(vec3(1.,.99,.975),uSunC/max(uSunC.r,.01),ch)*dot(uSunC,vec3(.3,.59,.11))*uK.y;',   /* (SON, mesuré) au matin les nuages sortaient BEIGE-SABLE : un blanc franc côté soleil */
       '  vec3 col=alb*mix(ombre,soleil,lit);',
       '  col=mix(col,max(col,alb*soleil*.97),tr9*.75);',                                           /* (2026-11-14) la lèvre d une trouée prend le soleil */
-      '  float fr=1.-'+(ALLEGE?'max(dot(N,V),0.)':'clamp(dot(N,V),0.,1.)')+',bk=pow(max(dot(-V,uSunW),0.),3.);',
+      '  float fr=1.-clamp(dot(N,V),0.,1.),bk=pow(max(dot(-V,uSunW),0.),3.);',
       ...(N8_VAP?['  float nz=n8vap(vP),kq=smoothstep(.0045,.013,vQ)*uVapK.w,e9=smoothstep(.62,.95,fr)*kq;']:[]), /* (coton-blanc) UNE lecture : nz la vapeur, e9 la frange (3-8 % du rayon au bord de la silhouette) */
       N8_VAP?'  col+=soleil*mix(vec3(1.),vec3(1.,.9,.7),uVapK.z*smoothstep(.3,.8,dot(uSunC,vec3(.3,.59,.11))))*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;':'  col+=soleil*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;',   /* (SON, mesuré) la lueur de contre-jour ne teinte plus TOUTE la face en sable : le liseré, et un voile léger */                                  /* à contre-jour : la LISIÈRE d argent, et la vapeur éclairée par derrière */
       N8_VAP?'  col+=alb*vec3(dot(soleil,vec3(.3,.59,.11)))*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);':'  col+=alb*soleil*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);',                                     /* de face, le bord qui tourne s ALLÈGE (la vapeur mince diffuse la lumière) */
@@ -20705,12 +20871,12 @@ function nuVitGLSL(){ // les déclarations et la lumière v8 (copie de nuage8Mat
     '  float ch=clamp((uSunC.r-uSunC.b-.18)*3.5,0.,.45);',
     '  vec3 soleil=mix(vec3(1.,.99,.975),uSunC/max(uSunC.r,.01),ch)*dot(uSunC,vec3(.3,.59,.11))*uK.y;',
     '  vec3 col=alb*mix(ombre,soleil,lit);',
-    '  fr=1.-'+(ALLEGE?'max(dot(N,V),0.)':'clamp(dot(N,V),0.,1.)')+';float bk=pow(max(dot(-V,uSunW),0.),3.);',
+    '  fr=1.-clamp(dot(N,V),0.,1.);float bk=pow(max(dot(-V,uSunW),0.),3.);',
     '  col+=soleil*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;',
     '  col+=alb*soleil*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);',
     '  return col;}',
     'vec3 n8glow(){return mix(vec3(1.,.97,.9),uSunC/max(max(uSunC.r,uSunC.g),.01),.35)*(.4+.75*min(1.,dot(uSunC,vec3(.3,.59,.11))));}', // le cœur : la lumière de l ambiance (la nuit, plus sourde)
-    ALLEGE?'float n8onde(float h,float ph){return uScan*exp(-pow((h-fract(uTps*uScanV+ph))/.09,2.));}':'float n8onde(float h,float ph){float o9=(h-fract(uTps*uScanV+ph))/.09;return uScan*exp(-o9*o9);}'].join('\n');}
+    'float n8onde(float h,float ph){float o9=(h-fract(uTps*uScanV+ph))/.09;return uScan*exp(-o9*o9);}'].join('\n');}
 function nuVitVS(k){ // k : 0 écailles · 1 cœur · 2 peau
   return ['#include <common>','#include <fog_pars_vertex>','uniform float uTps;varying vec3 vN,vW,vA,vT;varying float vPh,vNvF;',...(k===0?['attribute vec3 aG;attribute vec4 aCu;varying vec3 vG,vL;varying float vH;']:[]),
     'void main(){vec3 tr=position;vec3 nn=normal;vT=vec3(1.);float ph=0.;vNvF=1.;',
@@ -20735,7 +20901,7 @@ function nuVitFS(k){
     '  vec3 qb=abs(vL);qb/=max(max(qb.x,max(qb.y,qb.z)),1e-5);float eb=smoothstep(.6,1.,qb.x+qb.y+qb.z-1.-min(qb.x,min(qb.y,qb.z)));',  // le biseau : on lit le cube
     '  float sc=n8onde(vA.b,vPh);vec3 gl=n8glow();',
     '  col=col*(1.-uBis*eb)+gl*(eb*(.04*uLueur+1.1*sc)+sc*.1);',
-    '  if(vH>.975)col+=vec3(1.)*pow('+(ALLEGE?'.5+.5':'.5001+.4999')+'*sin(uTps*(3.+4.*fract(vH*13.1))+vH*80.),8.)*.6*uEcl;',                                 // un éclat de temps en temps
+    '  if(vH>.975)col+=vec3(1.)*pow(.5001+.4999*sin(uTps*(3.+4.*fract(vH*13.1))+vH*80.),8.)*.6*uEcl;',                                 // un éclat de temps en temps
     '  float a=uFondu*vNvF*(1.-uBordC*smoothstep(.5,.82,1.-abs(dot(normalize(vG),V))))*nvVerre(normalize(vN),V);',NV_TRAME,'  gl_FragColor=vec4(col,1.);','#include <fog_fragment>','}']).join('\n');
   if(k===1)return tete.concat(['void main(){vec3 V=normalize(cameraPosition-vW);float fr,lit,sc=n8onde(vA.b,vPh);vec3 gl=n8glow();',
     '  vec3 col=n8lum(normalize(vN),V,vA,vT,fr,lit)*uLueur*(.93+.07*sin(uTps*1.7+vPh*6.2832))+gl*1.5*sc+uSunC*uTrans*pow(max(dot(-V,uSunW),0.),3.)*(1.2-vA.r*.6);',
@@ -21692,7 +21858,7 @@ function nuSkinMat(){
       '  float ch=clamp((uSunC.r-uSunC.b-.18)*3.5,0.,.45);',
       '  vec3 soleil=mix(vec3(1.,.99,.975),uSunC/max(uSunC.r,.01),ch)*dot(uSunC,vec3(.3,.59,.11))*uK.y;',
       '  vec3 col=mix(vec3(1.,.985,.96)*(.8+.2*lit),mix(ombre,soleil,lit),.3)+vec3(.9,.92,1.)*uSk.z;', // le voile laiteux du verre : surtout BLANC (la lumière à 30 % seulement) — plus de voile bleu
-      '  float fr=1.-'+(ALLEGE?'abs(dot(N,V))':'min(abs(dot(N,V)),1.)')+';float a=uSk.x+uSk.y*pow(fr,2.2);',                               // plus épais sur le bord : un vernis, pas un brouillard
+      '  float fr=1.-min(abs(dot(N,V)),1.);float a=uSk.x+uSk.y*pow(fr,2.2);',                               // plus épais sur le bord : un vernis, pas un brouillard
       '  a*=(vF<0.?-vF:1.-vF)*smoothstep(uNearF.x+uPeauP.x,uNearF.y+uPeauP.y,length(vW-cameraPosition));if(uPeauP.y>0.&&a<.004)discard;', /* (2026-11-15) uPeauP : sur la route des nuages, la peau s efface entre ~40 et ~180 m (ses grandes facettes plates vues de près = les pans bleus translucides) ; ce qu on ne voit plus n est plus mélangé */            // fondue comme le corps entre deux finesses, et près de l objectif
       N8_BRUME, /* (24/12/2026) la peau se dissout dans la brume avec le corps : elle restait seule, un contour rouge (pluie) ou bleu (orage) sans nuage dedans */
       '  gl_FragColor=vec4(col,clamp(a,0.,.85));','#include <fog_fragment>','}'].join('\n')});
@@ -29591,6 +29757,10 @@ const CY_BRU=!/[?&]sans=([^&]*,)?cybrume(,|&|$)/.test(location.search);
    le jour n'entre pas : on lit les murs et le virage. Le jour elle ne se voit pas, et le téléphone garde son image. `?sans=cytubnuit` = l'avant ; `?cytubn=.05,.06,.09` : l'essayer. */
 const CY_TUBN=ALLEGE||/[?&]sans=([^&]*,)?cytubnuit(,|&|$)/.test(location.search)?'':(/[?&]cytubn=([\d.]+,[\d.]+,[\d.]+)/.exec(location.search)||[0,'.075,.090,.125'])[1];
 const CY_FOND=!/[?&]sans=([^&]*,)?cyfond(,|&|$)/.test(location.search);
+/* LA BOUCHE A UNE ÉPAISSEUR DE LOIN (25/12/2026, revue du rendu) : CY_FOND assombrissait dès le bord ; à 250 m l'entrée était un aplat noir découpé dans la falaise (soir graine 14 s 6454, matin graine 73 s 3636).
+   Le noir ne commence plus qu'au fond, et les premiers mètres du tube, encore au jour, prennent un peu de lumière : un bord clair, un dégradé, puis le noir. Rien ne change dehors (jour ≥ .80), ni à moins de 50 m.
+   Une multiplication de plus, le même programme. `?sans=cybouche` = l'avant. */
+const CY_BOUCHE=/[?&]sans=([^&]*,)?cybouche(,|&|$)/.test(location.search)?0:+(/[?&]cybouche=([\d.]+)/.exec(location.search)||[0,3])[1];
 const CY_FISS=!/[?&]sans=([^&]*,)?cyfiss(,|&|$)/.test(location.search);
 const CY_FISSK=(function(){const m=/[?&]cyfiss=([0-9.]+)/.exec(location.search),v=m?parseFloat(m[1]):10;return (Math.max(0,Math.min(30,isFinite(v)?v:10))/100).toFixed(3);})(); /* l'ombre des fissures, en nombre du shader ('0.100') */
 /* ===== LE RENDU FINAL DU CANYON (2026-11-17, Sacha : « retravailler les graphismes de la map… les couleurs et le rendu général ») =====
@@ -29728,7 +29898,7 @@ function cyFS(CYD,T9){return ['uniform sampler2D uNZ,uSTR;uniform vec3 uCam,uSun
   ...(CYD>=2?['  {float lo=smoothstep(700.,5200.,dist);c=mix(c,c*vec3(.80,.86,1.10)+uSkH*.07,lo*.38'+(T9?'*jr':'')+');}']:[]), /* trois plans : le proche chaud et contrasté, le lointain plus clair et plus froid, fondu dans la brume pêche */
   '  c=mix(c,uMist,'+(T9?'dh*':'')+'uQ.x*(1.-smoothstep(fl+4.,fl+uQ.y,vW.y))*'+(CY_GRIS?CY_GRISK.br+'*smoothstep(60.,900.,dist)*mix('+CY_GRISK.mur+',1.,smoothstep(.30,.80,N.y))':(CY_BRU?'smoothstep(90.,900.,dist)':'(.35+.65*smoothstep(0.,450.,dist))'))+');',
   '  c+='+(T9?'dh*':'')+'uWet*(1.-wat)*mix(uSkH,uSkZ,.5)*'+(CY_NUNOIR?'pow(clamp(1.-dot(V,N),0.,1.),4.)':'pow(1.-max(dot(V,N),0.),4.)')+'*.25;',
-  '#ifdef CY_LUM','  c=mix(vec3(dot(col,vec3(.3,.55,.15))),col,.78)*vCol*2.;','#elif defined(CY_OCC)','  c*=.34+.66*vOc;',CY_TUBN?'  c+=col*vec3('+CY_TUBN+')*(1.-vOc);':'',CY_FOND?'  c*=1.-.66*smoothstep(50.,230.,dist)*(1.-smoothstep(.55,.95,vOc));':'',CY_PLAFOND?'#else\n  c*=1.-.40*'+(T9?'dh*':'')+'smoothstep(.30,.90,-N.y);':'','#endif', /* CY_FOND, CY_PLAFOND (24/12/2026) : voir plus haut */ /* CY_LUM : la même roche, sous la lumière cuite du tunnel d'arrivée (les anneaux d'or, le jour de la bouche, le portail) */
+  '#ifdef CY_LUM','  c=mix(vec3(dot(col,vec3(.3,.55,.15))),col,.78)*vCol*2.;','#elif defined(CY_OCC)','  c*=.34+.66*vOc;',CY_TUBN?'  c+=col*vec3('+CY_TUBN+')*(1.-vOc);':'',CY_FOND?(CY_BOUCHE?'  {float jo9=smoothstep(.30,.80,vOc);c*=1.+smoothstep(50.,230.,dist)*(1.-jo9)*('+CY_BOUCHE.toFixed(2)+'*jo9-.66);}':'  c*=1.-.66*smoothstep(50.,230.,dist)*(1.-smoothstep(.55,.95,vOc));'):'',CY_PLAFOND?'#else\n  c*=1.-.40*'+(T9?'dh*':'')+'smoothstep(.30,.90,-N.y);':'','#endif', /* CY_FOND, CY_PLAFOND (24/12/2026) : voir plus haut */ /* CY_LUM : la même roche, sous la lumière cuite du tunnel d'arrivée (les anneaux d'or, le jour de la bouche, le portail) */
   '  gl_FragColor=vec4(c,1.);','#include <fog_fragment>',...(T9?['  gl_FragColor.rgb=mix(c,gl_FragColor.rgb,jr);']:[]),'}'].join('\n');}
 const CY_FS=cyFS(CYD0);
 function cyDetPose(){ /* à l'entrée du canyon : le niveau de détail voulu MAINTENANT ; un autre programme seulement s'il change */
@@ -36194,12 +36364,23 @@ const GRT_BASALTE=!/[?&]sans=([^&]*,)?grtbasalte(,|&|$)/.test(location.search),
   +'float bh=abs(fract(vW.y/13.+fh2(bi+3.))-.5)*2.,bj=max(smoothstep(.40,.49,be),smoothstep(.955,.985,bh)*.7*(1.-smoothstep(.6,.9,abs(n.y))));'
   +'alb*=mix(1.,(.74+.52*fh2(bi+11.))*(1.-.7*bj),bn);'
   +'if(sal>3.5&&sal<4.5&&uLacW.x>-1e4){float bl=exp(-max(0.,vW.y-uLacW.x)/30.)*(1.-uIce)*uLav;em+=vec3(1.,.27,.04)*bl*(.085+bj*bn*.75*(.6+.4*sin(uTime*1.4+bi.x*2.1+bi.y)));}';
-const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGlint,uIce;uniform vec3 uAmb,uTorchC,uLantC,uLantP;uniform vec2 uLacW;uniform float uPhR;uniform vec4 uProf;uniform vec3 uJour;uniform sampler2D uTaille;uniform float uGr;','varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_fragment>',FG_BRUIT,HLW_GLSL,
+/* ===== L'AIR DU FOND (25/12/2026, Sacha : « les plus beaux graphismes possibles ») =====
+   VU (téléphone, midi graine 23, s 300 et s 7540 ; noté aussi par la passe finale : « grands aplats sombres ») : au loin, des découpes plates — un trou rouge vif aux bords de papier déchiré
+   au milieu d'une paroi noire, une silhouette brune devant une brume grise.
+   CAUSE : LA DESCENTE SE VOIT assombrit et refroidit la BRUME avec la profondeur (jusqu'à −48 %), et la fait grise près de la bouche ; le DÔME, qu'on voit partout où un tronçon est trop loin
+   pour être dessiné, gardait la couleur de la salle : deux aplats différents, coupés au couteau sur le bord des tronçons.
+   CE QUI CHANGE : une seule couleur d'air pour la paroi noyée et pour le vide derrière elle, et un DÉGRADÉ au lieu d'un aplat — l'air luit à hauteur de route et s'éteint vers la voûte.
+   Le même calcul des deux côtés (cielFond : horizon → milieu → zénith), donc aucun bord. Ni programme, ni appel, ni triangle de plus. `?sans=grtair` = l'avant. */
+const GRT_AIRF=!/[?&]sans=([^&]*,)?grtair(,|&|$)/.test(location.search),GRT_AIRK={h:1.60,m:1.15,z:.45};
+const GRT_AIRF_GLSL=GRT_AIRF?'vec3 grAir(vec3 F){vec3 d9=vW-cameraPosition;float y=max(0.,d9.y*inversesqrt(dot(d9,d9)));return F*mix(mix('+GRT_AIRK.h.toFixed(2)+','+GRT_AIRK.m.toFixed(2)+',smoothstep(0.,.16,y)),'+GRT_AIRK.z.toFixed(2)+',smoothstep(.12,.92,y));}':'';
+function grtAirPose(f){ /* (grotteTick) le dôme prend la brume de CETTE image ; bioApply lui rend la couleur de l'ambiance à la première occasion */
+  const k=1/(1+(skyU.uPulse.value||0)*.13),h=GRT_AIRK.h*k,m=GRT_AIRK.m*k,z=GRT_AIRK.z*k;skyU.uJHor.value.set(f.r*h,f.g*h,f.b*h);skyU.uJMid.value.set(f.r*m,f.g*m,f.b*m);skyU.uJZen.value.set(f.r*z,f.g*z,f.b*z);skyU.uJSol.value.set(0,0,0);skyU.uFogCol.value.copy(f);}
+const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGlint,uIce;uniform vec3 uAmb,uTorchC,uLantC,uLantP;uniform vec2 uLacW;uniform float uPhR;uniform vec4 uProf;uniform vec3 uJour;uniform sampler2D uTaille;uniform float uGr;','varying vec3 vW,vMur,vSol;varying vec4 vF,vL;','#include <fog_pars_fragment>',FG_BRUIT,HLW_GLSL,GRT_AIRF_GLSL,
   'void main(){',
   '  vec3 dx9=dFdx(vW),dy9=dFdy(vW),n=normalize(cross(dx9,dy9));if(dot(n,cameraPosition-vW)<0.)n=-n;', // la FACETTE
   /* (2026-11-14, optimisation de la grotte) LE FOND DE LA BRUME SANS CALCUL : au-delà de fogFar (en profondeur, donc aussi en distance) le pixel vaut EXACTEMENT la brume
      (mix(…, 1) et l'éclat éteint à fogFar, voir la fin) — on le rend tout de suite. ?sans=brumefin : comme avant */
-  GRT_OPT.brumefin?'  #ifdef USE_FOG\n  if(fogDepth>=fogFar){gl_FragColor=vec4(fogColor,1.);return;}\n  #endif':'',
+  GRT_OPT.brumefin?'  #ifdef USE_FOG\n  if(fogDepth>=fogFar){gl_FragColor=vec4('+(GRT_AIRF?'grAir(fogColor)':'fogColor')+',1.);return;}\n  #endif':'',
   /* (2026-11-10, Sacha : « des triangles très visibles sur l'eau et la lave ») vF.w = le bord d'un lac (0 · 1 lave · 2 eau) + 4 × le TON de la facette (0-63, tiré par triangle : grtR6) — fc ne vient plus d'un hash par pixel sur des cubes qui coupaient les facettes en carrés.
      LA LIGNE D'EAU : sur un triangle qui touche le lac, la matière dépend de la HAUTEUR du fragment (sous le niveau du lac + 0,9 m : lave ou eau ; au-dessus : la roche) — avant, la majorité des coins de chaque triangle décidait : des dents de 12 m, lave / magma / roche en damier le long du rivage */
   '  float mt=floor(vF.x+.5),sal=floor(vF.y+.5),w4=floor(vF.w+.5),lk=w4-4.*floor(w4*.25),fc=floor(w4*.25)/63.;vec3 alb;vec3 em=vec3(0.);',
@@ -36286,7 +36467,7 @@ const GRT_FS=['uniform float uTime,uTorch,uLieu,uEmi,uLav,uFlam,uLant,uVein,uGli
   /* (2026-11-11, Sacha : « dans la grotte sombre les phares n'éclairent pas assez ; des feux de route ») LA ROCHE REÇOIT LE FAISCEAU DES PHARES : elle n'avait que la lanterne (une boule
      de 40 m autour de la caisse) — le sol, les parois, les voûtes, les piliers prennent maintenant le faisceau du bitume (hlMonde : le croisement, et dans le noir les feux de route à 200-300 m) */
   '  col+=alb*hlMonde(vW,nn)*(uPhR*(.45+.55*ao));',
-  '  #ifdef USE_FOG','  float ff=smoothstep(fogNear,fogFar,fogDepth);col=mix(col,fogColor,ff)+em*(1.-ff*.55)*(1.-smoothstep(fogFar*.85,fogFar,length(cameraPosition-vW)));','  #else','  col+=em;','  #endif',
+  '  #ifdef USE_FOG','  float ff=smoothstep(fogNear,fogFar,fogDepth);col=mix(col,'+(GRT_AIRF?'grAir(fogColor)':'fogColor')+',ff)+em*(1.-ff*.55)*(1.-smoothstep(fogFar*.85,fogFar,length(cameraPosition-vW)));','  #else','  col+=em;','  #endif',
   '  gl_FragColor=vec4(col,1.);}'].join('\n');
 /* LES POUSSIÈRES (700 points ronds et doux autour de la caméra, comme les braises du volcan) : la poussière de la mine, les spores, les paillettes
    de la géode, les gouttes, les braises, les âmes — chaque salle les siennes, fondues en ~1 s. */
@@ -36478,7 +36659,7 @@ function grotteTick(dt){
      La brume brute est recopiée chaque image par la boucle (updateClouds) : on la reprend telle quelle, sauf si personne ne l'a réécrite depuis nous (en pause) — jamais de teinte sur teinte. */
   if(GRT_DSC.lumiere){const j9=GRT_JOUR[GROTTE.met]||GRT_JOUR.matin;U.uJour.value.setRGB(j9[0],j9[1],j9[2]);
     if(scene.fog){const P9=U.uProf.value,dp=Math.max(0,Math.min(1,(P9.x-camera.position.y)/Math.max(1,P9.x-P9.y))),f=scene.fog.color,W=GRT_FOGW,jr=1-THREE.MathUtils.smoothstep(dp,0,P9.z*1.4);
-      if(!W.ok||!f.equals(W.w))W.r.copy(f);W.ok=1;f.copy(W.r).multiply(W.t.setRGB(1-.48*dp,1-.42*dp,1-.28*dp));if(jr>0)f.lerp(W.t.setRGB(j9[0]*.5,j9[1]*.5,j9[2]*.5),.42*jr);W.w.copy(f);GROTTE.dp=dp;}}
+      if(!W.ok||!f.equals(W.w))W.r.copy(f);W.ok=1;f.copy(W.r).multiply(W.t.setRGB(1-.48*dp,1-.42*dp,1-.28*dp));if(jr>0)f.lerp(W.t.setRGB(j9[0]*.5,j9[1]*.5,j9[2]*.5),.42*jr);W.w.copy(f);GROTTE.dp=dp;if(GRT_AIRF&&vit)grtAirPose(f);}}
   GRT_V.set(0,0,1).applyQuaternion(carGroup.quaternion);U.uLantP.value.copy(carGroup.position).addScaledVector(GRT_V,12);U.uLantP.value.y+=2;
   // LA SALLE : sous la caisse (en vol, la route survolée) ; en entrant, l'ambiance de la salle (2,4 s)
   if(GROTTE.envPret!==GROTTE.root){GROTTE.envPret=GROTTE.root;for(const m9 in GRT_MET)for(let k9=0;k9<GRT_SALLES.length;k9++)envPrepare(BIOMES[grtBioNom(m9,k9)]);} /* (2026-10-24, passe perf) les ciels des reflets de TOUTES les salles, à tous les temps (la grotte change de temps en route : 24 ciels), partent au travailleur (envPrepare) : chaque entrée de salle recalculait le cube des reflets en JS — 210 ms d'image figée sur PC, en pleine course */
@@ -37116,7 +37297,7 @@ function villeMatTours(ancien){ // béton du village + fenêtres + pied noyé da
         '\n#if defined(USE_FOG)&&!defined(FOG_EXP2)\nbool VIS9=fogDepth<fogFar;\n#else\nbool VIS9=true;\n#endif\n'+ // au-delà, le brouillard rend fogColor au bit près : rien de ce qui suit ne se verrait
         'if('+Q('VIS9&&uCour9>0.')+'){vec3 cW=vec3(1.,.69,.29),cC=vec3(.56,.85,1.),dom=mix(cW,cC,fro),aut=mix(cC,cW,fro);'+ // #ffb04a / #8fd8ff : la dominante et l'autre
         (GTA9?'vec3 V9=normalize(cameraPosition-vW9);float nl9=length(Nd9);vec3 N9=nl9>1e-12?Nd9/nl9:vec3(0.,1.,0.);N9*=dot(N9,V9)<0.?-1.:1.;'+
-          'float F9=min(.04+.96*pow(1.-'+(ALLEGE?'max(dot(N9,V9),0.)':'clamp(dot(N9,V9),0.,1.)')+',5.),.5);vec3 R9=reflect(-V9,N9);'+ // (GTA) le VERRE : Fresnel de Schlick
+          'float F9=min(.04+.96*pow(1.-clamp(dot(N9,V9),0.,1.),5.),.5);vec3 R9=reflect(-V9,N9);'+ // (GTA) le VERRE : Fresnel de Schlick
           'vec3 sk9=mix(fo9*1.1+uPiedC9*1.4*uPied9,fo9*.3,smoothstep(-.05,.45,R9.y));'+ // ce qu'il renvoie : la lueur de la ville sur l'horizon, le ciel sombre au-dessus
           'sk9=mix(sk9,fo9*.55+uPiedC9*2.6*uPied9,smoothstep(0.,-.35,R9.y));'+ // … et la rue violette en dessous
           'vec3 gl9=mix(vec3(.010,.012,.020)*(1.+bur),sk9*.5,F9);'+(PAL.n>=1?VEMB_ECHO:'')+'float sl9=0.,pr9=1.;':'')+ /* (2026-10-20, VILLE EMBELLIE) l'écho des néons dans le verre éteint — paliers MOYEN et RÉCENT (voir VEMB_ECHO) */ // pr9 : chaque carreau un peu de travers (le reflet varie) // le verre teinté (les bureaux un peu plus clairs) ; sl9 : la ligne de dalle
@@ -37136,7 +37317,7 @@ function villeMatTours(ancien){ // béton du village + fenêtres + pied noyé da
         'if('+Q('on>0.')+'){vec3 wc=mix(dom,aut,step(.8,fract(h*7.77)))*(.8+.4*fract(h*13.1));'+ // (passe perf) fenêtre éteinte : ni teinte ni écran
         'float tv=step(.955,hv)*step(hv,.975)*(.55+.45*sin(uT9*7.3+h*40.)*sin(uT9*2.9+h*9.));wc=mix(wc,vec3(.45,.6,1.)*1.2*tv,step(.001,tv));'+ // les ÉCRANS
         (GTA9?'vec2 p9=(f-.5)/hw;'+ // (GTA) LA PIÈCE ALLUMÉE — p9 : la place dans le carreau (−1…1)
-          'float lu9=bur>.5?(.62+.38*smoothstep(-.7,.8,p9.y)+.8*exp('+(ALLEGE?'-pow((p9.y-.8)/.09,2.)':'-(p9.y-.8)*(p9.y-.8)/.0081')+')*step(.4,fract(f.x*2.6+id.x*.37))-.28*step(p9.y,-.5)*step(.45,fract(f.x*4.3+id.x*1.7))):(1.08-.32*dot(p9,p9));'+ // bureaux : clair sous le plafond, tubes, bureaux sombres en bas ; logement : la lampe en cloche
+          'float lu9=bur>.5?(.62+.38*smoothstep(-.7,.8,p9.y)+.8*exp(-(p9.y-.8)*(p9.y-.8)/.0081)*step(.4,fract(f.x*2.6+id.x*.37))-.28*step(p9.y,-.5)*step(.45,fract(f.x*4.3+id.x*1.7))):(1.08-.32*dot(p9,p9));'+ // bureaux : clair sous le plafond, tubes, bureaux sombres en bas ; logement : la lampe en cloche
           'float bl9=step(.75,fract(h*5.31))*(1.-bur);lu9*=mix(1.,.58+.42*step(.42,fract(f.y*15.)),bl9);'+ // les STORES (un logement sur quatre)
           'float ch9=fract(h*11.3);vec3 cc9=ch9<.34?vec3(1.,.55,.35):ch9<.67?vec3(1.,.42,.46):vec3(.95,.78,.48);'+ // les RIDEAUX, CHAUDS : orange, rouge rosé, or (vague 2 : pas de guirlande de Noël)
           'vec3 wg9=bur>.5?mix(vec3(.66,.84,1.),vec3(.74,.94,.86),step(.65,fract(h*5.7)))*(.8+.35*fract(h*13.1)):mix(wc,wc*cc9*1.2,step(.875,fract(h*3.17))*.6);'+ // le néon de bureau (blanc, parfois verdâtre)
@@ -37146,7 +37327,7 @@ function villeMatTours(ancien){ // béton du village + fenêtres + pied noyé da
         /* (2026-10-14, passe graphismes · facades-jour) LE VERRE DE JOUR : le carreau s'assombrit (l'intérieur d'un bureau au soleil)
            et, en rasant, renvoie le CIEL de la ville (horizon → milieu du ciel selon le reflet) — Fresnel de Schlick au palier 2, une
            part fixe d'horizon ailleurs. Pondéré par uJ9 : la nuit, le soir, la pluie et l'orage gardent leur image au bit près. */
-        ((FIN9?'{vec3 V9=normalize(cameraPosition-vW9),N9=normalize(vWN9);float F9=min(.04+.96*pow(1.-'+(ALLEGE?'max(dot(N9,V9),0.)':'clamp(dot(N9,V9),0.,1.)')+',5.),.8);'+
+        ((FIN9?'{vec3 V9=normalize(cameraPosition-vW9),N9=normalize(vWN9);float F9=min(.04+.96*pow(1.-clamp(dot(N9,V9),0.,1.),5.),.8);'+
           ('vec3 R9=reflect(-V9,N9),sk9=mix(uJHor9,uJMid9,.5+.5*smoothstep(0.,.6,R9.y))*.85;gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(gl_FragColor.rgb*.85,sk9,F9*.8),gm9*fv*uJ9);}') /* (metropole) le verre de jour reflète le BLEU du ciel et garde la couleur de sa tour (à ×.5 + l'horizon crème, une tour bleue sortait beige) */
           :('gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(gl_FragColor.rgb*.88,mix(uJHor9,uJMid9,.65)*.85,.26),gm9*fv*uJ9);')))+ /* (metropole) idem aux paliers 0-1 */
         (GTA9?'gl_FragColor.rgb=mix(gl_FragColor.rgb,gl9*pr9,gm9*G9);gl_FragColor.rgb+=fo9*(.28*sl9*(1.-gm9)+.3*(1.-smoothstep(0.,max(.7,1.5*fc9),dc9)))*G9;':'')+ // les ARÊTES de la tour accrochent la lueur : on lit son volume // (GTA) chaque carreau est du VERRE (allumé ou non), la dalle accroche la brume
@@ -37540,7 +37721,7 @@ const CRYPTO_VERRE=
   '   sky*=.86+.3*(.5+.5*sin(ux*.052+vB9*.024+s2*6.28));}'+ // …et de larges BANDES de reflet glissent en diagonale (un nuage, la tour d'en face)
   '  float lu=dot(sky,vec3(.3,.59,.11)),sd=max(dot(R9,uSun9),0.),or9=step(.5,sty)*step(sty,1.5),ag9=step(1.5,sty)*step(sty,2.5),mt9=step(2.5,sty)*step(sty,3.5),bl9=step(3.5,sty);'+
   '  float gl=mix(pow(sd,220.)*5.+pow(sd,14.)*.25,pow(sd,36.)*1.7+pow(sd,7.)*.3,mt9);'+ // l'éclat du soleil : une pointe sur le verre, une traînée large sur le métal brossé
-  '  float fr=clamp((.50+.50*pow(1.-'+(ALLEGE?'abs(dot(V9,N9))':'min(abs(dot(V9,N9)),1.)')+',5.))*(1.+.4*or9+.6*ag9+.25*mt9),0.,1.);vec3 rf=mix(sky,vec3(lu),.4-.28*ag9+.35*or9+.38*mt9);'+ // FRESNEL : de face l'intérieur, de biais le ciel ; l'or renvoie la LUMIÈRE du ciel ; l'ARGENT est un miroir (il garde le bleu) ; le MÉTAL brouille son reflet
+  '  float fr=clamp((.50+.50*pow(1.-min(abs(dot(V9,N9)),1.),5.))*(1.+.4*or9+.6*ag9+.25*mt9),0.,1.);vec3 rf=mix(sky,vec3(lu),.4-.28*ag9+.35*or9+.38*mt9);'+ // FRESNEL : de face l'intérieur, de biais le ciel ; l'or renvoie la LUMIÈRE du ciel ; l'ARGENT est un miroir (il garde le bleu) ; le MÉTAL brouille son reflet
   '  vec3 tint=sty<.5?vec3(.50,.84,.98):sty<1.5?vec3(1.,.74,.34):sty<2.5?vec3(.95,.98,1.04):sty<3.5?vec3(.68,.70,.76):vec3(.62,.76,.94);'+ // verre bleu-vert · or · argent · titane · le verre des tours blanches
   '  vec2 f=fract(uv),hw=vec2(mix(.41,.47,s2),mix(.40,.46,s1));if(bl9>0.)hw*=vec2(.56,.78);if(mt9>0.)hw.x*=.4;'+ // le BLANC : une résille de céramique autour de baies étroites ; le MÉTAL : des lames verticales
   '  vec2 dd=(hw-abs(f-.5))/fw;float far=smoothstep(.3,.75,max(fw.x,fw.y)),pane=mix(clamp(dd.x+.5,0.,1.)*clamp(dd.y+.5,0.,1.),4.*hw.x*hw.y,far);'+
@@ -38275,7 +38456,7 @@ const vitreVerre=function(CB){return ''+
   '   sky=mix(sky,bc,max(bb*(1.-.5*b2*(1.-b1)),bu));}'+
   '  float sd=max(dot(R9,uSun9),0.),gl=(pow(sd,900.)*16.+pow(sd,70.)*.6+pow(sd,6.)*.3)*uSunK9;'+               // l'ÉCLAT du soleil
   '  vec3 tint=sty<.5?vec3(.40,.66,.96):sty<1.5?vec3(.56,.72,.90):sty<2.5?vec3(.48,.70,.94):sty<3.5?vec3(.30,.50,.60):vec3(.82,.88,.96);'+
-  '  float rb=sty<.5?.5:sty<1.5?.42:sty<2.5?.46:sty<3.5?.64:.8,cv=abs(dot(V9,Np)),fr=mix(rb,1.,pow('+(ALLEGE?'1.-cv':'max(1.-cv,0.)')+',4.));'+ // Fresnel du verre traité : il renvoie déjà la moitié de face
+  '  float rb=sty<.5?.5:sty<1.5?.42:sty<2.5?.46:sty<3.5?.64:.8,cv=abs(dot(V9,Np)),fr=mix(rb,1.,pow(max(1.-cv,0.),4.));'+ // Fresnel du verre traité : il renvoie déjà la moitié de face
   '  vec3 refl=sky*tint*1.18+gl*uSunC9*mix(tint,vec3(1.),.6);'+
   // L'INTÉRIEUR : un bureau sombre derrière un verre teinté ; la NUIT, les plateaux allumés (des baies entières, des étages qui dorment, les plafonniers en haut)
   '  vec2 ib=vec2(floor(id.x/(sty>2.5?2.:4.)),id.y);float hb=fract(sin(dot(ib+vSeed9*17.,vec2(41.3,97.1)))*31758.5453),hf=fract(sin(id.y*91.7+vSeed9*311.)*43758.5453),on=step(.4,hb)*step(.22,hf);'+
@@ -40850,7 +41031,8 @@ const JADE_VR_FS=[
   // LE VERRE DE JADE (v6, Léo : « je parlais de la transparence des CUBES qui font la montagne ; c est trop clair là ») : chaque bloc est une
   // brique de jade teinté — on voit au travers les blocs de derrière, l autre face de la montagne et ses plans intérieurs (matière 10), assombris
   // et verdis ; les arêtes des cubes absorbent plus (on lit les blocs). Une lueur discrète au contre-jour et dans les joints, rien de plus.
-  '  float nv=abs(dot(Ng,V)),rim=pow(1.-nv,2.5),tr=pow(max(dot(-V,uSunDir),0.),3.)*(1.-max(dot(Ng,uSunDir),0.));',
+  /* (25/12/2026) nv borné à 1 : vu pile de face, le produit de deux vecteurs normés passe un cheveu au-dessus, et une base négative à la puissance 2,5 n'existe pas (NaN mesuré sur Metal) */
+  '  float nv=min(abs(dot(Ng,V)),1.),rim=pow(1.-nv,2.5),tr=pow(max(dot(-V,uSunDir),0.),3.)*(1.-max(dot(Ng,uSunDir),0.));',
   '  vec3 ir9=mix(vec3(1.,.58,.90),vec3(.50,.95,1.),.5+.5*sin(nv*8.+vW.y*.012+vJ.x*6.));col+=ir9*(rim*.13+tr*.16)*vJ.y;',     // (v17) FÉERIQUE : le bord du verre s irise (rose ↔ turquoise selon l angle)
   '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm*hm*(3.-2.*hm));',
   '  float fo=0.;',
@@ -40862,7 +41044,7 @@ const JADE_VR_FS=[
   '  float opB=m==4?.9:m==3?.88:m==2?.76:m==10?.13:m>=5?.95:.72,op=opB*(1.-fo);op=mix(op,0.,hm*.85);op=max(op,fe9*.92*(1.-fo));', // l OPACITÉ du bloc (la brume l efface au loin)
   '#ifdef VITRAIL',                                                                // (v10) LES ÉCAILLES : opaques, écartées (la lumière du cœur passe par les joints)
   '  if(m==10)discard;float dd=length(vW-cameraPosition),e9=min(min(f.x,1.-f.x),min(f.y,1.-f.y)),jw=(1.-uEcart)*.5*(1.-smoothstep(70.,160.,dd));',
-  '  float on=exp(-pow((vW.y-onde(vJ.x))/16.,2.));vec3 gl=vec3(.50,.95,.78);',
+  '  float on=(vW.y-onde(vJ.x))/16.;on=exp(-on*on);vec3 gl=vec3(.50,.95,.78);', /* (25/12/2026) un carré, plus une puissance : la base est négative sous l'onde, et GLSL n'y promet rien (NaN possible sur des puces Android) */
   'col=mix(col,mix(uCielH,uCielZ,.5),pow(1.-nv,3.)*.35);',                     // le verre par-dessus : le ciel en rasant
   '#ifdef JOINT_LUM',
   '  col=mix(col,col*vec3(.72,.98,.90),.65);col=mix(col,gl*(.30+1.1*on),smoothstep(jw+.012,jw*.4,e9)*dF*dF*.45*(1.-smoothstep(40.,110.,dd)));',              // l arche, le pont : rien derrière, le joint EST la lumière
@@ -46251,7 +46433,7 @@ const SAT_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true},
     '  else if(p==13.){vec3 q=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*vLoc*60.+vPh*3.;'+SAT_ECAILLE('.36','.18','40.'), // l isolant terni : des facettes froissées, un gris chaud — plus d or
     '    alb=vec3(.39,.375,.36);ks=1.;'+(SAT_FIN?'':'sh=40.;')+'met=.5;rf=.25;}',
     '  alb*=.86+.28*vTon;',
-    '  float d=dot(N,uSol),dif=max(d,0.),w=clamp(d*.6+.4,0.,1.),fr=pow(1.-'+(ALLEGE?'max(dot(N,V),0.)':'clamp(dot(N,V),0.,1.)')+',5.);',
+    '  float d=dot(N,uSol),dif=max(d,0.),w=clamp(d*.6+.4,0.,1.),fr=pow(1.-clamp(dot(N,V),0.,1.),5.);',
     '  vec3 H=normalize(uSol+V),sunC=vec3(1.,.97,.92),tint=mix(vec3(1.),alb,met);',
     '  float sp=pow(max(dot(N,H),0.),sh)*ks*(sh+8.)/32.*step(0.,d);',
     '  vec3 col=alb*sunC*dif*1.75*(1.-met*.65);',                                                          // UN soleil, dur, blanc
@@ -46260,9 +46442,9 @@ const SAT_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true},
     '  col+=alb*vec3(.26,.40,.72)*max(dot(N,uTerre),0.)*.30*(1.-met*.5);',                                  // la Terre éclaire par-dessous (un bleu doux, pas un aplat)
     '  col+=alb*met*vec3(.10,.07,.03)*(1.-dif);',                                                         // l or garde sa couleur dans l ombre
     '  col+=vec3(.11,.016,.19)*(1.-w)*.22;',                                                                // l ombre à l ENCRE
-    '  col+=vec3(1.,.92,.78)*pow(1.-'+(ALLEGE?'max(dot(Nv,normalize(-vVP)),0.)':'clamp(dot(Nv,normalize(-vVP)),0.,1.)')+',3.)*.14*smoothstep(-.2,.5,d);',        // le liseré côté soleil
+    '  col+=vec3(1.,.92,.78)*pow(1.-clamp(dot(Nv,normalize(-vVP)),0.,1.),3.)*.14*smoothstep(-.2,.5,d);',        // le liseré côté soleil
     '  col+=emi;',
-    '  if(vDg>.5){float fz=pow(1.-'+(ALLEGE?'max(dot(Nv,normalize(-vVP)),0.)':'clamp(dot(Nv,normalize(-vVP)),0.,1.)')+',2.);col+=vec3(1.,.28,.10)*(.30+1.3*fz)*(.65+.35*sin(uT*6.+vPh*3.));col+=alb*.45;}', // (2026-09-30) L OBSTACLE se lit dans le noir : liseré rouge qui pulse, coque éclaircie
+    '  if(vDg>.5){float fz=pow(1.-clamp(dot(Nv,normalize(-vVP)),0.,1.),2.);col+=vec3(1.,.28,.10)*(.30+1.3*fz)*(.65+.35*sin(uT*6.+vPh*3.));col+=alb*.45;}', // (2026-09-30) L OBSTACLE se lit dans le noir : liseré rouge qui pulse, coque éclaircie
     '#ifdef EMPILE',                                                                                     // les GROS DÉBRIS et les ÉCLATS (pièces ≥ 10) : l éclairage reste, la couleur s éteint — de l acier, pas des confettis
     '  col=mix(vec3(dot(col,vec3(.30,.59,.11))),col,.42);if(p>9.5)col+=(.4+alb)*.06;',
     '#else',
@@ -46401,7 +46583,7 @@ const LUNE=(function(){
       '  col=mix(col,vec3(.62,.16,.20)*(lum+.18),lang*fm);',
       '  col=mix(col,vec3(1.3,1.25,1.15),refl*fm);',                                                     // l étincelle
       '  col=mix(col,vec3(.035,.025,.055)*(.5+lum*.6),ink*fm*.94);',                                     // l ENCRE du dessin
-      '  float rim=pow('+(ALLEGE?'1.-N.z':'max(1.-N.z,0.)')+',4.);',
+      '  float rim=pow(max(1.-N.z,0.),4.);',
       '  col+=vec3(1.,.90,.70)*rim*.40*smoothstep(.0,.35,d0)+vec3(.35,.62,1.)*rim*.12*nuit;',             // le LISERÉ : doré côté jour, bleu Terre côté nuit
       '  gl_FragColor=vec4(col,al);}'].join('\n')});
   const me=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);
@@ -46564,7 +46746,7 @@ const ROCHE_MAT=new THREE.ShaderMaterial({fog:false,extensions:{derivatives:true
     '  vec3 H=normalize(uSol+V);col+=sunC*pow(max(dot(N,H),0.),38.)*.10*step(0.,d);',                              /* un reflet sec sur les arêtes */
     '  col+=alb*uPlan*max(dot(N,uTerre),0.)*.55*occ;',                                                              /* le reflet de la PLANÈTE, dans sa couleur (ambre sous Jupiter) */
     '  col+=alb*vec3(.010,.012,.020)+alb*uPlan*.22*(1.-max(d,0.))*(.6+.4*occ);',                                 /* (2026-11-14) la face sombre lisible : la lumière de la planète y reste (plus d\'icosaèdre noir) */                                                                             /* la lueur des étoiles : l\'ombre n\'est jamais un aplat */
-    '  col+=alb*sunC*pow(1.-'+(ALLEGE?'max(dot(Nv,normalize(-vVP)),0.)':'clamp(dot(Nv,normalize(-vVP)),0.,1.)')+',3.)*.40*smoothstep(-.1,.4,d);',                        /* le liseré côté soleil */
+    '  col+=alb*sunC*pow(1.-clamp(dot(Nv,normalize(-vVP)),0.,1.),3.)*.40*smoothstep(-.1,.4,d);',                        /* le liseré côté soleil */
     '  col=mix(col,uFog,smoothstep(1800.,7500.,length(vVP)));',
     '  gl_FragColor=vec4(mix(uFog,col,uOp),1.);}'].join('\n')});
 /* ===== LES ROCHES INDEXÉES (2026-11-14, v7.2, passe optimiseur de l'espace) =====
@@ -46614,6 +46796,11 @@ function rochesPose(c){ /* c : {r (le flux dérivé), libre, x0…, dS} d'orbite
     ROCHES.setMatrixAt(n,ORB.M);A.aVar.setXYZW(n,r(),r(),0,0);n++;return true;};
   const forme=function(){return .75+r()*.6;}; /* l'écrasement d'une roche : de .75 à 1,35 par axe */
   if(c.amas){ /* (2026-11-18, L'ESPACE SANS GÉANTS) QUELQUES MÉTÉORITES, en amas à l'écart de la route (espAmasLieux) : une grosse, une moyenne une fois sur deux, trois à six petites */
+    if(ORB_CADRE){ORB.amas=[];for(const C of espAmasVus(r,c.libreH,1.7)){const n0=n; /* (25/12/2026) DANS LE REGARD : une grande météorite, une moyenne une fois sur deux, trois à six éclats autour d'elle (orbite-cadrage.js) */
+      const met=function(rad){const P=espAmasPoint(r,C,rad*1.7,c.libreH);if(P)pose(P[0],P[1],P[2],rad,forme(),forme(),forme());};
+      pose(C.x,C.y,C.z,C.rad,forme(),forme(),forme());if(r()<.5)met(11+r()*7);for(let j=0,m=3+((r()*4)|0);j<m;j++)met(3.5+Math.pow(r(),1.5)*7.5);
+      ORB.amas.push({s:C.s,n:n-n0,rad:Math.round(C.rad)});}
+    ROCHES.count=n;ROCHE_COL.v++;ROCHES.instanceMatrix.needsUpdate=true;A.aVar.needsUpdate=true;return;}
     ORB.amas=[];for(const C of espAmasLieux(r,c.libreH)){const n0=n;
       const met=function(rad){const P=espAmasPoint(r,C,rad*1.7,c.libreH);if(P)pose(P[0],P[1],P[2],rad,forme(),forme(),forme());};
       met(10+r()*10);if(r()<.5)met(6+r()*4);for(let j=0,m=3+((r()*4)|0);j<m;j++)met(2.5+Math.pow(r(),1.5)*4.5);
@@ -46659,7 +46846,7 @@ function espAmasLieux(r,libreH){const out=[];if(!(L>1200)||NP<3)return out;
     if(!libreH(x,z,ESP_AMAS.R+ROAD_HALF+ESP_AMAS.dLib))continue;out.push({x:x,y:F.p.y+dy,z:z,s:Math.round(s9)});break;}
   return out;}
 function espAmasPoint(r,C,ext,libreH){ /* un objet de l'amas (ext : son enveloppe), autour du centre C — null s'il n'a pas sa place */
-  for(let e=0;e<6;e++){const u=r()*2-1,a=r()*6.283,q=Math.sqrt(1-u*u),d=(.25+.75*Math.sqrt(r()))*Math.max(8,ESP_AMAS.R-ext*.5),x=C.x+q*Math.cos(a)*d,y=C.y+u*d*.7,z=C.z+q*Math.sin(a)*d;
+  for(let e=0;e<6;e++){const u=r()*2-1,a=r()*6.283,q=Math.sqrt(1-u*u),d=C.rad?C.ext+ext+4+r()*60:(.25+.75*Math.sqrt(r()))*Math.max(8,ESP_AMAS.R-ext*.5),x=C.x+q*Math.cos(a)*d,y=C.y+u*d*.7,z=C.z+q*Math.sin(a)*d;
     if(libreH(x,z,ext+ROAD_HALF+ESP_AMAS.dLib))return [x,y,z];}
   return null;}
 function rochesModules(r){ /* (v6, 2026-11-13 nuit) LES GÉANTS DES MODULES (MODS[k].nu, voir orbite-modules.js : la fronde, la ceinture des géants) : UN astéroïde géant au CENTRE de chaque grand virage,
@@ -46741,12 +46928,18 @@ function orbiteBuild(seed){ // appelée par buildTrack : pose Starlink et débri
    else{const nM=geantsRoches(rochesModules(r)); /* (2026-11-13, LES GÉANTS) le genre de chaque géant d'abord (lune, épave, comète, anneaux…), puis les astéroïdes, puis le noyau de la comète et les rochers de Mars */ /* (v5.4) les roches des modules des astéroïdes, sur toutes les planètes */if(peuple!=='satellites'){if(peuple==='roches')rochesPose({r:r,libre:libre,dS:dS,n0:nM});ORB.ms=Math.round(performance.now()-t00);return;}}}
   if(ESP_SANS_GEANTS){ /* (2026-11-18, L'ESPACE SANS GÉANTS) LA TERRE : QUELQUES AMAS DE SATELLITES (espAmasLieux, orbite-roches.js) à la place de l'épave du mur, des engins du bord et des
      portes, des passants, du champ, des trains et des anneaux de débris — un Starlink (deux, quatre fois sur dix), deux ou trois gros débris, quatre à sept éclats ; rien n'est dur */
-    ORB.amas=[];for(const C of espAmasLieux(r,libreH)){let m=0;
+    if(ORB_CADRE){ORB.amas=[];for(const C of espAmasVus(r,libreH,1.3)){let m=0; /* (25/12/2026) DANS LE REGARD : un grand Starlink, ses débris et ses éclats autour de lui (orbite-cadrage.js) ; les mêmes nombres qu'avant */
+      const met=function(k,rad,ext,spd,vr){const P=espAmasPoint(r,C,ext,libreH);if(P&&pose(k,P[0],P[1],P[2],rad,spd,vr)>=0)m++;};
+      {const i9=pose(0,C.x,C.y,C.z,C.rad,.03,1,espAmasTourne(C));if(i9>=0){m++;SATS[0].geometry.attributes.aRot.setXYZ(i9,C.ax[0],C.ax[1],C.ax[2]);}}if(r()<.4){const rad=15+r()*8;met(0,rad,rad*1.3,.03+r()*.06,r()<.5?0:1);}
+      for(let j=0,nj=2+((r()*2)|0);j<nj;j++){const rad=9+r()*9;met(1,rad,rad*1.3,.06+r()*.16,tire(DEB_P));}
+      for(let j=0,nj=4+((r()*4)|0);j<nj;j++){const rad=2.5+r()*3.5;met(2,rad,rad*2.5,.25+r()*.6,tire(ECL_P));}
+      ORB.amas.push({s:C.s,n:m,rad:Math.round(C.rad)});}}
+    else{ORB.amas=[];for(const C of espAmasLieux(r,libreH)){let m=0;
       const met=function(k,rad,ext,spd,vr){const P=espAmasPoint(r,C,ext,libreH);if(P&&pose(k,P[0],P[1],P[2],rad,spd,vr)>=0)m++;};
       {const rad=11+r()*7;met(0,rad,rad*1.3,.02+r()*.06,r()<.5?0:1);}if(r()<.4){const rad=8+r()*5;met(0,rad,rad*1.3,.03+r()*.08,r()<.5?0:1);}
       for(let j=0,nj=2+((r()*2)|0);j<nj;j++){const rad=4+r()*4;met(1,rad,rad*1.3,.06+r()*.2,tire(DEB_P));}
       for(let j=0,nj=4+((r()*4)|0);j<nj;j++){const rad=1.2+r()*2;met(2,rad,rad*2.5,.25+r()*.8,tire(ECL_P));}
-      ORB.amas.push({s:C.s,n:m});}}
+      ORB.amas.push({s:C.s,n:m});}}}
   else{
   /* 0. L'ÉPAVE AU CŒUR DU MUR (2026-11-11, LA TORSION EN MODULES : « une raison dans le décor ») : là où la dalle se couche (le mur, le couloir de lancement), un grand satellite mort dérive au CENTRE du virage,
      dans son nuage de débris — la route en fait le tour, on le garde au-dessus de la tête. `libre` le tient loin de toute autre portion de piste. */
@@ -46935,6 +47128,7 @@ window.dbgOrbite=function(k){  if(k==='cout'){const r=renderer.info,m=()=>{r.aut
     camera.position.copy(c).add(new THREE.Vector3(0,-d*.30,d*.95).applyAxisAngle(ORB.haut,+arguments[3]||0));camera.lookAt(c);camera.fov=+arguments[4]||60;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     skyDome.position.copy(camera.position);orbiteTick(skyU.uTime.value);if(arguments[5]!=null)SAT_U.uT.value=+arguments[5];
     if(acesPass)acesPass.uniforms.uSpeed.value=0;if(POST_ON&&composer)composer.render();else renderer.render(scene,camera);camera.fov=f0;camera.updateProjectionMatrix();return {n:n,trains:tj+1};}
+  if(k==='cam')return {p:camera.position.toArray(),q:camera.quaternion.toArray(),fov:camera.fov,asp:camera.aspect,s:s,az:LVL.az,terre:ORB.terre.toArray(),ech:planetGroup.scale.x,sol:ORB.sun.toArray()}; /* (dev, 25/12/2026) dbgOrbite('cam') : la caméra du joueur et la planète, brutes (le banc du cadrage) */
   if(k==='force'){SAT_U.uForce.value=+arguments[1]||0;return SAT_U.uForce.value;} // (dev) dbgOrbite('force',1) : tous les éclats de soleil allumés (vérifier qu'ils se dessinent)
   if(k==='rendu'){if(started&&!gameOver&&!paused)togglePause();const f0=camera.fov;if(arguments[1]){camera.fov=+arguments[1];camera.updateProjectionMatrix();} // (dev) dbgOrbite('rendu',fov) : UNE image, caméra en place
     orbiteTick(skyU.uTime.value);camera.updateMatrixWorld();if(acesPass)acesPass.uniforms.uSpeed.value=0;if(POST_ON&&composer)composer.render();else renderer.render(scene,camera);camera.fov=f0;camera.updateProjectionMatrix();return 'ok';}
@@ -47490,7 +47684,8 @@ const TERRE_COTE_GLSL=['#ifdef USE_MAP','vec4 texelColor=texture2D(map,vUv);',
       '      vec3 cj=mix(vec3(lu),c0,ma?'+(ESPACE_FINI?'.80:.60':'.62:.50')+')*(ma?vec3(1.04,.94,.86):vec3(1.,.97,.90));',
       '      vec3 ct=mix('+(ESPACE_FINI?'vec3('+ESP_NUIT.map(function(x){return x.toFixed(4);}).join(',')+')':'c0*vec3(.012,.010,.012)')+',cj,jr);',
       '      ct*=ma?.52+.48*smoothstep(0.,.75,nv):.30+.70*pow(nv,.5);',
-      '      float fl=pow('+(ALLEGE?'1.-nv':'max(1.-nv,0.)')+',ma?10.:6.),sl=smoothstep(-.15,.6,ndl);',
+      /* (25/12/2026) base bornée au téléphone aussi : l'exposant varie, la puissance ne se réduit pas en produits, et une base négative rend NaN (mesuré sur Metal) */
+      '      float fl=pow(max(1.-nv,0.),ma?10.:6.),sl=smoothstep(-.15,.6,ndl);',
       '      ct+=fl*(ma?vec3(.82,.64,.52):vec3(.90,.82,.62))*(.02+.50*sl);',
       '      c=mix(c,ct,uOrb);}else{',
       /* (2026-11-13, Sacha : « la Terre était mieux avant ») LA TERRE D'AVANT : le globe du menu, ses villes côté nuit, le volume, le fil du limbe bleu-blanc et l'aube or → rose — le dessin de la v1497 au bit près. */
@@ -47679,7 +47874,7 @@ const SATU=(function(){
 function planeteTourne(t){ /* (boucle) la rotation propre du globe ; sous Saturne : l'axe des anneaux, fixe dans le monde */
   const g=planetGroup.userData,gl=g.globe,on=g.peint==='saturne'&&LVL.espace>.01&&planetGroup.visible;
   SATU.ann.visible=on;
-  if(!on){if(SATU.axe){SATU.axe=false;gl.rotation.set(0,0,.28);}gl.rotation.y=t*.014;return;}
+  if(!on){if(SATU.axe){SATU.axe=false;gl.rotation.set(0,0,.28);}gl.rotation.y=t*.014+(ORB_CADRE?terreFace(t):0);return;}
   SATU.axe=true;
   const d=SATU.c.subVectors(planetGroup.position,camera.position).normalize(),h=SATU.h.set(d.x,0,d.z);if(h.lengthSq()<1e-6)h.set(0,0,-1);h.normalize();
   const A=SATU.A.crossVectors(SATU.Y,h).multiplyScalar(.17).addScaledVector(SATU.Y,.89).addScaledVector(h,-.45).normalize(); /* le pôle nord penché de ~21° vers l'œil, roulé de 10° : les anneaux s'ouvrent */
@@ -47691,7 +47886,7 @@ window.dbgSaturne=function(){ /* (dev) dbgSaturne() : l'état de la planète du 
   return {peint:planetGroup.userData.peint,anneaux:SATU.ann.visible,echelle:+planetGroup.scale.x.toFixed(3),az:LVL.az==null?null:+LVL.az.toFixed(4),site:LVL.site==null?null:LVL.site,
     dir:d.toArray().map(function(v){return +v.toFixed(4);}),soleil:OBEAU.sunP.toArray().map(function(v){return +v.toFixed(4);}),
     ecran:[+p.x.toFixed(2),+p.y.toFixed(2),p.z<1?'devant':'derriere'],orbite:ORB.actif,espace:+LVL.espace.toFixed(2),
-    capCam:(function(){const v=camera.getWorldDirection(new THREE.Vector3());return +Math.atan2(v.x,v.z).toFixed(3);})(),capPiste:+(planeteCap()-.5).toFixed(3),cap0:NP>0?+Math.atan2(T[0].x,T[0].z).toFixed(3):null,np:NP};};
+    capCam:(function(){const v=camera.getWorldDirection(new THREE.Vector3());return +Math.atan2(v.x,v.z).toFixed(3);})(),capPiste:+(planeteCap()-.5-(ORB_CADRE?OCAD.cap:0)).toFixed(3),cap0:NP>0?+Math.atan2(T[0].x,T[0].z).toFixed(3):null,np:NP};};
 window.dbgOrbPerf=function(){ /* (banc, 2026-11-12, Sacha : « optimise au max ») LE COÛT DE LA PLANÈTE : la course en pause, la caméra cadrée sur elle, le temps d'une image (médiane de 5 × 20, lecture d'un pixel
      pour attendre le GPU) entière, puis sans le halo, sans la coquille d'air, sans le globe, sans les anneaux, sans la planète ; les appels ; et le temps de PEINTURE de chaque toile (deux fois : la 2e dit si elle est gardée) */
   if(started&&!gameOver&&!paused)togglePause();
@@ -47726,7 +47921,7 @@ function planeteCap(){ /* (orbiteBuild) le cap de la planète pour TOUT le nivea
   for(let i=0;i<n;i++){x+=T[i].x;z+=T[i].z;}
   if(x*x+z*z<n*n*.04){x=NP>0?T[0].x:0;z=NP>0?T[0].z:0;} /* un départ en épingle : le cap du tout premier mètre */
   if(x*x+z*z<1e-8){x=0;z=-1;}
-  return Math.atan2(x,z)+.5;}
+  return ORB_CADRE?planeteCadre(Math.atan2(x,z)+.5):Math.atan2(x,z)+.5;} /* (25/12/2026) le cap où la caméra de CETTE route la voit le plus (orbite-cadrage.js) */
 function planeteSoleil(){ /* (orbBeau) le soleil du globe : le soleil qu'on voit (ORB.sun), ramené vers l'œil de `kSol` (le plein jour : le disque ne passe pas en nuit ; 0 aux autres moments : le vrai) */
   const d=ORB.terre,a=LVL.cur&&LVL.cur.astre,k=a&&a.kSol!=null?a.kSol:OBEAU.kSol;
   if(ORB.sunOk){OBEAU.sunP.copy(ORB.sun).addScaledVector(d,-k).normalize();OBEAU.sunOk=true;return;}
@@ -47749,7 +47944,7 @@ const SOLEIL=(function(){
   const me=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);me.frustumCulled=false;me.visible=false;me.renderOrder=-6; /* après les astres (−9 … −7), avant tout le reste */
   scene.add(me);return me;})();
 function soleilPose(){ /* (orbiteBuild) la direction du soleil pour TOUT le niveau ; la clé s'y cale d'un coup (pas de balayage d'ombres à l'arrivée) */
-  const c=LVL.cur,a9=c&&c.astre,so=(a9&&a9.sol)||{da:.63,y:.31},az=planeteCap();let y=so.y;
+  const c=LVL.cur,a9=c&&c.astre,so=(a9&&a9.sol)||{da:.63,y:.31},az=LVL.az;let y=so.y;
   if(y==null){ /* au ras du LIMBE : la hauteur du bord de la Terre à cet azimut (dichotomie sur le cercle apparent), puis dy au-dessus (négatif : derrière elle) */
     const sy=a9&&a9.site!=null?a9.site:-.70,ec=Math.asin(Math.max(-.99,Math.min(.99,sy))),rho=orbRho((c&&c.planete)||1.35),cr=Math.cos(rho),cd=Math.cos(so.da||0);
     let lo=ec,hi=Math.min(1.5,ec+rho);for(let k=0;k<32;k++){const m=(lo+hi)/2;if(Math.sin(m)*Math.sin(ec)+Math.cos(m)*Math.cos(ec)*cd>cr)lo=m;else hi=m;}
@@ -47772,6 +47967,63 @@ window.dbgSoleilOrb=function(k){ /* (dev) dbgSoleilOrb() : où est le soleil, et
   return {pose:ORB.sunOk,visible:SOLEIL.visible,dir:ORB.sun.toArray().map(function(v){return +v.toFixed(4);}),cle:ORB.cle.toArray().map(function(v){return +v.toFixed(4);}),
     ecartCleSoleil:+ORB.cle.angleTo(ORB.sun).toFixed(4),cosDalleSoleil:hz?+ORB.sun.dot(hz).toFixed(3):null,cosDalleCle:hz?+ORB.cle.dot(hz).toFixed(3):null,
     lumiere:L_DIR.toArray().map(function(v){return +v.toFixed(4);}),ecran:[+p.x.toFixed(3),+p.y.toFixed(3),p.z<1?'devant':'derriere'],espace:+LVL.espace.toFixed(2),op:SOLEIL.material.uniforms.uOp.value,px:SOLEIL.material.uniforms.uPx.value.toArray(),ordre:SOLEIL.renderOrder,dansScene:SOLEIL.parent===scene};};
+/* ===== L'ORBITE CADRÉE (25/12/2026, Sacha : « les plus beaux graphismes possibles ») =====
+   VU (téléphone, Mars graine 5, Saturne graine 4, douze vues de route) : huit vues sur onze sans rien d'autre que des étoiles, et pas un satellite ni une météorite qui se voie.
+   CAUSE : la planète était posée une fois pour toutes à 28° du cap du DÉPART alors que la route tourne de 200 à 450° ; les amas étaient posés à côté de la route, sans regarder
+   si la caméra passerait dessus (150 à 360 m de côté, 10 à 30 pixels).
+   CE QUI CHANGE — les mêmes objets, les mêmes matières, au bon endroit, une fois à la pose :
+   · LA PLANÈTE (planeteCap) : trente-six caps essayés contre la caméra de la route (une vue tous les ~190 m) ; on garde celui où elle est le plus souvent dans l'image et où le plus long passage sans
+     elle est le plus court, avec une préférence pour la voir en arrivant. Elle reste fixe dans le monde (Sacha, 11/11) ; le soleil et la lumière gardent leur place autour d'elle.
+     MESURÉ (dbgCadre sur 20 vraies routes, paliers 0 et 10), part de la route où elle se voit et plus long passage sans elle — téléphone : Terre et Mars 32 → 55 %, 39 → 22 % ; Saturne 28 → 46 %,
+     50 → 30 % ; ordinateur : 43 → 64 %, 25 → 12 % ; Saturne 36 → 61 %, 36 → 17 % ; aucune des 80 poses n'y perd plus de 4 points. Avec les amas, un repère est là sur 67 à 79 % de la route au téléphone, 82 à 88 % à l'ordinateur.
+   · LA TERRE (terreFace) : elle part de sa face Europe · Méditerranée · Afrique ; elle montrait souvent le seul Pacifique, un aplat bleu.
+   · LES AMAS (espAmasVus) : trois à six comme avant (« quelques satellites et météorites », 18/11), mais chacun est posé DANS LE REGARD, au-dessus de la route qui vient, de préférence là
+     où la planète manque ; et sa pièce maîtresse est grande (60 à 90 m, un satellite 100 à 130 m) : un repère, plus un point. Toujours à 62 m au moins de toute portion de route, en plan ; rien n'est dur.
+   Ni programme, ni objet de plus ; aucun calcul par image. MESURÉ (Chrome, 32 vues au téléphone) : la vue la plus chargée passe de 149 223 à 149 832 triangles (+0,4 %) ; au plus trois appels de rendu de plus, là où un amas entre dans l'image. `?sans=orbcadre` = l'avant. `dbgCadre()` : le bilan de la route en cours. */
+const ORB_CADRE=!/[?&]sans=([^&]*,)?orbcadre(,|&|$)/.test(location.search);
+const OCAD={n:96,V:null,vu:new Uint8Array(96),face:null,tv:Math.tan(58/57.3),cap:0,ms:0}; /* V : par vue, l'œil (3), le regard (3), le haut (3), la droite (3) — la caméra de poursuite : 5 m derrière, 3,8 m au-dessus de la dalle, 7° vers elle, 116° de champ */
+function ocadOeil(o,j,p,t,n){const V=OCAD.V;let fx=t.x-.125*n.x,fy=t.y-.125*n.y,fz=t.z-.125*n.z,l=Math.hypot(fx,fy,fz)||1;fx/=l;fy/=l;fz/=l;
+  const d=n.x*fx+n.y*fy+n.z*fz;let ux=n.x-fx*d,uy=n.y-fy*d,uz=n.z-fz*d;l=Math.hypot(ux,uy,uz)||1;ux/=l;uy/=l;uz/=l;
+  V[j]=p.x-5*t.x+3.8*n.x;V[j+1]=p.y-5*t.y+3.8*n.y;V[j+2]=p.z-5*t.z+3.8*n.z;V[j+3]=fx;V[j+4]=fy;V[j+5]=fz;V[j+6]=ux;V[j+7]=uy;V[j+8]=uz;V[j+9]=fy*uz-fz*uy;V[j+10]=fz*ux-fx*uz;V[j+11]=fx*uy-fy*ux;}
+function ocadVues(){const N=OCAD.n;if(!OCAD.V)OCAD.V=new Float64Array((N+1)*12); /* la dernière case : la vue d'un candidat */
+  for(let k=0;k<N;k++){const i=Math.max(0,Math.min(NP-1,Math.round((250+(L-700)*k/(N-1))/L*(NP-1))));ocadOeil(0,k*12,pts[i],T[i],Nn[i]);}}
+function ocadAspect(){return Math.max(.45,Math.min(1.8,camera.aspect||1));}
+function planeteCadre(az0){ /* az0 : le cap d'avant (le premier essayé : à égalité, rien ne change) */
+  const c=LVL.cur,a9=c&&c.astre;if(!(L>1500)||!Nn||!Nn.length)return az0;const t0=performance.now();ocadVues();
+  const N=OCAD.n,V=OCAD.V,tv=OCAD.tv,asp=ocadAspect(),sat=!!a9&&a9.typ===2,sy=a9&&a9.site!=null?a9.site:-.70,sh=Math.sqrt(1-sy*sy),G9=sat?.45:.28,k9=sat?2:1; /* les anneaux : deux fois le globe */
+  const GX=[-.7,0,.7],GY=[.22,.5,.78],Q=new Float64Array(N*27),C=new Float64Array(N);
+  for(let k=0;k<N;k++){const j=k*12,u=k/(N-1);let q=k*27;C[k]=Math.cos(Math.min(1.5,Math.asin(Math.min(.999,((c&&c.planete)||1.35)*(1+G9*u*u*(3-2*u))*PLANET_R/PLANET_D))*k9)); /* elle grossit jusqu'au portail (geantsPlaneteK) */
+    for(let y=0;y<3;y++)for(let x=0;x<3;x++){const X=GX[x]*tv*asp,Y=GY[y]*tv,l=1/Math.sqrt(1+X*X+Y*Y);for(let e=0;e<3;e++)Q[q++]=(V[j+3+e]+X*V[j+9+e]+Y*V[j+6+e])*l;}}
+  let bv=-1e9,bz=az0; /* une vue sur deux (~190 m) suffit au choix ; les trois premières (~500 m) : l'arrivée, où elle doit être là */
+  for(let e=0;e<36;e++){const az=az0+e*Math.PI/18,ax=Math.sin(az)*sh,az9=Math.cos(az)*sh;let pr=0,tot=0,tr=0,g=0,vu=0;
+    for(let k=0;k<N;k+=2){let m=0;for(let q=k*27,f=q+27;q<f;q+=3)if(Q[q]*ax+Q[q+1]*sy+Q[q+2]*az9>C[k])m++;
+      if(m){pr++;g=0;if(k<6)vu++;}else if(++g>tr)tr=g;tot+=Math.min(m,4)/4;}
+    const v=(pr+.5*tot-.6*tr)*2/N+(vu?.3:0);if(v>bv+1e-9){bv=v;bz=az;}}
+  const vue9=function(az){const ax=Math.sin(az)*sh,az9=Math.cos(az)*sh;let p=0,g=0,tr=0;for(let k=0;k<N;k++){OCAD.vu[k]=0;for(let q=k*27,f=q+27;q<f;q+=3)if(Q[q]*ax+Q[q+1]*sy+Q[q+2]*az9>C[k]){OCAD.vu[k]=1;break;}if(OCAD.vu[k]){p++;g=0;}else if(++g>tr)tr=g;}return [+(p/N).toFixed(2),+(tr/N).toFixed(2),OCAD.vu[0]|OCAD.vu[2]|OCAD.vu[4]];};
+  OCAD.av=vue9(az0);OCAD.ap=vue9(bz); /* les vues où la planète est là : les amas vont ailleurs */
+  OCAD.face=null;OCAD.cap=bz-az0;OCAD.ms=performance.now()-t0;return bz;}
+function terreFace(t){ /* (planeteTourne) LA TERRE MONTRE SES CONTINENTS : elle tourne comme avant, mais part de la face Europe · Méditerranée · Afrique, la plus riche en côtes (sa rotation suivait l'horloge du jeu : une fois sur trois, on ne voyait que le Pacifique, un aplat bleu) — l'angle est choisi une fois par route */
+  if(OCAD.face==null)OCAD.face=(LVL.az||0)+1.04-t*.014;return OCAD.face;}
+function espAmasVus(r,libreH,kExt){ /* les lieux des amas : [{x, y, z, s, rad (la pièce maîtresse), ext (son enveloppe), e (vers l'œil)}] — kExt : enveloppe / rayon (satellite 1,3 ; roche 1,7) */
+  const out=[];if(!(L>1200)||NP<3)return out;ocadVues();const N=OCAD.n,V=OCAD.V,vu=OCAD.vu,tv=OCAD.tv,asp=Math.min(1,ocadAspect()),J=N*12,W=new Float32Array(N),B=new Float32Array(N);
+  const n=Math.max(3,Math.min(6,Math.round(L/1700+r()-.5)));
+  for(let k=0;k<n;k++){let bs=.6,b=null;
+    for(let e=0;e<48;e++){const s9=650+(L-1100)*r(),x9=(r()*1.3-.65)*tv*Math.min(asp,.6),y9=(.26+r()*.44)*tv,d9=230+r()*230,rad=(kExt<1.5?50:30)+r()*14,ext=rad*kExt; /* le satellite est tout en longueur : deux ailes minces */
+      let pres=false;for(const o of out)if(Math.abs(o.s-s9)<620){pres=true;break;}if(pres)continue;
+      frameAt(s9,F);ocadOeil(0,J,F.p,F.t,F.n);const x=V[J]+(V[J+3]+x9*V[J+9]+y9*V[J+6])*d9,y=V[J+1]+(V[J+4]+x9*V[J+10]+y9*V[J+7])*d9,z=V[J+2]+(V[J+5]+x9*V[J+11]+y9*V[J+8])*d9;
+      if(!libreH(x,z,ext+ROAD_HALF+ESP_AMAS.dLib))continue;
+      const cl=ORB.sunOk?.4+.3*(1-(V[J+3]*ORB.sun.x+V[J+4]*ORB.sun.y+V[J+5]*ORB.sun.z)):1; /* sa face éclairée vers l'œil : à contre-jour il ne serait qu'une ombre noire */
+      let sc=0;for(let q=0;q<N;q++){const j=q*12,dx=x-V[j],dy=y-V[j+1],dz=z-V[j+2],zz=dx*V[j+3]+dy*V[j+4]+dz*V[j+5];W[q]=0;if(zz<ext*1.3||zz>1500)continue;
+        const X=(dx*V[j+9]+dy*V[j+10]+dz*V[j+11])/(zz*tv*asp),Y=(dx*V[j+6]+dy*V[j+7]+dz*V[j+8])/(zz*tv);if(X<-.88||X>.88||Y<.14||Y>.86)continue; /* dans l'image, au-dessus de la route, sous les jauges */
+        W[q]=Math.min(1,rad/(zz*tv)/.10);sc+=W[q]*(vu[q]?.3:1)*cl;}
+      if(sc>bs){bs=sc;b={x:x,y:y,z:z,s:Math.round(s9),rad:rad,ext:ext,e:[-V[J+3],-V[J+4],-V[J+5]]};B.set(W);}}
+    if(!b)continue;out.push(b);for(let q=0;q<N;q++)if(B[q]>.35)vu[q]=1;}
+  return out;}
+function espAmasTourne(C){ /* le grand satellite tourne vers le soleil ET vers l'œil le DOS BLANC de ses ailes et l'isolant d'or de sa coque (posé au hasard il était de profil, ou montrait ses cellules bleu nuit : du noir sur du noir) — rend sa rotation ; son axe propre est la normale de ses ailes */
+  const S=ORB.sunOk?ORB.sun:ORB.haut,v=ORB.t1.set(S.x+C.e[0],S.y+C.e[1]+.35,S.z+C.e[2]);if(v.lengthSq()<.05)v.set(C.e[0],C.e[1],C.e[2]);v.normalize();C.ax=[v.x,v.y,v.z];
+  return new THREE.Quaternion().setFromUnitVectors(ORB.haut,v.negate());}
+window.dbgCadre=function(){ /* planete, planeteAv : [part de la route où elle se voit, plus long passage sans elle, vue à l'arrivée (0/1)] au cap choisi, au cap d'avant */ const N=OCAD.n;let v=0,g=0,t=0;for(let k=0;k<N;k++){if(OCAD.vu[k]){v++;g=0;}else if(++g>t)t=g;}return {on:ORB_CADRE,capDeg:Math.round(OCAD.cap*57.3),planeteAv:OCAD.av,planete:OCAD.ap,habite:+(v/N).toFixed(2),plusLongVide:+(t/N).toFixed(2),ms:+OCAD.ms.toFixed(2),amas:ORB.amas};}; /* (dev) la part de la route où la planète ou un amas se voit, d'après la caméra calculée */
+/* ===== fin de L'ORBITE CADRÉE ===== */
 /* ===== LES GÉANTS DE L'ORBITE (2026-11-13 nuit, la supervision des routes pour Sacha — « la désorbitation » : « le décor est le CENTRE du virage, peu d'objets mais GROS, et la route tourne autour ») =====
    Chaque grand virage d'un module qui le déclare (MODMARK.nu {t:'geant', s le côté, R le rayon du virage, g le genre voulu — facultatif} : la fronde, la ceinture des géants…) reçoit UN géant,
    tiré pour la route par geantsPose (appelée par orbiteBuild, avant rochesModules) : jamais deux fois le même sur une route, au poids du CARACTÈRE de la planète (GT_POIDS) —
@@ -47826,7 +48078,7 @@ const GT_LUNE_FS=['uniform vec3 uSol,uTerre,uFog,uPlan,uTeinte;uniform float uOp
   '  float d=dot(N,uSol),dif=clamp((d+.12)/1.12,0.,1.);vec3 sunC=vec3(1.,.97,.92);',
   '  vec3 col=alb*sunC*dif*1.45;',
   '  vec3 H=normalize(uSol+V);col+=sunC*pow(max(dot(N,H),0.),56.)*.40*step(0.,d)*(1.-min(1.,lin)*.7);',
-  '  float fr=pow(1.-'+(ALLEGE?'max(dot(N,V),0.)':'clamp(dot(N,V),0.,1.)')+',4.);col+=vec3(.35,.62,1.)*fr*(.18+.55*max(d,0.));',
+  '  float fr=pow(1.-clamp(dot(N,V),0.,1.),4.);col+=vec3(.35,.62,1.)*fr*(.18+.55*max(d,0.));',
   '  col+=alb*uPlan*max(dot(N,uTerre),0.)*.5;',
   '  col+=alb*vec3(.05,.08,.14)*(1.-max(d,0.));',
   '  col=mix(col,uFog,smoothstep(2600.,8500.,length(vW-cameraPosition)));',
@@ -49320,7 +49572,7 @@ const FEU_GLSL='uniform vec4 uFvA,uFvB;uniform vec3 uFvC;uniform float uFvK;unif
   'return (1.-smoothstep(.45,.95,dot(v,uPotF)))*(1.-smoothstep(1.6,2.4,length(v)));}\n'+ // devant la poupe, la caisse cache le pot ; loin du pot (un pot latéral), aussi
 
   'vec3 fvFeu(vec4 a,vec3 P,vec3 N,vec3 V,vec3 al){vec3 L=a.xyz-P;float d2=dot(L,L);'+
-  'return (max(dot(N,L),0.)*inversesqrt(d2)*al*exp(-d2*1.6)+uFvK*(.3+.7*pow(1.-abs(dot(N,V)),2.))*exp(-d2*.9))/(d2+a.w);}\n'; // exp(-d²·1,6) : la lueur reste AUTOUR du feu (à 1/d² seul, toute la poupe virait au rouge uni) ; le reflet du verre porte un peu plus haut
+  'return (max(dot(N,L),0.)*inversesqrt(d2)*al*exp(-d2*1.6)+uFvK*(.3+.7*pow(1.-min(abs(dot(N,V)),1.),2.))*exp(-d2*.9))/(d2+a.w);}\n'; // exp(-d²·1,6) : la lueur reste AUTOUR du feu (à 1/d² seul, toute la poupe virait au rouge uni) ; le reflet du verre porte un peu plus haut
 const FEU_APPEL='if(uFvC.r+uFvC.g+uFvC.b>0.){vec3 P9=-vViewPosition,N9=normalize(normal),V9=normalize(vViewPosition);gl_FragColor.rgb+=uFvC*(fvFeu(uFvA,P9,N9,V9,diffuseColor.rgb)+fvFeu(uFvB,P9,N9,V9,diffuseColor.rgb));}\n';
 /* ---- LE VERNIS (2026-09-26) — la laque garde sa COULEUR, le ciel se pose PAR-DESSUS selon l'angle -------------------------
    ⚠ POURQUOI. En `MixOperation`, three MÉLANGE peinture et reflet dans une proportion FIXE (`reflectivity`) : à .45 (le plafond
@@ -67295,9 +67547,9 @@ const M2=[
   {id:'car5',f:'collection',k:'cars',v:8,u:'',r:{cash:50000},t:'COLLECTE {v} VOITURES',en:'COLLECT {v} CARS'},
   {id:'car10',f:'collection',k:'cars',v:15,u:'',r:{cash:150000},t:'COLLECTE {v} VOITURES',en:'COLLECT {v} CARS'},
   {id:'car20',f:'collection',k:'cars',v:20,u:'',r:{cash:300000},t:'COLLECTE {v} VOITURES',en:'COLLECT {v} CARS'},
-  {id:'carall',f:'collection',k:'carsT',v:'tot',u:'',r:{car:'LE TRÔNE CENTRAL'},t:'COLLECTE TOUTES LES VOITURES',en:'COLLECT EVERY CAR'},
+  {id:'carall',f:'collection',k:'carsT',v:'tot',u:'',r:{car:'LE TRÔNE CENTRAL'},t:'COLLECTE TOUTES LES VOITURES EN ARGENT DU JEU',en:'COLLECT EVERY CAR SOLD FOR GAME MONEY'},
   /* (2026-10-22, Sacha : « tableau des voitures ») LA DOLORÈS : « débloque toutes les voitures rares » (celles qui s'achètent : les rares gagnées par mission ne comptent pas, sinon elle se bloquerait elle-même) ; l'ancienne mission « DÉPASSE 1000 KM/H » paie 20 000 $ à la place (À VALIDER PAR SACHA) */
-  {id:'rares',f:'collection',k:'raresT',v:'tot',u:'',r:{cash:150000}, /* (2026-11-18, Sacha) avant : LA DOLORÈS — elle devient la secrète `mois1`, l'argent à la place — montant posé par Claude, À VALIDER PAR SACHA */t:'DÉBLOQUE TOUTES LES VOITURES RARES',en:'UNLOCK EVERY RARE CAR'},
+  {id:'rares',f:'collection',k:'raresT',v:'tot',u:'',r:{cash:150000}, /* (2026-11-18, Sacha) avant : LA DOLORÈS — elle devient la secrète `mois1`, l'argent à la place — montant posé par Claude, À VALIDER PAR SACHA */t:'ACHÈTE TOUTES LES VOITURES RARES',en:'BUY EVERY RARE CAR'},
   /* (2026-10-22, Sacha) LE CHARGEUR : « réussir 10 missions » — secrète, comme dans le tableau */
   /* (2026-10-22, Sacha : « tableau des voitures ») les caisses à compteur À VIE (m2Val : pu, nitS, nmaxS, figs, airS, revives, glace) */
   {id:'pu100',f:'exploit',k:'pu',v:250,u:'',r:{car:'LE DÉFIEUR'},t:'RAMASSE {v} POWER-UPS',en:'PICK UP {v} POWER-UPS'},
@@ -67316,14 +67568,14 @@ const M2=[
   {id:'mis10',f:'exploration',k:'misok',v:15,u:'',r:{car:'LE CHARGEUR'},t:'RÉUSSIS {v} MISSIONS',en:'COMPLETE {v} MISSIONS'},
   {id:'col5',f:'collection',k:'peint',v:8,u:'',r:{cash:10000},t:'COLLECTE {v} COULEURS',en:'COLLECT {v} PAINTS'},
   {id:'col10',f:'collection',k:'peint',v:15,u:'',r:{cash:10000},t:'COLLECTE {v} COULEURS',en:'COLLECT {v} PAINTS'},
-  {id:'colall',f:'collection',k:'peintT',v:'tot',u:'',r:{cash:50000},t:'COLLECTE TOUTES LES COULEURS',en:'COLLECT EVERY PAINT'}, /* (2026-10-22, Sacha : « tableau des peintures ») SUPER GUERRIER devient une peinture secrète (palier 24) ; la collection paie de l'argent — À VALIDER */
+  {id:'colall',f:'collection',k:'peintT',v:'tot',u:'',r:{cash:50000},t:'COLLECTE TOUTES LES COULEURS HORS OFFRES PAYANTES',en:'COLLECT EVERY PAINT EXCEPT PREMIUM OFFERS'}, /* (2026-10-22, Sacha : « tableau des peintures ») SUPER GUERRIER devient une peinture secrète (palier 24) ; la collection paie de l'argent — À VALIDER */
   {id:'ai5',f:'collection',k:'aile',v:8,u:'',r:{cash:3000},t:'COLLECTE {v} AILES',en:'COLLECT {v} WINGS'},
   {id:'ai10',f:'collection',k:'aile',v:12,u:'',r:{cash:10000},t:'COLLECTE {v} AILES',en:'COLLECT {v} WINGS'},
-  {id:'aiall',f:'collection',k:'aileT',v:'tot',u:'',r:{cash:50000},t:'COLLECTE TOUTES LES AILES',en:'COLLECT EVERY WING'},
+  {id:'aiall',f:'collection',k:'aileT',v:'tot',u:'',r:{cash:50000},t:'ACHÈTE TOUTES LES AILES',en:'BUY EVERY WING'},
   {id:'fig3',f:'collection',k:'figure',v:5,u:'',r:{cash:3000},t:'COLLECTE {v} FIGURES',en:'COLLECT {v} TRICKS'},
   {id:'fig8',f:'collection',k:'figure',v:12,u:'',r:{cash:10000},t:'COLLECTE {v} FIGURES',en:'COLLECT {v} TRICKS'},
   {id:'figall',f:'collection',k:'figureT',v:'tot',u:'',r:{cash:50000},t:'COLLECTE TOUTES LES FIGURES',en:'COLLECT EVERY TRICK'},
-  {id:'toutall',f:'collection',k:'toutT',v:'tot',u:'',r:{cash:500000},t:'COLLECTE TOUS LES OBJETS DU JEU',en:'COLLECT EVERYTHING IN THE GAME'}, // (2026-10-19, Sacha) avant : {vide:1}, la récompense à définir — c'est l'argent
+  {id:'toutall',f:'collection',k:'toutT',v:'tot',u:'',r:{cash:500000},t:'COLLECTE TOUS LES OBJETS HORS OFFRES PAYANTES',en:'COLLECT EVERYTHING EXCEPT PREMIUM OFFERS'}, // (2026-10-19, Sacha) avant : {vide:1}, la récompense à définir — c'est l'argent
   // EXPLORATION
   {id:'maps',f:'exploration',k:'cartes',v:'tot',u:'',r:{cash:30000},t:'JOUE SUR CHAQUE MAP AU MOINS UNE FOIS',en:'PLAY EVERY MAP AT LEAST ONCE'}, /* (2026-10-22, Sacha : « tableau des voitures » : L'ORIGAMI passe à l'argent ; avant : L\'ORIGAMI — À VALIDER */
   /* (2026-10-22, Sacha : « tableau des voitures ») LE ROUGE-GORGE : « avoir exploré chaque map » — même mesure que L'ORIGAMI (à confirmer : deux missions identiques) */
@@ -67366,6 +67618,11 @@ const M2=[
   {id:'ligue4',f:'multi',k:'ligue',lg:4,v:1,u:'b',r:{car:'L\'INDESTRUCTIBLE'},t:'ATTEINS LA LIGUE\u00a0B',en:'REACH LEAGUE\u00a0B'},
   {id:'ligue5',f:'multi',k:'ligue',lg:5,v:1,u:'b',r:{car:'LA FOUDRE BLEUE'},t:'ATTEINS LA LIGUE\u00a0A',en:'REACH LEAGUE\u00a0A'},
   {id:'ligue6',f:'multi',k:'ligue',lg:6,v:1,u:'b',r:{car:'LA SYMPHONIE'},t:'ATTEINS LA LIGUE\u00a0S',en:'REACH LEAGUE\u00a0S'}];
+/* ===== « TOUTES LES … » DIT CE QU'ELLE COMPTE (25/12/2026, « chaque chiffre affiché est vrai ») ===== COLLECTE TOUTES LES VOITURES montrait 1 / 18 quand le garage en a 40 : elle ne
+   compte que celles qui s'achètent en argent du jeu (m2Col : ni les récompenses de mission, ni les offres payantes). Pareil pour les rares (6 sur 16), les couleurs (50 sur 83), les
+   ailes (14 sur 15, le phénix se gagne) et « tous les objets » (95). Les FIGURES sont bien toutes là. Aucun compte ne change, seulement les mots. `?sans=toutesjustes` = avant */
+if(/[?&]sans=[^&]*toutesjustes/.test(location.search))for(const x of [['carall','COLLECTE TOUTES LES VOITURES','COLLECT EVERY CAR'],['rares','DÉBLOQUE TOUTES LES VOITURES RARES','UNLOCK EVERY RARE CAR'],['colall','COLLECTE TOUTES LES COULEURS','COLLECT EVERY PAINT'],
+  ['aiall','COLLECTE TOUTES LES AILES','COLLECT EVERY WING'],['toutall','COLLECTE TOUS LES OBJETS DU JEU','COLLECT EVERYTHING IN THE GAME']]){const m=M2.find(function(q){return q.id===x[0];});if(m){m.t=x[1];m.en=x[2];}}
 /* les réglages des détections (mesurés : voir le journal) — `partie` : une « partie entière » dure au moins ça (s de conduite), sinon trois
    caisses tombaient en mourant à la 2e seconde ; `frole` : la distance (m) d'un flanc de tour qui compte comme frôlé ; `prof` : le fond de
    la mer de Jade (m sous la surface) — EAU.fond n'est jamais atteint (la poussée ramène avant), le seuil est le fond qu'on atteint vraiment. */
@@ -69670,7 +69927,7 @@ function shopPop(src){
     +'<span class="spRare">'+sansAcc(TR(RAR[rar]))+'</span>'+promoBandeau(i,'spOffre') /* (2026-11-18) l'offre de l'hiver : son bandeau sous la rareté */
     +'<div class="shPhoto big">'+(ph?'<img src="'+ph+'" alt="" onerror="this.remove()">':'<i class="pxi pxi-voiture shAttente"></i>')+'</div>'
     +'<b class="spNom" id="spNom">'+insec(TR(CARS[i].name))+'</b>'+arc
-    +'<span class="spDesc">'+(LANG==='fr'?CARS[i].desc:TR(CARS[i].desc))+'</span>'
+    +'<span class="spDesc">'+colleTypo(LANG==='fr'?CARS[i].desc:TR(CARS[i].desc))+'</span>'
     +(a?'<div class="spPrix aToi">'+pxi('coche')+'<b>'+sansAcc(TR('À TOI'))+'</b></div>'
        :'<div class="spPrix">'+prixBarreHtml(i)+'<em>'+prixTxt(i,u.eur)+'</em></div>')
     +'<div class="spBtns"><div class="pbtn pb-gold spOui" role="button" data-sp="oui">'+pxi(a?'coche':'panier')+'<span>'+sansAcc(TR(a?'ÉQUIPER':'ACHETER'))+'</span></div>'
@@ -71176,7 +71433,7 @@ const TUTO_RATES={
 function tutoTouche(){return document.body.classList.contains('touch')&&!PC_CLAVIER;} /* (2026-11-16) la vraie version PC : les consignes au clavier — au doigt (téléphone) ou au clavier */
 function tutoMarque(s){ /* « *mot* » → surligné, « [touche] » → une touche ; le reste est échappé */
   return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];})
-    .replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\[([^\]]+)\]/g,function(m,k){return '<kbd>'+TR(k)+'</kbd>';}).replace(/ ([!?:;])/g,'&nbsp;$1');} /* (2026-11-09, chasse) l'espace avant ! ? : ; ne se coupe plus */
+    .replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\[([^\]]+)\]/g,function(m,k){return '<kbd>'+TR(k)+'</kbd>';}).replace(/ ([!?:;])/g,'&nbsp;$1').replace(/ = /g,'&nbsp;=&nbsp;');} /* (2026-11-09, chasse) l'espace avant ! ? : ; ne se coupe plus ; (25/12/2026) « Doré = parfait ! » non plus (« GOLD » finissait une ligne, « = PERFECT! » en commençait une autre) */
 function tutoTxt(E){return tutoTouche()&&E.geste==='glisse'&&typeof TCTL!=='undefined'&&TCTL.pad?'Appuie sur la flèche *gauche*, puis la *droite*':(tutoTouche()||!E.dk?E.d:E.dk);} /* (2026-11-12, S-02) COMMANDES = FLÈCHES : la consigne ne demande plus un glissé du pouce */
 /* ---------- LES PIXELS : une grille de caractères → un SVG net (une ligne de même couleur = un seul rectangle) ---------- */
 /* (2026-11-22, finitions, Sacha : « des pouces en pixels », « magnifique ») LA PEAU DU POUCE : cinq tons chauds pour le volume (o le contour d'encre, d l'ombre profonde, s l'ombre,
@@ -71592,7 +71849,7 @@ function carUnlockText(i){ // ce qu'il reste à faire, en une ligne — affiché
   // À VENDRE : on annonce le prix ET ce qu'il manque. « il te manque X » est la seule information
   // qui donne envie de rejouer ; un prix seul laisse le joueur faire la soustraction lui-même.
   if(u.p){
-    const manque=u.p-bank();
+    const manque=Math.ceil(u.p-bank()); /* (25/12/2026) la banque a des centimes : à 40 centimes du prix, « il te manque € 0 » */
     return ['PRIX : ','PRICE: '][L]+fmtC(u.p)+(manque>0
       ? ['\n(il te manque ','\n(short by '][L]+fmtC(manque)+')'
       : ['\nTU PEUX TE LA PAYER !','\nYOU CAN AFFORD IT!'][L]); // (2026-09-29) la 2e moitié sur SA ligne (#gDesc en pre-line) : « — tu peux » tombait seul en tête de ligne
@@ -74911,7 +75168,7 @@ void main(){vec3 p=position;vec3 n=normalize(position+vec3(0.,.001,0.)); /* gonf
   vP=q;vF=up;vN=normalize(normalMatrix*nrm);vec4 mv=modelViewMatrix*vec4(q,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
 const FSH2_FS=`uniform float uT,uKind,uS;varying vec3 vP;varying vec3 vN;varying vec3 vV;varying float vF;
 `+FSH2_NOISE+`
-void main(){vec3 nv=normalize(vN),vv=normalize(vV);float rim=pow(1.-abs(dot(nv,vv)),2.2);vec4 col=vec4(0.);
+void main(){vec3 nv=normalize(vN),vv=normalize(vV);float rim=pow(1.-min(abs(dot(nv,vv)),1.),2.2);vec4 col=vec4(0.);
   if(uKind<.5){float f=n3(vP*3.+vec3(0.,-uT*2.2,0.))*.6+n3(vP*6.2+vec3(0.,-uT*3.5,.7))*.4;
     float m=smoothstep(.30,.62,f+vF*.28-uS*.2);
     vec3 c=mix(vec3(.85,.1,.04),vec3(1.,.62,.12),smoothstep(.34,.56,f));c=mix(c,vec3(1.,.96,.66),smoothstep(.56,.78,f));
@@ -75642,13 +75899,16 @@ function spinEpique(){
   const mis=spinEpiqueMis(),l=[];for(let i=0;i<CARS.length;i++)if(spinEpiqueOk(i,mis))l.push(i);
   return l.length?l[(Math.random()*l.length)|0]:-1;}
 
+/* (25/12/2026, « chaque chiffre affiché est vrai ») LE TIROIR PLEIN : une seule règle, pour ce qui est versé et pour la page TES CHANCES (elle annonçait une seconde chance que le coffre payait en argent). `?sans=coffreplein` = la page d'avant */
+const COFFRE_PLEIN_DIT=!/[?&]sans=[^&]*coffreplein/.test(location.search);
+function coffrePlein(l){return !!l.bon&&(SAVE.d[l.bon]|0)>=(l.id==='coeur'&&chanceCoeurOk()?4:3);} /* un cœur servi tout de suite ne prend pas la place d'un bon déjà gardé (la relecture d'une sauvegarde borne à 3) */
+
 /* LE LOT, DANS LA SAUVEGARDE : l'argent au compte, les bons dans leurs tiroirs, la clé au tableau, la voiture au garage. Rend ce qui a été versé */
 function coffreDonne(l){
   const D=SAVE.d,R={lot:l,car:-1,cash:l.cash|0,plein:false,direct:l.id==='coeur'&&chanceCoeurOk()};
   if(l.voiture){const i=spinEpique();if(i>=0){if(!Array.isArray(D.owned))D.owned=[];if(D.owned.indexOf(i)<0)D.owned.push(i);
     try{carWas[i]=true;}catch(e){} /* la scène la fête : la course suivante ne la recrie pas « NOUVELLE CAISSE » */R.car=i;R.cash=0;}}
-  if(l.bon){const max=R.direct?4:3; /* un cœur servi tout de suite ne prend pas la place d'un bon déjà gardé (la relecture d'une sauvegarde borne à 3) */
-    if((D[l.bon]|0)>=max){R.plein=true;R.cash=COFFRE.pleinCash;}else D[l.bon]=(D[l.bon]|0)+1;}
+  if(l.bon){if(coffrePlein(l)){R.plein=true;R.cash=COFFRE.pleinCash;}else D[l.bon]=(D[l.bon]|0)+1;}
   if(l.cle)D.spinJ=Math.min(9,(D.spinJ|0)+l.cle);
   if(R.cash){D.bank=Math.min(1e30,bank()+R.cash);gagneAjoute(R.cash);bankMaxMaj();COFFRE.total+=R.cash;}
   SAVE.flush();return R;}
@@ -75877,7 +76137,7 @@ function coffreChances(oui){ /* TES CHANCES : écrites depuis la table, donc tou
   const c=COFFRE.chEl;if(!c||(!oui&&!c.classList.contains('on')))return;
   if(oui&&(COFFRE.etat==='ouvre'||COFFRE.etat==='coeur'||/^scene/.test(COFFRE.etat)))return; /* pas en plein coffre */
   if(oui){let reste=1,h='<div class="cfCh"><h2>'+sansAcc(TR('TES CHANCES'))+'</h2><p>'+sansAcc(TR('LES MÊMES DANS LES TROIS VOITURES'))+'</p><ul>';
-    const li=function(l,p){const w=coffreVue(l),t=(Math.round(p*1000)/10)+'';return '<li>'+lotIco(w.ico)+'<span>'+sansAcc(TR(w.nm))+(w.cash&&!w.voiture?'<i>'+fmtC(w.cash)+'</i>':'')+'</span><b>'+(LANG==='fr'?t.replace('.',',')+' %':t+'%')+'</b></li>';};
+    const li=function(l,p){const w=coffreVue(l),pl=COFFRE_PLEIN_DIT&&coffrePlein(l),t=(Math.round(p*1000)/10)+'';return '<li>'+lotIco(w.ico)+'<span>'+sansAcc(TR(w.nm))+(pl?'<i>'+sansAcc(TR('DÉJÀ PLEIN : EN ARGENT'))+' '+fmtC(COFFRE.pleinCash)+'</i>':w.cash&&!w.voiture?'<i>'+fmtC(w.cash)+'</i>':'')+'</span><b>'+(LANG==='fr'?t.replace('.',',')+' %':t+'%')+'</b></li>';};
     COFFRE.lots.forEach(function(l){reste-=l.p;h+=li(l,l.p);});h+=li(COFFRE.conso,reste)+'</ul><p>'+sansAcc(TR('LES CLÉS SE TROUVENT SUR LA ROUTE, ELLES NE SE VENDENT PAS'))+'</p><div class="cfChX" role="button" tabindex="0">'+sansAcc(TR('FERMER'))+'</div></div>';c.innerHTML=h;}
   try{if(COFFRE.ouvert)uiClic(oui?'':'retour');}catch(e){}c.classList.toggle('on',!!oui);}
 
@@ -82436,7 +82696,7 @@ const SAVE={
     if(d.auraH&&typeof d.auraH==='object'&&isFinite(+d.auraH.s)&&isFinite(+d.auraH.n))c.auraH={s:Math.max(0,Math.min(1e12,Math.round(+d.auraH.s)||0)),n:Math.max(0,Math.min(1e7,Math.round(+d.auraH.n)||0))};
     else if(c.ex&&c.ex.runs>0)c.auraH={s:c.aura,n:c.ex.runs};
     c.bankMax=Math.max(c.bank||0,Math.min(1e30,Math.round(+d.bankMax)||0));c.bankMaxVu=Math.max(0,Math.min(c.bankMax,Math.round(+d.bankMaxVu)||0)); // (2026-10-06) LE RECORD DE FORTUNE (la jauge d'argent) : jamais sous la banque ; vu = celui que la jauge a déjà fêté
-    if(typeof d.serieCar==='number'&&d.serieCar>=0&&d.serieCar===Math.floor(d.serieCar))c.serieCar=d.serieCar; /* (2026-12-09, passe debug Vercel) LA VOITURE DE LA SEMAINE (missions/aujourdhui.js) : san() ne la recopiait pas, elle était retirée à chaque chargement et une autre épique était tirée — la silhouette changeait d'une session à l'autre au lieu de rester la même toute la semaine. spinEpiqueOk la revalide à la lecture */
+    if(typeof d.serieCar==='number'&&d.serieCar>=0&&d.serieCar<CARS.length&&d.serieCar===Math.floor(d.serieCar))c.serieCar=d.serieCar; /* (2026-12-09, passe debug Vercel) LA VOITURE DE LA SEMAINE (missions/aujourdhui.js) : san() ne la recopiait pas, elle était retirée à chaque chargement et une autre épique était tirée — la silhouette changeait d'une session à l'autre au lieu de rester la même toute la semaine. spinEpiqueOk la revalide à la lecture */
     c.frenRec=Math.max(0,Math.min(3600,Math.round((+d.frenRec||0)*10)/10)); // (v3) le record de frénésie, borné à une heure
     // (2026-09-30) LA PARTIE INTERROMPUE (voir enCoursPose) : bornée comme les exploits — un code importé ne remplit pas la banque par ce biais
     if(d.enCours&&typeof d.enCours==='object'){const e=d.enCours,n=(k,hi)=>Math.min(hi,Math.max(0,Math.round(+e[k])||0));
@@ -82462,7 +82722,7 @@ const SAVE={
     if(d.ai&&typeof d.ai==='object'){const a=d.ai,g=(k,dv,lo,hi)=>THREE.MathUtils.clamp(isFinite(+a[k])?+a[k]:dv,lo,hi);
       c.ai={air:g('air',.5,0,1),boost:g('boost',.35,0,1),caution:g('caution',.5,0,1),
         skill:g('skill',.86,.5,1.1),aggr:g('aggr',.55,0,1),airDur:g('airDur',1.1,.4,4),
-        runs:Math.max(0,Math.round(+a.runs)||0)};}
+        runs:Math.min(1e9,Math.max(0,Math.round(+a.runs)||0))};}
     /* ⚠ LA GAMME A CHANGÉ (2026-09-24 : 15 caisses → LA HONTE + 5). Les index d'avant désignent
        d'AUTRES voitures : garder `owned`/`floor`/`equipped` tels quels offrirait l'Eldorado à qui
        avait acheté la caisse à savon. On remet les caisses à zéro ET on REMBOURSE à la banque tout
@@ -82567,7 +82827,10 @@ const SAVE={
   flush(){if(this.natif===2||this.neuf)return;this._fT=Date.now();try{this.d.v=this.V;const s=JSON.stringify(this.d);try{localStorage[this.K]=s;this.dirty=false;this._ecrit=s;if(this.natif===1)localStorage[this.K+'_natif']='1';}catch(e){this.dirty=true;} /* (2026-12-09, passe debug Vercel) une écriture refusée relève `dirty` : après un SAVE.flush() direct (sans mark) il restait baissé et le filet ne réessayait jamais */ /* (2026-11-03, audit p3) TÉMOIN « miroir non confirmé » : écrite pendant que le secours n'est pas lu, cette sauvegarde (peut-être vierge) ne doit pas passer pour la vraie au lancement suivant (voir plus bas) */ /* (2026-10-14, chasse aux bugs) localStorage plein/refusé : le miroir natif doit partir quand même (avant, l'exception sautait Preferences.set) ; `dirty` reste levé, le filet de 30 s réessaie */
     // P0-03 : miroir natif sous Capacitor — NSUserDefaults (Preferences) survit aux purges WKWebView.
     // Le web n'a pas ce plugin : la garde saute et on reste sur localStorage seul.
-    if(this.natif===0&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences){try{window.Capacitor.Plugins.Preferences.set({key:this.K,value:s});}catch(e){}}
+    /* (25/12/2026, « un joueur ne perd jamais sa progression ») DANS L'APP, STOCKAGE LOCAL PLEIN : le miroir recevait bien la partie, mais au lancement suivant l'ancienne copie locale,
+       lisible, passait devant et l'écrasait (torture.cjs : 1 000 € gagnés, 0 retrouvé). Le miroir confirmé, et si rien ne s'est écrit depuis, la vieille copie s'en va : le miroir sera relu. */
+    if(this.natif===0&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences){const moi=this,rate=this.dirty,e9=this._ecrit;try{const p9=window.Capacitor.Plugins.Preferences.set({key:this.K,value:s});
+      if(rate&&p9&&p9.then)p9.then(function(){if(moi._ecrit===e9&&moi._n===0)localStorage.removeItem(moi.K);}).catch(function(){});}catch(e){}}
   }catch(e){}},
   export(){return btoa(unescape(encodeURIComponent(JSON.stringify(this.d))));}, // code à copier-coller
   import(code){ // rend true si le code est valide — la désinfection repasse derrière
@@ -82975,6 +83238,10 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Tab'&&started&&!ga
 addEventListener('keyup',e=>{if((e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight')&&keys[e.code])veqDoigt(false);keys[e.code]=false;});
 addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight'))veqDoigt(true);},true); // (2026-10-14) LE TONNEAU : le double-tap NITRO au clavier (en capture : avant le gestionnaire du jeu)
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;try{document.querySelectorAll('#tNitro.on,#tLeft.on,#tRight.on').forEach(e=>e.classList.remove('on'));}catch(e){}}); // alt-tab : aucune touche ne reste coincée — (passe qualité) ni ENFONCÉE à l'écran (l'éclair restait appuyé)
+/* (25/12/2026, équipe ordinateur) LA TOUCHE ⌘ DU MAC : tant qu'elle est tenue, macOS ne livre plus aucun relâcher. Elle touche ESPACE (la NITRO) : frôlée en plein virage, la flèche lâchée pendant ce temps
+   restait enfoncée et la caisse tournait seule jusqu'à la prochaine frappe. Au relâcher de ⌘, tout ce qui passait pour tenu reçoit son relâcher (volant, NITRO, figures : les mêmes écouteurs). `?sans=cmdmac` = avant */
+if(!/[?&]sans=[^&]*cmdmac/.test(location.search))addEventListener('keyup',e=>{if(e.key!=='Meta'&&!/^(Meta|OS)/.test(e.code))return;
+  for(const k in keys)if(keys[k]&&k)document.dispatchEvent(new KeyboardEvent('keyup',{code:k,bubbles:true}));});
 /* LA CAISSE PLUS LOURDE (2026-10-15, Sacha : « augmente la gravité pour la voiture, c'est dérangeant : quand on fait une figure sur la
    route la voiture ne se pose pas — applique-le à la physique globale ») — GRAV_K est LE bouton de la gravité, et il n'y en a qu'un :
    FALL_G le porte, donc TOUT ce qui le lit suit d'un bloc (la chute, le vol plané à la nitro qui en reprend 60-75 %, le viseur, la durée
@@ -92904,7 +93171,8 @@ var BQ_N={une:2,jour:6,hab:3};
 function bqVitrine(){const j=bqJour();let b=SAVE.d.bq;
   if(!b||b.j!==j||!Array.isArray(b.l)||b.l.length!==BQ_N.une+BQ_N.jour||!b.l.every(bqValide)||b.l.some(function(k){return k[0]==='v'&&CAR_UNLOCK[+k.slice(2)]&&CAR_UNLOCK[+k.slice(2)].k==='premium';})){b={j:j,l:bqTire(j)};SAVE.d.bq=b;try{SAVE.mark();}catch(e){}}
   return b;}
-function bqReste(){const ms=Math.max(0,(bqJour()+1-(BQ_DECALE|0))*864e5+bqDecLoc()-Date.now()),t=Math.floor(ms/1000),d2=function(n){return (n<10?'0':'')+n;};
+/* (25/12/2026) le prochain minuit CHEZ LE JOUEUR, demandé au calendrier : avec le décalage de maintenant, l'horloge disait une heure de trop ou de moins le jour du changement d'heure (torture.cjs) */
+function bqReste(){const n9=new Date(),ms=Math.max(0,new Date(n9.getFullYear(),n9.getMonth(),n9.getDate()+1)-n9),t=Math.floor(ms/1000),d2=function(n){return (n<10?'0':'')+n;};
   return d2(Math.floor(t/3600))+':'+d2(Math.floor(t/60)%60)+':'+d2(t%60);}
 function bqFig(cat,d){const hx=function(c){return '#'+(c>>>0).toString(16).padStart(6,'0');},rg=function(v){return 'rgb('+v.map(function(x){return Math.round(Math.min(1,x/1.45)*255);}).join(',')+')';};
   if(cat==='peinture')return '<i class="fnSw'+cosmSwCl(d)+'" style="background:'+(d.mot?motFond(d):d.grad?'linear-gradient(160deg,'+d.grad.map(hx).join(',')+')':hx(d.c||0xff7a3a))+'"></i>';
@@ -96769,7 +97037,7 @@ function bqaGlisseStop(rl){if(rl._gl){rl._gl=null;rl.classList.remove('bqaTire')
 /* (2026-11-15, boutique iOS — audit des gestes) LA BANDE REMISE À ZÉRO : une glisse lancée puis un autre rayon touché (ou RETOUR) dans les ~0,2 s — la boucle de glisse
    continuait d'écrire scrollLeft sur la bande refaite (le rayon s'ouvrait défilé au hasard), puis le verrou en attente claquait (gros coup de vibration) dans le nouveau rayon
    ou au garage. Au changement de rayon et à la sortie : glisse arrêtée, verrou et visée annulés, classes de roulement retirées. */
-function bqaRaz(rl){if(!rl)return;bqaGlisseStop(rl);clearTimeout(bqaCran._s);bqaCran._k=null;bqaCran._d=0;rl._ofs=null;rl._vite=0;rl._g=-1e9;try{bqaCible(rl,null);bqaVise(null);}catch(e){}rl.classList.remove('bqaRoule','bqaTire');}
+function bqaRaz(rl){if(!rl)return;bqaGlisseStop(rl);clearTimeout(bqaCran._s);bqaCran._k=null;bqaCran._d=0;rl._ofs=null;rl._vite=0;rl._g=-1e9;try{bqaCible(rl,null);bqaVise(null);}catch(e){}rl.classList.remove('bqaRoule','bqaTire','bqaMol');}
 function bqaVerrou(rl,v){const o0=rl.offsetLeft+rl.clientLeft+38,mx=Math.max(0,rl.scrollWidth-rl.clientWidth),sl=rl.scrollLeft,O=[];
   rl.querySelectorAll('.bqK.vo').forEach(function(e){if(e.offsetWidth>0)O.push({e:e,s:Math.max(0,Math.min(mx,e.offsetLeft-o0))});}); /* la place de MISE EN PAGE (offsetLeft, sans les transformations : c'est celle de l'aimant du navigateur — une carte qui claque ou se soulève décalait de 4 px la mesure à l'écran) */
   if(!O.length){rl.classList.remove('bqaTire');return;}
@@ -96961,7 +97229,10 @@ function garBqUI(){let ui=document.getElementById('gBq');if(ui)return ui;
   {const rl=ui.querySelector('.bqRail');let tire=null,tireT=0; /* (2026-11-11) LA BANDE À LA SOURIS : sur ordinateur le jeu tient dans un cadre de téléphone, sans doigt — la molette fait défiler la bande, et on la tire en glissant (un glissé de plus de 6 px n'est pas un clic) */
     const bords=function(){const g=rl.scrollLeft>6,d=rl.scrollLeft<rl.scrollWidth-rl.clientWidth-6;if(rl._gb!==g){rl._gb=g;pan.classList.toggle('bqaGl',g);}if(rl._d!==d){rl._d=d;pan.classList.toggle('bqaDl',d);}};rl.addEventListener('scroll',function(){bords();if(!rl._tt){rl._tt=1;requestAnimationFrame(function(){rl._tt=0;bqaTeinte();bqaCran(rl);});}},{passive:true});GBQ.bords=function(){bords();bqaTeinte();}; /* le fondu des bords : seulement du côté où la bande continue */
     ['touchmove','wheel'].forEach(function(ev){rl.addEventListener(ev,function(){rl._g=performance.now();},{capture:true,passive:true});}); /* l'heure du dernier geste qui défile (bqaCran) */
-    let molT=0;rl.addEventListener('wheel',function(e){if(!pan.classList.contains('bqaB')||pan.classList.contains('bqFigPel')||rl.scrollWidth<=rl.clientWidth+2)return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){rl.classList.add('bqaMol');clearTimeout(molT);molT=setTimeout(function(){rl.classList.remove('bqaMol');},180); /* l'aimant se tait pendant que la molette défile (il ramenait chaque petit pas au début de la carte), puis reprend */rl.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
+    /* (25/12/2026, équipe ordinateur) UN CRAN DE MOLETTE = UNE CAISSE AU MOINS : un cran avance la bande de 70 px, une carte en fait 185 ; 180 ms après, l'aimant du navigateur la ramenait à zéro.
+       Molette tournée cran par cran (MESURÉ : 5 crans, défilement 0) : les voitures ne bougeaient pas. Le calme revenu, c'est LE VERROU RAPIDE du doigt qui pose la bande, dans le sens tourné ; ailes et figures, sans verrou, restent où la molette les laisse (bqaRaz rend l'aimant). `?sans=molcran` = avant */
+    const MOL1=!/[?&]sans=[^&]*molcran/.test(location.search);let molS=0;
+    let molT=0;rl.addEventListener('wheel',function(e){if(!pan.classList.contains('bqaB')||pan.classList.contains('bqFigPel')||rl.scrollWidth<=rl.clientWidth+2)return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){if(MOL1&&!molT){bqaGlisseStop(rl);molS=rl.scrollLeft;}rl.classList.add('bqaMol');clearTimeout(molT);molT=setTimeout(function(){molT=0;if(MOL1&&!bqaAimOk(rl))return;if(MOL1){const d9=rl.scrollLeft-molS;bqaVerrou(rl,Math.abs(d9)<100?Math.sign(d9)*(BQA_V.lance+.02):0);}rl.classList.remove('bqaMol');},180); /* l'aimant se tait pendant que la molette défile (il ramenait chaque petit pas au début de la carte), puis reprend */rl.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
     rl.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0||!pan.classList.contains('bqaB'))return;tire={x:e.clientX,s:rl.scrollLeft,m:false};});
     addEventListener('pointermove',function(e){if(!tire)return;if(!(e.buttons&1)){if(tire.m)rl.classList.remove('bqaTire');tire=null;return;} /* le lâcher s'est perdu (fenêtre quittée en plein glisser) : on désarme */const dx=e.clientX-tire.x;if(!tire.m&&Math.abs(dx)>6){tire.m=true;rl.classList.add('bqaTire');}if(tire.m){rl._g=performance.now();rl.scrollLeft=tire.s-dx;}});
     const lache=function(){if(!tire)return;if(tire.m){rl.classList.remove('bqaTire');tireT=performance.now();if(bqaAimOk(rl))bqaVerrou(rl,0);}tire=null;};addEventListener('pointerup',lache);addEventListener('pointercancel',lache); /* (2026-11-13) les caisses : le verrou rapide au lâcher de la souris aussi */
@@ -97120,7 +97391,7 @@ function bqManque(k){
   let prix=0;
   if(k[0]==='v'){const i=+k.slice(2),u=CAR_UNLOCK[i]||{};if(!(carUnlockedVrai(i)||(SAVE.d.equipped|0)===i)&&u.k!=='premium'&&u.p)prix=u.p;}
   else{const o=bqCos(k),d=o&&o.d;if(d&&d.p){if(o.cat==='figure'){if(!figPossede(d.id))prix=d.p;}else if(!shopOwned(o.cat,d.id))prix=d.p;}}
-  if(prix&&bank()<prix)return {e:'manque',t:'IL TE MANQUE',p:bqPxT(prix-bank()),j:Math.max(0,Math.min(1,bank()/prix))};
+  if(prix&&bank()<prix)return {e:'manque',t:'IL TE MANQUE',p:bqPxT(Math.ceil(prix-bank())),j:Math.max(0,Math.min(1,bank()/prix))};
   return null;}
 /* LES RAYONS TIENNENT DANS LEUR PLACE (2026-10-15) : une ligne par rayon, de 44 à 52 px (la cible du pouce), l'écart se resserre d'abord ;
    s'il n'y a pas la place de six lignes de 44 px (petit téléphone, couché bas), deux colonnes de carrés, pictogramme seul (le nom reste dans aria-label) */
@@ -97187,7 +97458,7 @@ function figAchat(i){const d=COSM.figure[i];if(!d||!d.p)return {ok:false,raison:
 function figPossede(id){if(cousin())return !!(window.FIG&&FIG.par[id]); // (2026-10-14) LE CODE COUSIN : toutes les figures
 const L=SAVE.d.figs;return id==='tailwhip'||(Array.isArray(L)&&L.indexOf(id)>=0);} // (2026-10-15) le TAIL WHIP offert d'office ; le tonneau des anciennes sauvegardes reste dans leur liste
 function figAchete(id,bt){const f=window.FIG&&FIG.par[id];if(!f||figPossede(id))return false;
-  if(bank()<f.p){if(bt)gSecoue(bt);uiClic('refus');toast(pxi('piece')+' '+sansAcc(TR('IL MANQUE'))+' '+fmtC(f.p-bank()));return false;}
+  if(bank()<f.p){if(bt)gSecoue(bt);uiClic('refus');toast(pxi('piece')+' '+sansAcc(TR('IL MANQUE'))+' '+fmtC(Math.ceil(f.p-bank())));return false;}
   SAVE.d.bank=bank()-f.p;if(!Array.isArray(SAVE.d.figs))SAVE.d.figs=['tailwhip'];SAVE.d.figs.push(id);SAVE.flush();
   const c9=bqFigDir(id);if(FIGV2.on)try{figEquipe(id,c9);}catch(e){} // (LES FIGURES v2) achetée = ÉQUIPÉE — (2026-10-15) dans la direction de la carte touchée, à la place de celle qui y était
   try{if(SONV2){sfx('ui.achat');if(!REDUCED_MOTION)sfx('ui.tampon',{t:.266});}}catch(e){}try{gTampon(sansAcc(TR('À TOI !')));}catch(e){}hap([10,40,10]);GBQ.rk='';garFigEssai(id,c9);return true;} /* (2026-10-14, session SON) le même « À TOI ! » que l'achat d'une peinture ou d'une caisse : le même tampon qui s'abat (il manquait à la figure) */
@@ -107467,6 +107738,24 @@ const FILMW=(function(){
     if(SON){try{SON.master.gain.setTargetAtTime(0,iAC.currentTime+.3,.3);const A2=iAC;setTimeout(function(){try{A2.close();}catch(e){}},2500);}catch(e){}}
     setTimeout(finir,800);
   }
+  /* ===== UN SIMPLE TOUCHER PASSE L'INTRO (25/12/2026, équipe démarrage) =====
+     MESURÉ sur l'iPhone 13 Pro (relevés du matin) : le film part vers 3,8 s et ne refusait plus rien… sauf le doigt. Toucher la planète pendant qu'elle s'écrit (7 s) ne faisait RIEN, et rien ne
+     passait « 1.61 INTERACTIVE » (4 s) : 11 s imposées à CHAQUE lancement, tout chargé ou non (Sacha, 16/12 : « quand tu tapes dessus il se passe rien » ; l'en-tête de ce fichier promettait
+     « un 2e toucher passe », perdu avec la boule). Qui ne touche pas voit le même film, à l'image près. Qui touche :
+     · la planète s'écrit encore : elle explose tout de suite (PASSE_T0 s de film au moins, qu'il y ait quelque chose à voir) SI le jeu est prêt dessous — mêmes conditions que la boule finie,
+       moins la fin du `load` (une image ou une police qui traîne ne tient plus le joueur) ; sinon le toucher est gardé et le reste du chargement prend le budget de la boule qui attend ;
+     · après l'explosion (PASSE_EXPLO s, elle se voit toujours en entier), un toucher de plus ouvre le menu sans attendre la fin du texte, dès que l'image est calme ;
+       le 2e coup d'un double toucher (< 0,35 s) ne compte pas. Un glissement qui tourne la planète n'est pas un toucher (bGlisse).
+     `?sans=passeboule` : comme avant. */
+  const PASSE_B=BOULE&&!/[?&]sans=[^&]*passeboule/.test(location.search),PASSE_T0=1,PASSE_EXPLO=.95;
+  let bPasse=false,presPasse=false; /* le toucher venu avant la boule finie est gardé ; le toucher venu sur « 1.61 INTERACTIVE » */
+  function passeBoule(){ /* rend true si ce toucher est pris ici */
+    if(!PASSE_B||!lance||fini||doux)return false;
+    if(tapT!==null){if((performance.now()-tLance)/1000-latV-tapT>=.35)presPasse=true;return true;}
+    if(pretT!==null)return false; /* la boule est prête : l'appui de toujours */
+    bPasse=true;try{if(iAC&&iAC.state!=='running')acReveil(iAC);}catch(e){} /* le son se libère DANS le geste : l'explosion, elle, viendra d'une image */
+    return true;
+  }
   function tapBoule(){ /* l'appui, une fois que c'est prêt : la boule explose en CASH CAR, le jeu se prépare dessous, puis le voile fond */
     if(!lance||fini||tapT!==null||pretT===null)return;
     tapT=(performance.now()-tLance)/1000-latV;passee=true;FC.tap=performance.now();
@@ -107495,6 +107784,7 @@ const FILMW=(function(){
       if(fini||doux)return;
       const d=now-prev;prev=now;calmes=(d<100&&(INTRO_AP||(window.__imagesJeu|0)-imgBase>=3))?calmes+1:0;
       const s=(now-tLance)/1000-latV-tapT;
+      if(presPasse&&s>=PASSE_EXPLO&&calmes>=25){fonduDoux();return;} /* (25/12, UN SIMPLE TOUCHER PASSE L'INTRO) le voile s'efface avec son texte */
       if(!tenu&&s<PRES_FIN-.7){requestAnimationFrame(pas);return;} /* le texte ne commence à s'éteindre qu'à PRES_FIN − 0,7 : c'est là qu'on décide */
       if(!tenu){
         if(calmes>=25){setTimeout(fonduDoux,Math.max(0,(PRES_FIN-s)*1000+80));return;} /* le jeu est calme : l'horaire d'avant */
@@ -107507,7 +107797,7 @@ const FILMW=(function(){
   let musIntro=false; /* (plus rien ne la lance avant le ciel : voir tapBoule) */
   function passer(){
     sonDuGeste(); /* (2026-12-10, passe debug Vercel) une touche du clavier (kd) ou un clic est aussi un premier geste : la casse y trouve son contexte */
-    if(BOULE){tapBoule();return;}
+    if(BOULE){if(!passeBoule())tapBoule();return;}
     if(!lance||fini||casse||passee)return;passee=true;
     try{if(iAC&&iAC.state!=='running')acReveil(iAC);}catch(e){} /* le toucher libère le son (film muet) : la casse sonne */
     const t=(performance.now()-tLance)/1000-latV;
@@ -107570,7 +107860,7 @@ const FILMW=(function(){
     if(!lance){try{attente();}catch(e){}return;}
     try{
       const t=(now-tLance)/1000-latV;
-      if(BOULE){if(pretT===null&&t>=BOULE_PRET_T&&((t>=20&&!paqBouleTient())||(document.readyState==='complete'&&(!document.fonts||document.fonts.status!=='loading')&&(!window.__ccCharge||window.__ccCharge())&&(!FILM_CH||!filmReste())&&!froidFilmAttend()&&!paqBouleAttend()))){FC.pret=performance.now(); /* (2026-12-16, lot H) le film parti avant la fin du paquet « menu » : la boule l'attend (paqBouleAttend) ; passé 20 s, seulement l'indispensable (paqBouleTient) */ /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ni avant la fin estimée de la liaison */ /* (2026-11-15, LE FILM CHARGE LE RESTE) le toucher n'est accepté que le départ d'avance fini */ /* (2026-11-07, chasse SON-N02) une ressource du load qui traîne (police, image, 3G) laissait la boule tourner sans fin, le toucher ignoré : à 20 s elle est prête quoi qu'il arrive */pretT=t;introLigne('à la boule prête');try{if(SON&&!filmMuet)SON.pret(iAC.currentTime+.02);}catch(e){}}if(PCI_60&&tapT===null&&pciSaute(now))return;rendu(t);if(tapT===null&&froidTranche(now,!(FILM_CH&&(!FC.fin||FC.banque===1)))){} /* (2026-12-13, LE FILM DESSINE LE RESTE) à froid : les premiers dessins de ce qui vient d'être lié, peu à la fois, hors écran — appelée à chaque image de la boule (elle mesure le pas du film), elle ne prend l'image que si le départ d'avance ne la demande pas — voir interface/vignette-moteur.js */else if(FILM_CH&&tapT===null&&!FC.fin)filmTranche(now);else if(FILM_CH&&tapT===null&&FC.banque===1)filmBanque(now,performance.now()+FILM_MS);else if(FILM_GAB&&tapT===null&&!FC.gFin)filmGab(now);return;} /* la boule : prête dès que la page est chargée (et après 2,6 s au moins) */
+      if(BOULE){const pb9=bPasse&&t>=PASSE_T0;if(pretT===null&&(t>=BOULE_PRET_T||pb9)&&((t>=20&&!paqBouleTient())||((pb9||(document.readyState==='complete'&&(!document.fonts||document.fonts.status!=='loading')))&&(!window.__ccCharge||window.__ccCharge())&&(!FILM_CH||!filmReste())&&!froidFilmAttend()&&!paqBouleAttend()))){FC.pret=performance.now(); /* (2026-12-16, lot H) le film parti avant la fin du paquet « menu » : la boule l'attend (paqBouleAttend) ; passé 20 s, seulement l'indispensable (paqBouleTient) */ /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ni avant la fin estimée de la liaison */ /* (2026-11-15, LE FILM CHARGE LE RESTE) le toucher n'est accepté que le départ d'avance fini */ /* (2026-11-07, chasse SON-N02) une ressource du load qui traîne (police, image, 3G) laissait la boule tourner sans fin, le toucher ignoré : à 20 s elle est prête quoi qu'il arrive */pretT=t;introLigne('à la boule prête');try{if(SON&&!filmMuet&&!pb9)SON.pret(iAC.currentTime+.02);}catch(e){}if(pb9)tapBoule();}if(PCI_60&&tapT===null&&pciSaute(now))return;rendu(t);if(tapT===null&&froidTranche(now,!(FILM_CH&&(!FC.fin||FC.banque===1)))){} /* (2026-12-13, LE FILM DESSINE LE RESTE) à froid : les premiers dessins de ce qui vient d'être lié, peu à la fois, hors écran — appelée à chaque image de la boule (elle mesure le pas du film), elle ne prend l'image que si le départ d'avance ne la demande pas — voir interface/vignette-moteur.js */else if(FILM_CH&&tapT===null&&!FC.fin)filmTranche(now);else if(FILM_CH&&tapT===null&&FC.banque===1)filmBanque(now,performance.now()+FILM_MS);else if(FILM_GAB&&tapT===null&&!FC.gFin)filmGab(now);return;} /* la boule : prête dès que la page est chargée (et après 2,6 s au moins) */
       if(DEMO){const T=PERIODE_DEMO(),idx=Math.floor(Math.max(0,t)/T);if(idx>0)sonDemo(idx,t-idx*T);else sonDemo(0,t);rendu(t);return;}
       if(!ouvert&&t>=TL.noir)crea('ouvrir',ouvrir);
       if(!revele&&!doux&&!passee){ /* le jeu ne dessine rien derrière le film (voir `loop`), SAUF quelques images dans le NOIR COMPLET : ses accrocs du premier dessin (relecture du ciel, compilations) ne se voient pas là, et il reprend à chaud 0,5 s avant la casse */
@@ -107772,7 +108062,7 @@ const FILMW=(function(){
     const a=performance.now(),tf=(a-tLance)/1000-latV,noir=tf<NOIR_FIN;
     if(noir&&FC.banque===1)filmBanque(now,a+4); /* la 2e banque : quelques ms en tout, dans le noir si son fichier est déjà lu */
     if(!filmReste()){FC.fin=performance.now();return;}
-    const attend=FILM_FAIM&&BOULE&&pretT===null&&tf>=BOULE_PRET_T; /* la boule est écrite : elle n'attend plus que le départ d'avance */
+    const attend=FILM_FAIM&&BOULE&&pretT===null&&(tf>=BOULE_PRET_T||(bPasse&&!noir)); /* la boule est écrite : elle n'attend plus que le départ d'avance */
     const avant=FAIM_AV>0&&FILM_FAIM&&BOULE&&pretT===null&&!noir&&!attend; /* (`?filmfaimavant=`) le film s'écrit encore */
     const ms=noir?Math.min(FILM_NOIR,(NOIR_FIN-tf)*1000):attend?FAIM_MS:avant?FAIM_AV:FILM_MS;
     if(!(ms>0))return;
@@ -109119,13 +109409,16 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
     const non=document.createElement('div');non.id='mChanceNon';non.className='pbtn';non.setAttribute('role','button');non.tabIndex=0;non.hidden=true;
     non.setAttribute('data-fr','NON MERCI');non.textContent=TR('NON MERCI');el.parentNode.insertBefore(non,el.nextSibling);
     const fond=document.createElement('div');fond.id='mChanceFond';fond.hidden=true;fond.setAttribute('aria-hidden','true');el.parentNode.insertBefore(fond,el);
-    let vu=false;
+    let vu=false;const NON_GARDE=!/[?&]sans=([^&]*,)?nonmerci(,|&|$)/.test(location.search);
     const maj=function(){let e=null;try{e=chanceEtat();}catch(_){e=null;}const ok=!!(e&&e.ok);
       const gris=ok&&e.dispo===false; /* (2026-11-23, Sacha) l'app sans vidéo chargée (mode avion…) : CONTINUER est GRIS « PAS DE PUB », l'offre reste là */
       el.classList.toggle('pubGris',gris);el.setAttribute('aria-disabled',gris?'true':'false');
       if(ok){const p9=e.gratuit?(LANG==='en'?'FREE':'GRATUIT'):gris?'<span>'+TR('PAS DE PUB')+'</span>':pxi('lecture')+'<span>'+TR('PUB')+'</span>';if(el._p9!==p9){el._p9=p9;el.querySelector('.chP').innerHTML=p9;}  /* (15/10 soir, Sacha : « au lieu de payer il faut regarder une pub ») CONTINUER ▶ PUB, plus de prix */
         if(!vu){vu=true;el.style.setProperty('--chD',Math.max(300,e.reste||5500)+'ms');el.classList.remove('chOn');void el.offsetWidth;el.classList.add('chOn');}}
       else vu=false;
+      /* (25/12/2026, relecture du jeu) L'OFFRE QUI PART POSE LE VERROU DU DOUBLE-TAP. PROUVÉ (Chrome, deux clics à 0,27 s l'un de l'autre) : NON MERCI disparaît au 1er toucher, et le 2e tombait sur la touche qui
+         prend sa place (GARAGE s'ouvrait) ; pareil pour CONTINUER, touché juste quand l'offre s'éteint : REJOUER partait. Le même verrou que les feuilles et le volet (320 ms). `?sans=nonmerci` = comme avant */
+      if(!ok&&!el.hidden&&NON_GARDE)try{uiGarde();}catch(_){}
       el.hidden=!ok;non.hidden=!ok;fond.hidden=!ok;el.classList.toggle('pb-gold',ok);el.classList.toggle('pb-cyan',!ok);document.body.classList.toggle('chOffre',ok);};
     const sourd=function(){return !!(TCTL.mortT&&performance.now()-TCTL.mortT<600);};
     const go=function(e){e.preventDefault();e.stopPropagation();if(sourd()||el.hidden)return;uiPop(el);let r=false;try{r=chanceJoue();}catch(_){r=false;}if(!r){uiClic('refus');maj();}};
@@ -109925,7 +110218,7 @@ const MU_EN={
  'EN LIGNE':'ONLINE','TON PILOTE':'YOUR DRIVER','TON PSEUDO':'YOUR NAME','LES CLASSES':'CLASSES','VOIR LES':'SEE','RECOMPENSES':'REWARDS','JOUEUR':'PLAYER',
  'DEBLOQUEE':'UNLOCKED','DEJA DANS TON GARAGE':'IN YOUR GARAGE','1ER PRIX':'1ST PRIZE','COURSE':'RACE','MAX':'MAX','8 PILOTES · TOUTES LES':'8 DRIVERS · EVERY',
  'LE DERNIER EXPLOSE · SURVIS':'THE LAST ONE EXPLODES · SURVIVE','DEFIS':'GOALS','ZONE DE MONTEE':'PROMOTION ZONE','DANGER : DESCENTE':'DANGER: DEMOTION','1 VICTOIRE = MONTEE DIRECTE':'1 WIN = INSTANT PROMOTION',
- 'BOUCLIER : DESCENTE EVITEE':'SHIELD: DEMOTION AVOIDED','NOUVELLE VOITURE A DEBLOQUER !':'NEW CAR TO UNLOCK!','LE SERVEUR SE REVEILLE...':'WAKING THE SERVER UP...',
+ 'BOUCLIER : DESCENTE EVITEE':'SHIELD: DEMOTION AVOIDED','NOUVELLE VOITURE A DEBLOQUER !':'NEW CAR TO UNLOCK!','LE SERVEUR SE REVEILLE...':'WAKING THE SERVER UP...','CONNEXION LENTE...':'SLOW CONNECTION...','JOUER EN SOLO':'PLAY SOLO','Encore une minute au plus.':'One more minute at most.','On continue d\'essayer...':'Still trying...','Le serveur se réveille, une minute au plus...':'Waking the server up, one minute at most...','Connexion lente, on continue...':'Slow connection, still trying...',
  'UN DEPART PARFAIT':'ONE PERFECT START','FINIS SUR LE PODIUM':'FINISH ON THE PODIUM','GAGNE UNE COURSE':'WIN A RACE','SURVIS A 4 ELIMINATIONS':'SURVIVE 4 KNOCKOUTS','JOUE 3 COURSES':'PLAY 3 RACES',
  '2 FOIS DANS LA 1RE MOITIE':'2 TOP-HALF FINISHES','2 DEPARTS PARFAITS':'2 PERFECT STARTS',
  /* la salle privée (cachée) */
@@ -109962,7 +110255,7 @@ const MU_EN={
  'CHUTE':'FELL','AU SOL':'CRASHED','PAROI':'CLIFF','FACADE':'BUILDING','TOUR':'TOWER','PIC':'SPIKE','GLACE':'ICE','POLICE':'POLICE','A L\'ARRET':'STOPPED','A L\'EAU':'WATER','LAVE':'LAVA','ROCHE':'ROCK','SATELLITE':'SATELLITE','CANYON':'CANYON','SABLE':'SAND','OASIS':'OASIS',
  'OBELISQUE':'OBELISK','PYRAMIDE':'PYRAMID','RIVIERE':'RIVER','SEINE':'SEINE','ARBRE':'TREE','POUDREUSE':'SNOW','SOUS-BOIS':'WOODS','EXPLOSE':'EXPLODED','DECONNECTE':'OFFLINE','INACTIF':'INACTIVE',
  /* le podium */
- '1ER':'1ST','2E PLACE !':'2ND PLACE!','MEDAILLE D\'ARGENT · 2E':'SILVER MEDAL · 2ND','3E PLACE !':'3RD PLACE!','MEDAILLE DE BRONZE · 3E':'BRONZE MEDAL · 3RD','TOUCHE POUR PASSER':'TAP TO SKIP','TOUCHE POUR CONTINUER':'TAP TO CONTINUE','LE PODIUM':'THE PODIUM',
+ '1ER':'1ST','2E PLACE !':'2ND PLACE!','MEDAILLE D\'ARGENT · 2E':'SILVER MEDAL · 2ND','3E PLACE !':'3RD PLACE!','MEDAILLE DE BRONZE · 3E':'BRONZE MEDAL · 3RD','TOUCHE POUR PASSER':'TAP TO SKIP','TOUCHE POUR CONTINUER':'TAP TO CONTINUE','CLIQUE POUR PASSER':'CLICK TO SKIP','CLIQUE POUR CONTINUER':'CLICK TO CONTINUE','LE PODIUM':'THE PODIUM',
  'PIECES DE LA COURSE':'RACE COINS','PRIME DE VICTOIRE':'WINNER\'S PRIZE','1ER PODIUM DU JOUR':'1ST PODIUM OF THE DAY','DEFI REUSSI':'GOAL DONE','TES GAINS':'YOUR REWARDS','TOTAL':'TOTAL','TROP FORT POUR TA CLASSE !':'TOO GOOD FOR YOUR CLASS!','MONTEE DE CLASSE':'PROMOTED',
  /* ce que lit VoiceOver */
  'Solo : ta route, ton record':'Solo: your road, your record','Survivant : 8 pilotes, une route, le dernier en vie gagne':'Survivor: 8 drivers, one road, last one alive wins','Retour':'Back','Accueil':'Home','Ton pseudo':'Your name','Règles, signaler, pilotes bloqués':'Rules, report, blocked drivers',
@@ -110290,9 +110583,13 @@ MULTI.connecter=function(url){
   let w; try{ w=new WebSocket(MULTI.url); }catch(e){ MULTI.etat('coupe'); return; }
   MULTI.lien=w; MULTI.etat('ouvre');
   /* une prise qui ne s'ouvre pas (le tunnel en train de se refaire, un réseau qui avale la demande) n'attend pas la patience du navigateur (jusqu'à une minute) */
-  setTimeout(function(){ if(MULTI.lien===w&&w.readyState===0){ try{ w.close(); }catch(e){} MULTI.perteLien(w,50); } },MULTI.OUVRE);
+  /* (25/12/2026, réseau lent au banc) 5 s NE SUFFISENT PAS À UNE 4G À BOUT DE SOUFFLE : ouvrir une prise chiffrée demande trois ou quatre allers-retours ; à 1,5 s l'aller-retour ou plus, chaque prise était jetée
+     juste avant de s'ouvrir, et le joueur n'entrait jamais (« Le serveur ne répond pas »), ou perdait sa course à la première coupure. La patience suit l'aller-retour mesuré quand j'ai une place, et
+     grandit à chaque essai manqué quand j'en cherche une : 5, 10, 15 s. Banc : serveur-multi/tests/imprevus.cjs (lent). `?sans=patience` = 5 s toujours. */
+  const patience=/[?&]sans=[^&]*patience/.test(location.search)?MULTI.OUVRE:Math.min(15000,Math.max(MULTI.OUVRE*(MULTI.moi?1:1+(MULTI._ouvLent|0)),MULTI.rtt<1e9?MULTI.rtt*5:0));
+  setTimeout(function(){ if(MULTI.lien===w&&w.readyState===0){ MULTI._ouvLent=(MULTI._ouvLent|0)+1; try{ w.close(); }catch(e){} MULTI.perteLien(w,50); } },patience);
   w.onopen=function(){
-    MULTI.etat('ouvert'); MULTI.rtt=1e9; MULTI._ouvN=0;
+    MULTI.etat('ouvert'); MULTI.rtt=1e9; MULTI._ouvN=0; MULTI._ouvLent=0; MULTI._ouvertA=Date.now();
     for(let i=0;i<5;i++)setTimeout(MULTI.pinger,i*150);
     MULTI._recuA=MULTI._veilleA=Date.now(); MULTI._veilleN=0;
     clearInterval(MULTI._ping); MULTI._ping=setInterval(MULTI.veille,1000);
@@ -110388,6 +110685,13 @@ MULTI.rattraper=function(m){
   /* (24/12/2026) ANNULER est parti dans une prise déjà morte (la 4G perdue, le lien pas encore dit coupé) : le serveur ne l'a jamais lu et me garde ma place. On le redit et on ne montre rien :
      sinon un pilote fantôme restait dans la recherche des autres, retenait leur grille 15 s (il ne disait jamais « chargé ») et courait sans personne. `?sans=redireannule` = avant */
   if(MULTI._annule&&!/[?&]sans=[^&]*redireannule/.test(location.search)){ MULTI.dire({t:'annuler'}); return; }
+  /* (25/12/2026, « une partie ne casse jamais ») REVENU TROP TARD : l'app est passée derrière juste à « PARTIE TROUVÉE » ; au retour ma course est déjà finie, ou elle roule et le serveur m'en a
+     sorti, sans que je l'aie jamais courue. Le jeu restait sur « TOUT LE MONDE EST LÀ » sans bouton pour en sortir, ou bâtissait la piste et me laissait conduire une caisse que personne ne voyait.
+     On rend la place et on le dit : l'écran relance une recherche. Banc : serveur-multi/tests/imprevus.cjs (trouvee, trouveeAmis). `?sans=troptard` = avant. */
+  if(!MULTI._annule&&!MULTI.on&&!/[?&]sans=[^&]*troptard/.test(location.search)){
+    const J=(S.joueurs||[]).find(function(x){ return x.id===moi; });
+    if((S.phase==='fin'&&m.fin&&MULTI._finVue!==S.code+m.fin.n)||(S.phase==='course'&&J&&!J.vivant)){ MULTI.quitter(); MULTI.appel('perdu','hors_salle'); return; }
+  }
   if(!MULTI._annule){
     const meme=function(c){ return !!(c&&MULTI.course&&(c.n!=null&&MULTI.course.n!=null?c.n===MULTI.course.n:c.graine===MULTI.course.graine)); };
     if(m.fin&&MULTI.on&&meme(m.fin))MULTI.recu(m.fin);
@@ -110513,7 +110817,7 @@ MULTI.recu=function(m){
       }
       MULTI.appel('elimine',m); return; }
     case 'fin':
-      MULTI.classement=m.classement;
+      MULTI.classement=m.classement; MULTI._finVue=(MULTI.moi?MULTI.moi.code:'')+m.n; /* cette fin-là est jugée : voir REVENU TROP TARD (rattraper) */
       /* le survivant roule encore : sa partie se termine ici, AVANT arreter() pour que la seconde chance soit encore coupée.
          Tout le monde arrive ainsi à l'écran de fin dans le même état (started && gameOver). */
       MULTI.solder();
@@ -114898,33 +115202,51 @@ MULTI.choix=null;
   };
   /* ----- LE SURVIVANT : pseudo, partie classée, salle privée ----- */
   E.pseudo=function(){
-    const p=String(el('muPseudo').value||'').replace(/\s+/g,' ').trim().slice(0,12).toUpperCase()||'JOUEUR';
+    /* (25/12/2026, pseudos bizarres au banc) 12 signes au plus SANS couper un émoji en deux (« ABCDEFGHIJK » + un demi-émoji partait chez les autres), et sans les signes invisibles qui retournent le
+       texte de celui qui le lit (U+202E…) */
+    let p=''; for(const c of String(el('muPseudo').value||'').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').replace(/\s+/g,' ').trim().toUpperCase()){ if(p.length+c.length>12)break; p+=c; }
+    p=p.replace(/[\s\u200d]+$/,'')||'JOUEUR';
     MULTI.plaque=E.plaqueTxt(); try{ plqRepeint(); }catch(e){} /* la plaque de la caisse porte le pseudo pendant la course à plusieurs (plaque.js : plqRepeint) */
     try{ localStorage.setItem('cashcarMultiPseudo',p); }catch(e){}
     return p;
   };
   E.errZone=function(){ return !el('muFeuille').hidden?el('muErrF'):el('muErr1'); };
+  /* (25/12/2026) PENDANT LE RÉVEIL DU SERVEUR : à côté d'ANNULER, « JOUER EN SOLO » (un seul toucher au lieu de trois), et une ligne qui dit combien de temps. Le bouton n'existe que là : il part à la
+     première réponse du serveur ou dès que l'écran change. */
+  E.REVEIL=!/[?&]sans=[^&]*reveil/.test(location.search);
+  E.reveil=function(v,lente){
+    let b=el('muReveilSolo'); if(!v){ if(b&&!b.hidden){ b.hidden=true; b.style.display='none'; texte(el('muRechQ'),''); } return; } /* .pbtn impose son display : `hidden` seul le laissait à l'écran (vu dans Chrome) */
+    if(!b){ const a=el('muAnnuler'); if(!a||!a.parentNode)return; b=document.createElement('button'); b.id='muReveilSolo'; b.className='pbtn mBack'; b.style.marginLeft='12px'; texte(b,'JOUER EN SOLO'); a.parentNode.appendChild(b); }
+    b.hidden=false; b.style.display=''; clearTimeout(E.rechQT); texte(el('muRechQ'),lente?'On continue d\'essayer...':'Encore une minute au plus.');
+  };
   /* entrer dans une salle : `code` = rejoindre celle d'un ami ; sinon en créer une (classée ou privée, selon E.classee) */
   E.entrer=function(code){
     const p=E.pseudo(),z=E.errZone();
     if(E.ouvert!=='muRecherche')texte(z,'Connexion...'); E.attente=true; /* (24/12) sous l'écran de recherche, ce mot restait écrit en rouge à l'entrée après ANNULER */
     if('ontouchstart' in window){ try{ goImmersive(); }catch(e){} }
     /* (24/12/2026, grande optimisation) LE SERVEUR QUI DORT : l'hébergeur met jusqu'à une minute à le réveiller ; au bout de 7 s le jeu accusait la connexion du joueur. Une partie
-       classée le dit (« LE SERVEUR SE REVEILLE... ») et redemande toutes les 6 s pendant une minute, avant de renoncer. */
-    const reveilA=Date.now(),echec=function(){
+       classée le dit (« LE SERVEUR SE REVEILLE... ») et redemande toutes les 6 s pendant une minute, avant de renoncer.
+       (25/12/2026, « que voit le joueur pendant le réveil ? », joué au banc à 5, 30 et 70 s) · 70 s : le jeu renonçait à 67 s, juste avant la réponse → il attend 95 s, comme la sonde du menu ;
+       · une prise en train de s'ouvrir n'est plus jetée toutes les 6 s (un réseau lent n'entrait jamais) ; · le serveur a répondu à la sonde il y a moins de 2 min : c'est le réseau qui est
+       lent, pas lui qui dort, et on le dit ; · JOUER EN SOLO est proposé pendant l'attente (E.reveil). `?sans=reveil` = avant. */
+    const RV=E.REVEIL,reveilA=Date.now(),demande=function(){ if(code)MULTI.rejoindre(code,p); else if(E.classee)MULTI.chercher(p,E.classe()); else MULTI.creer(p,E.classe()); },echec=function(){ /* creer : la salle prend la classe de son hôte, son couperet en dépend */
       if(!E.attente||MULTI.moi)return;
-      const net=typeof navigator==='undefined'||navigator.onLine!==false;
-      if(net&&!code&&E.classee&&E.ouvert==='muRecherche'&&MULTI.pagePublique()&&MULTI.ADRESSE&&Date.now()-reveilA<62000){
-        texte(el('muRechS'),'LE SERVEUR SE REVEILLE...'); MULTI.quitter(); MULTI.chercher(p,E.classe()); E.delai=setTimeout(echec,6000); return; }
+      const net=typeof navigator==='undefined'||navigator.onLine!==false,publ=!code&&E.classee&&E.ouvert==='muRecherche',priv=RV&&!publ&&E.ouvert==='muEntree'; /* priv : créer ou rejoindre une salle d'amis renonçait à 7 s */
+      if(net&&(publ||priv)&&MULTI.pagePublique()&&MULTI.ADRESSE&&Date.now()-reveilA<(RV?95000:62000)){
+        const lente=RV&&E.sonde.ok&&Date.now()-E.sonde.a<120000,w=MULTI.lien;
+        if(priv)texte(E.errZone(),lente?'Connexion lente, on continue...':'Le serveur se réveille, une minute au plus...');
+        else{ texte(el('muRechS'),lente?'CONNEXION LENTE...':'LE SERVEUR SE REVEILLE...'); if(RV)E.reveil(true,lente); }
+        if(!(RV&&w&&(w.readyState===0||(w.readyState===1&&Date.now()-MULTI._ouvertA<6000)))){ MULTI.quitter(); demande(); } E.delai=setTimeout(echec,6000); return; }
       E.attente=false; MULTI.quitter(); const t=net?'Le serveur ne répond pas. Réessaie dans un instant.':'Pas de connexion internet. Vérifie ton réseau et réessaie.';
       if(E.ouvert==='muRecherche'){ E.classee=false; E.montre('muEntree'); } texte(E.errZone(),t);
     };
     clearTimeout(E.delai); E.delai=setTimeout(echec,7000);
     if(MULTI.moi)MULTI.quitter(); /* jamais deux salles à la fois (le serveur répondrait deja_en_salle) */
-    if(code)MULTI.rejoindre(code,p); else if(E.classee)MULTI.chercher(p,E.classe()); else MULTI.creer(p,E.classe()); /* la salle prend la classe de son hôte : son couperet en dépend */
+    demande();
   };
   E.feuille=function(v){
     const f=el('muFeuille'); if(f.hidden===!v)return; f.hidden=!v;
+    if(!v&&E.REVEIL&&E.attente&&!MULTI.moi&&!E.classee){ E.attente=false; clearTimeout(E.delai); MULTI.quitter(); } /* (25/12/2026) feuille refermée pendant le réveil du serveur : on n'entre plus dans la salle une minute après */
     if(v){ texte(el('muErrF'),''); el('muCode').value=''; E.code4(); }
   };
   E.code4=function(){
@@ -114944,6 +115266,7 @@ MULTI.choix=null;
     E.entrer(null);
   };
   E.rechStop=function(){
+    E.reveil(false);
     const X=E.rech; if(!X)return;
     clearInterval(X.prepaT); clearInterval(X.tpsT); E.rech=null;
   };
@@ -114998,7 +115321,7 @@ MULTI.choix=null;
   };
   /* la salle publique a changé (une arrivée, un départ) : la liste ; pleine = « PARTIE TROUVÉE ! » */
   E.rechSuite=function(){
-    const X=E.rech,m=E.salle; if(!X||!m)return;
+    const X=E.rech,m=E.salle; if(!X||!m)return; E.reveil(false);
     /* (13/12/2026, pistes SURVIVANT 24) un pilote qui disparaît de la liste pendant la recherche : « X A QUITTÉ » (le serveur fait parfois partir un pilote) */
     const moi9=MULTI.moi&&MULTI.moi.id,ici={}; for(const j of m.joueurs)ici[j.id]=1;
     if(X.noms&&!X.trouve)for(const id in X.noms){ if(!ici[id]&&id!==moi9){ E.rechQ(X.noms[id]+' A QUITTE'); break; } }
@@ -115436,7 +115759,8 @@ MULTI.choix=null;
     /* (24/12/2026, grande optimisation) LE RÉSULTAT RESTE À L'ÉCRAN : la course est finie et jugée, la salle peut se fermer ; REJOUER cherche une nouvelle partie */
     if(E.finVue&&!MULTI.on&&!(started&&!gameOver)&&(E.attendFin||E.ouvert==='muFin'||(MULTI.PODIUM&&MULTI.PODIUM.on))){ clearInterval(E.minuterie); E.attente=false; E.salle=null; if(E.ouvert==='muFin')E.boutonRejouer(); return; }
     /* une recherche dont la place a été rendue (l'app en arrière-plan plus de 15 s) : le serveur va bien, on cherche une autre partie */
-    if(E.ouvert==='muRecherche'&&c!=='injoignable'&&!(E.rech&&E.rech.trouve)&&!(started&&!gameOver)){ E.salle=null; E.jouerClasse(); return; }
+    /* (25/12/2026) partie trouvée ou pas : la course perdue ne s'était pas lancée ici, rien à juger. MULTI.course vidée : une piste en train de se bâtir pour elle s'arrête (perdu9, multi-coeur.js) */
+    if(E.ouvert==='muRecherche'&&c!=='injoignable'&&(!(E.rech&&E.rech.trouve)||!/[?&]sans=[^&]*troptard/.test(location.search))&&!(started&&!gameOver)){ MULTI.course=null; E.salle=null; E.jouerClasse(); return; }
     E.attendFin=false; clearTimeout(E.mortT);
     try{ E.spectStop(); }catch(e){} /* (13/12, DEBUG MULTI 3) perdu en regardant la course : l'écran de mort du solo revient (avant : caché, et réaffiché à tort à la fin d'une course suivante) */
     clearInterval(E.minuterie); clearTimeout(E.delai); E.attente=false; E.parti=false; E.salle=null; E.classee=false;
@@ -115571,6 +115895,7 @@ MULTI.choix=null;
     muFeuilleX:function(){ E.feuille(false); },
     muAnnuler:function(){ if(MULTI.on||(E.rech&&E.rech.trouve))return; /* (13/12, session DEBUG MULTI) PARTIE TROUVÉE : la piste se bâtit déjà, ANNULER (caché) n'est plus possible — Échap y passait et laissait MULTI.on vrai, la course figée */
       E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.etatLien==='ouvert'&&MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); /* (24/12) lien coupé : rien à attendre du serveur, « CONNEXION PERDUE » surgissait 12 s plus tard */ E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
+    muReveilSolo:function(){ ACTIONS.muAnnuler(); ACTIONS.muSolo(); }, /* (25/12/2026) voir E.reveil */
     muCreer:function(){ E.classee=false; E.entrer(null); },
     muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErrF'),'Le code fait 4 lettres.'); return; } E.classee=false; E.entrer(c); },
     muPartage:function(){ E.partage(); },
@@ -115590,6 +115915,7 @@ MULTI.choix=null;
     muSpectQuit:function(){ E.spectStop(); E.sortir(); },
     muSpectNouv:function(){ E.spectStop(); if(E.classee){ MULTI.quitter(); E.salle=null; E.jouerClasse(); } else E.sortir(); } /* (46) */
   };
+  E.actions=ACTIONS; /* (bancs : serveur-multi/tests/imprevus.cjs) toucher un bouton sans page */
   R.addEventListener('click',function(e){
     const t=e.target,b=t&&t.closest?t.closest('button'):null;
     e.stopPropagation();
@@ -115612,7 +115938,10 @@ MULTI.choix=null;
     if(!E.ouvert)return;
     /* (13/12, DEBUG MULTI 3) les RELÂCHEMENTS passent : avant, une touche tenue à l'ouverture d'ABANDONNER ? et lâchée dessous restait enfoncée pour le jeu
        (la caisse braquait seule, la nitro tenait) après CONTINUER */
-    if(t==='keyup')return;
+    /* (25/12/2026, équipe ordinateur) LE CHOIX SOLO / SURVIVANT AU CLAVIER : ENTRÉE sur l'accueil l'ouvre, puis ni ENTRÉE ni les flèches n'y faisaient rien ; il fallait tabuler, et le contour ne se voyait pas.
+       Au relâcher d'ENTRÉE, le choix se pose sur SOLO, cerclé : ENTRÉE encore = en course ; ← → passe d'un mode à l'autre. Au relâcher, pas à l'ouverture : une ENTRÉE tenue ne lance rien. `?sans=choixclav` = avant */
+    const clav=E.ouvert==='muChoix'&&!/[?&]sans=[^&]*choixclav/.test(location.search);
+    if(t==='keyup'){ if(clav&&e.key==='Enter'&&!R.contains(document.activeElement))el('muSolo').focus(); return; }
     e.stopImmediatePropagation();
     if(t!=='keydown')return;
     const id=e.target&&e.target.id;
@@ -115624,6 +115953,7 @@ MULTI.choix=null;
       else if(E.ouvert==='muRecherche')ACTIONS.muAnnuler(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon();
       else if(E.ouvert==='muPerdu')el('muPerduOk').click(); else if(E.ouvert==='muFin'&&!e.repeat&&Date.now()-(E.ouvT||0)>500)el('muMenu').click(); /* (2026-12-13) ÉCHAP = l'accueil depuis la fin, OK sur « connexion perdue » */
     }
+    else if(clav&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); el(e.key==='ArrowLeft'?'muSolo':'muSurv').focus(); }
     else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
     /* (2026-12-13, session JOUABILITÉ, l'ordinateur) ENTRÉE = la touche d'or de l'écran (JOUER, REJOUER, CONTINUER, OK) ; jamais ESPACE (c'est le NITRO : on le
        martèle encore quand la fin arrive), jamais une touche tenue, jamais dans la demi-seconde où l'écran s'ouvre. */
@@ -117370,6 +117700,7 @@ MULTI.GAINS={racine:null,el:null,lignes:[],fin:0,duree:0,etat:null};
 MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisceaux:[],t0:0,avant:0,raf:0,suite:null,minuteurs:[],nVu:0,nPasse:0,derErreur:'',vraies:0,
   place:0,ordre:[],heros:null,gDuree:0,gainsVus:0,T:{a:.8,b:2.1,h:4,large:6.9,gains:7.3,fin:13}};
 (function(){
+  const GESTE=document.documentElement.classList.contains('pcClavier')?'CLIQUE':'TOUCHE'; /* (25/12/2026) l'ordinateur n'a pas d'écran à toucher : « CLIQUE POUR CONTINUER » */
   const P=MULTI.PODIUM;
   const lisse=function(u){ return u<0?0:u>1?1:u*u*(3-2*u); };
   const borne=function(u){ return u<0?0:u>1?1:u; };
@@ -117738,7 +118069,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     if(LENT30&&P.t0&&P.avant&&now-P.avant<29)return;
     try{
       if(!P.t0){ if(now-P.attA<5000&&!pretes())return; /* (24/12/2026) la cérémonie part quand ses programmes sont prêts (5 s au plus : VU au banc, partie trop tôt, elle montait des marches sans voiture) : elle partait dans l'image qui les compilait, et sautait son début */
-        P.t0=now; P.ouvertA=now; P.attente=Math.round(now-P.attA); P.div.classList.remove('mpAttend'); P.passerEl.textContent='TOUCHE POUR PASSER'; dire('debut',{rang:P.place,n:P.nb}); /* (13/12, DEBUG MULTI 3) MA place : la fanfare de multi-sons.js sonne sur MON bloc */ }
+        P.t0=now; P.ouvertA=now; P.attente=Math.round(now-P.attA); P.div.classList.remove('mpAttend'); P.passerEl.textContent=GESTE+' POUR PASSER'; dire('debut',{rang:P.place,n:P.nb}); /* (13/12, DEBUG MULTI 3) MA place : la fanfare de multi-sons.js sonne sur MON bloc */ }
       const t=(now-P.t0)/1000,dt=Math.min(.05,(now-(P.avant||now))/1000),T=P.T,H=P.heros; P.avant=now; P.tDer=t;
       for(const b of P.ordre)sortie(b,t,b.tHaut,b.heros);
       P.secousse=Math.max(0,P.secousse-dt*2.4);
@@ -117777,7 +118108,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
         d.style.transform='translate('+Math.round((V.x+1)/2*W)+'px,'+Math.round((1-V.y)/2*Hh)+'px) translate(-50%,-100%)'; d.style.visibility=V.z<1?'':'hidden'; }
       /* TES GAINS */
       if(P.gDuree>0&&t>=T.gains){ const g=t-T.gains; MULTI.GAINS.pas(g,P.silence);
-        if(!P.gVus&&g>=MULTI.GAINS.fin){ P.gVus=true; P.passerEl.textContent='TOUCHE POUR CONTINUER'; } }
+        if(!P.gVus&&g>=MULTI.GAINS.fin){ P.gVus=true; P.passerEl.textContent=GESTE+' POUR CONTINUER'; } }
       P.silence=false;
       if(t>=Math.min(T.fin,P.finA||1e9))finir();
     }catch(e){ P.derErreur=String(e&&e.message||e); console.warn('MULTI.PODIUM',e); finir(); }
@@ -117809,7 +118140,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     if(!P.on)return; const now=performance.now(); if(now-P.ouvertA<350||now-(P.tapA||0)<280){ P.refus=Math.round(now-P.ouvertA)+'/'+Math.round(now-(P.tapA||0)); return; } P.tapA=now; P.nPasse++;
     const t=P.t0?(now-P.t0)/1000:0,T=P.T;
     if(P.gDuree>0&&t<T.gains){ P.t0=now-T.gains*1000; P.silence=true; P.titre.classList.add('on'); P.bandes.classList.add('on'); dire('saut',{gains:0}); return; }
-    if(P.gDuree>0&&!P.gVus&&MULTI.GAINS.encours(t-T.gains)){ MULTI.GAINS.toutDeSuite(); P.gVus=true; P.finA=t+2.6; P.passerEl.textContent='TOUCHE POUR CONTINUER'; dire('saut',{gains:1}); return; }
+    if(P.gDuree>0&&!P.gVus&&MULTI.GAINS.encours(t-T.gains)){ MULTI.GAINS.toutDeSuite(); P.gVus=true; P.finA=t+2.6; P.passerEl.textContent=GESTE+' POUR CONTINUER'; dire('saut',{gains:1}); return; }
     finir();
   };
   /* (24/12/2026) l'app mise de côté pendant la cérémonie : elle reprend où elle en était (l'heure filait : au retour, tout avait défilé et l'écran se fermait) */
