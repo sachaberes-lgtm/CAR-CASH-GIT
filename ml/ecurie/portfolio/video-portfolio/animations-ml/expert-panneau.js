@@ -49,6 +49,10 @@ function preparer(dir){
   /* le nom de la manoeuvre choisie : jamais au-dela de son choix ; un choix de moins de 0,4 s, illisible, ne s'ecrit pas */
   const seg=[];choix.forEach((c,i)=>{const d=seg[seg.length-1],n=c<0?null:NOMS[c];if(d&&d.n===n)d.b=i+1;else seg.push({n,a:i,b:i+1});});
   const noms=[];for(const s of seg){if(!s.n||s.b-s.a<8)continue;const d=noms[noms.length-1];if(d&&d.n===s.n&&s.a-d.b<4)d.b=s.b;else noms.push({n:s.n,a:s.a,b:s.b});}
+  /* une figure : son nom a cote de la voiture, de l'ordre du pilote jusqu'a ce que le jeu la dise finie */
+  const figs=[];Q.forEach((d,i)=>{const e=d.v.vol&&d.v.vol.figure&&d.v.vol.figure.enCours>0,g=d.o.geste==='figure',z=figs[figs.length-1];
+    if(g&&!(z&&z.b>=i)){const ev=J.evenements.find(x=>x[1]==='fig'&&x[0]*60>=d.v.image&&x[0]*60<d.v.image+60);if(ev)figs.push({n:String(ev[2]).toUpperCase(),a:i,b:i+8});}
+    else if(e&&z&&i-z.b<=2)z.b=i+1;});
   /* la camera : derriere la voiture, dans son sens de marche, son toit en haut ; lissee sur 0,5 s, jamais a travers un portail */
   const cam=[],G=[];let a=0;for(let i=1;i<=Q.length;i++)if(i===Q.length||Q[i].piste!==Q[i-1].piste){G.push([a,i]);a=i;}
   for(const [a,b] of G){const S=Q.slice(a,b),L=k=>S.map(d=>{const c=d.c,n=Math.hypot(c[6],c[7],c[8])||1;return k<3?c[3+k]:c[3+k]/n;}),A=[0,1,2,3,4,5].map(k=>adoucir(L(k),6));
@@ -61,7 +65,7 @@ function preparer(dir){
   const fs9=path.join(dir,'sons.json');let kmh=null;
   if(fs.existsSync(fs9)){const I=JSON.parse(fs.readFileSync(fs9,'utf8')).voitures[0].images;let d=0;kmh=[];for(let i=0;i<I.length;i+=12){if(+I[i][3]>=0)d=Math.round(+I[i][3]);kmh.push(d);}}
   const palier=f=>{let n=null;for(const x of J.paliers){if(x[0]>f)break;n=x[1];}return n;};
-  return {base,i0,kmh,palier,Q,cam,choix,noms,T,A,dit:J.dit,pistes:J.pistes.map(p=>new Piste(p)),N:N.map(L=>adoucir(L,2)),C:C.map(L=>adoucir(L,1.6)),V:adoucir(vol,3)};}
+  return {base,i0,kmh,palier,Q,cam,choix,noms,figs,T,A,dit:J.dit,pistes:J.pistes.map(p=>new Piste(p)),N:N.map(L=>adoucir(L,2)),C:C.map(L=>adoucir(L,1.6)),V:adoucir(vol,3)};}
 
 const RECUL=+(process.env.RECUL||150),HAUT=+(process.env.HAUT||120),DEVANT=+(process.env.DEVANT||420),FOC=+(process.env.FOC||620),CYS=+(process.env.CYS||300);
 function scene(dir){
@@ -110,6 +114,7 @@ function scene(dir){
     if(env>.02)for(let k=0;k<NM;k++){const x=CX+(k-(NM-1)/2)*34,h=6+58*n[k];rect(T,x-9,BAS+4-h,18,h,mc(mc(FOND,GRIS,.55),OR,c[k]),env*(.5+.5*Math.max(c[k],n[k])));}
     texte(T,"CE QU'IL IMAGINE",CX,40,3,TXT,.92,.5);
     for(const z of P.noms){const g=lisse(z.a,z.a+2,q)*(1-lisse(z.b-2,z.b,q));if(g>.01)texte(T,z.n,CX,BAS+30,3,mc(TXT,OR,.55),.96*g,.5);}
+    for(const z of P.figs){const g=lisse(z.a,z.a+2,q)*(1-lisse(z.b-1,z.b+2,q));if(g>.01)texte(T,z.n,CX+44,CYS+302,3,TXT,.96*g,0);}
     /* ----- les touches : le dessin s'enfonce avec la vraie touche ----- */
     LT.forEach((k,j)=>{const [x,y,w,h]=TOU[k],e=5*a[j],l=a[j];rect(T,x,y+7,w,h,mc(FOND,GRIS,.16),1);rect(T,x,y+e,w,h,mc(mc(FOND,GRIS,.10),OR,.50*l),1);cadre(T,x,y+e,w,h,1.5,mc(GRIS,OR,l),.75+.25*l);
       if(k==='N')texte(T,'ESPACE',x+w/2,y+e+h/2-13,4,mc(mc(GRIS,TXT,.35),FOND,lisse(.28,.45,l)),1,.5);else T.dessin(FL[k].map(z=>[x+w/2+z[0],y+e+h/2+z[1],x+w/2+z[2],y+e+h/2+z[3]]),2.6,mc(GRIS,TXT,.45+.55*l),1);});
