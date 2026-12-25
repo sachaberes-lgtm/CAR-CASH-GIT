@@ -1,8 +1,66 @@
-# LA SESSION FINALE DE L'ORDINATEUR — 25/12/2026, v1812
+# LA SESSION FINALE DE L'ORDINATEUR — 25/12/2026, v1812 puis v1813
 
 Demande de Sacha : le site magnifique, chaque ordinateur détecté tout seul, un chargement fluide, aucun lag, et les montagnes chinoises (Jade) qui ne clignotent plus.
 **v1812 publiée le 25/12/2026 à 7 h 17**, avec l'accord de Sacha (branche `finale-ordinateur`, `ca7a163b3`).
 
+**v1813 prête, PAS publiée** : elle attend l'accord de Sacha. Tout ce qui suit la concerne d'abord ; la v1812 est décrite plus bas.
+
+## v1813 : ce qui s'ajoute à la version en ligne
+| Sujet | Version en ligne (1812) | Nouvelle (1813) |
+|---|---|---|
+| Jade au réglage maximum, clignotement à 1 800 m et 3 000 m, quatre heures du jour | 1,1 à 2 ‰ de l'image | **0,4 à 0,7 ‰** |
+| Cause trouvée à Jade | deux forêts dessinées l'une sur l'autre (celle du Mac et celle de l'ordinateur) | une seule |
+| Appui sur JOUER, pire image figée avant le nuage blanc | 349 ms (Intel), 198 ms (AMD) | **125 ms**, **80 ms** |
+| Ville sous la pluie | reflets des néons coupés net | ils finissent en douceur |
+| Mars | une grande tache lisse | relief, cratères, canyon (peinte au menu en 13 s environ ; une course lancée avant garde l'ancienne) |
+| Saturne, bords des planètes, rochers de l'espace | lisses, à facettes, noirs | sillons, bords ronds, éclairés |
+| Grottes | découpes noires au bout des tunnels | parties |
+| Nuages au départ | une trame de points pendant 2,4 s | un fondu |
+| Voitures | ombre qui grésille, feux de LA VETTE et du DRAGON D'OR mangés de noir, traînées floues | ombre stable, feux pleins, traînées nettes |
+| Écrans | un filet noir au bord, titres et noms rognés en boutique, pas de flèches au clavier | corrigés ; flèches, Entrée et Échap dans les menus |
+| Pannes | 3D refusée, sauvegarde refusée, fichier manquant : écran muet | un message clair |
+| Adaptation au PC | 5 s d'images irrégulières quand c'est un peu trop lourd ; un onglet caché était puni | corrigé en 1,1 à 1,4 s ; l'absence n'est plus punie (simulé) |
+
+### Contrôles de l'ensemble réuni
+- Vitesse, mêmes cartes jouées sur les deux versions, réglage automatique, puce Intel P530 : égalité. Ville 20 et 24 ms par image, canyon 25 et 22, crypto 39 et 28, nuages 20 et 20 (valeur du milieu de trois courses chacun ; une course isolée, PC chargé, avait donné 30 et 45 ; au canyon, l'heure du jour tirée au sort n'était pas la même).
+- Ombre, traînées et nouvel anti-clignotement ensemble, réglage maximum, ville : 36,9 ms sans, 36,8 ms avec (20 paires alternées).
+- Les 49 voitures ont roulé une demi-seconde chacune, nitro comprise, sur les deux versions, sans panne.
+- Téléphone, cinq cartes en course contre la v1812 : une seule ligne de calcul change dans les programmes communs (la lueur des feux, même formule écrite sans puissance). En ville, une première comparaison montrait 8 programmes de plus ; rejouée sous la pluie des deux côtés, il n'en reste aucun (l'orage tiré au sort n'était pas le même).
+- Seize courses jouées sur l'ensemble réuni (huit cartes et heures en réglage automatique, huit au maximum) : aucune erreur de page ni de la carte graphique. Les huit dernières sur le code final.
+- `vercel-build.sh` : code 0 sur `d28afe7e1` (la première fabrication avait échoué : un commentaire nommait « LA VETTE », que la fabrication de l'app compte ; corrigé).
+
+### Première visite complète, le vrai site contre la fabrication 1813
+Même banc, l'une après l'autre, 2560×1350, puce Intel. Le vrai site passe par Internet, la 1813 est servie par ce PC : les durées de chargement ne se comparent donc pas exactement.
+
+| | En ligne (1812) | Nouvelle (1813) |
+|---|---|---|
+| Jeu prêt | 16,9 s | 16,7 s |
+| Menu jouable (film compris) | 29,5 s | 28,4 s |
+| De JOUER à la course | 2,4 s | 2,3 s |
+| Pire blocage du départ, derrière le nuage blanc | 417 ms | 341 ms |
+| Pire image du film | 93 ms | 69 ms |
+| Course | 52 images/s | 48 images/s |
+| Erreurs, fichiers manquants | 0 | 0 |
+
+La course n'est pas la même des deux côtés (route tirée au sort) : 52 contre 48 n'est pas un écart mesuré ; les courses à route égale plus haut disent l'égalité.
+
+### Ce qui n'est pas vérifié
+- Un vrai joueur sur un vrai écran, le son, un vrai iPhone, un Mac, un écran 144 ou 240 Hz.
+- Firefox et Safari : code relu et pannes imitées, jamais ouverts.
+- Presque toutes les durées viennent de la puce Intel P530, pas de la FirePro.
+
+### Ce qui reste
+- Avant le film, pendant que la page charge, le jeu bloque encore le navigateur jusqu'à 2 s d'affilée (lecture du code puis construction du monde).
+- Première ouverture de la boutique : le jeu se fige environ 1,5 s ; trois arrêts de 0,2 s dans le menu, 3 à 5 s après l'ouverture.
+- Un arrêt isolé de 0,7 à 2,7 s vu au canyon sur la puce Intel, cause inconnue.
+- Perte définitive de la 3D en pleine partie : environ 5 s d'écran blanc avant le message.
+- Le Mac continue sur `session-12h` (14 commits après la v1812), PAS compris ici. Réunion essayée à blanc : quatre fichiers à reprendre à la main (`fruits-auras.js`, `nuages-v8.js`, `portails.js`, `atchoum-feu.js`), les mêmes protections contre les pixels noirs des deux côtés.
+
+### Questions de goût pour Sacha
+- Canyon la nuit : liserés vifs (aujourd'hui) ou adoucis (`?cynuitdouce=1`), photos dans `photos-canyon/nuit-liseres-*.jpg`.
+- PC à puce Intel : 30 images/s nettes et régulières (aujourd'hui), ou 43 à 50 moins régulières et plus floues.
+
+# LA v1812 (EN LIGNE)
 ## Ce qui change pour un joueur sur ordinateur
 
 | Sujet | Avant | Maintenant |
@@ -16,7 +74,7 @@ Demande de Sacha : le site magnifique, chaque ordinateur détecté tout seul, un
 | Vieux PC (FirePro W4100), 1re course sur Jade | 31 secondes injouables sur 31 | 1 sur 31 (carte graphique libre) ; quand d'autres programmes en prennent la moitié : 26 sur 26, puis 9 sur 26 |
 | Le même sur un écran 4K, nuages | 16 images/s pendant 10 s | 49 dès le départ |
 | PC rapide | le maximum | le maximum, identique au pixel près |
-| Canyon, coût pour la carte graphique | 44,9 ms par image | 31,1 ms, même image |
+| Canyon, coût sur la puce Intel P530 | 44,9 ms par image | 31,1 ms, même image |
 | Canyon, roche | parois grises, murs orange unis | roche partout ; part de roche grise de 11-34 % à 2-4 % |
 | Nuages | un éclair noir 1,3 fois par seconde, clignotement 1,09 ‰ | aucun éclair noir sur 574 images, 0,05 ‰ |
 | Coucher de soleil, orage | un bord vertical coloré ; des encoches à chaque coude des éclairs | disparus (`?sans=ciarc`, `?sans=eclcoude`) |
