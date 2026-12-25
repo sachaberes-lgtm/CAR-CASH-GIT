@@ -18,12 +18,14 @@ var __scene=[];var scene={add:function(o){__scene.push(o);},remove:function(){}}
 var camera=new THREE.PerspectiveCamera(60,2,1,9000),renderer={properties:{get:function(){return {};}},compile:function(){},domElement:{height:780},info:{render:{}}};
 var skyU={uVid:{value:1},uNeb:{value:1},uTime:{value:0}},I18N={},driveDir=1,s=0,started=false,gameOver=false,paused=false;
 var pts=[],T=[],Nn=[],NP=0,L=0,MODS=[];
-function planeteCap(){return 0;}function soleilPose(){}function nuagesTerre(){}
+function planeteCap(){return 0;} /* remplacé plus bas par le vrai quand le cadrage existe */function soleilPose(){}function nuagesTerre(){}
 `,ctx);
   /* frameAt et F : la vraie fonction (ligne-parfaite.js) */
   {const t=lire('code/gameplay/ligne-parfaite.js'),a=t.indexOf('function frameAt('),b=t.indexOf('const padGeo');vm.runInContext(t.slice(a,b),ctx,{filename:'frameAt'});}
   /* les morceaux du décor dans UNE fonction (comme l'IIFE du jeu : leurs const ne se voient que là), orbiteBuild compris ; ce qui manque au chargement devient un bouchon global */
   let src='';for(const f of ['code/maps/orbite-1.js','code/maps/orbite-roches.js','code/maps/orbite-geants.js','code/maps/orbite-voyages-decor.js'])src+=lire(f)+'\n';
+  /* (25/12/2026) L'ORBITE CADRÉE : le vrai planeteCap (orbite-soleil.js) et le cadrage, avec la taille de la planète et le format d'écran (opt.aspect, téléphone debout par défaut) */
+  if(fs.existsSync(path.join(RACINE,'code/maps/orbite-cadrage.js'))){const t=lire('code/maps/orbite-soleil.js'),a=t.indexOf('function planeteCap(');src+='const PLANET_R=1560,PLANET_D=3400;camera.aspect='+(opt.aspect||.462)+';'+t.slice(a,t.indexOf('function planeteSoleil('))+lire('code/maps/orbite-cadrage.js')+'\n';}
   {const t=lire('code/maps/orbite-2.js'),a=t.indexOf('function orbiteBuild(');let i=t.indexOf('{',a),p=0;for(;i<t.length;i++){if(t[i]==='{')p++;else if(t[i]==='}'){p--;if(!p)break;}}src+=t.slice(t.indexOf('function satPassage('),a)+t.slice(a,i+1)+'\n';}
   src='__D=(function(){'+src+'return {orbiteBuild:orbiteBuild,get SATS(){return SATS;},get ROCHES(){return ROCHES;},get GEANTS(){return GEANTS;},get GT_LUNES(){return GT_LUNES;},get GT_VOLS(){return GT_VOLS;},get VOY_D(){return VOY_D;},get ORB(){return ORB;},'
     +'get sansGeants(){return typeof ESP_SANS_GEANTS!=="undefined"?ESP_SANS_GEANTS:null;}};})();';
@@ -38,7 +40,7 @@ function __mods(ctrl,vC9){const curve=courbeCR(ctrl);curve.arcLengthDivisions=Ma
     if(Array.isArray(planete))return planete.map(function(pl){return pose(graine,r,d,pl);});return pose(graine,r,d,planete);}
   function pose(graine,r,d,planete){
     ctx.pts=d.pts;ctx.T=d.T;ctx.Nn=d.Nn;ctx.NP=d.NP;ctx.L=d.L;ctx.MODS=ctx.__mods(r.ctrl,d.vC9);
-    const P=PLANETES[planete||'terre'];ctx.LVL.cur={id:'espace',espace:1,carte:'espace',sansFin:1,astre:{typ:P.typ,peuple:P.peuple,atmo:P.atmo}};ctx.PARK={on:false};
+    const P=PLANETES[planete||'terre'];ctx.LVL.cur={id:'espace',espace:1,carte:'espace',sansFin:1,planete:P.typ===2?.42:1.35,astre:{typ:P.typ,peuple:P.peuple,atmo:P.atmo,site:P.typ===2?.13:undefined}};ctx.PARK={on:false};
     const t0=process.hrtime.bigint();let err=null;try{ctx.__D.orbiteBuild(graine);}catch(e){err=String(e&&e.stack||e).slice(0,500);}const ms=Number(process.hrtime.bigint()-t0)/1e6;
     const o=vm.runInContext(`(function(){const SATS=__D.SATS,ROCHES=__D.ROCHES,GEANTS=__D.GEANTS,GT_LUNES=__D.GT_LUNES,GT_VOLS=__D.GT_VOLS,VOY_D=__D.VOY_D,ORB=__D.ORB;
       const ob=[],M4=new THREE.Matrix4(),P=new THREE.Vector3(),Q=new THREE.Quaternion(),S=new THREE.Vector3();
@@ -60,6 +62,7 @@ function __mods(ctrl,vC9){const curve=courbeCR(ctrl);curve.arcLengthDivisions=Ma
       for(const q of P9){const e=dist(q[0],q[1],q[2],false)-28-b.ext,eh=dist(q[0],q[1],q[2],true)-28-b.ext;if(e<dMin){dMin=e;dQui=b.k;}if(eh<dMinH)dMinH=eh;if(e<60){n60++;break;}}}
     o.dMin=o.objets.length?Math.round(dMin*10)/10:null;o.dMinH=o.objets.length?Math.round(dMinH*10)/10:null;o.dQui=dQui;o.sous60=n60;o.L=Math.round(d.L);o.ms=Math.round(ms*10)/10;o.err=err;o.nObjets=o.objets.length;
     o.amas=vm.runInContext("__D.ORB.amas?JSON.parse(JSON.stringify(__D.ORB.amas)):null",ctx);
+    o.cadre=ctx.window.dbgCadre?ctx.window.dbgCadre():null;
     if(!opt.objets)delete o.objets;return o;}
   return {ctx,M,decor,manque,scene:()=>ctx.__scene};}
 module.exports={creer,PLANETES};

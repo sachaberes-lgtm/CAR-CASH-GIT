@@ -178,6 +178,7 @@ maps/orbite-2.js                     # orbite : le soleil hors cadre, la pose de
 maps/orbite-embellie.js              # orbite embellie : le fond du vide, la Terre de l'orbite basse (nuit, villes, nuages, fil d'air) — façon Gravity
 maps/orbite-saturne.js               # orbite : Saturne (toile, anneaux en un appel de rendu, axe fixe) et la rotation des planètes
 maps/orbite-soleil.js                # orbite : la planète (cap, soleil du globe), le soleil des trois moments (plein jour, lever, face nuit), l'éclipse
+maps/orbite-cadrage.js               # orbite : LE CADRAGE (25/12/2026) — le cap de la planète choisi pour la caméra de la route, les amas posés dans le regard (grande pièce maîtresse) ; ?sans=orbcadre
 maps/orbite-geants.js                # orbite : LES GÉANTS au centre des virages (lune glacée, épave et son hangar, comète, plan des anneaux, poussière de Mars), la planète qui grossit, la lueur de la rentrée
 maps/orbite-voyages-decor.js         # orbite : LES VOYAGES, le décor des géants ajusté à la route bâtie (la jante, la roche percée, la petite lune, la nébuleuse), le saut refusé, dbgVoyage
 rendu/trainees-1.js                  # traînées pop : la planche

@@ -18,7 +18,7 @@ function planeteCap(){ /* (orbiteBuild) le cap de la planète pour TOUT le nivea
   for(let i=0;i<n;i++){x+=T[i].x;z+=T[i].z;}
   if(x*x+z*z<n*n*.04){x=NP>0?T[0].x:0;z=NP>0?T[0].z:0;} /* un départ en épingle : le cap du tout premier mètre */
   if(x*x+z*z<1e-8){x=0;z=-1;}
-  return Math.atan2(x,z)+.5;}
+  return ORB_CADRE?planeteCadre(Math.atan2(x,z)+.5):Math.atan2(x,z)+.5;} /* (25/12/2026) le cap où la caméra de CETTE route la voit le plus (orbite-cadrage.js) */
 function planeteSoleil(){ /* (orbBeau) le soleil du globe : le soleil qu'on voit (ORB.sun), ramené vers l'œil de `kSol` (le plein jour : le disque ne passe pas en nuit ; 0 aux autres moments : le vrai) */
   const d=ORB.terre,a=LVL.cur&&LVL.cur.astre,k=a&&a.kSol!=null?a.kSol:OBEAU.kSol;
   if(ORB.sunOk){OBEAU.sunP.copy(ORB.sun).addScaledVector(d,-k).normalize();OBEAU.sunOk=true;return;}
@@ -41,7 +41,7 @@ const SOLEIL=(function(){
   const me=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);me.frustumCulled=false;me.visible=false;me.renderOrder=-6; /* après les astres (−9 … −7), avant tout le reste */
   scene.add(me);return me;})();
 function soleilPose(){ /* (orbiteBuild) la direction du soleil pour TOUT le niveau ; la clé s'y cale d'un coup (pas de balayage d'ombres à l'arrivée) */
-  const c=LVL.cur,a9=c&&c.astre,so=(a9&&a9.sol)||{da:.63,y:.31},az=planeteCap();let y=so.y;
+  const c=LVL.cur,a9=c&&c.astre,so=(a9&&a9.sol)||{da:.63,y:.31},az=LVL.az;let y=so.y;
   if(y==null){ /* au ras du LIMBE : la hauteur du bord de la Terre à cet azimut (dichotomie sur le cercle apparent), puis dy au-dessus (négatif : derrière elle) */
     const sy=a9&&a9.site!=null?a9.site:-.70,ec=Math.asin(Math.max(-.99,Math.min(.99,sy))),rho=orbRho((c&&c.planete)||1.35),cr=Math.cos(rho),cd=Math.cos(so.da||0);
     let lo=ec,hi=Math.min(1.5,ec+rho);for(let k=0;k<32;k++){const m=(lo+hi)/2;if(Math.sin(m)*Math.sin(ec)+Math.cos(m)*Math.cos(ec)*cd>cr)lo=m;else hi=m;}
