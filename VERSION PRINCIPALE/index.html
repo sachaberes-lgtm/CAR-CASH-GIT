@@ -40969,7 +40969,11 @@ const JADE_COL_FS=['uniform vec3 uSunDir,uSunC,uSky,uGnd,uMist;uniform float uMe
    profondeur — un bord posé devant une montagne laisse donc voir la montagne. La couverture vient de la taille du pixel sur la planche (uPl) : près, un bord d'un pixel ; loin, l'alpha
    moyen du mip. La planche est prémultipliée (plus de liseré noir), deux fois plus fine, avec de vraies petites feuilles. Les arbres s'éteignent en fondu avant leur limite (JADE_LOD.pin)
    au lieu de disparaître par quartiers. Un appel de dessin de plus pour les arbres, un pour les cristaux. `?feuil=0` : avant · `?feuil=1` : l'essayer sur téléphone (ALLEGE garde l'ancien). */
-const JADE_FEUIL=(function(){const u=location.search,m=/[?&]feuil=([012])\b/.exec(u);return m?+m[1]:/[?&]sans=([^&]*,)?jadefeuil(,|&|$)/.test(u)?0:ALLEGE?0:1;})(),JADE_FEUIL_S=JADE_FEUIL&&!ALLEGE?2:1,JADE_FEUIL_T={ms:0};
+/* (25/12/2026, Jade au réglage MAXIMUM : « très mal définies, elles clignotent ») UNE SEULE FORÊT. Deux feuillages refaits le même jour (celui-ci au Mac, jade-foret.js sur l'ordinateur) se sont
+   retrouvés allumés ENSEMBLE au réglage maximum : la passe du BORD d'ici lisait la planche de l'autre avec son vieux découpage (4 × 2 cases au lieu de 4 × 3). De gros paquets vert fluo et des
+   cristaux posés à la place des lianes, par-dessus tout, sans profondeur : le lissage temporel les déplaçait comme le ciel et ils clignotaient. Un PC allégé ne la dessinait pas.
+   Quand la forêt de l'ordinateur est là, elle est seule. `?sans=jadeseule` = l'avant. */
+const JADE_FEUIL=(function(){const u=location.search,m=/[?&]feuil=([012])\b/.exec(u);if(FORET.on&&!/[?&]sans=([^&]*,)?jadeseule(,|&|$)/.test(u))return 0;return m?+m[1]:/[?&]sans=([^&]*,)?jadefeuil(,|&|$)/.test(u)?0:ALLEGE?0:1;})(),JADE_FEUIL_S=JADE_FEUIL&&!ALLEGE?2:1,JADE_FEUIL_T={ms:0};
 function jadeArbresTex(){const t9f=performance.now(),W=256,cv=document.createElement('canvas');cv.width=W*4*JADE_FEUIL_S;cv.height=W*2*JADE_FEUIL_S;const c=cv.getContext('2d'),rg=mulberry32(0xA7B3),rf=mulberry32(0xFE11);c.scale(JADE_FEUIL_S,JADE_FEUIL_S);
   let sorte=0; /* 0 aiguilles · 1 feuilles · 2 lianes */
   const touche=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();
