@@ -553,7 +553,7 @@ const LPI={s:-1,E:null,n1:0}; /* l'ensemble gardé tant que les réglages du hal
 function lierPassesInutiles(){
   if(!PROG_DOUBLE)return null;const b=bloomPass;
   if(!b||!b.fuse||b.renderToScreen||b.plie===false||b.nMips!==5||!b._p0||!b._cMat)return null;
-  const sg=(b._nM|0)+8*(b.plie2d===false?1:0)+16*(b._pv?1:0)+32*(PRF.on?PRF.nMax:0);if(sg===LPI.s)return LPI.E;
+  const un=b._un&&!b._un.fini?b._un:null,sg=(b._nM|0)+8*(b.plie2d===false?1:0)+16*(b._pv?1:0)+32*(PRF.on?PRF.nMax:0)+(un?4096*(1+un.A.size):0);if(sg===LPI.s)return LPI.E;
   if(!LPI.n1)LPI.n1=ALLEGE&&!/[?&]post=ancien\b/.test(location.search)?4:5; /* N1 : 4 étages au plus sous ALLEGE (bloomNM) */
   const E=new Set(),S=b.separableBlurMaterials||[],V=b._pv||null;
   E.add(b.materialHighPassFilter);E.add(b.compositeMaterial);E.add(b.materialCopy);E.add(b.basic);
@@ -561,6 +561,7 @@ function lierPassesInutiles(){
   if(b.plie2d===false&&b._p2)for(const m of b._p2)if(m)E.add(m);
   if(PRF.on){let n=Math.max(b._nM||5,LPI.n1);for(let k=2;k<=PRF.nMax;k++)n=Math.max(n,PRF.T.n[k].mips||5); /* le plus d'étages que la classe peut demander : N1, la table des N2+, et ce qui tourne maintenant */
     for(let i=Math.max(1,n);i<5;i++){E.add(S[i]);if(V)E.add(V[i]);}}
+  if(un){un.L=[b._p0].concat(S,V||[],[b._cMat]).filter(function(m){return m&&!E.has(m);});for(const m of un.L)if(!un.A.has(m))E.add(m);} /* (26/12/2026, LE HALO EN UN SEUL PROGRAMME, rendu/triptyque-bloom.js) les programmes rapides pas encore en place : ni préparés au rang 0, ni attendus */
   E.delete(undefined);E.delete(null);LPI.s=sg;LPI.E=E;return E;}
 function lierPasses(){ /* les matières des passes de l'image (bloom, ACES…), chacune sur un carré : leurs programmes lancés avec la scène */
   try{if(bloomPass&&bloomPass._plieMat)bloomPass._plieMat();}catch(e){}
@@ -595,6 +596,7 @@ function lierScene(sc){ /* (renderer.render d'une SCÈNE, HORS COURSE) un objet 
 function lierPassesPretes(){ /* (avant composer.render, HORS COURSE) les passes de l'image (bloom, ACES…) : une matière neuve est lancée en doux ; tant qu'une passe se lie, l'image n'est pas redessinée (l'écran garde la précédente, le fil reste libre) */
   if(!LIER.X||LIER.dem!==2||!POST_ON||!composer)return true;
   try{if(bloomPass&&bloomPass._plieMat)bloomPass._plieMat();}catch(e){}
+  if(bloomPass&&bloomPass._un)try{bloomPass._un.relais();}catch(e){} /* (26/12/2026) les programmes rapides du halo : liés au repos, mis en place un par un, hors course */
   const ex=lierPassesInutiles(),M=[],prend=function(m){if(m&&m.isMaterial&&M.indexOf(m)<0&&!(ex&&ex.has(m)))M.push(m);};
   for(const p of composer.passes||[])for(const k in p){const x=p[k];if(Array.isArray(x))x.forEach(prend);else prend(x);if(x&&x.material)prend(x.material);}
   let neuf=false;for(const m of M)if(!renderer.properties.get(m).currentProgram){neuf=true;break;}

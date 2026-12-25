@@ -447,14 +447,15 @@ if(CAN_POST){ try{
       if(!pl){this.highPassUniforms.tDiffuse.value=rb.texture;this.highPassUniforms.luminosityThreshold.value=this.threshold;
         this.fsQuad.material=this.materialHighPassFilter;rd.setRenderTarget(this.renderTargetBright);rd.clear();this.fsQuad.render(rd);}
       let inp=pl?rb:this.renderTargetBright;
+      const un=pl&&this._un&&!this._un.fini&&this.plie2d===false&&this._pv?this._un:null; /* (26/12/2026) LE HALO EN UN SEUL PROGRAMME : une passe dont le programme rapide n'est pas encore en place */
       let nM=Math.min(this.nMips,this._nM||this.nMips);if(IMG_DYN.vdaMips>0)nM=Math.max(1,nM-IMG_DYN.vdaMips); /* (2026-11-18, LA VOITURE D'ABORD) un étage de halo de moins, sans rien réallouer */if(IMG_DYN.mchMips>0)nM=Math.min(nM,IMG_DYN.mchMips); /* (2026-11-18, LE MENU AU CHAUD, nettete-qualite.js) la vitrine au chaud : 2 étages au plus */ // (2026-10-14, passe perf mobile) les étages de flou de ce palier — voir postBloomMips
       for(let i=0;i<nM;i++){const m=this.separableBlurMaterials[i],hz=this.renderTargetsHorizontal[i],vt=this.renderTargetsVertical[i];
         if(pl&&i>=3&&this.plie2d!==false){const q=this._p2[i];q.uniforms.colorTexture.value=inp.texture;q.uniforms.texSize.value=m.uniforms.texSize.value; // mips 3-4 : le flou 2D en UNE passe
           this.fsQuad.material=q;rd.setRenderTarget(vt);rd.clear();this.fsQuad.render(rd);inp=vt;continue;}
-        const mh=(pl&&i===0)?this._p0:m;if(mh!==m){mh.uniforms.texSize.value=m.uniforms.texSize.value;mh.uniforms.thr.value=this.threshold;mh.uniforms.sw.value=this.highPassUniforms.smoothWidth.value;}
-        this.fsQuad.material=mh;mh.uniforms.colorTexture.value=inp.texture;mh.uniforms.direction.value=THREE.UnrealBloomPass.BlurDirectionX;rd.setRenderTarget(hz);rd.clear();this.fsQuad.render(rd);
+        const mh=(pl&&i===0)?this._p0:m;if(un&&!un.A.has(mh)){const z9=m.uniforms.texSize.value;this.fsQuad.material=un.flou(i?i:'p0',inp.texture,1/z9.x,i?0:1/z9.y,i?-1:this.threshold,this.highPassUniforms.smoothWidth.value);rd.setRenderTarget(hz);rd.clear();this.fsQuad.render(rd);}else{if(mh!==m){mh.uniforms.texSize.value=m.uniforms.texSize.value;mh.uniforms.thr.value=this.threshold;mh.uniforms.sw.value=this.highPassUniforms.smoothWidth.value;}
+        this.fsQuad.material=mh;mh.uniforms.colorTexture.value=inp.texture;mh.uniforms.direction.value=THREE.UnrealBloomPass.BlurDirectionX;rd.setRenderTarget(hz);rd.clear();this.fsQuad.render(rd);}
         const mv=(pl&&this._pv)?this._pv[i]:m; // (tour 2, post) la passe VERTICALE lit pile ses texels : texelFetch (voir bloomPlieMat)
-        this.fsQuad.material=mv;mv.uniforms.colorTexture.value=hz.texture;m.uniforms.direction.value=THREE.UnrealBloomPass.BlurDirectionY;rd.setRenderTarget(vt);rd.clear();this.fsQuad.render(rd);
+        if(un&&!un.A.has(mv))this.fsQuad.material=un.flou(i,hz.texture,0,1/hz.height,-1,0);else{this.fsQuad.material=mv;mv.uniforms.colorTexture.value=hz.texture;}m.uniforms.direction.value=THREE.UnrealBloomPass.BlurDirectionY;rd.setRenderTarget(vt);rd.clear();this.fsQuad.render(rd);
         inp=vt;}
       if(this._cMat&&this.nMips===5){ // LE HALO COMPOSÉ (voir sa création) : poids `strength·mix(f,1.2−f,radius)` = lerpBloomFactor, facteurs 1/.8/.6/.4/.2
         const cu=this._cMat.uniforms,s=this.strength,r=this.radius,w0=s*(1-.8*r),w1=s*(.8-.4*r),w2=s*.6,w3=s*(.4+.4*r),w4=s*(.2+.8*r);
@@ -474,7 +475,7 @@ if(CAN_POST){ try{
             cu.w.value.set(o9[0],o9[1],o9[2],o9[3]);cu.w5.value=o9[4];cu.a.value=this._a=Math.min(1,Math.max(0,w0+w1+w2+w3+w4));}
           else{cu.w.value.set(w0,w1,w2,w3);cu.w5.value=w4;cu.a.value=this._a=Math.min(1,Math.max(0,w0+w1+w2+w3+w4));}}
         else{cu.w.value.set(w0,w1,w2,w3);cu.w5.value=w4;cu.a.value=this._a=Math.min(1,Math.max(0,w0+w1+w2+w3+w4));}
-        this.fsQuad.material=this._cMat;rd.setRenderTarget(this._cRT);rd.clear();this.fsQuad.render(rd);}
+        this.fsQuad.material=un&&!un.A.has(this._cMat)?un.somme(cu):this._cMat;rd.setRenderTarget(this._cRT);rd.clear();this.fsQuad.render(rd);}
       else this._a=0;
       if(mask)rd.state.buffers.stencil.setTest(true);
       rd.setClearColor(this._oldClearColor,this.oldClearAlpha);rd.autoClear=oa;};
@@ -507,11 +508,41 @@ if(CAN_POST){ try{
        if(!q){let c='';for(let i=-R;i<=R;i++){const y=i&1?'-.25':'.25';c+='s+=(hp(vUv+inv*vec2('+F(i+.25)+','+y+'))+hp(vUv+inv*vec2('+F(i-.25)+',-('+y+'))))*'+F(w[Math.abs(i)]*.5)+';';}
          p._p0.fragmentShader='varying vec2 vUv;uniform sampler2D colorTexture;uniform vec2 texSize,direction;uniform float thr,sw;vec3 hp(vec2 u){vec3 t='+LD+'u'+LF+'.rgb;return clamp(t*smoothstep(thr-.05,thr+.06+sw,dot(t,vec3(.299,.587,.114))),0.,1.);}'+
            'void main(){vec2 inv=1./texSize;vec3 s=vec3(0.);'+c+'gl_FragColor=vec4(s,1.);}';}
-       const Z=PA(s);let h='vec3 s='+LD+'vUv'+LF+'.rgb*'+F(Z[0][1])+';';for(let j=1;j<Z.length;j++)h+='s+=('+LD+'vUv+o*'+F(Z[j][0])+LF+'.rgb+'+LD+'vUv-o*'+F(Z[j][0])+LF+'.rgb)*'+F(Z[j][1])+';';
+       const Z=PA(s);(p._poids||(p._poids=[]))[q]={Z:Z,R:R,w:w};let h='vec3 s='+LD+'vUv'+LF+'.rgb*'+F(Z[0][1])+';';for(let j=1;j<Z.length;j++)h+='s+=('+LD+'vUv+o*'+F(Z[j][0])+LF+'.rgb+'+LD+'vUv-o*'+F(Z[j][0])+LF+'.rgb)*'+F(Z[j][1])+';';
        p.separableBlurMaterials[q].fragmentShader='varying vec2 vUv;uniform sampler2D colorTexture;uniform vec2 texSize,direction;void main(){vec2 o=direction/texSize;'+h+'gl_FragColor=vec4(s,1.);}';
        if(p._pv){let v='vec3 s=textureLod(colorTexture,vUv,0.).rgb*'+F(Z[0][1])+';';
          for(let j=1;j<Z.length;j++)v+='s+=(textureLod(colorTexture,vUv+vec2(0.,o*'+F(Z[j][0])+'),0.).rgb+textureLod(colorTexture,vUv-vec2(0.,o*'+F(Z[j][0])+'),0.).rgb)*'+F(Z[j][1])+';';
          p._pv[q].fragmentShader='varying vec2 vUv;uniform sampler2D colorTexture;void main(){float o=1./float(textureSize(colorTexture,0).y);'+v+'gl_FragColor=vec4(s,1.);}';}});}
+   /* ===== LE HALO EN UN SEUL PROGRAMME, LE TEMPS DU LANCEMENT (26/12/2026, Sacha : « le temps de chargement de lancement, il est trop long, essaye de le réduire au maximum » ; app iPhone seulement) =====
+      Le halo se dessine en 9 passes (4 étages de flou, horizontal puis vertical, et leur somme) et chacune avait son programme, aux poids écrits en dur : le menu en attendait 9, à 0,5-0,8 s l'un
+      juste après une installation. UN programme sait faire les 9 : ses poids arrivent en variables. C'est lui que le menu attend. Les 9 programmes rapides se lient plus tard (rang « reste » : menu
+      ouvert, le paquet de la course parti, l'écran au repos) et prennent leur place un par un, hors course (`relais`, appelé par lierPassesPretes) : en route, le halo ne coûte pas une image de plus
+      qu'avant. Mêmes points lus, mêmes poids : l'image ne change pas (contrôle : dbgHaloUn('compare')). `?sans=vitehalo` = les 9 programmes d'entrée. */
+   function haloUn(p){
+     const F=function(x){return +x.toFixed(6);},T9={};let mx=0;
+     p._poids.forEach(function(x,q){
+       if(!q){const L=[];for(let i=-x.R;i<=x.R;i++)L.push(F(i+.25),i&1?-.25:.25,F(x.w[Math.abs(i)]*.5));T9.p0={k0:0,K:L};} /* la 1re passe : deux points par texel, en quinconce, chacun seuillé */
+       const L=[];for(let j=1;j<x.Z.length;j++)L.push(F(x.Z[j][0]),F(x.Z[j][0]),F(x.Z[j][1]));T9[q]={k0:F(x.Z[0][1]),K:L};});
+     for(const k in T9)mx=Math.max(mx,T9[k].K.length/3);
+     for(const k in T9){const a=new Float32Array(mx*3);a.set(T9[k].K);T9[k].n=T9[k].K.length/3;T9[k].K=a;}
+     const u={colorTexture:{value:null},t1:{value:null},t2:{value:null},t3:{value:null},t4:{value:null},t5:{value:null},pas:{value:new THREE.Vector2()},thr:{value:-1},sw:{value:.01},k0:{value:0},K:{value:T9.p0.K},n:{value:0},w:{value:new THREE.Vector4()},w5:{value:0},a:{value:0}};
+     const lit=function(t,uv){return 'textureLod('+t+','+uv+',0.).rgb';};
+     const m=new THREE.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+       fragmentShader:'varying vec2 vUv;uniform sampler2D colorTexture,t1,t2,t3,t4,t5;uniform vec2 pas;uniform float thr,sw,k0,w5,a;uniform vec3 K['+mx+'];uniform int n;uniform vec4 w;'+
+         'vec3 L(vec2 u){vec3 t='+lit('colorTexture','u')+';if(thr<0.)return t;return clamp(t*smoothstep(thr-.05,thr+.06+sw,dot(t,vec3(.299,.587,.114))),0.,1.);}'+
+         'void main(){if(n==0){gl_FragColor=vec4(clamp(w.x*'+lit('t1','vUv')+'+w.y*'+lit('t2','vUv')+'+w.z*'+lit('t3','vUv')+'+w.w*'+lit('t4','vUv')+'+w5*'+lit('t5','vUv')+',0.,1.)*a,1.);return;}'+
+         'vec3 s=k0>0.?L(vUv)*k0:vec3(0.);for(int i=0;i<n;i++){vec2 o=pas*K[i].xy;s+=(L(vUv+o)+L(vUv-o))*K[i].z;}gl_FragColor=vec4(s,1.);}'});
+     const U={m:m,A:new Set(),L:null,lance:0,t:0,fini:false, /* A : les matières rapides en place · L : celles que ce téléphone dessine (lierPassesInutiles) */
+       flou:function(k,tex,x,y,seuil,sw){const q=T9[k];u.colorTexture.value=tex;u.t1.value=u.t2.value=u.t3.value=u.t4.value=u.t5.value=null; /* (jamais une cible lue et dessinée à la fois) */
+         u.pas.value.set(x,y);u.thr.value=seuil;u.sw.value=sw;u.k0.value=q.k0;u.K.value=q.K;u.n.value=q.n;return m;},
+       somme:function(c){u.colorTexture.value=null;for(const k of ['t1','t2','t3','t4','t5'])u[k].value=c[k].value;u.w.value.copy(c.w.value);u.w5.value=c.w5.value;u.a.value=c.a.value;u.n.value=0;return m;},
+       relais:function(){if(U.fini||!U.L||!GUI.on||!GUI.ouvert)return;const t=performance.now();
+         if(!U.lance){if(!PAQ.on||!PAQ.course)return;U.lance=t;const sc=new THREE.Scene(),g=new THREE.PlaneGeometry(2,2),r9=GUI.rang;for(const x of U.L)sc.add(new THREE.Mesh(g,x));
+           GUI.rang=2;try{guichetPour('halo',function(){compileDoux(sc,camera);});}finally{GUI.rang=r9;g.dispose();}return;}
+         if(t-U.t<250)return; /* un programme à la fois : son premier dessin coûte un peu */
+         for(const x of U.L){if(U.A.has(x))continue;const q=renderer.properties.get(x).currentProgram;if(q&&q.program&&guichetPret(q.program)){U.A.add(x);U.t=t;break;}}
+         if(U.L.every(function(x){return U.A.has(x);})){U.fini=true;p._unMat=null;}}};
+     p._un=U;p._unMat=m;} /* _unMat : la matière, là où lierPasses et ses sœurs cherchent celles des passes */
    function bloomPlieMat(p){ if(p._p0)return true; try{
      const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
        gp='float gp(float x,float s){return 0.39894*exp(-0.5*x*x/(s*s))/s;}';
@@ -537,8 +568,15 @@ if(CAN_POST){ try{
            'diffuseSum+=(sample1+sample2)*w;weightSum+=2.0*w;}gl_FragColor=vec4(diffuseSum/weightSum,1.0);}'}));
        for(const m of p.separableBlurMaterials)m.fragmentShader=m.fragmentShader.replace(/texture2D\( colorTexture, (vUv[^)]*)\)/g,'textureLod( colorTexture, $1, 0.0 )');}
      if(HALO_ROND)haloRond(p,vs);
+     if(VITE.halo&&HALO_ROND&&W2_POST&&p._cMat)haloUn(p);
      return true;}catch(e){p.plie=false;return false;} }
    const U9=acesPass.uniforms,bp9=bloomPass;
+   window.dbgHaloUn=function(quoi){const U=bp9._un;if(!U)return null; /* (banc) où en est le relais ; 'compare' : le halo de la dernière image, refait par le programme unique puis par les rapides, texel par texel (une passe à la fois : `seul`) */
+     if(quoi==='compare'){const f0=U.fini,A0=U.A,rt=renderer.getRenderTarget(),W=bp9._cRT.width,H=bp9._cRT.height,h=function(x){const s=x>>15,e=(x>>10)&31,m=x&1023;return (s?-1:1)*(e?Math.pow(2,e-15)*(1+m/1024):m*Math.pow(2,-24));};
+       const tire=function(A,fini){U.A=A;U.fini=fini;bp9.render(renderer,composer.writeBuffer,composer.readBuffer,0,false);const b=new Uint16Array(W*H*4);renderer.readRenderTargetPixels(bp9._cRT,0,0,W,H,b);return b;};
+       try{const r=tire(new Set(U.L),true),dif=function(b){let mx=0,n=0,cl=0;for(let i=0;i<b.length;i++){if(i%4===3)continue;const v=h(r[i]),d=Math.abs(h(b[i])-v);if(v>.004)cl++;if(d>mx)mx=d;if(d>1/255)n++;}return [Math.round(mx*2550)/10,n,cl];};
+         const o={taille:[W,H],tout:dif(tire(new Set(),false))};(U.L||[]).forEach(function(m,i){const A=new Set(U.L);A.delete(m);o['seul'+i]=dif(tire(A,false));});return o;}finally{U.A=A0;U.fini=f0;renderer.setRenderTarget(rt);}}
+     return {lance:Math.round(U.lance),enPlace:U.A.size,sur:U.L?U.L.length:null,fini:U.fini};};
    U9.uBc.value=bp9._cRT.texture; // setSize garde le même objet texture : posé une fois
    bp9.fuse=bp9.plie=!/[?&]bloom=ancien/.test(location.search); // `?bloom=ancien&perf=1` : les 13 passes d'origine, pour comparer SUR le téléphone
    bp9._plieMat=function(){return bp9.fuse&&bp9.plie!==false&&bp9.nMips===5&&bloomPlieMat(bp9);}; /* (2026-10-27, LA LIAISON EN ARRIÈRE-PLAN) les flous pliés fabriqués d'avance : leurs programmes se lient à côté (voir lierPassesPretes) */

@@ -8,6 +8,7 @@
    menu=N  secondes passées au menu avant JOUER · fin=N secondes sur l'écran de fin avant REJOUER · roule=N secondes de course avant un portail ou un RECOMMENCER
    puce=bloc  la puce de outils/banc-demarrage/puce-iphone.cjs (toute lecture attend la file) au lieu de la simple (qui répond « pas encore »)
    film=<dossier> pas=250 : des photos de l'écran, voiles compris · sortie=<f.json> · dit=1 : le détail de chaque programme · sources=<f.json> : le texte de tous les programmes · inventaire=<f.json> : les programmes nés au menu et qui s'en sert · carte= meteo= graine= : la 1re map imposée
+   "js=<expression>" + un pas « js » dans la suite : une question posée au jeu à cet instant (dbgHaloUn(), dbgMonde()…), sa réponse imprimée et gardée dans la sortie
    profil=<base> : le profil du processeur, de l'ouverture de la page au menu (base-<passe>.cpuprofile)
    modele= le modèle d'iPhone annoncé au jeu (iPhone14,2 = 13 Pro ; l'app l'écrit toute seule) : il choisit le profil d'image, donc le TEXTE des programmes (l'ombre y est deux fois plus courte)
    sim=<UDID d'un simulateur iPhone allumé> : la page s'ouvre dans SON Safari (le vrai WebKit d'iOS, la vraie préparation des programmes par Metal), rien n'y est installé. À froid = chaque
@@ -152,7 +153,7 @@ async function lancement(quoi,lent,q){
   console.log('   '+L.compte);
   await sleep(+(A.menu??1)*1000);
   if(A.inventaire){fs.mkdirSync(path.dirname(path.resolve(A.inventaire)),{recursive:true});fs.writeFileSync(A.inventaire,await dedans(INVENTAIRE));}
-  for(const g of (A.suite||'jouer').split(',').filter(Boolean)){const [k,...x]=g.split(':');if(k==='rien')continue;if(k==='attends'){await sleep(+x[0]*1000);continue;}
+  for(const g of (A.suite||'jouer').split(',').filter(Boolean)){const [k,...x]=g.split(':');if(k==='rien')continue;if(k==='attends'){await sleep(+x[0]*1000);continue;}if(k==='js'){const r=await dedans('return '+A.js);console.log('   js : '+r);(L.js||(L.js=[])).push(r);continue;}
     if(k==='jouer')L.auMenu=JSON.parse(await dedans('return {compte:guichetCompte(),paq:PAQ.on?(PAQ.course?"prêt":"en cours"):"non",pre:dbgPrebati().etat+" "+dbgPrebati().carte,chute:!!CHUTE.on}'));
     if(k==='jouer')console.log('   au JOUER : '+JSON.stringify(L.auMenu));
     L.temps.push(await GESTES[k](...x));if(k==='jouer'||k==='rejouer'||k==='recommence')await dedans('dbgImmortel(true);dbgAuto(1,0,{nit:0});return 1');}
