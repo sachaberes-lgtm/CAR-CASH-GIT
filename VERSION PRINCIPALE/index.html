@@ -28280,12 +28280,15 @@ function* buildTrackG(seed){ // (2026-11-07, OPTI ULTIME) rend la main entre la 
       (fenceSync) suit chaque envoi ; tant que la carte ne l'a pas atteinte, rien ne lui est demandé ni envoyé, et le fil avance du calcul pur (gabarits, piste du départ), CARTE_MAX ms au plus par barrière.
       ⚠ À FROID seulement (FROID.on : la carte fabrique vraiment les programmes). MESURÉ (2026-12-25, visite suivante, cache chaud) : 101 et 141 barrières pour rien, le film à 17,7 et 20,5 s au lieu de 13,5 et 17,4.
       `?sans=cartelibre` : comme avant.
+   7. LA TOILE GARDÉE JUSQU'AU VOILE (`toileCharge`). Au clic sur JOUER, l'image quitte la taille du menu pour celle de la course. MESURÉ : les cibles se réallouent sans attendre, mais `canvas.width=` bloque 124 ms, le temps
+      que la carte vide sa file : l'image se figeait 130 à 253 ms juste après le clic. L'image prend donc sa nouvelle taille tout de suite, et la toile garde la sienne (la dernière passe la remplit en entier) ; elle se retaille quand
+      le nuage blanc, ou le voile chaud de l'atelier, couvre tout l'écran. MESURÉ (4 départs sans, 4 avec, alternés) : la pire image du piqué passe de 198 à 80 ms, à cadence égale (32 images/s). `?sans=toiletient` : comme avant.
    AILLEURS : le ciel complet qui ne retient plus le chargement (`?sans=cielapres`, rendu/ciel2.js) ; les petites toiles 2D peintes au processeur jusqu'au menu (`?sans=toiles2d`, page/debut-corps.html) ;
    un programme déjà lié n'est plus redemandé (`?sans=dejalie`, interface/vignette-moteur.js).
    `dbgChargeOrdi()` : ce que chacun a fait. */
 const CHO=(function(){const sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(location.search);};
-  return {depart:CHARGE_ORDI&&!sans('departplein'),son:CHARGE_ORDI&&!sans('sonreveil'),toiles:CHARGE_ORDI&&!sans('toilescpu'),vif:CHARGE_ORDI&&!sans('vifcalme'),fige:CHARGE_ORDI&&!sans('voilefige'),carte:CHARGE_ORDI&&!sans('cartelibre'),
-    dense:false,D:{n:0,img:0,ms:0,t0:0,duree:0,sortie:''},K:{s:null,t:0,libre:0,n:0,ms:0,pire:0,calcul:0,refus:0},S:{t0:0,ms:-1},C:{n:0,terre:0,lune:0},V:{rev:0,der:0,calmes:0,t:0,n:0,sortie:''},B:{l:[],it:0,t0:0,n:0,ms:0,fin:0}};})();
+  return {depart:CHARGE_ORDI&&!sans('departplein'),son:CHARGE_ORDI&&!sans('sonreveil'),toiles:CHARGE_ORDI&&!sans('toilescpu'),vif:CHARGE_ORDI&&!sans('vifcalme'),fige:CHARGE_ORDI&&!sans('voilefige'),carte:CHARGE_ORDI&&!sans('cartelibre'),toile:CHARGE_ORDI&&!sans('toiletient'),
+    dense:false,D:{n:0,img:0,ms:0,t0:0,duree:0,sortie:''},K:{s:null,t:0,libre:0,n:0,ms:0,pire:0,calcul:0,refus:0},S:{t0:0,ms:-1},C:{n:0,terre:0,lune:0},V:{rev:0,der:0,calmes:0,t:0,n:0,sortie:''},B:{l:[],it:0,t0:0,n:0,ms:0,fin:0},T:{n:0,d:0,ms:0,lw:0,lh:0,rend:null}};})();
 const VIF_REPOS=1500,VIF_MAX=12000,CARTE_MAX=4000,CARTE_IMG=4000;
 function ordiReste(){ /* vrai : la chauffe n'est pas finie (le même critère que departAttend) */
   if(PAQ.on)return !SANS_CHAUFFE&&!PAQ.course;
@@ -28362,6 +28365,24 @@ function carteCharge(){ /* (desktop-banc.js, une fois) */
     if(K.s){if(!carteLibre()){K.refus++;return false;}}
     else if(performance.now()-K.libre>DENSE_MS){carteBarriere();if(K.s)return false;}
     return l9();};}
+/* ---- LA TOILE AU DÉPART ---- */
+function toileCouverte(G){ /* le voile du départ couvre-t-il tout l'écran ? Le nuage du piqué est opaque ; le voile chaud de l'atelier met 80 ms à venir */
+  if(G.chute){const v=CHUTE.voile;return !!v&&+v.style.opacity>=.999;}
+  if(!G.voile)return false;if(!G.voileT)G.voileT=performance.now();return performance.now()-G.voileT>100;}
+function toileTient(){ /* l'image peut changer de taille, la toile garde la sienne : le jeu lit et écrit une taille notée (lw, lh), la dernière passe remplit toute la vraie toile (vp), comme le fait la loupe de la caisse */
+  const T=CHO.T,cv=renderer.domElement,d=['width','height'].map(function(k){return Object.getOwnPropertyDescriptor(cv,k);}),s9=renderer.setRenderTarget;
+  T.lw=cv.width;T.lh=cv.height;const vp=new THREE.Vector4(0,0,T.lw,T.lh);
+  ['width','height'].forEach(function(k,i){const c=i?'lh':'lw';Object.defineProperty(cv,k,{configurable:true,enumerable:true,get:function(){return T[c];},set:function(v){T[c]=v|0;}});});
+  const s8=renderer.setRenderTarget=function(c){s9.apply(this,arguments);if(!c)this.state.viewport(vp);};
+  T.rend=function(){T.rend=null;['width','height'].forEach(function(k,i){if(d[i])Object.defineProperty(cv,k,d[i]);else delete cv[k];});if(renderer.setRenderTarget===s8)renderer.setRenderTarget=s9;
+    const n=performance.now();cv.width=T.lw;cv.height=T.lh;T.ms=Math.round(performance.now()-n);T.d++;};
+  T.n++;}
+function toileCharge(){ /* (desktop-banc.js, une fois) */
+  if(!CHARGE_ORDI)return;const T=CHO.T,b9=vhdBascule; /* CHO.toile se relit à chaque départ : le banc (outils/banc-demarrage/jouer.cjs) alterne avec et sans dans la même page */
+  vhdBascule=function(on){const G=GAR.go; /* (appelée à chaque image, boucle-6-hud.js) */
+    if(T.rend&&(!G||!garageOn||toileCouverte(G)))try{T.rend();}catch(e){console.warn('toile',e);} /* le voile couvre tout (ou le départ est fini) : la toile se retaille */
+    if(CHO.toile&&!on&&VHD.on&&G&&garageOn&&POST_ON&&!T.rend&&!LOUPE.on)try{toileTient();}catch(e){console.warn('toile',e);}
+    return b9(on);};}
 /* ---- LE FILM ---- */
 function filmPiste(now){ /* (filmTranche) une piste commencée sous le serpent se finit sous le film même si la chauffe n'est pas toute lancée (film parti à son plafond). MESURÉ : sans cela la boule attendait ses 20 s pour rien */
   if(!CHO.carte||!PREB.W||CHAUFFE_R.fait){froidFait(function(){prebTick(now);});return;}
@@ -28409,9 +28430,9 @@ function voileFige(){ /* (desktop-banc.js, une fois) un tour toutes les 400 ms t
         if(veilleBoucles(t)>0){t.classList.add('ccVeilleP');B.l.push(t);B.n++;}}
     }catch(e){voileRend();}B.ms+=performance.now()-a;};
   document.addEventListener('cc:revele',voileRend,{once:true});B.it=setInterval(pas,400);pas();}
-window.dbgChargeOrdi=function(){const D=CHO.D;return {depart:{on:CHO.depart,n:D.n,images:D.img,ms:Math.round(D.ms),duree:D.duree,sortie:D.sortie},
+window.dbgChargeOrdi=function(o){if(o&&o.toile!=null)CHO.toile=CHARGE_ORDI&&!!o.toile;const D=CHO.D;return {depart:{on:CHO.depart,n:D.n,images:D.img,ms:Math.round(D.ms),duree:D.duree,sortie:D.sortie},
   son:Object.assign({on:CHO.son},CHO.S),toiles:{on:CHO.toiles,n:CHO.C.n,pireTerre:Math.round(CHO.C.terre),pireLune:Math.round(CHO.C.lune)},vif:{on:CHO.vif,n:CHO.V.n,sortie:CHO.V.sortie},fige:{on:CHO.fige,n:CHO.B.n,ms:Math.round(CHO.B.ms),reste:CHO.B.l.length,fin:CHO.B.fin},
-  ciel:{on:CIELP.on,etat:CIELP.etat,lance:Math.round(CIELP.tL),pret:Math.round(CIELP.tP),coupes:CIELP.coupes},carte:{on:CHO.carte,barrieres:CHO.K.n,ms:Math.round(CHO.K.ms),pire:Math.round(CHO.K.pire),calcul:Math.round(CHO.K.calcul),refus:CHO.K.refus},toiles2d:window.__ccToiles2d||null};};
+  ciel:{on:CIELP.on,etat:CIELP.etat,lance:Math.round(CIELP.tL),pret:Math.round(CIELP.tP),coupes:CIELP.coupes},carte:{on:CHO.carte,barrieres:CHO.K.n,ms:Math.round(CHO.K.ms),pire:Math.round(CHO.K.pire),calcul:Math.round(CHO.K.calcul),refus:CHO.K.refus},toile:{on:CHO.toile,n:CHO.T.n,d:CHO.T.d,ms:CHO.T.ms,tient:!!CHO.T.rend},toiles2d:window.__ccToiles2d||null};};
 /* ===== LE BRUIT GLSL ET LE PALIER, PARTAGÉS (2026-11-10, Sacha : « retire la map forêt du code de main et de ios ») =====
    Ces deux outils naquirent avec la forêt (foret-decor.js, foret-construction.js) mais le glacier (glacier-route.js, glacier-embelli.js) et les grottes
    (grottes-2.js, grottes-embellies.js) s'en servent aussi : ils restent ici quand la forêt quitte main (elle vit sur la branche foret-sauvee-2026-11-10).
@@ -118348,7 +118369,7 @@ try{bienvGuette();}catch(e){} // (2026-10-16) LA QUESTION DE BIENVENUE guette l'
 try{achatsDemarre();}catch(e){} // (2026-11-07, achats App Store) dans l'app : les achats reçus, les prix d'Apple, la synchro des achats déjà faits (voir achatsDemarre) ; sur le web : rien
 addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault();}); /* (2026-11-07, finition) sous Firefox sur l'ordi, `-webkit-user-drag:none` est ignoré : les photos de vitrine se laissaient glisser en fantôme à la souris */
 requestAnimationFrame(loop);
-if(CHARGE_ORDI){try{denseCharge();toilesCharge();vifCharge();carteCharge();}catch(e){console.warn('charge-ordi',e);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sonVeille();voileFige();});else{sonVeille();voileFige();}} /* (2026-12-24) le chargement de l'ordinateur sans temps mort : voir moteur/charge-ordi.js */
+if(CHARGE_ORDI){try{denseCharge();toilesCharge();vifCharge();carteCharge();toileCharge();}catch(e){console.warn('charge-ordi',e);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sonVeille();voileFige();});else{sonVeille();voileFige();}} /* (2026-12-24) le chargement de l'ordinateur sans temps mort : voir moteur/charge-ordi.js */
 })();
 </script>
 </body>
