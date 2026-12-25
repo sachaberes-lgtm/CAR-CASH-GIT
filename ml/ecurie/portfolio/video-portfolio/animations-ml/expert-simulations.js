@@ -63,6 +63,10 @@ function preparer(dir){
   let etat=0;const nm=au.map((c,i)=>{if(c!==E.SOL&&c!==E.FREIN){etat=0;return c;}etat=fr[i]>.65?1:fr[i]<.4?0:etat;return etat?E.FREIN:E.SOL;});
   for(let i=0;i<n;){let j=i;while(j<n&&nm[j]===nm[i])j++;if(j-i<12&&(nm[i]===E.SOL||nm[i]===E.FREIN)&&i>0&&(nm[i-1]===E.SOL||nm[i-1]===E.FREIN))nm.fill(nm[i-1],i,j);i=j;}
   P.noms=[];nm.forEach((c,i)=>{const d=P.noms[P.noms.length-1],t=c<0?null:E.NOMS[c];if(d&&d.n===t&&d.b===i)d.b=i+1;else P.noms.push({n:t,a:i,b:i+1});});P.noms=P.noms.filter(z=>z.n&&z.b-z.a>=8);
+  /* la lumiere des touches : la touche s'enfonce et remonte au vrai rythme (P.A) ; entre deux coups rapproches (moins de 0,3 s), elle garde les deux tiers
+     de sa lumiere au lieu de clignoter ; apres un vrai relachement elle s'eteint en 0,15 s. Aucun appui n'est retire. */
+  P.L={};for(const c of LT){const v=P.T[c],N9=v.length,L=P.L[c]=new Float32Array(N9);let a=0;for(let i=0;i<N9;){let j=i;while(j<N9&&v[j]===v[i])j++;const pont=!v[i]&&i>0&&j<N9&&j-i<18;
+    for(let k=i;k<j;k++){a=v[k]?Math.min(1,Math.max(a,.3)+.16):Math.max(pont?Math.min(a,.68):0,a*Math.exp(-1/9));L[k]=a;}i=j;}}
   P.ord={t:adoucir(ser(tourner),1),i:adoucir(ser(d=>Math.abs(+d.o.manche||0)),2),n:adoucir(ser(d=>d.o.nitro?1:0),1)};
   /* combien de vols simules dans la seconde ecoulee (20 decisions) ; relu quatre fois par seconde */
   P.parSec=sim.map((_,i)=>{let a=0,n=0;for(let j=Math.max(0,i-19);j<=i;j++){a+=sim[j];n++;}return Math.round(a*20/n);});P.parSecL=adoucir(P.parSec,3);
@@ -86,7 +90,7 @@ function scene(dir){
   const lien=(T,x0,y0,x1,y1,e,c,i)=>{if(i<.004)return;const D=x1-x0,H9=y1-y0,d=T.d;for(let y=Math.ceil(y0);y<=y1;y++){const u=(y-y0)/H9,x=x0+D*u*u*(3-2*u),pe=D*6*u*(1-u)/H9;let z=e,k=i;if(z<.62){k*=z/.62;z=.62;}z*=Math.sqrt(1+pe*pe);
     const m=z*3,q=1/(2*z*z);for(let X=Math.max(0,Math.ceil(x-m));X<=Math.min(T.w-1,x+m);X++){const v=k*Math.exp(-(X-x)*(X-x)*q),o=(y*T.w+X)*3;d[o]+=c[0]*v;d[o+1]+=c[1]*v;d[o+2]+=c[2]*v;}}};
   return function dessiner(T,t){
-    fond(T,.6);const lum=[],lum2=[],f=(DE+t)*60,q=cl((f-P.base)/3,0,P.Q.length-1.001),i=q|0,fr=q-i,fi=cl(Math.round(f)-P.i0,0,P.T.G.length-1),a={};for(const k of LT)a[k]=P.A[k][fi];
+    fond(T,.6);const lum=[],lum2=[],f=(DE+t)*60,q=cl((f-P.base)/3,0,P.Q.length-1.001),i=q|0,fr=q-i,fi=cl(Math.round(f)-P.i0,0,P.T.G.length-1),a={},b={};for(const k of LT){a[k]=P.A[k][fi];b[k]=P.L[k][fi];}
     const env=lire(P.V,q),x9=Math.max(env,lire(P.S,q)),se=x9-env,rg=lisse(.42,.95,x9),rv=lisse(.2,.8,env)*rg,ra=lisse(.2,.8,se)*rg,au=1-lisse(.2,.7,env),co=lire(P.coupe,q),m=P.m.map(L=>lire(L,q)),L12=[...Array(12).keys()];
     /* ----- la vue de derriere la voiture, la meme pour tous les ronds ----- */
     const A=P.Q[i],B=P.Q[i+1],suite=A.piste===B.piste,U=suite?fr:0,mix=(x,y)=>x.map((z,k)=>mel(z,y[k],U)),ca=P.cam[i],cb=suite?P.cam[i+1]:ca,Pi=P.pistes[A.piste];
@@ -124,7 +128,7 @@ function scene(dir){
     L12.forEach(k=>{const e=etat[k];if(e.pv>.01)versOrdre(k,LOI[VOL[k]],e.nv,cl(e.cv/(rv||1),0,1),e.pv);if(e.ps>.01&&SORTIES[k])versOrdre(k,LOI[SORTIES[k][0]].includes('n')?'tn':'t',e.ns,cl(e.cs/(ra||1),0,1),e.ps);});
     if(au>.01){const l=lire(P.ord.t,q)*(1-co);lien(T,fx,fy+fh/2,ORD.t[0],ORD.t[1]-13,.8,GRIS,.10*au);lien(T,fx,fy+fh/2,ORD.t[0],ORD.t[1]-13,1.7,OR,.85*l*au);const b=lire(P.ord.i,q);lien(T,fx,fy+fh/2,ORD.i[0],ORD.i[1]-13,.8,GRIS,.07*au);if(b>.02)lien(T,fx,fy+fh/2,ORD.i[0],ORD.i[1]-13,1.7,OR,.85*b*au);}
     /* de l'ordre aux touches */
-    for(const o of 'tin'){const [x,y,K]=ORD[o];for(const k of K){const [kx,ky,kw]=TOU[k];lien(T,x,y+13,kx+kw/2,ky+5*a[k],.9,GRIS,.16);if(a[k]>.02){lien(T,x,y+13,kx+kw/2,ky+5*a[k],2,OR,.85*a[k]);lum.push(()=>lien(T,x,y+13,kx+kw/2,ky+5*a[k],2,OR,.45*a[k]));}}}
+    for(const o of 'tin'){const [x,y,K]=ORD[o];for(const k of K){const [kx,ky,kw]=TOU[k];lien(T,x,y+13,kx+kw/2,ky+5*a[k],.9,GRIS,.16);if(b[k]>.02){lien(T,x,y+13,kx+kw/2,ky+5*a[k],2,OR,.85*b[k]);lum.push(()=>lien(T,x,y+13,kx+kw/2,ky+5*a[k],2,OR,.45*b[k]));}}}
     /* ----- les ronds ----- */
     camera(LOIN);vue(petit,64,64,LOIN[3]);route(petit,1,1.3);base.set(petit.d);
     L12.forEach(k=>{const [x,y]=CASES[k],e=etat[k],pr=cl(e.pv+e.ps,0,1),n=(e.nv*e.pv+e.ns*e.ps)/(pr||1),c=cl(e.cv+e.cs,0,1);
@@ -149,14 +153,14 @@ function scene(dir){
     /* ----- les textes ----- */
     const si=lisse(.35,.65,env+se);texte(T,"CE QU'IL SIMULE",CX,34,3,TXT,.92*lisse(.5,1,si),.5);texte(T,"CE QU'IL VISE",CX,34,3,TXT,.92*(1-lisse(0,.5,si)),.5);
     for(const z of P.noms){const g9=lisse(z.a,z.a+2,q)*(1-lisse(z.b-2,z.b,q));if(g9>.01)texte(T,z.n,CX,74,2,mc(TXT,OR,.75),.96*g9,.5);}
-    const nb=P.parSec[Math.floor(i/5)*5],vu=lire(P.S,q)*lisse(5,30,lire(P.parSecL,q));if(vu>.01&&nb){texte(T,nb+' SIMULATIONS',1886,744,2,TXT,.92*vu,1);texte(T,'PAR SECONDE',1886,768,2,mc(GRIS,TXT,.5),.92*vu,1);}
+    const nb=P.parSec[Math.floor(i/5)*5],vu=lire(P.S,q)*lisse(5,30,lire(P.parSecL,q));if(vu>.01&&nb&&(t>.6||P.actif[i])){texte(T,nb+' SIMULATIONS',1886,744,2,TXT,.92*vu,1);texte(T,'PAR SECONDE',1886,768,2,mc(GRIS,TXT,.5),.92*vu,1);}
     /* ----- les touches : comme expert-panneau.js ----- */
-    LT.forEach(k=>{const [x,y,w,h]=TOU[k],e=5*a[k],l=a[k];T.quad([x,y+e,x+w,y+e,x+w,y+h+7,x,y+h+7],[0,1,2].map(z=>FOND[z]),1);rect(T,x,y+7,w,h,mc(FOND,GRIS,.16),1);rect(T,x,y+e,w,h,mc(mc(FOND,GRIS,.10),OR,.62*l),1);cadre(T,x,y+e,w,h,1.5,mc(GRIS,OR,l),.75+.25*l);
+    LT.forEach(k=>{const [x,y,w,h]=TOU[k],e=5*a[k],l=b[k];T.quad([x,y+e,x+w,y+e,x+w,y+h+7,x,y+h+7],[0,1,2].map(z=>FOND[z]),1);rect(T,x,y+7,w,h,mc(FOND,GRIS,.16),1);rect(T,x,y+e,w,h,mc(mc(FOND,GRIS,.10),OR,.62*l),1);cadre(T,x,y+e,w,h,1.5,mc(GRIS,OR,l),.75+.25*l);
       if(k==='N')texte(T,'ESPACE',x+w/2,y+e+h/2-13,4,l>.4?FOND:mc(GRIS,TXT,mel(.35,1,cl(l/.3,0,1))),1,.5);else T.dessin(FL[k].map(z=>[x+w/2+z[0],y+e+h/2+z[1],x+w/2+z[2],y+e+h/2+z[3]]),2.6,mc(GRIS,TXT,.45+.55*l),1);});
     T.seg(X0,0,X0,1080,1.5,GRIS,.45);
     const pal=P.palier(f);if(pal!=null)texte(T,'PALIER '+pal,40,34,3,OR,1,0);
     if(P.kmh&&P.kmh.length){const k=String(P.kmh[cl(Math.floor(t*60/12),0,P.kmh.length-1)]).replace(/\B(?=(\d{3})+$)/g,' ');texte(T,k+' KM/H',920,34,3,TXT,1,1);}
     T.seg(0,91,X0,91,1.5,GRIS,.45);
-    return F.finirNet(T,t,()=>{for(const z of lum)z();if(rg>.01)for(const [x,y] of CASES)T.disque(x,y,R,FOND,0,rg);for(const z of lum2)z();for(const k of LT){const [x,y,w,h]=TOU[k];if(a[k]>.02)rect(T,x,y+5*a[k],w,h,OR,.5*a[k]);}},LT.map(k=>[TOU[k][0],TOU[k][1]+5*a[k],TOU[k][2],TOU[k][3]]));};}
+    return F.finirNet(T,t,()=>{for(const z of lum)z();if(rg>.01)for(const [x,y] of CASES)T.disque(x,y,R,FOND,0,rg);for(const z of lum2)z();for(const k of LT){const [x,y,w,h]=TOU[k];if(b[k]>.02)rect(T,x,y+5*a[k],w,h,OR,.5*b[k]);}},LT.map(k=>[TOU[k][0],TOU[k][1]+5*a[k],TOU[k][2],TOU[k][3]]));};}
 module.exports={preparer};
 F.lancer(__filename,DUREE,scene);
