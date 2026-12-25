@@ -92,7 +92,7 @@ function scene(dir){
         /* courbe passant par les points (un tous les 1/10 s), qui palit avec le temps imagine */
         let av9=null;const n9=pts.length-1;for(let k=0;k<n9;k++){const a=pts[Math.max(0,k-1)],b=pts[k],e=pts[k+1],g=pts[Math.min(n9,k+2)],m9=k<20?3:2;
           for(let j=k?1:0;j<=m9;j++){const u=j/m9,u2=u*u,u3=u2*u,m=pj([0,1,2].map(z=>.5*(2*b[z]+(e[z]-a[z])*u+(2*a[z]-5*b[z]+4*e[z]-g[z])*u2+(3*b[z]-a[z]-3*e[z]+g[z])*u3)));
-            if(m&&av9)T.seg(av9[0],av9[1],m[0],m[1],ep,co,i9*w*vis*mel(1,.3,lisse(8,45,k+u))*(r.i<0?1:lisse(0,2,k+u)));av9=m;}}return av9;};
+            const fo=i9*w*vis*mel(1,.3,lisse(8,45,k+u))*(r.i<0?1:mel(.15,1,lisse(0,2,k+u)));if(m&&av9)T.seg(av9[0],av9[1],m[0],m[1],ep,co,av9[3],fo);if(m)m[3]=fo;av9=m;}}return av9;};
       /* les manoeuvres imaginees : d'abord toutes, puis la choisie par-dessus */
       for(const or of [0,1])for(const [D,w] of W2)for(const r of D.ray){
         if(r.i>=0){const z=c[r.i],mal=MAL[r.issue];
