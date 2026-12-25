@@ -1207,6 +1207,7 @@ MULTI.choix=null;
     muSpectQuit:function(){ E.spectStop(); E.sortir(); },
     muSpectNouv:function(){ E.spectStop(); if(E.classee){ MULTI.quitter(); E.salle=null; E.jouerClasse(); } else E.sortir(); } /* (46) */
   };
+  E.actions=ACTIONS; /* (bancs : serveur-multi/tests/imprevus.cjs) toucher un bouton sans page */
   R.addEventListener('click',function(e){
     const t=e.target,b=t&&t.closest?t.closest('button'):null;
     e.stopPropagation();
@@ -1228,7 +1229,6 @@ MULTI.choix=null;
   for(const t of ['keydown','keyup','keypress'])window.addEventListener(t,function(e){
     if(!E.ouvert)return;
     /* (13/12, DEBUG MULTI 3) les RELÂCHEMENTS passent : avant, une touche tenue à l'ouverture d'ABANDONNER ? et lâchée dessous restait enfoncée pour le jeu
-  E.actions=ACTIONS; /* (bancs : serveur-multi/tests/imprevus.cjs) toucher un bouton sans page */
        (la caisse braquait seule, la nitro tenait) après CONTINUER */
     if(t==='keyup')return;
     e.stopImmediatePropagation();
