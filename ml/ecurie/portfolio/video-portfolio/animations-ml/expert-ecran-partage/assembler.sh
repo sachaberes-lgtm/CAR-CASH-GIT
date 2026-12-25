@@ -2,7 +2,7 @@
 # ===== L'EXPERT EN ECRAN PARTAGE : DU FILM TOURNE AU PLAN FINI (25/12/2026, Sacha : « un long plan du mode expert ou on voit [...] les touches ») =====
 #   1. le film du studio est exact (controle.json) et a la bonne duree ;
 #   2. le panneau de droite est rendu sur la MEME fenetre (DE et DUREE lus dans le plan de tournage) ;
-#   3. les sons du jeu, sans musique : conduite (nitro, vent, roulement) et sons ponctuels, a -14 LUFS (chaine du chapitre 6) ;
+#   3. les sons du jeu, sans musique : conduite (nitro, vent, roulement) et sons ponctuels, a -14 LUFS (chaine du chapitre 6, puis niveau.cjs) ;
 #   4. l'assemblage : film a gauche, panneau a droite, bandeau palier + compteur en haut a gauche.
 # usage : VIDEO_LABO=<labo> DEPOT_VIDEO=<checkout de la branche ch6, avec studio/, son/, reglages/> assembler.sh <plan.json> <dossier du film> <decisions.json.gz> <sortie.mp4>
 #         JUSQUA=1 : le controle du film seulement (ni rendu ni navigateur).
@@ -38,7 +38,8 @@ EOF
   REL=$(python3 -c "import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))" "$T/sons" "$VIDEO_LABO/studio/films") &&
   ( cd "$VP" && node reglages/lancer-page.cjs son "conduite.html?plan=$REL&voiture=0&palier=$PALIER&nom=conduite" "$T" --qui "expert partage, son" ) &&
   printf '{"images":%s,"graine":6,"pistes":[{"fichier":"%s","image":0}],"studio":[{"plan":"%s","image":0}]}\n' "$IMAGES" "$T/conduite.wav" "$T/sons" > "$T/partition.json" &&
-  ( cd "$VP/son" && node mixer.cjs "$T/partition.json" --sortie "$T/mixe.wav" && node masteriser.cjs "$T/maitre" "$T/mixe.wav" ); }
+  ( cd "$VP/son" && node mixer.cjs "$T/partition.json" --sortie "$T/mixe.wav" ) &&
+  node "$ICI/niveau.cjs" "$T/mixe.wav" "$T/maitre-complet.wav"; }
 echo "== 2 et 3. panneau et sons, en meme temps"
 panneau & A=$!; son > "$T/son.log" 2>&1 & B=$!; wait $A || { tail -5 "$T/panneau.log"; exit 1; }; wait $B || { tail -5 "$T/son.log"; exit 1; }
 echo "== 4. assemblage"

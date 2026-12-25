@@ -129,6 +129,8 @@ La première course choisie, 6000296, diverge dans le navigateur dès 89 s : éc
 - `expert-panneau.js` : le panneau de droite, et le bandeau palier / compteur du haut à gauche.
 - `expert-ecran-partage/plan-essai.json` (10 s) et `plan-long.json` (96,5 s) : les plans du studio (`--labo` = casting/max-expert), en 960 × 1080.
 - `expert-ecran-partage/assembler.sh` : contrôle le film, rend le panneau et les sons du jeu (sans musique), assemble.
+- **Le son** : `expert-ecran-partage/niveau.cjs` amène chaque film à -14 LUFS (refuse sinon). Il rapproche les passages calmes et forts : le seul gain
+  écrasait les pointes et laissait le film à -15 ou -17.
 
 ## Le premier bot et son vrai réseau, en écran partagé (plan M2)
 
