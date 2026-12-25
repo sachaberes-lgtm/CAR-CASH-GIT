@@ -68,7 +68,7 @@ function posteJuge(now){ /* appelé par cadFin à chaque image ; ne travaille qu
    IMAGE = HAUTE : le pilote dort (jamais baissé). `?sans=detectpc` = l'échelle et la cadence d'avant. `dbgPoste().pilote` : l'état et le journal. Banc sans navigateur : outils/banc-pc/pilote.cjs. */
 const PCP={on:POSTE_NEUF&&POSTE.auto,I:new Float32Array(160),W:new Float32Array(160),T:new Float64Array(160),L:new Float32Array(160),M:new Float32Array(160),i:0,n:0, /* l'anneau des images : intervalle, travail, instant */
   vu:0,t:0,sauf:0,crs:false,t0:0,cT:0,V:1000/60,bride:0,retT:0,okT:0,mT:0,arm:0,sT:0,sD:8000,rienT:-1e9,rienD:1000, /* la carte du jeu a commencé ; l'écran, sa bride ; en retard / à l'heure depuis ; dernier changement ; sonde en route ; sonde de marge ; sonde sans remède */
-  c:.6,fixe:false,O:0,pt:null,pire:0,pireT:0,ess:null,mont:0,clos:false,reste:0,d:0,legT:0,page:0,creux:-1e9,sain:false,proc:false,autre:false,v60:0,bout:false,neuve:false,murT:-1e9,murD:30000,carte:null,vues:0,perF:0,
+  c:.6,fixe:false,O:0,pt:null,pire:0,pireT:0,ess:null,mont:0,clos:false,reste:0,d:0,legT:0,page:0,creux:-1e9,sain:false,vif:false,noye:0,proc:false,autre:false,v60:0,bout:false,neuve:false,murT:-1e9,murD:30000,carte:null,vues:0,perF:0,
   m:POSTE.vit||0, /* la vitesse de la puce : ms par (0,6 + Mpx) de la carte des nuages au MAX ; 0 = inconnue (carte forte, jamais mesurée) */sondes:0,C:null,
   au:(function(){const a=POSTE.appris;return a&&a.au&&a.au.n?a.au:{n:0,per:0};})(), /* des courses d'affilée finies calées par un autre programme : à partir de deux, la suivante part calée */
   E:(function(){const a=POSTE.appris;return a&&a.mr===POSTE.r&&a.cartes&&typeof a.cartes==='object'?Object.assign({},a.cartes):{};})(),J:[],Q:[]}; /* J : le journal des changements ; Q : les fois où il a regardé sans rien changer */
@@ -175,11 +175,11 @@ function pcPilote(now){ /* appelé par posteJuge, à chaque image calculée */
   const P=PCP,d=now-P.vu,w=performance.now()-QLR.t0;P.vu=now;
   if(!(started&&running&&!gameOver&&!garageOn)){if(P.crs){P.crs=false;if(P.okT?now-P.mT>4000:P.J.length&&now-P.t0>10000)pcRetient();if(now-P.t0>20000&&posteJugeable()){const n=P.autre?Math.min(9,P.au.n+1):0;if(n!==P.au.n){P.au={n:n,per:n&&CAD.on?+CAD.per.toFixed(1):0};posteEcrit({au:P.au});}}P.perF=CAD.on&&P.proc?CAD.per:0;if(CAD.on&&!CAD.force)cadPose(false,now);CAD.per=1000/30;}return;}
   const libre=pcActif()&&!RESPIN&&!QL.force&&!CAD.force;
-  if(!P.crs){P.crs=true;P.t0=now;P.J.length=P.Q.length=0;if(libre)pcCarte(now,true);return;}
+  if(!P.crs){P.crs=true;P.t0=now;P.vif=false;P.noye=0;P.J.length=P.Q.length=0;if(libre)pcCarte(now,true);return;}
   if(!libre||paused||document.hidden||VHD.on){pcAbsent(now,d);return;}
   if(pcCle()!==P.carte){pcCarte(now,false);return;}
-  P.d=d;if(d>=(POSTE.logiciel?2500:700)/* une image par seconde, toutes les secondes : le navigateur freine la page (fenêtre recouverte ou en arrière-plan, sans toujours le dire). VU le 25/12/2026 : la carte y « mettait » 999 ms, l'image tombait à 50 % et le régime baissait pour la visite suivante. Ce rythme ne juge personne */){pcAbsent(now,d);return;}if(now<P.sauf||now-(loop._rebuildT||0)<900||!(d>0)){P.n=0;P.retT=P.okT=P.arm=0;return;}
-  P.I[P.i]=d;P.W[P.i]=w;P.T[P.i]=now;P.i=(P.i+1)%160;if(P.n<160)P.n++;
+  P.d=d;if(d>=(POSTE.logiciel?2500:700)/* une image par seconde, toutes les secondes : le navigateur freine la page (fenêtre recouverte ou en arrière-plan, sans toujours le dire). VU le 25/12/2026 : la carte y « mettait » 999 ms, l'image tombait à 50 % et le régime baissait pour la visite suivante. Ce rythme ne juge personne. (Chrome le fait aussi, une image à la fois, dès que plus de trois images attendent d'être affichées parce qu'un autre programme tient la carte : l'arrêt net de 0,9 à 1,3 s) */){if(!P.vif&&++P.noye>3&&QL.k<qlBornes().kMax)pcPose(now,qlBornes().kMax,0,'noyée depuis le départ');pcAbsent(now,d);return;} /* sauf si pas une seule seconde n'a été vive depuis le départ : la carte est noyée par NOTRE image, tous les leviers d'un coup */if(now<P.sauf||now-(loop._rebuildT||0)<900||!(d>0)){P.n=0;P.retT=P.okT=P.arm=0;return;}
+  P.I[P.i]=d;P.W[P.i]=w;P.T[P.i]=now;P.i=(P.i+1)%160;if(P.n<160)P.n++;if(P.n>7)P.vif=true;
   if(now-P.t<250)return;P.t=now;const jeune=now-P.cT<4000,S=pcLit(now,jeune),base=pcBase();if(!S)return;
   const tard=S.moy>base*(CAD.on?1.2:1.12)||S.tard>(jeune?.35:CAD.on?.15:.2)||(CAD.on&&S.ecart>3&&S.moy>base*1.08);
   if(P.sain&&now-P.creux<5000){P.legT=0;if(tard)P.okT=0;else if(!P.okT)P.okT=now;return;} /* le retour d'une absence : voir pcAbsent */
