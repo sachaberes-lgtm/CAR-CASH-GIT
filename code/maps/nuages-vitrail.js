@@ -58,12 +58,12 @@ function nuVitGLSL(){ // les déclarations et la lumière v8 (copie de nuage8Mat
     '  float ch=clamp((uSunC.r-uSunC.b-.18)*3.5,0.,.45);',
     '  vec3 soleil=mix(vec3(1.,.99,.975),uSunC/max(uSunC.r,.01),ch)*dot(uSunC,vec3(.3,.59,.11))*uK.y;',
     '  vec3 col=alb*mix(ombre,soleil,lit);',
-    '  fr=1.-clamp(dot(N,V),0.,1.);float bk=pow(max(dot(-V,uSunW),0.),3.);',
+    '  fr=1.-'+(ALLEGE?'max(dot(N,V),0.)':'clamp(dot(N,V),0.,1.)')+';float bk=pow(max(dot(-V,uSunW),0.),3.);',
     '  col+=soleil*(pow(fr,3.)*1.5*bk+bk*.07*(1.-ao*.5))*uK.z;',
     '  col+=alb*soleil*pow(fr,2.)*.16*(1.-bk)*(.4+.6*lit);',
     '  return col;}',
     'vec3 n8glow(){return mix(vec3(1.,.97,.9),uSunC/max(max(uSunC.r,uSunC.g),.01),.35)*(.4+.75*min(1.,dot(uSunC,vec3(.3,.59,.11))));}', // le cœur : la lumière de l ambiance (la nuit, plus sourde)
-    'float n8onde(float h,float ph){float o9=(h-fract(uTps*uScanV+ph))/.09;return uScan*exp(-o9*o9);}'].join('\n');}
+    ALLEGE?'float n8onde(float h,float ph){return uScan*exp(-pow((h-fract(uTps*uScanV+ph))/.09,2.));}':'float n8onde(float h,float ph){float o9=(h-fract(uTps*uScanV+ph))/.09;return uScan*exp(-o9*o9);}'].join('\n');}
 function nuVitVS(k){ // k : 0 écailles · 1 cœur · 2 peau
   return ['#include <common>','#include <fog_pars_vertex>','uniform float uTps;varying vec3 vN,vW,vA,vT;varying float vPh,vNvF;',...(k===0?['attribute vec3 aG;attribute vec4 aCu;varying vec3 vG,vL;varying float vH;']:[]),
     'void main(){vec3 tr=position;vec3 nn=normal;vT=vec3(1.);float ph=0.;vNvF=1.;',
@@ -88,7 +88,7 @@ function nuVitFS(k){
     '  vec3 qb=abs(vL);qb/=max(max(qb.x,max(qb.y,qb.z)),1e-5);float eb=smoothstep(.6,1.,qb.x+qb.y+qb.z-1.-min(qb.x,min(qb.y,qb.z)));',  // le biseau : on lit le cube
     '  float sc=n8onde(vA.b,vPh);vec3 gl=n8glow();',
     '  col=col*(1.-uBis*eb)+gl*(eb*(.04*uLueur+1.1*sc)+sc*.1);',
-    '  if(vH>.975)col+=vec3(1.)*pow(.5001+.4999*sin(uTps*(3.+4.*fract(vH*13.1))+vH*80.),8.)*.6*uEcl;',                                 // un éclat de temps en temps
+    '  if(vH>.975)col+=vec3(1.)*pow('+(ALLEGE?'.5+.5':'.5001+.4999')+'*sin(uTps*(3.+4.*fract(vH*13.1))+vH*80.),8.)*.6*uEcl;',                                 // un éclat de temps en temps
     '  float a=uFondu*vNvF*(1.-uBordC*smoothstep(.5,.82,1.-abs(dot(normalize(vG),V))))*nvVerre(normalize(vN),V);',NV_TRAME,'  gl_FragColor=vec4(col,1.);','#include <fog_fragment>','}']).join('\n');
   if(k===1)return tete.concat(['void main(){vec3 V=normalize(cameraPosition-vW);float fr,lit,sc=n8onde(vA.b,vPh);vec3 gl=n8glow();',
     '  vec3 col=n8lum(normalize(vN),V,vA,vT,fr,lit)*uLueur*(.93+.07*sin(uTps*1.7+vPh*6.2832))+gl*1.5*sc+uSunC*uTrans*pow(max(dot(-V,uSunW),0.),3.)*(1.2-vA.r*.6);',
@@ -452,7 +452,7 @@ function cotonBoiteHors(j,pl,X,Z,g){const B=COTON.BX,q=j*8,G=COTON.G,k=G[g],ky=k
    un tous les 39 m, sur des nuages de 90 à 250 px de rayon : plus d'un par seconde de course. Désormais l'ancienne finesse cède ses points à la nouvelle pendant 0,42 s (la trame complémentaire de nuage8Mat, déjà
    là pour le vitrail : chaque point de l'écran est à l'une ou à l'autre, jamais aux deux), et un seuil frôlé ne fait plus d'aller-retour (5 % de marge). Un nuage qui entre dans le champ prend sa finesse tout de
    suite. Un nuage sur deux secondes est donc dessiné deux fois : ~1 % de triangles. Pas aux Pics de Jade. `?sans=nufondfin` = avant. */
-const NU_FONDFIN=!/[?&]sans=[^&]*\bnufondfin\b/.test(location.search),NU_FOND_MS=420,NU_FF={q:null,o:null,v:null,t:null,p:null,im:0};
+const NU_FONDFIN=!ALLEGE&&!/[?&]sans=[^&]*\bnufondfin\b/.test(location.search),NU_FOND_MS=420,NU_FF={q:null,o:null,v:null,t:null,p:null,im:0};
 const nuFinDe=function(sg,fm,b){return Math.max(0,Math.min(fm,(sg<=10?0:sg<=16?1:sg<=32?2:3))-b);}; /* la finesse qu'il faut pour ~10 px par cellule */
 function nuFondFin(j,k,sg,fm,b,d,t,Ls){ /* la finesse montrée du nuage j ; pendant le passage, il entre aussi dans le lot de l'ancienne */
   const F=NU_FF,vu=F.v[j]===F.im-1&&F.q[j]>=0;F.v[j]=F.im;let f=F.q[j];const w=vu&&F.t[j]?(t-F.t[j])/NU_FOND_MS:1;
