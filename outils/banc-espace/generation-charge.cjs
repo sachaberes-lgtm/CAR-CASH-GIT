@@ -24,7 +24,7 @@ var __vw=78;
 function vPalier(){return __vw;}
 function lvPiste(){return 1+THREE.MathUtils.clamp((__vw-70)/140*1.4,0,3.4);}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
-var RYTHME_N=1;`,ctx);
+var RYTHME_N=1,MULTI={on:false};`,ctx);
 for(const f of FICHIERS)vm.runInContext(lire(f),ctx,{filename:f});
 vm.runInContext(`
 function __setPalier(t,vw){engTier=t;__vw=vw;}

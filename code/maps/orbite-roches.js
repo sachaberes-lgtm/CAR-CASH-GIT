@@ -91,6 +91,11 @@ function rochesPose(c){ /* c : {r (le flux dérivé), libre, x0…, dS} d'orbite
     ROCHES.setMatrixAt(n,ORB.M);A.aVar.setXYZW(n,r(),r(),0,0);n++;return true;};
   const forme=function(){return .75+r()*.6;}; /* l'écrasement d'une roche : de .75 à 1,35 par axe */
   if(c.amas){ /* (2026-11-18, L'ESPACE SANS GÉANTS) QUELQUES MÉTÉORITES, en amas à l'écart de la route (espAmasLieux) : une grosse, une moyenne une fois sur deux, trois à six petites */
+    if(ORB_CADRE){ORB.amas=[];for(const C of espAmasVus(r,c.libreH,1.7)){const n0=n; /* (25/12/2026) DANS LE REGARD : une grande météorite, une moyenne une fois sur deux, trois à six éclats autour d'elle (orbite-cadrage.js) */
+      const met=function(rad){const P=espAmasPoint(r,C,rad*1.7,c.libreH);if(P)pose(P[0],P[1],P[2],rad,forme(),forme(),forme());};
+      pose(C.x,C.y,C.z,C.rad,forme(),forme(),forme());if(r()<.5)met(11+r()*7);for(let j=0,m=3+((r()*4)|0);j<m;j++)met(3.5+Math.pow(r(),1.5)*7.5);
+      ORB.amas.push({s:C.s,n:n-n0,rad:Math.round(C.rad)});}
+    ROCHES.count=n;ROCHE_COL.v++;ROCHES.instanceMatrix.needsUpdate=true;A.aVar.needsUpdate=true;return;}
     ORB.amas=[];for(const C of espAmasLieux(r,c.libreH)){const n0=n;
       const met=function(rad){const P=espAmasPoint(r,C,rad*1.7,c.libreH);if(P)pose(P[0],P[1],P[2],rad,forme(),forme(),forme());};
       met(10+r()*10);if(r()<.5)met(6+r()*4);for(let j=0,m=3+((r()*4)|0);j<m;j++)met(2.5+Math.pow(r(),1.5)*4.5);
@@ -136,7 +141,7 @@ function espAmasLieux(r,libreH){const out=[];if(!(L>1200)||NP<3)return out;
     if(!libreH(x,z,ESP_AMAS.R+ROAD_HALF+ESP_AMAS.dLib))continue;out.push({x:x,y:F.p.y+dy,z:z,s:Math.round(s9)});break;}
   return out;}
 function espAmasPoint(r,C,ext,libreH){ /* un objet de l'amas (ext : son enveloppe), autour du centre C — null s'il n'a pas sa place */
-  for(let e=0;e<6;e++){const u=r()*2-1,a=r()*6.283,q=Math.sqrt(1-u*u),d=(.25+.75*Math.sqrt(r()))*Math.max(8,ESP_AMAS.R-ext*.5),x=C.x+q*Math.cos(a)*d,y=C.y+u*d*.7,z=C.z+q*Math.sin(a)*d;
+  for(let e=0;e<6;e++){const u=r()*2-1,a=r()*6.283,q=Math.sqrt(1-u*u),d=C.rad?C.ext+ext+4+r()*60:(.25+.75*Math.sqrt(r()))*Math.max(8,ESP_AMAS.R-ext*.5),x=C.x+q*Math.cos(a)*d,y=C.y+u*d*.7,z=C.z+q*Math.sin(a)*d;
     if(libreH(x,z,ext+ROAD_HALF+ESP_AMAS.dLib))return [x,y,z];}
   return null;}
 function rochesModules(r){ /* (v6, 2026-11-13 nuit) LES GÉANTS DES MODULES (MODS[k].nu, voir orbite-modules.js : la fronde, la ceinture des géants) : UN astéroïde géant au CENTRE de chaque grand virage,

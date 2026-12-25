@@ -49,12 +49,18 @@ function orbiteBuild(seed){ // appelée par buildTrack : pose Starlink et débri
    else{const nM=geantsRoches(rochesModules(r)); /* (2026-11-13, LES GÉANTS) le genre de chaque géant d'abord (lune, épave, comète, anneaux…), puis les astéroïdes, puis le noyau de la comète et les rochers de Mars */ /* (v5.4) les roches des modules des astéroïdes, sur toutes les planètes */if(peuple!=='satellites'){if(peuple==='roches')rochesPose({r:r,libre:libre,dS:dS,n0:nM});ORB.ms=Math.round(performance.now()-t00);return;}}}
   if(ESP_SANS_GEANTS){ /* (2026-11-18, L'ESPACE SANS GÉANTS) LA TERRE : QUELQUES AMAS DE SATELLITES (espAmasLieux, orbite-roches.js) à la place de l'épave du mur, des engins du bord et des
      portes, des passants, du champ, des trains et des anneaux de débris — un Starlink (deux, quatre fois sur dix), deux ou trois gros débris, quatre à sept éclats ; rien n'est dur */
-    ORB.amas=[];for(const C of espAmasLieux(r,libreH)){let m=0;
+    if(ORB_CADRE){ORB.amas=[];for(const C of espAmasVus(r,libreH,1.3)){let m=0; /* (25/12/2026) DANS LE REGARD : un grand Starlink, ses débris et ses éclats autour de lui (orbite-cadrage.js) ; les mêmes nombres qu'avant */
+      const met=function(k,rad,ext,spd,vr){const P=espAmasPoint(r,C,ext,libreH);if(P&&pose(k,P[0],P[1],P[2],rad,spd,vr)>=0)m++;};
+      {const i9=pose(0,C.x,C.y,C.z,C.rad,.03,1,espAmasTourne(C));if(i9>=0){m++;SATS[0].geometry.attributes.aRot.setXYZ(i9,C.ax[0],C.ax[1],C.ax[2]);}}if(r()<.4){const rad=15+r()*8;met(0,rad,rad*1.3,.03+r()*.06,r()<.5?0:1);}
+      for(let j=0,nj=2+((r()*2)|0);j<nj;j++){const rad=9+r()*9;met(1,rad,rad*1.3,.06+r()*.16,tire(DEB_P));}
+      for(let j=0,nj=4+((r()*4)|0);j<nj;j++){const rad=2.5+r()*3.5;met(2,rad,rad*2.5,.25+r()*.6,tire(ECL_P));}
+      ORB.amas.push({s:C.s,n:m,rad:Math.round(C.rad)});}}
+    else{ORB.amas=[];for(const C of espAmasLieux(r,libreH)){let m=0;
       const met=function(k,rad,ext,spd,vr){const P=espAmasPoint(r,C,ext,libreH);if(P&&pose(k,P[0],P[1],P[2],rad,spd,vr)>=0)m++;};
       {const rad=11+r()*7;met(0,rad,rad*1.3,.02+r()*.06,r()<.5?0:1);}if(r()<.4){const rad=8+r()*5;met(0,rad,rad*1.3,.03+r()*.08,r()<.5?0:1);}
       for(let j=0,nj=2+((r()*2)|0);j<nj;j++){const rad=4+r()*4;met(1,rad,rad*1.3,.06+r()*.2,tire(DEB_P));}
       for(let j=0,nj=4+((r()*4)|0);j<nj;j++){const rad=1.2+r()*2;met(2,rad,rad*2.5,.25+r()*.8,tire(ECL_P));}
-      ORB.amas.push({s:C.s,n:m});}}
+      ORB.amas.push({s:C.s,n:m});}}}
   else{
   /* 0. L'ÉPAVE AU CŒUR DU MUR (2026-11-11, LA TORSION EN MODULES : « une raison dans le décor ») : là où la dalle se couche (le mur, le couloir de lancement), un grand satellite mort dérive au CENTRE du virage,
      dans son nuage de débris — la route en fait le tour, on le garde au-dessus de la tête. `libre` le tient loin de toute autre portion de piste. */
@@ -243,6 +249,7 @@ window.dbgOrbite=function(k){  if(k==='cout'){const r=renderer.info,m=()=>{r.aut
     camera.position.copy(c).add(new THREE.Vector3(0,-d*.30,d*.95).applyAxisAngle(ORB.haut,+arguments[3]||0));camera.lookAt(c);camera.fov=+arguments[4]||60;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     skyDome.position.copy(camera.position);orbiteTick(skyU.uTime.value);if(arguments[5]!=null)SAT_U.uT.value=+arguments[5];
     if(acesPass)acesPass.uniforms.uSpeed.value=0;if(POST_ON&&composer)composer.render();else renderer.render(scene,camera);camera.fov=f0;camera.updateProjectionMatrix();return {n:n,trains:tj+1};}
+  if(k==='cam')return {p:camera.position.toArray(),q:camera.quaternion.toArray(),fov:camera.fov,asp:camera.aspect,s:s,az:LVL.az,terre:ORB.terre.toArray(),ech:planetGroup.scale.x,sol:ORB.sun.toArray()}; /* (dev, 25/12/2026) dbgOrbite('cam') : la caméra du joueur et la planète, brutes (le banc du cadrage) */
   if(k==='force'){SAT_U.uForce.value=+arguments[1]||0;return SAT_U.uForce.value;} // (dev) dbgOrbite('force',1) : tous les éclats de soleil allumés (vérifier qu'ils se dessinent)
   if(k==='rendu'){if(started&&!gameOver&&!paused)togglePause();const f0=camera.fov;if(arguments[1]){camera.fov=+arguments[1];camera.updateProjectionMatrix();} // (dev) dbgOrbite('rendu',fov) : UNE image, caméra en place
     orbiteTick(skyU.uTime.value);camera.updateMatrixWorld();if(acesPass)acesPass.uniforms.uSpeed.value=0;if(POST_ON&&composer)composer.render();else renderer.render(scene,camera);camera.fov=f0;camera.updateProjectionMatrix();return 'ok';}
