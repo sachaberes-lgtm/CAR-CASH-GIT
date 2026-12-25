@@ -44,7 +44,7 @@ function bloomNM(){const a=PRF.on&&PRF.n>=2?PRF.T.n[PRF.n].mips:PAL.bT('imgBloom
 /* ===== L'OMBRE FINE DE L'ORDINATEUR (25/12/2026, Sacha : « magnifique, tous les graphismes peaufinés ») ===== un PC au réglage maximum dessinait l'ombre de la caisse sur une carte de 1280 points
    pour 68 × 94 m : 5 cm sur 7 par point, un bord mou et des ailerons fondus dans la masse. Il prend 2048 points (3,3 cm sur 4,6), la taille que l'accueil utilise déjà : la passe ne dessine que la caisse.
    Téléphone et PC allégé : rien ne change. `?sans=ombrefine` = 1280 ; `?sans=ombrecale` = l'ancien calage (voir boucle-6-hud.js). */
-const OMBC={cale:!TEL_NATIF&&!/[?&]sans=([^&]*,)?ombrecale(,|&|$)/.test(location.search),fine:!ALLEGE&&!TEL_NATIF&&!PRF.on&&!/[?&]sans=([^&]*,)?ombrefine(,|&|$)/.test(location.search)};
+const OMBC={pose:!TEL_NATIF&&!/[?&]sans=([^&]*,)?ombrepose(,|&|$)/.test(location.search),cale:!TEL_NATIF&&!/[?&]sans=([^&]*,)?ombrecale(,|&|$)/.test(location.search),fine:!ALLEGE&&!TEL_NATIF&&!PRF.on&&!/[?&]sans=([^&]*,)?ombrefine(,|&|$)/.test(location.search)};
 window.dbgOmbreCale=function(v){if(v!=null)OMBC.cale=!!v;return Object.assign({carte:sun.shadow.mapSize.x},OMBC);};
 const OMBRE_N=OMBC.fine?Math.min(2048,renderer.capabilities.maxTextureSize||2048):ombreTel();sun.shadow.mapSize.set(OMBRE_N,OMBRE_N); // 1280 : l'ortho ±34 m est si serrée que 1536 était du luxe — passe d'ombre ~30 % moins chère
 const SUNC=sun.shadow.camera;
@@ -580,7 +580,7 @@ const shTmpP=new THREE.Vector3(),shMat4=new THREE.Matrix4();
    c'est ce qui colle une caisse au bitume. L'ancien rond de 3,8 × 5,4 m, identique pour une kei-car et un mastodonte, se lisait
    comme une tache sous la voiture et ne tournait pas avec elle en glisse. Recalculée UNE fois par caisse (`userData.gen`, posé par
    buildCar) : 64 × 128 px, moins d'une milliseconde, au menu. Noir PUR en alpha : jamais une lueur. */
-const EMPR={cv:null,tex:null,cvA:null,texA:null,gen:-1,PW:3.8,PL:5.4,f:new THREE.Vector3(),n:new THREE.Vector3(),r:new THREE.Vector3()};
+const EMPR={vol:0,cv:null,tex:null,cvA:null,texA:null,gen:-1,PW:3.8,PL:5.4,f:new THREE.Vector3(),n:new THREE.Vector3(),r:new THREE.Vector3()};
 function emprPeint(){
   if(!EMPR.cv){EMPR.cv=document.createElement('canvas');EMPR.cv.width=64;EMPR.cv.height=128;EMPR.tex=new THREE.CanvasTexture(EMPR.cv);
     EMPR.cvA=document.createElement('canvas');EMPR.cvA.width=64;EMPR.cvA.height=128;EMPR.texA=new THREE.CanvasTexture(EMPR.cvA);} // (2026-10-23) la même empreinte SANS les quatre appuis et plus floue : celle d'une caisse qui a décollé (voir garage-ombre.js)
@@ -612,7 +612,7 @@ function updateContactShadow(){ // appelée juste avant le rendu
   if(garageOn&&typeof GBQ!=='undefined'&&(GBQ.on||GBQ.veut||Math.abs(GBQ.lev||0)>.02)){contactShadow.visible=false;return;} /* (2026-10-14, Léo : « la plate sous la voiture : l'ombre se pose sur un sol invisible ») en BOUTIQUE la caisse lévite : l'empreinte la suivait en l'air ; l'ombre au sol, c'est GBQ.omb */
   const M9=contactShadow.material;
   if(vitrine||mode==='drive'){
-    EMPR.f.set(0,0,1).applyQuaternion(carGroup.quaternion);                                   // le nez de la caisse (glisse et drift compris)
+    EMPR.vol=0;EMPR.f.set(0,0,1).applyQuaternion(carGroup.quaternion);                                   // le nez de la caisse (glisse et drift compris)
     const FO=garageOn&&vitrine&&typeof figOmbre==='function'?figOmbre.O:null,air9=!!(FO&&FO.on&&FO.h>.02&&performance.now()-FO.t<150); /* (2026-10-23, Léo : « une ombre plate suit la voiture pendant que ça saute ») AU GARAGE, la caisse qui a quitté le plateau laisse son ombre SUR le plateau, sous son centre, au cap — voir garage-ombre.js */
     if(air9){EMPR.n.set(0,1,0);EMPR.f.set(Math.sin(FO.psi),0,Math.cos(FO.psi));shTmpP.set(FO.x,FO.solY+.018,FO.z);}
     else if(vitrine){EMPR.n.set(0,1,0).applyQuaternion(carGroup.quaternion);shTmpP.copy(carGroup.position).addScaledVector(EMPR.n,.018);}
@@ -634,8 +634,11 @@ function updateContactShadow(){ // appelée juste avant le rendu
       M9.opacity=vitrine?.9:(side<0?1:.72);} // (2026-09-26) l'empreinte porte sa propre densité (≤ .46 sous le corps, ~.7 aux roues) ; sous la dalle elle est seule (l'ombre réelle part dans le vide)
     contactShadow.visible=true;
   }else if(mode==='fall'){
+    /* (25/12/2026) L'OMBRE TIENT JUSQU'AU SOL : le fondu du décollage (0,4 à 1,2 m) jouait aussi à la DESCENTE — l'ombre s'effaçait dans le dernier mètre puis revenait d'un coup à la pose. `EMPR.vol` garde le plus haut
+       point du fondu pendant ce vol (remis à zéro sur la route) : allumée, elle le reste jusqu'au contact. `?sans=ombrepose` = avant */
     const hgt=VOLR.on?curHOff:fallPos.y-lastNearY; // hauteur au-dessus de la route la plus proche → télégraphe d'atterrissage — (LE VOL QUI SUIT LA ROUTE) sur la route sans haut ni bas : le long de la normale de la dalle
-    if(hgt>0.4&&hgt<46&&(VOLR.on?curLatOff*curLatOff:lastNearH2)<(ROAD_HALF+1.5)*(ROAD_HALF+1.5)){ // ...mais RIEN à survoler au-dessus d'un trou : pas d'ombre suspendue dans le vide — (route ÷2) 560 = 23,7² était la demi-route ×1,7 d'AVANT : sur la route ÷2 l'ombre « tu es au-dessus du bitume » s'allumait jusqu'à 16 m dans le vide ; désormais la dalle + une demi-caisse
+    if(OMBC.pose)EMPR.vol=Math.max(EMPR.vol,Math.min(1,(hgt-.4)*1.2));
+    if(hgt>(OMBC.pose&&EMPR.vol>.5?-.1:.4)&&hgt<46&&(VOLR.on?curLatOff*curLatOff:lastNearH2)<(ROAD_HALF+1.5)*(ROAD_HALF+1.5)){ // ...mais RIEN à survoler au-dessus d'un trou : pas d'ombre suspendue dans le vide — (route ÷2) 560 = 23,7² était la demi-route ×1,7 d'AVANT : sur la route ÷2 l'ombre « tu es au-dessus du bitume » s'allumait jusqu'à 16 m dans le vide ; désormais la dalle + une demi-caisse
       if(M9.map!==contactTex)M9.map=contactTex; // en vol, le télégraphe d'atterrissage reste le disque qui grandit avec la hauteur
       const bi9=tryLand._bi,k=1+hgt*0.05;
       if(bi9!=null&&bi9>=0&&Nn[bi9]&&curHOff>0){ // (2026-09-28) posée SUR la dalle survolée, dans son plan (sur une pente, le disque à plat s'y enfonçait à moitié)
@@ -643,7 +646,7 @@ function updateContactShadow(){ // appelée juste avant le rendu
         contactShadow.quaternion.setFromRotationMatrix(shMat4.makeBasis(T[bi9],B[bi9],Nn[bi9]));contactShadow.scale.set(6.6*k,5.4*k,1);}
       else{contactShadow.position.set(fallPos.x,lastNearY+0.06,fallPos.z);
         contactShadow.quaternion.setFromRotationMatrix(shMat4.makeRotationX(-Math.PI/2));contactShadow.scale.set(5.4*k,6.6*k,1);} // à plat
-      M9.opacity=Math.max(0,Math.min(0.7*(1-hgt/46),(hgt-.4)*1.2));contactShadow.visible=true; // (2026-09-28) en FONDU au décollage (il surgissait à .69 d'un coup)
+      M9.opacity=Math.max(0,Math.min(0.7*(1-hgt/46),OMBC.pose?EMPR.vol:(hgt-.4)*1.2));contactShadow.visible=true; // (2026-09-28) en FONDU au décollage (il surgissait à .69 d'un coup)
     }else contactShadow.visible=false;
   }else contactShadow.visible=false;
 }
