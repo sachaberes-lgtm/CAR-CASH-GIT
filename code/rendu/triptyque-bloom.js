@@ -41,10 +41,10 @@ function ombreFiltre(){try{return OMBRE_PCF9?'PCF9':'PCF de three'+(ombrePcfR?' 
 if(PRF.on)try{window.__ccNote('profil','ombre : '+ombreFiltre());}catch(e){} /* sous profil seulement : hors profil, pas une ligne de plus */
 function ombreTel(){if(gpN1()&&PAL.imgOn('b'))return 1024; /* (2026-12-14, GRAPHPLUS) le N1 de la classe 1 : carte 1024 au lieu de 768 */return PRF.on&&PRF.n>=2?PRF.T.n[PRF.n].ombre:(ALLEGE||IS_LOW_END?PAL.bT('imgOmbre',1024,'b'):1280);} /* (2026-11-14, PROFIL) la carte d'ombre du niveau (N2-N4 1280, `PRF.T.n`) ; N1 et hors profil : la ligne d'avant */
 function bloomNM(){const a=PRF.on&&PRF.n>=2?PRF.T.n[PRF.n].mips:PAL.bT('imgBloomMips',ALLEGE&&!/[?&]post=ancien\b/.test(location.search)?Math.min(4,PAL.b('postBloomMips',5)):PAL.b('postBloomMips',5),'a');return Math.min(a,PAL.bT('imgBloomMips2',5,'j'));} /* (2026-11-14, PROFIL) les étages du halo du niveau (N2 4, N3-N4 5) ; N1 et hors profil : l'expression d'avant, au bit près (relue à chaud par prfRegle) */
-/* ===== L'OMBRE FINE DE L'ORDINATEUR (25/12/2026, Sacha : « magnifique, tous les graphismes peaufinés ») ===== un PC au réglage maximum dessinait l'ombre de la caisse sur une carte de 1280 points
-   pour 68 × 94 m : 5 cm sur 7 par point, un bord mou et des ailerons fondus dans la masse. Il prend 2048 points (3,3 cm sur 4,6), la taille que l'accueil utilise déjà : la passe ne dessine que la caisse.
-   Téléphone et PC allégé : rien ne change. `?sans=ombrefine` = 1280 ; `?sans=ombrecale` = l'ancien calage (voir boucle-6-hud.js). */
-const OMBC={cale:!TEL_NATIF&&!/[?&]sans=([^&]*,)?ombrecale(,|&|$)/.test(location.search),fine:!ALLEGE&&!TEL_NATIF&&!PRF.on&&!/[?&]sans=([^&]*,)?ombrefine(,|&|$)/.test(location.search)};
+/* ===== L'OMBRE FINE DE L'ORDINATEUR, À L'ESSAI (25/12/2026) ===== un PC au réglage maximum dessine l'ombre de la caisse sur une carte de 1280 points
+   pour 68 × 94 m : 5 cm sur 7 par point, un bord un peu mou. `?ombrefine=1` = 2048 points (3,3 cm sur 4,6) : à peine plus net à l'image, et son coût n'est pas tranché (+0,4 ms deux fois,
+   puis +6,4 ms avec d'autres essais, carte partagée) : ÉTEINTE par défaut. Le grésillement, lui, venait du calage, corrigé sans rien coûter : `?sans=ombrecale` = l'ancien calage (voir boucle-6-hud.js). */
+const OMBC={cale:!TEL_NATIF&&!/[?&]sans=([^&]*,)?ombrecale(,|&|$)/.test(location.search),fine:!ALLEGE&&!TEL_NATIF&&!PRF.on&&/[?&]ombrefine=1\b/.test(location.search)};
 window.dbgOmbreCale=function(v){if(v!=null)OMBC.cale=!!v;return Object.assign({carte:sun.shadow.mapSize.x},OMBC);};
 const OMBRE_N=OMBC.fine?Math.min(2048,renderer.capabilities.maxTextureSize||2048):ombreTel();sun.shadow.mapSize.set(OMBRE_N,OMBRE_N); // 1280 : l'ortho ±34 m est si serrée que 1536 était du luxe — passe d'ombre ~30 % moins chère
 const SUNC=sun.shadow.camera;

@@ -17947,10 +17947,10 @@ function ombreFiltre(){try{return OMBRE_PCF9?'PCF9':'PCF de three'+(ombrePcfR?' 
 if(PRF.on)try{window.__ccNote('profil','ombre : '+ombreFiltre());}catch(e){} /* sous profil seulement : hors profil, pas une ligne de plus */
 function ombreTel(){if(gpN1()&&PAL.imgOn('b'))return 1024; /* (2026-12-14, GRAPHPLUS) le N1 de la classe 1 : carte 1024 au lieu de 768 */return PRF.on&&PRF.n>=2?PRF.T.n[PRF.n].ombre:(ALLEGE||IS_LOW_END?PAL.bT('imgOmbre',1024,'b'):1280);} /* (2026-11-14, PROFIL) la carte d'ombre du niveau (N2-N4 1280, `PRF.T.n`) ; N1 et hors profil : la ligne d'avant */
 function bloomNM(){const a=PRF.on&&PRF.n>=2?PRF.T.n[PRF.n].mips:PAL.bT('imgBloomMips',ALLEGE&&!/[?&]post=ancien\b/.test(location.search)?Math.min(4,PAL.b('postBloomMips',5)):PAL.b('postBloomMips',5),'a');return Math.min(a,PAL.bT('imgBloomMips2',5,'j'));} /* (2026-11-14, PROFIL) les étages du halo du niveau (N2 4, N3-N4 5) ; N1 et hors profil : l'expression d'avant, au bit près (relue à chaud par prfRegle) */
-/* ===== L'OMBRE FINE DE L'ORDINATEUR (25/12/2026, Sacha : « magnifique, tous les graphismes peaufinés ») ===== un PC au réglage maximum dessinait l'ombre de la caisse sur une carte de 1280 points
-   pour 68 × 94 m : 5 cm sur 7 par point, un bord mou et des ailerons fondus dans la masse. Il prend 2048 points (3,3 cm sur 4,6), la taille que l'accueil utilise déjà : la passe ne dessine que la caisse.
-   Téléphone et PC allégé : rien ne change. `?sans=ombrefine` = 1280 ; `?sans=ombrecale` = l'ancien calage (voir boucle-6-hud.js). */
-const OMBC={cale:!TEL_NATIF&&!/[?&]sans=([^&]*,)?ombrecale(,|&|$)/.test(location.search),fine:!ALLEGE&&!TEL_NATIF&&!PRF.on&&!/[?&]sans=([^&]*,)?ombrefine(,|&|$)/.test(location.search)};
+/* ===== L'OMBRE FINE DE L'ORDINATEUR, À L'ESSAI (25/12/2026) ===== un PC au réglage maximum dessine l'ombre de la caisse sur une carte de 1280 points
+   pour 68 × 94 m : 5 cm sur 7 par point, un bord un peu mou. `?ombrefine=1` = 2048 points (3,3 cm sur 4,6) : à peine plus net à l'image, et son coût n'est pas tranché (+0,4 ms deux fois,
+   puis +6,4 ms avec d'autres essais, carte partagée) : ÉTEINTE par défaut. Le grésillement, lui, venait du calage, corrigé sans rien coûter : `?sans=ombrecale` = l'ancien calage (voir boucle-6-hud.js). */
+const OMBC={cale:!TEL_NATIF&&!/[?&]sans=([^&]*,)?ombrecale(,|&|$)/.test(location.search),fine:!ALLEGE&&!TEL_NATIF&&!PRF.on&&/[?&]ombrefine=1\b/.test(location.search)};
 window.dbgOmbreCale=function(v){if(v!=null)OMBC.cale=!!v;return Object.assign({carte:sun.shadow.mapSize.x},OMBC);};
 const OMBRE_N=OMBC.fine?Math.min(2048,renderer.capabilities.maxTextureSize||2048):ombreTel();sun.shadow.mapSize.set(OMBRE_N,OMBRE_N); // 1280 : l'ortho ±34 m est si serrée que 1536 était du luxe — passe d'ombre ~30 % moins chère
 const SUNC=sun.shadow.camera;
@@ -19166,7 +19166,7 @@ function pcubeInit(){ if(PCUBE.grp)return;
       'uniform vec3 uG;varying vec3 vC,vB,vN,vV;varying float vA,vL,vI;'+
       'void main(){vec3 q=abs(vB)*2.;float mx=max(q.x,max(q.y,q.z)),mn=min(q.x,min(q.y,q.z)),md=q.x+q.y+q.z-mx-mn;'+
       'float e=smoothstep(.76,.93,md);'+                                                       // les ARÊTES : la lumière du joint
-      'vec3 n=normalize(vN);float f9=1.-abs(dot(n,normalize(vV))),fr=f9*f9,dif=.42+.58*max(0.,dot(n,normalize(vec3(.3,.85,.45))));'+
+      'vec3 n=normalize(vN);float '+(/[?&]essai=([^&]*,)?portail(,|&|$)/.test(location.search)?'f9=1.-abs(dot(n,normalize(vV))),fr=f9*f9':'fr=pow(1.-abs(dot(n,normalize(vV))),2.)')+',dif=.42+.58*max(0.,dot(n,normalize(vec3(.3,.85,.45))));'+   /* (25/12/2026) `?essai=portail` : le calcul protégé du pixel noir — pas encore vu en images, éteint */
       'vec3 c=vC*(.26+.5*dif)+vC*fr*.55+mix(vC,vec3(1.),.6)*e*1.3+uG*(vI*.75+vL*.85);'+       // le verre, sa tranche, la lumière d'en face sur les faces intérieures, l'onde
       'gl_FragColor=vec4(c,clamp(.5+.5*max(e,fr)+vL*.25,0.,1.)*vA);}'});
   im.frustumCulled=false;im.renderOrder=7;im.matrixAutoUpdate=false;PCUBE.cub=im;
@@ -50749,8 +50749,8 @@ const LP_MAT={p:{sh:44,sp:0x4a4a4a,rf:.24,gl:.06,v:[.25,1.5,3,.2]},   // LAQUE
 /* ===== LES FACES QUI NE SE BATTENT PLUS (25/12/2026, Sacha : « tous les graphismes peaufinés ») ===== sur quelques voitures, deux pièces de matières différentes sont posées dans le MÊME plan (un feu
    sur sa plaque noire, une grille sur la tôle : outils/banc-voitures-effets/faces.js) : la carte graphique choisissait l'une ou l'autre point par point, et ça grésillait dès que la caisse bougeait.
    Ici, par FORME de voiture, les familles à faire passer devant (l : les feux, m : le mat, c : le chrome, o : l'or) et leur rang. ⚠ SEULEMENT là où deux pièces se battent, et jamais le verre : décalé
-   partout, le pare-brise vu de dos perçait l'arête du toit en pointillés noirs (vu sur LA VETTE et COMÈTE). Aucune forme ne bouge, aucun programme ni appel de dessin de plus. `?sans=facesnettes` = avant. */
-const FACE_RANG=/[?&]sans=([^&]*,)?facesnettes(,|&|$)/.test(location.search)?{}:{proto:{l:1,m:1},d_vette:{l:2,m:1},a_defieur:{l:1},a_chargeur69:{c:1},b_trone:{m:1,l:2},c_spectre:{m:1},e_murduson:{o:1},e_dragon:{l:1},a_mastodonte:{m:1,l:2},pikes:{l:1},gt3rs:{l:1}};
+   partout, le pare-brise vu de dos perçait l'arête du toit en pointillés noirs (vu sur LA VETTE et COMÈTE) ; et avancer le mat du SPECTRE et du TRÔNE cachait leurs feux, posés un demi-millimètre devant (pareil pour le chrome du CHARGEUR 69). Aucune forme ne bouge, aucun programme ni appel de dessin de plus. `?sans=facesnettes` = avant. */
+const FACE_RANG=/[?&]sans=([^&]*,)?facesnettes(,|&|$)/.test(location.search)?{}:{proto:{l:1},d_vette:{l:2,m:1},a_defieur:{l:1},b_trone:{l:1},e_dragon:{l:1},a_mastodonte:{l:1},pikes:{l:1},gt3rs:{l:1}};
 function faceRang(m,g,sh){const r=FACE_RANG[sh]&&FACE_RANG[sh][g];if(r){m.polygonOffset=true;m.polygonOffsetFactor=-.02*r;m.polygonOffsetUnits=-8*r;}return m;}
 function lpMat(g,ar){ // `ar` : (2026-10-20, FINITION STUDIO) une matière de CAISSE en finition studio (reflets qui éclatent, arêtes à l'essai) — voir finition.js
   if(typeof g==='string'&&g.indexOf('pm:')===0){const m=lpMat('p');try{motGreffe(m,g.slice(3));}catch(e){console.warn('motif',e);}return m;} // (2026-10-16) LA TÔLE À MOTIF : la laque, et le motif par-dessus (voir MOTIFS)
@@ -55475,7 +55475,7 @@ W:{g:'l',c:0xfff3d6},L:{g:'l',c:0xff1f2e},O:{g:'l',c:0xffa21a}});
       for(const f of THREE.ShapeUtils.triangulateShape(v,[])){let a=pts[f[0]],b=pts[f[1]],c=pts[f[2]];
         if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0){const t=b;b=c;c=t;}t3(k,F3(a[0],a[1],w),F3(b[0],b[1],w),F3(c[0],c[1],w));}};
     {const lim=[FO[4],[.54,-.01],[.40,-.03],[.20,-.02],[0,-.03]];        // la lisière du masque : sous les yeux, puis SOUS le museau (au ras de son arête, elle crénelait)
-     plF('C',sym2(FO.slice(0,4).concat(lim)),.003); /* (25/12/2026) 3 mm devant le roux : dans le même plan, la lisière grésillait */
+     plF('C',sym2(FO.slice(0,4).concat(lim)),/[?&]essai=([^&]*,)?shiba(,|&|$)/.test(location.search)?.003:0); /* (25/12/2026) `?essai=shiba` : le masque 3 mm devant le roux (dans le même plan, la lisière peut grésiller) — pas encore vu de face, éteint */
      plF('p',sym2(lim.slice().reverse().concat(FO.slice(5))),0);}
     // ---- 2. LE MUSEAU : COURT et rond, bas, rentré sous le regard (le cône de la tête d'avant : de 0,77 m de large à 0,42), l'arête rousse ----
     const M0=[[0,-.25],[.24,-.24],[.36,-.14],[.38,.02],[.31,.15],[.17,.23],[0,.25]],                     // (même règle : des copies agrandies → des pans plans)
@@ -74925,9 +74925,10 @@ void main(){vec3 p=position;vec3 n=normalize(position+vec3(0.,.001,0.)); /* gonf
   else if(uKind<1.5){q=p+n*(.05+.1*uS+.03*sin(uT*30.+p.x*20.));}
   else q=p+n*(.045+.07*uS);
   vP=q;vF=up;vN=normalize(normalMatrix*nrm);vec4 mv=modelViewMatrix*vec4(q,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
+/* (25/12/2026) `?essai=auras` : le contour protégé du pixel noir — pas encore vu en images, éteint */
 const FSH2_FS=`uniform float uT,uKind,uS;varying vec3 vP;varying vec3 vN;varying vec3 vV;varying float vF;
 `+FSH2_NOISE+`
-void main(){vec3 nv=normalize(vN),vv=normalize(vV);float rim=pow(clamp(1.-abs(dot(nv,vv)),0.,1.),2.2);vec4 col=vec4(0.);
+void main(){vec3 nv=normalize(vN),vv=normalize(vV);float rim=pow(`+(/[?&]essai=([^&]*,)?auras(,|&|$)/.test(location.search)?'clamp(1.-abs(dot(nv,vv)),0.,1.)':'1.-abs(dot(nv,vv))')+`,2.2);vec4 col=vec4(0.);
   if(uKind<.5){float f=n3(vP*3.+vec3(0.,-uT*2.2,0.))*.6+n3(vP*6.2+vec3(0.,-uT*3.5,.7))*.4;
     float m=smoothstep(.30,.62,f+vF*.28-uS*.2);
     vec3 c=mix(vec3(.85,.1,.04),vec3(1.,.62,.12),smoothstep(.34,.56,f));c=mix(c,vec3(1.,.96,.66),smoothstep(.56,.78,f));

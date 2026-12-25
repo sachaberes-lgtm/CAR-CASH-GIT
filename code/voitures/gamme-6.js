@@ -430,7 +430,7 @@
       for(const f of THREE.ShapeUtils.triangulateShape(v,[])){let a=pts[f[0]],b=pts[f[1]],c=pts[f[2]];
         if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0){const t=b;b=c;c=t;}t3(k,F3(a[0],a[1],w),F3(b[0],b[1],w),F3(c[0],c[1],w));}};
     {const lim=[FO[4],[.54,-.01],[.40,-.03],[.20,-.02],[0,-.03]];        // la lisière du masque : sous les yeux, puis SOUS le museau (au ras de son arête, elle crénelait)
-     plF('C',sym2(FO.slice(0,4).concat(lim)),.003); /* (25/12/2026) 3 mm devant le roux : dans le même plan, la lisière grésillait */
+     plF('C',sym2(FO.slice(0,4).concat(lim)),/[?&]essai=([^&]*,)?shiba(,|&|$)/.test(location.search)?.003:0); /* (25/12/2026) `?essai=shiba` : le masque 3 mm devant le roux (dans le même plan, la lisière peut grésiller) — pas encore vu de face, éteint */
      plF('p',sym2(lim.slice().reverse().concat(FO.slice(5))),0);}
     // ---- 2. LE MUSEAU : COURT et rond, bas, rentré sous le regard (le cône de la tête d'avant : de 0,77 m de large à 0,42), l'arête rousse ----
     const M0=[[0,-.25],[.24,-.24],[.36,-.14],[.38,.02],[.31,.15],[.17,.23],[0,.25]],                     // (même règle : des copies agrandies → des pans plans)
