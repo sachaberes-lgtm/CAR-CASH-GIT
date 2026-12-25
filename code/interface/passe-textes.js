@@ -296,6 +296,7 @@ function hudColMesure(){ // la mesure d'avant, à l'identique
   let y=g?zRect(g).bottom+16:72;P.length=0; /* (2026-11-12, HUD léger) l'argent est à gauche du ⏸ : la colonne commence 16 px sous lui */
   if(CASHPLACE==='b'&&CASH.el&&CASH.el.classList.contains('cpBas')){const rc=CASH.el.getBoundingClientRect();if(rc.height>0)y=Math.max(y,rc.bottom+8);} /* (essai b) l'argent sous le ⏸ : la colonne commence sous lui */
   /* (2026-11-22) la carte #coach de l'auto-école n'existe plus (calque plein écran #ecole) : la branche qui la mesurait est retirée */
+  if(EC.bas&&VP.h>VP.w)y=Math.max(y,EC.bas); /* (25/12/2026, VU : « POSE-TOI » écrit par-dessus la jauge d'air) debout, la leçon parle en haut sur toute la largeur : la colonne commence sous sa consigne */
   for(const e of HUDCOL.els){if(!e||(e.id==='airHud'&&HUDV==='d'&&document.querySelector('#tSteer.used')))continue; /* (Léo, v1429) le chrono de vol est hors de la colonne : il tourne autour du pouce */
     /* (2026-11-10, debug HUD H-13) TOURNER LE TÉLÉPHONE PENDANT UNE FRÉNÉSIE : couché, l'emblème quitte la colonne (en haut au milieu, hudDA) — mais le `top` en
        ligne !important écrit debout restait et l'emporte sur la feuille : l'emblème restait au milieu de l'écran (y 145 en 844 × 390, banc chevauche.cjs --rot).

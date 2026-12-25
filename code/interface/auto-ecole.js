@@ -118,7 +118,8 @@ function ecMonte(){
   EC.n.e3Rayons.innerHTML='<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>';
   e.classList.toggle('pc',!tutoTouche());EC.pos={};
   return e;}
-function ecRetire(){if(EC.el){EC.el.remove();}EC.el=null;EC.n={};EC.ph='';EC.g='';}
+function ecAir(ph){document.documentElement.classList.toggle('lecFete',ph==='bravo'||ph==='rate');if(!ph)EC.bas=0;else if(ph==='geste'){const b=ecRappel0();if(b>0)EC.bas=Math.round(b+14);}try{hudColVite();}catch(e){}} /* (25/12/2026) debout, la colonne de droite (la jauge d'air) commence SOUS la consigne (hudColMesure), et la jauge s'efface derrière un bravo (html.lecFete, css/ecole.css) */
+function ecRetire(){ecAir('');if(EC.el){EC.el.remove();}EC.el=null;EC.n={};EC.ph='';EC.g='';}
 /* LE MOT GÉANT : lettre par lettre (--i : le retard de chaque lettre), sa taille selon sa longueur et la largeur de l'écran */
 function ecMot(el,mot,max){
   mot=String(mot);const n=Math.max(4,mot.length),w=Math.min(ecW(),780)-36;
@@ -133,6 +134,7 @@ function ecPhase(ph){
   const e=ecMonte();EC.ph=ph;e.dataset.ph=ph;
   e.classList.toggle('on',!!ph);
   if(ph!=='geste'){e.classList.remove('joue','relance');EC.calme=0;}
+  ecAir(ph);
 }
 /* LE GESTE MONTRÉ : la mise en scène suit l'étape (data-g) — le pouce, ses flèches, ses ondes, ou les touches du clavier */
 function ecGeste(E){

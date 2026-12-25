@@ -7363,8 +7363,13 @@ html body.coOn #fil,html.balade #fil,body.hTp:not(#ccH) #fil{visibility:hidden}
 #ecole kbd{font:inherit;font-size:.9em;color:var(--ink);background:#fff;padding:2px 6px 1px;margin:0 2px;box-shadow:0 3px 0 #8a83b8,0 0 0 2px var(--ink);text-shadow:none;white-space:nowrap}
 #ecole.relance .e3Rappel .e3RMot{animation:e3Saut .6s cubic-bezier(.3,1.7,.5,1)}
 /* (2026-11-22) une étape atteinte EN VOL (VOLE, POSE-TOI) n'a pas de carte-titre : son mot arrive en grand dans le rappel, puis se range */
-#ecole.annonce[data-ph=geste] .e3RMot{animation:e3Annonce .8s cubic-bezier(.2,1.25,.4,1) .12s both;transform-origin:50% 100%} /* .22 s : le bravo d'avant finit de s'effacer */
+#ecole.annonce[data-ph=geste] .e3RMot{animation:e3Annonce .8s cubic-bezier(.2,1.25,.4,1) .12s both;transform-origin:50% 0} /* .22 s : le bravo d'avant finit de s'effacer */
 @keyframes e3Annonce{0%{opacity:0;transform:scale(1.9)}30%{opacity:1;transform:scale(1.4)}70%{transform:scale(1.4)}100%{transform:none}}
+/* (25/12/2026, VU debout : « POSE-TOI » mordait sur les six tuiles et sur la jauge d'air) le mot grandit vers le BAS (la phrase s'écarte le temps de l'annonce), et debout la jauge d'air
+   du HUD descend sous la consigne (EC.bas, lu par hudColMesure) et s'efface derrière un bravo (html.lecFete, posée par ecAir) */
+#ecole.annonce[data-ph=geste] .e3RPh{animation:e3AnnPh .8s cubic-bezier(.2,1.25,.4,1) .12s both}
+@keyframes e3AnnPh{0%,70%{transform:translateY(12px)}100%{transform:none}}
+@media (orientation:portrait){html.lecFete body #airHud{opacity:0!important}}
 /* (2026-11-22) la caisse explose pendant la leçon : le pouce, la jauge, les chevrons et le rappel se retirent le temps de l'explosion */
 #ecole.boom.boom :is(.e3Scene,.e3Rappel){opacity:0}
 @keyframes e3Saut{0%{transform:none}35%{transform:translateY(-8px) scale(1.12)}100%{transform:none}}
@@ -43601,6 +43606,7 @@ function hudColMesure(){ // la mesure d'avant, à l'identique
   let y=g?zRect(g).bottom+16:72;P.length=0; /* (2026-11-12, HUD léger) l'argent est à gauche du ⏸ : la colonne commence 16 px sous lui */
   if(CASHPLACE==='b'&&CASH.el&&CASH.el.classList.contains('cpBas')){const rc=CASH.el.getBoundingClientRect();if(rc.height>0)y=Math.max(y,rc.bottom+8);} /* (essai b) l'argent sous le ⏸ : la colonne commence sous lui */
   /* (2026-11-22) la carte #coach de l'auto-école n'existe plus (calque plein écran #ecole) : la branche qui la mesurait est retirée */
+  if(EC.bas&&VP.h>VP.w)y=Math.max(y,EC.bas); /* (25/12/2026, VU : « POSE-TOI » écrit par-dessus la jauge d'air) debout, la leçon parle en haut sur toute la largeur : la colonne commence sous sa consigne */
   for(const e of HUDCOL.els){if(!e||(e.id==='airHud'&&HUDV==='d'&&document.querySelector('#tSteer.used')))continue; /* (Léo, v1429) le chrono de vol est hors de la colonne : il tourne autour du pouce */
     /* (2026-11-10, debug HUD H-13) TOURNER LE TÉLÉPHONE PENDANT UNE FRÉNÉSIE : couché, l'emblème quitte la colonne (en haut au milieu, hudDA) — mais le `top` en
        ligne !important écrit debout restait et l'emporte sur la feuille : l'emblème restait au milieu de l'écran (y 145 en 844 × 390, banc chevauche.cjs --rot).
@@ -70420,7 +70426,8 @@ function ecMonte(){
   EC.n.e3Rayons.innerHTML='<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>';
   e.classList.toggle('pc',!tutoTouche());EC.pos={};
   return e;}
-function ecRetire(){if(EC.el){EC.el.remove();}EC.el=null;EC.n={};EC.ph='';EC.g='';}
+function ecAir(ph){document.documentElement.classList.toggle('lecFete',ph==='bravo'||ph==='rate');if(!ph)EC.bas=0;else if(ph==='geste'){const b=ecRappel0();if(b>0)EC.bas=Math.round(b+14);}try{hudColVite();}catch(e){}} /* (25/12/2026) debout, la colonne de droite (la jauge d'air) commence SOUS la consigne (hudColMesure), et la jauge s'efface derrière un bravo (html.lecFete, css/ecole.css) */
+function ecRetire(){ecAir('');if(EC.el){EC.el.remove();}EC.el=null;EC.n={};EC.ph='';EC.g='';}
 /* LE MOT GÉANT : lettre par lettre (--i : le retard de chaque lettre), sa taille selon sa longueur et la largeur de l'écran */
 function ecMot(el,mot,max){
   mot=String(mot);const n=Math.max(4,mot.length),w=Math.min(ecW(),780)-36;
@@ -70435,6 +70442,7 @@ function ecPhase(ph){
   const e=ecMonte();EC.ph=ph;e.dataset.ph=ph;
   e.classList.toggle('on',!!ph);
   if(ph!=='geste'){e.classList.remove('joue','relance');EC.calme=0;}
+  ecAir(ph);
 }
 /* LE GESTE MONTRÉ : la mise en scène suit l'étape (data-g) — le pouce, ses flèches, ses ondes, ou les touches du clavier */
 function ecGeste(E){
