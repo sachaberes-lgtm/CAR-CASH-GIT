@@ -13594,6 +13594,8 @@ body.muEnCourse #flowHud{display:none!important}
 #multi #mdMsg.fig{color:#3ee8ff;text-shadow:4px 4px 0 #141d3a}
 #multi #mdSous{position:absolute;left:50%;top:calc(50% - clamp(30px,6.5vmin,52px));transform:translateX(-50%);width:max-content;max-width:90vw;padding:6px 10px;text-align:center;font-size:clamp(8px,2.4vmin,15px);letter-spacing:.12em;color:#fff;background:#141d3a;box-shadow:0 0 0 2px #ff4a64,0 0 0 4px #05060f;opacity:0;z-index:4}
 #multi #mdSous.on{opacity:1}
+/* (25/12/2026) TÉLÉPHONE DEBOUT : la consigne du départ passait sur deux lignes et recouvrait « NORMAL START » (en anglais à 390 px, en français à 375) : lettres plus serrées, et la plaque pousse vers le HAUT si elle déborde encore */
+@media (max-width:480px){#multi #mdSous{letter-spacing:.05em;top:auto;bottom:calc(50% + 7px)}}
 /* le rappel (« 4e FEU = DEPART PARFAIT ») : sous le boîtier des feux, là où l'œil est déjà — il ne passe plus sur les voitures ni sur les commandes */
 #multi #mdAide{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px + var(--u)*12 + 8px);transform:translateX(-50%);width:max-content;max-width:94vw;padding:4px 6px;text-align:center;font-size:8px;line-height:1.3;letter-spacing:.08em;color:#ffd75e;
   background:#141d3a;box-shadow:0 0 0 2px #05060f;visibility:hidden;z-index:4}
@@ -109011,7 +109013,7 @@ const MU_EN={
  'CONSTRUCTION DE LA PISTE...':'BUILDING THE TRACK...','EN ATTENTE DES AUTRES...':'WAITING FOR THE OTHERS...','EN ATTENTE DES AUTRES…':'WAITING FOR THE OTHERS…','DEPART DANS':'STARTING IN',
  /* le départ */
  'LE DERNIER EN VIE GAGNE':'LAST ONE ALIVE WINS','DEPART PARFAIT !':'PERFECT START!','BON DEPART':'GOOD START','FAUX DEPART':'FALSE START','LACHEE TROP TOT':'RELEASED TOO SOON','DEPART NORMAL':'NORMAL START',
- 'TIENS LA NITRO JUSQU\'AU VERT':'HOLD NITRO UNTIL GREEN','NITRO TENUE DES LE 3e FEU = ELAN':'HOLD NITRO FROM THE 3rd LIGHT = BOOST','NITRO BLOQUEE':'NITRO LOCKED','x2 FIGURE':'x2 TRICK','ESPACE':'SPACE','PLUS ASSEZ DE NITRO':'NOT ENOUGH NITRO',
+ 'TIENS LA NITRO JUSQU\'AU VERT':'HOLD NITRO UNTIL GREEN','NITRO TENUE DES LE 3e FEU = ELAN':'HOLD NITRO AT 3rd LIGHT = BOOST','NITRO BLOQUEE':'NITRO LOCKED','x2 FIGURE':'x2 TRICK','ESPACE':'SPACE','PLUS ASSEZ DE NITRO':'NOT ENOUGH NITRO',
  'TOUPIE':'SPIN','TONNEAU':'BARREL ROLL','SALTO':'FLIP',
  /* la course */
  'TU ES DERNIER !':'YOU ARE LAST!','TU N\'ES PLUS DERNIER !':'NOT LAST ANYMORE!','NITRO DE SURVIE !':'SURVIVAL NITRO!','DUEL FINAL':'FINAL DUEL','SECONDE CHANCE !':'SECOND CHANCE!',
