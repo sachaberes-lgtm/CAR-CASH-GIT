@@ -230,6 +230,11 @@ try{Object.assign(PAL.B,{grotteTaille:[0,1,1]});}catch(e){}
 /* (25/12/2026) PAR TRANCHES : MESURÉ (canyon puis grotte, deux graines), cette image se calculait d'un bloc — 40 ms sur ce Mac — EN PLEINE COURSE, à la première grotte préparée d'avance. Le pré-bâti
    (prebJob) la prend désormais par tranches, à l'échéance commune (JF.lim), avant de bâtir la grotte ; ailleurs (départ, banc) elle se fait d'un trait comme avant. Mêmes calculs, même ordre, mêmes octets. */
 function grtTailleD(N){return jadeFini(grtTailleDG(N));}
+let GRT_TAILLE_IT=null;
+function grtTaillePas(){ /* (la chauffe du menu et de l'écran de mort) une tranche ; vrai tant qu'il en reste */
+  if(GRT_TAILLE_T||!GRT_TAILLE||!PAL_B9('grotteTaille',1)){GRT_TAILLE_IT=null;return false;}
+  const it=GRT_TAILLE_IT||(GRT_TAILLE_IT=grtTailleG()),l0=JF.lim;JF.lim=performance.now()+(denseActif()?30:8);let r;try{r=it.next();}finally{JF.lim=l0;}
+  if(r.done)GRT_TAILLE_IT=null;return !r.done;}
 function* grtTailleG(){if(GRT_TAILLE_T||!GRT_TAILLE||!PAL_B9('grotteTaille',1))return;const D=yield* grtTailleDG(256);if(!GRT_TAILLE_T)grtTailleTex(D);}
 function* grtTailleDG(N){const D=new Uint8Array(N*N*4),F=new Float32Array(N*N*4),r=mulberry32(0x7A111E);
   const jeu=function*(G,pen,haut,bord,marche,kc,kt){const n=G*G,p=N/G,C=new Float32Array(n*6),W=new Float32Array(n*36),M=new Int16Array(n*12); /* C : x, y, pente u, pente v, hauteur, ton de chaque éclat · W : ses 12 voisins (direction, demi-distance) · M : leurs numéros */

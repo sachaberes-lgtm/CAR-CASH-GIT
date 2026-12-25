@@ -169,11 +169,16 @@ const LOT_SPR=[
     '................',
     '................']}];
 function lotSprites(){ /* les huit dessins peints UNE fois (canvas → adresse) ; la feuille <style id="lotSpr"> les pose sur .lotS0 … .lotS7 */
-  if(lotSprites.ok)return;lotSprites.ok=true;let css='';lotSprites.cv=[];
-  LOT_SPR.forEach(function(S,i){const Z=8,cv=document.createElement('canvas');cv.width=cv.height=16*Z;const c=cv.getContext('2d');
+  while(lotSpritesPas()){}}
+/* (25/12/2026) UN DESSIN À LA FOIS : peints tous ensemble au premier ramassage d'une clé, ils prenaient 14 ms en pleine course. engAvance (interface/vignette-moteur.js) en peint un par image au
+   départ ; qui en a besoin avant (lotIco, l'écran des coffres) finit le reste d'un trait, comme avant. Rend vrai tant qu'il en reste. */
+const LOT_PAS={i:0,css:''};
+function lotSpritesPas(){
+  if(lotSprites.ok)return false;const i=LOT_PAS.i,S=LOT_SPR[i];if(!i)lotSprites.cv=[];
+  if(S){const Z=8,cv=document.createElement('canvas');cv.width=cv.height=16*Z;const c=cv.getContext('2d');
     for(let y=0;y<16;y++)for(let x=0;x<16;x++){const ch=S.r[y][x];if(ch==='.')continue;c.fillStyle=S.pal[ch]||'#ff00ff';c.fillRect(x*Z,y*Z,Z,Z);}
-    let u='';try{u=cv.toDataURL('image/png');}catch(e){}lotSprites.cv.push(cv);css+='.lotIco.lotS'+i+'{background-image:url('+u+')}';});
-  const st=document.createElement('style');st.id='lotSpr';st.textContent=css;document.head.appendChild(st);}
+    let u='';try{u=cv.toDataURL('image/png');}catch(e){}lotSprites.cv.push(cv);LOT_PAS.css+='.lotIco.lotS'+i+'{background-image:url('+u+')}';LOT_PAS.i++;return true;}
+  lotSprites.ok=true;const st=document.createElement('style');st.id='lotSpr';st.textContent=LOT_PAS.css;LOT_PAS.css='';document.head.appendChild(st);return false;}
 function lotIco(i,cl){lotSprites();return '<i class="lotIco lotS'+i+(cl?' '+cl:'')+'" aria-hidden="true"></i>';}
 function cleSvg(n){ /* n clés en éventail dans une case de 24 × 26 (la série de sept jours) */
   const S=LOT_SPR[5];let g='';for(let y=0;y<16;y++)for(let x=0;x<16;){const ch=S.r[y][x];let w=1;while(x+w<16&&S.r[y][x+w]===ch)w++;if(ch!=='.')g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="1" fill="'+S.pal[ch]+'"/>';x+=w;}
