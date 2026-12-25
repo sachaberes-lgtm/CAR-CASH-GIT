@@ -4,7 +4,7 @@
      node outils/banc-voitures-effets/banc.cjs film --cdp 9741 --out dossier --tag x --cars 1,11 --scen sol,nitro,vol,pose [--clip x,y,l,h] [--avant "expression"]
      node outils/banc-voitures-effets/banc.cjs js --cdp 9741 --e "expression" | --f fichier.js   (`__ev('…')` lit l'intérieur du jeu)
      node outils/banc-voitures-effets/banc.cjs ferme --cdp 9741
-   La boucle est menée à la main, 16 ms de jeu par image, horloge comprise : deux films du même tag jouent la même course à peu près. L'image sort de la toile du jeu, donc sans le HUD. */
+   La boucle est menée à la main, 16,8 ms de jeu par image (à 16, le jeu saute une image sur deux), horloge comprise : deux films du même tag jouent la même course à peu près. L'image sort de la toile du jeu, donc sans le HUD. */
 const fs = require('fs'), path = require('path'), http = require('http');
 const { portLibre, lanceChrome, tueChrome, CDP, dormir, tmp } = require('../banc-trainees/cdp.cjs');
 const cmd = process.argv[2], A = {}; for (let i = 3; i < process.argv.length; i += 2) A[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
@@ -16,7 +16,7 @@ function serveur() { const s = http.createServer((rq, rs) => { let p = decodeURI
     fs.readFile(f, (e, b) => { if (e) { rs.writeHead(404); return rs.end(); } if (p === '/index.html') { const t = b.toString('utf8'), k = 'window.__gameReady=true; // la boucle part'; if (t.indexOf(k) < 0) console.log('ERREUR : point d\'injection introuvable'); b = Buffer.from(t.replace(k, 'window.__ev=function(__c9){return eval(__c9);};' + k)); }
       rs.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); rs.end(b); }); }); return new Promise(ok => s.listen(HTTP, '127.0.0.1', () => ok(s))); }
 const PRISE = `if(!window.__film){const vrai=performance.now.bind(performance);let vt=vrai();window.requestAnimationFrame=function(){return 0;};performance.now=function(){vt+=.0004;return vt;};
-  const cv=dbgScene().rdr.domElement;window.__film={pas:function(n){for(let i=0;i<n;i++){vt+=16;dbgStep(1,16);}},img:function(q,c){this.pas(1);if(!c)return cv.toDataURL('image/jpeg',q||.9);const k=document.createElement('canvas');k.width=c[2];k.height=c[3];k.getContext('2d').drawImage(cv,c[0],c[1],c[2],c[3],0,0,c[2],c[3]);return k.toDataURL('image/png');},
+  const cv=dbgScene().rdr.domElement;window.__film={pas:function(n){for(let i=0;i<n;i++){vt+=16.8;dbgStep(1,16.8);}},rend:function(){const I=dbgScene().rdr.info.render,f=I.frame;let k=0;do this.pas(1);while(I.frame===f&&++k<5);},img:function(q,c){this.rend();if(!c)return cv.toDataURL('image/jpeg',q||.9);const k=document.createElement('canvas');k.width=c[2];k.height=c[3];k.getContext('2d').drawImage(cv,c[0],c[1],c[2],c[3],0,0,c[2],c[3]);return k.toDataURL('image/png');},
   lache:async function(n){for(let i=0;i<n;i++){this.pas(1);await new Promise(r=>setTimeout(r,0));}}};}`;
 const ecrit = (f, u) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); };
 async function branche() { const t = await (await fetch(`http://127.0.0.1:${P}/json`)).json(), pg = t.find(x => x.type === 'page' && /127\.0\.0\.1/.test(x.url)) || t.find(x => x.type === 'page'), c = new CDP(pg.webSocketDebuggerUrl); await c.ok; c.url = pg.url; return c; }
