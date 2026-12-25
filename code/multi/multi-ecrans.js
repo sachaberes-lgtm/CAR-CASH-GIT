@@ -165,7 +165,7 @@ MULTI.choix=null;
     const V=s('muJgV'); V.style.left=pc(a)+'%'; V.style.width=(pc(b)-pc(a))+'%'; V.className='muJgV'+(v>v0?' muPlus':v<v0?' muMoins':'');
     s('muJgC').style.left=pc(v)+'%';
     texte(s('muJgP'),S?Math.round(v)+' PTS':Math.round(v)+' / '+M);
-    const D=s('muJgD'),d=Math.round(o.d||0); texte(D,d?((d>0?'+':'−')+Math.abs(d)):''); D.className='muJgD'+(d>0?' muPlus':d<0?' muMoins':'');
+    const D=s('muJgD'); let d=Math.round(o.d||0); if(d<0&&v<=0&&v0<=0)d=0; /* (25/12/2026) déjà à 0 point : rien n'est perdu, « −2 » était faux */ texte(D,d?((d>0?'+':'−')+Math.abs(d)):''); D.className='muJgD'+(d>0?' muPlus':d<0?' muMoins':'');
     const I=s('muJgI'); if(I._h!==(o.info||'')){ I._h=o.info||''; I.innerHTML=I._h; }
   };
   const bouclierHtml=function(n,t){ return '<span class="muJgB">'+pix('bouclier','#7fe3ff',2)+(t||('× '+n))+'</span>'; };
