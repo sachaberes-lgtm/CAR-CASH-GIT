@@ -127,9 +127,10 @@ void main(){vec3 p=position;vec3 n=normalize(position+vec3(0.,.001,0.)); /* gonf
   else if(uKind<1.5){q=p+n*(.05+.1*uS+.03*sin(uT*30.+p.x*20.));}
   else q=p+n*(.045+.07*uS);
   vP=q;vF=up;vN=normalize(normalMatrix*nrm);vec4 mv=modelViewMatrix*vec4(q,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
+/* (25/12/2026) `?essai=auras` : le contour protégé du pixel noir — pas encore vu en images, éteint */
 const FSH2_FS=`uniform float uT,uKind,uS;varying vec3 vP;varying vec3 vN;varying vec3 vV;varying float vF;
 `+FSH2_NOISE+`
-void main(){vec3 nv=normalize(vN),vv=normalize(vV);float rim=pow(1.-abs(dot(nv,vv)),2.2);vec4 col=vec4(0.);
+void main(){vec3 nv=normalize(vN),vv=normalize(vV);float rim=pow(`+(/[?&]essai=([^&]*,)?auras(,|&|$)/.test(location.search)?'clamp(1.-abs(dot(nv,vv)),0.,1.)':'1.-abs(dot(nv,vv))')+`,2.2);vec4 col=vec4(0.);
   if(uKind<.5){float f=n3(vP*3.+vec3(0.,-uT*2.2,0.))*.6+n3(vP*6.2+vec3(0.,-uT*3.5,.7))*.4;
     float m=smoothstep(.30,.62,f+vF*.28-uS*.2);
     vec3 c=mix(vec3(.85,.1,.04),vec3(1.,.62,.12),smoothstep(.34,.56,f));c=mix(c,vec3(1.,.96,.66),smoothstep(.56,.78,f));

@@ -54,7 +54,7 @@ if(FEUXL.d)feuxGlobal();
    transparent sur la silhouette, comme un vrai volume de brume éclairée) — de nuit seulement (`VIT9.ph`, la même règle que les halos). */
 const FAIS_M=new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(0xdfeaff)},uK:{value:0},uL:{value:13}},
   vertexShader:'uniform float uL;varying float vL;varying vec3 vN;varying vec3 vV;void main(){vL=clamp(position.z/uL,0.,1.);vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-  fragmentShader:'uniform vec3 uC;uniform float uK;varying float vL;varying vec3 vN;varying vec3 vV;void main(){float f=abs(dot(normalize(vN),normalize(vV)));float a=pow(f,2.)*pow(1.-vL,1.6)*smoothstep(0.,.06,vL)*uK;gl_FragColor=vec4(uC*a,1.);}',
+  fragmentShader:'uniform vec3 uC;uniform float uK;varying float vL;varying vec3 vN;varying vec3 vV;void main(){float f=abs(dot(normalize(vN),normalize(vV)));float a=f*f*pow(clamp(1.-vL,0.,1.),1.6)*smoothstep(0.,.06,vL)*uK;gl_FragColor=vec4(uC*a,1.);}',
   transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
 FAIS_M.userData.plq=1; /* partagée par toutes les caisses (la règle de LA PLAQUE dans buildCar : jamais libérée, pas de recompilation) */
 const FAIS_G=(function(){const L=13,g=new THREE.CylinderGeometry(1.9,.16,L,18,6,true);g.translate(0,L/2,0);g.rotateX(Math.PI/2);return g;})(); /* l'axe le long de +z (l'avant de la caisse) */

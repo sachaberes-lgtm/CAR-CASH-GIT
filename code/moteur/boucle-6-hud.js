@@ -175,11 +175,13 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   }catch(e){loopWarnN('ciel',e);}
   if(MG.on)mgSt('b6 ombre, liseré, roues');try{ // (audit p5) fenêtre d'ombre + liseré
   // fenêtre d'ombre : le soleil suit la caisse, snappé au texel dans le plan lumière (zéro scintillement en roulant)
-  const ts9=68/sun.shadow.mapSize.x;
+  /* ===== L'OMBRE CALÉE JUSTE (25/12/2026) ===== la fenêtre fait 68 m de large mais 94 m de haut : calée à 68/N dans les DEUX sens, elle glissait d'une fraction de point à chaque image dans le
+     sens de la hauteur, et le bord de l'ombre frémissait. Chaque sens a maintenant son pas. `?sans=ombrecale` = avant (dbgOmbreCale(0|1)). */
+  const ts9=68/sun.shadow.mapSize.x,tu9=OMBC.cale?(SUNC.top-SUNC.bottom)/sun.shadow.mapSize.y:ts9;
   L_PERP.crossVectors(L_DIR,ORB.haut).normalize();L_UP.crossVectors(L_PERP,L_DIR).normalize(); // (2026-09-27) la fenêtre d'ombre suit LA lumière du niveau : le couchant (L_DIR = SUN_DIR, au bit près) ou le soleil de l'ORBITE (posé par orbiteLumiere)
   shadV.copy(carGroup.position);
   shadV.addScaledVector(L_PERP,Math.round(shadV.dot(L_PERP)/ts9)*ts9-shadV.dot(L_PERP));
-  shadV.addScaledVector(L_UP,Math.round(shadV.dot(L_UP)/ts9)*ts9-shadV.dot(L_UP));
+  shadV.addScaledVector(L_UP,Math.round(shadV.dot(L_UP)/tu9)*tu9-shadV.dot(L_UP));
   sun.target.position.copy(shadV);
   sun.position.copy(shadV).addScaledVector(L_DIR,160);
   sun.target.updateMatrixWorld();

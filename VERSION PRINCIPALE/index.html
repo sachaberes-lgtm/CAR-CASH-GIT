@@ -18029,7 +18029,12 @@ function ombreFiltre(){try{return OMBRE_PCF9?'PCF9':'PCF de three'+(ombrePcfR?' 
 if(PRF.on)try{window.__ccNote('profil','ombre : '+ombreFiltre());}catch(e){} /* sous profil seulement : hors profil, pas une ligne de plus */
 function ombreTel(){if(gpN1()&&PAL.imgOn('b'))return 1024; /* (2026-12-14, GRAPHPLUS) le N1 de la classe 1 : carte 1024 au lieu de 768 */return PRF.on&&PRF.n>=2?PRF.T.n[PRF.n].ombre:(ALLEGE||IS_LOW_END?PAL.bT('imgOmbre',1024,'b'):1280);} /* (2026-11-14, PROFIL) la carte d'ombre du niveau (N2-N4 1280, `PRF.T.n`) ; N1 et hors profil : la ligne d'avant */
 function bloomNM(){const a=PRF.on&&PRF.n>=2?PRF.T.n[PRF.n].mips:PAL.bT('imgBloomMips',ALLEGE&&!/[?&]post=ancien\b/.test(location.search)?Math.min(4,PAL.b('postBloomMips',5)):PAL.b('postBloomMips',5),'a');return Math.min(a,PAL.bT('imgBloomMips2',5,'j'));} /* (2026-11-14, PROFIL) les étages du halo du niveau (N2 4, N3-N4 5) ; N1 et hors profil : l'expression d'avant, au bit près (relue à chaud par prfRegle) */
-const OMBRE_N=ombreTel();sun.shadow.mapSize.set(OMBRE_N,OMBRE_N); // 1280 : l'ortho ±34 m est si serrée que 1536 était du luxe — passe d'ombre ~30 % moins chère
+/* ===== L'OMBRE FINE DE L'ORDINATEUR, À L'ESSAI (25/12/2026) ===== un PC au réglage maximum dessine l'ombre de la caisse sur une carte de 1280 points
+   pour 68 × 94 m : 5 cm sur 7 par point, un bord un peu mou. `?ombrefine=1` = 2048 points (3,3 cm sur 4,6) : à peine plus net à l'image, et son coût n'est pas tranché (+0,4 ms deux fois,
+   puis +6,4 ms avec d'autres essais, carte partagée) : ÉTEINTE par défaut. Le grésillement, lui, venait du calage, corrigé sans rien coûter : `?sans=ombrecale` = l'ancien calage (voir boucle-6-hud.js). */
+const OMBC={cale:!TEL_NATIF&&!/[?&]sans=([^&]*,)?ombrecale(,|&|$)/.test(location.search),fine:!ALLEGE&&!TEL_NATIF&&!PRF.on&&/[?&]ombrefine=1\b/.test(location.search)};
+window.dbgOmbreCale=function(v){if(v!=null)OMBC.cale=!!v;return Object.assign({carte:sun.shadow.mapSize.x},OMBC);};
+const OMBRE_N=OMBC.fine?Math.min(2048,renderer.capabilities.maxTextureSize||2048):ombreTel();sun.shadow.mapSize.set(OMBRE_N,OMBRE_N); // 1280 : l'ortho ±34 m est si serrée que 1536 était du luxe — passe d'ombre ~30 % moins chère
 const SUNC=sun.shadow.camera;
 SUNC.left=-34;SUNC.right=34;SUNC.top=30;SUNC.bottom=-64;SUNC.near=40;SUNC.far=340;SUNC.updateProjectionMatrix(); // fond profond : l'ombre atteint la dalle même très haut au-dessus de la route
 sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.08; // normalBias en MÈTRES (~2 texels) : assez pour tuer l'acné, pas de quoi décoller l'ombre
@@ -19247,7 +19252,7 @@ function pcubeInit(){ if(PCUBE.grp)return;
       'uniform vec3 uG;varying vec3 vC,vB,vN,vV;varying float vA,vL,vI;'+
       'void main(){vec3 q=abs(vB)*2.;float mx=max(q.x,max(q.y,q.z)),mn=min(q.x,min(q.y,q.z)),md=q.x+q.y+q.z-mx-mn;'+
       'float e=smoothstep(.76,.93,md);'+                                                       // les ARÊTES : la lumière du joint
-      'vec3 n=normalize(vN);float fr=pow(1.-abs(dot(n,normalize(vV))),2.),dif=.42+.58*max(0.,dot(n,normalize(vec3(.3,.85,.45))));'+
+      'vec3 n=normalize(vN);float '+(/[?&]essai=([^&]*,)?portail(,|&|$)/.test(location.search)?'f9=1.-abs(dot(n,normalize(vV))),fr=f9*f9':'fr=pow(1.-abs(dot(n,normalize(vV))),2.)')+',dif=.42+.58*max(0.,dot(n,normalize(vec3(.3,.85,.45))));'+   /* (25/12/2026) `?essai=portail` : le calcul protégé du pixel noir — pas encore vu en images, éteint */
       'vec3 c=vC*(.26+.5*dif)+vC*fr*.55+mix(vC,vec3(1.),.6)*e*1.3+uG*(vI*.75+vL*.85);'+       // le verre, sa tranche, la lumière d'en face sur les faces intérieures, l'onde
       'gl_FragColor=vec4(c,clamp(.5+.5*max(e,fr)+vL*.25,0.,1.)*vA);}'});
   im.frustumCulled=false;im.renderOrder=7;im.matrixAutoUpdate=false;PCUBE.cub=im;
@@ -19680,7 +19685,7 @@ function qlDoux(k,b){if(k===QL.k||VHD.on||QL.force||!(curDPR>0)||!prfDoux())retu
 function qlOmbN1(k){const g9=gpN1()&&PAL.imgOn('b'),a=g9?(k>=4?768:QL.ombre0):k>=4?512:k>=2?768:QL.ombre0; /* (2026-12-14, GRAPHPLUS) N1 de la classe 1 : 1024 aux crans 0-3, 768 au-delà */let p9=false;try{p9=pilOn();}catch(e){}return (prfDoux()&&prfGouv()>=2)||p9?Math.min(QL.ombre0,a):a;} /* (2026-11-17, LE PILOTE, vu au banc) sous le pilote aussi : au N1 le cran 8 (ombre 512, plancher QL 2) remontait l'ombre à 768 */ /* N1 et hors profil : 768 / 512 absolus ; sous le gouverneur doux à serious+, bornés par ce qu'il a posé */
 function qlPose(k){ const b=qlBornes();k=Math.max((VHD.on||QL.force)?0:PAL.b('qlMin',0),Math.min(b.kMax,k|0));k=qlDoux(k,b); /* (2026-11-14, LE GOUVERNEUR DOUX) voir qlDoux */if(PRF.on){if(PRF.q==='haute'&&!VHD.on&&!QL.force&&prfGouv()<(prfDoux()?prfCrit():2)&&!prfLourd())k=Math.min(k,PRF.T.hauteK);} /* (2026-11-14, PROFIL) HAUTE : deux crans au plus (accrocs acceptés) ; dès que le gouverneur de chaleur est au palier « sérieux » ou plus, son plancher (qlMin) garde la main */else if(qHaute())k=0;if(k!==QL.k)QL.kT=performance.now();QL.k=k; /* (OPTIMISATION) HAUTE : jamais baissé */ if(POSTE_NEUF&&(!VHD.on||qHaute())&&pcLissePeut())LISSE.coupe=pcLisse(k)?0:1; /* (2026-12-25) le lissage temporel suit LE CRAN, d'où qu'il vienne : un cran posé au chargement le coupe, IMAGE = HAUTE le rend. La vitrine du menu n'y touche pas : l'allumer ou l'éteindre réalloue la cible de la 3D */ // (2026-10-14, passe perf mobile) le cran sous lequel ce palier ne remonte pas — voir LE DÉPART AU BON CRAN
   const om=VHD.on?VHD.ombre:POSTE.fixe?QL.ombre0:(PRF.on&&PRF.n>=2&&QL_OMB_REL)?(k>=2?Math.min(QL.ombre0,qlOmbreBas(PRF.T.n[PRF.n].ombre,k>=4?2:1)):QL.ombre0):qlOmbN1(k); /* (2026-11-14, lot juge) sous profil N2-N4 l'échelle retire des crans d'ombre AU NIVEAU (cran 2 : un de moins, cran 4 : deux), sans jamais remonter au-dessus de ce que le gouverneur a posé ; N1 et hors profil : 768 / 512 absolus, comme avant */ /* (2026-11-11) Mac (POSTE.fixe) : ni carte d'ombre ni cibles du halo refaites en course — zéro allocation graphique à chaud */ // (2026-09-28) l'ACCUEIL en haute définition a sa carte d'ombre à lui (voir VHD)
-  if(sun.shadow.mapSize.x!==om){const a9=sun.shadow.mapSize.x,C9=QL.ombres||(QL.ombres={});if(sun.shadow.map){if(a9<=1280)C9[a9]=sun.shadow.map;else sun.shadow.map.dispose();} /* (P2, bascules gratuites) les cartes ≤ 1280 se GARDENT par taille : revenir à 768/512/1024 ne réalloue plus rien (les grandes de la vitrine, elles, sont libérées) */if(!C9[om])try{if(pilOn()){const o9=pilOu();PILO.nOmb[o9]=(PILO.nOmb[o9]|0)+1;}}catch(e){} /* (2026-11-17, LE PILOTE) une carte d'ombre jamais vue : comptée avec son moment (préchauffées, il n'y en a plus en course) */sun.shadow.map=C9[om]||null;sun.shadow.mapSize.set(om,om);renderer.shadowMap.needsUpdate=true;} // zéro recompilation
+  if(sun.shadow.mapSize.x!==om){const a9=sun.shadow.mapSize.x,C9=QL.ombres||(QL.ombres={});if(sun.shadow.map){if(a9<=1280||(OMBC.fine&&a9===QL.ombre0))C9[a9]=sun.shadow.map; /* (25/12/2026) l'ombre fine de l'ordinateur (2048) se garde aussi : revenir du cran 2 ne la réalloue pas en course */else sun.shadow.map.dispose();} /* (P2, bascules gratuites) les cartes ≤ 1280 se GARDENT par taille : revenir à 768/512/1024 ne réalloue plus rien (les grandes de la vitrine, elles, sont libérées) */if(!C9[om])try{if(pilOn()){const o9=pilOu();PILO.nOmb[o9]=(PILO.nOmb[o9]|0)+1;}}catch(e){} /* (2026-11-17, LE PILOTE) une carte d'ombre jamais vue : comptée avec son moment (préchauffées, il n'y en a plus en course) */sun.shadow.map=C9[om]||null;sun.shadow.mapSize.set(om,om);renderer.shadowMap.needsUpdate=true;} // zéro recompilation
   let vr9=0;try{vr9=pilVerrouV();}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, étape 2) LE VERROU DE LA RÉSOLUTION : en course (2), ni la toile ni les cibles du halo ne se refont ; au portail (1), le halo oui, la toile non. Ce qui est refusé devient une DETTE, payée au prochain moment sous voile (départ, mort, pause, menu). Une toile à refaire d'office (curDPR < 0 : sortie de la vitrine, reprise) passe toujours. `?sans=pilverrou` = sans */
   const gb9=k<3&&!VHD.on&&!IMG_REGLE0.ok&&BLOOM_BASE===.5&&gpN1()&&PAL.imgOn('a')?2:1 /* (2026-12-14, GRAPHPLUS vague 2) le halo du N1 de la classe 1 en pleine résolution aux crans 0-2 */,br=gb9*(k>=3&&!POSTE.fixe?.75:1)*BLOOM_BASE*(VHD.on?mchHalo():1); /* (2026-11-18, LE MENU AU CHAUD) la vitrine au chaud : halo en ½ résolution */if(br!==BLOOM_RES){if(vr9===2&&curDPR>0){try{PILO.dBloom=1;}catch(e){}}else{BLOOM_RES=br;if(bloomPass&&bloomPass._W){bloomPass.setSize(bloomPass._W,bloomPass._H);try{if(pilOn()){const o9=pilOu();PILO.nBloom[o9]=(PILO.nBloom[o9]|0)+1;}}catch(e){}}}}
   FLOU_OK=k<5;vdaDecor(k,b); /* (LA VOITURE D'ABORD) les crans du décor */
@@ -49612,7 +49617,7 @@ const FEU_GLSL='uniform vec4 uFvA,uFvB;uniform vec3 uFvC;uniform float uFvK;unif
   'return (1.-smoothstep(.45,.95,dot(v,uPotF)))*(1.-smoothstep(1.6,2.4,length(v)));}\n'+ // devant la poupe, la caisse cache le pot ; loin du pot (un pot latéral), aussi
 
   'vec3 fvFeu(vec4 a,vec3 P,vec3 N,vec3 V,vec3 al){vec3 L=a.xyz-P;float d2=dot(L,L);'+
-  'return (max(dot(N,L),0.)*inversesqrt(d2)*al*exp(-d2*1.6)+uFvK*(.3+.7*pow(1.-abs(dot(N,V)),2.))*exp(-d2*.9))/(d2+a.w);}\n'; // exp(-d²·1,6) : la lueur reste AUTOUR du feu (à 1/d² seul, toute la poupe virait au rouge uni) ; le reflet du verre porte un peu plus haut
+  'float r9=1.-abs(dot(N,V));return (max(dot(N,L),0.)*inversesqrt(d2)*al*exp(-d2*1.6)+uFvK*(.3+.7*r9*r9)*exp(-d2*.9))/(d2+a.w);}\n'; /* (25/12/2026) r9*r9 : pow() d'un nombre à peine négatif (N et V face à face) rend un pixel noir sur certaines cartes */ // exp(-d²·1,6) : la lueur reste AUTOUR du feu (à 1/d² seul, toute la poupe virait au rouge uni) ; le reflet du verre porte un peu plus haut
 const FEU_APPEL='if(uFvC.r+uFvC.g+uFvC.b>0.){vec3 P9=-vViewPosition,N9=normalize(normal),V9=normalize(vViewPosition);gl_FragColor.rgb+=uFvC*(fvFeu(uFvA,P9,N9,V9,diffuseColor.rgb)+fvFeu(uFvB,P9,N9,V9,diffuseColor.rgb));}\n';
 /* ---- LE VERNIS (2026-09-26) — la laque garde sa COULEUR, le ciel se pose PAR-DESSUS selon l'angle -------------------------
    ⚠ POURQUOI. En `MixOperation`, three MÉLANGE peinture et reflet dans une proportion FIXE (`reflectivity`) : à .45 (le plafond
@@ -49844,9 +49849,13 @@ const JET_DIR=[0,1,2,3].map(function(){return new THREE.Vector3(0,0,-1);}),JET_N
 function rnProfil(){ /* (fonction hissée : triptyque-bloom.js la lit au chargement, avant ce morceau) */
   const q=location.search;if(/[?&]rubans=0\b/.test(q))return false;if(/[?&]rubans=1\b/.test(q))return !!ALLEGE; /* (2026-11-14, intégration) le forçage du banc : téléphone ou `?tel=1` seulement, l'ordinateur n'en voit rien */
   try{return typeof PRF!=='undefined'&&!!PRF&&!!PRF.on;}catch(e){return false;}}
-const RNET=(function(){const q=location.search,p=rnProfil(),s=function(n){return new RegExp('[?&]sans=[^&]*\\b'+n+'\\b').test(q);};
+/* ===== LES RUBANS NETS SUR L'ORDINATEUR (25/12/2026, Sacha : « magnifique, tous les graphismes peaufinés ») ===== l'ordinateur gardait la traînée d'avant : un cœur sans bord, un fil qui grésille au
+   loin. Il prend le profil (A) et le plancher (B) : une texture de 256 × 2 et de la géométrie, aucun programme, aucune lecture de plus. Le reste reste au téléphone : le masque du flou (C), la loupe (D)
+   et le vol (E, F), qui effacent presque la traînée en l'air — vu au banc, un autre dessin, pas une réparation (essai : dbgRubans({vol:1,volFin:1,volCaisse:1})). `?sans=rubansordi` = avant ; `?rubans=0` aussi. */
+const RN_ORDI=!TEL_NATIF&&!/[?&](tel|mobile)=1\b/.test(location.search)&&!/[?&]rubans=0\b/.test(location.search)&&!/[?&]sans=([^&]*,)?rubansordi(,|&|$)/.test(location.search);
+const RNET=(function(){const q=location.search,pT=rnProfil(),p=pT||RN_ORDI,s=function(n){return new RegExp('[?&]sans=[^&]*\\b'+n+'\\b').test(q);};
   let mq=false;try{mq=!!(typeof NET_NITRO2!=='undefined'&&NET_NITRO2&&ACESShader._netNitro2);}catch(e){}
-  return {p:p,net:p&&!s('rubannet'),larg:p&&!s('rubanlarg'),masque:mq,long:p&&!s('loupelong'),kC:1.15,op:20,minTx:4.4,bordT:1.5,P:[.2,.36,.9,.22,5,.08,.2,.1,.5],
+  return {p:p,net:p&&!s('rubannet'),larg:p&&!s('rubanlarg'),masque:mq,long:pT&&!s('loupelong'),kC:1.15,op:20,minTx:4.4,bordT:1.5,P:[.2,.36,.9,.22,5,.08,.2,.1,.5],
     tex:null,garde:false,v9:new THREE.Vector2(),st:{rangees:0,elargies:0,bandeMin:1e9,txAng:0}};})();
 /* ===== LES RUBANS EN VOL (2026-11-14 soir, Sacha, build 115 sur son 13 Pro : « retravaille encore les shaders, je trouve qu'en mode AIR TIME les traînées rouges qui partent
    des feux arrière sont mal gérées ») — VU AU BANC (outils/banc-qualite-vol/vol.cjs, image par image, passation/qualite/vol.md) :
@@ -49865,7 +49874,7 @@ const RNET=(function(){const q=location.search,p=rnProfil(),s=function(n){return
    Le passage sol ↔ vol glisse en ~0,4 s (`tr.vf`, comme la coupe) : pas de bout de ruban qui claque au décollage ni à la pose.
    Coût : quelques opérations par rangée (F : un test de rayon contre une boîte, sur les rangées des 20 premiers mètres seulement), rien par pixel, aucun appel de
    dessin, aucune allocation par image (tableaux pré-alloués). */
-RNET.vol=RNET.p&&!/[?&]sans=[^&]*\brubanvol\b/.test(location.search);
+RNET.vol=rnProfil()&&!/[?&]sans=[^&]*\brubanvol\b/.test(location.search);
 RNET.volFin=RNET.vol&&!/[?&]sans=[^&]*\bvolfin\b/.test(location.search);
 RNET.volCaisse=RNET.vol&&!/[?&]sans=[^&]*\bvolcaisse\b/.test(location.search);
 RNET.capV=[.021,.055];RNET.fondV=[3,7.5,3.5,9];RNET.occK=.85;
@@ -50009,7 +50018,7 @@ if(FEUXL.d)feuxGlobal();
    transparent sur la silhouette, comme un vrai volume de brume éclairée) — de nuit seulement (`VIT9.ph`, la même règle que les halos). */
 const FAIS_M=new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(0xdfeaff)},uK:{value:0},uL:{value:13}},
   vertexShader:'uniform float uL;varying float vL;varying vec3 vN;varying vec3 vV;void main(){vL=clamp(position.z/uL,0.,1.);vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-  fragmentShader:'uniform vec3 uC;uniform float uK;varying float vL;varying vec3 vN;varying vec3 vV;void main(){float f=abs(dot(normalize(vN),normalize(vV)));float a=pow(f,2.)*pow(1.-vL,1.6)*smoothstep(0.,.06,vL)*uK;gl_FragColor=vec4(uC*a,1.);}',
+  fragmentShader:'uniform vec3 uC;uniform float uK;varying float vL;varying vec3 vN;varying vec3 vV;void main(){float f=abs(dot(normalize(vN),normalize(vV)));float a=f*f*pow(clamp(1.-vL,0.,1.),1.6)*smoothstep(0.,.06,vL)*uK;gl_FragColor=vec4(uC*a,1.);}',
   transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
 FAIS_M.userData.plq=1; /* partagée par toutes les caisses (la règle de LA PLAQUE dans buildCar : jamais libérée, pas de recompilation) */
 const FAIS_G=(function(){const L=13,g=new THREE.CylinderGeometry(1.9,.16,L,18,6,true);g.translate(0,L/2,0);g.rotateX(Math.PI/2);return g;})(); /* l'axe le long de +z (l'avant de la caisse) */
@@ -50227,7 +50236,8 @@ function nfeuPalTrainee(){if(TRAINEE_SIGNAL||typeof FX_EFF==='undefined'||!FX_EF
 const NFEU_JET={v0:13,vK:.025,vMax:26,frein:3.2,vie:.72,serre:.7,etire:.075,etMax:2.2,chaud:.06}; // chaud : le cœur blanc-jaune tient plus loin de la tuyère
 /* (2026-11-13, gpu-base) LA PLAGE DU FEU : nfeuPas renvoyait au GPU ses DEUX tampons d'instances ENTIERS (1 600 places : 100 ko de matrices + 19 ko de couleurs) à chaque image où le feu vit,
    pour quelques dizaines de cubes (45 mesurés au banc, nuages en course). Seuls les `n` premiers servent (count = n) : on n'envoie qu'eux. Même image. Téléphone (ALLEGE) ; `?sans=plage` = comme avant. */
-const NFEU_PLAGE=ALLEGE&&!/[?&]sans=[^&]*\bplage\b/.test(location.search);
+/* (25/12/2026) l'ordinateur aussi : même image, environ 100 ko de moins envoyés à la carte graphique à chaque image de nitro */
+const NFEU_PLAGE=!/[?&]sans=[^&]*\bplage\b/.test(location.search);
 const NFEU=(function(){
   const bx=new THREE.BoxGeometry(1,1,1),ps=bx.attributes.position,nm=bx.attributes.normal,cl=new Float32Array(ps.count*3);
   for(let i=0;i<ps.count;i++){const ny=nm.getY(i),nz=nm.getZ(i),v=ny>.5?1:ny<-.5?.42:nz<-.5?.6:nz>.5?.5:.78;cl[i*3]=cl[i*3+1]=cl[i*3+2]=v;} // l'ombrage de la porte, face par face
@@ -51028,6 +51038,12 @@ const LP_MAT={p:{sh:44,sp:0x4a4a4a,rf:.24,gl:.06,v:[.25,1.5,3,.2]},   // LAQUE
               k:{sh:90, sp:0x8a8a8a,rf:.34,gl:.07,v:[.6,1.8,2.4,1]},   // (2026-10-14, passe graphismes · palette) MÉTALLISÉ : plus de reflet de face qu'une laque, reflet TEINTÉ À 100 % par la couleur comme le chrome et l'or (à 55 %, le ciel blanc-bleu éclaircissait un BORDEAUX 6c0e1e en fd213b : plus aucune teinte profonde) — même programme que p/c/o/g
               n:{sh:70, sp:0xfff4fa,rf:.30,gl:.12,v:[.4,2.6,1.6,.1]},   // (2026-10-14, passe graphismes · palette) NACRE : un voile de ciel LARGE et doux en rasant (courbe 1,6), à peine teinté — même programme
               f:{sh:34, sp:0x5c5c5c,rf:.12,gl:.32}};// FRUITS : vernis + plancher lumineux haut (lisibles de nuit) — (2026-09-26) reflet adouci : les grosses taches BLANCHES mangeaient les fruits redessinés — (vernis : aucun, les fruits ne sont pas des caisses)
+/* ===== LES FACES QUI NE SE BATTENT PLUS (25/12/2026, Sacha : « tous les graphismes peaufinés ») ===== sur quelques voitures, deux pièces de matières différentes sont posées dans le MÊME plan (un feu
+   sur sa plaque noire, une grille sur la tôle : outils/banc-voitures-effets/faces.js) : la carte graphique choisissait l'une ou l'autre point par point, et ça grésillait dès que la caisse bougeait.
+   Ici, par FORME de voiture, les familles à faire passer devant (l : les feux, m : le mat, c : le chrome, o : l'or) et leur rang. ⚠ SEULEMENT là où deux pièces se battent, et jamais le verre : décalé
+   partout, le pare-brise vu de dos perçait l'arête du toit en pointillés noirs (vu sur LA VETTE et COMÈTE) ; et avancer le mat du SPECTRE et du TRÔNE cachait leurs feux, posés un demi-millimètre devant (pareil pour le chrome du CHARGEUR 69). Aucune forme ne bouge, aucun programme ni appel de dessin de plus. `?sans=facesnettes` = avant. */
+const FACE_RANG=/[?&]sans=([^&]*,)?facesnettes(,|&|$)/.test(location.search)?{}:{proto:{l:1},d_vette:{l:2,m:1},a_defieur:{l:1},b_trone:{l:1},e_dragon:{l:1},a_mastodonte:{l:1},pikes:{l:1},gt3rs:{l:1}};
+function faceRang(m,g,sh){const r=FACE_RANG[sh]&&FACE_RANG[sh][g];if(r){m.polygonOffset=true;m.polygonOffsetFactor=-.02*r;m.polygonOffsetUnits=-8*r;}return m;}
 function lpMat(g,ar){ // `ar` : (2026-10-20, FINITION STUDIO) une matière de CAISSE en finition studio (reflets qui éclatent, arêtes à l'essai) — voir finition.js
   if(typeof g==='string'&&g.indexOf('pm:')===0){const m=lpMat('p');try{motGreffe(m,g.slice(3));}catch(e){console.warn('motif',e);}return m;} // (2026-10-16) LA TÔLE À MOTIF : la laque, et le motif par-dessus (voir MOTIFS)
   if(g==='l'){const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});m.userData.lp=1;return m;}
@@ -54944,7 +54960,7 @@ W:{g:'l',c:0xfff3d6},L:{g:'l',c:0xff1f2e},O:{g:'l',c:0xffa21a}});
   P.sym(sd=>{const x=sd*(xw+.004);
     P.tri('F',[x,1.93,2.32],[x,2.07,2.32],[x,2.07,.95]);P.tri('F',[x,1.93,2.32],[x,2.07,.95],[x,1.93,.95]);
     for(const [z0,ya,yb,zt,yt] of [[1.00,1.95,2.07,-.58,2.03],[.62,1.80,1.98,-.42,1.86],[.60,1.64,1.82,-.18,1.66]]){
-      P.tri('F',[x,ya,z0],[x,yb,z0],[x,yt,zt]);P.tri('Y',[x,ya+.03,z0],[x,yb-.03,z0],[x,yt,(zt+z0)/2]);}
+      P.tri('F',[x,ya,z0],[x,yb,z0],[x,yt,zt]);{const x2=x+sd*.004;P.tri('Y',[x2,ya+.03,z0],[x2,yb-.03,z0],[x2,yt,(zt+z0)/2]);}} /* (25/12/2026) le jaune 4 mm devant l'orange : dans le même plan, ils se battaient */
   });
   K.commit(P);
   return {hl:[.74,1.86,ZE+.03],tl:[.86,1.86,-ZE-.03],wx:1.00,wzF:ZF,wzR:-ZR,pots:[[-.57,.50,-2.39],[.57,.50,-2.39]], // (pots) la bouche des deux pots qui plongent
@@ -55751,7 +55767,7 @@ W:{g:'l',c:0xfff3d6},L:{g:'l',c:0xff1f2e},O:{g:'l',c:0xffa21a}});
       for(const f of THREE.ShapeUtils.triangulateShape(v,[])){let a=pts[f[0]],b=pts[f[1]],c=pts[f[2]];
         if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0){const t=b;b=c;c=t;}t3(k,F3(a[0],a[1],w),F3(b[0],b[1],w),F3(c[0],c[1],w));}};
     {const lim=[FO[4],[.54,-.01],[.40,-.03],[.20,-.02],[0,-.03]];        // la lisière du masque : sous les yeux, puis SOUS le museau (au ras de son arête, elle crénelait)
-     plF('C',sym2(FO.slice(0,4).concat(lim)),0);
+     plF('C',sym2(FO.slice(0,4).concat(lim)),/[?&]essai=([^&]*,)?shiba(,|&|$)/.test(location.search)?.003:0); /* (25/12/2026) `?essai=shiba` : le masque 3 mm devant le roux (dans le même plan, la lisière peut grésiller) — pas encore vu de face, éteint */
      plF('p',sym2(lim.slice().reverse().concat(FO.slice(5))),0);}
     // ---- 2. LE MUSEAU : COURT et rond, bas, rentré sous le regard (le cône de la tête d'avant : de 0,77 m de large à 0,42), l'arête rousse ----
     const M0=[[0,-.25],[.24,-.24],[.36,-.14],[.38,.02],[.31,.15],[.17,.23],[0,.25]],                     // (même règle : des copies agrandies → des pans plans)
@@ -63435,7 +63451,7 @@ const JDM={
   elargi(P,k,sd,W,R,j,x0,ep,h,seuil,haut){
     const ar=JDM.arche(R,j,seuil).slice(1,haut?3:4),A=ar.slice().reverse().map(p=>[-p[0],p[1]]).concat(ar);    /* la bande suit l'arche, pan par pan ; `haut` : seulement l'arc du dessus (sans les pans qui descendent au seuil : de profil, ils faisaient des équerres) */
     for(let i=0;i<A.length-1;i++){const a=A[i],b=A[i+1],dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy),nz=-dy/L,ny=dz/L;
-      P.box(k,ep+.085,h,L+h*.75,sd*(x0+ep/2-.0275),(a[1]+b[1])/2+ny*h*.32,W+(a[0]+b[0])/2+nz*h*.32,-Math.atan2(dy,dz));}
+      P.box(k,ep+.085,h,L+h*.75,sd*(x0+ep/2-.0275+(i%2)*.002), /* (25/12/2026) un pan sur deux ressort de 2 mm : aux joints, deux pans dans le même plan grésillaient */(a[1]+b[1])/2+ny*h*.32,W+(a[0]+b[0])/2+nz*h*.32,-Math.atan2(dy,dz));}
   },
   /* UN CANARD : l'ailette plantée dans le coin du bouclier avant, relevée vers l'arrière, l'extrémité qui remonte */
   canard(P,k,sd,x,y,z,l,c){P.box(k,l,.016,c||.15,sd*(x+l/2-.03),y,z,.24,sd*.18,sd*.16);},
@@ -64126,7 +64142,7 @@ function buildCar(spec){
   const con=(r,hh,mat,x,y,z,sg)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,hh,sg||12),mat);m.position.set(x||0,y||0,z||0);return add(m);};
   // L'ATELIER LOW-POLY : `K.kit(pal)` ouvre un chantier (voir lpKit), `K.commit` le pose — une
   // géométrie par matière, et les matières PARTAGÉES par toute la caisse, roues comprises.
-  const lpM={},lpMatC=g=>lpM[g]||(lpM[g]=lpMat(g,FSTU.on)); // (2026-10-20) `?finition=studio` : la tôle en finition studio (voir finition.js)
+  const lpM={},lpMatC=g=>lpM[g]||(lpM[g]=faceRang(lpMat(g,FSTU.on),g,spec.shape)); // (2026-10-20) `?finition=studio` : la tôle en finition studio (voir finition.js)
   const kit=pal=>{const k9=lpKit(peintPal(pal));k9.forme=spec.shape||'gt';return k9;}; // la PEINTURE de la boutique passe par la palette (voir `peintPal`) · `forme` : le gabarit qui tient le chantier (les facettes larges, voir facettes-larges.js)
   const lpPrims=[];let lpZmin=1e9; // (pots) les pièces simples de la caisse et sa poupe réelle, relevées au passage
   const commit=kt=>{const gs=kt.ech?kt.done():echRetire(kt.done(),kt.prims,spec.shape||'gt');for(const g in gs){gs[g].computeBoundingBox();lpZmin=Math.min(lpZmin,gs[g].boundingBox.min.z);
@@ -75201,9 +75217,10 @@ void main(){vec3 p=position;vec3 n=normalize(position+vec3(0.,.001,0.)); /* gonf
   else if(uKind<1.5){q=p+n*(.05+.1*uS+.03*sin(uT*30.+p.x*20.));}
   else q=p+n*(.045+.07*uS);
   vP=q;vF=up;vN=normalize(normalMatrix*nrm);vec4 mv=modelViewMatrix*vec4(q,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
+/* (25/12/2026) `?essai=auras` : le contour protégé du pixel noir — pas encore vu en images, éteint */
 const FSH2_FS=`uniform float uT,uKind,uS;varying vec3 vP;varying vec3 vN;varying vec3 vV;varying float vF;
 `+FSH2_NOISE+`
-void main(){vec3 nv=normalize(vN),vv=normalize(vV);float rim=pow(1.-abs(dot(nv,vv)),2.2);vec4 col=vec4(0.);
+void main(){vec3 nv=normalize(vN),vv=normalize(vV);float rim=pow(`+(/[?&]essai=([^&]*,)?auras(,|&|$)/.test(location.search)?'clamp(1.-abs(dot(nv,vv)),0.,1.)':'1.-abs(dot(nv,vv))')+`,2.2);vec4 col=vec4(0.);
   if(uKind<.5){float f=n3(vP*3.+vec3(0.,-uT*2.2,0.))*.6+n3(vP*6.2+vec3(0.,-uT*3.5,.7))*.4;
     float m=smoothstep(.30,.62,f+vF*.28-uS*.2);
     vec3 c=mix(vec3(.85,.1,.04),vec3(1.,.62,.12),smoothstep(.34,.56,f));c=mix(c,vec3(1.,.96,.66),smoothstep(.56,.78,f));
@@ -106060,11 +106077,13 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   }catch(e){loopWarnN('ciel',e);}
   if(MG.on)mgSt('b6 ombre, liseré, roues');try{ // (audit p5) fenêtre d'ombre + liseré
   // fenêtre d'ombre : le soleil suit la caisse, snappé au texel dans le plan lumière (zéro scintillement en roulant)
-  const ts9=68/sun.shadow.mapSize.x;
+  /* ===== L'OMBRE CALÉE JUSTE (25/12/2026) ===== la fenêtre fait 68 m de large mais 94 m de haut : calée à 68/N dans les DEUX sens, elle glissait d'une fraction de point à chaque image dans le
+     sens de la hauteur, et le bord de l'ombre frémissait. Chaque sens a maintenant son pas. `?sans=ombrecale` = avant (dbgOmbreCale(0|1)). */
+  const ts9=68/sun.shadow.mapSize.x,tu9=OMBC.cale?(SUNC.top-SUNC.bottom)/sun.shadow.mapSize.y:ts9;
   L_PERP.crossVectors(L_DIR,ORB.haut).normalize();L_UP.crossVectors(L_PERP,L_DIR).normalize(); // (2026-09-27) la fenêtre d'ombre suit LA lumière du niveau : le couchant (L_DIR = SUN_DIR, au bit près) ou le soleil de l'ORBITE (posé par orbiteLumiere)
   shadV.copy(carGroup.position);
   shadV.addScaledVector(L_PERP,Math.round(shadV.dot(L_PERP)/ts9)*ts9-shadV.dot(L_PERP));
-  shadV.addScaledVector(L_UP,Math.round(shadV.dot(L_UP)/ts9)*ts9-shadV.dot(L_UP));
+  shadV.addScaledVector(L_UP,Math.round(shadV.dot(L_UP)/tu9)*tu9-shadV.dot(L_UP));
   sun.target.position.copy(shadV);
   sun.position.copy(shadV).addScaledVector(L_DIR,160);
   sun.target.updateMatrixWorld();

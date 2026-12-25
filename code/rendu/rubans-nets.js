@@ -16,9 +16,13 @@
 function rnProfil(){ /* (fonction hissée : triptyque-bloom.js la lit au chargement, avant ce morceau) */
   const q=location.search;if(/[?&]rubans=0\b/.test(q))return false;if(/[?&]rubans=1\b/.test(q))return !!ALLEGE; /* (2026-11-14, intégration) le forçage du banc : téléphone ou `?tel=1` seulement, l'ordinateur n'en voit rien */
   try{return typeof PRF!=='undefined'&&!!PRF&&!!PRF.on;}catch(e){return false;}}
-const RNET=(function(){const q=location.search,p=rnProfil(),s=function(n){return new RegExp('[?&]sans=[^&]*\\b'+n+'\\b').test(q);};
+/* ===== LES RUBANS NETS SUR L'ORDINATEUR (25/12/2026, Sacha : « magnifique, tous les graphismes peaufinés ») ===== l'ordinateur gardait la traînée d'avant : un cœur sans bord, un fil qui grésille au
+   loin. Il prend le profil (A) et le plancher (B) : une texture de 256 × 2 et de la géométrie, aucun programme, aucune lecture de plus. Le reste reste au téléphone : le masque du flou (C), la loupe (D)
+   et le vol (E, F), qui effacent presque la traînée en l'air — vu au banc, un autre dessin, pas une réparation (essai : dbgRubans({vol:1,volFin:1,volCaisse:1})). `?sans=rubansordi` = avant ; `?rubans=0` aussi. */
+const RN_ORDI=!TEL_NATIF&&!/[?&](tel|mobile)=1\b/.test(location.search)&&!/[?&]rubans=0\b/.test(location.search)&&!/[?&]sans=([^&]*,)?rubansordi(,|&|$)/.test(location.search);
+const RNET=(function(){const q=location.search,pT=rnProfil(),p=pT||RN_ORDI,s=function(n){return new RegExp('[?&]sans=[^&]*\\b'+n+'\\b').test(q);};
   let mq=false;try{mq=!!(typeof NET_NITRO2!=='undefined'&&NET_NITRO2&&ACESShader._netNitro2);}catch(e){}
-  return {p:p,net:p&&!s('rubannet'),larg:p&&!s('rubanlarg'),masque:mq,long:p&&!s('loupelong'),kC:1.15,op:20,minTx:4.4,bordT:1.5,P:[.2,.36,.9,.22,5,.08,.2,.1,.5],
+  return {p:p,net:p&&!s('rubannet'),larg:p&&!s('rubanlarg'),masque:mq,long:pT&&!s('loupelong'),kC:1.15,op:20,minTx:4.4,bordT:1.5,P:[.2,.36,.9,.22,5,.08,.2,.1,.5],
     tex:null,garde:false,v9:new THREE.Vector2(),st:{rangees:0,elargies:0,bandeMin:1e9,txAng:0}};})();
 /* ===== LES RUBANS EN VOL (2026-11-14 soir, Sacha, build 115 sur son 13 Pro : « retravaille encore les shaders, je trouve qu'en mode AIR TIME les traînées rouges qui partent
    des feux arrière sont mal gérées ») — VU AU BANC (outils/banc-qualite-vol/vol.cjs, image par image, passation/qualite/vol.md) :
@@ -37,7 +41,7 @@ const RNET=(function(){const q=location.search,p=rnProfil(),s=function(n){return
    Le passage sol ↔ vol glisse en ~0,4 s (`tr.vf`, comme la coupe) : pas de bout de ruban qui claque au décollage ni à la pose.
    Coût : quelques opérations par rangée (F : un test de rayon contre une boîte, sur les rangées des 20 premiers mètres seulement), rien par pixel, aucun appel de
    dessin, aucune allocation par image (tableaux pré-alloués). */
-RNET.vol=RNET.p&&!/[?&]sans=[^&]*\brubanvol\b/.test(location.search);
+RNET.vol=rnProfil()&&!/[?&]sans=[^&]*\brubanvol\b/.test(location.search);
 RNET.volFin=RNET.vol&&!/[?&]sans=[^&]*\bvolfin\b/.test(location.search);
 RNET.volCaisse=RNET.vol&&!/[?&]sans=[^&]*\bvolcaisse\b/.test(location.search);
 RNET.capV=[.021,.055];RNET.fondV=[3,7.5,3.5,9];RNET.occK=.85;
