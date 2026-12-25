@@ -92,7 +92,7 @@ CLIPS['frise-du-projet']={duree:15,faire(){const J=(m,d)=>(Date.UTC(2026,m-1,d)-
     T.seg(Math.max(60,X(J(9,1))),y,Math.min(1860,X(jm)),y,2.4,GRIS,.8);
     [[9,'SEPTEMBRE'],[10,'OCTOBRE'],[11,'NOVEMBRE']].forEach(([m,n])=>{const x=X(J(m,1));if(x>40)T.seg(x,y-14,x,y+14,1.2,GRIS,.6*lisse(.2,.8,t));texte(T,n,x+4,y+34,3,GRIS,.8*lisse(.2,.8,t)*(1-lisse(6.3,6.8,t)));});
     if(z>.5)for(let d=22;d<=27;d++)T.seg(X(J(11,d)),y-10,X(J(11,d)),y+10,1.2,GRIS,.6*lisse(.7,1,z));
-    E.forEach((e,k)=>{const x=X(e[0]),a=lisse(e[0]-.6,e[0]+.6,jm);if(x<40||a<=0)return;const c=OR,gros=k<2?1:z,h=k%2?1:-1,m=k<2?1-lisse(6.3,6.8,t):lisse(8.4+(k-2)*.75,9+(k-2)*.75,t);point(T,x,y,mel(7,13,gros),c,a);
+    E.forEach((e,k)=>{const x=X(e[0]),a=lisse(e[0]-.6,e[0]+.6,jm);if(x<40||a<=0)return;const c=OR,gros=k<2?1:z,h=k%2?1:-1,m=k<2?lisse(e[0],e[0]+7,jm)*(1-lisse(6.3,6.8,t)):lisse(8.4+(k-2)*.75,9+(k-2)*.75,t);point(T,x,y,mel(7,13,gros),c,a);
       const y2=h<0?y-190:y+110;if(m>0){T.seg(x,y+h*22,x,h<0?y-64:y+94,1.4,OR,.6*m);texte(T,e[1],x,y2,3,OR,.95*m,.5);texte(T,e[2],x,y2+38,3,TXT,.95*m,.5);texte(T,e[3],x,y2+72,3,TXT,.95*m,.5);}});};}};
 
 /* 10. OU EST PARTI L'ARGENT. Le journal complet des depenses (128 lignes, 25 novembre au 10 decembre) : 154,00 €. L'image de l'inventaire s'arretait au 25 novembre (36,92 €).
