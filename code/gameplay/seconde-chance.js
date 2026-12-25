@@ -213,6 +213,9 @@ function chancePrend(){ // la reprise est GAGNÉE (pub vue jusqu'au bout, ou bon
   if(typeof ecranWipe==='function')ecranWipe(go);else go();
   return true;
 }
+/* (24/12/2026) APRÈS UN REPLACEMENT (reprise, chute sous le bouclier) : la série SANS FAUTE s'arrête (une chute n'est pas une pose propre), le virage en cours ne paie plus sa FRONDE,
+   et le balayage de la LIGNE repart d'ICI (respawn le posait avant de déplacer la caisse : le pad à côté du point de reprise était pris sans contact) */
+function chanceNet(){SFA.n=0;virT=0;virC=0;virD=false;virPaye=false;LIGNE.sPk=null;LIGNE.sPd=LIGNE.sPd0=s;}
 function chanceRepart(bon){try{if(window.CCSON)window.CCSON.debutCourse();}catch(e){} /* (2026-11-10, refonte du son) la course CONTINUE : ses sons, rendus 4 s après la mort, sont redemandés avant la reprise */ // sous le volet : la course reprend où elle s'est arrêtée — (15/10) Pouce bleu : le même morceau repart (musicStartRun(true,true))
   if(!started||!gameOver)return;
   try{finSonsCoupe();}catch(e){}
@@ -221,7 +224,7 @@ function chanceRepart(bon){try{if(window.CCSON)window.CCSON.debutCourse();}catch
   clearBoom();RALENTI.t=0;
   chain=0;chainVal=0;chainMult=1;chainSeen={};chainHud.style.opacity=0;caseHud.style.opacity=0;caseHud.className='';caseHot=false;
   airPie.style.display='none';hudColVite(); /* (2026-11-24, passe finale) le bloc AIR part : la colonne se range tout de suite, comme au posé */airFlash=0;nitroX=0;boost=0;nitroR=Math.max(nitroR,nitroCap()*.5); // de quoi voler, pas un plein
-  M2R.vie=0;/* (missions v2) on est mort : « tiens 5 min sans mourir » repart de zéro */chanceSafe();respawn();hopY=2.2;hopV=0;graceT=Math.max(graceT,2.2);loop._camDriveT=0; // elle RETOMBE sur sa ligne : on voit qu'on repart
+  M2R.vie=0;/* (missions v2) on est mort : « tiens 5 min sans mourir » repart de zéro */chanceSafe();respawn();chanceNet();hopY=2.2;hopV=0;graceT=Math.max(graceT,2.2);loop._camDriveT=0; // elle RETOMBE sur sa ligne : on voit qu'on repart
   if(CHANCE.moteurPerte>0&&engTier>0){engTier=Math.max(0,engTier-CHANCE.moteurPerte);coinsGot=ENGINE_TIERS[engTier].coins;MV.coup(.9);} // le MOTEUR encaisse le choc : un palier (ses pièces avec), la vignette et le timbre suivent seuls
   startBoostT=Math.max(startBoostT,2);paintMoney();dnRelance(); /* (2026-10-22, DEBUGGING) les DUNES : la reprise repart lancée, sinon la lèvre suivante la jette dans le sable (voir dnRelance) */
   if(GH.on&&!GH.fini&&!GH.pris)GH.g.visible=true; // campStop a caché la caisse-nuage : elle revient
@@ -263,7 +266,7 @@ function chanceProtege(cause){ // explode, pendant le bouclier
   if(mode==='fall'||cause==='vide'||cause==='air'){ // une chute : replacée sans frais (comme le filet du mode facile)
     airPie.style.display='none';hudColVite();airFlash=0; /* (2026-11-24, passe finale) idem : la colonne suit le bloc AIR dans la même image */
     chain=0;chainVal=0;chainMult=1;chainSeen={};chainHud.style.opacity=0;caseHud.style.opacity=0;caseHud.className='';caseHot=false; /* (2026-11-10, debug gameplay EE-02) la chaîne du vol raté ne se paie pas à la figure de route suivante (comme sandRevive et banqRamene) */
-    chanceSafe();respawn();hopY=2.2;hopV=0;graceT=Math.max(graceT,2.2);loop._camDriveT=0;dnRelance();CHANCE.inv=Math.max(CHANCE.inv,1);}
+    chanceSafe();respawn();chanceNet();hopY=2.2;hopV=0;graceT=Math.max(graceT,2.2);loop._camDriveT=0;dnRelance();CHANCE.inv=Math.max(CHANCE.inv,1);}
   return true; // un choc : ignoré
 }
 function chanceRefuse(){if(!CHANCE.offre)return false;clearTimeout(CHANCE.tm);CHANCE.offre=false;chanceSignal();return true;} // l'offre se ferme tout de suite (un geste ailleurs, les coffres d'IDEE qui veut sa place)
@@ -400,7 +403,7 @@ function resuFin(fete){ // la caisse revient (fete : la dernière pièce posée)
   if(!RESU.actif&&!RESU.g)return;RESU.actif=false;resuRw(false);
   if(RESU.g){scene.remove(RESU.g);RESU.g=null;}
   for(const g of RESU.geos)g.dispose();RESU.geos.length=0;RESU.E.length=0;
-  if(!fete){resuOnde(.001,0);return;}
+  if(!fete){if(mode!=='boom')carGroup.visible=true;resuOnde(.001,0);return;} /* (24/12/2026) interrompue (QUITTER pendant le rembobinage) : la caisse restait invisible */
   carGroup.visible=true;RESU.plein=.4;RESU.ondeT=.38;CHANCE.inv=Math.max(CHANCE.inv,2); /* le bouclier couvre le 3 · 2 · 1 qui commence maintenant */
   /* LE CLAQUEMENT : la vitesse revient d'un coup (resuLent), l'onde repart, tout ce qui avait été aspiré rejaillit — ROSE pour le cœur de la machine, CYAN pour la pub */
   const p=carGroup.position,vc=PT_U.uVc.value,q=carGroup.quaternion,bon=RESU.bon,pA=bon?neonPool:sparkBlue,pB=bon?sparkPink:sparkBlue;
@@ -442,6 +445,8 @@ window.dbgChance=function(k){ // banc : dbgChance() l'état · ('mort') explose 
    versé, la plaque revient — on peut réessayer. Ce que les coffres verse après la mort n'est PAS doublé (RUNX.verse est figé à la mort).
    `?double=0` éteint tout. Banc : dbgDouble() l'état · ('joue') la touche. */
 const DBL={on:(!EN_APP||PUBR.app)&&!/[?&]double=0\b/.test(location.search),min:50,used:false,pub:false,v:0}; /* (2026-11-23) le ×2 revient dans l'app qui a AdMob */
+/* (24/12/2026) une course SURVIVANT finie « en solo » (le serveur perdu en route) reste une course à plusieurs : son argent est plafonné par la classe, le ×2 par pub la doublait. `?avec=doublemulti` = avant */
+const DBL_MU=/[?&]avec=[^&]*doublemulti/.test(location.search);
 function dblRaz(){DBL.used=false;DBL.pub=false;DBL.v=0;}
 /* ===== LE ×2 NE DOUBLE QUE LE GAIN DE LA COURSE (2026-11-05, Opus : jury ECO-08) =====
    RUNX.verse = tout ce que la fin de partie a mis au compte, prime de SÉRIE du jour (jourCommit) et missions comprises : le ×2 les doublait aussi.
@@ -451,7 +456,7 @@ function dblGain(){const b=commitExploits._vire;if(!DBL_ANCIEN&&typeof b==='numb
   return Math.max(0,Math.floor(RUNX.verse!=null?RUNX.verse:bank()-(RUNX.bank0||0)));}
 function dblEtat(){
   const v=dblGain();
-  const ok=!!(DBL.on&&!DBL.used&&!DBL.pub&&started&&gameOver&&!SANDBOX&&!TUTO.on&&!TUTO.quitte&&!PARK.on&&!SURV.on&&!BALADE&&v>=DBL.min&&
+  const ok=!!(DBL.on&&!DBL.used&&!DBL.pub&&started&&gameOver&&!SANDBOX&&!TUTO.on&&!TUTO.quitte&&!PARK.on&&!SURV.on&&!BALADE&&!(RUNX.multi&&!DBL_MU)&&v>=DBL.min&&
     overlay.style.display!=='none'&&!garageOn&&!MENUV.retour&&!chanceAttend()&&!COFFRE.ouvert&&!PUBR.on&&!ecranWipe._on&&document.querySelector('#mDead.on'));
   return {ok:ok,v:v,used:DBL.used,pub:DBL.pub,dispo:pubDispo()};
 }
@@ -546,6 +551,7 @@ function resetGame(){
   showMsg(pickL(GO_LINES),'#7dff9b');
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
+  engAvance(); /* (25/12/2026) le moteur d'après se fabrique ici, sous le voile du départ, plus en pleine course (interface/vignette-moteur.js) */
 }
 // Fin de run : les exploits de la partie rejoignent les compteurs À VIE. Cumuls pour ce qui se
 // collectionne (figures, gaps, bumps), records pour ce qui se bat (zones, chaîne, vitesse).
@@ -610,7 +616,7 @@ function enCoursPose(){
     const rs9=(CHANCE.used&&CHANCE.rs)||{tr:0,ga:0,bu:0,sv:0}; // (2026-10-14) SECONDE CHANCE : la 1re fin a déjà versé sa part
     SAVE.d.enCours={v:Math.max(0,money-chanceBase()),a:Math.max(0,Math.round(auraRun)-(CHANCE.used?CHANCE.a0:0))+Math.max(0,g),e:engTier|0,
       tr:Math.max(0,(runStats.tricks|0)-rs9.tr),ga:Math.max(0,(runStats.gaps|0)-rs9.ga),bu:Math.max(0,(runStats.bumps|0)-rs9.bu),sv:Math.max(0,(runStats.surv|0)-rs9.sv),zo:runStats.zones|0,ch:runStats.chainMax|0,
-      km:Math.round(runStats.vmax)||0,s:Math.round(money),f:(FLOW.lv===4&&FREN.t>0)?Math.floor(FREN.t*10)/10:0,rprs:CHANCE.used?1:0,aTot:Math.max(0,Math.round(auraRun))+Math.max(0,g)}; /* (2026-12-09, passe debug Vercel) `rprs` : la partie est une REPRISE (seconde chance), déjà comptée à sa 1re fin (commitExploits : ex.runs et auraH.n) · `aTot` : l'aura de TOUTE la partie, pour le record (SAVE.load) */
+      km:Math.round(runStats.vmax)||0,s:Math.round(money),f:(FLOW.lv===4&&FREN.t>0)?Math.floor(FREN.t*10)/10:0,rprs:CHANCE.used?1:0,aTot:Math.max(0,Math.round(auraRun))+Math.max(0,g),mu:RUNX.multi?1:0}; /* (24/12/2026) `mu` : une course SURVIVANT, tuée en arrière-plan, ne touche ni au Top 10 ni aux records d'aura du solo (SAVE.load), comme à une vraie fin */ /* (2026-12-09, passe debug Vercel) `rprs` : la partie est une REPRISE (seconde chance), déjà comptée à sa 1re fin (commitExploits : ex.runs et auraH.n) · `aTot` : l'aura de TOUTE la partie, pour le record (SAVE.load) */
     /* (13/12, DEBUG MULTI 3) une course du SURVIVANT tuée en arrière-plan ne verse pas plus que son plafond (commitExploits : RUNX.plafond) : avant, l'instantané
        rendait tout l'argent ramassé au relancement */
     try{ if(typeof RUNX!=='undefined'&&RUNX.multi&&RUNX.plafond>0)SAVE.d.enCours.v=Math.min(RUNX.plafond,SAVE.d.enCours.v); }catch(e){}
@@ -633,7 +639,8 @@ function endGame(){
   if(TUTO.on&&started&&!gameOver){ sandRevive(); tutoMort(); return; } /* (2026-11-22) tutoMort (auto-ecole.js) : à VOLE / POSE-TOI la mort compte comme un raté, accordé au 2e */ // AUTO-ÉCOLE : on ne meurt pas en apprenant
   try{if(window.CCSON)window.CCSON.finCourse();}catch(e){} /* (2026-11-07, Perf 3 P1) la course est un paquet de sons : rendus 4 s après la mort (voir sfx.js, LA COURSE EST UN PAQUET) */
   try{mortsVerse();}catch(e){} // (2026-09-30) le temps du dernier niveau rejoint la sauvegarde (flush plus bas)
-  if(FLOW.lv===4)frenFin(true); // (v3) une frénésie encore en cours (QUITTER, fin de campagne) compte pour l'écran de fin et le record
+  if(FLOW.lv===4)flowReset(); /* (24/12/2026) flowReset : frenFin(true) ET le flow à zéro — QUITTER en frénésie laissait FLOW.lv à 4 : la mission de frénésie disparaissait de l'écran de fin, et la lune restait allumée */ // (v3) une frénésie encore en cours (QUITTER, fin de campagne) compte pour l'écran de fin et le record
+  try{zapCoupe();}catch(e){}
   if(mode!=='boom')mortCause=''; // (2026-09-26) QUITTER n'est pas une mort : pas la cause de la partie d'avant
   try{campStop();}catch(e){} // (2026-09-27) éclairs, caisse-nuage, plaque : rien ne reste figé derrière l'écran de fin
   try{rainbowCoupe();nfeuCoupe();}catch(e){} // (2026-10-07) l'arc-en-ciel de pixels brûle encore pendant l'explosion : la boucle s'arrête ici, il ne doit pas rester figé
@@ -739,4 +746,5 @@ function start(){
   musicStartRun(true); // la bande-son démarre avec la partie, en fondu, pendant le boost offert (LE DÉPART EN MUSIQUE)
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
+  engAvance(); /* (25/12/2026) le moteur d'après se fabrique ici, sous le voile du départ, plus en pleine course (interface/vignette-moteur.js) */
 }

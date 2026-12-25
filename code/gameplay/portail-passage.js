@@ -79,6 +79,7 @@ function portailPasse(){
        restait à rouler jusqu'à l'entrée de l'ovule (son centre est à L−25, son rayon 55 : ~L−80) moins la ligne droite volée. */
     if(!PARK.on&&!TUTO.on){const gagne=(L-80-FLOW.s0)-FLOW.p0.distanceTo(fallPos);if(gagne>=60)flowRaccourci(gagne);else if(gagne>=25)frenTrait('m',gagne/60);}
     // (2026-09-26) …et la CHAÎNE est ENCAISSÉE comme à une pose : avant, l'argent de la mallette disparaissait sans un mot et le HUD restait affiché
+    try{if(FIGV2.on)figComboEncaisse();}catch(e){} /* (24/12/2026) LE COMBO DES FIGURES aussi : franchi en vol, le portail l'effaçait sans le payer (la pose et la lèvre l'encaissent) */
     if(chain>0)runStats.tricks++; // (2026-09-29) les figures ne rapportent plus d'argent : la figure du vol compte, rien n'est versé (l'aura ouverte, elle, continue sa chaîne)
     chain=0;chainVal=0;chainMult=1;chainSeen={};chainHud.style.opacity=0;caseHud.style.opacity=0;caseHud.className='';caseHot=false;}
   else if(mode==='drive'){ /* (2026-11-09, debug) AU SOL, CE QUI EST GAGNÉ EST PAYÉ AVANT LA PISTE NEUVE : newTrack0 coupe la figure de route (frCoupe) depuis c0452aab —
@@ -171,6 +172,12 @@ window.dbgPortailVol=function(x,y,z,vx,vy,vz){if(!started||gameOver||!PCUBE.on)r
 window.dbgPortailRoute=function(r){if(!PCUBE.on)return null;const k=PCUBE.sc||1,R=r||(PCUBE.Ri+PCUBE.S*.6)*k,v=new THREE.Vector3(),o=[];let z0=null;
   for(let i=0;i<NP;i++){v.copy(pts[i]).sub(PORTAL.c).applyMatrix3(PCUBE.inv);const z=v.z*k,d=Math.hypot(v.x,v.y)*k,s9=i/(NP-1)*L;if(z0!=null&&z0*z<=0&&d<R&&s9<L-60)o.push({s:Math.round(s9),avant:Math.round(L-25-s9),r:Math.round(d),y:Math.round(v.y*k)});z0=z;}
   return {L:Math.round(L),R:Math.round(R),coupes:o};};
+/* ===== LA PAUSE PENDANT LE PASSAGE (24/12/2026, session gameplay : « aucun blocage ») =====
+   Le voile blanc du serpent (z 301, il prend le doigt) montait aussi quand la partie était en PAUSE : une notification, un appel ou ⏸ pendant l'attente d'un portail, et la feuille
+   PAUSE (z 9) restait dessous. La construction attend la fin de la pause, le voile attend la construction : REPRENDRE introuvable, il fallait tuer l'app.
+   Le voile ne se montre donc que partie en marche ; `togglePause` (moteur/init.js) le range et le remet. `?sans=portpause` = comme avant. */
+const PORT_PAUSE=!/[?&]sans=[^&]*\bportpause\b/.test(location.search);
+function portSerpent(){voileSerpent(!!PORTV.ser&&!(PORT_PAUSE&&paused));}
 function portVoile(){
   let e=PORTV.el;if(!e){e=document.createElement('div');e.id='portV';e.setAttribute('aria-hidden','true');
     e.innerHTML='<div class="pfxW"><div class="pfx"><i></i><i></i><i></i></div></div>';document.body.appendChild(e);PORTV.el=e;} // les FEUX DU DÉPART (voir le CSS de #portV)

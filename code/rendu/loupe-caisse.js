@@ -217,3 +217,19 @@ window.dbgLoupe=function(o){if(o){if('on' in o)LOUPE.force=o.on==null?null:(o.on
   return {ok:LOUPE.ok,on:LOUPE.on,k:LOUPE.k,tout:LOUPE.tout,toile:LOUPE.on?[LOUPE.bw,LOUPE.bh]:(cv?[cv.width,cv.height]:null),scene:LOUPE.rt?[LOUPE.rt.width,LOUPE.rt.height]:null,
     disque:LOUPE.U?LOUPE.U.uC.value.toArray().map(Math.round):null,pxDisque:LOUPE.U&&LOUPE.on?Math.round(Math.PI*Math.pow(LOUPE.U.uC.value.z,2)):0,segRubans:LOUPE.lg.n,pxRubans:LOUPE.on?LOUPE.lg.px:0,kq:+LOUPE.kq.toFixed(2),horsDpr:LOUPE.horsDpr,images:LOUPE.n,bascules:LOUPE.bascules,chaud:loupeChaud(),
     rb:LOUPE.rb,ar:LOUPE.ar,arete:LOUPE.U&&LOUPE.U.uAr?LOUPE.U.uAr.value.x:0,seuil:LOUPE.seuil,te:LOUPE.te,cible:LOUPE.rt?(LOUPE.rt.texture.type===THREE.HalfFloatType?'f16':'8 bits'):null,fsLong:LOUPE.fs.length};};
+/* ===== LES PROFONDEURS JETÉES (24/12/2026, session fluidité : « moins de travail pour la puce, à image égale ») =====
+   Une puce de téléphone dessine par tuiles, puis RÉÉCRIT en mémoire chaque couche de la cible à la fin de la passe, sauf celles qu'on déclare jetables. COMPTÉ (outils/banc-fluidite,
+   13 Pro simulé) : la profondeur de la TOILE, à la taille de l'écran (1170 × 2532 en course, 11 Mo par image), n'est lue par personne — la loupe, l'ACES et le vent n'y testent rien,
+   le moteur du HUD non plus — et celle de la CARTE D'OMBRE (1024²) non plus : le soleil ne relit que la couleur. Les deux sont déclarées jetables, la toile juste avant
+   l'envoi à la puce (flushTot, moteur/flushtot.js), la carte à la fin de sa passe. `depth:false` à la création de la toile irait plus loin, mais le rendu de repli (sans post) en a besoin.
+   Pas un pixel ne change ; aucune allocation par image. Le gain ne se lit que sur l'iPhone. Téléphone seulement ; `?sans=profjet` = comme avant ; `dbgProfJet(0|1)`. */
+const PROFJET={on:ALLEGE&&!/[?&]sans=[^&]*\bprofjet\b/.test(location.search),toile:0,ombre:0};
+if(PROFJET.on)try{const gl9=renderer.getContext(),ca9=gl9.getContextAttributes()||{};
+  if(renderer.capabilities.isWebGL2&&typeof gl9.invalidateFramebuffer==='function'){
+    const atT=[];if(ca9.depth)atT.push(gl9.DEPTH);if(ca9.stencil)atT.push(gl9.STENCIL);
+    const f9=flushTot;if(atT.length)flushTot=function(){if(PROFJET.on&&renderer.getRenderTarget()===null)try{gl9.invalidateFramebuffer(gl9.FRAMEBUFFER,atT);PROFJET.toile++;}catch(e){PROFJET.on=false;}f9();};
+    const sm9=renderer.shadowMap,r9=sm9.render,atO=[gl9.DEPTH_ATTACHMENT];
+    sm9.render=function(l9){const fait=PROFJET.on&&this.enabled&&(this.autoUpdate||this.needsUpdate)&&l9.length>0;r9.apply(this,arguments);
+      if(fait)try{const c9=renderer.getRenderTarget();for(let i=0;i<l9.length;i++){const m9=l9[i].shadow&&l9[i].shadow.map;if(!m9||m9.stencilBuffer)continue;renderer.setRenderTarget(m9);gl9.invalidateFramebuffer(gl9.FRAMEBUFFER,atO);PROFJET.ombre++;}renderer.setRenderTarget(c9);}catch(e){PROFJET.on=false;}};}
+  else PROFJET.on=false;}catch(e){PROFJET.on=false;}
+window.dbgProfJet=function(v){if(v!=null)PROFJET.on=!!v&&ALLEGE;return {on:PROFJET.on,toile:PROFJET.toile,ombre:PROFJET.ombre};};

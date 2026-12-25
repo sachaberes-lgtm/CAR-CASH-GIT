@@ -80,7 +80,7 @@ MULTI.D=(function(){
     const pris={}; D.noms={};
     (liste||[]).forEach(function(j){ if(!j.bot)pris[String(j.pseudo||'').toUpperCase()]=1; });
     /* (13/12 soir) JOUEUR (le pseudo de qui ne tape rien) peut revenir plusieurs fois dans une salle, comme en vrai */
-    (liste||[]).forEach(function(j){ if(!j.bot)return; /* (12/12) le pseudo de joueur que le serveur a tiré (pseudos.cjs) passe d'abord : les mêmes noms dans la salle, au départ et au classement */ const ps=String(j.pseudo||'').toUpperCase(); if(ps&&!/^BOT\b/.test(ps)&&(!pris[ps]||ps==='JOUEUR')){ D.noms[j.id]=ps; pris[ps]=1; return; } let k=hache(j.id)%NOMS_BOTS.length; for(let i=0;i<NOMS_BOTS.length&&pris[NOMS_BOTS[k]];i++)k=(k+1)%NOMS_BOTS.length; D.noms[j.id]=NOMS_BOTS[k]; pris[NOMS_BOTS[k]]=1; });
+    (liste||[]).forEach(function(j){ if(!j.bot)return; /* (12/12) le pseudo de joueur que le serveur a tiré (pseudos.cjs) passe d'abord : les mêmes noms dans la salle, au départ et au classement */ const ps=String(j.pseudo||'').toUpperCase(); if(ps&&!/^BOT\b/.test(ps)&&(!pris[ps]||ps==='JOUEUR'||ps==='PLAYER')){ D.noms[j.id]=ps; pris[ps]=1; return; } let k=hache(j.id)%NOMS_BOTS.length; for(let i=0;i<NOMS_BOTS.length&&pris[NOMS_BOTS[k]];i++)k=(k+1)%NOMS_BOTS.length; D.noms[j.id]=NOMS_BOTS[k]; pris[NOMS_BOTS[k]]=1; });
   };
   D.nom=function(id,repli){ return D.noms[id]||repli||'?'; };
   const VOIT_BOTS=[];

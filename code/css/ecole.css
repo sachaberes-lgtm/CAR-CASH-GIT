@@ -56,8 +56,13 @@
 #ecole kbd{font:inherit;font-size:.9em;color:var(--ink);background:#fff;padding:2px 6px 1px;margin:0 2px;box-shadow:0 3px 0 #8a83b8,0 0 0 2px var(--ink);text-shadow:none;white-space:nowrap}
 #ecole.relance .e3Rappel .e3RMot{animation:e3Saut .6s cubic-bezier(.3,1.7,.5,1)}
 /* (2026-11-22) une étape atteinte EN VOL (VOLE, POSE-TOI) n'a pas de carte-titre : son mot arrive en grand dans le rappel, puis se range */
-#ecole.annonce[data-ph=geste] .e3RMot{animation:e3Annonce .8s cubic-bezier(.2,1.25,.4,1) .12s both;transform-origin:50% 100%} /* .22 s : le bravo d'avant finit de s'effacer */
+#ecole.annonce[data-ph=geste] .e3RMot{animation:e3Annonce .8s cubic-bezier(.2,1.25,.4,1) .12s both;transform-origin:50% 0} /* .22 s : le bravo d'avant finit de s'effacer */
 @keyframes e3Annonce{0%{opacity:0;transform:scale(1.9)}30%{opacity:1;transform:scale(1.4)}70%{transform:scale(1.4)}100%{transform:none}}
+/* (25/12/2026, VU debout : « POSE-TOI » mordait sur les six tuiles et sur la jauge d'air) le mot grandit vers le BAS (la phrase s'écarte le temps de l'annonce), et debout la jauge d'air
+   du HUD descend sous la consigne (EC.bas, lu par hudColMesure) et s'efface derrière un bravo (html.lecFete, posée par ecAir) */
+#ecole.annonce[data-ph=geste] .e3RPh{animation:e3AnnPh .8s cubic-bezier(.2,1.25,.4,1) .12s both}
+@keyframes e3AnnPh{0%,70%{transform:translateY(12px)}100%{transform:none}}
+@media (orientation:portrait){html.lecFete body #airHud{opacity:0!important}}
 /* (2026-11-22) la caisse explose pendant la leçon : le pouce, la jauge, les chevrons et le rappel se retirent le temps de l'explosion */
 #ecole.boom.boom :is(.e3Scene,.e3Rappel){opacity:0}
 @keyframes e3Saut{0%{transform:none}35%{transform:translateY(-8px) scale(1.12)}100%{transform:none}}

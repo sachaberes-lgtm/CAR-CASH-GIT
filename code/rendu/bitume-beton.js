@@ -12,7 +12,7 @@
    Les uniformes vivent dans ROAD_U, PARTAGÉS par toutes les pistes : routeTick() les écrit une fois par image. */
 const BETON={col:0xa39c8e,t:[1,1,1],lift0:.012,lift:.13,amb:.22,sheen:0,mouille:.24,ville:1,espace:1}; /* (2026-10-14, passe graphismes) LE BÉTON BRUT, ses réglages : col = le gris minéral de la matière · t = teinte globale · lift0/lift = la clarté de niveau (neutre, × LVL.route) · amb = la part de l'air du lieu (la brume) dans cette clarté · sheen = brillance d'horizon À SEC (0 : mat) · mouille = ce que la pluie fonce · ville/espace = teinte par monde — voir routeTick, dbgBeton */
 const ROAD_U={uFin:{value:1.5},uFlou:{value:0},uLift:{value:new THREE.Color(0,0,0)},uSheen:{value:.1},uSheenCol:{value:new THREE.Color(.4,.3,.5)},uWet:{value:0},uAcc:{value:new THREE.Color(0xf24aa0)},uVil:{value:0},uEcl:{value:0},
-  uGlace:{value:0},uSunW:{value:SUN_DIR},uTeinte:{value:new THREE.Color(1,1,1)},uBmM:{value:new THREE.Vector3(1,.28,.66)}}; // (2026-10-16) uBmM : le MAGENTA des enseignes que renvoient les flaques (bmCol) — remappé dans une ville teintée (VTEINTES) // (passe graphismes mobile) uGlace/uSunW : le BITUME GLACÉ des routes sèches (voir roadMat) — la direction du soleil est SUN_DIR lui-même (même objet) // uWet/uAcc : le bitume MOUILLÉ de la ville (voir BITUME_MOUILLE)
+  uGlace:{value:0},uSolM:{value:1e4},uSunW:{value:SUN_DIR},uTeinte:{value:new THREE.Color(1,1,1)},uBmM:{value:new THREE.Vector3(1,.28,.66)}}; // (2026-10-16) uBmM : le MAGENTA des enseignes que renvoient les flaques (bmCol) — remappé dans une ville teintée (VTEINTES) // (passe graphismes mobile) uGlace/uSunW : le BITUME GLACÉ des routes sèches (voir roadMat) — la direction du soleil est SUN_DIR lui-même (même objet) // uWet/uAcc : le bitume MOUILLÉ de la ville (voir BITUME_MOUILLE)
 /* ================= LE BÉTON BRUT (2026-10-14, passe graphismes) — Sacha : « retravaille la texture de la route pour que ça soit un beau béton bien brut et bien, bien mat » =====
    GRATUIT pour la puce : la MÊME texture 256² (même lecture, même shader), REPEINTE en béton — granulat serré, laitance et coulures en paliers nets, micro-fissures, bullage,
    et les JOINTS DE DALLE sur les bords de la tuile. ASPH_K 1,7 → .57 : une tuile = une dalle de 7 m (la route de 56 m = 8 dalles pile, un joint sous la ligne centrale). */
@@ -227,6 +227,13 @@ const HLW_GLSL=['uniform vec4 uHwP[2],uHlK,uHlB;uniform vec3 uHwF,uHwR,uHwU,uHlC
   '      float I='+HL_I+';E+=uHlC*(I*uHwP[j].w*cs);}',
   '      if(uHlB.x>0.)E+=uHlC*('+HL_B+'*uHwP[j].w*uHlB.w*cs);}}}}', /* (2026-11-11) les feux de route (voir HL_B) */
   '  return E;}',''].join('\n');
+/* ===== LA ROUTE FACE AU SOLEIL NE BLANCHIT PLUS (25/12/2026, MESURÉ : nuages du matin, clarté L* 37 à 45 à plat, 66 à 80 dès qu'un virage relevé regarde le soleil — la cible écrite est
+   32 à 45) ===== le béton virait au crème et les lignes blanches s'y perdaient. Au-delà d'un seuil (uSolM), l'éclairement du soleil ne monte plus qu'à une fraction (SOL_P) : la route
+   reste nettement plus claire au soleil, avec son grain (on borne la lumière, pas la couleur). Les phares, les traînées et les enseignes ne passent pas par là. `?sans=solroute` = avant */
+const SOL_M=/[?&]sans=([^&]*,)?solroute(,|&|$)/.test(location.search)?1e4:.3;
+ROAD_U.uSolM.value=SOL_M;
+const SOL_P='.16',SOL_GLSL='\n{vec3 d9=reflectedLight.directDiffuse;float e9=max(d9.r,max(d9.g,d9.b))/max(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),1e-3);if(e9>uSolM)reflectedLight.directDiffuse*=(uSolM+(e9-uSolM)*'+SOL_P+')/e9;}';
+window.dbgSolRoute=function(v){if(v!=null)ROAD_U.uSolM.value=v;return ROAD_U.uSolM.value;};
 const LUM_APPEL='\n{vec3 lmE9=lmRoute(geometry.position,geometry.normal,geometry.viewDir);reflectedLight.directDiffuse+=lmE9*diffuseColor.rgb;}\n';
 const LFB_ROUTE_LUM=LFB_ROUTE.replace(/#if \( NUM_SPOT_LIGHTS > 0 \) && defined\( RE_Direct \)[\s\S]*?#pragma unroll_loop_end\s*#endif/,''); // les phares du bitume sont les nôtres : le projecteur three n'y entre plus
 /* ===== LE GRAIN FIN DU BÉTON, DE PRÈS (24/12/2026, Sacha : « tous les graphismes, tu peux les améliorer et les peaufiner ») =====
@@ -262,10 +269,11 @@ function roadMat(){
     if(face)sh.vertexShader=sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor=abs(vColor);') // le dessous porte des couleurs NIÉES : on relit leur valeur
       .replace('#include <shadowmap_vertex>',THREE.ShaderChunk.shadowmap_vertex.split('inverseTransformDirection( transformedNormal, viewMatrix )')
         .join('inverseTransformDirection( transformedNormal*(color.r<0.?-1.:1.), viewMatrix )')); // …et le décalage d'ombre reprend la normale d'avant le retournement
+    sh.uniforms.uSolM=ROAD_U.uSolM;
     if(BETON_FIN){sh.uniforms.tFin9={value:betonFinTex()};sh.uniforms.uFin9=ROAD_U.uFin;sh.uniforms.uFlou9=ROAD_U.uFlou;}
-    sh.fragmentShader=(BETON_FIN?'uniform sampler2D tFin9;uniform float uFin9,uFlou9;\n':'')+'uniform vec3 uTeinte;uniform vec3 uBmM9;uniform vec3 uLift;uniform float uSheen;uniform vec3 uSheenCol;uniform float uWet;uniform vec3 uAcc9;uniform float uT9;uniform float uGlace;uniform vec3 uSunW;uniform float uVil9,uEcl9;\n'+
+    sh.fragmentShader=(BETON_FIN?'uniform sampler2D tFin9;uniform float uFin9,uFlou9;\n':'')+'uniform float uSolM;uniform vec3 uTeinte;uniform vec3 uBmM9;uniform vec3 uLift;uniform float uSheen;uniform vec3 uSheenCol;uniform float uWet;uniform vec3 uAcc9;uniform float uT9;uniform float uGlace;uniform vec3 uSunW;uniform float uVil9,uEcl9;\n'+
       sh.fragmentShader.replace('void main() {',(LUM_GLSL+BITUME_MOUILLE.replace('  col*=1.-uWet*.2*P;','  bmP9=P;col*=1.-uWet*.2*P;'))+'void main() {').replace('#include <lights_fragment_begin>',sauts?LFB_ROUTE_LUM:LFB_SANS_PL)
-      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>'+(LUM_APPEL))
+      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>'+SOL_GLSL+LUM_APPEL)
       .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv*'+ASPH_K.toFixed(2)+');float spec9=texelColor.r;texelColor=mapTexelToLinear(texelColor);'+(BETON_FIN?'{vec2 u9=vUv.yx*vec2(4.31,4.67)+.37,dx9=dFdx(u9),dy9=dFdy(u9);dy9.x+=(dy9.x<0.?-1.:1.)*uFlou9;float dz9=length(vViewPosition);if(dz9<42.)texelColor.rgb*=1.+(texture2DGradEXT(tFin9,u9,dx9,dy9).r-.502)*uFin9*(1.-smoothstep(16.,42.,dz9));}':'')+'diffuseColor*=texelColor;diffuseColor.rgb*=uTeinte;')
       .replace('#include <specularmap_fragment>','float specularStrength=spec9;').replace('#include <envmap_fragment>',
       '#include <envmap_fragment>\n{float fr9=pow(1.0-clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0),4.0);float lk9=1.;\n'+
@@ -281,7 +289,7 @@ function roadMat(){
       'outgoingLight+=uLift*lk9+uSheenCol*(uSheen*fr9);}'+
       ('\noutgoingLight+=lmSp9*(uLmW.y*(.4+spec9)+uWet*(uLmW.z+uLmW.w*bmP9));')); // (2026-10-17) le REFLET des lampes de la caisse : le béton sec en garde un voile, la pellicule d'eau et les FLAQUES le font miroir (voir LUM_GLSL)
   };
-  m.customProgramCacheKey=function(){return 'bitumeV5'+(face?'f':'')+(sauts?'s':'')+('L')+(BETON_FIN?'G':'');}; // UNE compilation pour toutes les pistes (L : les lumières de la caisse v2)
+  m.customProgramCacheKey=function(){return 'bitumeV6'+(face?'f':'')+(sauts?'s':'')+('L')+(BETON_FIN?'G':'');}; // UNE compilation pour toutes les pistes (L : les lumières de la caisse v2)
   return m;
 }
 /* LE BITUME MOUILLÉ DE LA VILLE (2026-09-26) — sous la pluie, la route n'était qu'un aplat violet : c'est pourtant LA surface qui fait

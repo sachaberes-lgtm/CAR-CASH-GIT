@@ -266,7 +266,7 @@ PILOTE.jugerPerdue=function(){ try{ if(PILOTE.enCourse()&&!RUNX.prive)PILOTE.jug
     try{ const o=SAVE.d.piloteEnCours; if(!o||MULTI.on||typeof o!=='object')return; delete SAVE.d.piloteEnCours;
       const c9=MULTI.course; MULTI.course={publique:true};
       let r=null; try{ r=PILOTE.juger(Math.max(1,o.r|0||o.n|0),Math.max(1,o.n|0)); }finally{ MULTI.course=c9; }
-      if(r&&r.d<0)try{ toast('SURVIVANT : course quittée en route, '+r.d+' pts de pilote',true); }catch(e){}
+      if(r&&r.d<0)try{ toast(MT('SURVIVANT : course quittée en route, '+r.d+' pts de pilote'),true); }catch(e){}
     }catch(e){ console.warn('PILOTE suspens',e); }
   },4000);
 })();

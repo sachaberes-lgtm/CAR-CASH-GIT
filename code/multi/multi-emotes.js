@@ -17,7 +17,7 @@ const EM=MULTI.EM={
   on:/[?&]emotes=1\b/.test(location.search), /* (2026-12-13 au soir, Sacha : « enlève le truc des emote c'est nul ») RETIRÉES : plus de bouton ni de bulles, celles des bots sont ignorées (multi-coeur.js) ; ?emotes=1 les remet pour un essai. La bombe reste. */
   bulles:{},envoiA:0,ouvert:false,mes:{envoyes:0,recues:0,fil:0}
 };
-const v3=new THREE.Vector3();
+const v3=new THREE.Vector3(),BOMBE_NETTE=!/[?&]sans=[^&]*bombenette/.test(location.search);
 let couche=null,btn=null,choix=null,bombe=null,bombeId=null;
 const el=function(id){ return document.getElementById(id); };
 const BOMBE='<svg width="15" height="18" viewBox="0 0 5 6" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><rect x="3" y="0" width="2" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="3" height="1"/><rect x="0" y="3" width="5" height="2"/><rect x="1" y="5" width="3" height="1"/></svg>';
@@ -80,6 +80,9 @@ EM.image=function(){
   if(!MULTI.on){ return; }
   if(!creer())return;
   const E=MULTI.E,n=Date.now();
+  /* (24/12/2026) MULTI.image passe avant MULTI.D.image : la caméra vient d'être posée mais three ne refait sa matrice qu'au rendu. La bombe se plaçait donc avec la caméra de l'IMAGE D'AVANT
+     et traînait derrière la caisse en virage (les pseudos ont eu la même cause le 15/12). Refaite ici. `?sans=bombenette` = avant */
+  if(BOMBE_NETTE)camera.updateMatrixWorld();
   /* le bouton : grille, course et spectateur ; jamais sous un panneau ni par-dessus ÉLIMINÉ */
   if(btn){ const vu=!!(E&&(E.ouvert==null||E.ouvert==='muSpect')&&!document.body.classList.contains('muVerdictOn'));
     if(btn._vu!==vu){ btn._vu=vu; btn.classList.toggle('on',vu); if(!vu)EM.ouvre(false); } }
@@ -106,5 +109,9 @@ const image0=MULTI.image,arret0=MULTI.arreter;
 MULTI.image=function(nr){ image0(nr); try{ EM.image(); }catch(e){ console.warn('MULTI.EM.image',e); } };
 MULTI.arreter=function(){ try{ EM.vider(); }catch(e){} return arret0.apply(this,arguments); };
 window.dbgEmote=function(k,id){ k=EM.K[k]?k:'salut'; if(!id){ const A=Object.values(MULTI.autres).find(function(X){ return X.vu&&X.maille&&X.maille.visible; }); id=A?A.id:(MULTI.moi&&MULTI.moi.id); } EM.montrer(id,k); return id||null; };
-window.dbgEmotes=function(){ return {on:EM.on,ouvert:EM.ouvert,bouton:!!(btn&&btn._vu),bulles:Object.keys(EM.bulles).filter(function(id){ return Date.now()<EM.bulles[id].fin; }),bombe:bombeId,mes:Object.assign({},EM.mes)}; };
+window.dbgEmotes=function(){ return {on:EM.on,ouvert:EM.ouvert,bouton:!!(btn&&btn._vu),bulles:Object.keys(EM.bulles).filter(function(id){ return Date.now()<EM.bulles[id].fin; }),bombe:bombeId,
+  /* (24/12/2026, banc) px entre la bombe dessinée et la caisse qui la porte, vue par la caméra de CETTE image : 0 ou 1 quand elle est bien accrochée */
+  ecart:(function(){ try{ const o=bombeId?caisse(bombeId):null; if(!o||!bombe||bombe.style.display==='none')return null; camera.updateMatrixWorld(); const p=surEcran(o,2.7); if(!p)return null;
+    const h=EM.bulles[bombeId]&&Date.now()<EM.bulles[bombeId].fin?62:26; return +Math.hypot(p.x-bombe._x,p.y-h-bombe._y).toFixed(1); }catch(e){ return null; } })(),
+  mes:Object.assign({},EM.mes)}; };
 })();

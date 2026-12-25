@@ -33,7 +33,7 @@ function pwrPrend(k,pos){
   const t0=pwrT(k),reprise=t0>0;
   let autres=0;for(const q of PWR_ORDRE)if(q!==k&&pwrVu(q))autres++;
   pwrSet(k,Math.min(d.t*2,t0+d.t)); // LE MÊME POUVOIR SE CUMULE : il ajoute sa durée, plafond 2 × t
-  if(k==='a')airFlash=.6;
+  if(k==='a'){airFlash=.6;if(mode==='fall')RAI.stage=0;} /* (24/12/2026) un 2e RAISIN pris pendant la 2e jauge ne servait à rien (la caisse explosait à sa fin, le pouvoir encore armé) : il rend ses deux jauges */
   /* (2026-09-29, Sacha : « pas de texte quand on ramasse un pouvoir, juste le nom du pouvoir, mais plus petit ») : plus de sous-titre
      (« L'OR VIENT À TOI »…), plus de « +6 S » ni de « DOUBLE POUVOIR ! » — le NOM, de sa couleur, 40 → 26 */
   const cal9=!CALG.ok&&HUD_CALME.on; /* (2026-11-15, garde du calme) le pouvoir déjà là, pris au calme, se montre comme le fruit pris au calme (ramassage.js) ; ?sans=calmegarde = muet comme avant */if(HUD_CALME.on)CALG.ret[cal9?'p0':'p1']++; /* (banc) */ /* (2026-11-13, Sacha : « en HUD calme… pareil pour les pouvoirs et tout ») au HUD calme le pouvoir s'arme en silence et sans rien montrer : ni nom, ni éclat d'écran, ni secousse, ni gerbe (le son est coupé au bus, sonCalme) */
@@ -54,7 +54,7 @@ function pwrPrend(k,pos){
 const PWR_MX=['m','x']; // (2026-10-14, passe perf mobile) la liste des deux minuteurs, bâtie UNE fois (un tableau neuf par image avant)
 function pwrTick(dt){
   if(SONV2){const B9=PWR_V2.bt||(PWR_V2.bt={});for(const k of PWR_ORDRE){const t9=pwrT(k);if(t9>0&&t9<1.5){if(!B9[k]&&pwrVu(k)){B9[k]=1;sfx('pwr.bientot');}}else B9[k]=0;}} // (console de son) le tic-tac de fin de pouvoir, une fois
-  for(const k of PWR_MX){const t0=pwrT(k);if(t0>0){const t1=Math.max(0,t0-dt);pwrSet(k,t1);if(t1<=0)pwrFinSnd(k);}}
+  for(const k of PWR_MX){const t0=pwrT(k);if(t0>0){const t1=Math.max(0,t0-dt);pwrSet(k,t1);if(t1<=0&&mode!=='boom')pwrFinSnd(k);}} /* (24/12/2026) pas de son de fin de pouvoir par-dessus l'explosion */
 }
 /* ===== LES PETITS TRUCS GRISANTS (2026-09-28, Sacha : « pousse un max de petites modifs en game designer senior pour augmenter le
    fun, l'adrénaline et surtout l'accessibilité ») — trois moments qui n'existaient pas, chacun branché sur ce qui est déjà là :

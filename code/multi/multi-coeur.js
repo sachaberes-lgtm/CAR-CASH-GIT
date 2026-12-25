@@ -360,6 +360,9 @@ MULTI.rattraper=function(m){
   const S=m.salle,C=m.course,moi=MULTI.moi&&MULTI.moi.id;
   const vivAvant={}; for(const id in MULTI.autres)vivAvant[id]=MULTI.autres[id].vivant!==false; /* (13/12, DEBUG MULTI 3) qui je croyais vivant avant la coupure */
   MULTI.relireSalle(S);
+  /* (24/12/2026) ANNULER est parti dans une prise déjà morte (la 4G perdue, le lien pas encore dit coupé) : le serveur ne l'a jamais lu et me garde ma place. On le redit et on ne montre rien :
+     sinon un pilote fantôme restait dans la recherche des autres, retenait leur grille 15 s (il ne disait jamais « chargé ») et courait sans personne. `?sans=redireannule` = avant */
+  if(MULTI._annule&&!/[?&]sans=[^&]*redireannule/.test(location.search)){ MULTI.dire({t:'annuler'}); return; }
   if(!MULTI._annule){
     const meme=function(c){ return !!(c&&MULTI.course&&(c.n!=null&&MULTI.course.n!=null?c.n===MULTI.course.n:c.graine===MULTI.course.graine)); };
     if(m.fin&&MULTI.on&&meme(m.fin))MULTI.recu(m.fin);
@@ -433,8 +436,11 @@ MULTI.recu=function(m){
       if(MULTI._annule)return; /* (13/12) ANNULER est parti avant ce départ : on attend « annule », sans rien bâtir */
       MULTI.course=m; MULTI.viderAutres(); MULTI.relireSalle(MULTI.salle);
       /* bâtir la piste gèle l'image 1 à 10 s : s'il y a des écrans (sur.chargement), on leur laisse le temps de dessiner leur voile d'abord */
+      /* (24/12/2026) un autre départ est arrivé, ou MA PLACE EST PERDUE pendant qu'on bâtit (jeton refusé, 8 essais) : la course partait quand même derrière « CONNEXION PERDUE »,
+         en pause sur une grille que personne ne lâcherait plus. `?sans=placeperdue` = avant. */
+      const perdu9=function(){ return MULTI.course!==m||(!MULTI.moi&&!/[?&]sans=[^&]*placeperdue/.test(location.search)); };
       const bati9=function(){
-      if(MULTI.course!==m)return;
+      if(perdu9())return;
       MULTI.planifier(m.graine,m.carte,m.palier);
       const refus=MULTI.partir();
       if(refus){ MULTI.appel('erreur',refus); return; }
@@ -447,9 +453,9 @@ MULTI.recu=function(m){
       };
       if(typeof MULTI.sur.chargement==='function'){ MULTI.appel('chargement',m);
         /* (24/12/2026) d'abord les rivales, une par image (D.avantPiste, multi-depart.js), puis la piste ; un départ annulé entre deux rend ma caisse et s'arrête là */
-        setTimeout(function(){ let T=[]; if(MULTI.course===m)try{ T=(MULTI.D&&MULTI.D.avantPiste)?MULTI.D.avantPiste():[]; }catch(e){ T=[]; }
+        setTimeout(function(){ let T=[]; if(!perdu9())try{ T=(MULTI.D&&MULTI.D.avantPiste)?MULTI.D.avantPiste():[]; }catch(e){ T=[]; }
           const rendre=function(){ if(T.rendre)try{ T.rendre(); }catch(e){} };
-          const pas=function(){ if(MULTI.course!==m){ rendre(); return; } const f=T.shift(); if(!f){ rendre(); setTimeout(bati9,T.rendre?16:0); return; } try{ f(); }catch(e){} setTimeout(pas,16); };
+          const pas=function(){ if(perdu9()){ rendre(); return; } const f=T.shift(); if(!f){ rendre(); setTimeout(bati9,T.rendre?16:0); return; } try{ f(); }catch(e){} setTimeout(pas,16); };
           pas(); },80); } else bati9();
       return;
     }
@@ -926,7 +932,7 @@ window.dbgBotsRoute=function(){
   const sur=function(p){ const i9=p?dalleProche(p[0],p[1],p[2],1,4e6,-1):-1; if(i9<0)return null;
     const q=pts[i9],n9=Nn[i9],t9=T[i9],dx=p[0]-q.x,dy=p[1]-q.y,dz=p[2]-q.z,h9=dx*n9.x+dy*n9.y+dz*n9.z,g9=dx*t9.x+dy*t9.y+dz*t9.z;
     return {i:i9,haut:r1(h9),cote:r1(Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-h9*h9-g9*g9))),loin:r1(Math.sqrt(dx*dx+dy*dy+dz*dz))}; };
-  for(const id in MULTI.autres){ const A=MULTI.autres[id],B=A.tampon,n=B.length,e=n?B[n-1].e:null;
+  for(const id in MULTI.autres){ const A=MULTI.autres[id],B=A.tampon,n=B.length,e=A.pose||(n?B[n-1].e:null); /* (24/12/2026) A.pose : la pose montrée ; la dernière reçue est 250 ms devant (bots en avance) et disait « au sol » une caisse encore en l'air */
     LA.push(Object.assign({id:id,pseudo:A.pseudo,bot:!!A.bot,vivant:A.vivant,vu:!!A.vu,zone:e?e[0]:null,dist:e?r1(e[1]):null,v:e?r1(e[9]):null,vol:e?e[10]:null,age:n?Math.round(t-B[n-1].ts):null,
       sortie:A.sortie||null,classe:A.classe||null,aff:A.aff?[r1(A.aff[0]),r1(A.aff[1]),r1(A.aff[2])]:null,pose:e?[r1(e[2]),r1(e[3]),r1(e[4])]:null},A.vu?sur(A.aff):null,{posee:e?sur([e[2],e[3],e[4]]):null})); }
   const p=carGroup.position;

@@ -6,6 +6,17 @@
    (le moyen plan bleuit et s'éclaircit avant de se fondre dans la brume). Que de l'arithmétique sur des valeurs déjà lues (fv, st, vAO) :
    aucune texture, aucun appel de dessin. JMAT par palier : 0 = la matière d'avant · 1 = strates + veines + rebond · 2 = tout (fils d'or, perspective). */
 PAL.B.jadeMatiere=[0,1,2];const JMAT=PAL.b('jadeMatiere',2);
+/* ===== LES FENTES ENTRE LES CUBES (2026-12-24, l'équipe Jade : « elles clignotent ») =====
+   Le maillage fusionne les faces des cubes en grands rectangles : là où le coin d'un petit rectangle tombe au milieu du bord d'un grand, l'arrondi de l'écran laisse un pixel que ni l'un ni
+   l'autre ne couvre. Au travers on voit le ciel (montagne opaque) ou le fond non assombri (verre) : des points clairs semés le long des arêtes, à d'autres places à chaque image.
+   Chaque rectangle déborde donc d'un vingtième de pixel, dans son plan : les trois mailleurs écrivent ses coins dans le même ordre (u0v0, u1v0, u1v1, u0v1 ; u et v suivent l'axe de la
+   normale), le rang du sommet dit où pousser. La passe de lumière n'y touche pas (elle s'ajoute : un recouvrement ferait un trait clair). Ni triangle ni appel de plus.
+   ÉTEINT PAR DÉFAUT : écrit le 24/12, jamais essayé dans une page (ni l'effet ni la cause ne sont prouvés). `?jadefentes=1` l'allume (n = dix-millièmes de la distance). */
+const JADE_FENTES=(function(){const m=/[?&]jadefentes=([\d.]+)/.exec(location.search);return m?Math.min(20,+m[1]):0;})();
+const JADE_FENTES_GLSL=JADE_FENTES?['#if __VERSION__>=300&&(defined(OPAQUE)||defined(PASSE_M)||defined(PREPASS))',
+  '  {int k9=gl_VertexID&3;float a9=k9==1||k9==2?1.:-1.,b9=k9>1?1.:-1.;vec3 n9=abs(normal),d9=n9.x>.5?vec3(0.,a9,b9):n9.y>.5?vec3(b9,0.,a9):vec3(a9,b9,0.);',
+  '   wp.xyz+=normalize(mat3(mw)*d9)*distance(wp.xyz,cameraPosition)*'+(JADE_FENTES*1e-4).toFixed(7)+';}',
+  '#endif'].join('\n'):'';
 const JADE_VR_VS=[
   'attribute float aM,aAO;attribute vec4 aJ;varying vec3 vW,vO,vN,vNo;varying float vM,vAO;varying vec4 vJ;',
   JADE_AIR?'#ifdef OPAQUE\nuniform vec3 uSunDir;varying vec3 vAi;\n'+JADE_AIR_GLSL+'\n#endif':'',
@@ -17,10 +28,19 @@ const JADE_VR_VS=[
   '  mat4 mw=modelMatrix;',
   '#endif',
   '  vec4 wp=mw*vec4(position,1.);vW=wp.xyz;vO=position;vNo=normal;vN=normalize(mat3(mw)*normal);vM=aM;vAO=aAO;vJ=aJ;',
+  JADE_FENTES_GLSL,
   '  vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;',
   '#include <fog_vertex>',
   JADE_AIR?'#ifdef OPAQUE\n  vAi=jAir(normalize(wp.xyz-cameraPosition));\n#endif':'', /* (24/12/2026) la couleur de l'air au sommet : le lointain est fait de petites faces, le calcul par pixel coûtait 20 % de l'image */
+  (JADE_PLEIN?'#ifdef OPAQUE\n  if(aM>9.5&&aM<10.5)gl_Position=vec4(2.,2.,2.,1.);\n#endif':''), /* (2026-12-24, LA MONTAGNE OPAQUE EST PLEINE, jade-1.js) les faces intérieures ne passent pas dans l'opaque */
   '}'].join('\n');
+/* ===== LE LOINTAIN SE FOND DANS SON CIEL (2026-12-24, l'équipe Jade : « plus belle et pas plus lourde ») =====
+   Au loin la montagne opaque finissait dans LA couleur de la brume, une seule pour tout l'écran : à midi un bleu ciel (.62 .80 .86) — posé sur l'horizon crème et or, cela faisait des
+   découpes de papier cyan. Le verre, lui, laisse voir le vrai ciel derrière. Le lointain prend donc la couleur de ce qu'il a derrière lui, comme la peint `jAbime` (rendu/scene-ciel.js) : à
+   l'horizon 55 % de la teinte d'horizon du ciel (jdH), au-dessus et loin dessous la brume d'avant. De 500 à 2 200 m, progressif. Un mélange dans une passe qui existe déjà : aucun
+   appel, aucun triangle, aucun programme de plus. `?sans=jadelointain` = l'avant. */
+const JADE_LOIN_C=!/[?&]sans=([^&]*,)?jadelointain(,|&|$)/.test(location.search);
+const JADE_LOIN_GLSL='{float y9=(vW.y-cameraPosition.y)/max(length(vW-cameraPosition),1.);cf9=mix(fogColor,uCielH,.55*smoothstep(500.,2200.,fogDepth)*(1.-smoothstep(0.,.14,y9))*(1.-smoothstep(.12,.45,-y9)));}';
 const JADE_VR_FS=[
   'uniform vec3 uSunDir,uSunC,uSky,uGnd,uFillD,uFillC,uMist,uGhost,uCielH,uCielZ,uRocT,uVerT;uniform float uMerY,uBump,uTime,uEcart,uSous;',
   '#ifdef OPAQUE_B1','uniform vec4 uB1;','#endif',
@@ -107,12 +127,12 @@ const JADE_VR_FS=[
   '#ifdef USE_FOG','  col=mix(col,fogColor,fo);','#endif','  gl_FragColor=vec4(col,1.);',
   '#elif defined(OPAQUE)',                                                          // (v17) LE LOIN, en une passe : le verre deviné (le fond pris dans la brume)
   '  float oq=max(mix(opB,0.,hm*.85),fe9*.92);vec3 Tq=vec3(1.-oq)*mix(vec3(1.),vec3(.52,.78,.64),oq),bq=uMist;',
-  '#ifdef USE_FOG',JADE_AIR?'  vec3 ai9=vAi;bq=ai9;':'  bq=fogColor;','#endif', /* (24/12/2026) la brume a la couleur du ciel DERRIÈRE la montagne (L'AIR DE JADE, scene-ciel.js) */
+  '#ifdef USE_FOG',JADE_AIR?'  vec3 ai9=vAi;bq=ai9;':'  vec3 cf9=fogColor;'+(JADE_LOIN_C?JADE_LOIN_GLSL:'')+'bq=cf9;','#endif', /* (24/12/2026) la brume a la couleur du ciel DERRIÈRE la montagne (L'AIR DE JADE, scene-ciel.js) */
   '#ifdef OPAQUE_B1',                                                               // (2026-11-14) LA BANDE 1 OPAQUE DU TÉLÉPHONE : le verre en une passe, réglé sur le verre (voir JADE_B1U)
   '  Tq*=mix(vec3(1.),mix(vec3(1.),Tq,.8),uB1.x)*uB1.z;col*=uB1.y;',
   '#endif',
   '  vec3 cq=col*oq*.6+bq*Tq;',
-  '#ifdef USE_FOG',JADE_AIR?'  cq=mix(cq,ai9,fo);':'  cq=mix(cq,fogColor,fo);','#endif',
+  '#ifdef USE_FOG',JADE_AIR?'  cq=mix(cq,ai9,fo);':'  cq=mix(cq,cf9,fo);','#endif',
   '  gl_FragColor=vec4(cq,1.);',
   '#elif defined(PASSE_M)',
   '  vec3 Tr=vec3(1.-op)*mix(vec3(1.),vec3(.52,.78,.64),op);', // ce qu on voit À TRAVERS : assombri, verdi
@@ -129,6 +149,12 @@ const JADE_VR_FS=[
    3. la LUMIÈRE (renderOrder 3) : seule cette face-là ajoute sa lumière (la profondeur a écarté les autres) — rien ne s'additionne en lueur.
    Pour une couche c'est l'exact « fond × (1 − α) + bloc × α ». La brume de three n'est pas appliquée telle quelle : c'est l'OPACITÉ qui
    s'éteint au loin (le fond reprend sa place). La brume, les cascades, les rayons passent après : derrière une montagne, la profondeur les cache. */
+/* ===== L'ORDRE DU VERRE (2026-12-24, contrôle du feuillage fondu) =====
+   Le verre passait aux rangs 2, 2,5 et 3, au milieu des effets qui n'écrivent pas la profondeur : le halo de la nitro (rang 2), les traînées (3 à 4), les étincelles. Une montagne de
+   verre dessinée APRÈS une flamme placée devant elle multipliait la flamme (l'absorption laisse passer moins d'un dixième) puis ajoutait sa lumière par-dessus. Le verre et le feuillage
+   passent maintenant les premiers des transparents (sous le rang 1) : tout ce qui est devant se pose dessus, ce qui est derrière est caché par leur profondeur. Rien de plus à dessiner.
+   [absorption, profondeur, lumière, feuillage]. `?sans=jadeordre` = les rangs d'avant. */
+const JADE_RO=/[?&]sans=([^&]*,)?jadeordre(,|&|$)/.test(location.search)?[2,2.5,3,3.5]:[.5,.6,.7,.8];
 function jadeVRMat(k){if(k==='V'||k==='VM'){const m=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),JADE_U,{uBump:JADE_BUMP,uEcart:JADE_VIT_U.uEcart,uCielH:JADE_VIT_U.uCielH,uCielZ:JADE_VIT_U.uCielZ}),defines:k==='V'?{VITRAIL:''}:{VITRAIL:'',JOINT_LUM:''},
     vertexShader:JADE_VR_VS,fragmentShader:JADE_VR_FS,fog:true,extensions:{derivatives:true},side:THREE.FrontSide});m.dispose=function(){};return m;} // (v10) les ÉCAILLES du vitrail : opaques, une passe
   const m=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),JADE_U,{uBump:JADE_BUMP,uEcart:JADE_VIT_U.uEcart,uCielH:JADE_VIT_U.uCielH,uCielZ:JADE_VIT_U.uCielZ},k==='O1'?{uB1:JADE_B1U}:{}),defines:k==='O'?{OPAQUE:''}:k==='O1'?{OPAQUE:'',OPAQUE_B1:''}:k==='M'?{PASSE_M:''}:k==='P'?{PREPASS:''}:{},
@@ -140,11 +166,14 @@ const JADE_BUMP={value:6};
    en trois passes multiplie le fond par la face avant ET la face arrière : l'opaque n'en comptait qu'une, d'où le « laiteux »), y = la lumière de la face, z = le fond.
    Mesuré par dbgJadeB1('ecart') (même image, verre puis opaque). */
 const JADE_B1U={value:new THREE.Vector4(1,.85,.8,0)}; /* réglé au banc (tél., midi/soir/nuit, 3 vallées, 5 abscisses chacune) : écart absolu moyen au verre 20-35 → 3-8 sur 255, luminance à ±3 % (l'opaque d'avant : +30 à +60 %) */
-const JADE_M={vrO:null,vrO1:null,vrOM:null,vr:null,vrM:null,vrX:null,vrXM:null,vrP:null,vrPM:null,col:null,arb:null,arbL:null,vit:null,vitM:null,peau:null,coeur:null};
+const JADE_M={vrO:null,vrO1:null,vrOM:null,vr:null,vrM:null,vrX:null,vrXM:null,vrP:null,vrPM:null,col:null,arb:null,arbL:null,arbB:null,vit:null,vitM:null,peau:null,coeur:null};
 function jadeMats(){if(!JADE_M.vr){JADE_M.vr=jadeVRMat('A');JADE_M.vrO=jadeVRMat('O');JADE_M.vrO1=jadeVRMat('O1');JADE_M.vrOM=jadeVRMat('O');JADE_M.vrM=jadeVRMat('A');JADE_M.vrX=jadeVRMat('M');JADE_M.vrXM=jadeVRMat('M');JADE_M.vrP=jadeVRMat('P');JADE_M.vrPM=jadeVRMat('P'); // vr : en instances · vrM : un maillage seul (la muraille, l'arche) — un programme chacun
     JADE_M.col=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),JADE_U),vertexShader:JADE_COL_VS,fragmentShader:JADE_COL_FS,fog:true});JADE_M.col.dispose=function(){};
-    JADE_M.arb=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),JADE_U,{uTex:{value:FORET.on?foretTex():jadeArbresTex()}}),defines:FORET.on?(FORET.lis?{FORET:'',COEUR:''}:{FORET:''}):{},extensions:{derivatives:FORET.on},vertexShader:JADE_ARB_VS,fragmentShader:JADE_ARB_FS,fog:true,side:THREE.DoubleSide});JADE_M.arb.dispose=function(){};
-    if(FORET.lis){JADE_M.arbL=new THREE.ShaderMaterial({uniforms:JADE_M.arb.uniforms,defines:{FORET:'',LISIERE:''},extensions:{derivatives:true},vertexShader:JADE_ARB_VS,fragmentShader:JADE_ARB_FS,fog:true,side:THREE.DoubleSide,transparent:true,depthWrite:false});JADE_M.arbL.dispose=function(){};}} /* (24/12/2026) la LISIÈRE du feuillage : voir jade-foret.js */
+    if(FORET.on)JADE_M.arb=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),JADE_U,{uTex:{value:FORET.on?foretTex():jadeArbresTex()}}),defines:FORET.on?(FORET.lis?{FORET:'',COEUR:''}:{FORET:''}):{},extensions:{derivatives:FORET.on},vertexShader:JADE_ARB_VS,fragmentShader:JADE_ARB_FS,fog:true,side:THREE.DoubleSide}); /* la forêt repeinte de l'ordinateur (jade-foret.js) */
+    else JADE_M.arb=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),JADE_U,{uTex:{value:jadeArbresTex()},uPl:{value:new THREE.Vector2(1024*JADE_FEUIL_S,512*JADE_FEUIL_S)},uPin:{value:new THREE.Vector2(JADE_LOD.pin*.84,JADE_LOD.pin)}}),vertexShader:JADE_ARB_VS,fragmentShader:JADE_ARB_FS,fog:true,side:THREE.DoubleSide,defines:JADE_FEUIL===2?{FONDU:'',UNE:''}:JADE_FEUIL?{FONDU:''}:{},extensions:{derivatives:true},transparent:JADE_FEUIL===2});
+    JADE_M.arb.dispose=function(){};
+    if(FORET.lis){JADE_M.arbL=new THREE.ShaderMaterial({uniforms:JADE_M.arb.uniforms,defines:{FORET:'',LISIERE:''},extensions:{derivatives:true},vertexShader:JADE_ARB_VS,fragmentShader:JADE_ARB_FS,fog:true,side:THREE.DoubleSide,transparent:true,depthWrite:false});JADE_M.arbL.dispose=function(){};} /* (24/12/2026) la LISIÈRE du feuillage : voir jade-foret.js */
+    if(JADE_FEUIL===1){JADE_M.arbB=new THREE.ShaderMaterial({uniforms:JADE_M.arb.uniforms,vertexShader:JADE_ARB_VS,fragmentShader:JADE_ARB_FS,fog:true,side:THREE.DoubleSide,defines:{FONDU:'',BORD:''},extensions:{derivatives:true},transparent:true,depthWrite:false});JADE_M.arbB.dispose=function(){};}}
   return JADE_M;}
 /* LES GABARITS : bâtis une fois par session — dix montagnes, trois rochers flottants (à la suite : `JADE_NTPL` les sépare), les temples */
 /* LES GABARITS TAILLÉS AU MENU (2026-10-14, session OPTIMISATION — passation perf n° 2 : « JOUER ~1,0-1,3 s : 1 280 ms de JavaScript dans le
@@ -185,10 +214,24 @@ const JADE_COL_FS=['uniform vec3 uSunDir,uSunC,uSky,uGnd,uMist;uniform float uMe
   '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);','#include <fog_fragment>','}'].join('\n');
 /* ---- LA FORÊT PEINTE : une planche de 8 dessins (4 × 2) — cinq pins du Huangshan (tronc tordu, plateaux d'aiguilles en nuages), trois
    touffes de feuillus. Chaque dessin : des centaines de touches (ombre dessous, lumière dessus), un alpha franc. ---- */
-function jadeArbresTex(){const W=256,cv=document.createElement('canvas');cv.width=W*4;cv.height=W*2;const c=cv.getContext('2d'),rg=mulberry32(0xA7B3);
-  const touche=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();};
+/* ===== LE FEUILLAGE FONDU (2026-12-24, Sacha : « les montagnes chinoises sont très mal définies, elles clignotent ») =====
+   MESURÉ (outils/banc-jade/clignote.cjs, la caméra avance de 0,4 m par image) : 28 pixels sur mille clignotaient à chaque image, et la carte thermique était rouge sur les LIANES et
+   les PINS : un dessin de 256 px découpé net (`if(t.a<.45)discard`), sans bord adouci. Au loin un brin fait moins d'un pixel : il passait le seuil une image, pas la suivante.
+   Deux passes : le CŒUR (couverture ≥ .96), opaque, écrit la profondeur comme avant ; le BORD, fondu à sa vraie couverture, dessiné après le verre (renderOrder 3.5) sans écrire la
+   profondeur — un bord posé devant une montagne laisse donc voir la montagne. La couverture vient de la taille du pixel sur la planche (uPl) : près, un bord d'un pixel ; loin, l'alpha
+   moyen du mip. La planche est prémultipliée (plus de liseré noir), deux fois plus fine, avec de vraies petites feuilles. Les arbres s'éteignent en fondu avant leur limite (JADE_LOD.pin)
+   au lieu de disparaître par quartiers. Un appel de dessin de plus pour les arbres, un pour les cristaux. `?feuil=0` : avant · `?feuil=1` : l'essayer sur téléphone (ALLEGE garde l'ancien). */
+const JADE_FEUIL=(function(){const u=location.search,m=/[?&]feuil=([012])\b/.exec(u);return m?+m[1]:/[?&]sans=([^&]*,)?jadefeuil(,|&|$)/.test(u)?0:ALLEGE?0:1;})(),JADE_FEUIL_S=JADE_FEUIL&&!ALLEGE?2:1,JADE_FEUIL_T={ms:0};
+function jadeArbresTex(){const t9f=performance.now(),W=256,cv=document.createElement('canvas');cv.width=W*4*JADE_FEUIL_S;cv.height=W*2*JADE_FEUIL_S;const c=cv.getContext('2d'),rg=mulberry32(0xA7B3),rf=mulberry32(0xFE11);c.scale(JADE_FEUIL_S,JADE_FEUIL_S);
+  let sorte=0; /* 0 aiguilles · 1 feuilles · 2 lianes */
+  const touche=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();
+    if(JADE_FEUIL_S<2){c.arc(x,y,r,0,6.2832);c.fill();return;}
+    /* une boule devient un petit bouquet : un cœur plus petit, puis des feuilles (ou des aiguilles) chacune à sa nuance — `rf` est un hasard à part, le dessin d'avant ne bouge pas */
+    c.arc(x,y,r*(sorte===0?.62:.72),0,6.2832);c.fill();const q=/(\d+),(\d+),(\d+)/.exec(col),n=sorte===0?6:4;
+    for(let k=0;k<n;k++){const a=sorte===0?-1.5708+(rf()-.5)*2.7:sorte===2?1.5708+(rf()-.5)*2.4:rf()*6.2832,L=r*(sorte===0?.95+rf()*.5:.62+rf()*.34),e=.74+rf()*.62,px=x+Math.cos(a)*r*.62,py=y+Math.sin(a)*r*.62;
+      c.fillStyle='rgb('+Math.min(255,Math.round(q[1]*e))+','+Math.min(255,Math.round(q[2]*e))+','+Math.min(255,Math.round(q[3]*e))+')';c.beginPath();c.ellipse(px,py,L,L*(sorte===0?.17:.42),a,0,6.2832);c.fill();}};
   const vert=(l,k)=>{const a=[[18,34,18],[27,48,25],[40,66,32],[56,84,40],[74,100,48]][Math.min(4,Math.max(0,l))];const v=k||1;return 'rgb('+Math.round(a[0]*v)+','+Math.round(a[1]*v)+','+Math.round(a[2]*v)+')';};
-  for(let n=0;n<8;n++){const ox=(n%4)*W,oy=Math.floor(n/4)*W;c.save();c.translate(ox,oy);c.beginPath();c.rect(0,0,W,W);c.clip();
+  for(let n=0;n<8;n++){sorte=n>=6?2:n<4?0:1;const ox=(n%4)*W,oy=Math.floor(n/4)*W;c.save();c.translate(ox,oy);c.beginPath();c.rect(0,0,W,W);c.clip();
     if(n>=6){ // LA LIANE (peinte « à l'envers » : posée la tête en bas, elle pend sous la montagne)
       for(let k=0;k<14;k++){let x=20+rg()*(W-40),y=W;const L=90+rg()*150,dx=(rg()-.5)*.5;c.strokeStyle=vert(1,.7);c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);
         for(let q=0;q<L;q+=6){x+=dx*3+(rg()-.5)*2;y-=6;c.lineTo(x,y);}c.stroke();
@@ -211,7 +254,7 @@ function jadeArbresTex(){const W=256,cv=document.createElement('canvas');cv.widt
         const hi=(cy-ty)/82;touche(tx,ty,3+rg()*4.5,vert(hi>.35?4:hi>0?3:hi>-.4?2:1,.75+rg()*.4));}}
     if(n===5||n===7){c.clearRect(0,0,W,W);jadeCristalPeint(c,W,n===7?1:0);} // (2026-10-21, embellie) les cases 5 et 7 (la 2e touffe, la 2e liane : mêmes dessins que 4 et 6, le sommet les y renvoie) portent les CRISTAUX DE JADE — le pinceau d'avant a tiré ses nombres comme avant : les autres cases n'ont pas bougé
     c.restore();}
-  const t=new THREE.CanvasTexture(cv);t.anisotropy=Math.min(PAL.imgOn('i')?4:8,renderer.capabilities.getMaxAnisotropy());t.minFilter=THREE.LinearMipmapLinearFilter;return texLibere(t);} // (2026-10-14, passe perf mobile) la planche 1024 × 512, peinte une fois : 2 Mo rendus après l'envoi (paliers 0-1)
+  const t=new THREE.CanvasTexture(cv);if(JADE_FEUIL)t.premultiplyAlpha=true;JADE_FEUIL_T.ms=Math.round(performance.now()-t9f);t.anisotropy=Math.min(PAL.imgOn('i')?4:8,renderer.capabilities.getMaxAnisotropy());t.minFilter=THREE.LinearMipmapLinearFilter;return texLibere(t);} // (2026-10-14, passe perf mobile) la planche 1024 × 512, peinte une fois : 2 Mo rendus après l'envoi (paliers 0-1)
 const JADE_ARB_VS=['attribute vec4 aJ;uniform float uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_vertex>',
   'void main(){vec3 c=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;',
   '  vec3 R=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0])+vec3(1e-4,0.,0.)),U=normalize(vec3(0.,1.,0.)+vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])*.35);', // face à la caméra (un peu penché vers elle d en haut)
@@ -226,7 +269,7 @@ const JADE_ARB_VS=['attribute vec4 aJ;uniform float uTime;varying vec2 vUv,vL;va
   '  vUv=(vec2(mod(k,4.),floor(k/4.))+vec2(position.x+.5,1.-y))*vec2(.25,.5);vUv.y=1.-vUv.y;vL=vec2(y,aJ.w);',
   '#endif',
   '  vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n');
-const JADE_ARB_FS=['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',JADE_AIR_GLSL,
+const JADE_ARB_FS=FORET.on?['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',JADE_AIR_GLSL,
   'void main(){vec4 t=texture2D(uTex,vUv);',
   '#ifdef FORET', /* (24/12/2026) LA COUVERTURE du pixel : de près le bord de la feuille est resserré sur un pixel, de loin l'alpha des mips EST la couverture ; cœur opaque au-delà de .8, lisière fondue en deçà */
   '  vec2 dx9=dFdx(vUv)*vec2('+(FORET.W*4)+'.,'+(FORET.W*3)+'.),dy9=dFdy(vUv)*vec2('+(FORET.W*4)+'.,'+(FORET.W*3)+'.);float ro9=sqrt(max(dot(dx9,dx9),dot(dy9,dy9))),a9=clamp((t.a-.5)/clamp(ro9,.2,1.)+.5,0.,1.);',
@@ -244,7 +287,21 @@ const JADE_ARB_FS=['uniform sampler2D uTex;uniform vec3 uSunC,uSky,uGnd,uMist,uS
   '  vec3 col=mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.15)*(.8+.25*vL.y)*(mix(uGnd,uSky,.35+.5*vL.x)*.9+uSunC*(.35+.4*vL.x));',
   '  col+=t.rgb*vCr*(.20+.60*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)))))*(.82+.18*sin(uTime*1.7+vL.y*50.));'+(JADE_AIR?'col+=t.rgb*vec3(.20,.29,.38)*(.4+.6*vL.y)*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333))));':''), // (embellie) les CRISTAUX luisent (un peu le jour, franchement la nuit) et scintillent chacun à son rythme
   '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,1.);',JADE_AIR?'#ifdef USE_FOG\n  gl_FragColor.rgb=mix(gl_FragColor.rgb,jAir(normalize(vW-cameraPosition)),smoothstep(fogNear,fogFar,fogDepth));\n#endif':'#include <fog_fragment>',
-  '#ifdef LISIERE','  gl_FragColor.a=a9;','#endif','}'].join('\n');
+  '#ifdef LISIERE','  gl_FragColor.a=a9;','#endif','}'].join('\n')
+ :['uniform sampler2D uTex;uniform vec2 uPl,uPin;uniform vec3 uSunC,uSky,uGnd,uMist,uSunDir;uniform float uMerY,uTime;varying vec2 vUv,vL;varying vec3 vW;varying float vCr;','#include <fog_pars_fragment>',
+  'void main(){vec4 t=texture2D(uTex,vUv);float al=1.;',
+  '#ifdef FONDU',                                                                    // (2026-12-24, LE FEUILLAGE FONDU) la couverture du pixel, puis la passe garde sa part
+  '  {float px=.5*dot(fwidth(vUv),uPl),dn=clamp(px*.9,.12,1.),d9=length(vW-cameraPosition);al=clamp((t.a-.5)/dn+.5,0.,1.)*(vCr>.5?1.-smoothstep(900.,1250.,d9):1.-smoothstep(uPin.x,uPin.y,d9));}',
+  '  if(vW.y<uMerY+1.)discard;',
+  '  #ifdef UNE','  if(al<.03)discard;','  #elif defined(BORD)','  if(al<.012||al>=.96)discard;','  #else','  if(al<.96)discard;al=1.;','  #endif',
+  '  t.rgb/=max(t.a,.04);',
+  '#else',
+  '  if(t.a<.45||vW.y<uMerY+1.)discard;',
+  '  if(vCr>.5){float fd9=1.-smoothstep(900.,1250.,length(vW-cameraPosition));if(fd9<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>fd9)discard;}', // (2026-11-05) les cristaux apparaissent en fondu tramé (voir la pose, jade-3.js)
+  '#endif',
+  '  vec3 col=mix(t.rgb,vec3(dot(t.rgb,vec3(.3,.59,.11))),.15)*(.8+.25*vL.y)*(mix(uGnd,uSky,.35+.5*vL.x)*.9+uSunC*(.35+.4*vL.x));',
+  '  col+=t.rgb*vCr*(.20+.60*(1.-smoothstep(.35,1.1,dot(uSunC,vec3(.333)))))*(.82+.18*sin(uTime*1.7+vL.y*50.));', // (embellie) les CRISTAUX luisent (un peu le jour, franchement la nuit) et scintillent chacun à son rythme
+  '  float hm=((1.-smoothstep(0.,130.,vW.y-uMerY))*.38);col=mix(col,uMist,hm);gl_FragColor=vec4(col,al);','#include <fog_fragment>','}'].join('\n');
 /* ---- LES TEMPLES : la PAGODE (octogonale, cinq étages, avant-toits relevés) et le PAVILLON (un toit, huit colonnes) ---- */
 function jadeTempleGeo(etages){const P=[],C=[],add=(g,col)=>{const h=g.index?g.toNonIndexed():g,a=h.attributes.position.array;for(let i=0;i<a.length;i++)P.push(a[i]);for(let i=0;i<a.length/3;i++)C.push(col[0],col[1],col[2]);};
   const bois=[.32,.12,.08],mur=[.70,.66,.58],tuile=[.17,.19,.19],pierre=[.55,.53,.49],or=[.86,.66,.30];
@@ -386,12 +443,12 @@ function jadeReprend(){const t0=performance.now(),m=JADE_GARDE.m;JADE_GARDE.m=nu
   jadeEtatEcrit(m);
   // ce que la partie d'avant a touché revient comme au sortir de buildJade
   jadeChuteRaz(); // les montagnes tombées remises debout, rendues aux chocs, l'écume vidée (le redémarrage du niveau, jadeRedemarre)
-  for(const F of JADE.fam){F.sig=undefined;F.sale=false;F.im.count=0;if(F.imL)F.imL.count=0;if(F.im2){F.im2.count=0;F.im3.count=0;}if(F.dst)F.dst.clear();} // jadeTri récrit tout (JADE.sig = 0)
+  for(const F of JADE.fam){F.sig=undefined;F.sale=false;F.im.count=0;if(F.im2){F.im2.count=0;F.im3.count=0;}if(F.imL)F.imL.count=0;if(F.imB)F.imB.count=0;if(F.dst)F.dst.clear();} // jadeTri récrit tout (JADE.sig = 0)
   for(const FF of FIN.fam)if(FF){FF.sig=undefined;FF.im.count=FF.im2.count=FF.im3.count=0;FF.im.visible=FF.im2.visible=FF.im3.visible=false;}
   FIN.near.length=0;FIN.sig=0;FIN.sale=false;FIN.mats=new Map();FIN.dans=new Set();if(FIN.stamp){FIN.stamp.fill(0);FIN.was.fill(0);}FIN.gen=0;
   NUVOX.sig=0;for(const im of NUVOX.ims||[]){im.count=0;im.visible=false;}for(const n of NUVOX.L||[])n.v=0;
   for(const e of JADE.eauPil||[])e.t=0;JADE.eauT=0;JADE.sale=false;
-  for(const o of JADE.monu||[]){o.loin=false;o.habV=null;/* (2026-11-11) jadeTick repose l'habit et les passes */o.g.visible=true;if(o.L){o.L[0].material=JADE_M.vrM;o.L[0].renderOrder=3;o.L[1].visible=o.L[2].visible=true;if(o.lo){o.lo.visible=false;o.L[0].visible=true;}}}
+  for(const o of JADE.monu||[]){o.loin=false;o.habV=null;/* (2026-11-11) jadeTick repose l'habit et les passes */o.g.visible=true;if(o.L){o.L[0].material=JADE_M.vrM;o.L[0].renderOrder=JADE_RO[2];o.L[1].visible=o.L[2].visible=true;if(o.lo){o.lo.visible=false;o.L[0].visible=true;}}}
   for(const M9 of [JADE.porte,JADE.pont]){if(!M9||!M9.mF)continue;M9.pres=false;M9.habFait=false;for(const x of M9.mF)x.visible=false;for(const x of M9.mL)x.visible=true;}
   if(FIN.on&&JADE.geos&&FIN.cap)for(let t=0;t<JADE.geos.p.length;t++)if(JADE.geos.p[t]&&JADE.geos.p[t].fin&&!FIN.fam[t])finFamille(t); // (les gabarits fins finis depuis : leur famille, comme une carte neuve)
   jadePose(true);

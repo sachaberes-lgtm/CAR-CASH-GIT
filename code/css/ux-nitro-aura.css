@@ -179,6 +179,44 @@ html body.touch #nitroBar.inf #nitroR,html body.touch #nitroBar.inf #nitroX{back
 /* le bout qui brûle : le curseur crépite (deux crans, de l'éclat) */
 html body.touch #nitroBar.boost #nitroR::after,html body.touch #nitroBar.inf #nitroR::after{animation:nbBout .14s steps(2) infinite}
 @keyframes nbBout{50%{box-shadow:0 0 14px #fff1c8,0 0 26px var(--nP);background:#fff}}
+/* ===== LA BARRE DE BOOST NE REPEINT PLUS POUR RIEN (24/12/2026, session fluidité : « moins de chauffe, à image égale ») =====
+   · LES RAYURES : nbRaye anime background-position, mais `body.touch #nitroR{background:…!important}` (socle-3-hud.css) fixe cette position en !important, et un !important l'emporte sur une
+     animation : les rayures n'ont JAMAIS bougé (mesuré : décalage 0 px à 0, 40, 75, 110, 200 et 290 ms). L'animation tournait donc pour rien : coupée, l'image est la même.
+     `?plus=nbfile` les fait VRAIMENT filer, comme l'annonce le titre de cette section : .nbRy (enfant de #nitroR et #nitroX, posé par moteur/cadence.js) coupe la boîte, ses rayures (::before, la même
+     tuile de 19,8 px, une tuile de plus en largeur) glissent en translateX, peintes une seule fois ; la lèvre de laque (::after) reste au-dessus. C'est un changement d'image : à juger.
+   · LE BOUT : nbBout (box-shadow, background) repeignait la barre à chaque cran pendant tout le boost. .nbBt (à la place exacte du curseur #nitroR::after) = le trait plein et deux lueurs peintes
+     une fois, qui se croisent en opacité : les mêmes quatre crans (steps(2) de part et d'autre de 50 %), écrits en paliers — un steps() n'est pas confié au compositeur par WebKit.
+     En nitro infinie la lueur ne battait pas (hud-da.css l'impose) : pareil ici.
+   Vrai téléphone (TEL_NATIF → html.nbGlisse) ; « Réduire les animations » : tout s'arrête, les rayures restent. `?sans=nbglisse` = avant. */
+#nitroBar .nbRy,#nitroBar .nbBt{display:none}
+html.nbGlisse body.touch #nitroBar.boost #nitroR,html.nbGlisse body.touch #nitroBar.bleu #nitroX,html.nbGlisse body.touch #nitroBar.inf #nitroR,html.nbGlisse body.touch #nitroBar.inf #nitroX{animation:none!important}
+html.nbGlisse body.touch #nitroBar.boost #nitroR::after,html.nbGlisse body.touch #nitroBar.inf #nitroR::after{visibility:hidden;animation:none}
+html.nbGlisse body.touch #nitroBar.boost #nitroR>.nbBt,html.nbGlisse body.touch #nitroBar.inf #nitroR>.nbBt{display:block;position:absolute;right:-2px;top:-3px;bottom:-3px;width:6px;background:var(--au0);pointer-events:none}
+html.nbGlisse body.touch #nitroBar #nitroR[style*="width: 0%"]>.nbBt{display:none}
+html.nbGlisse #nitroBar .nbBt::before,html.nbGlisse #nitroBar .nbBt::after{content:'';position:absolute;inset:0;will-change:opacity}
+html.nbGlisse #nitroBar .nbBt::before{box-shadow:0 0 10px #ffb35c,0 0 18px var(--nS);animation:nbBoutA .14s linear infinite}
+html.nbGlisse #nitroBar .nbBt::after{box-shadow:0 0 14px #fff1c8,0 0 26px var(--nP);background:#fff;opacity:0;animation:nbBoutB .14s linear infinite}
+html.nbGlisse body.touch #nitroBar.inf #nitroR>.nbBt{box-shadow:0 0 10px var(--vP),0 0 18px var(--vS)}
+html.nbGlisse body.touch #nitroBar.inf #nitroR>.nbBt::before{display:none}
+html.nbGlisse body.touch #nitroBar.inf #nitroR>.nbBt::after{box-shadow:none}
+@keyframes nbBoutA{0%,24.9%{opacity:1}25%,49.9%{opacity:.5}50%,74.9%{opacity:0}75%,100%{opacity:.5}}
+@keyframes nbBoutB{0%,24.9%{opacity:0}25%,49.9%{opacity:.5}50%,74.9%{opacity:1}75%,100%{opacity:.5}}
+/* `?plus=nbfile` (html.nbFile) : les rayures en calque, qui filent */
+html.nbFile body.touch #nitroBar.boost #nitroR,html.nbFile body.touch #nitroBar.bleu #nitroX,html.nbFile body.touch #nitroBar.inf #nitroR,html.nbFile body.touch #nitroBar.inf #nitroX{
+  background-size:100% 100%!important;background-repeat:no-repeat!important}
+html.nbFile body.touch #nitroBar.boost #nitroR{background-image:linear-gradient(180deg,var(--nL) 0 3px,var(--nP) 3px 50%,var(--nS) 50% calc(100% - 3px),var(--nO) calc(100% - 3px))!important;
+  --nbY:rgba(255,246,220,.55) 0 4px,rgba(255,236,190,.22) 4px 6px;--nbV:rgba(255,255,255,.42) 0 2px,rgba(255,255,255,.12) 2px 5px}
+html.nbFile body.touch #nitroBar.bleu #nitroX{background-image:linear-gradient(180deg,var(--bL) 0 3px,var(--bP) 3px 50%,var(--bS) 50% calc(100% - 3px),var(--bO) calc(100% - 3px))!important;
+  --nbY:rgba(236,242,255,.55) 0 4px,rgba(210,222,255,.22) 4px 6px;--nbV:rgba(255,255,255,.42) 0 2px,rgba(255,255,255,.12) 2px 5px}
+html.nbFile body.touch #nitroBar.inf #nitroR,html.nbFile body.touch #nitroBar.inf #nitroX{background-image:linear-gradient(var(--bandes4),var(--vL) 0 3px,var(--vP) 3px 50%,var(--vS) 50% calc(100% - 3px),var(--vO) calc(100% - 3px))!important;
+  --nbY:rgba(250,240,255,.6) 0 4px,rgba(236,214,255,.25) 4px 6px;--nbV:rgba(255,255,255,.45) 0 2px,rgba(255,255,255,.14) 2px 5px}
+html.nbFile body.touch #nitroBar.boost #nitroR>.nbRy,html.nbFile body.touch #nitroBar.bleu #nitroX>.nbRy,html.nbFile body.touch #nitroBar.inf #nitroR>.nbRy,html.nbFile body.touch #nitroBar.inf #nitroX>.nbRy{
+  display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+html.nbFile #nitroBar .nbRy::before{content:'';position:absolute;left:0;top:0;bottom:0;width:calc(100% + 19.8px);will-change:transform;
+  background:repeating-linear-gradient(-45deg,var(--nbY),transparent 6px 14px) 0 0/19.8px 100% repeat-x;animation:nbRayeT .3s linear infinite}
+html.nbFile #nitroBar .nbRy::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,var(--nbV),transparent 5px)}
+@keyframes nbRayeT{from{transform:translateX(0)}to{transform:translateX(-19.8px)}}
+@media (prefers-reduced-motion:reduce){html.nbFile #nitroBar .nbRy::before,html.nbGlisse #nitroBar .nbBt::before,html.nbGlisse #nitroBar .nbBt::after{animation:none}}
 /* ---- 2. LA JAUGE D'AURA = la barre flow d'origine ---- */
 #ajVols{display:none}
 /* ---- 3. LE FLOW, juste dessous (toute sa logique intacte) — (2026-10-24, Sacha : « la barre de flow est trop discrète ») : 11 px au lieu de 6, icône 17 px, nom du palier réaffiché, halo ---- */
