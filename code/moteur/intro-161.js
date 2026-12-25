@@ -927,17 +927,12 @@
      DESSINÉ au moins 3 images depuis l'appui (`window.__imagesJeu`, voir boucle-6-hud.js) ; plafond 15 → 26 s (la liaison s'arrête à 20 s). */
   let imgBase=0;
   function ouvreQuandPret(){
-    let prev=performance.now(),calmes=0,tenu=false,tTenu=0;imgBase=window.__imagesJeu|0;CHO.T.der=0;
+    let prev=performance.now(),calmes=0,tenu=false;imgBase=window.__imagesJeu|0;
     (function pas(now){
       if(fini||doux)return;
-      const d=now-prev-CHO.T.der;prev=now;calmes=(d<100&&(INTRO_AP||(window.__imagesJeu|0)-imgBase>=3))?calmes+1:0; /* (2026-12-24) CHO.T.der : la tranche de chargement que l'ordinateur vient de faire ici (0 ailleurs) */
+      const d=now-prev;prev=now;calmes=(d<100&&(INTRO_AP||(window.__imagesJeu|0)-imgBase>=3))?calmes+1:0;
       const s=(now-tLance)/1000-latV-tapT;
       if(!tenu&&s<PRES_FIN-.7){requestAnimationFrame(pas);return;} /* le texte ne commence à s'éteindre qu'à PRES_FIN − 0,7 : c'est là qu'on décide */
-      if(CHO.tenu&&!PAQ.on&&(tTenu||calmes<25)){ /* (2026-12-24, l'ordinateur) le jeu ne calcule rien sous le film : attendre le calme ne servait à rien sur un PC lent. Ce qui reste de la chauffe avance ici, puis le menu s'ouvre : plus rien à faire, 25 images calmes, ou TENU_MAX — voir tenuFilm (moteur/charge-ordi.js) */
-        if(!tTenu)tTenu=performance.now();
-        if(tenuFilm(tTenu,calmes)){if(!tenu){tenu=true;tenuJeu=true;presFin=1e9;}requestAnimationFrame(pas);return;}
-        if(!tenu){setTimeout(fonduDoux,Math.max(0,(PRES_FIN-s)*1000+80));return;}
-        presFin=s+.7;setTimeout(fonduDoux,780);return;}
       if(!tenu){
         if(calmes>=25){setTimeout(fonduDoux,Math.max(0,(PRES_FIN-s)*1000+80));return;} /* le jeu est calme : l'horaire d'avant */
         tenu=true;tenuJeu=true;presFin=1e9; /* il gèle encore : le texte reste affiché */
