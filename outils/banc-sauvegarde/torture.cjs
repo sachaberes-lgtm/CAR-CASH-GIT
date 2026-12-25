@@ -4,6 +4,7 @@
      2. CHAQUE CHAMP ABÎMÉ tour à tour (absent, null, texte, négatif, infini, liste, objet…) : jamais d'erreur, jamais un nombre illisible, et les AUTRES champs ne bougent pas ;
      3. LES VIEUX FORMATS (les anciennes clés, les sauvegardes d'août à décembre) : l'argent et les voitures payées restent, ou sont remboursés ; une seule fois ;
      4. LE STOCKAGE : vide, tronqué, plein, interdit ; dans l'app, le miroir natif (Preferences) : purge, copie locale plus vieille que le miroir, miroir illisible, appli tuée entre deux.
+     5. L'HORLOGE : le compte à rebours de la boutique du jour tombe à minuit chez le joueur, heure d'été comprise ; « il te manque » n'est jamais zéro.
    `node outils/banc-sauvegarde/torture.cjs` : moins d'une minute, aucun navigateur, code 0 si tout est juste. */
 'use strict';
 const path=require('path'),fs=require('fs'),R=path.join(__dirname,'..','..');
@@ -135,4 +136,12 @@ const banque=function(){return lit('SAVE.d.bank');};
   t={ls:{},pref:{cashcarSave:P}};await lance(t,{lecture:'muette'});ev('SAVE.d=SAVE.san(null);SAVE.natif=2;1');await repos();n=await lance(t);T('app, TOUT EFFACER pendant la lecture : reste effacé',banque()===0,banque());
   t={ls:{cashcarSave:P},pref:{cashcarSave:P}};await lance(t);t.M.mode='plein';joue(t,1000,3);await repos();t.mode='ok';n=await lance(t);T('app, localStorage plein : la partie jouée revient du miroir au lancement suivant',banque()===778000,[n,banque()]);
   delete S.Capacitor;
+
+  /* ===== 5. L'HORLOGE ET LES CHIFFRES AFFICHÉS ===== */
+  titre('5. L\'HORLOGE ET LES CHIFFRES AFFICHÉS');memoire({});const DS=S.Date,TZ0=process.env.TZ;let ici=0;
+  S.Date=class extends Date{constructor(){if(arguments.length)super(...arguments);else super(ici);}static now(){return ici;}};
+  try{for(const tz of ['Europe/Paris','America/New_York','America/Santiago','Australia/Lord_Howe','Asia/Kolkata']){process.env.TZ=tz;const faux=[];let nb5=0;
+    for(let t5=Date.UTC(2026,0,1,0,37);t5<Date.UTC(2027,0,1);t5+=3*36e5+7e5){ici=t5;const r=ev('bqReste()').split(':').map(Number),j=ev('bqJour()');ici=t5+(r[0]*3600+r[1]*60+r[2])*1000-1000;const av=ev('bqJour()');ici+=2000;const ap=ev('bqJour()');nb5++;if(av!==j||ap!==j+1)faux.push(new Date(t5).toString().slice(0,24)+' dit '+r.join(':'));}
+    T('boutique du jour, '+tz+' : '+nb5+' instants de l\'année, le compte à rebours tombe juste',!faux.length,faux.length+' faux : '+faux.slice(0,3).join(' · '));}}finally{S.Date=DS;if(TZ0===undefined)delete process.env.TZ;else process.env.TZ=TZ0;}
+  {const tx=ev('(function(){var i=CARS.findIndex(function(c){return c.name==="LE TAXI JAUNE";});SAVE.d=SAVE.san(null);SAVE.d.bank=CAR_UNLOCK[i].p-.4;return carUnlockText(i);})()');T('à 40 centimes du prix, il manque 1, pas 0',/1\)$/.test(tx),tx);}
   console.log('\n'+(ko?'TORTURE KO — '+ko+' défaut(s) sur '+nb+' contrôles':'TORTURE OK — '+nb+' contrôles'));process.exit(ko?1:0);})();

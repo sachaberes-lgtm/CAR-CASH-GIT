@@ -32,7 +32,8 @@ var BQ_N={une:2,jour:6,hab:3};
 function bqVitrine(){const j=bqJour();let b=SAVE.d.bq;
   if(!b||b.j!==j||!Array.isArray(b.l)||b.l.length!==BQ_N.une+BQ_N.jour||!b.l.every(bqValide)||b.l.some(function(k){return k[0]==='v'&&CAR_UNLOCK[+k.slice(2)]&&CAR_UNLOCK[+k.slice(2)].k==='premium';})){b={j:j,l:bqTire(j)};SAVE.d.bq=b;try{SAVE.mark();}catch(e){}}
   return b;}
-function bqReste(){const ms=Math.max(0,(bqJour()+1-(BQ_DECALE|0))*864e5+bqDecLoc()-Date.now()),t=Math.floor(ms/1000),d2=function(n){return (n<10?'0':'')+n;};
+/* (25/12/2026) le prochain minuit CHEZ LE JOUEUR, demandé au calendrier : avec le décalage de maintenant, l'horloge disait une heure de trop ou de moins le jour du changement d'heure (torture.cjs) */
+function bqReste(){const n9=new Date(),ms=Math.max(0,new Date(n9.getFullYear(),n9.getMonth(),n9.getDate()+1)-n9),t=Math.floor(ms/1000),d2=function(n){return (n<10?'0':'')+n;};
   return d2(Math.floor(t/3600))+':'+d2(Math.floor(t/60)%60)+':'+d2(t%60);}
 function bqFig(cat,d){const hx=function(c){return '#'+(c>>>0).toString(16).padStart(6,'0');},rg=function(v){return 'rgb('+v.map(function(x){return Math.round(Math.min(1,x/1.45)*255);}).join(',')+')';};
   if(cat==='peinture')return '<i class="fnSw'+cosmSwCl(d)+'" style="background:'+(d.mot?motFond(d):d.grad?'linear-gradient(160deg,'+d.grad.map(hx).join(',')+')':hx(d.c||0xff7a3a))+'"></i>';

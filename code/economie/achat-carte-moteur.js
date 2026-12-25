@@ -21,7 +21,7 @@ function carUnlockText(i){ // ce qu'il reste à faire, en une ligne — affiché
   // À VENDRE : on annonce le prix ET ce qu'il manque. « il te manque X » est la seule information
   // qui donne envie de rejouer ; un prix seul laisse le joueur faire la soustraction lui-même.
   if(u.p){
-    const manque=u.p-bank();
+    const manque=Math.ceil(u.p-bank()); /* (25/12/2026) la banque a des centimes : à 40 centimes du prix, « il te manque € 0 » */
     return ['PRIX : ','PRICE: '][L]+fmtC(u.p)+(manque>0
       ? ['\n(il te manque ','\n(short by '][L]+fmtC(manque)+')'
       : ['\nTU PEUX TE LA PAYER !','\nYOU CAN AFFORD IT!'][L]); // (2026-09-29) la 2e moitié sur SA ligne (#gDesc en pre-line) : « — tu peux » tombait seul en tête de ligne
