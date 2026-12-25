@@ -1,0 +1,50 @@
+<style id="ecransPc">
+/* ===== LES ÉCRANS SUR ORDINATEUR (2026-12-25, finale · Sacha : « magnifique, limpide, adaptée à chaque PC ») =====
+   Tous les écrans photographiés dans la vraie page de l'ordinateur (outils/banc-ecrans/ordi-tenu.cjs) en 1366 × 768, 1536 × 730 (125 %), 1920 × 1080, 2560 × 1440, 3440 × 1440 et
+   3840 × 2160. Une fenêtre 16:9 donne au jeu 844 × 475 ; une fenêtre large (navigateur avec ses barres, écran 21:9) 390 à 430 px de haut : c'est là que tout se serrait.
+   Rien ici ne touche le téléphone ni l'app : tout est sous html.pcClavier. `?sans=<nom>` rend l'écran d'avant, `?sans=ecrans` les coupe toutes (interface/icones-fenetre.js). */
+
+/* 1. LA BOUTIQUE, LES MOTS DES RAYONS (pconglet) — PEINTURES, AILES, FIGURES, ACHAT avaient le haut des lettres tranché dans toute fenêtre large : la boîte du mot faisait exactement
+   8 px, la hauteur de la lettre, et rognait ce qui dépassait (la police se cale au pixel de l'écran, jusqu'à 1 px plus haut) */
+html.pcClavier.bqA:not(.sans-pconglet) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button{gap:2px!important}
+html.pcClavier.bqA:not(.sans-pconglet) body #gBq #gBqCats.bandeau.bqaCol:not(.bqaSerre) button span{line-height:14px!important;overflow:visible!important}
+
+@media (orientation:landscape) and (max-height:540px){
+/* 2. LE BANDEAU DU RETOUR (pcretour) — 90 px d'encre pleine en bas de RÉGLAGES, d'ACHAT et des MODES : un quart de l'écran en 21:9. La touche a la taille d'une cible de souris (46 px)
+   et le bandeau 68 ; il descend 3 px plus bas que l'écran (un liseré du texte qui défile dessous restait visible au bord) */
+html.pcClavier:not(.sans-pcretour) #mob .mscr>.mDock{padding-top:12px;padding-bottom:calc(var(--sB,0px) + 10px)}
+html.pcClavier:not(.sans-pcretour) #mob .mscr>.mDock::before{bottom:-3px}
+html.pcClavier:not(.sans-pcretour) #mob .mscr>.mDock .mBack{min-height:46px}
+
+/* 3. LES RÉGLAGES (pcregl) — SAUVEGARDE et AIDE étaient sous le bandeau : la page tient en une vue en 16:9 (il ne reste que EFFACER MA PROGRESSION plus bas). Le vide sous le titre
+   part, les lignes passent de 58 à 48 px, la glissière du volume se rapproche de son interrupteur */
+html.pcClavier:not(.sans-pcregl) #mSet .c6Tete{margin:0 0 2px}
+html.pcClavier:not(.sans-pcregl) #mSet .mSec{margin:16px 0 8px}
+html.pcClavier:not(.sans-pcregl) #mSet .mLigne{min-height:48px}
+html.pcClavier:not(.sans-pcregl):not(.c6) #mSet .volRow{height:40px;padding-bottom:8px}
+html.pcClavier:not(.sans-pcregl) #mSet .volRow .volS{height:32px}
+
+/* 4. ACHAT (pcachat) — « OFFRE DE L'HIVER » sur UNE ligne */
+html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shOffre{white-space:nowrap;letter-spacing:0}
+}
+/* … et dans une fenêtre 16:9 l'offre était tassée en haut à gauche au-dessus d'un grand vide : la vitrine prend la largeur de la colonne, le nom et le prix dessous */
+@media (orientation:landscape) and (min-height:440px) and (max-height:540px){
+html.pcClavier:not(.sans-pcachat) #mShop .shUneCadre.shUneBoite{grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "tx" "bas";justify-items:center;gap:8px}
+html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shBx.big{width:320px;max-width:100%}
+html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shUneTx{margin-top:0;gap:8px}
+html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shUneTx b{font-size:16px}
+html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shUneBas{margin-top:4px}
+}
+
+/* 5. LE SURVOL (pcsurvol) — la main de lien sans aucune réponse : les cartes de MISSIONS, les trois gestes des FIGURES, RETOUR à l'inventaire et dans la boutique */
+@media (hover:hover) and (pointer:fine){
+html.pcClavier:not(.sans-pcsurvol) #gmListe :is(.mcL,.mcV,.mcFin):not(.ok):hover{filter:brightness(1.35)}
+html.pcClavier:not(.sans-pcsurvol) :is(#ivDock,#gFigSel) .fsHex:hover{filter:brightness(1.25)}
+html.pcClavier:not(.sans-pcsurvol) #bqFigSel .fsHex:hover{filter:brightness(.96) saturate(1.3)}
+html.pcClavier:not(.sans-pcsurvol) body #garage#garage.atelierInv:not(.menu):not(.vitrine) #gAct>#gvCof.modeOn:hover{filter:brightness(1.2)}
+html.pcClavier:not(.sans-pcsurvol) body #garage#garage.shopRet:not(.menu):not(.vitrine) #gAct>#gShopBas.modeOn:hover{filter:brightness(.95)}
+}
+
+/* 6. ÇA DÉFILE (pcdefile) — à la souris, rien ne disait qu'une page continue plus bas : une fine barre, aux couleurs du jeu, seulement quand il y a de quoi défiler */
+html.pcClavier:not(.sans-pcdefile) :is(#overlay,#gmListe){scrollbar-width:thin;scrollbar-color:#5d4fa0 transparent}
+</style>
