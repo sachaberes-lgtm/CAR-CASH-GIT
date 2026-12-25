@@ -1,0 +1,3 @@
+S.bnat=async(L,b)=>{const r=[];await S.menu(L,62,S.sv(62));await api.dort(1200);await S.clic('#mHome [data-m="garage"]');await S.vu('#gShopBas');await api.dort(1500);await S.clic('#gShopBas');await S.vu('#gBqCats [data-c]');await S.js(S.net3);await api.dort(1500);
+ await api.ev(`(function(){var e=[...document.querySelectorAll('.bqK')].filter(function(e){return /FLAMANT|FLAMINGO/.test(e.textContent);})[0];if(e)e.click();})()`);await api.dort(2200);
+ let a=0;for(let k=0;k<60;k++){a=await S.az();if(Math.abs(a-b)<.05)break;await api.dort(90);}await S.brut('fs-'+L);r.push(+a.toFixed(2),await S.js(S.net3),await api.ev("(function(){var b=document.getElementById('gBqNom').getBoundingClientRect();return Math.round((b.left+b.right)/2);})()"));return r;};

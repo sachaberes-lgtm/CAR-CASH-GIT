@@ -6,8 +6,8 @@ Préparé le 25/12/2026. **Le build 151 est envoyé à App Store Connect (25/12,
 |---|---|
 | L'app signée pour l'App Store, 1.1.0 (152) | `app-ios/build/152/ipa/App.ipa` (la 151 reste dans `app-ios/build/ipa/`) |
 | Les textes, la note au testeur, la réponse au refus | `app-ios/fiche/FICHE-APP-STORE.md` |
-| **9 images en français, 9 en anglais** (1206 × 2622, la taille de l'emplacement OBLIGATOIRE, 6,1 / 6,3 pouces) | `app-ios/fiche/captures/affiches/fr` et `/en` ; fabrication : `app-ios/outils/studio-photo/` |
-| À NE PAS METTRE : les captures refusées par Sacha le 25/12 | `captures/fr`, `/en`, `/fr-1206`, `/en-1206` |
+| **7 images en français, 7 en anglais** (1206 × 2622, la taille de l'emplacement OBLIGATOIRE, 6,1 / 6,3 pouces) | `app-ios/fiche/captures/affiches/serie/fr` et `/en` ; fabrication : `app-ios/outils/studio-photo/` |
+| À NE PAS METTRE : les séries refusées par Sacha le 25/12 | `captures/fr`, `/en`, `/fr-1206`, `/en-1206`, `captures/affiches/ancienne` |
 | 38 captures, une par achat (1290 × 2796) | `app-ios/fiche/captures/achats` |
 
 ## Dans l'ordre
@@ -21,7 +21,7 @@ Préparé le 25/12/2026. **Le build 151 est envoyé à App Store Connect (25/12,
    - Concours : **Peu fréquent**
    - Contenu des utilisateurs : **Oui** (le pseudo) ; Publicité : **Oui** ; Achats intégrés : **Oui**
    - Avec ces réponses Apple calcule **9+** (au lieu de 13+). Rempli le 25/12, PAS enregistré : attend l'accord de Sacha.
-4. **Changer les captures** : enlever les 5 d'octobre, mettre celles de `captures/affiches/fr` et `captures/affiches/en`, dans l'ordre des numéros. Seulement après l'accord de Sacha sur les images.
+4. **Changer les captures** : enlever les 5 d'octobre, mettre celles de `captures/affiches/serie/fr` et `captures/affiches/serie/en`, dans l'ordre des numéros. Seulement après l'accord de Sacha sur les images.
 5. ~~**Vérifier les textes.**~~ FAIT le 25/12 : promo, description, mots-clés (FR, EN) et note au testeur enregistrés, relus après rechargement, identiques à la fiche au caractère près.
 6. **Confidentialité** : comparer avec le tableau du § 5. Quatre lignes sont « liées à l'identité ».
 7. **Les achats** : si un produit manque ou n'a pas de capture, les identifiants et les prix sont dans `app-ios/outils/produits.csv`. Les 38 partent avec la version.

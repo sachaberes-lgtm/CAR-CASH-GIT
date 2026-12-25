@@ -35,3 +35,22 @@ Les affiches finies sont dans `app-ios/fiche/captures/affiches/fr` et `/en` (hor
 - **La planète tourne** d'un chargement à l'autre : prendre plusieurs angles d'un coup.
 - Pas de voiture dont la calandre rappelle une vraie marque dans les affiches.
 - Retouches faites à la main : les hachures de l'ombre (affiche 6) et une tache en haut du ciel (affiche 5).
+
+## La série retenue (25/12/2026, après-midi) : de vraies vues du jeu
+
+Sacha a refusé les affiches trop mises en scène : « des trucs plus simples, où on voit le jeu, on voit les boutons ». Il garde « PLUS DE 40 VOITURES »
+et veut du texte sur une ou deux images seulement. Les premiers du classement « course » font pareil : du jeu brut vu de derrière, clair, presque sans texte.
+
+| Image | Comment elle est prise (`vraies-vues/`) |
+|---|---|
+| 1 la course, Jade le matin | `base.js jour.js`, puis `S.jour('jad',{c:'jade',g:7,n:9,k:22})`, vue 05 |
+| 2 8 PILOTES 1 SURVIVANT | un serveur de salles local (`PORT=8897 JOURNAL=0 node serveur-multi/serveur.cjs`), `base menu hook surv prises pas`, puis `S.surv('fr',15,'nuages',{classe:'A'})` et `S.pasapas('g',24,560,9)` ; le titre : `compose.py --haut .170 --max 16 --voile .1` |
+| 3 PLUS DE 40 VOITURES | l'affiche de `scenes/`, inchangée |
+| 4 le garage, LE MASTODONTE | `base menu acga gb`, `S.gb('fr')` |
+| 5 la ville de nuit | `S.jour('vil',{c:'ville',m:'nuit',g:7,n:18,k:26,avant:260})`, vue 13 (rien à traduire : la même en anglais) |
+| 6 la boutique, LE FLAMANT | `base menu acga tourne bnat`, `S.bnat('fr',2.42)` |
+| 7 l'accueil, LA SYMPHONIE | `base menu acc` |
+
+Pièges : `app=1` seul envoie la page vers le VRAI serveur en ligne : toujours `&serveur=ws://127.0.0.1:8897`. En boutique, ne jamais forcer `GBQ.yaw`
+(la voiture et son nom se décalent à gauche) : laisser le plateau tourner et déclencher au bon angle. Changer la voiture d'un pilote passe par
+`MULTI.D.voitureBot`, sinon le jeu montre la boîte de secours au lieu du modèle.
