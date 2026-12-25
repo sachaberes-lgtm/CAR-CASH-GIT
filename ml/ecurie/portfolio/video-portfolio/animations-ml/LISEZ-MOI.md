@@ -114,7 +114,8 @@ Le contrôle : la même course (graine 901, nuages de nuit), avec et sans ses 64
 
 ## Le plan long de l'expert, en écran partagé (25/12/2026)
 
-À gauche le vrai jeu, à droite ce qui décide et les touches, à vitesse réelle, tirés de la même course (graine 6000481, 635 s à 731,5 s ; essai : 637 à 647 s).
+À gauche le vrai jeu, à droite ce qui décide et les touches, à vitesse réelle, tirés de la même course (graine 6000481, 643,5 s à 739,5 s ; essai : 646 à 656 s).
+⚠ Ces temps se comptent en images (image / 60). La course contient une seconde chance : l'horloge du jeu (`trajectoires/…`, `ev`) a 8,87 s de retard après elle.
 La première course choisie, 6000296, diverge dans le navigateur dès 89 s : écartée.
 
 - **Ce n'est pas un réseau de neurones.** L'expert à main de robot (d1760aa670de) a deux petits réseaux dont tous les poids de sortie sont à zéro :
@@ -141,3 +142,6 @@ et `neurones/octobrenuages-g901.json` à la place des décisions.
 
 `expert-ecran-partage/paquet-pc/` : `fabriquer.js` réunit les plans, les courses et leur contrôle dans un dossier hors du dépôt ; `LISEZ-MOI.md` est
 le mode d'emploi pour cette machine. `outils/octobre.js --cerveau gen011.json#5 --nom s11-v5` rejoue une voiture de la sélection en vrai rejeu.
+
+Le même bot, liaisons coupées (`plan-reseau-coupe.json`, 0,5 à 8,5 s ; rejeu : `octobre.js 901 --coupe sorties --nom octobrenuages-coupe`) : ses neurones
+réagissent encore, mais il ne reste que le réglage fixe de chaque touche. Il garde GAUCHE et ESPACE enfoncées, quitte la route à 1,9 s et tombe à 63 m.

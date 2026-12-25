@@ -1,6 +1,6 @@
 {
  "nom": "expert-partage-essai",
- "note": "Moitie gauche de l'ecran partage (960 x 1080) : la vraie course de l'expert a main de robot (d1760aa670de), graine 6000481, casting max-expert, vitesse reelle, une seule prise. Essai : 637 a 647 s.",
+ "note": "Moitie gauche de l'ecran partage (960 x 1080) : la vraie course de l'expert a main de robot (d1760aa670de), graine 6000481, casting max-expert, vitesse reelle, une seule prise. Temps comptes en images (1/60 s) : la course contient une seconde chance de 8,87 s avant ce passage. Essai : 646 a 656 s, deux vols avec figure.",
  "priorite": 1,
  "ips": 60,
  "duree": 10,
@@ -24,11 +24,11 @@
  "temps": [
   {
    "a": 0,
-   "course": 637
+   "course": 646
   },
   {
    "a": 10,
-   "course": 647
+   "course": 656
   }
  ],
  "plans": [

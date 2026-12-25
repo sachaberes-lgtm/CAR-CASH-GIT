@@ -34,12 +34,13 @@ Dans l'ordre :
 
 | plan | quoi | durée |
 |---|---|---|
-| `expert-essai.json` | l'expert, 637 à 647 s | 10 s |
+| `expert-essai.json` | l'expert, 646 à 656 s | 10 s |
 | `premier-bot-essai.json` | le bot d'octobre, que son réseau conduit seul, 7 à 17 s | 10 s |
-| `expert-long.json` | l'expert, 635 à 731,5 s : **seulement après accord** | 96,5 s |
+| `expert-long.json` | l'expert, 643,5 à 739,5 s : **seulement après accord** | 96 s |
+| `premier-bot-coupe.json` | le bot d'octobre, liaisons coupées, 0,5 à 8,5 s | 8 s |
 | `premier-bot-long.json` | le bot d'octobre, 1 à 31 s : **seulement après accord** | 30 s |
 
-Ce sont des moitiés gauches d'écran : 960 × 1080, c'est voulu.
+Ce sont des moitiés gauches d'écran : 960 × 1080, c'est voulu. Les temps se comptent en images (1/60 s), seconde chance comprise.
 
 ## 3. Le contrôle attendu
 
@@ -61,7 +62,7 @@ sur le PC. S'il dépasse 100 Mo, en renvoyer une copie allégée, coupée en mor
 
     ffmpeg -i <nom>.mp4 -an -c:v libx264 -preset slow -crf 14 -maxrate 24M -bufsize 48M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -force_key_frames "expr:gte(t,n_forced*30)" -f segment -segment_time 30 -reset_timestamps 1 <nom>-%02d.mp4
 
-Le total des images doit rester le même : 600 pour 10 s, 5 790 pour le plan long de l'expert, 1 800 pour celui du premier bot.
+Le total des images doit rester le même : 600 pour 10 s, 5 760 pour le plan long de l'expert, 1 800 pour celui du premier bot.
 
 ## 5. Tous les plans, un par un
 
