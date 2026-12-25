@@ -23,6 +23,7 @@ html.pcClavier:not(.sans-pcregl) #mSet .mSec{margin:16px 0 8px}
 html.pcClavier:not(.sans-pcregl) #mSet .mLigne{min-height:48px}
 html.pcClavier:not(.sans-pcregl):not(.c6) #mSet .volRow{height:40px;padding-bottom:8px}
 html.pcClavier:not(.sans-pcregl) #mSet .volRow .volS{height:32px}
+html.pcClavier:not(.sans-pcregl):not(.c6) #mSet .c6Corps>.c6Pied{margin-top:34px} /* le haut du cadre rouge dépassait de 2 px au-dessus du bandeau */
 
 /* 4. ACHAT (pcachat) — « OFFRE DE L'HIVER » sur UNE ligne */
 html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shOffre{white-space:nowrap;letter-spacing:0}
@@ -45,6 +46,14 @@ html.pcClavier:not(.sans-pcsurvol) body #garage#garage.atelierInv:not(.menu):not
 html.pcClavier:not(.sans-pcsurvol) body #garage#garage.shopRet:not(.menu):not(.vitrine) #gAct>#gShopBas.modeOn:hover{filter:brightness(.95)}
 }
 
-/* 6. ÇA DÉFILE (pcdefile) — à la souris, rien ne disait qu'une page continue plus bas : une fine barre, aux couleurs du jeu, seulement quand il y a de quoi défiler */
-html.pcClavier:not(.sans-pcdefile) :is(#overlay,#gmListe){scrollbar-width:thin;scrollbar-color:#5d4fa0 transparent}
+/* 6. LA TOUCHE CHOISIE AU CLAVIER (Tab ou les flèches, interface/clavier-menus.js) — le contour manquait sur JOUER, et SOLO / SURVIVANT le rognaient avec leurs coins coupés */
+html.pcClavier #mHome .mPlay.mMot:focus-visible{outline:2px solid var(--or)!important;outline-offset:2px}
+html.pcClavier #multi .muMode:focus-visible{outline-offset:-13px;filter:brightness(1.18)}
+/* la touche choisie aux flèches ne se range pas sous le bandeau du RETOUR */
+html.pcClavier #overlay{scroll-padding:16px 0 84px}
+/* le contour du clavier sur une ligne de réglages : en dedans (le panneau rogne ses bords) */
+html.pcClavier .mLigne:focus-visible{outline:2px solid var(--neoC);outline-offset:-4px;background:rgba(0,234,255,.07)}
+html.pcClavier .volS:focus-visible{outline:2px solid var(--neoC);outline-offset:2px}
+html.pcClavier #tPanel .tp:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+html.pcClavier #tPanel .tp.go:focus-visible{outline-color:var(--auT,#2a1600)}
 </style>

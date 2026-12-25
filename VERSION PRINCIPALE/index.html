@@ -14690,6 +14690,7 @@ html.pcClavier:not(.sans-pcregl) #mSet .mSec{margin:16px 0 8px}
 html.pcClavier:not(.sans-pcregl) #mSet .mLigne{min-height:48px}
 html.pcClavier:not(.sans-pcregl):not(.c6) #mSet .volRow{height:40px;padding-bottom:8px}
 html.pcClavier:not(.sans-pcregl) #mSet .volRow .volS{height:32px}
+html.pcClavier:not(.sans-pcregl):not(.c6) #mSet .c6Corps>.c6Pied{margin-top:34px} /* le haut du cadre rouge dépassait de 2 px au-dessus du bandeau */
 
 /* 4. ACHAT (pcachat) — « OFFRE DE L'HIVER » sur UNE ligne */
 html.pcClavier:not(.sans-pcachat) #mShop .shUneBoite .shOffre{white-space:nowrap;letter-spacing:0}
@@ -14712,8 +14713,16 @@ html.pcClavier:not(.sans-pcsurvol) body #garage#garage.atelierInv:not(.menu):not
 html.pcClavier:not(.sans-pcsurvol) body #garage#garage.shopRet:not(.menu):not(.vitrine) #gAct>#gShopBas.modeOn:hover{filter:brightness(.95)}
 }
 
-/* 6. ÇA DÉFILE (pcdefile) — à la souris, rien ne disait qu'une page continue plus bas : une fine barre, aux couleurs du jeu, seulement quand il y a de quoi défiler */
-html.pcClavier:not(.sans-pcdefile) :is(#overlay,#gmListe){scrollbar-width:thin;scrollbar-color:#5d4fa0 transparent}
+/* 6. LA TOUCHE CHOISIE AU CLAVIER (Tab ou les flèches, interface/clavier-menus.js) — le contour manquait sur JOUER, et SOLO / SURVIVANT le rognaient avec leurs coins coupés */
+html.pcClavier #mHome .mPlay.mMot:focus-visible{outline:2px solid var(--or)!important;outline-offset:2px}
+html.pcClavier #multi .muMode:focus-visible{outline-offset:-13px;filter:brightness(1.18)}
+/* la touche choisie aux flèches ne se range pas sous le bandeau du RETOUR */
+html.pcClavier #overlay{scroll-padding:16px 0 84px}
+/* le contour du clavier sur une ligne de réglages : en dedans (le panneau rogne ses bords) */
+html.pcClavier .mLigne:focus-visible{outline:2px solid var(--neoC);outline-offset:-4px;background:rgba(0,234,255,.07)}
+html.pcClavier .volS:focus-visible{outline:2px solid var(--neoC);outline-offset:2px}
+html.pcClavier #tPanel .tp:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+html.pcClavier #tPanel .tp.go:focus-visible{outline-color:var(--auT,#2a1600)}
 </style>
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
      Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css
@@ -14973,7 +14982,7 @@ const ECR_OFF=(function(){const m=/[?&]sans=([^&]*)/.exec(location.search);retur
 /* ÉTEINTES PAR DÉFAUT (25/12) : écrites, pas encore vérifiées par une photo. `?avec=<nom>` les allume une à une, `?avec=ecrans` toutes ; une fois vues, les retirer d'ECR_ATT.  (0 h 25 : sept des huit vues en 430x932 FR et EN, 375x667, 844x390 et 1440x900, 0 erreur : allumées) */
 const ECR_ATT=[],ECR_AVEC=(function(){const m=/[?&]avec=([^&]*)/.exec(location.search);return m?m[1].split(','):[];})();
 function ecrSans(n){return ECR_OFF.indexOf('ecrans')>=0||ECR_OFF.indexOf(n)>=0||(ECR_ATT.indexOf(n)>=0&&ECR_AVEC.indexOf(n)<0&&ECR_AVEC.indexOf('ecrans')<0);}
-for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq','pconglet','pcretour','pcregl','pcachat','pcsurvol','pcdefile'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
+for(const n of ['ecrconf','ecrprofil','ecrmort','ecrpause','ecrinv','ecrfig','ecrfin','ecrprix','ecraband','ecrmis','ecrserie','ecrnoms','ecrnom','ecrregl','ecrrev','ecrbal','ecroffre','ecrrayons','ecrcarte','ecrgris','ecrrang','ecrprixl','ecrgeste','ecrserq','pconglet','pcretour','pcregl','pcachat','pcsurvol','pcfleches'])if(ecrSans(n))try{document.documentElement.classList.add('sans-'+n);}catch(e){}
 /* COUCHÉ, UNE SEULE DÉFINITION (2026-11-05, Opus : jury INT-26) : le CSS dit « couché » quand l'écran est en paysage ET bas (≤ 540 px), ou en
    paysage large (≥ 3/2) jusqu'à 820 px de haut ; le JS avait deux autres règles (ratio > 1,25 aux missions, > 1 au HUD des figures). estCouche()
    lit la MÊME requête que le CSS (et que GT_COUCHE du garage). `?couche=ancien` : les anciennes règles. */
@@ -99860,6 +99869,47 @@ try{bqNomsVeille();}catch(e){}
    à la nouvelle taille (350 ms : --bqaC est reposé à l'image qui suit le pivot). */
 try{addEventListener('resize',function(){const w=innerWidth;if(!REVUE.w){REVUE.w=w;return;}if(w===REVUE.w)return;REVUE.w=w;clearTimeout(REVUE.rt);
   REVUE.rt=setTimeout(function(){const pan=document.getElementById('gBqPan');if(!pan)return;pan.querySelectorAll('.bqKn[data-lg]').forEach(function(e){e.removeAttribute('data-lg');e.classList.remove('lg','lg2');});REVUE.reste=1;if(!REVUE.raf)REVUE.raf=requestAnimationFrame(bqNomsAjuste);},350);},{passive:true});REVUE.w=innerWidth;}catch(e){}
+/* ===== LES FLÈCHES DANS LES MENUS (2026-12-25, finale · écrans PC) =====
+   Sur l'ordinateur, Entrée, Échap et Tab répondaient dans les menus, mais les flèches restaient mortes : ▲ ▼ ◄ ► passent maintenant d'une touche à la touche voisine, à l'accueil, dans le choix SOLO /
+   SURVIVANT, les RÉGLAGES, ACHAT, la PAUSE, l'écran de fin et les fenêtres. Entrée presse la touche choisie par le chemin qui existait déjà (mobile-tactile.js, icones-fenetre.js). Rien n'est choisi
+   d'avance : la première flèche se pose sur la touche principale (JOUER, SOLO, REPRENDRE, REJOUER). S'il n'y a plus de touche dans ce sens, ▲ ▼ font défiler la page. ◄ ► restent au curseur de volume
+   quand il est choisi, et au changement de caisse dans le garage et la boutique. Le tactile et l'app n'écoutent rien. `?sans=pcfleches` = avant. Console : dbgFleches() = l'écran lu, ses touches, celle choisie. */
+const FLECH={sel:'button,[role="button"],[role="tab"],input[type="range"],[tabindex="0"]',pas:90};
+/* l'écran qui a la main, du plus haut au plus bas : [racine, touche de départ, ce qui défile] ; null = les flèches gardent leur sens d'avant (course, garage, boutique, plaque, coffres) */
+function flechZone(){const q=function(s){return document.querySelector(s);};
+  if(ecranWipe._on||window.__introCouvre||q('#splash,#coffreM.on,#confFen')||PLQ.on||PLQ.prof)return null;
+  let e=q('#modale.on:not(.sortant)');if(e)return [e,'.modB .pbtn',e];
+  e=q('#multi #muChoix');if(e&&e.getClientRects().length)return [e,'#muSolo',null];
+  if([...document.querySelectorAll('#multi .muP')].some(function(p){return p.getClientRects().length;}))return null; /* les autres panneaux du SURVIVANT ont leur clavier */
+  e=q('#tPanel.open:not(.sortant)');if(e&&!window.__setPause)return [e,'.tp.go',e];
+  if(started&&!gameOver&&!window.__setPause)return null;
+  const g=document.getElementById('garage');
+  if(garageOn&&g.classList.contains('missions'))return [null,'',q('#gmListe .mcPan')||q('#gmListe')];
+  if(garageOn&&!document.body.classList.contains('garMenuH'))return null;
+  if(getComputedStyle(overlay).display==='none')return null;
+  e=q('.mscr.on');return e?[e,{mHome:'[data-m="play"]',mDead:'[data-m="replay"]'}[e.id]||'',overlay]:null;}
+function flechTouches(r){return [...r.querySelectorAll(FLECH.sel)].filter(function(e){if(e.disabled||e.tabIndex<0&&!e.matches('button'))return false;const b=e.getBoundingClientRect();
+  return b.width>8&&b.height>8&&getComputedStyle(e).visibility!=='hidden'&&!e.parentNode.closest('button,[role="button"]');});}
+/* la voisine dans ce sens : la plus proche, l'écart de travers compté deux fois et demie (on reste dans sa ligne ou dans sa colonne) */
+function flechVoisine(L,de,dx,dy){const a=de.getBoundingClientRect();let m=null,best=1e9;
+  for(const e of L){if(e===de)continue;const b=e.getBoundingClientRect(),cx=(b.left+b.right-a.left-a.right)/2,cy=(b.top+b.bottom-a.top-a.bottom)/2,av=dx?cx*dx:cy*dy;
+    const tra=dx?Math.max(0,Math.max(a.top,b.top)-Math.min(a.bottom,b.bottom)):Math.max(0,Math.max(a.left,b.left)-Math.min(a.right,b.right));
+    if(av<6||dx&&(dx>0?b.right<=a.right:b.left>=a.left)||dy&&(dy>0?b.bottom<=a.bottom:b.top>=a.top))continue;
+    const s=av+2.5*tra+.2*Math.abs(dx?cy:cx);if(s<best){best=s;m=e;}}
+  return m;}
+if(PC_CLAVIER&&!document.documentElement.classList.contains('sans-pcfleches'))addEventListener('keydown',function(e){
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code];if(!d||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const t=document.activeElement;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&(t.type!=='range'||d[0]))return;
+  let z=null;try{z=flechZone();}catch(x){}if(!z)return;
+  const defile=function(){if(z[2]&&d[1])z[2].scrollBy({top:d[1]*FLECH.pas,behavior:'smooth'});};
+  if(!z[0]){if(!d[1])return;e.preventDefault();e.stopPropagation();defile();return;}
+  e.preventDefault();e.stopPropagation(); /* (pas stopImmediate : le réveil de la veille et le guichet de la puce écoutent les touches au même endroit) */
+  const L=flechTouches(z[0]);if(!L.length){defile();return;}
+  const n=L.indexOf(t)<0?(z[1]&&L.find(function(x){return x.matches(z[1]);})||L[0]):flechVoisine(L,t,d[0],d[1]);
+  if(n){n.focus({preventScroll:true});try{n.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(x){}}else defile();
+},true);
+window.dbgFleches=function(){const z=flechZone(),a=document.activeElement,nom=function(e){return e?(e.id||e.dataset.m||e.dataset.a||(e.textContent||'').trim().slice(0,16)):'';};
+  return {ecran:z?z[0]?z[0].id:'(défile)':null,touches:z&&z[0]?flechTouches(z[0]).map(nom):[],choisie:nom(a)};};
 /* ===== L'INVENTAIRE EN GRAND (2026-11-07, Sacha : « refais les ailes, là on voit pas les voitures, c'est moche » · « l'inventaire est un peu petit, il pourrait être plus haut, l'espace du haut de l'iPhone n'est pas occupé » · « les voitures sont mal présentées, ça donne pas envie : mets-les 2 par 2 au lieu de 3 par 3 ») =====
    Dans l'atelier fermé (le bouton INVENTAIRE), les VOITURES et les AILES passent DEUX par rangée : chaque case est un petit studio (la
    lumière de sa rareté qui tombe d'en haut, un sol éclairé), la grande photo de la caisse — pour une aile, TA caisse qui la porte, la photo

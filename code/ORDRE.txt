@@ -73,7 +73,7 @@ css/multi.css                        # <style id="multi-css"> : le style du sque
 css/multi-pouvoirs.css               # <style id="multi-pouvoirs-css"> : les fruits-pouvoirs du multijoueur — les bords d'écran (ananas, durian) et la mûre sur l'écran (2026-12-12)
 css/multi-ecrans.css                 # <style id="multi-ecrans"> : les écrans du multi d'avant et d'après la course — JOUER, l'entrée, la recherche, la fin, le spectateur (2026-12-13, session MULTI ESTHÉTIQUE)
 css/passe-ecrans.css                 # <style id="passeEcrans"> : LA PASSE DES ÉCRANS (2026-12-24) — les retouches de mise en page vues sur les photos FR / EN de tous les formats ; un interrupteur par retouche (?sans=ecrfin…, ?sans=ecrans)
-css/ecrans-pc.css                    # <style id="ecransPc"> : LES ÉCRANS SUR ORDINATEUR (2026-12-25) — mots des rayons entiers, bandeau du RETOUR, réglages en une vue, ACHAT en 16:9, survols, barre de défilement ; un interrupteur par retouche (?sans=pconglet…)
+css/ecrans-pc.css                    # <style id="ecransPc"> : LES ÉCRANS SUR ORDINATEUR (2026-12-25) — mots des rayons entiers, bandeau du RETOUR, réglages en une vue, ACHAT en 16:9, survols, contour de la touche choisie ; un interrupteur par retouche (?sans=pconglet…)
 page/ecrans-multi.html               # HTML : #multi, les écrans du multijoueur (2026-12-10)
 page/bibliotheques.html              # <script src> : three.js, figures, sons, post-traitement — et l'ouverture du <script> du jeu
 interface/icones-fenetre.js          # ouverture du jeu (function, 'use strict'), icônes pixel, la fenêtre du jeu
@@ -342,6 +342,7 @@ interface/boutique-trainee.js           # boutique : le rayon trainee (ergonomie
 interface/boutique-figure.js           # boutique : le rayon figure (ergonomie mobile)
 interface/boutique-classique.js      # boutique : les rayons AILES (deux par deux, la caisse du joueur) et TRAÎNÉES (une ligne par traînée) — bcRail, bcMaj
 interface/revue-interfaces.js        # la revue des interfaces (2026-11-07) : bqNomsAjuste, les plaques de nom de la boutique mesurées, .lg quand elles débordent
+interface/clavier-menus.js           # LES FLÈCHES DANS LES MENUS (2026-12-25, ordinateur seul) : ▲ ▼ ◄ ► d'une touche à la voisine (accueil, SOLO / SURVIVANT, réglages, achat, pause, fin, fenêtres) ; ?sans=pcfleches, dbgFleches()
 interface/inventaire-grand.js        # L'INVENTAIRE EN GRAND : ivPlaque, ivDeux, ivNoms — les cases deux par rangée des voitures et des ailes (la caisse du joueur qui porte l'aile)
 interface/burn-out-1.js              # le premier burn-out
 interface/burn-out-2.js              # burn-out : la caisse dans la fumée, la balade
