@@ -265,9 +265,13 @@ MULTI.connecter=function(url){
   let w; try{ w=new WebSocket(MULTI.url); }catch(e){ MULTI.etat('coupe'); return; }
   MULTI.lien=w; MULTI.etat('ouvre');
   /* une prise qui ne s'ouvre pas (le tunnel en train de se refaire, un réseau qui avale la demande) n'attend pas la patience du navigateur (jusqu'à une minute) */
-  setTimeout(function(){ if(MULTI.lien===w&&w.readyState===0){ try{ w.close(); }catch(e){} MULTI.perteLien(w,50); } },MULTI.OUVRE);
+  /* (25/12/2026, réseau lent au banc) 5 s NE SUFFISENT PAS À UNE 4G À BOUT DE SOUFFLE : ouvrir une prise chiffrée demande trois ou quatre allers-retours ; à 1,5 s l'aller-retour ou plus, chaque prise était jetée
+     juste avant de s'ouvrir, et le joueur n'entrait jamais (« Le serveur ne répond pas »), ou perdait sa course à la première coupure. La patience suit l'aller-retour mesuré quand j'ai une place, et
+     grandit à chaque essai manqué quand j'en cherche une : 5, 10, 15 s. Banc : serveur-multi/tests/imprevus.cjs (lent). `?sans=patience` = 5 s toujours. */
+  const patience=/[?&]sans=[^&]*patience/.test(location.search)?MULTI.OUVRE:Math.min(15000,Math.max(MULTI.OUVRE*(MULTI.moi?1:1+(MULTI._ouvLent|0)),MULTI.rtt<1e9?MULTI.rtt*5:0));
+  setTimeout(function(){ if(MULTI.lien===w&&w.readyState===0){ MULTI._ouvLent=(MULTI._ouvLent|0)+1; try{ w.close(); }catch(e){} MULTI.perteLien(w,50); } },patience);
   w.onopen=function(){
-    MULTI.etat('ouvert'); MULTI.rtt=1e9; MULTI._ouvN=0;
+    MULTI.etat('ouvert'); MULTI.rtt=1e9; MULTI._ouvN=0; MULTI._ouvLent=0; MULTI._ouvertA=Date.now();
     for(let i=0;i<5;i++)setTimeout(MULTI.pinger,i*150);
     MULTI._recuA=MULTI._veilleA=Date.now(); MULTI._veilleN=0;
     clearInterval(MULTI._ping); MULTI._ping=setInterval(MULTI.veille,1000);
@@ -363,6 +367,13 @@ MULTI.rattraper=function(m){
   /* (24/12/2026) ANNULER est parti dans une prise déjà morte (la 4G perdue, le lien pas encore dit coupé) : le serveur ne l'a jamais lu et me garde ma place. On le redit et on ne montre rien :
      sinon un pilote fantôme restait dans la recherche des autres, retenait leur grille 15 s (il ne disait jamais « chargé ») et courait sans personne. `?sans=redireannule` = avant */
   if(MULTI._annule&&!/[?&]sans=[^&]*redireannule/.test(location.search)){ MULTI.dire({t:'annuler'}); return; }
+  /* (25/12/2026, « une partie ne casse jamais ») REVENU TROP TARD : l'app est passée derrière juste à « PARTIE TROUVÉE » ; au retour ma course est déjà finie, ou elle roule et le serveur m'en a
+     sorti, sans que je l'aie jamais courue. Le jeu restait sur « TOUT LE MONDE EST LÀ » sans bouton pour en sortir, ou bâtissait la piste et me laissait conduire une caisse que personne ne voyait.
+     On rend la place et on le dit : l'écran relance une recherche. Banc : serveur-multi/tests/imprevus.cjs (trouvee, trouveeAmis). `?sans=troptard` = avant. */
+  if(!MULTI._annule&&!MULTI.on&&!/[?&]sans=[^&]*troptard/.test(location.search)){
+    const J=(S.joueurs||[]).find(function(x){ return x.id===moi; });
+    if((S.phase==='fin'&&m.fin&&MULTI._finVue!==S.code+m.fin.n)||(S.phase==='course'&&J&&!J.vivant)){ MULTI.quitter(); MULTI.appel('perdu','hors_salle'); return; }
+  }
   if(!MULTI._annule){
     const meme=function(c){ return !!(c&&MULTI.course&&(c.n!=null&&MULTI.course.n!=null?c.n===MULTI.course.n:c.graine===MULTI.course.graine)); };
     if(m.fin&&MULTI.on&&meme(m.fin))MULTI.recu(m.fin);
@@ -488,7 +499,7 @@ MULTI.recu=function(m){
       }
       MULTI.appel('elimine',m); return; }
     case 'fin':
-      MULTI.classement=m.classement;
+      MULTI.classement=m.classement; MULTI._finVue=(MULTI.moi?MULTI.moi.code:'')+m.n; /* cette fin-là est jugée : voir REVENU TROP TARD (rattraper) */
       /* le survivant roule encore : sa partie se termine ici, AVANT arreter() pour que la seconde chance soit encore coupée.
          Tout le monde arrive ainsi à l'écran de fin dans le même état (started && gameOver). */
       MULTI.solder();
