@@ -111,15 +111,24 @@ function filTick(dt,on){
   for(let i=0;i<3;i++){const f=FIL.act[i];if(!f){for(let k=0;k<3;k++)U[i*3+k].w=0;continue;}
     const u=f.age/f.dur,env=(u<.14?u/.14:Math.pow(1-(u-.14)/.86,1.5))*(.88+.12*Math.sin(f.age*26+f.seed)); // monte vite, longue traîne, frémit (faiblement)
     for(let k=0;k<3;k++){const l=f.lu[k];U[i*3+k].set(l.x,l.y,l.z,env*1.15);}
-    for(let j=0;j<f.seg.length&&n+1<ECL2.N;j+=3){const a=f.P[f.seg[j]],b=f.P[f.seg[j+1]],w0=f.seg[j+2],dc=Math.sqrt((a.x-cam.x)*(a.x-cam.x)+(a.y-cam.y)*(a.y-cam.y)+(a.z-cam.z)*(a.z-cam.z));
+    const n0=n;for(let j=0;j<f.seg.length&&n+1<ECL2.N;j+=3){const a=f.P[f.seg[j]],b=f.P[f.seg[j+1]],w0=f.seg[j+2],dc=Math.sqrt((a.x-cam.x)*(a.x-cam.x)+(a.y-cam.y)*(a.y-cam.y)+(a.z-cam.z)*(a.z-cam.z));
       for(let h=0;h<2;h++,n++){const w=Math.max(w0,dc*.0034)*(h?1:4.6),o=n*12;
         CV3.subVectors(b,a);CV4.subVectors(cam,a);CV4.crossVectors(CV3,CV4);const l=CV4.length();if(l>1e-6)CV4.multiplyScalar(w/l);
         P9[o]=a.x-CV4.x;P9[o+1]=a.y-CV4.y;P9[o+2]=a.z-CV4.z;P9[o+3]=a.x+CV4.x;P9[o+4]=a.y+CV4.y;P9[o+5]=a.z+CV4.z;
         P9[o+6]=b.x-CV4.x;P9[o+7]=b.y-CV4.y;P9[o+8]=b.z-CV4.z;P9[o+9]=b.x+CV4.x;P9[o+10]=b.y+CV4.y;P9[o+11]=b.z+CV4.z;
-        const f9=env*(h?1.15:.9),r9=h?.95*f9:.36*f9,g9=h?.97*f9:.22*f9,b9=h?1.2*f9:.7*f9;for(let k=0;k<4;k++){C9[o+k*3]=r9;C9[o+k*3+1]=g9;C9[o+k*3+2]=b9;}}}}
+        const f9=env*(h?1.15:.9),r9=h?.95*f9:.36*f9,g9=h?.97*f9:.22*f9,b9=h?1.2*f9:.7*f9;for(let k=0;k<4;k++){C9[o+k*3]=r9;C9[o+k*3+1]=g9;C9[o+k*3+2]=b9;}}}
+    eclCoude(P9,f.seg,n0,n);}
   for(let i=n;i<ECL2.N;i++){const o=i*12;if(P9[o+1]===-99999)continue;for(let k=0;k<4;k++){P9[o+k*3+1]=-99999;C9[o+k*3]=C9[o+k*3+1]=C9[o+k*3+2]=0;}}
   if(n||ECL2.viv){const at=ECL2.m.geometry.attributes;at.position.needsUpdate=true;at.color.needsUpdate=true;}FIL.lit=true;ECL2.viv=n>0; /* (2026-12-09, passe debug Vercel) comme eclEcrit : les 240 rubans ne repartent vers la carte que s'ils sont écrits cette image ou l'étaient à la précédente (leur effacement) ; avant, à chaque image d'orage, même sans aucun fil */}
 function eclEnv(E){const u=1-E.vie/E.dur;return u<.1?1:u<.2?1-.45*((u-.1)/.1):u<.3?.55+.45*((u-.2)/.1):Math.max(0,1-(u-.3)/.7);} // le coup : un fondu à deux lobes (jamais une alternance)
+/* (25/12/2026, session finale) LES COUDES DE L'ÉCLAIR : chaque morceau avait son propre côté, les rubans s'écartaient donc à chaque coude (une encoche sombre d'un bord, un triangle clair de l'autre).
+   Au point commun, les deux morceaux prennent la moyenne de leurs bords. n0..n1 : les rubans de cette ligne brisée, deux par morceau (halo, cœur). Aucun appel ni sommet de plus. ?sans=eclcoude = l'avant. */
+const ECL_COUDE=!/[?&]sans=([^&]*,)?eclcoude(,|&|$)/.test(location.search);
+function eclCoude(P,seg,n0,n1){if(!ECL_COUDE)return;
+  for(let s=1,q=n0+2;q+1<n1;s++,q+=2){if(seg[s*3]!==seg[s*3-2])continue;
+    for(let h=0;h<2;h++){const a=(q-2+h)*12+6,b=(q+h)*12;
+      if((P[a+3]-P[a])*(P[b+3]-P[b])+(P[a+4]-P[a+1])*(P[b+4]-P[b+1])+(P[a+5]-P[a+2])*(P[b+5]-P[b+2])<=0)continue; /* un demi-tour : pas de moyenne */
+      for(let k=0;k<6;k++)P[a+k]=P[b+k]=(P[a+k]+P[b+k])*.5;}}}
 function eclEcrit(E){ // (2026-10-21) les rubans d'un jeu d'éclairs : halo violet (large, doux) + coeur blanc-bleu ; l'enveloppe est UN fondu à deux lobes (le coup, un creux à 55 %, le retour) — jamais une alternance
   E=E||ECL;const P=E.pos,C=E.col,cam=camera.position,on=E.vie>0;let n=0;
   if(on){const fl=eclEnv(E);
@@ -128,7 +137,8 @@ function eclEcrit(E){ // (2026-10-21) les rubans d'un jeu d'éclairs : halo viol
         CV3.subVectors(b,a);CV4.subVectors(cam,a);CV4.crossVectors(CV3,CV4);const l=CV4.length();if(l>1e-6)CV4.multiplyScalar(w/l);
         P[o]=a.x-CV4.x;P[o+1]=a.y-CV4.y;P[o+2]=a.z-CV4.z;P[o+3]=a.x+CV4.x;P[o+4]=a.y+CV4.y;P[o+5]=a.z+CV4.z;
         P[o+6]=b.x-CV4.x;P[o+7]=b.y-CV4.y;P[o+8]=b.z-CV4.z;P[o+9]=b.x+CV4.x;P[o+10]=b.y+CV4.y;P[o+11]=b.z+CV4.z;
-        const f=fl*(w0>6?1.4:1),r9=h?.95*f:.34*f,g9=h?.97*f:.2*f,b9=h?1.18*f:.62*f;for(let k=0;k<4;k++){C[o+k*3]=r9;C[o+k*3+1]=g9;C[o+k*3+2]=b9;}}}}
+        const f=fl*(w0>6?1.4:1),r9=h?.95*f:.34*f,g9=h?.97*f:.2*f,b9=h?1.18*f:.62*f;for(let k=0;k<4;k++){C[o+k*3]=r9;C[o+k*3+1]=g9;C[o+k*3+2]=b9;}}}
+    eclCoude(P,E.seg,0,n);}
   for(let i=n;i<E.N;i++){const o=i*12;if(P[o+1]===-99999)continue;for(let k=0;k<4;k++){P[o+k*3+1]=-99999;C[o+k*3]=C[o+k*3+1]=C[o+k*3+2]=0;}}
   if(on||E.viv){const at=E.m.geometry.attributes;at.position.needsUpdate=true;at.color.needsUpdate=true;}
   E.viv=on;

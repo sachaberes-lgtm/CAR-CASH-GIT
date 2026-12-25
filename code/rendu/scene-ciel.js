@@ -133,8 +133,9 @@ skyU.uFd={value:VT_FD0.map(function(c){return new THREE.Vector3(c[0],c[1],c[2]);
    Désormais la brume d'une montagne est la COULEUR DU CIEL DERRIÈRE ELLE (jAir : le même dégradé que le dôme, sans ses nuages), elle garde sa roche jusqu'au fond et s'y dissout sans contour ;
    la mer de nuages va jusqu'à l'horizon (un bruit dont l'échelle suit la distance, un flanc éclairé côté soleil) et le trait de l'horizon s'efface dans la brume.
    L'ordinateur seul (le même test que TEL_NATIF, pas encore né ici) ; le téléphone garde son ciel au caractère près. ?sans=jadeair = l'avant. */
-const JADE_AIR=(function(){const q=location.search;if(/[?&]sans=([^&]*,)?jadeair(,|&|$)/.test(q)||/[?&](tel|mobile|allege)=1\b/.test(q))return false;
+const CIEL_PC=(function(){const q=location.search;if(/[?&](tel|mobile|allege)=1\b/.test(q))return false;
   const mm=function(r){return !!(window.matchMedia&&matchMedia(r).matches);};return !((mm('(pointer:coarse)')||('ontouchstart'in window)||navigator.maxTouchPoints>0)&&(mm('(hover:none)')||Math.min(screen.width,screen.height)<600));})();
+const JADE_AIR=CIEL_PC&&!/[?&]sans=([^&]*,)?jadeair(,|&|$)/.test(location.search);
 const JADE_FOND_GLSL=['vec3 jFond9(vec3 d,float y){vec2 s9=normalize(uSunDir.xz+vec2(1e-4));float so=pow(max(dot(normalize(d.xz+vec2(1e-4)),s9),0.),3.);', /* l abîme sans ses nuages : la brume de l horizon (dorée du côté du soleil), le bleu profond dessous */
   '  vec3 hz=mix(mix(uJdH,uFogCol,.62),uJdH,.75*so),dp=mix(uJdB,uJdZ,.5)*vec3(.58,.74,.84);',
   '  vec3 a=mix(hz,dp,smoothstep(-.02,-.62,y));return a*mix(1.,uJdK.z,smoothstep(0.,-.2,y));}'].join('\n');
@@ -421,6 +422,11 @@ const skyDome=(function(){
       '  m=mix(mix(F,creux,.4),m,exp(-t/9000.));',                       // la perspective aérienne : le lointain bleuit
       '  return mix(m,F,smoothstep(-.055,-.004,y));}',                   // …et SEULE la ligne d horizon rejoint la brume
   ];
+  /* (25/12/2026, session finale : « il faut que ça soit magnifique ») LE BORD DU COUCHANT (nuages, le soir) : sous l'horizon, l'air de la photo (`far`) n'est lu qu'à UNE hauteur ; un bord net de la photo
+     (la fin du halo du soleil) descendait donc en trait vertical orange et violet jusqu'au bas de l'image. L'air se lit maintenant sur un arc qui s'élargit en descendant (neuf lectures, passe à demi-résolution),
+     en fondu juste sous l'horizon : lu derrière un `if`, les carrés de 2 × 2 pixels à cheval sur la coupure auraient de fausses dérivées (le pointillé du 24/12).
+     L'ordinateur seul, par le même test que JADE_AIR (ALLEGE n'est pas encore né ici) ; le téléphone garde son texte au caractère près. ?sans=ciarc = l'avant. */
+  const CI_ARC=!/[?&]sans=([^&]*,)?ciarc(,|&|$)/.test(location.search)&&CIEL_PC;
   const CI_HORIZ=!/[?&]sans=([^&]*,)?cihoriz(,|&|$)/.test(location.search); /* (24/12/2026) la couture de l'horizon des NUAGES, voir merArc et cielMer */
   const ETO_ANC=/[?&]etoiles=ancien\b/.test(location.search); // (2026-10-22) `?etoiles=ancien` : le ciel étoilé de l'orbite d'avant (grains d'un pixel, une seule taille) — pour comparer ; voir `pous`
   const COUCHES={
@@ -626,7 +632,7 @@ const skyDome=(function(){
          le trait n'a plus rien à montrer. L'air (`far`) se lit AVANT toute branche sur y, et un peu plus haut que la bande où il sert : lu de part et d'autre d'un `if`, les dérivées des
          carrés de 2 × 2 pixels à cheval sur l'horizon étaient fausses et la photo y prenait sa mip la plus floue — un pointillé. ?sans=cihoriz = l'avant */
       'void merArc(inout vec3 c,vec3 d,float y,float sd){',
-      CI_HORIZ?'  vec3 far=uPh.x>.001?phCiel(normalize(vec3(d.x,.008,d.z))):uTHor;if(y>=0.){c=mix(far,c,smoothstep(.010,.018,y));return;}':'',
+      CI_HORIZ?'  vec3 far=uPh.x>.001?phCiel(normalize(vec3(d.x,.008,d.z))):uTHor;if(y>=0.){c=mix(far,c,smoothstep(.010,.018,y));return;}'+(CI_ARC?'\n  if(uPh.x>.001){float s9=.34*smoothstep(0.,.12,-y);vec2 h9=normalize(d.xz);vec3 a9=vec3(0.);float p9=0.;for(int i=-4;i<=4;i++){/* texture2D : la boucle reste constante, voir ciBoucles */float t9=float(i)*.25,g9=exp(-2.*t9*t9),r9=t9*s9,c9=cos(r9),n9=sin(r9);a9+=g9*phCiel(normalize(vec3(h9.x*c9-h9.y*n9,.008,h9.x*n9+h9.y*c9)));p9+=g9;}far=mix(far,a9/p9,smoothstep(.002,.02,-y));}':''):'',
       '  float yy=min(y,-.0006),t=uMr.y/(-yy);',
       '  vec2 p=d.xz*t+uCam.xz+vec2(uTime*7.,uTime*3.),q=p/uMr.z;',
       '  mat2 R=mat2(.80,-.60,.60,.80);vec2 q2=R*q*3.1+vec2(.37,.11);',
