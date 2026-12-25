@@ -65,7 +65,7 @@ function pcubeInit(){ if(PCUBE.grp)return;
       'uniform vec3 uG;varying vec3 vC,vB,vN,vV;varying float vA,vL,vI;'+
       'void main(){vec3 q=abs(vB)*2.;float mx=max(q.x,max(q.y,q.z)),mn=min(q.x,min(q.y,q.z)),md=q.x+q.y+q.z-mx-mn;'+
       'float e=smoothstep(.76,.93,md);'+                                                       // les ARÊTES : la lumière du joint
-      'vec3 n=normalize(vN);float f9=1.-abs(dot(n,normalize(vV))),fr=f9*f9,dif=.42+.58*max(0.,dot(n,normalize(vec3(.3,.85,.45))));'+
+      'vec3 n=normalize(vN);float fr=pow(1.-abs(dot(n,normalize(vV))),2.),dif=.42+.58*max(0.,dot(n,normalize(vec3(.3,.85,.45))));'+
       'vec3 c=vC*(.26+.5*dif)+vC*fr*.55+mix(vC,vec3(1.),.6)*e*1.3+uG*(vI*.75+vL*.85);'+       // le verre, sa tranche, la lumière d'en face sur les faces intérieures, l'onde
       'gl_FragColor=vec4(c,clamp(.5+.5*max(e,fr)+vL*.25,0.,1.)*vA);}'});
   im.frustumCulled=false;im.renderOrder=7;im.matrixAutoUpdate=false;PCUBE.cub=im;
