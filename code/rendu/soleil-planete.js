@@ -717,6 +717,10 @@ const POSTE=(function(){
 function posteVu(r){ /* (appelé par palPuce) la carte graphique du VRAI contexte : si elle contredit celle retenue, on la note pour la prochaine visite */
   if(!POSTE.auto||!r||r===POSTE.puce)return;POSTE.puceVraie=r;if(!POSTE_NEUF)posteEcrit({puce:r});}
 const ALLEGE=!/[?&]allege=0\b/.test(location.search)&&(TEL_NATIF||POSTE.allege||/[?&](tel|mobile|allege)=1\b/.test(location.search)); /* (2026-11-10) + l'ordinateur qui ne tient pas le maximum : voir POSTE */
+/* ===== L'ORDINATEUR ALLÉGÉ GARDE L'ANTI-CLIGNOTEMENT (25/12/2026, Sacha : « les montagnes chinoises… elle clignote ») ===== le lissage temporel n'existait qu'au MAX : un PC modeste, que le jeu allège tout
+   seul, voyait encore les monts clignoter (Jade, régime ALLÉGÉ : 6,1 pour mille, contre 8,7 sur le site d'avant). Il y tourne maintenant en course, à tous les crans : le pilote rend les pixels qu'il coûte.
+   LISSE_NON = le téléphone (vrai, ou ?tel=1 · ?mobile=1 · ?allege=1) : rien n'y change, pas un caractère de programme. `?sans=lisseleg` = l'avant. */
+const LISSE_LEG=ALLEGE&&!TEL_NATIF&&POSTE.allege&&!/[?&](tel|mobile|allege)=1\b/.test(location.search)&&!/[?&]sans=([^&]*,)?lisseleg(,|&|$)/.test(location.search),LISSE_NON=ALLEGE&&!LISSE_LEG;
 /* ===== LES VAO DES MAILLAGES INSTANCIÉS (2026-11-13, gpu-base) ===== three r128 (`vendor/three.min.js`, WebGLBindingStates.setup) réécrivait TOUS les attributs d'un InstancedMesh à chaque appel de
    dessin (`isInstancedMesh → updateBuffers=true`), alors que son VAO les garde déjà. MESURÉ (banc 390×844, ?tel=1, ville de nuit en course) : 1 866 appels WebGL par image, dont 402 `vertexAttribPointer` et 336
    `bindBuffer` — 366 de ces 402 pour UN maillage instancié. Sur iPhone chaque appel WebGL traverse le processus GPU de WebKit (traduit en Metal) : c'est du travail par image, sans aucun pixel.

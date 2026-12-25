@@ -8,12 +8,16 @@
    ?sans=lisse = l'avant · console : dbgLissage({on,a,g,net}) */
 if(!TEL_NATIF)try{const gl9=renderer.getContext(),r9=gl9.renderbufferStorage; /* la profondeur de la 3D : three r128 demande 16 bits ; sur une puce qui les prend au mot (Mac), deux surfaces à moins de 14 m se mélangent à 300 m. 24 bits partout sur ordinateur */
   if(renderer.capabilities.isWebGL2&&gl9.DEPTH_COMPONENT24)gl9.renderbufferStorage=function(t,f,w,h){return r9.call(gl9,t,f===gl9.DEPTH_COMPONENT16?gl9.DEPTH_COMPONENT24:f,w,h);};}catch(e){}
-const LISSE={permis:!!composer&&W2_POST&&!ALLEGE&&!TEL_NATIF&&FXAA_ON&&composer.renderTarget2.texture.type===THREE.HalfFloatType&&!/[?&]sans=([^&]*,)?lisse(,|&|$)/.test(location.search),
+function lisseCourse(){try{return !!started;}catch(e){return false;}} /* `started` naît plus loin que les premiers rendus de préparation */
+const LISSE={menu:false,permis:!!composer&&W2_POST&&!LISSE_NON&&!TEL_NATIF&&FXAA_ON&&composer.renderTarget2.texture.type===THREE.HalfFloatType&&!/[?&]sans=([^&]*,)?lisse(,|&|$)/.test(location.search),
   on:true,coupe:0,a:.09,g:1.15,net:.38,actif:false,raz:true,k:0,i:0,images:0,razs:0,jx:0,jy:0,h:null,pass:null,
   suite:[[.5,1/3],[.25,2/3],[.75,1/9],[.125,4/9],[.625,7/9],[.375,2/9],[.875,5/9],[.0625,8/9]].map(function(p){return [p[0]-.5,p[1]-.5];}),
   Pv:new THREE.Matrix4(),Cp:new THREE.Matrix4(),pos:new THREE.Vector3(),fov:0,t1:new THREE.Matrix4(),t2:new THREE.Matrix4()};
 if(LISSE.permis)try{(function(){
   const L=LISSE,rt=composer.renderTarget2;
+  /* LES LIGNES HORIZONTALES TREMBLAIENT (25/12/2026) : la cible garde sa taille à virgule (720 × 1,25 × 0,97 = 873,2) mais la carte la fait entière (873) ; l'image d'avant était relue jusqu'à 0,9 ligne trop loin, à chaque image.
+     Tout écran dont hauteur × densité ne tombe pas juste (Windows à 125 ou 150 %, toute échelle réduite). `?sans=lisseent` = l'avant. */
+  const ENT=!/[?&]sans=([^&]*,)?lisseent(,|&|$)/.test(location.search);
   const mat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tC:{value:null},tD:{value:null},tH:{value:null},uM:{value:new THREE.Matrix4()},uMc:{value:new THREE.Matrix4()},uVc:{value:new THREE.Matrix4()},
       uB0:{value:new THREE.Vector3()},uB1:{value:new THREE.Vector3()},uPr:{value:new THREE.Vector4()},uJ:{value:new THREE.Vector2()},uPx:{value:new THREE.Vector2()},uA:{value:.09},uG:{value:1.15},uRaz:{value:1}},
     vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
@@ -44,7 +48,7 @@ if(LISSE.permis)try{(function(){
   L.eteint=function(){if(rt.depthTexture){const d=rt.depthTexture;rt.depthTexture=null;rt.dispose();d.dispose();}if(L.h){L.h[0].dispose();L.h[1].dispose();L.h=null;}L.raz=true;}; /* 50 Mo rendus à la carte à 1080p */
   pass.render=function(rd,wb,rb){
     camera.projectionMatrix.elements[8]-=L.dx;camera.projectionMatrix.elements[9]-=L.dy;L.dx=L.dy=0; /* la projection juste, pour tout ce qui suit la 3D */
-    const w=rb.width,h=rb.height,U=mat.uniforms,p=camera.projectionMatrix.elements,H=L.h;
+    const w=ENT?Math.floor(rb.width):rb.width,h=ENT?Math.floor(rb.height):rb.height,U=mat.uniforms,p=camera.projectionMatrix.elements,H=L.h;
     if(H[0].width!==w||H[0].height!==h){H[0].setSize(w,h);H[1].setSize(w,h);L.raz=true;}
     const V=camera.matrixWorldInverse,W=camera.matrixWorld,x=W.elements,d2=(x[12]-L.pos.x)*(x[12]-L.pos.x)+(x[13]-L.pos.y)*(x[13]-L.pos.y)+(x[14]-L.pos.z)*(x[14]-L.pos.z);
     if(d2>14400||Math.abs(camera.fov-L.fov)>12)L.raz=true; /* un saut de caméra (120 m) : une autre vue, l'histoire ne vaut plus rien */
@@ -61,11 +65,11 @@ if(LISSE.permis)try{(function(){
   const r0=composer.render;
   composer.render=function(){
     composer.readBuffer=rt;
-    const on=L.on&&!L.coupe&&POST_ON&&!renderer.xr.isPresenting;
+    const on=L.on&&!L.coupe&&POST_ON&&!renderer.xr.isPresenting&&(!LISSE_LEG||L.menu||lisseCourse()); /* (25/12) ordinateur allégé : en course seulement, le menu garde son coût */
     if(on!==L.actif){L.actif=on;pass.enabled=on;if(on)L.allume();else L.eteint();}
     acesPass.uniforms.uLT.value=on?L.net:0;
     if(!on)return r0.apply(this,arguments);
-    const s=L.suite[L.i=(L.i+1)&7],e=camera.projectionMatrix.elements;L.jx=s[0];L.jy=s[1];L.dx=-2*s[0]/rt.width;L.dy=-2*s[1]/rt.height;e[8]+=L.dx;e[9]+=L.dy;
+    const s=L.suite[L.i=(L.i+1)&7],e=camera.projectionMatrix.elements;L.jx=s[0];L.jy=s[1];L.dx=-2*s[0]/(ENT?Math.floor(rt.width):rt.width);L.dy=-2*s[1]/(ENT?Math.floor(rt.height):rt.height);e[8]+=L.dx;e[9]+=L.dy;
     try{return r0.apply(this,arguments);}finally{if(L.dx||L.dy){e[8]-=L.dx;e[9]-=L.dy;L.dx=L.dy=0;}composer.readBuffer=rt;}};
   })();}catch(e){LISSE.permis=false;if(LISSE.pass){const i=composer.passes.indexOf(LISSE.pass);if(i>=0)composer.passes.splice(i,1);}}
-window.dbgLissage=function(o){if(o){for(const k of ['on','a','g','net','coupe'])if(o[k]!=null)LISSE[k]=o[k];if(o.raz)LISSE.raz=true;}return {permis:LISSE.permis,actif:LISSE.actif,on:LISSE.on,coupe:LISSE.coupe,a:LISSE.a,g:LISSE.g,net:LISSE.net,images:LISSE.images,razs:LISSE.razs};};
+window.dbgLissage=function(o){if(o){for(const k of ['on','a','g','net','coupe','menu'])if(o[k]!=null)LISSE[k]=o[k];if(o.raz)LISSE.raz=true;}return {permis:LISSE.permis,actif:LISSE.actif,on:LISSE.on,coupe:LISSE.coupe,a:LISSE.a,g:LISSE.g,net:LISSE.net,images:LISSE.images,razs:LISSE.razs};};

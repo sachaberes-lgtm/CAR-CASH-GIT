@@ -17218,6 +17218,10 @@ const POSTE=(function(){
 function posteVu(r){ /* (appelé par palPuce) la carte graphique du VRAI contexte : si elle contredit celle retenue, on la note pour la prochaine visite */
   if(!POSTE.auto||!r||r===POSTE.puce)return;POSTE.puceVraie=r;if(!POSTE_NEUF)posteEcrit({puce:r});}
 const ALLEGE=!/[?&]allege=0\b/.test(location.search)&&(TEL_NATIF||POSTE.allege||/[?&](tel|mobile|allege)=1\b/.test(location.search)); /* (2026-11-10) + l'ordinateur qui ne tient pas le maximum : voir POSTE */
+/* ===== L'ORDINATEUR ALLÉGÉ GARDE L'ANTI-CLIGNOTEMENT (25/12/2026, Sacha : « les montagnes chinoises… elle clignote ») ===== le lissage temporel n'existait qu'au MAX : un PC modeste, que le jeu allège tout
+   seul, voyait encore les monts clignoter (Jade, régime ALLÉGÉ : 6,1 pour mille, contre 8,7 sur le site d'avant). Il y tourne maintenant en course, à tous les crans : le pilote rend les pixels qu'il coûte.
+   LISSE_NON = le téléphone (vrai, ou ?tel=1 · ?mobile=1 · ?allege=1) : rien n'y change, pas un caractère de programme. `?sans=lisseleg` = l'avant. */
+const LISSE_LEG=ALLEGE&&!TEL_NATIF&&POSTE.allege&&!/[?&](tel|mobile|allege)=1\b/.test(location.search)&&!/[?&]sans=([^&]*,)?lisseleg(,|&|$)/.test(location.search),LISSE_NON=ALLEGE&&!LISSE_LEG;
 /* ===== LES VAO DES MAILLAGES INSTANCIÉS (2026-11-13, gpu-base) ===== three r128 (`vendor/three.min.js`, WebGLBindingStates.setup) réécrivait TOUS les attributs d'un InstancedMesh à chaque appel de
    dessin (`isInstancedMesh → updateBuffers=true`), alors que son VAO les garde déjà. MESURÉ (banc 390×844, ?tel=1, ville de nuit en course) : 1 866 appels WebGL par image, dont 402 `vertexAttribPointer` et 336
    `bindBuffer` — 366 de ces 402 pour UN maillage instancié. Sur iPhone chaque appel WebGL traverse le processus GPU de WebKit (traduit en Metal) : c'est du travail par image, sans aucun pixel.
@@ -18018,7 +18022,7 @@ const ACESShader={
             uCtr:{value:new THREE.Vector2(.5,.5)},uSafe:{value:0},uRn:{value:1},uSfx:{value:0}}, // (2026-09-30, niveau 1 v2) le flou de vitesse part de la CAISSE et la garde nette (voir « LA CAISSE RESTE NETTE ») // (tour 2, post) uWB×uExposure et le contraste (pente, décalage) — posés par acesPass.render à chaque image
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader:['uniform sampler2D tDiffuse;uniform float uExposure,uSat,uContrast,uVivid,uSpeed,uJit,uVigK,uSharp;uniform vec3 uWB,uSh,uHi,uVigC,uWE;uniform vec2 uRes,uKC,uCtr;uniform float uSafe,uRn,uSfx;varying vec2 vUv;',
-    'uniform sampler2D uBc;uniform float uBa;'+(ALLEGE?'':'uniform float uLT;'), // (2026-09-27, passe perf iPhone) le BLOOM FUSIONNÉ — le halo déjà composé (voir « LE HALO COMPOSÉ » sous le compositeur) ; uBa = 0 : pas de halo
+    'uniform sampler2D uBc;uniform float uBa;'+(LISSE_NON?'':'uniform float uLT;'), // (2026-09-27, passe perf iPhone) le BLOOM FUSIONNÉ — le halo déjà composé (voir « LE HALO COMPOSÉ » sous le compositeur) ; uBa = 0 : pas de halo
     'uniform vec4 uNit;uniform float uNitF;uniform float uTrame;', // (vague 3, NITRO) la couleur de la poussée sur les bords (rgb + part) et le coup d'allumage — posés par nfxTick
     // (2026-09-26, audit rendu) LES HAUTES LUMIÈRES ROULENT au lieu de s'écraser : en NUAGES, 98 % du haut de l'image avait un canal au
     // plafond (un aplat bleu électrique, des nuages brûlés). Le coude garde la TEINTE (on divise les trois canaux ensemble) : tout ce
@@ -18075,7 +18079,7 @@ const ACESShader={
     // CAS, dosée par le contraste LOCAL (elle ne s'emballe jamais sur les bords : ceux-là partent dans le FXAA juste en dessous) et
     // bornée par le voisinage (aucun halo possible). Ses 4 lectures sont CELLES du FXAA : coût nul. À pleine résolution uSharp = 0 :
     // l'image est identique au bit près.
-    (ALLEGE?'':'    if(uLT>0.){vec3 av=(cNW+cNE+cSW+cSE)*.25;x=clamp(cM+(cM-av)*uLT,min(cM,min(min(cNW,cNE),min(cSW,cSE))),max(cM,max(max(cNW,cNE),max(cSW,cSE))));}else\n')+ /* (24/12/2026) l'image arrive déjà lissée (rendu/lissage-temporel.js) : à la place du FXAA, le piqué que le mélange a pris, borné par les voisins */
+    (LISSE_NON?'':'    if(uLT>0.){vec3 av=(cNW+cNE+cSW+cSE)*.25;x=clamp(cM+(cM-av)*uLT,min(cM,min(min(cNW,cNE),min(cSW,cSE))),max(cM,max(max(cNW,cNE),max(cSW,cSE))));}else\n')+ /* (24/12/2026) l'image arrive déjà lissée (rendu/lissage-temporel.js) : à la place du FXAA, le piqué que le mélange a pris, borné par les voisins */
     '    if(lMax-lMin<max(0.0312,lMax*0.125)){ x=cM;',
     '      if(uSharp>0.001){ vec3 av=(cNW+cNE+cSW+cSE)*0.25, mn=min(min(cNW,cNE),min(cSW,cSE)), mx=max(max(cNW,cNE),max(cSW,cSE));',
     '        x=clamp(cM+(cM-av)*uSharp*2.0,min(mn,cM),max(mx,cM)); }',
@@ -18790,12 +18794,16 @@ const PORTAL={c:new THREE.Vector3(),R:55,noy:null,halo:null,geo:null,mat:null};
    ?sans=lisse = l'avant · console : dbgLissage({on,a,g,net}) */
 if(!TEL_NATIF)try{const gl9=renderer.getContext(),r9=gl9.renderbufferStorage; /* la profondeur de la 3D : three r128 demande 16 bits ; sur une puce qui les prend au mot (Mac), deux surfaces à moins de 14 m se mélangent à 300 m. 24 bits partout sur ordinateur */
   if(renderer.capabilities.isWebGL2&&gl9.DEPTH_COMPONENT24)gl9.renderbufferStorage=function(t,f,w,h){return r9.call(gl9,t,f===gl9.DEPTH_COMPONENT16?gl9.DEPTH_COMPONENT24:f,w,h);};}catch(e){}
-const LISSE={permis:!!composer&&W2_POST&&!ALLEGE&&!TEL_NATIF&&FXAA_ON&&composer.renderTarget2.texture.type===THREE.HalfFloatType&&!/[?&]sans=([^&]*,)?lisse(,|&|$)/.test(location.search),
+function lisseCourse(){try{return !!started;}catch(e){return false;}} /* `started` naît plus loin que les premiers rendus de préparation */
+const LISSE={menu:false,permis:!!composer&&W2_POST&&!LISSE_NON&&!TEL_NATIF&&FXAA_ON&&composer.renderTarget2.texture.type===THREE.HalfFloatType&&!/[?&]sans=([^&]*,)?lisse(,|&|$)/.test(location.search),
   on:true,coupe:0,a:.09,g:1.15,net:.38,actif:false,raz:true,k:0,i:0,images:0,razs:0,jx:0,jy:0,h:null,pass:null,
   suite:[[.5,1/3],[.25,2/3],[.75,1/9],[.125,4/9],[.625,7/9],[.375,2/9],[.875,5/9],[.0625,8/9]].map(function(p){return [p[0]-.5,p[1]-.5];}),
   Pv:new THREE.Matrix4(),Cp:new THREE.Matrix4(),pos:new THREE.Vector3(),fov:0,t1:new THREE.Matrix4(),t2:new THREE.Matrix4()};
 if(LISSE.permis)try{(function(){
   const L=LISSE,rt=composer.renderTarget2;
+  /* LES LIGNES HORIZONTALES TREMBLAIENT (25/12/2026) : la cible garde sa taille à virgule (720 × 1,25 × 0,97 = 873,2) mais la carte la fait entière (873) ; l'image d'avant était relue jusqu'à 0,9 ligne trop loin, à chaque image.
+     Tout écran dont hauteur × densité ne tombe pas juste (Windows à 125 ou 150 %, toute échelle réduite). `?sans=lisseent` = l'avant. */
+  const ENT=!/[?&]sans=([^&]*,)?lisseent(,|&|$)/.test(location.search);
   const mat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tC:{value:null},tD:{value:null},tH:{value:null},uM:{value:new THREE.Matrix4()},uMc:{value:new THREE.Matrix4()},uVc:{value:new THREE.Matrix4()},
       uB0:{value:new THREE.Vector3()},uB1:{value:new THREE.Vector3()},uPr:{value:new THREE.Vector4()},uJ:{value:new THREE.Vector2()},uPx:{value:new THREE.Vector2()},uA:{value:.09},uG:{value:1.15},uRaz:{value:1}},
     vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
@@ -18826,7 +18834,7 @@ if(LISSE.permis)try{(function(){
   L.eteint=function(){if(rt.depthTexture){const d=rt.depthTexture;rt.depthTexture=null;rt.dispose();d.dispose();}if(L.h){L.h[0].dispose();L.h[1].dispose();L.h=null;}L.raz=true;}; /* 50 Mo rendus à la carte à 1080p */
   pass.render=function(rd,wb,rb){
     camera.projectionMatrix.elements[8]-=L.dx;camera.projectionMatrix.elements[9]-=L.dy;L.dx=L.dy=0; /* la projection juste, pour tout ce qui suit la 3D */
-    const w=rb.width,h=rb.height,U=mat.uniforms,p=camera.projectionMatrix.elements,H=L.h;
+    const w=ENT?Math.floor(rb.width):rb.width,h=ENT?Math.floor(rb.height):rb.height,U=mat.uniforms,p=camera.projectionMatrix.elements,H=L.h;
     if(H[0].width!==w||H[0].height!==h){H[0].setSize(w,h);H[1].setSize(w,h);L.raz=true;}
     const V=camera.matrixWorldInverse,W=camera.matrixWorld,x=W.elements,d2=(x[12]-L.pos.x)*(x[12]-L.pos.x)+(x[13]-L.pos.y)*(x[13]-L.pos.y)+(x[14]-L.pos.z)*(x[14]-L.pos.z);
     if(d2>14400||Math.abs(camera.fov-L.fov)>12)L.raz=true; /* un saut de caméra (120 m) : une autre vue, l'histoire ne vaut plus rien */
@@ -18843,14 +18851,14 @@ if(LISSE.permis)try{(function(){
   const r0=composer.render;
   composer.render=function(){
     composer.readBuffer=rt;
-    const on=L.on&&!L.coupe&&POST_ON&&!renderer.xr.isPresenting;
+    const on=L.on&&!L.coupe&&POST_ON&&!renderer.xr.isPresenting&&(!LISSE_LEG||L.menu||lisseCourse()); /* (25/12) ordinateur allégé : en course seulement, le menu garde son coût */
     if(on!==L.actif){L.actif=on;pass.enabled=on;if(on)L.allume();else L.eteint();}
     acesPass.uniforms.uLT.value=on?L.net:0;
     if(!on)return r0.apply(this,arguments);
-    const s=L.suite[L.i=(L.i+1)&7],e=camera.projectionMatrix.elements;L.jx=s[0];L.jy=s[1];L.dx=-2*s[0]/rt.width;L.dy=-2*s[1]/rt.height;e[8]+=L.dx;e[9]+=L.dy;
+    const s=L.suite[L.i=(L.i+1)&7],e=camera.projectionMatrix.elements;L.jx=s[0];L.jy=s[1];L.dx=-2*s[0]/(ENT?Math.floor(rt.width):rt.width);L.dy=-2*s[1]/(ENT?Math.floor(rt.height):rt.height);e[8]+=L.dx;e[9]+=L.dy;
     try{return r0.apply(this,arguments);}finally{if(L.dx||L.dy){e[8]-=L.dx;e[9]-=L.dy;L.dx=L.dy=0;}composer.readBuffer=rt;}};
   })();}catch(e){LISSE.permis=false;if(LISSE.pass){const i=composer.passes.indexOf(LISSE.pass);if(i>=0)composer.passes.splice(i,1);}}
-window.dbgLissage=function(o){if(o){for(const k of ['on','a','g','net','coupe'])if(o[k]!=null)LISSE[k]=o[k];if(o.raz)LISSE.raz=true;}return {permis:LISSE.permis,actif:LISSE.actif,on:LISSE.on,coupe:LISSE.coupe,a:LISSE.a,g:LISSE.g,net:LISSE.net,images:LISSE.images,razs:LISSE.razs};};
+window.dbgLissage=function(o){if(o){for(const k of ['on','a','g','net','coupe','menu'])if(o[k]!=null)LISSE[k]=o[k];if(o.raz)LISSE.raz=true;}return {permis:LISSE.permis,actif:LISSE.actif,on:LISSE.on,coupe:LISSE.coupe,a:LISSE.a,g:LISSE.g,net:LISSE.net,images:LISSE.images,razs:LISSE.razs};};
 /* ===== LA LOUPE : LA CAISSE NETTE À LA RÉSOLUTION DE L'ÉCRAN (2026-11-13, finition iPhone, Sacha : « la voiture EN JEU pourrait être plus belle et plus NETTE ») =====
    CE QUI RENDAIT LA CAISSE MOLLE (vu au banc, iPhone 13 Pro, zooms ×3) : ni le modèle ni les matières — l'AGRANDISSEMENT. La 3D est calculée à 1055×487 (DPR 1,25)
    puis c'est le NAVIGATEUR qui l'étire ×2,4 en bilinéaire sur les 2532×1170 de l'écran : chaque arête de cube devient une rampe de 3 à 5 pixels d'écran.
@@ -102782,7 +102790,7 @@ function pcCout(arm,S){ /* ce qu'a dit la sonde, en ms : le processeur et la car
   if(QLT.ok&&QLR.cg&&QLR.cg.length>=n){const a=QLR.cg.slice(-n);return {cpu:bas(a.map(function(x){return x[0];})),gpu:bas(a.map(function(x){return x[1];}))};}
   return {cpu:S.w,gpu:Math.max(0,bas(QLR.dern.slice())-.5*S.w)};} /* sans chronomètre (Firefox, Safari) : du début de l'image à la fin de la carte, qui travaille en partie en même temps que le processeur */
 function pcLissePeut(){return typeof LISSE!=='undefined'&&!!LISSE.permis;}
-function pcLisse(k){return pcLissePeut()&&k<1;} /* LE LISSAGE TEMPOREL (rendu/lissage-temporel.js, au MAX seulement ; une passe plein écran) saute LE PREMIER, seul (cran 1), avant les effets et avant le moindre pixel ; le FXAA reprend sa place. Il revient avec le cran 0, donc comme tout ce qui remonte : marge durable, un essai, jamais de va-et-vient (l'allumer ou l'éteindre réalloue la cible de la 3D) */
+function pcLisse(k){return pcLissePeut()&&(LISSE_LEG||k<1);} /* LE LISSAGE TEMPOREL (rendu/lissage-temporel.js, au MAX seulement ; une passe plein écran) saute LE PREMIER, seul (cran 1), avant les effets et avant le moindre pixel ; le FXAA reprend sa place. Il revient avec le cran 0, donc comme tout ce qui remonte : marge durable, un essai, jamais de va-et-vient (l'allumer ou l'éteindre réalloue la cible de la 3D) */
 function pcEffet(k){return (k>=qlBornes().kMax?.86:k>=5?.93:1-.014*k)*(pcLissePeut()&&!pcLisse(k)?.88:1);} /* ce que rapportent les cinq crans d'effets (mesuré : 6 à 14 % à eux tous), puis le halo, puis le lissage */
 function pcPart(k,b){return pcEffet(k)/pcEffet(QL.k)*(PCP.c+pcMpx(Math.min(qlDpr(k,b),devicePixelRatio)))/(PCP.c+pcMpx(curDPR));} /* le coût du cran k, en part de celui du cran posé */
 function pcPrevoit(gpu,k,b,dur){const r=pcPart(k,b);return gpu*r+PCP.O*(dur||PCP.fixe?1:Math.min(1,r));} /* ce que les autres prennent suit nos pixels (une carte partagée) ou non (dur : on ne parie pas dessus) */
