@@ -9,6 +9,7 @@
    La pose, le hasard de la vallée et les nombres tirés ne bougent pas : seuls le dessin et les bords changent. ?sans=jadeforet = la planche d'avant. */
 const FORET={on:!TEL_NATIF&&!/[?&](tel|mobile|allege)=1\b/.test(location.search)&&!/[?&]sans=([^&]*,)?jadeforet(,|&|$)/.test(location.search),W:POSTE.r>=2?512:256,lis:false,fini:false,it:null,tex:null,ms:0};
 FORET.lis=FORET.on&&POSTE.r>=2&&!/[?&]sans=([^&]*,)?jadelisiere(,|&|$)/.test(location.search); /* la lisière fondue : MAX et ALLÉGÉ ; un poste LÉGER ou MINIMUM garde la planche neuve (deux fois moins fine), en une passe */
+FORET.tete=!/[?&]sans=([^&]*,)?jadetete(,|&|$)/.test(location.search);
 /* la texture naît vide (un pixel) : les programmes se compilent au menu sans elle ; elle se peint par tranches dans le bâti de la vallée (jadeBatit), puis monte au GPU aussitôt */
 function foretTex(){if(FORET.tex)return FORET.tex;const v=document.createElement('canvas');v.width=v.height=1;const t=new THREE.CanvasTexture(v);t.premultiplyAlpha=true;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.minFilter=THREE.LinearMipmapLinearFilter;return FORET.tex=t;}
 function* foretG(){if(!FORET.on||FORET.fini)return;const t=foretTex();if(!FORET.it)FORET.it=jadeForetPeintG(FORET.W);
@@ -81,6 +82,12 @@ function* jadeForetPeintG(W){
     {const fr=[];for(let k=0;k<=16;k++)fr.push(96*(1-.5*Math.pow(Math.abs(k/8-1),2.6))*(.55+.75*rg())); /* la frange : une masse de feuillage sous la roche */
      c.setTransform(K,0,0,K,ox,oy);c.fillStyle=col(.6);c.beginPath();c.moveTo(26,H);for(let k=0;k<=16;k++)c.lineTo(26+k/16*460,H-fr[k]*.9);c.lineTo(486,H);c.closePath();c.fill();
      for(let i=0;i<230;i++){const v=i/230,x=26+rg()*460,q=(x-26)/460*16,e=fr[Math.min(16,q|0)],yy=(1-v)*e*(.25+.85*rg());pose(1,.5+1.5*(yy/110)+v*1.5+(rg()-.5)*1.1,x,H-yy-8,44+rg()*16,(rg()-.5)*.9,1.2);}}
+    /* LA TÊTE DE LA LIANE (25/12/2026, Jade au maximum) : posée contre une paroi, et non sous un surplomb, on voyait son haut coupé net, un rectangle sombre. Le haut est mordu en arrondi, par petites
+       bouchées de feuille ; le milieu garde presque toute sa hauteur (sous la roche, rien ne change). Un hasard à part : le reste de la planche ne bouge pas. ?sans=jadetete = l'avant. */
+    if(FORET.tete){const rt=mulberry32(0x7E7E+n);c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.setTransform(K,0,0,K,ox,oy);
+      const d9=function(x){return 9+150*Math.pow(Math.abs(x-256)/250,3.2);};c.beginPath();c.moveTo(-4,H+4);for(let x=-4;x<=516;x+=7)c.lineTo(x,H-d9(x)-rt()*17);c.lineTo(516,H+4);c.closePath();c.fill();
+      for(let i=0;i<70;i++){const x=rt()*512,a=(x>256?-1:1)*(.35+rt()*.8);c.beginPath();c.ellipse(x,H-d9(x)-rt()*12,9+rt()*13,3+rt()*3.5,a,0,PI2);c.fill();}
+      c.globalCompositeOperation='source-over';}
     ferme();if(performance.now()>JF.lim)yield;}
   /* ---- LES CRISTAUX (jade-embellie.js) : les mêmes, deux fois plus fins ---- */
   for(let v=0;v<2;v++){c.save();c.setTransform(1,0,0,1,(2+v)*W,2*W);c.beginPath();c.rect(2,2,W-4,W-2);c.clip();jadeCristalPeint(c,W,v);c.restore();}
