@@ -236,4 +236,11 @@ html:not(.sans-ecrpied) #serieW .swPied b{white-space:nowrap}
 }
 /* 30. MISSIONS À 320 PX, EN FRANÇAIS (ecrpetmis) — JOUER (5 lettres à 20 px, 115 px) et ses chevrons touchaient les deux bords du lingot ; 16 px, la taille d'en dessous de la police */
 @media (orientation:portrait) and (max-width:340px){html:not(.sans-ecrpetmis) #gMis #gmBas .gmJouer.gmJouer{font-size:var(--f5);letter-spacing:2px}}
+/* 31. LE GARAGE À 320 PX (ecrpetgar) — BOUTIQUE (8 lettres à 12 px, écartées de 3 : 120 px) était tranché des deux côtés de sa touche de 109, INVENTAIRE (79 px) dépassait la sienne de 73 */
+@media (orientation:portrait) and (max-width:374px){html:not(.sans-ecrpetgar):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>#gShopBas#gShopBas{letter-spacing:1px!important}}
+@media (orientation:portrait) and (max-width:340px){
+  html:not(.sans-ecrpetgar):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>#gShopBas#gShopBas{letter-spacing:0!important}
+  html:not(.sans-ecrpetgar):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>:is(#gvCof#gvCof,#gvMis#gvMis){padding-left:1px!important;padding-right:1px!important}
+  html:not(.sans-ecrpetgar):not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv):not(.modeShop) #gAct#gAct#gAct>:is(#gvCof#gvCof,#gvMis#gvMis) span{font-size:7px!important}
+}
 </style>
