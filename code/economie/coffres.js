@@ -257,13 +257,16 @@ function spinEpique(){
   const mis=spinEpiqueMis(),l=[];for(let i=0;i<CARS.length;i++)if(spinEpiqueOk(i,mis))l.push(i);
   return l.length?l[(Math.random()*l.length)|0]:-1;}
 
+/* (25/12/2026, « chaque chiffre affiché est vrai ») LE TIROIR PLEIN : une seule règle, pour ce qui est versé et pour la page TES CHANCES (elle annonçait une seconde chance que le coffre payait en argent). `?sans=coffreplein` = la page d'avant */
+const COFFRE_PLEIN_DIT=!/[?&]sans=[^&]*coffreplein/.test(location.search);
+function coffrePlein(l){return !!l.bon&&(SAVE.d[l.bon]|0)>=(l.id==='coeur'&&chanceCoeurOk()?4:3);} /* un cœur servi tout de suite ne prend pas la place d'un bon déjà gardé (la relecture d'une sauvegarde borne à 3) */
+
 /* LE LOT, DANS LA SAUVEGARDE : l'argent au compte, les bons dans leurs tiroirs, la clé au tableau, la voiture au garage. Rend ce qui a été versé */
 function coffreDonne(l){
   const D=SAVE.d,R={lot:l,car:-1,cash:l.cash|0,plein:false,direct:l.id==='coeur'&&chanceCoeurOk()};
   if(l.voiture){const i=spinEpique();if(i>=0){if(!Array.isArray(D.owned))D.owned=[];if(D.owned.indexOf(i)<0)D.owned.push(i);
     try{carWas[i]=true;}catch(e){} /* la scène la fête : la course suivante ne la recrie pas « NOUVELLE CAISSE » */R.car=i;R.cash=0;}}
-  if(l.bon){const max=R.direct?4:3; /* un cœur servi tout de suite ne prend pas la place d'un bon déjà gardé (la relecture d'une sauvegarde borne à 3) */
-    if((D[l.bon]|0)>=max){R.plein=true;R.cash=COFFRE.pleinCash;}else D[l.bon]=(D[l.bon]|0)+1;}
+  if(l.bon){if(coffrePlein(l)){R.plein=true;R.cash=COFFRE.pleinCash;}else D[l.bon]=(D[l.bon]|0)+1;}
   if(l.cle)D.spinJ=Math.min(9,(D.spinJ|0)+l.cle);
   if(R.cash){D.bank=Math.min(1e30,bank()+R.cash);gagneAjoute(R.cash);bankMaxMaj();COFFRE.total+=R.cash;}
   SAVE.flush();return R;}
@@ -492,7 +495,7 @@ function coffreChances(oui){ /* TES CHANCES : écrites depuis la table, donc tou
   const c=COFFRE.chEl;if(!c||(!oui&&!c.classList.contains('on')))return;
   if(oui&&(COFFRE.etat==='ouvre'||COFFRE.etat==='coeur'||/^scene/.test(COFFRE.etat)))return; /* pas en plein coffre */
   if(oui){let reste=1,h='<div class="cfCh"><h2>'+sansAcc(TR('TES CHANCES'))+'</h2><p>'+sansAcc(TR('LES MÊMES DANS LES TROIS VOITURES'))+'</p><ul>';
-    const li=function(l,p){const w=coffreVue(l),t=(Math.round(p*1000)/10)+'';return '<li>'+lotIco(w.ico)+'<span>'+sansAcc(TR(w.nm))+(w.cash&&!w.voiture?'<i>'+fmtC(w.cash)+'</i>':'')+'</span><b>'+(LANG==='fr'?t.replace('.',',')+' %':t+'%')+'</b></li>';};
+    const li=function(l,p){const w=coffreVue(l),pl=COFFRE_PLEIN_DIT&&coffrePlein(l),t=(Math.round(p*1000)/10)+'';return '<li>'+lotIco(w.ico)+'<span>'+sansAcc(TR(w.nm))+(pl?'<i>'+sansAcc(TR('DÉJÀ PLEIN : EN ARGENT'))+' '+fmtC(COFFRE.pleinCash)+'</i>':w.cash&&!w.voiture?'<i>'+fmtC(w.cash)+'</i>':'')+'</span><b>'+(LANG==='fr'?t.replace('.',',')+' %':t+'%')+'</b></li>';};
     COFFRE.lots.forEach(function(l){reste-=l.p;h+=li(l,l.p);});h+=li(COFFRE.conso,reste)+'</ul><p>'+sansAcc(TR('LES CLÉS SE TROUVENT SUR LA ROUTE, ELLES NE SE VENDENT PAS'))+'</p><div class="cfChX" role="button" tabindex="0">'+sansAcc(TR('FERMER'))+'</div></div>';c.innerHTML=h;}
   try{if(COFFRE.ouvert)uiClic(oui?'':'retour');}catch(e){}c.classList.toggle('on',!!oui);}
 
