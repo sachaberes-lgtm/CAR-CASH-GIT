@@ -400,8 +400,9 @@ window.dbgVp=function(w,h){if(w)VP.w=w;if(h)VP.h=h;return {vp:[VP.w,VP.h],vue:[i
 function ecranRelit(){const q=location.search;Object.assign(ECRAN,ecranMesure());
   RETINA_OK=!/[?&]retina=0\b/.test(q)&&ECRAN.d>=2&&ECRAN.pts<=2.6e6;PC_4K=!/[?&]4k=0\b/.test(q)&&!RETINA_OK&&ECRAN.px>=4.5e6;
   if(!/[?&]pcpx=[\d.]+/.test(q))PC_PX=PC_4K?2.0e6:3.2e6;if(!/[?&]vhdpc=[\d.]+/.test(q))VHD_PX_PC=PC_4K?2.6e6:4.2e6;if(!/[?&]pcmin=[\d.]+/.test(q))PC_MIN=RETINA_OK?1.5:1.25;}
+const DPR_PAS=/[?&]sans=[^&]*cadrejuste/.test(location.search)?.01:.0004; /* (25/12/2026, équipe ordinateur) une fenêtre retaillée de quelques pixels changeait la densité de moins de ,01 : la toile gardait l'ancienne, jusqu'à 8 pixels d'écart étirés sur l'écran. Le cadre tombe au pixel près (page/tete.html, « AU PIXEL PRÈS »), la toile aussi */
 let DPR_VU=devicePixelRatio,DPR_VU_T=0;
-addEventListener('resize',function(){if(TEL_NATIF||(ALLEGE&&!POSTE.auto)||Math.abs(devicePixelRatio-DPR_VU)<.01)return;clearTimeout(DPR_VU_T); /* (2026-12-09, passe debug Vercel) l'ordinateur en régime ALLÉGÉ / LÉGER / MINIMUM (POSTE.auto) relit lui aussi sa densité au changement de zoom ; le vrai téléphone et ?tel=1 gardent leur plafond */
+addEventListener('resize',function(){if(TEL_NATIF||(ALLEGE&&!POSTE.auto)||Math.abs(devicePixelRatio-DPR_VU)<DPR_PAS)return;clearTimeout(DPR_VU_T); /* (2026-12-09, passe debug Vercel) l'ordinateur en régime ALLÉGÉ / LÉGER / MINIMUM (POSTE.auto) relit lui aussi sa densité au changement de zoom ; le vrai téléphone et ?tel=1 gardent leur plafond */
   DPR_VU_T=setTimeout(function(){DPR_VU=devicePixelRatio;try{ecranRelit();DPR_CAP=dprPlafond(!!(typeof SAVE!=='undefined'&&SAVE.d&&SAVE.d.q==='fast'));if(typeof VHD!=='undefined'&&VHD.on){VHD.dpr=VHD.max=vhdDpr();VHD.murT=0;}qlReprise();}catch(e){}},150);});
 /* ===== LE RESIZE REGROUPÉ (2026-11-07, finition : « des détails plus pro sans vraie différence ») ===== sur l'ordi, tirer le bord de la fenêtre
    lance des dizaines de `resize` par seconde : chacun réallouait les cibles du bloom (composer.setSize) et EFFAÇAIT les toiles 2D en réécrivant leur
