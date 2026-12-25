@@ -565,7 +565,13 @@ const CY_PALS={classique:null,sedona:{m:[.90,.46,.30,.36,.96],n:[.72,.28,.20,.4,
    bleues, l'eau de la nuit y restait noire, et la roche s'y peignait encore sous la route. CY_PC = un ordinateur, quel que soit son régime ; un téléphone (ou `?tel=1`) garde les siennes, au caractère près.
    La roche des tunnels (CY_ROCHE) reste au régime MAX : ailleurs les tunnels se posent sur plusieurs images, un chemin jamais essayé avec elle. `?sans=cypc` = l'avant. */
 const CY_PC=!ALLEGE||(!TEL_NATIF&&!/[?&](tel|mobile)=1\b/.test(location.search)&&!/[?&]sans=([^&]*,)?cypc(,|&|$)/.test(location.search));
-const CY_GRIS=CY_PC&&!/[?&]sans=([^&]*,)?cygris(,|&|$)/.test(location.search); /* LES PAROIS NE GRISONNENT PLUS : voir CY_GRISK (canyon-relief.js) */
+/* ===== LE TÉLÉPHONE A LES MÊMES CORRECTIONS (25/12/2026, Sacha : « les textures clignotent, il y a des transparences sur le tunnel […] c'est pas sortable », sur son iPhone) =====
+   VU au banc de l'iPhone (outils/banc-routes/canyon-final/iphone.mjs, graine 3, soir) : l'entrée du tunnel se lisait comme un FILM TRANSPARENT posé sur la falaise. Terme par terme : même lumière, même
+   couleur brute des deux côtés ; seule la part de roche saute (1 sur le tunnel, 0 en haut de la falaise). Le remède existait (CY_RAIDE), comme ceux du grésillement (CY_LISSE), des murs gris (CY_GRIS),
+   de l'eau de nuit, des coulées et des bouches de la mine : réservés à l'ordinateur par prudence avant l'envoi à Apple, le téléphone ne les a jamais eus. Aucun ne lit une texture ni n'ajoute un programme.
+   CY_TOUS = tout le monde ; `?sans=cytel` = le téléphone d'avant. */
+const CY_TOUS=CY_PC||!/[?&]sans=([^&]*,)?cytel(,|&|$)/.test(location.search);
+const CY_GRIS=CY_TOUS&&!/[?&]sans=([^&]*,)?cygris(,|&|$)/.test(location.search); /* LES PAROIS NE GRISONNENT PLUS : voir CY_GRISK (canyon-relief.js) */
 const CY_DOUX=(function(){if(/[?&]sans=([^&]*,)?cydoux(,|&|$)/.test(location.search))return 0;const m=/[?&]cydoux=([0-9.]+)/.exec(location.search);return m?Math.max(0,Math.min(1,+m[1]||0)):.5;})();
 function cyStratesTeinte(nm){if(!CY.tStr)return;cyStratesDonnees(CY.tStr.image.data,CY_PALS[nm]||null);CY.tStr.needsUpdate=true;}
 function cyStratesDonnees(d,T){
@@ -785,7 +791,7 @@ function* cyBatitG(seed,av){ // av : (le pré-bâti) le travail de la route d'en
   C.tun=[Math.max(0,L-CY_TUN.l),L+60];C.tunT=null; // LE TUNNEL d'arrivée : ses derniers mètres de route (et un peu au-delà du bout)
   C.S=S;C.ms={ech:Math.round(performance.now()-t0)};
   const bio9=BIOMES[(LVL.cur.bio&&LVL.cur.bio[0])||'canyonSoir']||BIOMES.canyonSoir,cA=bio9.cyA||[6,-110,0,0];
-  const opt={K:K,seed:seed,L:L,RH:ROAD_HALF,TH:THICK,rel:P3.rel,lev:P3.lev,sQ:sQ,sun:[cA[0],cA[1]],deco:D9,bornes:CY_BORNON?[CY.S0*2,CY.lods-1]:null,pal:{cyPlat:PAL.b('cyPlat',64),cyFin:PAL.b('cyFin',12),cyOmbre:PAL.b('cyOmbre',27),cyChem:PAL.b('cyChem',300)}};
+  const opt={K:K,seed:seed,L:L,RH:ROAD_HALF,TH:THICK,rel:P3.rel,lev:P3.lev,sQ:sQ,sun:[cA[0],cA[1]],deco:D9,ech:CY_ECHARDE?1:0,bornes:CY_BORNON?[CY.S0*2,CY.lods-1]:null,pal:{cyPlat:PAL.b('cyPlat',64),cyFin:PAL.b('cyFin',12),cyOmbre:PAL.b('cyOmbre',27),cyChem:PAL.b('cyChem',300)}};
   C.t0=t0;C.seed=seed; /* (2026-11-07) la graine de la piste : les monuments et la mine en tirent leur hasard (plus le numéro de construction) */
   if(av){cyAvPart(seed,C,S,opt);return;} // (LE CANYON D'AVANCE) rien n'est écrit dans CY : le passage reprendra tout (cyAvPrend)
   Object.assign(CY,C);
@@ -793,9 +799,19 @@ function* cyBatitG(seed,av){ // av : (le pré-bâti) le travail de la route d'en
   if(W){const job=CY.job;CY.attente={job:job,pour:job,S:S,opt:opt};try{W.postMessage({job:job,S:S,opt:opt,nz:CY.nz,rnd:CY.rnd});return;}catch(e){console.warn('canyon : travailleur',e);CY.attente=null;}}
   cyMondePose(cyMondeCalc(S,opt));
 }
+/* ===== LES ÉCHARDES DE ROCHE (25/12/2026, Sacha : « il y a des transparences ») =====
+   Entre deux tailles voisines (deux bras de la route, la route et la rivière) il restait des lames de roche d'une ou deux cases : 12 à 24 m d'épaisseur, 30 à 80 m de haut, dressées devant la falaise. Elles
+   portent les mêmes couches que le mur derrière elles, à la même hauteur : l'œil voyait une vitre teintée. Une ouverture (le plus bas des 3 × 3 cases, puis le plus haut) efface ce qui est plus fin que trois
+   cases et ne touche à rien d'autre. La roche ne fait que DESCENDRE : elle ne peut pas aller sur la route. L'eau et le sol (moins de 2 m d'écart) restent. MESURÉ : 2 à 3 % des cases. `?sans=cyecharde` = l'avant. */
+const CY_ECHARDE=CY_TOUS&&!/[?&]sans=([^&]*,)?cyecharde(,|&|$)/.test(location.search);
+function cyEchardes(fc,fm,nx,nz){const n=nx*nz,a=new Float32Array(n),b=new Float32Array(n);let nb=0;for(let o=0;o<n;o++)a[o]=fc[o*2];
+  for(let p=0;p<4;p++){const Q=p&1?b:a,D=p&1?a:b,haut=p>1,pas=p&1?nx:1; /* 0, 1 : le plus bas (en x, en z) · 2, 3 : le plus haut */
+    for(let j=0,o=0;j<nz;j++)for(let i=0;i<nx;i++,o++){let v=Q[o];const u=(p&1?j>0:i>0)?Q[o-pas]:v,w=(p&1?j<nz-1:i<nx-1)?Q[o+pas]:v;if(haut){if(u>v)v=u;if(w>v)v=w;}else{if(u<v)v=u;if(w<v)v=w;}D[o]=v;}}
+  for(let o=0;o<n;o++){const v0=fc[o*2],v=a[o];if(v<v0-2&&!fm[o*4]){if(v0>9e4)fm[o*4+1]=255;fc[o*2]=v;nb++;}}
+  return nb;}
 /* le travailleur : les fonctions du MONDE recopiées par leur source (une seule écriture : elles servent aussi ici, à la collision) */
 function cyTravailleur(){if(CY.w!==undefined)return CY.w;
-  try{const fns=[mulberry32,cyNz,cyBil,cyNiveauEau,cyButteDe,cyButtesH,cyHauteur,cyHauteurVite,cyProfil,cyOmbre,cyMitaines,cyMonuPrevoir,cyReliefs,cyBornesCalc,cyMondeCalc].map(function(f){return f.toString();}).join('\n');
+  try{const fns=[mulberry32,cyNz,cyBil,cyNiveauEau,cyButteDe,cyButtesH,cyHauteur,cyHauteurVite,cyProfil,cyOmbre,cyMitaines,cyMonuPrevoir,cyReliefs,cyBornesCalc,cyEchardes,cyMondeCalc].map(function(f){return f.toString();}).join('\n');
     const code="'use strict';var CY={},CY_O9={},L=0,ROAD_HALF=28,PAL={B:{},b:function(k,d){return PAL.B[k]!=null?PAL.B[k]:d;}};\n"+fns+
       "\nonmessage=function(e){var m=e.data;CY={nz:m.nz,rnd:m.rnd};PAL.B=m.opt.pal;L=m.opt.L;ROAD_HALF=m.opt.RH;var R=cyMondeCalc(m.S,m.opt);R.job=m.job;"+
       "postMessage(R,[R.Z.d.buffer,R.F.c.buffer,R.F.m.buffer,R.O.h.buffer,R.qw.d.buffer,R.bg.i.buffer].concat(R.bo?[R.bo.d.buffer]:[]));};";
@@ -859,6 +875,7 @@ function cyMondeCalc(S,opt){
       if(prof.C<best){best=prof.C;bo=1;bdep=prof.dep;brk=prof.rk;bveg=prof.veg;bfo=prof.fo;}}
     if(!bo)continue;nc++;const o=jz*fnx+jx;fc[o*2]=best;
     fm[o*4]=Math.min(255,Math.round(bdep*10*E9));fm[o*4+1]=Math.round(brk*255);fm[o*4+2]=Math.round(bveg*255);fm[o*4+3]=Math.round(bfo*255*(E9>0?1:0));}
+  if(opt.ech)ms.ech9=cyEchardes(fc,fm,fnx,fnz); /* (CY_ECHARDE) */
   if(opt.deco&&opt.deco.sol&&E9>0){const vide=[],V9=[]; /* (24/12) la rivière s'arrête avant le vide : une rive est toujours plus haute que le lit ; une case SÈCHE plus basse que le lit de 8 m, à deux cases au plus, est donc le bord d'une falaise (une cascade, elle, reste mouillée en bas) — la case se vide, celles d'à côté perdent la moitié */
     for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a||b)V9.push(b*fnx+a);
     for(let jz=2;jz<fnz-2;jz++)for(let jx=2;jx<fnx-2;jx++){const o=jz*fnx+jx;if(!fm[o*4])continue;const c=fc[o*2]-8;for(const d of V9)if(!fm[(o+d)*4]&&fc[(o+d)*2]<c){vide.push(o);break;}}
@@ -880,7 +897,7 @@ function cyMondePose(R){
   const F=R.F,Z=R.Z,O=R.O;
   const dt=(d,w,h,fmt,typ,inf)=>{const t=new THREE.DataTexture(d,w,h,fmt,typ);if(inf)t.internalFormat=inf;t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.needsUpdate=true;return t;};
   for(const k of ['tC','tM','tZ','tS'])if(CY[k])CY[k].dispose();
-  CY.tC=dt(F.c,F.nx,F.nz,THREE.RGFormat,THREE.FloatType,'RG32F'); /* r128 ne connaît pas RG + flottant : sans le format nommé, la texture n'arrive JAMAIS à la puce (les parois disparaissaient) */CY.tM=dt(F.m,F.nx,F.nz,THREE.RGBAFormat,THREE.UnsignedByteType);
+  CY.tC=dt(F.c,F.nx,F.nz,THREE.RGFormat,THREE.FloatType,'RG32F'); /* r128 ne connaît pas RG + flottant : sans le format nommé, la texture n'arrive JAMAIS à la puce (les parois disparaissaient) */CY.tM=dt(F.m,F.nx,F.nz,THREE.RGBAFormat,THREE.UnsignedByteType);if(CY_RIVE)CY.tM.magFilter=CY.tM.minFilter=THREE.LinearFilter; /* (25/12/2026, CY_RIVE) le fragment la lit entre les cases ; les sommets, eux, lisent au centre des cases : rien ne change pour eux */
   CY.tZ=dt(Z.d,Z.nx,Z.nz,THREE.RGBAFormat,THREE.FloatType);CY.tS=dt(O.h,O.nx,O.nz,THREE.RedFormat,THREE.FloatType,'R32F');
   const U=CY.mat.uniforms;U.uTC.value=CY.tC;U.uTM.value=CY.tM;U.uTZ.value=CY.tZ;U.uTS.value=CY.tS;
   U.uFD.value.set(F.x0-F.ts*.5,F.z0-F.ts*.5,1/(F.nx*F.ts),1/(F.nz*F.ts));U.uFN.value.set(F.nx,F.nz);

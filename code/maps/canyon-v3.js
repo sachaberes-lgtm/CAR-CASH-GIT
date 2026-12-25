@@ -78,6 +78,12 @@ function cyDixNote(d){if(!CY_V3.on)return 0;return (d.tourne>CY_V3.tourne?(d.tou
    cases de large, planté devant les falaises. Elle monte maintenant en pointe : la cime sur un point de la grille (elle garde sa hauteur entière), puis des épaules qui descendent en pente jusqu'à deux
    rayons, sous le gabarit de la route comme avant. Mêmes places, mêmes hauteurs, mêmes sommets : rien de plus à dessiner. `?sans=cypic` = les poteaux. */
 const CY_PIC=!/[?&]sans=([^&]*,)?cypic(,|&|$)/.test(location.search);
+/* ===== LES PITONS (25/12/2026, Sacha : « la route, elle traverse les parois », « c'est pas sortable ») =====
+   VU en roulant (graine 3 matin, s 7661 ; graine 9 soir, s 8987) : l'aiguille en pointe reste une épine — un triangle rouge, nu, qui coupe l'image de la route derrière lui. Deux points de grille de large ne
+   font pas un rocher. REMÈDE : l'aiguille des slaloms devient un PITON de 26 à 33 m de rayon (quatre à cinq points : un vrai fût, le sommet plat, l'éboulis au pied, le profil de l'éperon). Son bord reste à la
+   même distance de la route (la place se compte depuis le bord : `aiguille`), à la même hauteur ; s'il n'y a pas la place, rien. Les tirages du hasard ne bougent pas : tout le reste du canyon est le même.
+   `?sans=cypiton` = l'avant. */
+const CY_PITON=!/[?&]sans=([^&]*,)?cypiton(,|&|$)/.test(location.search);
 /* ---- LE RELIEF POSÉ (dans le travailleur, après les Mitaines) ----
    Chaque rocher de `opt.rel` se lève dans la taille fine (canal G : le relief vaut le plus haut des deux). `k` : 'pil' (rond : aiguille, rocher, butte) ou 'aile' (l'aileron : un mur
    long et épais aux bouts arrondis). LA ROUTE PASSE : à moins de RH + 18 m (en plan) d'un tronçon de route, la roche reste à TH + 6 m sous le bitume (+ RH × sin(dévers) quand la dalle
@@ -117,9 +123,9 @@ function cyV3Plan(S,ZA,sQ,K,seed){
   const ext=(x,z,R9)=>{let d=1e18;for(let j=0;j<NS;j+=2){const dx=S.x[j]-x,dz=S.z[j]-z,e=dx*dx+dz*dz;if(e<d)d=e;}const e9=Math.sqrt(d)+R9;if(e9>out.ext)out.ext=e9;};
   const pose=(f,nom,s9)=>{f.s=Math.round(s9);f.nom=nom;out.rel.push(f);compte(nom);ext(f.x,f.z,f.R9);};
   /* une aiguille (ou un rocher) à l'intérieur d'un virage : n = la direction du centre du virage ; elle recule de 22 m en 22 m (trois fois) tant qu'une route est trop près */
-  const aiguille=(i,nx,nz,rN,ht,nom)=>{const top=S.y[i]+ht,yb=fond(i)-40;
+  const aiguille=(i,nx,nz,rN,ht,nom)=>{const pt=CY_PITON&&nom==='aiguille';if(pt)rN=26*K4+(rN-14*K4)*.7;const top=S.y[i]+ht,yb=fond(i)-40;
     for(let e=0;e<3;e++){const d=CL+rN*1.35+6+e*22+(e?0:r()*10),x=S.x[i]+nx*d,z=S.z[i]+nz*d;
-      if(libre(x,z,CL+rN*1.45,top)){const pic=CY_PIC&&nom==='aiguille'?1:0;pose({k:'pil',pic:pic,x:x,z:z,r:rN,yb:yb,yt:top,dm:pic?2:1.7,R9:rN*(pic?2.2:1.75)+4+pic*12,n:r()*6.28,rkT:nom==='rocher'?.2:.35},nom,i*DS);return true;}}
+      if(libre(x,z,CL+rN*1.45,top)){const pic=CY_PIC&&!pt&&nom==='aiguille'?1:0;pose({k:'pil',pic:pic,x:x,z:z,r:rN,yb:yb,yt:top,dm:pic?2:1.7,R9:rN*(pic?2.2:1.75)+4+pic*12,n:r()*6.28,rkT:nom==='rocher'?.2:.35},nom,i*DS);return true;}}
     return false;};
   const dirIn=(ia,ib)=>{let nx=S.tx[ib]-S.tx[ia],nz=S.tz[ib]-S.tz[ia];const nl=Math.hypot(nx,nz);if(nl<.05)return null;return [nx/nl,nz/nl];};
   // 1) LES ZONES DES PIÈCES : pas de rocher de corde dedans (elles ont leurs ouvrages, ou leurs parois sont déjà collées)
@@ -155,7 +161,7 @@ function cyV3Plan(S,ZA,sQ,K,seed){
     for(let s9=s0;s9<=s1+.1;s9+=8){const i=ix(s9);out.lev.push([S.x[i],S.z[i],CL+18,yt]);}}
   // 4 bis) LE BOUCHON DE LA PHRASE DU MUR : la roche qui FERME la gorge au-dessus du tunnel (le tube de la phrase y est percé, la gorge le serre de ses parois) — de la bouche à la sortie
   for(const z of ZA){if(z.t!=='tube')continue;const s0=z.a,s1=z.b;if(s1-s0<80){compte('tunnelKO');continue;}let ym=-1e9;for(let i=ix(s0);i<=ix(s1);i++)if(S.y[i]>ym)ym=S.y[i];
-    const yt=ym+(160+r()*90)*K4;out.toits.push({t:'bouchon',s0:s0,s1:s1,hc:CY_V3.tubeR+2,hk:10,W:CY_V3.tubeR+24,yt:yt,ombre:.2});compte('tunnel');
+    const yt=ym+(160+r()*90)*K4;out.toits.push({t:'bouchon',tube:1,s0:s0,s1:s1,hc:CY_V3.tubeR+2,hk:10,W:CY_V3.tubeR+24,yt:yt,ombre:.2});compte('tunnel');
     for(let s9=s0;s9<=s1+.1;s9+=10){const i=ix(s9);out.lev.push([S.x[i],S.z[i],CY_V3.tubeR+30,yt]);}}
   // 5) LA GALERIE : le toit (accroché à la falaise, côté -sg) et ses piliers (côté du vide)
   for(const z of ZA){if(z.t!=='galerie')continue;const cs=-(z.sg||1),s0=z.a+18,s1=z.b-18;if(s1-s0<120){compte('galerieKO');continue;}
@@ -193,6 +199,48 @@ function cyV3Fr(s9,o){const S=CY.S,n=S.n,f=Math.max(0,Math.min(n-1.001,s9/S.ds))
    le bouchon des portes avait toutes ses faces à l'envers, et la galerie une fois sur deux (selon le côté de la falaise). Leur plafond, normale vers le HAUT, prenait la lumière du ciel et
    le MAQUIS des replats. Chaque face regarde maintenant dehors, depuis le milieu de son bloc. Même géométrie, mêmes triangles. `?sans=cyenvers` = avant. */
 const CY_ENVERS=!/[?&]sans=([^&]*,)?cyenvers(,|&|$)/.test(location.search);
+/* ===== LA FALAISE ENTIÈRE (25/12/2026, Sacha : « il y a une mauvaise connexion entre le tunnel et le reste des parois ») =====
+   VU (graines 3 et 9, de 700 à 300 m avant le tunnel) et MESURÉ : la gorge se ferme en travers 10 à 30 m DEVANT la bouche, et la fente où passe le tube monte jusqu'au plateau, 1 000 m plus haut. Le bouchon
+   n'en fermait que les 160 à 250 premiers mètres, et en retrait : un panneau aux bords droits, une marche pâle sur son côté, et au-dessus l'autre bout de la gorge, coupé net par la fente.
+   CORRIGÉ : la bouche avance jusqu'au nu de la falaise (le tube s'allonge d'autant ; sa collision et sa lumière suivent), et un RIDEAU DE ROCHE ferme la fente jusqu'au plateau. Il prolonge la falaise, mesurée
+   des deux côtés à une dizaine de hauteurs, la déborde de 3 m, puis y rentre DROIT (70 m de fond en 14 m de large : CY_RIDD, CY_RIDO). VU au premier essai, où il s'y enfonçait en pente douce (15°) : de 500 à
+   300 m, le téléphone ne sait plus lequel des deux est devant (2 à 4 m de grain dans la profondeur) et le raccord se dentelait en peigne, qui bougeait en avançant. À angle droit, la rencontre est un trait net,
+   et les colonnes qui plongent gardent la lumière de la face : il ne se voit pas. La même matière que le bouchon qu'il remplace (~1 500 triangles par bouche contre ~6 000), et le plein soleil des parois
+   (une normale de longueur 2 : voir CY_MVS). `?sans=cyfalaise` = l'avant. */
+const CY_FALAISE=!/[?&]sans=([^&]*,)?cyfalaise(,|&|$)/.test(location.search),CY_FALD=[4,12,22,34,48,64,84],CY_RIDD=[4,12,22,28,31,36,42],CY_RIDO=[3,3,3,3,-12,-40,-70];
+function cyFalaise(iv,e){if(iv.fal&&iv.fal[e])return iv.fal[e];iv.fal=iv.fal||[];const o=cyV3Fr(iv[e],{}),sg=e?1:-1,rx=o.tz,rz=-o.tx,H=(u,f)=>cyHauteur(o.x+o.tx*sg*f+rx*u,o.z+o.tz*sg*f+rz*u)-o.y; /* u : en travers de la route ; f : vers le dehors, depuis la bouche */
+  let yr=1e9;for(const c of [-1,1]){let m=-1e9;for(let u=110;u<=290;u+=20)m=Math.max(m,H(c*u,-10));yr=Math.min(yr,m);} /* le plateau : le plus bas des deux bords */
+  const R9={o:o,sg:sg,rx:rx,rz:rz,yr:yr,F:0,K:null};iv.fal[e]=R9;if(!(yr>140))return R9;
+  const Y=[0,60,120,190,280];for(const q of [.42,.55,.68,.8,.9,.97])if(yr*q>Y[Y.length-1]+40)Y.push(yr*q);while(Y[Y.length-1]>yr-20)Y.pop();
+  const K=Y.map(y=>{const r={y:y,w:[0,0],f:[null,null],F:0};let tous=[];
+    for(const q of [0,1]){const c=q?1:-1;let u=44;while(u<240&&H(c*u,-8)<y)u+=4;r.w[q]=u; /* la paroi de la fente, derrière l'angle */
+      const f=CY_FALD.map(d=>{const v=c*(u+d);if(H(v,60)>=y)return NaN;let a=57;while(a>-8&&H(v,a)<y)a-=3;return a;}),b=f.filter(v=>v===v);
+      if(b.length>=5){for(let i=0;i<7;i++)if(!(f[i]===f[i]))f[i]=b[b.length-1];r.f[q]=f.map((v,i)=>(f[Math.max(0,i-1)]+v+f[Math.min(6,i+1)])/3);tous=tous.concat(f.slice(0,5));}} /* une falaise en travers ; sinon la paroi file vers celui qui arrive : un angle rentrant */
+    tous.sort((a,b)=>a-b);r.F=tous.length?Math.max(0,Math.min(45,tous[Math.floor(tous.length*.8)]+3)):0;return r;});
+  for(let k=1;k<K.length;k++)K[k].F=Math.min(K[k].F,K[k-1].F+4); /* elle penche en arrière, comme les parois : jamais de surplomb franc */
+  R9.K=K;R9.F=Math.round(Math.max(K[0].F,K[1].F,K[2].F));return R9;}
+/* l'intervalle du tube, avancé au nu de la falaise à ses deux bouts */
+function cyAvance(iv){if(!CY_FALAISE||!CY_V3.on||!CY_VOUROC||!CY_TEX||!CY.Z||!(iv[1]-iv[0]>60))return iv;try{const a=cyFalaise(iv,0),b=cyFalaise(iv,1);return [Math.max(4,iv[0]-a.F),Math.min(L-4,iv[1]+b.F)];}catch(e){console.warn('canyon : falaise',e);return iv;}}
+/* le rideau d'une bouche, ajouté à P (positions) et I (triangles). Colonnes : 8 de chaque côté (de l'angle jusque dans la roche), 7 entre les deux */
+function cyRideau(A9,P,I){const K=A9.K,o=A9.o,sg=A9.sg,y0=66,n=Math.max(3,Math.ceil((A9.yr-y0)/27)),NC=23,b0=P.length/3;
+  const cote=(r,q)=>{const c=q?1:-1,w=r.w[q],f=r.f[q],T=[];if(f){T.push([c*(w-6),r.F]);for(let i=0;i<7;i++){const d=CY_RIDD[i];let k9=0;while(k9<5&&CY_FALD[k9+1]<d)k9++;const t9=(d-CY_FALD[k9])/(CY_FALD[k9+1]-CY_FALD[k9]);T.push([c*(w+d),f[k9]+(f[k9+1]-f[k9])*t9+CY_RIDO[i]]);}T[1][1]=(T[0][1]+T[2][1])*.5;}
+    else{const H=(u,f9)=>cyHauteur(o.x+o.tx*sg*f9+A9.rx*u,o.z+o.tz*sg*f9+A9.rz*u)-o.y;let u=12;while(u<w&&H(c*u,r.F)<r.y)u+=4;T.push([c*(u-6),r.F]);for(let i=1;i<8;i++)T.push([c*(u+5*i),r.F-i]);} /* la paroi qui file : le rideau y entre droit */
+    return T;};
+  const G=K.map(r=>[cote(r,0),cote(r,1)]);
+  const pose=(u,y,f)=>P.push(o.x+o.tx*sg*f+A9.rx*u,o.y+y,o.z+o.tz*sg*f+A9.rz*u);
+  for(let j=0;j<=n+1;j++){const y=y0+(A9.yr-y0)*Math.min(j,n)/n;let k=0;while(k<K.length-2&&K[k+1].y<y)k++;const v=Math.max(0,(y-K[k].y)/(K[k+1].y-K[k].y)),L9=[];
+    for(const q of [0,1])L9.push(G[k][q].map((a,i)=>{const b=G[k+1][q][i];return [a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v];}));
+    const g=L9[0],d=L9[1],C=g.slice().reverse();for(let i=1;i<=7;i++){const t=i/8,u=g[0][0]+(d[0][0]-g[0][0])*t,h9=cyNz((o.x+u)/310+sg*.3,(o.z+y)/260,2)-.5;C.push([u,g[0][1]+(d[0][1]-g[0][1])*t+7*h9*Math.sin(Math.PI*t)]);}for(const a of d)C.push(a);
+    for(const a of C){const cr=j>=n?10*(cyNz((o.x+a[0])/190,(o.z+a[0])/190,3)-.5)-4:0;pose(a[0],y+cr,a[1]-(j>n?46:0));}} /* la crête ondule comme le bord du plateau, et part en arrière */
+  for(let j=0;j<=n;j++)for(let i=0;i<NC-1;i++){const a=b0+j*NC+i,b=a+1,c=a+NC,d=c+1;if(sg<0)I.push(a,c,b,b,c,d);else I.push(a,b,c,b,d,c);}
+  return [b0,n+2,NC];}
+function cyRideauGeo(T){if(!CY_FALAISE||!T.tube||!CY.vou)return null;const L9=Array.isArray(CY.vou[0])?CY.vou:[CY.vou],iv=L9.find(v=>Math.abs(v[0]-T.s0)<1&&Math.abs(v[1]-T.s1)<1);if(!iv)return null;
+  const a=cyFalaise(iv,0),b=cyFalaise(iv,1);if(!a.K||!b.K)return null;T.yc=Math.min(a.yr+a.o.y,b.yr+b.o.y);T.av=[a.F,b.F];const P=[],I=[],R9=[cyRideau(a,P,I),cyRideau(b,P,I)];
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+  {const N=g.attributes.normal.array;for(const r of R9)for(let j=0;j<r[1];j++){const b9=(r[0]+j*r[2])*3;for(let i=0;i<4;i++)for(let k=0;k<3;k++){N[b9+i*3+k]=N[b9+12+k];N[b9+(22-i)*3+k]=N[b9+54+k];}}} /* les colonnes qui plongent gardent la lumière de la face : pas de trait au raccord */
+  cyParoi(g);g.computeBoundingSphere();return g;}
+/* une normale de longueur 2 = une PAROI : elle prend le soleil comme le relief (voir CY_MVS) */
+function cyParoi(g){const N=g.attributes.normal;if(CY_FALAISE&&N)for(let i=0;i<N.array.length;i++)N.array[i]*=2;return g;}
 /* le BOUCHON d'une porte : la fente de l'aileron fermée au-dessus du tunnel — un plafond voûté (hc au bord, hc + hk au milieu), deux flancs pris dans la roche (±W), un dessus au sommet de l'aileron */
 function cyBouchonGeo(T){const n=Math.max(2,Math.ceil((T.s1-T.s0)/6)),NA=12,R=NA+3,P=[],I=[],o={},ce=[];
   for(let k=0;k<=n;k++){cyV3Fr(T.s0+(T.s1-T.s0)*k/n,o);const rx=o.tz,rz=-o.tx,pt=(lat,y)=>{P.push(o.x+rx*lat,y,o.z+rz*lat);};
@@ -224,7 +272,7 @@ function cyPontGeo(T){const P=T.P,NR=16,pos=[],idx=[],rg=mulberry32(0xB0A7E5);
   for(let k=0;k<P.length-1;k++)for(let j=0;j<NR;j++){const a=k*NR+j,b=k*NR+(j+1)%NR,c=a+NR,d=b+NR;idx.push(a,b,c,b,d,c);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g;}
 function cyToits(){CY.toitsN=0;const L9=CY.toits;if(!L9||!L9.length||!CY.grp||!CY.S)return;const M9=cyMonuMats();
-  for(const T of L9){let g=null;try{g=T.t==='bouchon'?cyBouchonGeo(T):T.t==='galerie'?cyGalerieGeo(T):T.t==='pont'?cyPontGeo(T):null;}catch(e){console.warn('canyon : ouvrage',T.t,e);}
+  for(const T of L9){let g=null;try{g=T.t==='bouchon'?cyRideauGeo(T)||cyBouchonGeo(T):T.t==='galerie'?cyGalerieGeo(T):T.t==='pont'?cyPontGeo(T):null;}catch(e){console.warn('canyon : ouvrage',T.t,e);}
     if(!g)continue;const m=new THREE.Mesh(T.t==='pont'?g:cyPlein(g),T.t==='pont'?M9.a:M9.b);m.name='ouvrage '+T.t;m.userData.jeter=1;if(T.t!=='pont')m.userData.abri=[T.s0,T.s1];m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);CY.toitsN++;}}
 /* EN VOL : la roche des ouvrages tue (canyonHeurt, cinq points de la caisse) — un rejet par boîte, puis le repère de la route au plus près */
 const CY_V3O={};
@@ -236,7 +284,7 @@ function cyToitHeurt(p){const L9=CY.toits;if(!L9||!L9.length||!CY.S)return false
     const i0=Math.max(0,Math.floor((T.s0-14)/S.ds)),i1=Math.min(S.n-1,Math.ceil((T.s1+14)/S.ds));let bi=-1,bd=1e18;
     for(let i=i0;i<=i1;i++){const dx=p.x-S.x[i],dz=p.z-S.z[i],d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i;}}
     if(bi<0)continue;const o=cyV3Fr(bi*S.ds,CY_V3O),s9=bi*S.ds+(p.x-o.x)*o.tx+(p.z-o.z)*o.tz;cyV3Fr(s9,o);const lat=(p.x-o.x)*o.tz-(p.z-o.z)*o.tx,up=p.y-o.y;
-    if(T.t==='bouchon'){if(s9<T.s0-1||s9>T.s1+1||Math.abs(lat)>T.W)continue;const e=lat/T.W;if(up>T.hc+T.hk*(1-e*e)-1.6&&p.y<T.yt+2)return true;continue;}
+    if(T.t==='bouchon'){if(s9<T.s0-1||s9>T.s1+1||Math.abs(lat)>T.W)continue;const e=lat/T.W;if(up>T.hc+T.hk*(1-e*e)-1.6&&p.y<(T.yc||T.yt)+2)return true;continue;}
     if(T.t==='galerie'){if(s9<T.s0-1||s9>T.s1+1)continue;const lc=lat*T.cs; /* + : vers la falaise */
       if(up>T.hb-1.4&&up<T.hb+T.ht+10&&lc>-(RH+14)&&lc<RH+40)return true;                                    // le toit
       if(lc<-(RH-5)&&lc>-(RH+14)&&up>-TH-10&&up<-TH+.5)return true;                                           // le seuil (sous le bord de la dalle)
@@ -244,7 +292,12 @@ function cyToitHeurt(p){const L9=CY.toits;if(!L9||!L9.length||!CY.S)return false
       continue;}}
   return false;}
 /* la lumière sous les ouvrages : 1 dehors, `ombre` dedans (fondu sur 24 m aux deux bouches) */
-function cyToitOmbre(s9){const L9=CY.toits;if(!L9||!L9.length)return 1;let k=1;for(const T of L9){if(T.ombre==null||s9<T.s0||s9>T.s1)continue;const d=Math.min(s9-T.s0,T.s1-s9),f=Math.min(1,d/24);k=Math.min(k,1-(1-T.ombre)*f);}return k;}
+/* ===== LA PLUIE NE TOMBE PLUS DANS LE TUNNEL (25/12/2026) ===== VU (graine 12, pluie, s 9113 à 9932) : les gouttes tombaient à travers le toit du tunnel, sur toute sa longueur. La pluie sait s'éteindre sous les
+   toits de la ville (villeAbri, continuite.js) ; elle demande maintenant aussi au canyon : 1 quand l'œil (16 m derrière la caisse) est dans le tube, sous la galerie ou dans le tunnel d'arrivée. `?sans=cysec` = l'avant. */
+const CY_SEC=!/[?&]sans=([^&]*,)?cysec(,|&|$)/.test(location.search);
+function cySec(){if(!CY_SEC||!CY.on)return 0;const q=s-16;if(CY.vouT)for(const V of CY.vouT)if(q>V.s0+6&&q<V.s1-6)return 1;
+  if(CY.toits)for(const T of CY.toits)if(T.t==='galerie'&&q>T.s0+6&&q<T.s1-6)return 1;return CY.tunT&&q>CY.tunT.s0+6?1:0;}
+function cyToitOmbre(s9){const L9=CY.toits;if(!L9||!L9.length)return 1;let k=1;for(const T of L9){const a9=T.s0-(T.av?T.av[0]:0),b9=T.s1+(T.av?T.av[1]:0);if(T.ombre==null||s9<a9||s9>b9)continue;const d=Math.min(s9-a9,b9-s9),f=Math.min(1,d/24);k=Math.min(k,1-(1-T.ombre)*f);}return k;}
 /* ===== LA PHRASE DU MUR (2026-11-13, Sacha, après avoir joué : « aucune torsade, ça n'exploite pas du tout les murs, à l'endroit, à l'envers » ; la supervision : « le canyon se ride
    par ses murs ») — sur CHAQUE route : un plat au fond de la gorge serrée → la dalle MONTE sur la paroi (85° : le plan de roche des murs se pose derrière elle, le vide dessous) →
    elle entre dans le TUNNEL percé sous le bouchon de roche qui ferme la gorge et y passe TÊTE EN BAS → elle ressort sur l'AUTRE paroi (`traversee`) ou sur la MÊME (`arche` :

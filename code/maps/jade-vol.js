@@ -97,7 +97,11 @@ function jadeTri(cam){
    clignotaient. Rien ne s'approche à moins d'un mètre de l'objectif en course (la caisse est à plus de 4 m, la mort garde 1,3 m) : le plan proche passe à 1 m sur Jade, l'écart tombe à
    1,4 m à 300 m et 10 m à 800 m, pour rien (aucun appel, aucun pixel). 0,1 m partout ailleurs (garage, menus, autres maps). `?jadenear=n` : l'essayer · `?sans=jadenear` = l'avant. */
 const JADE_NEAR=(function(){const m=/[?&]jadenear=([\d.]+)/.exec(location.search);return m?Math.max(.1,Math.min(4,+m[1])):/[?&]sans=([^&]*,)?jadenear(,|&|$)/.test(location.search)?.1:1;})();
-function jadeNear(cam){if(cam!==camera)return;const n=JADE.root&&JADE.root.parent&&JADE.root.visible&&started&&!garageOn&&LVL.cur&&LVL.cur.id==='jade'?JADE_NEAR:.1;if(cam.near!==n){cam.near=n;cam.updateProjectionMatrix();}}
+/* ===== LE PLAN PROCHE DU CANYON (25/12/2026, Sacha : « dans le tunnel, des fois, la route, elle traverse les parois ») ===== même mal que Jade, vu au banc de l'iPhone (graine 3, s 9922 et 10027) : au fond du
+   tunnel la roche mordait la route en dents de scie et un rail fantôme courait au milieu de la chaussée ; la roche du sol passe à 35 cm sous la route, et à 0,1 m du plan proche deux surfaces écartées de
+   35 cm se confondent dès 48 m. À 1 m : 150 m, et dix fois plus fin partout. À 2 m la route était coupée sous la caméra (bas de l'écran) : 1 m n'y touche pas. `?cynear=n` : l'essayer · `?sans=cynear` = l'avant. */
+const CY_NEAR=(function(){const m=/[?&]cynear=([\d.]+)/.exec(location.search);return m?Math.max(.1,Math.min(4,+m[1])):/[?&]sans=([^&]*,)?cynear(,|&|$)/.test(location.search)?.1:1;})();
+function jadeNear(cam){if(cam!==camera)return;const id9=started&&!garageOn&&LVL.cur?LVL.cur.id:'',n=id9==='jade'&&JADE.root&&JADE.root.parent&&JADE.root.visible?JADE_NEAR:id9==='canyon'&&CY.on?CY_NEAR:.1;if(cam.near!==n){cam.near=n;cam.updateProjectionMatrix();}}
 {const ob9=scene.onBeforeRender;scene.onBeforeRender=function(r9,s9,cam,rt){ob9.call(this,r9,s9,cam,rt);try{jadeNear(cam);jadeTri(cam);if(JADE.root&&NUVOX.L)nuvoxTri(cam);}catch(e){window.__jadeErr=e;}};} // CHAÎNÉ (jamais réassigné)
 /* ---- LA LUMIÈRE FANTÔME (v5) ----
    · LES RAYONS : de longs pans de lumière pâle qui tombent en biais à travers la brume entre les montagnes (additifs, tournés vers la

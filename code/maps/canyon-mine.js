@@ -14,8 +14,8 @@ function cyMineMats(){if(CY_MINE.m)return CY_MINE.m;
   CY_MINE.m=m;CY_MINE.f=f;return m;}
 /* ===== LES BOUCHES DE LA MINE (25/12/2026, Sacha : « magnifique, sans bug ni clignotement ») ===== deux défauts vus à la graine 25. La poutre du portique et ses poteaux avaient leur face avant dans le MÊME plan :
    deux bois de couleur différente s'y battaient (7 m² à chaque coin) ; la poutre avance de 15 cm. Et la façade était faite de quatre grands pans, éclairés à leurs seuls coins : leurs bords ne tombaient pas sur
-   la même couleur, un rectangle plus clair se lisait au-dessus de la bouche ; elle devient une grille de 20 m aux sommets partagés. L'ordinateur seulement ; `?sans=cybouches` = l'avant. */
-const CY_BOUM=CY_PC&&!/[?&]sans=([^&]*,)?cybouches(,|&|$)/.test(location.search);
+   la même couleur, un rectangle plus clair se lisait au-dessus de la bouche ; elle devient une grille de 20 m aux sommets partagés. L'ordinateur d'abord ; le téléphone aussi depuis le 25/12/2026 (CY_TOUS). `?sans=cybouches` = l'avant. */
+const CY_BOUM=CY_TOUS&&!/[?&]sans=([^&]*,)?cybouches(,|&|$)/.test(location.search);
 function cyMine(iv){const S=CY.S;if(!S)return null;const i0=Math.max(1,Math.round(iv[0]/S.ds)),i1=Math.min(S.n-2,Math.round(iv[1]/S.ds));if(i1-i0<8)return null;
   if(CY.poseTard){CY.poseTard.push(function(){cyMine(iv);});return {i0:i0,i1:i1,L0:ROAD_HALF+CY_MINE.g};} /* (2026-12-09, passe debug Vercel) en course allégée, le maillage part dans les pièces étalées de cyMonuments ; les bornes de la collision (cyMineHeurt) sont rendues tout de suite, les mêmes */
   const M=CY_MINE,L0=ROAD_HALF+M.g,MH=M.MH,FL=-THICK-.6,rg=mulberry32((0x3157E^(CY.seed>>>0))>>>0) /* (2026-11-07) la graine de la piste, plus le numéro de construction */,P=[],C=[],I=[],FP=[],FI=[];
