@@ -28250,32 +28250,29 @@ function* buildTrackG(seed){ // (2026-11-07, OPTI ULTIME) rend la main entre la 
       voile cache (~130 ms), la chauffe avançait d'UN pas par image, et la piste du départ ne commençait pas avant la fin de la chauffe (prebDepTick) : elle se bâtissait ensuite d'un bloc
       (2,5 s). Désormais, une fois le voile opaque, l'image ne dessine plus : elle prépare la course, DENSE_MS ms par image, et la piste se bâtit pendant que la puce lie.
       `?sans=departplein` : comme avant (pas « departdense » : le motif large /sans=[^&]*dense/ couperait tout le chargement dense).
-   2. LA POMPE (`pompePas`). Sous le serpent, chaque tranche attendait l'image suivante ; quand la carte graphique est prise ailleurs, l'image se fait attendre. Les tranches s'enchaînent
-      maintenant par messages, l'une après l'autre ; les vraies images du menu, elles, restent dessinées à leur heure par la boucle. Le serpent ne bouge pas de la page (animation CSS que le
-      compositeur fait glisser seul). `?sans=pompe` : une tranche par image, comme avant.
-   3. LE FILM NE TIENT PLUS POUR RIEN (`tenuFilm`, appelée par ouvreQuandPret, intro-161.js). Après l'appui, « PRESENTS » attendait 25 images de suite sous 100 ms, 26 s au plus. Sur
+   2. LE FILM NE TIENT PLUS POUR RIEN (`tenuFilm`, appelée par ouvreQuandPret, intro-161.js). Après l'appui, « PRESENTS » attendait 25 images de suite sous 100 ms, 26 s au plus. Sur
       l'ordinateur le jeu ne calcule rien sous le film : cette attente ne servait à rien sur un PC lent. Elle finit maintenant ce qui reste de la chauffe et de la piste du départ, en tranches ; le menu
       s'ouvre dès qu'il ne reste rien, après TENU_CALMES images calmes, ou au bout de TENU_MAX ms. Un PC qui tient ses images : l'horaire d'avant. `?sans=tenufilm` : comme avant.
-   4. LE SON RÉVEILLÉ D'AVANCE (`sonVeille`). Le 1er AudioContext attend que le navigateur ait démarré son service audio : le fil bloqué (2,1 s ici) en plein film. La liste des
+   3. LE SON RÉVEILLÉ D'AVANCE (`sonVeille`). Le 1er AudioContext attend que le navigateur ait démarré son service audio : le fil bloqué (2,1 s ici) en plein film. La liste des
       périphériques, demandée sous le serpent, le démarre à côté ; elle ne demande aucune permission et rien n'en est gardé. `?sans=sonreveil` : comme avant.
-   5. LES PLANÈTES PEINTES AU PROCESSEUR (`toilesCharge`). La Terre et la Lune se peignent en 2D puis se RELISENT (getImageData). Chrome tenait ces toiles sur la carte graphique : la relecture attendait
+   4. LES PLANÈTES PEINTES AU PROCESSEUR (`toilesCharge`). La Terre et la Lune se peignent en 2D puis se RELISENT (getImageData). Chrome tenait ces toiles sur la carte graphique : la relecture attendait
       qu'elle ait compilé de quoi les peindre — 3,3 s d'un seul bloc à la 1re visite pour la Terre, 0,8 s pour la Lune au menu. Mars et Saturne, peintes juste après, tenaient la carte 1,5 et 1,3 s
       pendant que le jeu attendait ses programmes. Pendant leur pinceau, une toile neuve naît côté processeur (willReadFrequently) : mêmes dessins, plus d'aller-retour. Une enveloppe, sans retouche dans maps/ ni dans le ciel. `?sans=toilescpu` : comme avant.
-   6. LE MOTEUR DE L'ÉCRAN DE FIN AU CALME (`vifCalme`). Sa petite toile WebGL à elle recevait ses pièces dès la 1re image du menu ; chaque envoi attendait la carte graphique, alors au plus chargé :
+   5. LE MOTEUR DE L'ÉCRAN DE FIN AU CALME (`vifCalme`). Sa petite toile WebGL à elle recevait ses pièces dès la 1re image du menu ; chaque envoi attendait la carte graphique, alors au plus chargé :
       quatre gels de 310 à 460 ms. Sa file commence maintenant quand le menu respire (VIF_REPOS après l'ouverture, huit images de moins de 40 ms, ses programmes liés), au plus tard VIF_MAX ms après, et
       ses extensions se demandent sous le serpent. À l'écran de fin : tout de suite, comme avant. `?sans=vifcalme` : comme avant.
-   7. LES REFLETS DU MENU FIGÉS SOUS LE VOILE (`voileFige`). Le menu vit déjà sous le serpent et sous le film ; ses boucles sans fin (reflet de JOUER, du titre, des icônes) faisaient repeindre la page à
+   6. LES REFLETS DU MENU FIGÉS SOUS LE VOILE (`voileFige`). Le menu vit déjà sous le serpent et sous le film ; ses boucles sans fin (reflet de JOUER, du titre, des icônes) faisaient repeindre la page à
       chaque image, cachée : la carte graphique y passait ~20 ms par image pendant que le jeu attendait ses programmes. Elles s'arrêtent sous le voile par la classe de la veille (.ccVeilleP : la pause
       seulement, rien ne rejoue) et repartent d'où elles étaient à l'ouverture. `?sans=voilefige` : comme avant.
-   8. LA CARTE EN RETARD (`carteCharge`). Demander à la carte si un programme est fini attend toute sa file : sur une carte prise ailleurs, le fil restait bloqué 3 à 6 s d'un coup. Une barrière
+   7. LA CARTE EN RETARD (`carteCharge`). Demander à la carte si un programme est fini attend toute sa file : sur une carte prise ailleurs, le fil restait bloqué 3 à 6 s d'un coup. Une barrière
       (fenceSync) suit chaque envoi ; tant que la carte ne l'a pas atteinte, rien ne lui est demandé ni envoyé, et le fil avance du calcul pur (gabarits, piste du départ), CARTE_MAX ms au plus par barrière.
       `?sans=cartelibre` : comme avant.
    AILLEURS : le ciel complet qui ne retient plus le chargement (`?sans=cielapres`, rendu/ciel2.js) ; les petites toiles 2D peintes au processeur jusqu'au menu (`?sans=toiles2d`, page/debut-corps.html) ;
    un programme déjà lié n'est plus redemandé (`?sans=dejalie`, interface/vignette-moteur.js).
    `dbgChargeOrdi()` : ce que chacun a fait. */
 const CHO=(function(){const sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(location.search);};
-  return {depart:CHARGE_ORDI&&!sans('departplein'),pompe:CHARGE_ORDI&&!sans('pompe'),tenu:CHARGE_ORDI&&!sans('tenufilm'),son:CHARGE_ORDI&&!sans('sonreveil'),toiles:CHARGE_ORDI&&!sans('toilescpu'),vif:CHARGE_ORDI&&!sans('vifcalme'),fige:CHARGE_ORDI&&!sans('voilefige'),carte:CHARGE_ORDI&&!sans('cartelibre'),
-    dense:false,D:{n:0,img:0,ms:0,t0:0,duree:0,sortie:''},P:{on:false,n:0,ms:0,t0:0,tFin:0,sortie:''},T:{ms:0,img:0,travail:0,der:0,sortie:''},K:{s:null,t:0,libre:0,n:0,ms:0,pire:0,calcul:0,refus:0},S:{t0:0,ms:-1},C:{n:0,terre:0,lune:0},V:{rev:0,der:0,calmes:0,t:0,n:0,sortie:''},B:{l:[],it:0,t0:0,n:0,ms:0,fin:0}};})();
+  return {depart:CHARGE_ORDI&&!sans('departplein'),tenu:CHARGE_ORDI&&!sans('tenufilm'),son:CHARGE_ORDI&&!sans('sonreveil'),toiles:CHARGE_ORDI&&!sans('toilescpu'),vif:CHARGE_ORDI&&!sans('vifcalme'),fige:CHARGE_ORDI&&!sans('voilefige'),carte:CHARGE_ORDI&&!sans('cartelibre'),
+    dense:false,D:{n:0,img:0,ms:0,t0:0,duree:0,sortie:''},T:{ms:0,img:0,travail:0,der:0,sortie:''},K:{s:null,t:0,libre:0,n:0,ms:0,pire:0,calcul:0,refus:0},S:{t0:0,ms:-1},C:{n:0,terre:0,lune:0},V:{rev:0,der:0,calmes:0,t:0,n:0,sortie:''},B:{l:[],it:0,t0:0,n:0,ms:0,fin:0}};})();
 const TENU_MAX=2500,TENU_CALMES=25,VIF_REPOS=1500,VIF_MAX=12000,CARTE_MAX=4000,CARTE_IMG=4000;
 function ordiReste(){ /* vrai : la chauffe n'est pas finie (le même critère que departAttend) */
   if(PAQ.on)return !SANS_CHAUFFE&&!PAQ.course;
@@ -28330,33 +28327,6 @@ function departPose(){ /* (chute-libre.js, garage-rendu.js : la course vient de 
   let f=false;const leve=function(e){if(f||(e&&e.detail&&e.detail.etape!=='chauffe'))return;f=true;document.removeEventListener('cc:construction',leve);voileSerpent(false);};
   document.addEventListener('cc:construction',leve);setTimeout(leve,4000); /* filet : le voile ne reste jamais collé */
   return true;}
-/* ---- LA POMPE ---- */
-function pompePas(){ /* une tranche du chargement, la même que la tête de loop(). Rend vrai tant qu'il en reste */
-  const now=performance.now();
-  if(GUI.on)guichetTic();
-  if(!CHARGEMENT.fini){chargementTick(now);return true;}
-  if(window.__introCouvre||window.__ccFilmPart||started||!DENSE.ok)return false;
-  if(LIER.dem!==2){
-    if(lierDemarrage(now)){if(froidLanceur()||PAQ.on)denseTick(now);else if(ORDI_ATT&&denseActif())ordiAttente(performance.now()+DENSE_MS);}
-    return true;}
-  if(!denseActif())return false;
-  const d9=now-DENSE.rendu;if((d9>=(PAQ.on?(PAQ.stable>=2&&!LIER.attR[0]?DENSE_RENDU:LIER.attR[0]?250:60):DENSE_RENDU)&&(d9>=CARTE_IMG||carteLibre()))||PVE.ph)return true; /* une vraie image du menu est due : la boucle la dessine */
-  const r9=DENSE.rendu;DENSE.rendu=now;try{denseTick(now);}finally{DENSE.rendu=r9;} /* (rendu posé à maintenant : d'ici, jamais une vraie image) */
-  return true;}
-function pompe(){
-  const P=CHO.P;if(P.on||!CHO.pompe||typeof MessageChannel==='undefined')return;
-  P.on=true;P.t0=performance.now();
-  const C=new MessageChannel(),fin=function(q){P.on=false;P.tFin=performance.now();P.sortie=q;C.port1.onmessage=null;try{C.port1.close();}catch(e){}};
-  const suite=function(){if(document.hidden)setTimeout(suite,200);else C.port2.postMessage(0);}; /* page cachée : rien ne presse (la boucle, elle, est arrêtée) */
-  C.port1.onmessage=function(){
-    if(!P.on)return;
-    if(document.hidden){suite();return;}
-    const a=performance.now();let encore=false;
-    try{encore=pompePas();}catch(e){console.warn('pompe',e);fin('erreur');return;}
-    P.n++;P.ms+=performance.now()-a;
-    if(!encore){fin('fini');return;}
-    if(performance.now()-a<4)setTimeout(suite,4);else suite();}; /* une tranche vide (elle attend la puce ou une vraie image) : un instant de repos */
-  suite();}
 /* ---- LA CARTE EN RETARD ---- */
 function carteBarriere(){ /* une barrière derrière tout ce que la carte a reçu jusqu'ici */
   const K=CHO.K,g=renderer.getContext();if(!CHO.carte||K.s||!g.fenceSync)return;
@@ -28402,7 +28372,7 @@ function toilesCpu(f){ /* `f`, et toute toile 2D qui y naît sans réglage à el
 function toilesCharge(){ /* (desktop-banc.js, une fois) les pinceaux de la Terre, de la Lune, de Mars et de Saturne, chacun dans son enveloppe */
   if(!CHO.toiles)return;
   const U=planetGroup&&planetGroup.userData,C=CHO.C,t9=U&&U.terreAvance,l9=LUNE_ENT.avance;
-  if(t9)U.terreAvance=function(ms){const a=performance.now(),m=!window.__ccFilmPart&&document.getElementById('splash')?Math.max(ms,30):ms; /* sous le serpent, des tranches de 30 ms au lieu de 5 : la pompe les fait passer rarement, et Mars et Saturne (un bloc de ~90 ms chacune) tombaient en plein film */
+  if(t9)U.terreAvance=function(ms){const a=performance.now(),m=!window.__ccFilmPart&&document.getElementById('splash')?Math.max(ms,30):ms; /* sous le serpent, des tranches de 30 ms au lieu de 5 : elles passent rarement, et Mars et Saturne (un bloc de ~90 ms chacune) tombaient en plein film */
     try{return toilesCpu(function(){return t9(m);});}finally{C.terre=Math.max(C.terre,performance.now()-a);}};
   const p9=planetesToile;planetesToile=function(nom){return PLANETES_TEX[nom]?PLANETES_TEX[nom]:toilesCpu(function(){return p9(nom);});};
   LUNE_ENT.avance=function(){const a=performance.now();try{toilesCpu(l9);}finally{C.lune=Math.max(C.lune,performance.now()-a);}};}
@@ -28433,7 +28403,7 @@ function voileFige(){ /* (desktop-banc.js, une fois) un tour toutes les 400 ms t
         if(veilleBoucles(t)>0){t.classList.add('ccVeilleP');B.l.push(t);B.n++;}}
     }catch(e){voileRend();}B.ms+=performance.now()-a;};
   document.addEventListener('cc:revele',voileRend,{once:true});B.it=setInterval(pas,400);pas();}
-window.dbgChargeOrdi=function(){const D=CHO.D;return {depart:{on:CHO.depart,n:D.n,images:D.img,ms:Math.round(D.ms),duree:D.duree,sortie:D.sortie},pompe:{on:CHO.pompe,tranches:CHO.P.n,ms:Math.round(CHO.P.ms),duree:Math.round((CHO.P.tFin||performance.now())-CHO.P.t0),sortie:CHO.P.sortie},
+window.dbgChargeOrdi=function(){const D=CHO.D;return {depart:{on:CHO.depart,n:D.n,images:D.img,ms:Math.round(D.ms),duree:D.duree,sortie:D.sortie},
   tenue:Object.assign({on:CHO.tenu},CHO.T),son:Object.assign({on:CHO.son},CHO.S),toiles:{on:CHO.toiles,n:CHO.C.n,pireTerre:Math.round(CHO.C.terre),pireLune:Math.round(CHO.C.lune)},vif:{on:CHO.vif,n:CHO.V.n,sortie:CHO.V.sortie},fige:{on:CHO.fige,n:CHO.B.n,ms:Math.round(CHO.B.ms),reste:CHO.B.l.length,fin:CHO.B.fin},
   ciel:{on:CIELP.on,etat:CIELP.etat,lance:Math.round(CIELP.tL),pret:Math.round(CIELP.tP),coupes:CIELP.coupes},carte:{on:CHO.carte,barrieres:CHO.K.n,ms:Math.round(CHO.K.ms),pire:Math.round(CHO.K.pire),calcul:Math.round(CHO.K.calcul),refus:CHO.K.refus},toiles2d:window.__ccToiles2d||null};};
 /* ===== LE BRUIT GLSL ET LE PALIER, PARTAGÉS (2026-11-10, Sacha : « retire la map forêt du code de main et de ios ») =====
@@ -65231,7 +65201,6 @@ const ORDI_ATT=CHARGE_ORDI&&!/[?&]sans=([^&]*,)?ordiattente(,|&|$)/.test(locatio
 function ordiAttente(lim){
   while(performance.now()<lim){
     if(!JADE.geos&&!GAB_FOND.fini){const f9=CHAUFFE_R.fait,n9=GAB_FOND.n;CHAUFFE_R.fait=true;try{jadeGabFond();}catch(e){}finally{CHAUFFE_R.fait=f9;}if(GAB_FOND.n===n9&&!lierPret()){break;}}
-    else if(CHO.pompe)return lierPret(); /* (2026-12-24, LA POMPE) elle redemande 4 ms plus tard : attendre ici en boucle volait le processeur à la compilation */
     else{const t9=performance.now();while(performance.now()-t9<1.5);} /* plus rien à calculer : la puce n'est pas harcelée */
     if(lierPret())return true;}
   return false;}
@@ -118365,7 +118334,7 @@ try{bienvGuette();}catch(e){} // (2026-10-16) LA QUESTION DE BIENVENUE guette l'
 try{achatsDemarre();}catch(e){} // (2026-11-07, achats App Store) dans l'app : les achats reçus, les prix d'Apple, la synchro des achats déjà faits (voir achatsDemarre) ; sur le web : rien
 addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault();}); /* (2026-11-07, finition) sous Firefox sur l'ordi, `-webkit-user-drag:none` est ignoré : les photos de vitrine se laissaient glisser en fantôme à la souris */
 requestAnimationFrame(loop);
-if(CHARGE_ORDI){try{denseCharge();toilesCharge();vifCharge();carteCharge();}catch(e){console.warn('charge-ordi',e);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sonVeille();voileFige();pompe();});else{sonVeille();voileFige();pompe();}} /* (2026-12-24) l'ordinateur : les tranches du chargement s'enchaînent sans attendre l'image — voir moteur/charge-ordi.js */
+if(CHARGE_ORDI){try{denseCharge();toilesCharge();vifCharge();carteCharge();}catch(e){console.warn('charge-ordi',e);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sonVeille();voileFige();});else{sonVeille();voileFige();}} /* (2026-12-24) le chargement de l'ordinateur sans temps mort : voir moteur/charge-ordi.js */
 })();
 </script>
 </body>

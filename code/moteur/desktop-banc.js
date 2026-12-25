@@ -419,5 +419,5 @@ try{bienvGuette();}catch(e){} // (2026-10-16) LA QUESTION DE BIENVENUE guette l'
 try{achatsDemarre();}catch(e){} // (2026-11-07, achats App Store) dans l'app : les achats reçus, les prix d'Apple, la synchro des achats déjà faits (voir achatsDemarre) ; sur le web : rien
 addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault();}); /* (2026-11-07, finition) sous Firefox sur l'ordi, `-webkit-user-drag:none` est ignoré : les photos de vitrine se laissaient glisser en fantôme à la souris */
 requestAnimationFrame(loop);
-if(CHARGE_ORDI){try{denseCharge();toilesCharge();vifCharge();carteCharge();}catch(e){console.warn('charge-ordi',e);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sonVeille();voileFige();pompe();});else{sonVeille();voileFige();pompe();}} /* (2026-12-24) l'ordinateur : les tranches du chargement s'enchaînent sans attendre l'image — voir moteur/charge-ordi.js */
+if(CHARGE_ORDI){try{denseCharge();toilesCharge();vifCharge();carteCharge();}catch(e){console.warn('charge-ordi',e);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sonVeille();voileFige();});else{sonVeille();voileFige();}} /* (2026-12-24) le chargement de l'ordinateur sans temps mort : voir moteur/charge-ordi.js */
 })();
