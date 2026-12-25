@@ -162,10 +162,10 @@ html:not(.sans-ecrserq) #serieW.plein .swHero.futur .swPh img.n:not([src])~.swQ{
   html:not(.sans-ecrpetinv) body #garage.atelierInv:not(.menu):not(.vitrine) #gStrip.gModeInv{min-height:60px}
   html:not(.sans-ecrpetinv) body #garage.atelierInv.figTab:not(.menu):not(.vitrine) #gRar{display:none!important}
 }
-@media (orientation:portrait) and (max-width:340px){ /* et, en français, JOUER touchait le bord gauche de son lingot (inventaire et boutique) */
-  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage:is(.atelierInv,.shopRet):not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer .lg{font-size:var(--f5)!important;letter-spacing:0!important}
-  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage:is(.atelierInv,.shopRet):not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer .mChev{margin-left:4px!important}
-  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage:is(.atelierInv,.shopRet):not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer{gap:0!important;padding-left:4px!important;padding-right:4px!important}
+@media (orientation:portrait) and (max-width:340px){ /* et, en français, JOUER touchait le bord gauche de son lingot */
+  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage.atelierInv:not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer .lg{font-size:var(--f5)!important;letter-spacing:0!important}
+  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage.atelierInv:not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer .mChev{margin-left:4px!important}
+  html:not(.sans-ecrpetinv):not(.sansGarJouer) body #garage#garage.atelierInv:not(.menu):not(.vitrine) #gAct#gAct>#gJouer#gJouer{gap:0!important;padding-left:4px!important;padding-right:4px!important}
 }
 /* 24. LA FENÊTRE D'ACHAT (ecrpetach) — ANNULER était sous le bord, il fallait faire défiler pour le trouver : les deux touches côte à côte, comme couché */
 @media (orientation:portrait) and (max-height:640px){
@@ -229,4 +229,6 @@ html:not(.sans-ecrpied) #serieW .swPied b{white-space:nowrap}
   html:not(.sans-ecrpetmort) body #mob #mDead.m5 .m6Aura>.m6Graphe{min-height:28px}
   html:not(.sans-ecrpetmort) body #mob #mDead.m5 #mObj{margin-top:8px!important;gap:6px!important}
 }
+/* 30. MISSIONS À 320 PX, EN FRANÇAIS (ecrpetmis) — JOUER (5 lettres à 20 px, 115 px) et ses chevrons touchaient les deux bords du lingot ; 16 px, la taille d'en dessous de la police */
+@media (orientation:portrait) and (max-width:340px){html:not(.sans-ecrpetmis) #gMis #gmBas .gmJouer.gmJouer{font-size:var(--f5);letter-spacing:2px}}
 </style>
