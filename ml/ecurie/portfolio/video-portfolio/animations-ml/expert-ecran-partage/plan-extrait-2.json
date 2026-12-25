@@ -1,0 +1,53 @@
+{
+ "nom": "expert-partage-extrait-2",
+ "note": "Moitie gauche de l'ecran partage (960 x 1080) : la vraie course de l'expert a main de robot (d1760aa670de), graine 6000481, casting max-expert, vitesse reelle, une seule prise. Temps comptes en images (1/60 s) : la course contient une seconde chance de 8,87 s avant ce passage. Second extrait : 644,2 a 661,2 s, le portail de 645,2 s puis deux sorties par le bord (647,15 et 650,02 s) ; aucun saut (regle de Sacha), fin avant la sortie de 661,3 s.",
+ "priorite": 1,
+ "ips": 60,
+ "duree": 17.0,
+ "sortie": {
+  "largeur": 960,
+  "hauteur": 1080,
+  "rendu": [
+   1920,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "expert-g6000481",
+   "nom": "l'expert"
+  }
+ ],
+ "hote": "expert-g6000481",
+ "temps": [
+  {
+   "a": 0,
+   "course": 644.2
+  },
+  {
+   "a": 17.0,
+   "course": 661.2
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 17.0,
+   "camera": "poursuite",
+   "cible": "expert-g6000481",
+   "recul": 8,
+   "hauteur": 2.8,
+   "vise": 4,
+   "fov": 62,
+   "haut": "caisse",
+   "hautLissage": 20,
+   "lissage": 9
+  }
+ ],
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ }
+}

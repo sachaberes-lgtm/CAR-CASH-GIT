@@ -129,6 +129,7 @@ La première course choisie, 6000296, diverge dans le navigateur dès 89 s : éc
 - `expert-panneau.js` : le panneau de droite, et le bandeau palier / compteur du haut à gauche.
 - `expert-ecran-partage/plan-essai.json` (10 s) et `plan-long.json` (95,5 s) : les plans du studio (`--labo` = casting/max-expert), en 960 × 1080.
 - `expert-simulations.js` (25/12, le panneau actuel de l'expert) : ses mesures, ses manœuvres simulées une par rond, son ordre, ses touches, reliés comme un réseau, avec ses vrais calculs. `PANNEAU=expert-simulations.js` pour `assembler.sh`. `expert-panneau.js` reste la version de secours.
+  Extraits : `plan-extrait.json` (721 à 736,9 s) et `plan-extrait-2.json` (644,2 à 661,2 s ; ajouter `TROU=16`, sinon l'écran fait un aller-retour de 0,75 s vers « CE QU'IL VISE »).
 - `expert-ecran-partage/assembler.sh` : contrôle le film, rend le panneau et les sons du jeu (sans musique), assemble.
 - `expert-ecran-partage/garde.sh` : attend la fin des captures en cours sur le Mac, refuse de partir sous 2 000 Mio libres, s'arrête et nettoie sous 1 500.
 

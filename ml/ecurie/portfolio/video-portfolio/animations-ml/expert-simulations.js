@@ -43,10 +43,10 @@ function preparer(dir){
         if(r&&y)pose(k,y,p.facon===m?1:0,cl(r[3]/100,0,1));return;}
       const s=SORTIES[k],y=s&&d.ray.find(z=>z.cle===s[0]+s[1]),L=s&&p.sorties&&p.sorties[s[1]>0?'gauche':'droite'],r=L&&L.r.find(z=>z[0]===s[0]);
       if(y)pose(k,y,y.pris?1:0,r&&r[1]==='portail'?cl((400-25*r[2])/600,.1,1):r&&BIEN[r[1]]&&r[4]!==false&&!r[5]?cl((+r[3]||0)/600,.12,1):.04);});}
-  /* ce que l'on affiche (les donnees ne changent pas) : « simule » ou « vise » sans aller-retour rapide. Un trou de moins de 0,4 s entre deux salves de
+  /* ce que l'on affiche (les donnees ne changent pas) : « simule » ou « vise » sans aller-retour rapide. Un trou de moins de 0,4 s (TROU, en decisions) entre deux salves de
      simulations est comble ; une salve isolee de moins de 0,8 s ne change pas l'ecran ; un vol ou un contact de moins de 0,3 s ne change pas les ronds */
   const suites=(L,v,max,bords)=>{for(let i=0;i<n;){let j=i;while(j<n&&L[j]===L[i])j++;if(L[i]===v&&j-i<=max&&(!bords||(i>0&&j<n)))L.fill(1-v,i,j);i=j;}return L;};
-  const actif=suites(suites(ser(d=>d.vol||d.cases.length?1:0),0,8,1),1,15,1),air=suites(suites(ser(d=>d.vol?1:0),0,4,1),1,5,0).map((x,i)=>x&&actif[i]);P.actif=actif;
+  const actif=suites(suites(ser(d=>d.vol||d.cases.length?1:0),0,+process.env.TROU||8,1),1,15,1),air=suites(suites(ser(d=>d.vol?1:0),0,4,1),1,5,0).map((x,i)=>x&&actif[i]);P.actif=actif;
   let der=-99;Q.forEach((d,i)=>{if(d.cases.length)der=i;else if(actif[i]&&i-der<=5)d.cases=Q[der].cases;d.sol=d.vol?(i&&Q[i-1].sol)||null:d;});   /* un trace reste au plus 0,25 s apres sa derniere simulation */
   const par=(f,s)=>VOL.map((_,k)=>adoucir(ser(d=>{const z=d.cases.find(z=>z.k===k);return z?f(z):0;}),s));
   /* l'or tient au moins 0,25 s : un choix plus bref reste allume, a cote du suivant ; l'ordre et le debut des choix sont les vrais */
