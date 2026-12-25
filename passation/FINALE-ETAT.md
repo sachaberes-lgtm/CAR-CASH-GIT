@@ -52,3 +52,10 @@ Banc : `node outils/banc-clignote/labo.cjs` (mode d'emploi en tête ; `--chauffe
 - Éclairs recousus : 130 coudes relevés, écart 0 (`?sans=eclcoude` = avant ; la mesure « avant » a échoué, le banc n'a pas trouvé d'éclair).
 - Rapport pour Sacha : `passation/FINALE-RAPPORT.md`.
 - **4 h 50, dernier changement** (`a810c5b49`) : le lissage temporel tourne aussi en mode allégé, en course (`LISSE_LEG`), et son recalage prend la taille entière de la cible (`ENT`, `rendu/lissage-temporel.js`). Contrôles refaits après lui : assembleur, `garde-allege.sh`, `noms-orphelins`, `vercel-build.sh` code 0, sept cartes en course, téléphone en course sur Jade (aucune trace du lissage dans ses programmes). La vraie première visite (intro, menu, course) n'a pas été rejouée après ce changement.
+
+## Publication et deuxième session (25/12/2026, à partir de 7 h 05)
+- **v1812 PUBLIÉE à 7 h 17** (Sacha : « Oui, publie ») : `ca7a163b3` poussé sur `main` en avance directe, sans force. Le Mac avait déjà poussé la v1811 (`517a50ba5`) sur `main` ; elle est comprise dedans.
+- GitHub a signalé en passant : « Bypassed rule violations, Changes must be made through a pull request ». Le compte de Sacha a le droit de passer outre cette règle de `main`.
+- Sacha a ensuite ouvert le travail jusqu'à 18 h, en plusieurs sessions. Vague 1 jusqu'à 10 h 30, réunion jusqu'à 11 h 30 ; vague 2 jusqu'à 15 h, réunion jusqu'à 16 h ; essais longs jusqu'à 17 h 30 ; rapport à 18 h.
+- Huit chantiers : `jade-max`, `ecrans-pc`, `voitures-effets`, `navigateurs` (nouveaux, partis de `ca7a163b3`), et la deuxième passe de chargement, détection, canyon, autres cartes.
+- La suite n'est PAS couverte par ce « Oui, publie » : la prochaine version attend un nouvel accord.
