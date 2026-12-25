@@ -124,6 +124,7 @@ function loadGame(search,graineChargement,opts){
 
   // ---------- contexte ----------
   const sandbox={
+    HTMLCanvasElement:(function(){ function C(){} C.prototype.getContext=function(){ return null; }; return C; })(), /* (25/12/2026) charge-ordi.js habille son getContext quand la carte de l'espace est tirée : sans lui, un banc sur trois cassait au hasard des cartes */
     console,THREE,Math:Object.create(Math)/* (2026-11-22) le jeu a SON Math : la graine ne se partage plus avec three.js (4 tirages par objet cree, pour ses identifiants) */,JSON,Date:JDate,Array,Object,String,Number,Boolean,
     Promise,RegExp,Error,Uint8Array,Uint16Array,Uint32Array,Int8Array,Int16Array,Int32Array,
     Float32Array,Float64Array,ArrayBuffer,Map,Set,WeakMap,WeakSet,Symbol,Proxy,Reflect,
