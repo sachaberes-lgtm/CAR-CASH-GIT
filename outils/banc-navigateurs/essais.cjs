@@ -16,8 +16,10 @@ const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 /* le serveur du banc : `COUPE[jeton]` = une expression ; toute demande venue d'un essai de ce jeton et qui y répond est coupée net (réseau tombé), sans réponse */
 /* `/~colormix/`, `/~has/` : la page sans une fonction de style que les vieux navigateurs n'ont pas (le mot est rendu inconnu, la règle tombe comme chez eux) */
 const vieux=(t,q)=>{const m={colormix:[/color-mix\(/g,'xcolor-mix('],has:[/:has\(/g,':xhas(']}[q];return m?t.replace(m[0],m[1]):t;};
+/* la page est lue une fois, au lancement : on peut corriger le code pendant qu'un banc mesure la version d'avant ; --base=commit : l'index.html de ce commit */
+const PAGE=opt.base?spawnSync('git',['show',opt.base+':VERSION PRINCIPALE/index.html'],{cwd:path.join(JEU,'..'),maxBuffer:1<<28}).stdout:fs.readFileSync(path.join(JEU,'index.html'));
 let PORTW=0;function sers(){const s=http.createServer((q,r)=>{let p='/';try{p=decodeURIComponent(q.url.split('?')[0]);}catch(e){}if(p.endsWith('/'))p+='index.html';const v=/^\/~([a-z]+)(\/.*)$/.exec(p);if(v)p=v[2];const f=path.join(JEU,p);if(!f.startsWith(JEU)){r.writeHead(403);return r.end();}
-  fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end();}if(v&&p==='/index.html')b=Buffer.from(vieux(String(b),v[1]));r.writeHead(200,{'Content-Type':MIME[path.extname(f).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});r.end(b);});});
+  fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end();}if(p==='/index.html')b=v?Buffer.from(vieux(String(PAGE),v[1])):PAGE;r.writeHead(200,{'Content-Type':MIME[path.extname(f).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});r.end(b);});});
   return new Promise(ok=>s.listen(0,'127.0.0.1',()=>{PORTW=s.address().port;s.unref();ok();}));}
 let nav=null,PORT=0,racine=null;
 class Lien{constructor(ws){this.ws=ws;this.n=0;this.att={};this.erreurs=[];this.sur={};
