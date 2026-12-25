@@ -113,6 +113,7 @@ maps/ville-nuit.js                   # la ville toujours la nuit (teintes)
 moteur/route-memoire.js              # (lot portv) LA MÉMOIRE DES ROUTES : photo et remise (un pré-bâti annulé ne laisse pas de grotte fantôme), ?sans=portvmem
 moteur/piste-prebati.js              # la piste en tranches, le pré-bâti
 moteur/depart-avance.js              # le départ d'avance
+moteur/charge-ordi.js                # LE CHARGEMENT DE L'ORDINATEUR SANS TEMPS MORT (24/12) : départ dense, pompe, fin d'attente du film, son réveillé d'avance, carte en retard (?sans=departplein|pompe|tenufilm|sonreveil|toilescpu|vifcalme|voilefige|cartelibre ; ailleurs : cielapres dans ciel2.js, toiles2d dans debut-corps.html, dejalie dans vignette-moteur.js), dbgChargeOrdi
 maps/bruit-partage.js                # le bruit GLSL (FG_BRUIT) et le palier PAL_B9, partagés par le glacier et les grottes
 maps/canyon-route.js                 # LE CANYON DES GÉANTS : route (genCanyon ; la refonte CY_REF : gorge en corniche, méandre, toboggan, vire, rivière, gabarits), construction, monde, pose
 maps/instances-segments.js          # les instances statiques d'un décor en segments de 400 m (le tri par le champ de vision joue, passe perf 3 P3)
