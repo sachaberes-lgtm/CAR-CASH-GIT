@@ -22,11 +22,14 @@
 const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
   K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
   E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
-  n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
+  img:0,nRecul:0,n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
 function guichetReste(){return (GUI.file.length+GUI.vol.length)*GUI.ms+GUI.lire.length*20;} /* les ms que la puce mettra encore, à peu près */
-function guichetDevant(p){const r=GUI.E.get(p);if(!r||r.e!==0)return;r.rang=0;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* (et il passe au rang 0 : voir LES RANGS) */
+function guichetDevant(p){const r=GUI.E.get(p);if(!r)return;r.img=GUI.img;if(r.e!==0)return;r.rang=0;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* (et il passe au rang 0 : voir LES RANGS) */
+/* (26/12/2026, « VITE.menu ») CE QU'AUCUNE IMAGE N'ATTEND PLUS. Une réserve est visible à la toute première image du menu, puis la boucle la cache (les étoiles des pièces, 107 lueurs, les étincelles) : ses programmes
+   étaient passés au rang 0 et le menu les attendait, pour rien à l'écran. Un programme né pour la course, qui n'a plus retenu aucun objet dans les deux dernières vraies images, y retourne. (paqMenuVu, interface/vignette-moteur.js) */
+function guichetRecule(){if(!VITE.menu||GUI.ouvert)return;for(const L of [GUI.file,GUI.vol])for(const x of L)if(x.rang===0&&x.r0>0&&x.img!==undefined&&x.img<GUI.img-2){x.rang=x.r0;GUI.nRecul++;}}
 function guichetRang(p){const r=GUI.E.get(p);return r&&r.e<3?r.rang:0;} /* le rang d'un programme encore attendu (0 s'il est prêt ou inconnu) */ /* ce programme passe en tête de la file d'attente (ce que l'écran attend) */
 function guichetPose(r){ /* (à la création d'un renderer) l'enveloppe de SON contexte — téléphone seulement */
   if(!GUI.on)return;

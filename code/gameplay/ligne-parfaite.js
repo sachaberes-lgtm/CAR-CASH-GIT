@@ -107,7 +107,8 @@ function villeHeurt(p){ // la caisse est-elle DANS une tour de la ville ? (marge
 }
 function cityTick(dt,camY){
   CITY.uT.value+=dt; // l'horloge des néons et de la circulation
-  if(!CITY.chaud&&CITY.uT.value>2.5){CITY.chaud=true;villeChauffe();} // au menu, 2,5 s après le chargement
+  if(!CITY.chaud&&CITY.uT.value>2.5&&!(VITE.menu&&PAQ.on)){CITY.chaud=true;villeChauffe();} // au menu, 2,5 s après le chargement
+  /* (26/12/2026, « VITE.menu », interface/vite-app.js) dans l'app, la ville a déjà son étape dans la chauffe du menu (chauffeDivers) : ici, l'horloge du jeu atteignait 2,5 s AVANT le menu quand la puce est lente — ses 8 programmes naissaient au rang 0 (« l'écran attend ») et le menu les attendait. MESURÉ (banc, puce à 781 ms) : 6,2 s de lancement perdues juste après une installation */
 }
 // `dbgVille()` (dev, 2026-09-26) : le coût de l'image qu'on regarde (appels de rendu, triangles, programmes) + le CAP de la caméra (pour
 // cadrer `dbgCiel` dans l'axe de la route) — la ville se juge au budget autant qu'à l'œil.

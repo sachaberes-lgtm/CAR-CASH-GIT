@@ -58,6 +58,7 @@ const dedans=(x,delai)=>ev(`(async function(){const r=await (new Function('__X',
 /* AVANT LA PAGE : l'écran à 30 images par seconde (économie d'énergie), la puce lente, le temps passé dans les images */
 const SAUVE=JSON.stringify({v:2,tuto:1,permis:1,bienv:1,plq:{m:'fr',x:'BANC',ok:1},bank:50000,ex:{runs:3},sfx:false,mus:false,vox:false});
 const AVANT=(lent)=>`(function(){
+  if(/guichetqui=1/.test(location.search))Error.stackTraceLimit=60; /* (qui demande chaque programme : la pile entière) */
   try{var sv=localStorage.getItem('cashcarSave');if(sv){sv=JSON.parse(sv);sv.sfx=sv.mus=sv.vox=false;localStorage.setItem('cashcarSave',JSON.stringify(sv));}else localStorage.setItem('cashcarSave',${JSON.stringify(SAUVE)});addEventListener('DOMContentLoaded',function(){var s=document.documentElement.style;s.setProperty('--ccT','47px');s.setProperty('--ccB','34px');});}catch(e){}
   var pn=performance.now.bind(performance),raf0=requestAnimationFrame.bind(window),Q=new Map(),idq=5e8,arme=false,der=0,IPS=${+(A.ips||(A.sim?60:30))},J=window.__J={im:0,busy:0,notes:[],ev:{},pend:0};
   /* 30 images par seconde comme l'iPhone en économie d'énergie ; toutes les images de la page passent par ici : leur durée se mesure */
@@ -144,7 +145,7 @@ async function lancement(quoi,lent,q){
     else if(e.film&&e.n-e.film>1000&&e.n-tT>500){tT=e.n;nT++;if(nT===1)L.toucher=Math.round(e.n);await touche();}
     if(Date.now()-T0>150000)throw new Error('le menu ne vient pas '+JSON.stringify(e));}
   L.ev=e;L.notes=await ev("__J.notes.filter(x=>/chargement|attente|lancement|paquets|guichet|intro|programmes|serpent|gel|erreur|panne/.test(x[1]))");L.lance=await ev("(function(){try{return JSON.parse(localStorage.cashcarLancement);}catch(e){return null;}})()");
-  L.calcul=Math.round(await ev('__J.busy'));L.compte=await dedans('return guichetCompte()');L.charge=await ev("(function(){try{return JSON.parse(JSON.stringify(dbgChargement()));}catch(e){return String(e);}})()");
+  L.calcul=Math.round(await ev('__J.busy'));L.compte=await dedans('return guichetCompte()');if(/guichetqui=1/.test(L.q))L.qui=await ev("dbgGuichet().qui");L.charge=await ev("(function(){try{return JSON.parse(JSON.stringify(dbgChargement()));}catch(e){return String(e);}})()");
   if(A.profil&&!A.sim){const r=await cdp('Profiler.stop');fs.writeFileSync(A.profil+'-'+quoi.replace(/\W+/g,'')+'.cpuprofile',JSON.stringify(r.profile));}
   const s=x=>x?(x/1000).toFixed(1):'–',lib=L.lance&&L.lance.lib||{};
   console.log(`▶ MENU : ${s(e.menu)} s · page lue ${s(e.dom)} · étapes ${lib.etapes??'–'} · puce ${lib.lier??'–'} · prêt ${L.lance&&L.lance.j&&L.lance.j.pret||'–'} · film ${s(e.film)}${L.toucher?' · 1er toucher '+s(L.toucher):''} · boule ${s(e.boule)} · fini ${s(e.fini)} · calcul ${s(L.calcul)} s`);

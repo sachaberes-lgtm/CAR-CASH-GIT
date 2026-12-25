@@ -120,6 +120,19 @@
     if(PCI_N.pas>1&&now-pciDer<1.5*PCI_N.ecranMs){PCI_N.sautees++;return true;}
     pciDer=now;PCI_N.rendus++;return false;
   }
+  /* ===== LE FILM PART TOUT DE SUITE, LE JEU CHARGE DESSOUS (2026-12-25, Sacha : « le temps de chargement de lancement, il est trop long, essaye de le réduire au maximum » — l'app iPhone seulement : VITE.film) =====
+     MESURÉ sur l'iPhone 13 Pro (sa boîte noire du 25/12) : l'app déjà lancée une fois, le serpent tient 4,2 s, puis le film (menu à 15,5 s) ; juste après une installation, le serpent tient 20,6 s
+     (menu à 32,2 s). Tout se faisait l'un APRÈS l'autre : dessiné par le fil du jeu, le film saccade dès que le jeu travaille (8/11 : « l'animation du début a toujours des latences »), donc il attendait.
+     Désormais c'est un Worker qui le dessine (moteur/film-worker.js) : il ne dépend plus du fil du jeu. Il part dès que la page est lue, et le jeu charge DESSOUS exactement comme sous le serpent
+     (mêmes étapes, mêmes images cachées, mêmes conditions : `introPrete`). Le menu ne s'ouvre toujours que lié et dessiné en entier.
+     · Le toucher répond TOUJOURS (16/12 : « quand tu tapes dessus il se passe rien ») : la planète explose, dès 1 s de film ; si le jeu n'a pas fini, « 1.61 INTERACTIVE » tient avec ses trois carrés
+       d'or jusqu'au menu. Qui ne touche pas voit le même film, à la même vitesse.
+     · `pretIntro` = le menu est prêt. Avant : le jeu travaille (ni __introCouvre, ni __introPause, ni __ccFilmPart). Après : il se tait comme avant, et ce qui reste du départ d'avance se finit
+       à côté du film (`filmDessous`).
+     · Worker refusé ou en panne AVANT le film : le chemin d'avant, exact (`filmRepli`). En panne PENDANT le film : le fil du jeu reprend le dessin.
+     `?sans=vitefilm` : comme avant. `dbgIntro.film().vite`, `dbgFilmW.etat()`. */
+  const FILMV={on:false,main:false,t0:0,part:0,pret:0,repli:''};
+  try{FILMV.on=FILMW.vite&&FILM_CH&&PCI_ON;}catch(e){}
   /* (2026-11-07, OPTI ULTIME : « étape rendu 326 ms = le 1er dessin du canevas 2D plein écran ») sur TÉLÉPHONE (TEL_NATIF), le film se dessine à 1,5 pixel de canevas par point d'écran au lieu de 2 : 44 % de pixels en moins
      sur le canevas plein écran (iPhone 13 Pro : 585 × 1 266 au lieu de 780 × 1 688). Plafond FIXE (pas « bas puis haut » : changer de taille referait `prepare` — logo, fracture — au milieu du film). `?intros=2` = comme avant, `?intros=N` règle le plafond (banc). */
   const INTRO_S_MAX=(function(){const m=/[?&]intros=([\d.]+)/.exec(location.search);return m?Math.max(.6,+m[1]):(typeof TEL_NATIF!=='undefined'&&TEL_NATIF?1.5:(typeof ALLEGE!=='undefined'&&ALLEGE)?2:3);})(); /* (2026-12-10, passe debug Vercel) l'ordinateur non allégé : plafond 3 (la colonne d'un 1440p voit une densité de 3,03 ; à 2 le film était étiré ×1,5) */
@@ -266,6 +279,14 @@
     return function(x,y,z){const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),u=x-i,v=y-j,w=z-k,su=u*u*(3-2*u),sv=v*v*(3-2*v),sw=w*w*(3-2*w),L=function(a,b,t){return a+(b-a)*t;};
       return L(L(L(h3(i,j,k),h3(i+1,j,k),su),L(h3(i,j+1,k),h3(i+1,j+1,k),su),sv),L(L(h3(i,j,k+1),h3(i+1,j,k+1),su),L(h3(i,j+1,k+1),h3(i+1,j+1,k+1),su),sv),sw);};
   })();
+  function vignettePeint(cc,z,gi,st){ /* (2026-12-25, sorti de geoLabSphere tel quel : le Worker du film l'appelle aussi) une vignette de la boule : le signe `gi`, dans la teinte de la zone `z`, au palier de lumière `st` */
+    const c=couleurPlanete(z,st);cc.width=48;cc.height=64;const x=cc.getContext('2d'),d=x.createLinearGradient(0,8,0,56);
+    d.addColorStop(0,'hsl('+c[0]+','+c[1]+'%,'+Math.min(70,c[2]+14)+'%)');d.addColorStop(1,'hsl('+c[0]+','+c[1]+'%,'+c[2]+'%)');
+    x.font='44px "Press Start 2P",monospace';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=4;x.strokeStyle='hsl('+c[0]+','+c[1]+'%,'+Math.max(4,Math.round(c[2]*.35))+'%)';x.save();x.globalAlpha=.55;x.fillStyle=x.strokeStyle;x.strokeText(GLYPHES[gi],26,37);x.fillText(GLYPHES[gi],26,37);x.restore(); /* l'ombre portée, vers le bas à droite : le chiffre se détache */
+    x.strokeText(GLYPHES[gi],24,34);x.fillStyle=d;x.fillText(GLYPHES[gi],24,34);
+    x.globalCompositeOperation='source-atop';{const sh=x.createLinearGradient(6,8,34,50);sh.addColorStop(0,'rgba(255,255,255,.55)');sh.addColorStop(.38,'rgba(255,255,255,.08)');sh.addColorStop(.62,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.38)');x.fillStyle=sh;x.fillRect(0,0,48,64);} /* le reflet en haut à gauche et l'ombre en bas à droite, dans le chiffre : du volume, comme un métal poli */
+    x.globalCompositeOperation='source-over'; /* contour sombre de la teinte : le chiffre a du corps et de la forme (comme les dorés) */
+  }
   function geoLabSphere(){
     const land=W>H*1.15,R=Math.min(W*.24,H*(land?.27:.19)),cx=W/2,cy=H*(land?.5:.46),n=Math.round(Math.max(260,Math.min(520,W*H/420))),Rn=hasard(161),ga=Math.PI*(3-Math.sqrt(5));
     const F=()=>new Float32Array(n),px=F(),py=F(),pz=F(),dl=F(),tf=F(),fx=F(),gk=new Uint8Array(n);
@@ -281,12 +302,7 @@
     const sprH=[]; /* la boule : NLUM paliers de lumière par signe et par zone, une teinte fixe par zone */
     for(let k9=0;k9<ZONES.length*GLYPHES.length;k9++)sprH.push([]);
     let sk=0;const spr1=function(){const z=Math.floor(sk/GLYPHES.length),gi=sk%GLYPHES.length,Lg=sprH[sk++]; /* (2026-12-15, lot B) les vignettes d'UN signe d'une zone (ses NLUM paliers) — le même ordre qu'avant, voir sprFait plus bas */
-      for(let st=0;st<NLUM;st++){const c=couleurPlanete(z,st),cc=document.createElement('canvas');cc.width=48;cc.height=64;const x=cc.getContext('2d'),d=x.createLinearGradient(0,8,0,56);
-        d.addColorStop(0,'hsl('+c[0]+','+c[1]+'%,'+Math.min(70,c[2]+14)+'%)');d.addColorStop(1,'hsl('+c[0]+','+c[1]+'%,'+c[2]+'%)');
-        x.font='44px "Press Start 2P",monospace';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=4;x.strokeStyle='hsl('+c[0]+','+c[1]+'%,'+Math.max(4,Math.round(c[2]*.35))+'%)';x.save();x.globalAlpha=.55;x.fillStyle=x.strokeStyle;x.strokeText(GLYPHES[gi],26,37);x.fillText(GLYPHES[gi],26,37);x.restore(); /* l'ombre portée, vers le bas à droite : le chiffre se détache */
-        x.strokeText(GLYPHES[gi],24,34);x.fillStyle=d;x.fillText(GLYPHES[gi],24,34);
-        x.globalCompositeOperation='source-atop';{const sh=x.createLinearGradient(6,8,34,50);sh.addColorStop(0,'rgba(255,255,255,.55)');sh.addColorStop(.38,'rgba(255,255,255,.08)');sh.addColorStop(.62,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.38)');x.fillStyle=sh;x.fillRect(0,0,48,64);} /* le reflet en haut à gauche et l'ombre en bas à droite, dans le chiffre : du volume, comme un métal poli */
-        x.globalCompositeOperation='source-over';Lg.push(cc); /* contour sombre de la teinte : le chiffre a du corps et de la forme (comme les dorés) */}};
+      for(let st=0;st<NLUM;st++){const cc=document.createElement('canvas');vignettePeint(cc,z,gi,st);Lg.push(cc);}};
     const th=F(),ca=F(),sa=F(); /* (2026-11-16) pour la glissade depuis le pôle du haut (0,−1,0) : l'angle au pôle de chaque point et la direction de son méridien */
     for(let i=0;i<n;i++){const r=Math.sqrt(Math.max(1e-9,1-py[i]*py[i]));th[i]=Math.acos(borne(-py[i],-1,1));ca[i]=px[i]/r;sa[i]=pz[i]/r;}
     const E9={W:W,H:H,sprH:sprH,R:R,cx:cx,cy:cy,n:n,px:px,py:py,pz:pz,dl:dl,tf:tf,fx:fx,gk:gk,spr:[],gs:Math.max(9*ku,R*.2),th:th,ca:ca,sa:sa,t0:BOULE_ANCIEN?null:bouleDepart(n)};
@@ -340,9 +356,10 @@
     if(!W||!H)return;
     g.setTransform(S,0,0,S,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,W,H);
   }
+  function bouleT0(e){const T0=new Float64Array(e.n);for(let i=0;i<e.n;i++)T0[i]=e.t0?e.t0[i]:.8+Math.pow(Math.abs(e.py[i]),.9)*3.2;return T0;} /* l'heure de départ de chaque point de la boule */
   function bouleInit(e){ /* (2026-11-08) sorti de dBoule pour pouvoir être fait AVANT le film (voir bouleChauffe) : les tableaux de la boule et ses vignettes en ImageBitmap */
     if(e.sprFait)e.sprFait(1e9); /* (2026-12-15, lot B) des vignettes encore à dessiner (la chauffe étalée n'a pas fini) : d'un trait, maintenant */
-    const T0=new Float64Array(e.n);for(let i=0;i<e.n;i++)T0[i]=e.t0?e.t0[i]:.8+Math.pow(Math.abs(e.py[i]),.9)*3.2;e.pciT0=T0;e.pciQ=new Float64Array(e.n*4);e.pciZ=new Int8Array(e.n);e.pciL=new Uint8Array(e.n);e.pciP=[];
+    e.pciT0=bouleT0(e);e.pciQ=new Float64Array(e.n*4);e.pciZ=new Int8Array(e.n);e.pciL=new Uint8Array(e.n);e.pciP=[];
     if(typeof createImageBitmap==='function')e.sprH.forEach(function(L,ci){L.forEach(function(cc,st){if(typeof ImageBitmap==='function'&&cc instanceof ImageBitmap)return; /* (2026-12-15, lot B) déjà convertie par la chauffe étalée */try{e.pciP.push(createImageBitmap(cc).then(function(b){if(e.sprH[ci][st]===cc)e.sprH[ci][st]=b;},function(){}));}catch(x){}});});
   }
   function bouleInitEtale(e,fin){ /* (2026-12-15, lot B) la même chose, les 660 conversions en ImageBitmap par tâches de CHAUFFE_MS. RIEN n'est posé sur la boule avant la fin (pciT0, pciP) :
@@ -358,7 +375,7 @@
       while(ci<e.sprH.length&&performance.now()-t0<CHAUFFE_MS){const L9=e.sprH[ci];if(st>=L9.length){ci++;st=0;continue;}const c9=ci,s9=st++,cc=L9[s9];
         try{P.push(createImageBitmap(cc).then(function(b){if(e.sprH[c9][s9]===cc)e.sprH[c9][s9]=b;},function(){}));}catch(x){}}
       if(ci<e.sprH.length){setTimeout(pas,0);return;}
-      const T0=new Float64Array(e.n);for(let i=0;i<e.n;i++)T0[i]=e.t0?e.t0[i]:.8+Math.pow(Math.abs(e.py[i]),.9)*3.2;
+      const T0=bouleT0(e);
       e.pciQ=new Float64Array(e.n*4);e.pciZ=new Int8Array(e.n);e.pciL=new Uint8Array(e.n);e.pciP=P;e.pciT0=T0;fin();};
     pas();
   }
@@ -375,11 +392,13 @@
       if(!e.pciT0&&CHAUFFE_TR&&!lance)bouleInitEtale(e,function(){try{dessine();}catch(x){fin();}});else{if(!e.pciT0)bouleInit(e);dessine();}
     }catch(x){fin();}
   }
+  function cloche(t,tp){if(pasSon!==Math.floor(t*2.2)){pasSon=Math.floor(t*2.2);if(t>3&&tp===null&&pasSon%2===0){try{if(SON&&!filmMuet&&iAC&&SON.dr)SON.note(iAC.currentTime+.02,pasSon>>1);}catch(x){}}}} /* une cloche tous les deux pas (le tempo de l'ancienne onde de couleurs) */
   function dBoule(c,t,e){
-    if(e.sprFait)e.sprFait(1e9); /* (2026-12-15, lot B) jamais une boule aux vignettes incomplètes */
+    if(e.sprFait&&!e.leger)e.sprFait(1e9); /* (2026-12-15, lot B) jamais une boule aux vignettes incomplètes */
     if(BOULE_PLACE&&(e.W!==W||e.H!==H)){const l9=W>H*1.15;e.R=Math.min(W*.24,H*(l9?.27:.19));e.cx=W/2;e.cy=H*(l9?.5:.46);e.gs=Math.max(9*ku,e.R*.2);e.W=W;e.H=H;} /* (LA PLANÈTE ENTIÈRE AU PIVOT) la place de la boule suit la taille de l'écran, dès cette image */
     const dtf=bTP===null?0:borne(t-bTP,0,.1);bTP=t;
     if(!bDown){bYaw+=bVy*dtf;bPit+=bVp*dtf;const f=Math.exp(-dtf*2.5);bVy*=f;bVp*=f;bPit*=Math.exp(-dtf*.8);}
+    if(e.leger){cloche(t,tapT);return;} /* (FILMV) le Worker dessine : ici, l'état seul (l'élan du doigt, les cloches) */
     const LX=-.52,LY=-.5,LZ=.69; /* la lumière : en haut à gauche, devant ; elle ne tourne pas avec la planète */
     const W0=.5,tau=.7,pt=pretT,tp=tapT,KG=e.t0?FIB_GLISSE:.55;
     const rot=.6+bYaw+W0*t; /* elle tourne sans jamais s'arrêter */
@@ -393,7 +412,7 @@
     if(s>0)halo(c,SPR.atmB,e.cx,e.cy,R*1.7,R*1.7,.9*Math.exp(-s*7)); /* l'éclat de l'explosion passe au bleu */
     halo(c,SPR.atmB,e.cx,e.cy,R*2.25,R*2.25,.5*gp);halo(c,SPR.atmV,e.cx,e.cy,R*1.55,R*1.55,.3*gp);halo(c,SPR.atmJ,e.cx+R*LX*.35,e.cy+R*LY*.35,R*1.15,R*1.15,.2*gp);halo(c,SPR.bl,e.cx,e.cy,R*.95,R*.95,.11*gp); /* un tout petit peu de lueur blanche au cœur du globe (2026-11-02, Léo) */
     c.globalCompositeOperation='source-over';
-    if(pasSon!==Math.floor(t*2.2)){pasSon=Math.floor(t*2.2);if(t>3&&tp===null&&pasSon%2===0){try{if(SON&&!filmMuet&&iAC&&SON.dr)SON.note(iAC.currentTime+.02,pasSon>>1);}catch(x){}}} /* une cloche tous les deux pas (le tempo de l'ancienne onde de couleurs) */
+    cloche(t,tp);
     if(PCI_ON){if(ea>0){ /* (passe perf PC, voir LE FILM SANS TRAVAIL REFAIT) le même dessin au bit près : mêmes expressions, même ordre (les points de derrière, puis ceux de devant, par i croissant) */
       if(!e.pciT0)bouleInit(e); /* les vignettes en ImageBitmap (mêmes pixels) dès qu'elles sont prêtes */
       const T0=e.pciT0,Q=e.pciQ,Z=e.pciZ,LV=e.pciL,gr=1+.6*borne(s/.7,0,1);
@@ -404,7 +423,7 @@
         const sx=e.cx+x1*R*b,sy=e.cy+y2*R*b;if(sx<-gs||sx>W+gs||sy<-gs||sy>H+gs){Z[i]=-1;continue;}
         const dp=z2*.5+.5,sz=gs*(.55+.45*dp)*gr;Z[i]=z2>=0?1:0;LV[i]=Math.round(borne((x1*LX+y2*LY+z2*LZ+.3)/1.3,0,1)*(NLUM-1));Q[4*i]=sx-sz*.35;Q[4*i+1]=sy-sz*.5;Q[4*i+2]=sz;Q[4*i+3]=(.42+.58*dp*dp)*lisse(0,.15,k)*ea;
       }
-      for(let pass=0;pass<2;pass++)for(let i=0;i<e.n;i++)if(Z[i]===pass){c.globalAlpha=Q[4*i+3];c.drawImage(e.sprH[e.gk[i]][LV[i]],Q[4*i],Q[4*i+1],Q[4*i+2]*.7,Q[4*i+2]);}
+      for(let pass=0;pass<2;pass++)for(let i=0;i<e.n;i++)if(Z[i]===pass){c.globalAlpha=Q[4*i+3];c.drawImage(e.sprH[e.gk[i]][LV[i]]||e.vign(e.gk[i],LV[i]),Q[4*i],Q[4*i+1],Q[4*i+2]*.7,Q[4*i+2]);}
     }}else
     if(ea>0)for(let pass=0;pass<2;pass++)for(let i=0;i<e.n;i++){
       const k=borne((t-(e.t0?e.t0[i]:.8+Math.pow(Math.abs(e.py[i]),.9)*3.2))/KG,0,1);if(k<=0)continue; /* noir d'abord, puis la boule se dessine point après point, du MILIEU (l'équateur) vers le haut et vers le bas en même temps (2026-11-02, Léo : « qu'il se construise du milieu et s'étende en haut et en bas ») ; même durée qu'avant, mais chaque front ne parcourt que la moitié de la hauteur : il avance deux fois moins vite à l'œil */
@@ -819,7 +838,7 @@
   function bumPrerend(){
     if(BUM.pr||!INTRO_AP||SANS_SON||!SND.sfx||!(VOL.sfx>0)||typeof OfflineAudioContext==='undefined')return;
     BUM.pr=true;const a9=performance.now();
-    const sr=(preAC&&preAC.sampleRate)||48000,O=new OfflineAudioContext(2,Math.ceil(sr*6),sr),r=construitSon(O,0,O.destination);
+    const sr=((preAC||(FILMV.on&&iAC))||{}).sampleRate||48000,O=new OfflineAudioContext(2,Math.ceil(sr*6),sr),r=construitSon(O,0,O.destination);
     r.suite();r.boum(.02);r.scintille(.02); /* (2026-11-09, debug) r.suite() : LA SALLE (la réverbération) n'est branchée que par `suite` — sans elle, ce que boum et scintille envoient au bus `send` (la queue du hall) se perdait et l'appui sonnait sec au téléphone, pas à l'ordinateur ; 6 s : le dernier tintement (~3,4 s) + 2,4 s de salle */
     const fin=function(b){BUM.buf=b;try{if(window.__ccNote)window.__ccNote('chargement','coup de l\'appui pré-rendu en '+Math.round(performance.now()-a9)+' ms ('+b.duration.toFixed(1)+' s)');}catch(e){}};
     const ko=function(){BUM.err=true;};
@@ -934,6 +953,7 @@
        là, seuls les morceaux en fichiers pouvaient partir, les autres étaient mis en attente (pbjLobby, `fixes`) puis un autre partait à l'accueil. Elle part UNE fois, au ciel (`reveler`), avec le fondu du lobby (4 s) et la montée d'INTROSON. */
     if(!INTRO_AP)setTimeout(function(){try{ouvrir();}catch(e){}window.__introCouvre=false;},950); /* (2026-11-08, Sacha : « surtout l'explosion de la planète ») le jeu ne reprend la main (ni son réveil, ni le garage) qu'APRÈS l'explosion (0,7 s) : avant, il se remettait à dessiner à 150 ms, en plein dedans */
     else if(!ouvert)setTimeout(function(){if(!fini)try{ouvrir();}catch(e){}},950); /* (2026-12-14, CHARGE_ORDI) le son du jeu n'a pas pu naître avant le film (aucun clic) : après l'explosion, comme avant */
+    if(FILMW.tient)try{FILMW.image(tapT);}catch(e){} /* (FILMV) l'appui part au Worker tout de suite, sans attendre l'image suivante du jeu */
     ouvreQuandPret();
   }
   /* (2026-11-02, Léo : « ça saccade ») LE VOILE S'OUVRE QUAND LE JEU EST CALME. Mesuré sur son Mac (Safari, cadre 1226 × 566) : de l'appui à +10 s, le ciel se construit sous le voile par images de 0,2 à 1,3 s, puis ~20 i/s ;
@@ -944,19 +964,21 @@
      20 s au plus) pendant que l'intro, elle, tourne à 60 i/s « calmes » — la mesure d'avant (« 25 images sous 100 ms ») ne disait rien du jeu. Le voile ne compte plus une image pour calme que si le jeu a
      DESSINÉ au moins 3 images depuis l'appui (`window.__imagesJeu`, voir boucle-6-hud.js) ; plafond 15 → 26 s (la liaison s'arrête à 20 s). */
   let imgBase=0;
+  function menuPret9(){return pretIntro&&(!window.__ccCharge||window.__ccCharge())&&!filmReste()&&!froidFilmAttend()&&!paqBouleAttend();} /* (FILMV) le menu est lié et dessiné, le départ d'avance fini : les conditions que la boule attendait avant d'accepter le toucher */
   function ouvreQuandPret(){
-    let prev=performance.now(),calmes=0,tenu=false;imgBase=window.__imagesJeu|0;
+    let prev=performance.now(),calmes=0,tenu=false;imgBase=window.__imagesJeu|0;const CAL=FILMV.on?2:25; /* (FILMV) le Worker dessine le film : ce qui compte n'est plus le calme des images, c'est que le menu soit prêt (menuPret9) */
     (function pas(now){
       if(fini||doux)return;
-      const d=now-prev;prev=now;calmes=(d<100&&(INTRO_AP||(window.__imagesJeu|0)-imgBase>=3))?calmes+1:0;
+      const d=now-prev;prev=now;calmes=(FILMV.on?menuPret9():d<100&&(INTRO_AP||(window.__imagesJeu|0)-imgBase>=3))?calmes+1:0;
       const s=(now-tLance)/1000-latV-tapT;
-      if(presPasse&&s>=PASSE_EXPLO&&calmes>=25){fonduDoux();return;} /* (25/12, UN SIMPLE TOUCHER PASSE L'INTRO) le voile s'efface avec son texte */
+      if(presPasse&&s>=PASSE_EXPLO&&calmes>=CAL){fonduDoux();return;} /* (25/12, UN SIMPLE TOUCHER PASSE L'INTRO) le voile s'efface avec son texte */
       if(!tenu&&s<PRES_FIN-.7){requestAnimationFrame(pas);return;} /* le texte ne commence à s'éteindre qu'à PRES_FIN − 0,7 : c'est là qu'on décide */
+      if(FILMV.on&&tenu&&calmes>=CAL){fonduDoux();return;} /* le texte attendait le menu : le voile s'efface avec lui, tout de suite */
       if(!tenu){
-        if(calmes>=25){setTimeout(fonduDoux,Math.max(0,(PRES_FIN-s)*1000+80));return;} /* le jeu est calme : l'horaire d'avant */
+        if(calmes>=CAL){setTimeout(fonduDoux,Math.max(0,(PRES_FIN-s)*1000+80));return;} /* le jeu est calme : l'horaire d'avant */
         tenu=true;tenuJeu=true;presFin=1e9; /* il gèle encore : le texte reste affiché */
       }
-      if(calmes>=25||s>=26){presFin=s+.7;setTimeout(fonduDoux,780);return;} /* calme (ou plafond) : le texte s'éteint en 0,7 s, puis le voile fond */
+      if(calmes>=CAL||(s>=26&&!FILMV.on)){presFin=s+.7;setTimeout(fonduDoux,780);return;} /* calme (ou plafond) : le texte s'éteint en 0,7 s, puis le voile fond */
       requestAnimationFrame(pas);
     })(performance.now());
   }
@@ -986,7 +1008,10 @@
   function etape(nom,f){const a=performance.now();f();TPS.push(nom+' '+(performance.now()-a).toFixed(1));}
   let chauffeOk=false,chauffeEnCours=false; /* la chauffe de l'intro (son, boule) est-elle finie */
   let prepEn='',prepGen=0,prepVise=''; /* la taille pour laquelle tout est prêt ; le numéro de la préparation en cours (LE PIVOT) */
+  function prepVite(){ /* (FILMV) la géométrie de la boule, rien d'autre : le Worker peint les vignettes et les lueurs ; le gros logo et ses tuiles ne servent pas à la boule */
+    prepGen++;prepVise='';const g9=geoEtale;geoEtale=true;try{etiquettes();}catch(e){}finally{geoEtale=g9;}if(ETS.boule&&!FILMV.main)ETS.boule.leger=true;prepEn=W+'x'+H+'x'+S;}
   function prepare(){ /* les ressources qui dépendent de la taille ; la police pixel pour le gros logo (apresPolice redessine quand elle est chargée) */
+    if(FILMV.on){prepVite();return;}
     prepGen++;prepVise=''; /* (LE PIVOT) une préparation étalée en cours est annulée : celle-ci refait tout */
     TPS=[];SNAP=null;SNAPPIX=null;PCI_N.prepares++; /* (la photo du logo se refait à la nouvelle taille) */
     etape('ressources',function(){if(!SPR.bl)faitRessources();});
@@ -1026,7 +1051,7 @@
     if(!lance){try{attente();}catch(e){}return;}
     try{
       const t=(now-tLance)/1000-latV;
-      if(BOULE){const pb9=bPasse&&t>=PASSE_T0;if(pretT===null&&(t>=BOULE_PRET_T||pb9)&&((t>=20&&!paqBouleTient())||((pb9||(document.readyState==='complete'&&(!document.fonts||document.fonts.status!=='loading')))&&(!window.__ccCharge||window.__ccCharge())&&(!FILM_CH||!filmReste())&&!froidFilmAttend()&&!paqBouleAttend()))){FC.pret=performance.now(); /* (2026-12-16, lot H) le film parti avant la fin du paquet « menu » : la boule l'attend (paqBouleAttend) ; passé 20 s, seulement l'indispensable (paqBouleTient) */ /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ni avant la fin estimée de la liaison */ /* (2026-11-15, LE FILM CHARGE LE RESTE) le toucher n'est accepté que le départ d'avance fini */ /* (2026-11-07, chasse SON-N02) une ressource du load qui traîne (police, image, 3G) laissait la boule tourner sans fin, le toucher ignoré : à 20 s elle est prête quoi qu'il arrive */pretT=t;introLigne('à la boule prête');try{if(SON&&!filmMuet&&!pb9)SON.pret(iAC.currentTime+.02);}catch(e){}if(pb9)tapBoule();}if(PCI_60&&tapT===null&&pciSaute(now))return;rendu(t);if(tapT===null&&froidTranche(now,!(FILM_CH&&(!FC.fin||FC.banque===1)))){} /* (2026-12-13, LE FILM DESSINE LE RESTE) à froid : les premiers dessins de ce qui vient d'être lié, peu à la fois, hors écran — appelée à chaque image de la boule (elle mesure le pas du film), elle ne prend l'image que si le départ d'avance ne la demande pas — voir interface/vignette-moteur.js */else if(FILM_CH&&tapT===null&&!FC.fin)filmTranche(now);else if(FILM_CH&&tapT===null&&FC.banque===1)filmBanque(now,performance.now()+FILM_MS);else if(FILM_GAB&&tapT===null&&!FC.gFin)filmGab(now);return;} /* la boule : prête dès que la page est chargée (et après 2,6 s au moins) */
+      if(BOULE){const pb9=bPasse&&t>=PASSE_T0;if(pretT===null&&(t>=BOULE_PRET_T||pb9)&&(FILMV.on||(t>=20&&!paqBouleTient())||((pb9||(document.readyState==='complete'&&(!document.fonts||document.fonts.status!=='loading')))&&(!window.__ccCharge||window.__ccCharge())&&(!FILM_CH||!filmReste())&&!froidFilmAttend()&&!paqBouleAttend()))){FC.pret=performance.now(); /* (2026-12-16, lot H) le film parti avant la fin du paquet « menu » : la boule l'attend (paqBouleAttend) ; passé 20 s, seulement l'indispensable (paqBouleTient) */ /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ni avant la fin estimée de la liaison */ /* (2026-11-15, LE FILM CHARGE LE RESTE) le toucher n'est accepté que le départ d'avance fini */ /* (2026-11-07, chasse SON-N02) une ressource du load qui traîne (police, image, 3G) laissait la boule tourner sans fin, le toucher ignoré : à 20 s elle est prête quoi qu'il arrive */pretT=t;introLigne('à la boule prête');try{if(SON&&!filmMuet&&!pb9)SON.pret(iAC.currentTime+.02);}catch(e){}if(pb9)tapBoule();}if(PCI_60&&tapT===null&&pciSaute(now))return;rendu(t);if(FILMV.on){if(pretIntro)filmDessous(now);}else if(tapT===null&&froidTranche(now,!(FILM_CH&&(!FC.fin||FC.banque===1)))){} /* (2026-12-13, LE FILM DESSINE LE RESTE) à froid : les premiers dessins de ce qui vient d'être lié, peu à la fois, hors écran — appelée à chaque image de la boule (elle mesure le pas du film), elle ne prend l'image que si le départ d'avance ne la demande pas — voir interface/vignette-moteur.js */else if(FILM_CH&&tapT===null&&!FC.fin)filmTranche(now);else if(FILM_CH&&tapT===null&&FC.banque===1)filmBanque(now,performance.now()+FILM_MS);else if(FILM_GAB&&tapT===null&&!FC.gFin)filmGab(now);return;} /* la boule : prête dès que la page est chargée (et après 2,6 s au moins) */
       if(DEMO){const T=PERIODE_DEMO(),idx=Math.floor(Math.max(0,t)/T);if(idx>0)sonDemo(idx,t-idx*T);else sonDemo(0,t);rendu(t);return;}
       if(!ouvert&&t>=TL.noir)crea('ouvrir',ouvrir);
       if(!revele&&!doux&&!passee){ /* le jeu ne dessine rien derrière le film (voir `loop`), SAUF quelques images dans le NOIR COMPLET : ses accrocs du premier dessin (relecture du ciel, compilations) ne se voient pas là, et il reprend à chaud 0,5 s avant la casse */
@@ -1049,11 +1074,13 @@
     eteintTitre();
     FC.part=tLance;if(FILM_CH){FC.restait=filmReste();if(!FC.restait)FC.fin=tLance;} /* (2026-11-16) l'instant du départ du film, noté partout (un horodatage : la ligne « chargement2 » le donne aussi pour `?sans=filmcharge` et l'ordinateur) */
     if(window.__ccSondeTache)try{const a9=performance.now();void document.body.offsetHeight;if(window.__ccSondeCrea)window.__ccSondeCrea('layout-lancer',a9,performance.now()-a9);}catch(e){} /* (2026-11-07, OPTI ULTIME) pendant le guet seulement : un layout forcé au départ du film, chronométré (le style + layout du DOM entier, natif, est-il le trou de 1,1 s ?) */
-    window.__introCouvre=true; /* le film couvre l'écran : le jeu ne calcule ni ne dessine plus rien dessous, jusqu'à 0,5 s avant la casse (voir `boucle`) */
-    if(INTRO_AP){window.__introPause=true;setTimeout(function(){try{if(window.__ccGuetFin)window.__ccGuetFin();}catch(e){}},3000);} /* (2026-11-08) et RIEN d'autre ne travaille : photos, pré-bâti… (jusqu'à `reveler`) ; la sonde du serpent écrit sa ligne 3 s après le départ du film */
+    const dessous=FILMV.on&&!pretIntro;if(FILMV.on)FILMV.part=tLance; /* (FILMV) le jeu n'a pas fini : il continue de charger sous le film, comme sous le serpent */
+    if(!dessous)window.__introCouvre=true; /* le film couvre l'écran : le jeu ne calcule ni ne dessine plus rien dessous, jusqu'à 0,5 s avant la casse (voir `boucle`) */
+    if(INTRO_AP){if(!dessous)window.__introPause=true;setTimeout(function(){try{if(window.__ccGuetFin)window.__ccGuetFin();}catch(e){}},3000);} /* (2026-11-08) et RIEN d'autre ne travaille : photos, pré-bâti… (jusqu'à `reveler`) ; la sonde du serpent écrit sa ligne 3 s après le départ du film */
     try{if(prepEn!==W+'x'+H+'x'+S)crea('prepare',prepare);}catch(e){} /* (déjà prêt si on a attendu un peu sur l'écran titre) */
     try{crea('son',function(){son(geste);});}catch(e){} /* le son ne doit JAMAIS bloquer les visuels */
     if(!iAC)tLance=performance.now(); /* (sans son : le film part tout de suite) */
+    if(FILMV.on)setTimeout(function(){try{bumPrerend();}catch(e){BUM.err=true;}},80); /* le coup de l'appui, dans le noir d'ouverture : le premier toucher compte à 1 s */
   }
   /* ===== LE PIVOT PENDANT L'INTRO (2026-11-13, Sacha : « horizontal / vertical, il faut que ça marche même au démarrage ») =====
      Tourner le téléphone pendant le film appelait `prepare()` d'un bloc (étiquette, logo, fracture : un trou de 1,3 s mesuré sur l'iPhone le 12/11). Sur un vrai téléphone la
@@ -1080,7 +1107,7 @@
       const q=S9.shift();if(!q){chauffeEt=0;return;}try{q();}catch(e){}setTimeout(pas,0);};
     try{if(!SPR.bl||prepEn!==W+'x'+H+'x'+S)prepareEtale();}catch(e){}
     setTimeout(pas,0);}
-  function prepareEtale(){const k9=W+'x'+H+'x'+S;if(prepVise===k9)return; /* la même taille est déjà en préparation (iOS envoie deux `resize` par rotation) */prepVise=k9;const g=++prepGen;TPS=[];SNAP=null;SNAPPIX=null;PCI_N.prepares++;PCI_N.etalees=(PCI_N.etalees|0)+1;
+  function prepareEtale(){if(FILMV.on){prepVite();return;}const k9=W+'x'+H+'x'+S;if(prepVise===k9)return; /* la même taille est déjà en préparation (iOS envoie deux `resize` par rotation) */prepVise=k9;const g=++prepGen;TPS=[];SNAP=null;SNAPPIX=null;PCI_N.prepares++;PCI_N.etalees=(PCI_N.etalees|0)+1;
     const L=[['ressources',function(){if(!SPR.bl)faitRessources();}],
       ['etiquette',function(){geoEtale=CHAUFFE_TR&&!lance;try{etiquettes();}finally{geoEtale=false;}}], /* (2026-12-15, lot B) avant le film, au téléphone : les vignettes de la boule restent à dessiner… */
       ['vignettes',function(){const e9=ETS.boule;if(e9&&e9.sprFait&&!lance&&!e9.sprFait(CHAUFFE_MS))encore=true;}], /* …par tâches de CHAUFFE_MS (la même étape rappelée) */
@@ -1089,8 +1116,29 @@
     const pas=function(){if(g!==prepGen||fini||casse)return;
       if(i<L.length){const q=L[i++];try{etape(q[0],q[1]);}catch(e){}if(encore){encore=false;i--;}setTimeout(pas,0);}else{prepEn=k9;prepVise='';PCI_N.tps=TPS.join(' · ');}};
     setTimeout(pas,0);}
+  function chauffeVite(){ /* (FILMV) ce que le fil du jeu prépare encore pour le film : la salle (la réverbération) et le contexte audio ; tout le reste est chez le Worker */
+    chauffeOk=true;try{irPret();}catch(e){}
+    try{if(!preAC&&!SANS_SON&&SND.sfx&&VOL.sfx>0)preAC=crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){preAC=null;}
+    filmVitePart();}
+  function filmVitePart(){ /* (FILMV) le film part : le Worker a sa police, la page est là, la nappe du son est décodée (3,5 s au plus, comme avant) */
+    if(!FILMV.on||lance||fini)return;clearTimeout(filmVitePart.to);
+    if(document.hidden||document.readyState==='loading'||!FILMW.pret()||(litEnCours&&!LIT&&performance.now()-FILMV.t0<3500)){filmVitePart.to=setTimeout(filmVitePart,16);return;}
+    FILMV.pret=performance.now();
+    if(touchRetenu)lancer(!!(preAC&&preAC.state==='running'));else autoLance();}
+  function filmMain(b){FILMV.main=b;try{if(b&&!SPR.bl)faitRessources();}catch(e){}if(ETS.boule)ETS.boule.leger=!b;} /* (FILMV) la page dessine le film elle-même (repli, banc) : ses lueurs naissent là, dBoule finit les vignettes à sa première image */
+  function filmRepli(pq){ /* (film-worker.js, abandon) le Worker du film n'est plus là. Le film tourne : le fil du jeu reprend le dessin. Pas encore parti : le chemin d'avant, en entier */
+    if(!FILMV.on)return;FILMV.repli=String(pq||'?');filmMain(true);if(lance)return;
+    FILMV.on=false;chauffeOk=false;chauffeEnCours=false;prepEn='';prepVise='';setTimeout(chauffe,0);
+    if(pretIntro)setTimeout(function(){essaiAuto(0);},60);}
+  function filmDessous(now){ /* (FILMV, boucle) le menu est prêt, le film joue encore : le départ d'avance finit à côté, par tranches de 24 ms, puis la 2e banque de sons */
+    if(!FC.fin){const a=performance.now();
+      if(filmReste()){FILM_TR.fin=a+24;try{filmPiste(now);}catch(x){}finally{FILM_TR.fin=0;}FC.n++;const d=performance.now()-a;FC.ms+=d;if(d>FC.pire)FC.pire=d;}
+      if(!filmReste())FC.fin=performance.now();return;}
+    if(FC.banque===1){filmBanque(now,performance.now()+8);return;}
+    if(FILM_GAB&&!FC.gFin)filmGab(now);}
   function chauffe(){ /* pendant l'attente du toucher, hors de vue : tout ce qui est lourd la première fois (le calcul du film, le code du son) se fait maintenant, pas au toucher */
     if(lance||fini)return;
+    if(FILMV.on){chauffeVite();return;}
     if(CHAUFFE_TR){chauffeEtalee();return;}
     try{if(!SPR.bl||prepEn!==W+'x'+H+'x'+S)prepare();}catch(e){}
     try{irPret();const b0=performance.now(),A=new OfflineAudioContext(2,4800,48000),r=construitSon(A,0,A.destination);r.suite();r.acte3();dSon=Math.min(.6,Math.max(.12,(performance.now()-b0)/1000*.8));}catch(e){} /* (la 1re construction est la plus lente : la marge en tient compte) */
@@ -1184,7 +1232,7 @@
   function introPrete(){
     try{
       if(!chauffeOk&&!CTX_RELANCE)return 'chauffe-intro';
-      if(!CHARGEMENT.fini)return 'etapes';
+      if(!CHARGEMENT.fini||(FILMV.on&&document.readyState!=='complete'&&performance.now()<14000))return 'etapes'; /* (FILMV) la page entière, que l'ancien départ du film attendait (pageCalme) */
       if(CTX_RELANCE)return (PAQ.on?(!paqMenuPret()&&performance.now()<25000):(LIER.dem!==2&&performance.now()<15000))?'lier':''; /* (lot 8) avec les paquets (une coupure isolée : la chauffe est gardée), le menu attend d'être lié ET dessiné en entier, comme au lancement — 25 s au plus : un seul programme en vol */ /* (2026-12-14, lot 2) relancé après une coupure de la 3D : ni film ni chauffe à attendre — la première image du menu liée (15 s au plus), on ouvre */
       if(!(FROID.on&&!FROID.fini)&&(LIER.dem!==2||(PAQ.on?!paqFilmPret():(LIER.X&&!lierPret()))))return 'lier'; /* (2026-12-16, lot H) au téléphone : l'indispensable du paquet « menu » suffit (paqFilmPret, interface/vignette-moteur.js) ; `?sans=filmtot` : tout le paquet, comme avant */ /* (2026-12-14, LES PAQUETS) au téléphone : le paquet « menu » lié ET dessiné en entier (deux vraies images complètes) */ /* (2026-12-10, LE FILM LIE LE RESTE, vignette-moteur.js) à froid : la 1re image liée suffit, la puce lie le reste pendant le film */
       if(!PAQ.on&&!(engChaudI>ENGINE_TIERS.length&&(CHAUFFE_R.fait||FROID.lance)))return 'chauffe'; /* (2026-12-14, LES PAQUETS, interface/vignette-moteur.js) au téléphone : la chauffe se fait au menu ; le film n'attend que le paquet « menu » (« lier », au-dessus) */ /* à froid : tout LANCÉ (FROID.lance) ; la scène entière passe par la puce au menu */
@@ -1194,6 +1242,7 @@
       if(FILM_CH&&filmPasLong())return 'depart-avance'; /* (2026-11-16, 3e passe) le pas long connu du départ d'avance se fait encore sous le serpent (voir filmPasLong) */
       if(DENSE.ok&&PREB.on&&!PREB.W&&!PREB.fait&&PREB.echecs<3){const c9=prebDepCible();if(c9&&c9.t!==PREB.non)return 'depart-avance';} /* (2026-11-13, LE CHARGEMENT DENSE) les tôles n'attendent plus le départ d'avance : c'est le film qui l'attend (avant, il partait après les tôles, donc après lui) */
       if(typeof PHQ!=='undefined'&&PHQ.q.length&&garageOn&&!gEl.classList.contains('quiet')&&!PHOTO_VUE)return 'photos'; /* (2026-11-13) PHOTO_VUE : les photos attendent d'être en vue, plus le film */ /* la file des photos ne se vide que garage ouvert (photoTour) : sinon elle attend le menu, pas le film */
+      if(FILMV.on)return ''; /* la nappe et le coup de l'appui sont l'affaire du film, plus du menu */
       if(litEnCours&&!LIT)return 'lit';
       if(BUM.pr&&!BUM.buf&&!BUM.err)return 'coup-appui';
       return '';
@@ -1305,9 +1354,10 @@
       window.__ccNote('chargement',ligneTient(['mode '+INTRO_AP+(manque?' · PLAFOND '+Math.round((PAQ.on&&manque==='lier'?paqPlafond():INTRO_PLAFOND)/1000)+' s, manque « '+manque+' »':'')+' · prêt en '+(Math.round(t/100)/10)+' s : lier '+(LIER.msDem|0)+' ms, chauffe '+(CHAUFFE_R.ms|0)+' ms, photos '+((typeof PHQ!=='undefined'&&PHQ.q)?PHQ.q.length:'-')+' restantes, étapes '+(CHARGEMENT.ms.length),touchRetenu?'toucher retenu':''].concat(introDetail())));}catch(x){}
   }
   function introPartir(manque){
-    if(lance||fini||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */try{paqFilmPart();}catch(e){}try{cielPleinLance();}catch(e){} /* (2026-12-24) le ciel complet, derrière tout le reste : voir cielApres (rendu/ciel2.js) */ window.__ccFilmPart=true;introNote(manque);try{guichetNoteProg('prêt');}catch(e){} /* (2026-12-15, lot C) la ligne « programmes » : nés, envoyés, en file, par demandeur (rendu/guichet-puce.js) */ /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
+    if((lance&&!FILMV.on)||fini||revele||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */try{paqFilmPart();}catch(e){}try{cielPleinLance();}catch(e){} /* (2026-12-24) le ciel complet, derrière tout le reste : voir cielApres (rendu/ciel2.js) */ window.__ccFilmPart=true;introNote(manque);try{guichetNoteProg('prêt');}catch(e){} /* (2026-12-15, lot C) la ligne « programmes » : nés, envoyés, en file, par demandeur (rendu/guichet-puce.js) */ /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
     if(CHARGE_ORDI&&sansGesteSon()){try{gomAvance(48000);}catch(e){}}else try{ouvrir();}catch(e){} /* (2026-12-14) sur l'ordinateur, personne n'a encore cliqué : le son attend le clic sur la boule (tapBoule), sinon Chrome le fait naître endormi et l'écrit dans la console */ /* le son du jeu (initAudio) se prépare ICI, sous le serpent : plus au toucher */
     if(FILM_CH&&FILM_BANQUE){try{if(window.CCSON&&window.CCSON.filmDebut)FC.banque=window.CCSON.filmDebut()?1:0;}catch(e){}} /* (2026-11-15, LE FILM CHARGE LE RESTE) la 2e banque de sons : son fichier est LU ici (l'arrêt d'avant-film, sous le serpent : rien d'autre ne travaille), le film n'aura qu'à relever ses sons, par tranches */
+    if(FILMV.on){window.__introCouvre=true;window.__introPause=true;FC.restait=filmReste();FC.fin=FC.restait?0:performance.now();return;} /* le film joue déjà : le menu est prêt, le jeu se tait jusqu'à l'ouverture (menuPret9) */
     /* LE JEU SE TAIT UN INSTANT AVANT LE FILM : sa boucle (donc ses rendus 3D, mis en file au processeur graphique) s'arrête INTRO_DRAIN ms avant que le film ne dessine sa 1re image — mesuré sur le Mac ×4 :
        400-500 ms d'intervalle entre la 1re et la 2e image du film (rendu d'avant : 3 ms ; sans le son : le même), le temps que la file graphique se vide. `?introdrain=0` = sans cet arrêt. */
     const go=function(){if(CTX_RELANCE){try{finRapide();}catch(e){try{secours();}catch(e2){}}return;} /* (2026-12-14, lot 2) relancé après une coupure de la 3D : pas de film, le menu par un fondu court */
@@ -1317,13 +1367,13 @@
     if(INTRO_DRAIN>0){window.__introCouvre=true;setTimeout(go,INTRO_DRAIN);}else go();
   }
   function introPoll(){
-    if(lance||fini||pretIntro)return;
+    if((lance&&!FILMV.on)||fini||revele||pretIntro)return;
     const manque=introPrete();
     try{introLibere(manque,performance.now());if(window.__ccLance)window.__ccLance('lib',{lib:INTRO_LIB,vu:INTRO_VU,manque:manque});}catch(x){} /* (2026-12-15, lot E) le résumé du lancement : moteur/resume-lancement.js */
     if(!manque){introPartir('');return;}
     if((window.__ccTempsVu?window.__ccTempsVu():performance.now())>(PAQ.on&&manque==='lier'?paqPlafond():INTRO_PLAFOND)){introPartir(manque);return;} /* (2026-12-15, lot E, ?sans=tempsvu) le temps passé page cachée ne compte plus dans le plafond : voir LE TEMPS VU, page/debut-corps.html */ /* (2026-12-14, LES PAQUETS) le film ne part plus au plafond quand le menu n'est pas lié : il tournerait sur une puce qui compile (audit P5). Le serpent tient jusque-là (47 s au plus) */
     const t9=performance.now();if(t9-IK.pn>5000){IK.pn=t9;try{if(window.__ccNote)window.__ccNote('attente','mode '+INTRO_AP+' · attend « '+manque+' » à '+(Math.round(t9/100)/10)+' s');}catch(e){}} /* où en est le chargement, toutes les 5 s : si l'app est tuée avant « prêt », la dernière ligne dit ce qui retenait le film */
-    setTimeout(introPoll,100);
+    setTimeout(introPoll,FILMV.on?30:100);
   }
   if(INTRO_AP&&!DEMO&&!BALADE&&!SIMU_JEU&&!/[?&]depart=toucher\b/.test(location.search))setTimeout(introPoll,300);
   else if(!DEMO&&!BALADE&&!SIMU_JEU&&!/[?&]depart=toucher\b/.test(location.search))setTimeout(function(){essaiAuto(0);},BOULE?(DEPART_LENT?500:40):1700); /* (?depart=toucher : l'ancien départ au toucher) */
@@ -1331,7 +1381,8 @@
   raf=requestAnimationFrame(boucle);
   let vuRev=false;
   window.__ccIntroAuto={lancer:lancer,tapBoule:tapBoule,lance:function(){return lance;},pret:function(){return pretT!==null;},fini:function(){return fini;}}; /* (2026-11-07, banc iPhone automatique : banc-iphone.js touche l'écran titre tout seul ; inerte sinon) */
-  if(FILMW.on)try{FILMW.accroche({cv:cv,sp:sp,SPR:SPR,chCl:chCl,e:function(){return ETS.boule;},boule:function(c,t){dBoule(c,t,ETS.boule||(ETS.boule=geoLabSphere()));},lit:function(){return[tLance,latV,pretT,tapT,presFin,tenuJeu?1:0,bYaw,bPit,bVy,bVp,bDown?1:0,W,H,S,ku,lance?1:0,fini?1:0,casse?1:0,manuel?1:0,bTP];},K:{BOULE_PLACE:BOULE_PLACE,NLUM:NLUM,PRES_FIN:PRES_FIN,TOUCHE_BOULE:TOUCHE_BOULE,INV_GESTE9:INV_GESTE9,PCI_ON:PCI_ON,PCI_60:PCI_60,FIB_GLISSE:FIB_GLISSE,BOULE_ANCIEN:BOULE_ANCIEN,BOULE_PRET_T:BOULE_PRET_T},src:{borne:borne,lisse:lisse,sort3:sort3,halo:halo,pciSaute:pciSaute,dBoule:dBoule,dToucheBoule:dToucheBoule,dAttenteJeu:dAttenteJeu,dPresente:dPresente,rendu0:rendu0}});}catch(e){} /* (2026-11-15, lot SONDEOC, `?plus=filmworker`) le Worker du film reçoit l'état et le TEXTE des fonctions de dessin (voir film-worker.js) */
+  FILMV.t0=performance.now();
+  if(FILMW.on&&(!FILMW.vite||FILMV.on))try{FILMW.accroche({cv:cv,sp:sp,SPR:SPR,chCl:chCl,geo:function(){prepVite();return ETS.boule;},T0:bouleT0,repli:filmRepli,main:filmMain,e:function(){return ETS.boule;},boule:function(c,t){dBoule(c,t,ETS.boule||(ETS.boule=geoLabSphere()));},lit:function(){return[tLance,latV,pretT,tapT,presFin,tenuJeu?1:0,bYaw,bPit,bVy,bVp,bDown?1:0,W,H,S,ku,lance?1:0,fini?1:0,casse?1:0,manuel?1:0,bTP];},K:{BOULE_PLACE:BOULE_PLACE,NLUM:NLUM,ZONES:ZONES,GLYPHES:GLYPHES,PRES_FIN:PRES_FIN,TOUCHE_BOULE:TOUCHE_BOULE,INV_GESTE9:INV_GESTE9,PCI_ON:PCI_ON,PCI_60:PCI_60,FIB_GLISSE:FIB_GLISSE,BOULE_ANCIEN:BOULE_ANCIEN,BOULE_PRET_T:BOULE_PRET_T},src:{borne:borne,lisse:lisse,sort3:sort3,halo:halo,pciSaute:pciSaute,lueur:lueur,couleurPlanete:couleurPlanete,vignettePeint:vignettePeint,cloche:cloche,dBoule:dBoule,dToucheBoule:dToucheBoule,dAttenteJeu:dAttenteJeu,dPresente:dPresente,rendu0:rendu0}});}catch(e){} /* (2026-11-15, lot SONDEOC, `?plus=filmworker`) le Worker du film reçoit l'état et le TEXTE des fonctions de dessin (voir film-worker.js) */
   window.dbgIntro={TL:TL,construitSon:function(A,t0,d){const r=construitSon(A,t0,d);r.suite();r.acte3();return r;},
     voir:function(t,id){manuel=true;forceId=id||null;if(!lance){lance=true;RM=reduit();eteintTitre();}if(!LOGO||!Object.keys(ETS).length){mesure();prepare();}
       if(t<TL.casse){casse=false;ECL=null;if(vuRev){vuRev=false;sp.id='splash';sp.style.cssText='';}}else if(!casse)casser(TL.casse,true);
@@ -1339,7 +1390,7 @@
       rendu(t);return{W:W,H:H,S:S};},
     mesure:function(){mesure();prepare();return{W:W,H:H,S:S,etapes:TPS};},
     calme:function(){return{bons:calmeBons,chauffeIntro:chauffeOk,rs:document.readyState,ms:Math.round(performance.now()-calmeT0)};}, /* (2026-11-08) pourquoi le film attend encore */
-    film:function(){return{on:FILM_CH,ms:FILM_MS,part:Math.round(FC.part),restait:FC.restait,fin:Math.round(FC.fin),pret:Math.round(FC.pret),tap:Math.round(FC.tap),noir:{tranches:FC.nN,ms:Math.round(FC.msN),sup20:FC.kN,sup34:FC.k34N},tranches:FC.n,msTranches:Math.round(FC.ms),pire:Math.round(FC.pire*10)/10,histo:FC.h.slice(),sansTranche:FC.sautees,faim:FC.faim|0,gabarits:{on:FILM_GAB,tranches:FC.gN,ms:Math.round(FC.gMs),fin:Math.round(FC.gFin)},banque:FC.banque,images:IK.n,sup20:IK.k,sup34:FC.k34,pireImage:Math.round(IK.mx),reste:filmReste(),longs:FC.longs.slice()};}, /* (2026-11-15) LE FILM CHARGE LE RESTE */
+    film:function(){return{on:FILM_CH,ms:FILM_MS,part:Math.round(FC.part),restait:FC.restait,fin:Math.round(FC.fin),pret:Math.round(FC.pret),tap:Math.round(FC.tap),noir:{tranches:FC.nN,ms:Math.round(FC.msN),sup20:FC.kN,sup34:FC.k34N},tranches:FC.n,msTranches:Math.round(FC.ms),pire:Math.round(FC.pire*10)/10,histo:FC.h.slice(),sansTranche:FC.sautees,faim:FC.faim|0,gabarits:{on:FILM_GAB,tranches:FC.gN,ms:Math.round(FC.gMs),fin:Math.round(FC.gFin)},banque:FC.banque,images:IK.n,sup20:IK.k,sup34:FC.k34,pireImage:Math.round(IK.mx),reste:filmReste(),longs:FC.longs.slice(),vite:Object.assign({menu:Math.round(FC.serp)},FILMV)};}, /* (2026-11-15) LE FILM CHARGE LE RESTE */
     labels:Object.keys(LABELS),
     boule:function(o){if(o.pret!==undefined)pretT=o.pret;if(o.tap!==undefined)tapT=o.tap;}, /* (banc) l'instant où c'est prêt / où l'on appuie */
     toucher:function(x,y){TOUCH=x==null?null:{x:x,y:y};}, /* (banc) l'endroit où l'écran casse */

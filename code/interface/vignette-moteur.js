@@ -786,6 +786,7 @@ function paqCachesTick(t0){ /* (denseTick) DENSE_MS au plus, ce que l'image a d�
   if(r.done){PAQ.cachFin=1;PAQ.cachG=null;PAQ.cachT=performance.now()-PAQ.cachT;}}
 function paqMenuVu(){ /* (denseTick, à chaque passage sous le serpent) le paquet « menu » est-il complet ? Oui quand deux vraies images de suite n'ont rien fait naître ni rien sauté, et que plus rien ne se lie */
   const c=LIERC.nes+LIERC.sautes+LIER.caches+LIER.passes;
+  if(PAQ.vraie){GUI.img++;guichetRecule();} /* (26/12/2026) une vraie image vient d'être dessinée : ce qu'elle n'attend plus ne retient plus le menu */
   lierPret();if(PAQ.vraie){PAQ.vraie=false;if(c!==PAQ.c0||LIER.attR[0])PAQ.stable=0;else if(++PAQ.stable===2&&!PAQ.tLie){PAQ.tLie=performance.now();try{PAQ.nMenu=dbgGuichet().lus;}catch(e){}}}
   PAQ.c0=c;return PAQ.stable>=2;}
 function paqMenuPret(){return PAQ.stable>=2&&lierPretRang(0);} /* (introPrete) le film peut partir : le menu est lié ET dessiné en entier */

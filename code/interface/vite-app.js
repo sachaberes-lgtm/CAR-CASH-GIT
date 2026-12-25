@@ -1,0 +1,10 @@
+/* ===== LES CHARGEMENTS PLUS COURTS DE L'APP (2026-12-25, Sacha : « le temps de chargement de lancement, et quand on lance des parties, il est trop long, essaye de le réduire au maximum » ;
+   puis : « tu fais que sur l'application mobile, tu fais pas sur le Vercel ») =====
+   Une correction = un nom dans la liste. VITE.<nom> est vrai SEULEMENT dans l'app iPhone (EN_APP) : le site, ordinateur et téléphone, ne passe jamais par ces chemins.
+   `?sans=vite` éteint tout ; `?sans=vitefilm` (ou deux à la fois : `?sans=vitefilm,viteguichet`) éteint une seule correction. Au banc, l'app se simule par `?app=1` (en local).
+   · film : le film d'intro part dès que la page est lue, dessiné par un Worker ; le jeu charge dessous (moteur/film-worker.js, moteur/intro-161.js) ;
+   · menu : le menu n'attend plus que ce qu'il montre — ni la ville (gameplay/ligne-parfaite.js), ni ce qu'aucune de ses images ne dessine (guichetRecule, rendu/guichet-puce.js). */
+const VITE=(function(){const q=location.search,sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(q);},V={on:EN_APP&&!sans('vite')};
+  for(const n of ['film','menu'])V[n]=V.on&&!sans('vite'+n);
+  return V;})();
+window.dbgVite=function(){return Object.assign({},VITE);};

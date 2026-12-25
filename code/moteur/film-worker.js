@@ -19,25 +19,34 @@
    · LA FIN : dès que le voile quitte la page (ou que le film est fini), le Worker reçoit « fin », ferme ses 664 images (vignettes clonées, lueurs), vide sa toile et se ferme.
    · LE PIVOT : la toile n'est plus retaillée à la réception de l'état (une toile retaillée est VIDÉE : une image vide pouvait partir à l'écran). Elle l'est dans l'image
      du Worker, juste avant le dessin, dans la même tâche. `N.retVide` compte les retailles sans dessin dans la tâche (doit rester 0).
-   · L'ARRIÈRE-PLAN : au retour (visibilitychange), le guet « Worker muet » repart de zéro. */
+   · L'ARRIÈRE-PLAN : au retour (visibilitychange), le guet « Worker muet » repart de zéro.
+   ===== ALLUMÉ DANS L'APP (2026-12-25, VITE.film, voir interface/vite-app.js et « LE FILM PART TOUT DE SUITE » dans intro-161.js) =====
+   MESURÉ dans le simulateur (iOS 26.5, vrai WebKit, écran filmé et lu image par image) : le fil de la page bloqué 4 fois 1,5 s, sa toile est figée et celle du Worker avance 84 à 87 fois sur 90 images.
+   Le film ne dépend donc plus du jeu : il part dès que la page est lue, le jeu charge dessous. Ce qui change par rapport au prototype (`F.vite`) :
+   · le Worker naît tout de suite (`demarreVite`) et peint LUI-MÊME les 660 vignettes de la boule (`vignettePeint`, le même code) et ses lueurs, à côté du jeu : le fil principal n'en fait plus aucune.
+     Il les peint dans l'ordre où les chiffres paraissent ; une vignette demandée avant d'être peinte l'est sur-le-champ (`vign`) ;
+   · la police part en octets (ArrayBuffer) : pas d'adresse à relire dans le Worker, l'app sert ses fichiers par un protocole à elle (capacitor://) ;
+   · le fil principal garde l'ÉTAT seul (`e.leger` : ni calcul des 520 points, ni vignettes) ;
+   · repli : `A.repli` prévient intro-161.js, qui reprend le chemin d'avant. */
 const FILMW=(function(){
-  const F={on:false,tient:false,etat:'éteint',pourquoi:'',image:function(){return false;},accroche:function(){}};
-  try{F.on=!!TEL_NATIF&&/[?&]plus=[^&]*filmworker/.test(location.search);}catch(e){F.on=false;}
+  const F={on:false,vite:false,tient:false,etat:'éteint',pourquoi:'',image:function(){return false;},accroche:function(){},pret:function(){return false;}};
+  try{F.vite=VITE.film&&!!TEL_NATIF&&!CTX_RELANCE&&!/[?&]premier=fondu\b/.test(location.search);F.on=F.vite||(!!TEL_NATIF&&/[?&]plus=[^&]*filmworker/.test(location.search));}catch(e){F.on=F.vite=false;}
   if(!F.on)return F;
-  let A=null,T=null,el=null,pret=false,vu=false,mort=false,eEnv=null,dern='',vieT=0,sansVie=0,cache=false,figeOn=false,attFige=null,BIL=null,wEl=0,hEl=0,SUIVI=null,attSuivi=null,guetTO=0;
+  let A=null,T=null,el=null,pret=false,vu=false,mort=false,eEnv=null,dern='',vieT=0,sansVie=0,cache=false,figeOn=false,attFige=null,BIL=null,wEl=0,hEl=0,SUIVI=null,attSuivi=null,guetTO=0,tP=0,nP=0;
   const note=function(g,m){try{if(window.__ccNote)window.__ccNote(g,m);}catch(e){}};
   const FACTICE=(function(){const f=function(){};return{save:f,restore:f,drawImage:f,fillRect:f,fillText:f,strokeText:f,beginPath:f,arc:f,stroke:f,fill:f,setTransform:f,globalAlpha:1,globalCompositeOperation:'source-over',fillStyle:'',strokeStyle:''};})(); /* un contexte qui ne dessine rien : `dBoule` y fait vivre l'état (inertie, cloches) sans rien peindre */
   function abandon(pq){ /* LE REPLI : la toile du Worker s'en va, le fil principal redessine dès cette image */
     if(mort)return;mort=true;F.tient=false;F.etat='repli';F.pourquoi=String(pq).slice(0,160);
     try{if(el)el.remove();}catch(e){}try{if(T)T.terminate();}catch(e){}el=null;T=null;
     note('filmworker','repli : '+F.pourquoi);
+    if(F.vite&&A&&A.repli)try{A.repli(F.pourquoi);}catch(e){}
     if(attFige){const f=attFige;attFige=null;try{f(false);}catch(e){}}
   }
   /* ---- CE QUI TOURNE DANS LE WORKER (jamais appelé ici : son texte est envoyé). Les noms libres (g, W, H, S, pretT, ETS, rendu0, pciSaute…) sont ceux du Worker, posés par `source()`. ---- */
   function corpsW(){
-    let cvW=null,tLE=0,latV=0,dH=0,actif=false,figeT=null,sprH=null,ditVu=false,vide=false,clos=false,SV=null;
+    let cvW=null,tLE=0,latV=0,dH=0,actif=false,figeT=null,sprH=null,ditVu=false,vide=false,clos=false,SV=null,police=false,ORD=[];
     const RAF=typeof self.requestAnimationFrame==='function'?self.requestAnimationFrame.bind(self):function(f){return setTimeout(function(){f(performance.now());},16);};
-    const N={n:0,mx:0,k:0,prev:0,rd:0,rdMx:0,des:0,ret:0,retVide:0,l:[],raf:typeof self.requestAnimationFrame==='function'?1:0};
+    const N={n:0,mx:0,k:0,prev:0,rd:0,rdMx:0,des:0,ret:0,retVide:0,vn:0,vms:0,vv:0,l:[],raf:typeof self.requestAnimationFrame==='function'?1:0};
     const dit=function(o){try{self.postMessage(o);}catch(e){}};
     const tFilm=function(now){return(self.performance.timeOrigin+now+dH-tLE)/1000-latV;};
     const dessine=function(t){const a=performance.now();rendu0(t);vide=false;const d=performance.now()-a;N.rd=d;N.des++;if(d>N.rdMx)N.rdMx=d;if(SV&&SV.length<2400)SV.push([t,bYaw,bPit]);};
@@ -52,6 +61,18 @@ const FILMW=(function(){
       finTache();
       if(!ditVu){ditVu=true;dit({k:'vu'});}
     }
+    /* (VITE.film) LES VIGNETTES PEINTES ICI : `vign` en peint une (le même code que le fil principal, vignettePeint), `fond` les peint toutes à côté du film, dans l'ordre où les chiffres paraissent */
+    const vign=function(k,st,av){const L=sprH[k];if(L[st])return L[st];const a=performance.now(),cc=new OffscreenCanvas(48,64);vignettePeint(cc,Math.floor(k/GLYPHES.length),k%GLYPHES.length,st);
+      let b=cc;try{b=cc.transferToImageBitmap();}catch(e){}L[st]=b;N.vn++;if(!av)N.vv++;N.vms+=performance.now()-a;return b;};
+    const fond=function(){if(clos||!police||!ORD.length)return;const a=performance.now(),b=actif?7:30;
+      while(ORD.length&&performance.now()-a<b){const k=ORD[0];let st=0;while(st<NLUM&&sprH[k][st])st++;if(st>=NLUM){ORD.shift();continue;}vign(k,st,true);}
+      if(ORD.length)setTimeout(fond,0);else dit({k:'vignettes',n:N.vn,ms:Math.round(N.vms)});};
+    const ordonne=function(e){const I=[],vu=new Set();for(let i=0;i<e.n;i++)I.push(i);I.sort(function(a,b){return e.pciT0[a]-e.pciT0[b];});ORD=[];for(const i of I)if(!vu.has(e.gk[i])){vu.add(e.gk[i]);ORD.push(e.gk[i]);}};
+    const lettres=function(src){
+      if(typeof FontFace!=='function'||!self.fonts)throw new Error('pas de FontFace dans le Worker');
+      const ff=new FontFace('Press Start 2P',src);
+      ff.load().then(function(f){self.fonts.add(f);g.font='44px "Press Start 2P",monospace';const a=g.measureText('W1.').width;g.font='44px monospace';const b=g.measureText('W1.').width;
+        if(Math.abs(a-b)<.5)dit({k:'err',m:'police non appliquée dans le Worker'});else{police=true;RAF(image);dit({k:'pret'});fond();}},function(e){dit({k:'err',m:'police : '+e});});};
     const ferme=function(){ /* LA FIN : plus une image, les 664 ImageBitmap rendues, la toile vidée, le Worker fermé */
       clos=true;actif=false;let nb=0;
       try{if(sprH)for(const Lg of sprH)for(const b of Lg){try{b.close();nb++;}catch(e){}}}catch(e){}
@@ -60,12 +81,10 @@ const FILMW=(function(){
       dit({k:'fin',N:N,pas:PCI_N.pas,sautees:PCI_N.sautees,fermees:nb});try{self.close();}catch(e){}
     };
     self.onmessage=function(ev){const m=ev.data;try{
-      if(m.k==='init'){cvW=m.cv;g=cvW.getContext('2d');if(!g)throw new Error('pas de contexte 2d');sprH=m.spr;SPR.atmB=m.halos[0];SPR.atmV=m.halos[1];SPR.atmJ=m.halos[2];SPR.bl=m.halos[3];
-        if(typeof FontFace!=='function'||!self.fonts)throw new Error('pas de FontFace dans le Worker');
-        const ff=new FontFace('Press Start 2P','url("'+m.police+'")');
-        ff.load().then(function(f){self.fonts.add(f);g.font='44px "Press Start 2P",monospace';const a=g.measureText('W1.').width;g.font='44px monospace';const b=g.measureText('W1.').width;
-          if(Math.abs(a-b)<.5)dit({k:'err',m:'police non appliquée dans le Worker'});else{RAF(image);dit({k:'pret'});}},function(e){dit({k:'err',m:'police : '+e});});}
-      else if(m.k==='geo'){const n=m.g.n;ETS.boule=Object.assign({},m.g,{sprH:sprH,spr:[],pciT0:m.T0,pciQ:new Float64Array(n*4),pciZ:new Int8Array(n),pciL:new Uint8Array(n)});} /* la boule ENTIÈRE du fil principal (voir `envoieGeo`), et ses vignettes clonées */
+      if(m.k==='init'){cvW=m.cv;g=cvW.getContext('2d');if(!g)throw new Error('pas de contexte 2d');sprH=m.spr;SPR.atmB=m.halos[0];SPR.atmV=m.halos[1];SPR.atmJ=m.halos[2];SPR.bl=m.halos[3];lettres('url("'+m.police+'")');}
+      else if(m.k==='vite'){cvW=m.cv;g=cvW.getContext('2d');if(!g)throw new Error('pas de contexte 2d');sprH=[];for(let k=0;k<ZONES.length*GLYPHES.length;k++)sprH.push([]);SPR.bl=lueur(255,255,255);} /* (VITE.film) rien à attendre du fil principal : les vignettes et les lueurs se peignent ici */
+      else if(m.k==='police')lettres(m.b);
+      else if(m.k==='geo'){const n=m.g.n;ETS.boule=Object.assign({},m.g,{sprH:sprH,spr:[],vign:vign,pciT0:m.T0,pciQ:new Float64Array(n*4),pciZ:new Int8Array(n),pciL:new Uint8Array(n)});if(m.peint){ordonne(ETS.boule);fond();}} /* la boule ENTIÈRE du fil principal (voir `envoieGeo`), et ses vignettes clonées */
       else if(m.k==='etat'){const v=m.v;tLE=v[0];latV=v[1];pretT=v[2];tapT=v[3];presFin=v[4];tenuJeu=!!v[5];bYaw=v[6];bPit=v[7];bVy=v[8];bVp=v[9];bDown=!!v[10];W=v[11];H=v[12];S=v[13];ku=v[14];actif=!!v[15]&&!v[16];bTP=v[19];} /* `bTP` : l'heure du film où le fil principal a intégré l'élan — `dBoule` d'ici n'intègre que de cette heure à celle de son image (sinon l'élan compte deux fois). La taille : posée dans `image`, pas ici. */
       else if(m.k==='ping')dit({k:'pong',m:m.m,w:self.performance.timeOrigin+performance.now()});
       else if(m.k==='horloge')dH=m.d;
@@ -80,6 +99,7 @@ const FILMW=(function(){
     const L=["'use strict';",
       'let W=0,H=0,S=1,ku=1,g=null,pretT=null,tapT=null,presFin=0,tenuJeu=false,bTP=null,bDown=false,bYaw=0,bPit=0,bVy=0,bVp=0,pasSon=-1,SON=null,filmMuet=true,iAC=null,casse=false,tCasse=0;',
       'let pciPrec=0,pciMin=99,pciNm=0,pciDer=-1e9,pciCourts=0;const PCI_N={lectures:0,rendus:0,sautees:0,ecranMs:0,pas:1,prepares:0,prepEvitees:0};',
+      'const document={createElement:function(){return new OffscreenCanvas(1,1);}};', /* les toiles que les fonctions du film fabriquent (lueur) */
       'const SPR={},ETS={boule:null},FILMW={on:false},BOULE=true,LANG='+JSON.stringify(typeof LANG==='undefined'?'fr':LANG)+',chCl=function(){},bouleInit=function(){},crea=function(n,f){return f();},geoLabSphere=function(){return null;};'];
     for(const k in A.K)L.push('const '+k+'='+JSON.stringify(A.K[k])+';');
     for(const k in A.src){const s=String(A.src[k]);L.push(/^function[\s(]/.test(s)?s:'const '+k+'='+s+';');}
@@ -89,11 +109,12 @@ const FILMW=(function(){
   function envoieGeo(e){ /* (2026-11-16, après la fusion de la boule de Fibonacci) la géométrie part EN ENTIER : tout nombre et tout tableau de la boule (px, py, pz, gk, et th, ca, sa, t0 de la glissade depuis le pôle…), sauf les vignettes et les tampons d'image. Une boule qui gagne un tableau demain le transmet seule. */
     const g={};for(const k in e){if(k==='sprH'||k==='spr'||k==='pciP'||k==='pciQ'||k==='pciZ'||k==='pciL'||k==='pciT0')continue;const x=e[k];
       if(typeof x==='number'||typeof x==='boolean'||x===null)g[k]=x;else if(x&&ArrayBuffer.isView(x))g[k]=x.slice();}
-    T.postMessage({k:'geo',g:g,T0:e.pciT0.slice()});}
+    delete g.leger;T.postMessage({k:'geo',g:g,T0:e.pciT0?e.pciT0.slice():A.T0(e),peint:F.vite?1:0});}
   function recu(ev){const m=ev.data||{};
     if(m.k==='pret'){pret=true;F.etat='prêt';T.postMessage({k:'ping',m:performance.timeOrigin+performance.now()});}
     else if(m.k==='pong'){const m1=performance.timeOrigin+performance.now();if(m.w<m.m-3||m.w>m1+3){T.postMessage({k:'horloge',d:(m.m+m1)/2-m.w});F.horloge=Math.round((m.m+m1)/2-m.w);}else F.horloge=0;} /* l'horloge du Worker n'a pas la même origine : on la recale (sinon : rien) */
     else if(m.k==='vu')vu=true;
+    else if(m.k==='vignettes'){F.vignettes=[m.n,m.ms,Math.round(performance.now())];}
     else if(m.k==='vie'){sansVie=0;vieT=performance.now();}
     else if(m.k==='err')abandon('Worker : '+m.m);
     else if(m.k==='fige'){if(attFige){const f=attFige;attFige=null;f(true);}}
@@ -125,6 +146,20 @@ const FILMW=(function(){
       F.etat='démarre';
     }catch(x){abandon('démarrage : '+x);}
   }
+  function demarreVite(){ /* (VITE.film) dès la fin du script : la toile, le Worker, la géométrie de la boule, la police en octets. Le Worker peint le reste pendant que le jeu charge. */
+    try{
+      const e=A.geo();e.leger=true;
+      el=document.createElement('canvas');el.id='fxCvW';el.setAttribute('aria-hidden','true');el.style.cssText='position:absolute;left:0;top:0;pointer-events:none;visibility:hidden';A.cv.after(el);
+      const oc=el.transferControlToOffscreen();
+      T=new Worker(URL.createObjectURL(new Blob([source()],{type:'text/javascript'})));
+      T.onerror=function(x){abandon('Worker : '+((x&&x.message)||'erreur'));};T.onmessage=recu;
+      T.postMessage({k:'vite',cv:oc},[oc]);eEnv=e;envoieGeo(e);
+      fetch(new URL('assets/fonts/pressstart2p.woff2',location.href).href).then(function(r){if(!r.ok&&r.status)throw new Error(r.status);return r.arrayBuffer();}).then(function(b){if(!mort&&T)T.postMessage({k:'police',b:b});}).catch(function(x){abandon('police : '+x);});
+      setTimeout(function(){if(!pret&&!mort)abandon('pas prêt en 6 s');},6000);
+      F.etat='démarre';
+    }catch(x){abandon('démarrage : '+x);}
+  }
+  F.pret=function(){return pret&&!mort;};
   function attend(){ /* la chauffe de l'intro (intro-161.js, `chauffe` → `bouleChauffe`) fabrique la boule et ses vignettes : on attend qu'elle ait fini, sans rien lui prendre */
     if(mort||T)return;
     let v=null,e=null;try{v=A.lit();e=A.e();}catch(x){}
@@ -136,7 +171,7 @@ const FILMW=(function(){
   }
   F.accroche=function(a){A=a; /* (appelé par intro-161.js, une ligne) */
     try{if(typeof Worker!=='function'||typeof OffscreenCanvas!=='function'||!HTMLCanvasElement.prototype.transferControlToOffscreen||typeof createImageBitmap!=='function'||typeof ImageBitmap!=='function'){abandon('pas de support (OffscreenCanvas, Worker, ImageBitmap)');return;}}catch(e){abandon('pas de support');return;}
-    setTimeout(attend,150);
+    if(F.vite)demarreVite();else setTimeout(attend,150);
     document.addEventListener('visibilitychange',function(){vieT=performance.now();sansVie=0;}); /* l'app part en arrière-plan ou en revient : le Worker n'a rien pu dire entre-temps, le guet « Worker muet » repart de zéro (sinon : un faux repli au retour) */
     document.addEventListener('cc:revele',function(){if(mort||!T)return; /* le menu s'ouvre : le bilan des images du Worker, puis il s'arrête DÈS que le voile a quitté la page (`guet`) */
       F.revA=performance.now();guetTO=setTimeout(guet,50);
@@ -153,15 +188,16 @@ const FILMW=(function(){
     try{
       v=A.lit();v[0]+=performance.timeOrigin;if(SUIVI&&SUIVI.length<2400)SUIVI.push([t,v[6],v[7],v[8],v[9],v[10]]);
       if(v[11]!==wEl||v[12]!==hEl){wEl=v[11];hEl=v[12];el.style.width=wEl+'px';el.style.height=hEl+'px';}
-      const e=A.e();if(e!==eEnv){if(!e.pciT0)return false;eEnv=e;envoieGeo(e);}
+      const e=A.e();if(e!==eEnv){if(!e.pciT0&&!F.vite)return false;eEnv=e;envoieGeo(e);}
       const cle=v.slice(0,19).join(',');if(cle!==dern){dern=cle;T.postMessage({k:'etat',v:v});} /* (`bTP`, v[19], change à chaque image : il part AVEC l'état, il ne le fait pas partir) */
     }catch(e){abandon('envoi : '+e);return false;}
-    if(!F.tient){if(!vu)return false; /* le Worker n'a pas encore dessiné : cette image reste au fil principal */
+    if(!F.tient){if(!vu){if(!F.vite)return false; /* le Worker n'a pas encore dessiné : cette image reste au fil principal */
+        if(!tP)tP=performance.now();if(++nP>20&&performance.now()-tP>2500){abandon('aucune image en 2,5 s');return false;}return true;} /* (VITE.film) c'est le noir d'ouverture : la toile du dessous est noire, rien à peindre en attendant */
       el.style.visibility='visible';F.tient=true;F.etat='worker';sansVie=0;vieT=performance.now();note('filmworker','le Worker dessine le film depuis t = '+t.toFixed(2)+' s');}
     else if(!figeOn&&++sansVie>45&&performance.now()-vieT>2500){abandon('Worker muet');return false;}
     return true;
   };
-  window.dbgFilmW={etat:function(){return{on:F.on,etat:F.etat,tient:F.tient,pourquoi:F.pourquoi,pret:pret,vu:vu,horloge:F.horloge,bilan:BIL,vie:Math.round(performance.now()-vieT),sansVie:sansVie,finA:F.finA,finPq:F.finPq,revA:F.revA,fermees:F.fermees,toile:!!(el&&el.isConnected),worker:!!T};},
+  window.dbgFilmW={etat:function(){return{on:F.on,etat:F.etat,tient:F.tient,pourquoi:F.pourquoi,pret:pret,vu:vu,horloge:F.horloge,bilan:BIL,vie:Math.round(performance.now()-vieT),sansVie:sansVie,finA:F.finA,finPq:F.finPq,revA:F.revA,fermees:F.fermees,toile:!!(el&&el.isConnected),worker:!!T,vite:F.vite,vignettes:F.vignettes||null};},
     suivi:function(on){ /* (banc) l'angle de la boule, image par image, des deux côtés : suivi(true) commence, suivi(false) rend { m : fil principal [t, angle, pente, élans, doigt], w : Worker [t, angle, pente] } */
       if(!T||mort)return Promise.resolve(null);if(on){SUIVI=[];T.postMessage({k:'suivi',on:1});return Promise.resolve(true);}
       const m=SUIVI||[];SUIVI=null;return new Promise(function(ok){attSuivi=function(l){ok({m:m,w:l});};T.postMessage({k:'suivi',on:0});setTimeout(function(){if(attSuivi){attSuivi=null;ok(null);}},1500);});},
@@ -170,6 +206,6 @@ const FILMW=(function(){
       if(figeOn){try{window.dbgIntro.voir(t);}catch(e){}}
       return new Promise(function(ok){attFige=ok;T.postMessage({k:'fige',t:figeOn?t:null});});},
     panne:function(){if(T)T.postMessage({k:'geo',g:{n:-1},T0:null});}, /* (banc) une erreur provoquée dans le Worker : le repli doit se faire */
-    cache:function(b){cache=!!b;if(el)el.style.visibility=(cache||!F.tient)?'hidden':'visible';}};
+    cache:function(b){cache=!!b;if(F.vite)try{A.main(cache);}catch(e){}if(el)el.style.visibility=(cache||!F.tient)?'hidden':'visible';}};
   return F;
 })();
