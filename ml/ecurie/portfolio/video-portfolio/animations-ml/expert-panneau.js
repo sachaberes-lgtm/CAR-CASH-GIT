@@ -29,7 +29,7 @@ class Piste{constructor(p){this.p=p;this.n=p.pts.length/10;this.pas=p.pas;this.d
   pt(s,lat,h=0){const x=cl(s/this.pas,0,this.n-1.001),i=x|0,t=x-i,o=[0,0,0],a=this.p.pts;for(let k=0;k<3;k++){const v=j=>a[j*10+k]+a[j*10+3+k]*lat+a[j*10+6+k]*h;o[k]=mel(v(i),v(i+1),t);}return o;}
   trou(s){return this.p.pts[Math.round(cl(s/this.pas,0,this.n-1))*10+9];}}
 
-function preparer(dir){
+function preparer(dir,o={}){   /* o.tout : garder toutes les manoeuvres (expert-simulations.js, une case par manoeuvre) */
   const J=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir,'expert-decisions.json.gz')))),i0=Math.round((DE-1.5)*60),i1=Math.round((DE+DUREE+1.5)*60);
   if(!J.dit.memes_touches)throw new Error('les touches ne sont pas celles du rejeu');
   const Q=J.decisions.filter(d=>d.v.image>=i0&&d.v.image<=i1);
@@ -48,7 +48,7 @@ function preparer(dir){
     N.forEach((L,i)=>L.push(note[i]));C.forEach((L,i)=>L.push(i===ch?1:0));choix.push(ch);vol.push(enVol?1:0);}
   /* rester lisible : quatre traces rouges au plus a la fois (les memes d'une decision a l'autre tant qu'ils restent rouges) ; un trace non choisi qui
      tourne en rond s'efface apres un peu plus d'un demi-tour, sans croix, puisque son point de chute n'est plus montre */
-  let gardes=[];for(const d of Q){const R=d.ray.filter(r=>MAL[r.issue]&&!r.pris&&!(r.i>=0&&r.i===IDX[(d.p||{}).facon])),cles=R.map(r=>r.cle);gardes=gardes.filter(c=>cles.includes(c));for(const c of cles)if(gardes.length<4&&!gardes.includes(c))gardes.push(c);
+  let gardes=[];for(const d of Q){const R=d.ray.filter(r=>MAL[r.issue]&&!r.pris&&!(r.i>=0&&r.i===IDX[(d.p||{}).facon])),cles=R.map(r=>r.cle);gardes=gardes.filter(c=>cles.includes(c));for(const c of cles)if((o.tout||gardes.length<4)&&!gardes.includes(c))gardes.push(c);
     d.ray=d.ray.filter(r=>!R.includes(r)||gardes.includes(r.cle));
     for(const r of d.ray){r.n=0;if(BIEN[r.issue]||r.pris)continue;let tour=0,p=null;const nb=Math.ceil(r.k/6);for(let k=1;k<nb&&k*3+2<r.p.length;k++){const s=nor([0,1,2].map(z=>r.p[k*3+z]-r.p[k*3-3+z]));if(p)tour+=Math.acos(cl(sca(p,s),-1,1));p=s;if(tour>3.6){r.n=k;break;}}}}
   /* le nom de la manoeuvre choisie : jamais au-dela de son choix ; un choix de moins de 0,4 s, illisible, ne s'ecrit pas */
@@ -129,5 +129,5 @@ function scene(dir){
     if(P.kmh&&P.kmh.length){const k=String(P.kmh[cl(Math.floor(t*60/12),0,P.kmh.length-1)]).replace(/\B(?=(\d{3})+$)/g,' ');texte(T,k+' KM/H',920,34,3,TXT,1,1);}
     T.seg(0,91,X0,91,1.5,GRIS,.45);
     return F.finirNet(T,t,()=>{for(const z of lum)z();borner([0,0,0]);LT.forEach((k,j)=>{const [x,y,w,h]=TOU[k];if(a[j]>.02)rect(T,x,y+5*a[j],w,h,OR,.5*a[j]);});},LT.map((k,j)=>[TOU[k][0],TOU[k][1]+5*a[j],TOU[k][2],TOU[k][3]]));};}
-module.exports={preparer,MAN,NOMS};
-F.lancer(__filename,DUREE,scene);
+module.exports={preparer,MAN,NOMS,IDX,TOU,LT,DE,DUREE};
+if(!global.SANS_LANCER)F.lancer(__filename,DUREE,scene);
