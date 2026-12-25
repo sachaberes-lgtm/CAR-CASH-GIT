@@ -82,9 +82,9 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
     var d=[],en=ccEn(),O=en?'yes':'oui',N=en?'no':'non',R=en?'BLOCKED':'REFUSÉE';
     d.push((en?'opened from: ':'ouverture : ')+location.protocol+(location.protocol==='file:'?(en?' (double-click)':' (double-clic)'):(en?' (server)':' (serveur)')));
     d.push((en?'browser: ':'navigateur : ')+navigator.userAgent);
-    var gl=N;try{var c=document.createElement('canvas');gl=(c.getContext('webgl')||c.getContext('experimental-webgl'))?O:R;}catch(e){gl=R+' ('+e.message+')';}
+    var gl=N;try{var c=document.createElement('canvas');gl=(c.getContext('webgl')||c.getContext('experimental-webgl'))?O:R;}catch(e){gl=R+' ('+e.message+')';}diag.sans3d=gl!==O;
     d.push((en?'3D (WebGL): ':'carte 3D (WebGL) : ')+gl);
-    var ls=O;try{window.localStorage.getItem('x');}catch(e){ls=R+' ('+e.name+')';}
+    var ls=O;try{window.localStorage.getItem('x');}catch(e){ls=R+' ('+e.name+')';}diag.garde=ls===O;
     d.push((en?'save (localStorage): ':'sauvegarde (localStorage) : ')+ls);
     d.push((en?'3D engine loaded: ':'moteur 3D chargé : ')+(typeof window.THREE==='object'?O:(en?'NO':'NON')));
     return d.join('\n');
@@ -95,14 +95,21 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
     /* (2026-09-29, audit de sortie) le JOUEUR lit d'abord une phrase à lui et un bouton RELANCER (l'écran n'avait aucune sortie : pour un
        testeur d'Apple, c'était un crash) ; le diagnostic technique reste dessous, en petit, pour les captures */
     var en=ccEn();
+    /* (2026-12-25, finale ordinateur, « un message clair vaut mieux qu'un écran noir ») SUR L'ORDINATEUR, LES DEUX PANNES QUE LE JOUEUR PEUT RÉPARER LUI-MÊME ONT LEUR PHRASE : la 3D refusée par le navigateur
+       (accélération graphique éteinte, vieux pilote : RELANCER ne servait à rien, sans un mot sur la cause) et un fichier du jeu jamais arrivé (connexion coupée). Le téléphone garde son texte. */
+    var pc=document.documentElement.classList.contains('pcClavier'),dg=diag(),s3=pc&&diag.sans3d,rs=pc&&!s3&&(window.__ccRates||[]).length>0,
+      sv=!diag.garde?'':s3?(en?' Your progress is not lost.':' Ta progression n\'est pas perdue.'):(en?' Your progress is saved.':' Ta progression est sauvegardée.'),
+      T1=s3?(en?'Your browser is not displaying 3D.':'Ton navigateur n\'affiche pas la 3D.'):rs?(en?'The game did not fully arrive.':'Le jeu n\'est pas arrivé en entier.'):(en?'CASH CAR hit a snag.':'CASH CAR a calé.'),
+      T2=s3?(en?'The game needs it. In the browser settings, turn on hardware (graphics) acceleration, then close the browser and open it again. If that is not enough, update it or try another browser.':'Le jeu en a besoin. Dans les paramètres du navigateur, active l\'accélération matérielle (ou graphique), puis ferme le navigateur et rouvre-le. Si ça ne suffit pas, mets-le à jour ou essaie un autre navigateur.')+sv
+        :rs?(en?'Check your internet connection, then click RESTART.':'Vérifie ta connexion à Internet, puis clique sur RELANCER.')+sv:'';
     var b=document.createElement('div');b.id='ccCrash';if(window.__ccLent){b.dataset.lent='1';window.__ccLent=0;} // (passe qualité) seul l'écran du chien de garde peut se retirer (voir garde)
     b.setAttribute('style','position:fixed;inset:0;z-index:99999;background:#07050f;color:#ffd75e;box-sizing:border-box;'+
       'font:8px/1.8 var(--pix);padding:calc(var(--ccT,env(safe-area-inset-top,0px)) + 28px) 24px calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 24px);overflow:auto;-webkit-user-select:text;user-select:text');
-    b.innerHTML='<div style="font:14px/1.5 var(--pix);color:#fff;margin-bottom:10px">'+(en?'CASH CAR hit a snag.':'CASH CAR a calé.')+'</div>'+
-      '<div style="font:10px/1.7 var(--pix);color:#c9bdf0;margin-bottom:22px">'+(document.documentElement.classList.contains('pcClavier')?(en?'Click RESTART: your progress is saved.':'Clique sur RELANCER : ta progression est sauvegardée.'):(en?'Tap RESTART: your progress is saved.':'Touche RELANCER : ta progression est sauvegardée.')) /* (2026-12-10, passe debug Vercel) l'ORDINATEUR (html.pcClavier) clique */+'</div>'+
+    b.innerHTML='<div style="font:14px/1.5 var(--pix);color:#fff;margin-bottom:10px">'+T1+'</div>'+
+      '<div style="font:10px/1.7 var(--pix);color:#c9bdf0;margin-bottom:22px">'+(T2?T2:pc?(diag.garde?(en?'Click RESTART: your progress is saved.':'Clique sur RELANCER : ta progression est sauvegardée.'):(en?'Click RESTART.':'Clique sur RELANCER.')):(en?'Tap RESTART: your progress is saved.':'Touche RELANCER : ta progression est sauvegardée.')) /* (2026-12-10, passe debug Vercel) l'ORDINATEUR (html.pcClavier) clique */+'</div>'+
       '<button id="ccRelance" style="display:block;width:100%;max-width:360px;min-height:56px;margin:0 0 28px;border:0;font:12px var(--pix);letter-spacing:1px;color:#3a1800;background:linear-gradient(180deg,#ffe78e,#f7ae16);box-shadow:0 5px 0 #9c5200;cursor:pointer">'+(en?'RESTART':'RELANCER')+'</button>'+
       '<div style="color:#ff5e7a;margin-bottom:6px">'+esc(titre)+(detail?'\n'+esc(detail):'')+'</div>'+
-      '<div style="color:#6b6290;white-space:pre-wrap">'+esc(diag())+'</div>';
+      '<div style="color:#6b6290;white-space:pre-wrap">'+esc(dg)+'</div>';
     (document.body||document.documentElement).appendChild(b);
     try{document.getElementById('ccRelance').addEventListener('click',function(){var R9=window.__ccRates||[],p9=0,fin9=function(){if(p9)return;p9=1;location.reload();};if(!R9.length||typeof fetch!=='function'){fin9();return;}setTimeout(fin9,8000);Promise.all(R9.map(function(u){return fetch(u,{cache:'reload'}).then(function(r){return r.arrayBuffer();}).catch(function(){});})).then(fin9,fin9);});}catch(_){} /* (2026-12-10, passe debug Vercel) RELANCER re-télécharge d'abord en entier (cache:'reload', corps lu) les scripts du site qui n'ont pas été reçus : une 404 gardée « immutable » un an dans le cache HTTP est écrasée au lieu d'être relue ; sans fichier raté, rechargement simple comme avant */
   };

@@ -292,6 +292,12 @@ function roadMat(){
   m.customProgramCacheKey=function(){return 'bitumeV6'+(face?'f':'')+(sauts?'s':'')+('L')+(BETON_FIN?'G':'');}; // UNE compilation pour toutes les pistes (L : les lumières de la caisse v2)
   return m;
 }
+/* ===== LES REFLETS DES NÉONS N'ONT PLUS DE BORD NET (25/12/2026, Sacha : « sans bug ») =====
+   VU en course sous la pluie et par orage : un reflet de néon s'arrêtait net sur une ligne verticale. Chaque colonne de lumière valait encore 22 % (5 % pour les fines) au bord de sa case, et le tour complet
+   ne tombait pas sur un nombre entier de cases : à la couture (derrière l'axe de la carte) la coupure passait au milieu d'une colonne. Les colonnes finissent à zéro et le tour en compte 57 et 176.
+   Calculé : 29 marches par tour, la pire 0,39 → aucune ; 5 % de lumière en moins. Mesuré sur la FirePro, même page, 40 paires alternées : −0,12 ms, donc rien. Tous les ordinateurs, les modestes aussi ;
+   le téléphone garde le sien. `?sans=refletnet` = avant. */
+const BM_REFLET=!TEL_NATIF&&(!ALLEGE||!!POSTE.allege)&&!/[?&]sans=([^&]*,)?refletnet(,|&|$)/.test(location.search);
 /* LE BITUME MOUILLÉ DE LA VILLE (2026-09-26) — sous la pluie, la route n'était qu'un aplat violet : c'est pourtant LA surface qui fait
    une ville cyberpunk. Tout vit dans le shader du bitume, SANS aucune lumière (la route n'écoute plus les PointLights : LFB_SANS_PL),
    et ne coûte rien ailleurs (`uWet` = LVL.pluie, branche uniforme coupée hors de la pluie) :
@@ -319,10 +325,10 @@ const BITUME_MOUILLE=['#if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE)',
   '  float ring=smoothstep(.04,0.,abs(length(cf-(vec2(hr,fract(hr*37.3))-.5)*.4)-ph*.16))*(1.-ph)*(1.-ph)*step(.45,hr)*(1.-smoothstep(3.,12.,dz));',
   // les reflets étirés : colonnes de lumière selon l azimut du reflet (fines + larges), éteintes vers le zénith
   '  float az=atan(R.z,R.x);',
-  '  float x1=az*28.+uAcc9.r*9.,i1=floor(x1),f1=fract(x1)-.5,h1=bmH(vec2(i1,5.7));',
-  '  vec3 st=bmCol(h1)*step(.55,h1)*exp(-f1*f1*12.)*(.6+.4*sin(uT9*(.6+h1*2.)+h1*50.));',
-  '  float x2=az*9.+1.7,i2=floor(x2),f2=fract(x2)-.5,h2=bmH(vec2(i2,-2.3));',
-  '  st+=bmCol(h2)*step(.45,h2)*exp(-f2*f2*6.)*.55;',
+  '  float x1=az*'+(BM_REFLET?'28.0113':'28.')+'+uAcc9.r*9.,i1='+(BM_REFLET?'mod(floor(x1),176.)':'floor(x1)')+',f1=fract(x1)-.5,h1=bmH(vec2(i1,5.7));',
+  '  vec3 st=bmCol(h1)*step(.55,h1)*'+(BM_REFLET?'(exp(-f1*f1*12.)-.0497)*1.0523':'exp(-f1*f1*12.)')+'*(.6+.4*sin(uT9*(.6+h1*2.)+h1*50.));',
+  '  float x2=az*'+(BM_REFLET?'9.0718':'9.')+'+1.7,i2='+(BM_REFLET?'mod(floor(x2),57.)':'floor(x2)')+',f2=fract(x2)-.5,h2=bmH(vec2(i2,-2.3));',
+  '  st+=bmCol(h2)*step(.45,h2)*'+(BM_REFLET?'(exp(-f2*f2*6.)-.2231)*1.2872*.64':'exp(-f2*f2*6.)*.55')+';',
   '  st*=smoothstep(.8,.15,abs(R.y))*smoothstep(3.,22.,dz)*uVil9;',                                   /* (2026-09-30, Sacha : « dans l orage on voit le reflet de la ville dans les flaques, c est pas normal, il n y a pas de ville ») : les enseignes ne se reflètent que s il y a une VILLE (LVL.ville, au fondu du portail) */                                            // ni le zénith ni le fond de l abîme (la route de la ville DESCEND : ses reflets rasants plongent sous l horizon, et les tours y sont aussi) ; pas sous le nez
   '  vec4 ec=textureCube(envMap,vec3(flipEnvMap*R.x,R.yz),1.5);ec=envMapTexelToLinear(ec);',              // le ciel de la ville, un peu flou
   '  float wet=uWet*(.24+.76*P);', /* (2026-10-14, passe graphismes) béton mouillé : .45/.55 → .24/.76 — les FLAQUES font miroir, hors d'elles le béton reste peu brillant */
@@ -380,6 +386,7 @@ function traitMat(m,minPx,pal){
         'c9*=.92+.16*fract(n9*91.7);}'+ // et son éclat (± 8 %), comme chaque cube du feu
         'gl_FragColor.rgb=mix(gl_FragColor.rgb,c9*I9,uRgb9);}':'')+'\n#include <fog_fragment>');
   };
+  if(!renderer.capabilities.isWebGL2)m.extensions={derivatives:true}; /* (2026-12-25, navigateurs) sans WebGL2, dFdx/dFdy se demandent : les bords de la route ne compilaient pas, donc absents. Avec WebGL2 : rien ne change */
   m.customProgramCacheKey=function(){return 'trait'+pal+'_'+minPx+'aa';};
   if(pal===0){m.blending=THREE.CustomBlending;m.blendSrc=THREE.SrcAlphaFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneFactor;} // (SANS ESCALIER) le rail reste dans la passe OPAQUE (pas de tri avec la fumée) mais mélange sa frange : renderOrder 30 (depart-avance), après le bitume et le ciel
   m.polygonOffset=true; // … et plus de Z-FIGHTING : 4 à 9 cm au-dessus du bitume, c'était sous la précision du tampon de profondeur dès 300 m

@@ -580,7 +580,17 @@ function grtBioNom(met,k){return 'grt-'+(GRT_MET[met]?met:'matin')+'-'+GRT_SALLE
 function grtSalleIci(sc){const R=GROTTE.R;if(!R)return 0;let lo=R.i0,hi=R.n-21;while(lo<hi){const m=(lo+hi+1)>>1;if(R.S[m]<=sc)lo=m;else hi=m-1;}return R.SAL[lo];}
 const GRT_V=new THREE.Vector3(),GRT_PF=['w','z','k']; // (GRT_PF : les champs fondus des poussières — un tableau à demeure, rien d'alloué par image)
 const GRT_JOUR={matin:[.40,.46,.56],midi:[.52,.57,.64],soir:[.50,.33,.21],nuit:[.025,.035,.065],glace:[.46,.55,.66]}; /* (LA DESCENTE SE VOIT) la lumière du jour qui entre par la bouche, selon le temps */
-const GRT_FOGW={ok:0,r:new THREE.Color(),w:new THREE.Color(),t:new THREE.Color()};
+/* ===== PLUS DE DÉCOUPES SOMBRES AU FOND DES TUNNELS (25/12/2026, deuxième passe, Sacha : « sans bug », « les plus belles possible ») =====
+   VU en course (grotte du soir et de midi) : au bout du tunnel, des formes sombres et plates, à bord net, comme du papier découpé. Ce n'étaient pas des rochers : un tronçon n'est plus dessiné au-delà de la brume,
+   et derrière lui on voyait le DÔME, peint à 80 % de la brume brute, sans la teinte de profondeur et de jour que la grotte donne à sa brume (mesuré : 0,113 au lieu de 0,187). Sous la terre, le dôme EST la brume :
+   il prend sa couleur du moment, à chaque image ; le tronçon qui s'arrête ne se voit plus. En arrivant d'une autre carte, il suit le fondu. Aucun coût : quatre couleurs déjà envoyées.
+   L'ordinateur (modeste compris) ; le téléphone garde le sien. `?sans=grtciel` = avant. */
+/* (25/12/2026, réunion v1815) L'AIR DU FOND (GRT_AIRF, plus haut) corrige la même découpe, partout et en dégradé : les deux ensemble se battraient pour la couleur du dôme. Celui-ci ne sert plus que si l'autre est coupé (`?sans=grtair`). */
+const GRT_CIELBRUME=!GRT_AIRF&&!TEL_NATIF&&(!ALLEGE||!!POSTE.allege)&&!/[?&]sans=([^&]*,)?grtciel(,|&|$)/.test(location.search);
+const GRT_FOGW={ok:0,r:new THREE.Color(),w:new THREE.Color(),t:new THREE.Color(),v:new THREE.Vector3(),ciel:null};
+window.dbgGrtCiel=function(){if(GRT_CIELBRUME)grtCielBrume();return [GRT_CIELBRUME,skyU.uJHor.value.toArray(),scene.fog?scene.fog.color.toArray():null];}; /* banc : le dôme et la brume, à l'instant */
+function grtCielBrume(){if(!scene.fog||!/^grt-/.test(BIO.name||''))return;const f=scene.fog.color,W=GRT_FOGW,k=BIO.k>=1||W.ciel===GROTTE.root?1:BIO.k*BIO.k;if(k===1)W.ciel=GROTTE.root;
+  W.v.set(f.r,f.g,f.b);skyU.uJHor.value.lerp(W.v,k);skyU.uJZen.value.lerp(W.v,k);skyU.uJMid.value.lerp(W.v,k);skyU.uJSol.value.multiplyScalar(1-k);}
 function grotteTick(dt){
   const on=!!GROTTE.root&&!!LVL.cur&&LVL.cur.id==='grotte'&&!PARK.on;
   if(!on){if(GRT_FX.part&&GRT_FX.part.visible)GRT_FX.part.visible=false;if(GROTTE.root&&!GROTTE.root.parent)grotteVide();return;} // (la grotte quittée : ses mailles rendues à la carte graphique tout de suite, pas au prochain passage)
@@ -594,6 +604,7 @@ function grotteTick(dt){
   if(GRT_DSC.lumiere){const j9=GRT_JOUR[GROTTE.met]||GRT_JOUR.matin;U.uJour.value.setRGB(j9[0],j9[1],j9[2]);
     if(scene.fog){const P9=U.uProf.value,dp=Math.max(0,Math.min(1,(P9.x-camera.position.y)/Math.max(1,P9.x-P9.y))),f=scene.fog.color,W=GRT_FOGW,jr=1-THREE.MathUtils.smoothstep(dp,0,P9.z*1.4);
       if(!W.ok||!f.equals(W.w))W.r.copy(f);W.ok=1;f.copy(W.r).multiply(W.t.setRGB(1-.48*dp,1-.42*dp,1-.28*dp));if(jr>0)f.lerp(W.t.setRGB(j9[0]*.5,j9[1]*.5,j9[2]*.5),.42*jr);W.w.copy(f);GROTTE.dp=dp;if(GRT_AIRF&&vit)grtAirPose(f);}}
+  if(GRT_CIELBRUME)grtCielBrume();
   GRT_V.set(0,0,1).applyQuaternion(carGroup.quaternion);U.uLantP.value.copy(carGroup.position).addScaledVector(GRT_V,12);U.uLantP.value.y+=2;
   // LA SALLE : sous la caisse (en vol, la route survolée) ; en entrant, l'ambiance de la salle (2,4 s)
   if(GROTTE.envPret!==GROTTE.root){GROTTE.envPret=GROTTE.root;for(const m9 in GRT_MET)for(let k9=0;k9<GRT_SALLES.length;k9++)envPrepare(BIOMES[grtBioNom(m9,k9)]);} /* (2026-10-24, passe perf) les ciels des reflets de TOUTES les salles, à tous les temps (la grotte change de temps en route : 24 ciels), partent au travailleur (envPrepare) : chaque entrée de salle recalculait le cube des reflets en JS — 210 ms d'image figée sur PC, en pleine course */

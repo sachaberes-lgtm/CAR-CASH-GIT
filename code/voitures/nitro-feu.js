@@ -133,7 +133,8 @@ function nfeuPalTrainee(){if(TRAINEE_SIGNAL||typeof FX_EFF==='undefined'||!FX_EF
 const NFEU_JET={v0:13,vK:.025,vMax:26,frein:3.2,vie:.72,serre:.7,etire:.075,etMax:2.2,chaud:.06}; // chaud : le cœur blanc-jaune tient plus loin de la tuyère
 /* (2026-11-13, gpu-base) LA PLAGE DU FEU : nfeuPas renvoyait au GPU ses DEUX tampons d'instances ENTIERS (1 600 places : 100 ko de matrices + 19 ko de couleurs) à chaque image où le feu vit,
    pour quelques dizaines de cubes (45 mesurés au banc, nuages en course). Seuls les `n` premiers servent (count = n) : on n'envoie qu'eux. Même image. Téléphone (ALLEGE) ; `?sans=plage` = comme avant. */
-const NFEU_PLAGE=ALLEGE&&!/[?&]sans=[^&]*\bplage\b/.test(location.search);
+/* (25/12/2026) l'ordinateur aussi : même image, environ 100 ko de moins envoyés à la carte graphique à chaque image de nitro */
+const NFEU_PLAGE=!/[?&]sans=[^&]*\bplage\b/.test(location.search);
 const NFEU=(function(){
   const bx=new THREE.BoxGeometry(1,1,1),ps=bx.attributes.position,nm=bx.attributes.normal,cl=new Float32Array(ps.count*3);
   for(let i=0;i<ps.count;i++){const ny=nm.getY(i),nz=nm.getZ(i),v=ny>.5?1:ny<-.5?.42:nz<-.5?.6:nz>.5?.5:.78;cl[i*3]=cl[i*3+1]=cl[i*3+2]=v;} // l'ombrage de la porte, face par face

@@ -12,6 +12,10 @@ function cyMineMats(){if(CY_MINE.m)return CY_MINE.m;
   const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:true});m.dispose=function(){};
   const f=new THREE.MeshBasicMaterial({color:0xffc04a,fog:false,side:THREE.DoubleSide});f.dispose=function(){};
   CY_MINE.m=m;CY_MINE.f=f;return m;}
+/* ===== LES BOUCHES DE LA MINE (25/12/2026, Sacha : « magnifique, sans bug ni clignotement ») ===== deux défauts vus à la graine 25. La poutre du portique et ses poteaux avaient leur face avant dans le MÊME plan :
+   deux bois de couleur différente s'y battaient (7 m² à chaque coin) ; la poutre avance de 15 cm. Et la façade était faite de quatre grands pans, éclairés à leurs seuls coins : leurs bords ne tombaient pas sur
+   la même couleur, un rectangle plus clair se lisait au-dessus de la bouche ; elle devient une grille de 20 m aux sommets partagés. L'ordinateur seulement ; `?sans=cybouches` = l'avant. */
+const CY_BOUM=CY_PC&&!/[?&]sans=([^&]*,)?cybouches(,|&|$)/.test(location.search);
 function cyMine(iv){const S=CY.S;if(!S)return null;const i0=Math.max(1,Math.round(iv[0]/S.ds)),i1=Math.min(S.n-2,Math.round(iv[1]/S.ds));if(i1-i0<8)return null;
   if(CY.poseTard){CY.poseTard.push(function(){cyMine(iv);});return {i0:i0,i1:i1,L0:ROAD_HALF+CY_MINE.g};} /* (2026-12-09, passe debug Vercel) en course allégée, le maillage part dans les pièces étalées de cyMonuments ; les bornes de la collision (cyMineHeurt) sont rendues tout de suite, les mêmes */
   const M=CY_MINE,L0=ROAD_HALF+M.g,MH=M.MH,FL=-THICK-.6,rg=mulberry32((0x3157E^(CY.seed>>>0))>>>0) /* (2026-11-07) la graine de la piste, plus le numéro de construction */,P=[],C=[],I=[],FP=[],FI=[];
@@ -58,8 +62,11 @@ function cyMine(iv){const S=CY.S;if(!S)return null;const i0=Math.max(1,Math.roun
     for(;W>L0+30;W-=40){let ok=true;for(let j=0;j<S.n&&ok;j+=2){if(Math.abs(j-e)*S.ds<260)continue;const dx=S.x[j]-S.x[e],dz=S.z[j]-S.z[e],al=dx*tx+dz*tz,la=-dx*tz+dz*tx;
       if(Math.abs(al)<30&&Math.abs(la)<W+40&&S.y[j]>yb-20&&S.y[j]<top+20)ok=false;}if(ok)break;}
     const pt=(l,y)=>[S.x[e]-tz*l,y,S.z[e]+tx*l],pan=(la,lb,ya,yb2)=>{const o=FAC.length/3;FAC.push(...pt(la,ya),...pt(lb,ya),...pt(lb,yb2),...pt(la,yb2));FJ.push(o,o+1,o+2,o,o+2,o+3);};
-    pan(-W,-L0,yb,top);pan(L0,W,yb,top);pan(-L0,L0,S.y[e]+MH,top);pan(-L0,L0,yb,S.y[e]+FL);
-    for(const sd of [-1,1])boite(e,sd*(L0-1.4),(FL+MH)/2,1.6,1.4,(MH-FL)/2+.5,BOIS2);boite(e,0,MH-.4,1.6,L0+1,1.6,BOIS);}
+    if(CY_BOUM){const suite=(...b)=>{const v=[b[0]];for(let k=1;k<b.length;k++){const n=Math.max(1,Math.round((b[k]-b[k-1])/20));for(let q=1;q<=n;q++)v.push(b[k-1]+(b[k]-b[k-1])*q/n);}return v;},
+        X9=suite(-W,-L0,L0,W),Y9=suite(yb,S.y[e]+FL,S.y[e]+MH,top),o=FAC.length/3,nx=X9.length;for(const y of Y9)for(const l of X9)FAC.push(...pt(l,y));
+      for(let r=0;r<Y9.length-1;r++)for(let c=0;c<nx-1;c++){const ml=(X9[c]+X9[c+1])/2,my=(Y9[r]+Y9[r+1])/2-S.y[e];if(Math.abs(ml)<L0&&my>FL&&my<MH)continue;const a=o+r*nx+c;FJ.push(a,a+1,a+nx+1,a,a+nx+1,a+nx);}}
+    else{pan(-W,-L0,yb,top);pan(L0,W,yb,top);pan(-L0,L0,S.y[e]+MH,top);pan(-L0,L0,yb,S.y[e]+FL);}
+    for(const sd of [-1,1])boite(e,sd*(L0-1.4),(FL+MH)/2,1.6,1.4,(MH-FL)/2+.5,BOIS2);boite(e,0,MH-.4,CY_BOUM?1.75:1.6,L0+1,1.6,BOIS);}
   const mk=(P9,I9,mat,col)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P9,3));if(col)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(I9);
     g.computeVertexNormals();g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);return m;};
   mk(P,I,cyMineMats(),C);mk(FP,FI,CY_MINE.f);cyPlein(mk(FAC,FJ,cyMonuMats().b).geometry);

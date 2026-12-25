@@ -52,3 +52,17 @@ Banc : `node outils/banc-clignote/labo.cjs` (mode d'emploi en tête ; `--chauffe
 - Éclairs recousus : 130 coudes relevés, écart 0 (`?sans=eclcoude` = avant ; la mesure « avant » a échoué, le banc n'a pas trouvé d'éclair).
 - Rapport pour Sacha : `passation/FINALE-RAPPORT.md`.
 - **4 h 50, dernier changement** (`a810c5b49`) : le lissage temporel tourne aussi en mode allégé, en course (`LISSE_LEG`), et son recalage prend la taille entière de la cible (`ENT`, `rendu/lissage-temporel.js`). Contrôles refaits après lui : assembleur, `garde-allege.sh`, `noms-orphelins`, `vercel-build.sh` code 0, sept cartes en course, téléphone en course sur Jade (aucune trace du lissage dans ses programmes). La vraie première visite (intro, menu, course) n'a pas été rejouée après ce changement.
+
+## Publication et deuxième session (25/12/2026, à partir de 7 h 05)
+- **v1812 PUBLIÉE à 7 h 17** (Sacha : « Oui, publie ») : `ca7a163b3` poussé sur `main` en avance directe, sans force. Le Mac avait déjà poussé la v1811 (`517a50ba5`) sur `main` ; elle est comprise dedans.
+- GitHub a signalé en passant : « Bypassed rule violations, Changes must be made through a pull request ». Le compte de Sacha a le droit de passer outre cette règle de `main`.
+- Sacha avait ouvert le travail jusqu'à 18 h, puis l'a ramené à un seul tour (« finis juste le tour que tu fais la puis finis ton travail bien ») : sessions rendues à 8 h 45 au plus tard, puis réunion, contrôles, rapport. Pas de deuxième vague.
+- Huit chantiers : `jade-max`, `ecrans-pc`, `voitures-effets`, `navigateurs` (nouveaux, partis de `ca7a163b3`), et la deuxième passe de chargement, détection, canyon, autres cartes.
+- La suite n'est PAS couverte par ce « Oui, publie » : la prochaine version attend un nouvel accord.
+
+## Clôture de la v1814 (25/12/2026, 9 h 15)
+- Les huit chantiers sont réunis dans `finale-ordinateur`, plus deux retouches de 9 h (noms des voitures en boutique, reflets des néons). Code du jeu : `d28afe7e1`, puis le seul numéro `cashcar-v1814`. **RIEN n'est poussé : la v1814 attend l'accord de Sacha.**
+- Contrôles, chiffres et limites : `passation/FINALE-RAPPORT.md`, première moitié.
+- ⚠ Banc des voitures : la fiche n° 63 (LA GROUPE B) est une voiture RETIRÉE, vide. La mettre au volant à la main (`level=63`) rend la position de la caméra « NaN » et l'écran noir pour de bon. Un joueur ne peut pas y arriver : `code/sauvegarde.js:169` remet la voiture 0. Prendre les numéros dans `CARS.findIndex`, pas en comptant les lignes.
+- Pour publier : `git fetch`, vérifier que `origin/main` est toujours compris dans la branche, puis avance directe de `main` (jamais de force).
+- Le Mac a 56 commits d'avance sur `session-12h` à 9 h 10, non compris ici ; quelques fichiers à réunir à la main.

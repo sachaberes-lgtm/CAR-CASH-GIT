@@ -35,12 +35,29 @@ function planetesSaturne(x,W,H){ /* SATURNE : des bandes larges et douces (la br
     o[0]=r;o[1]=g;o[2]=b;});
 }
 PLANETES_PEINTRES.saturne=planetesSaturne;
+/* ===== LES ANNEAUX ONT LEURS SILLONS (25/12/2026, deuxième passe, Sacha : « magnifique, tous les graphismes peaufinés ») =====
+   VU le soir (1920 × 1080) : deux bandes larges et floues, presque unies, là où les vrais anneaux sont faits de centaines de sillons. La bande de 512 points suffisait à l'écran (deux points par pixel) ;
+   c'est son dessin qui était plat : 10 % d'écart d'un annelet à l'autre. Ici, d'après Cassini : l'anneau C sombre et transparent, ses plateaux et ses deux vides (Colombo, Maxwell) ; B plus clair vers
+   l'extérieur, en annelets crème et brun ; la division de Cassini, noire à son bord (Huygens), puis quelques fils ; A gris-beige, son bord intérieur clair, les lacunes d'Encke et de Keeler.
+   Quatre échelles de sillons, une seule lecture par pixel comme avant, les mipmaps fondent les plus fins : rien ne scintille. Son propre hasard. L'ordinateur seulement. `?sans=anneauxfins` = avant. */
+const SATU_FIN=!ALLEGE&&!TEL_NATIF&&!/[?&]sans=([^&]*,)?anneauxfins(,|&|$)/.test(location.search);
+function satuProfilFin(D,n,RI,RE,R){
+  const T=new Float32Array(1024);for(let i=0;i<1024;i++)T[i]=R();
+  const vb=function(x){const i=Math.floor(x),f=x-i,t=f*f*(3-2*f);return T[i&1023]+(T[i+1&1023]-T[i&1023])*t;},pas=function(a,b,v){const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);},vide=function(r,c,l){return 1-Math.exp(-(r-c)*(r-c)/(l*l));};
+  for(let i=0;i<n;i++){const r=RI+(RE-RI)*(i+.5)/n,n1=vb(r/.055),n2=vb(r/.021+137),n3=vb(r/.0095+391),n4=vb(r/.0047+677),s=(n1-.5)*.34+(n2-.5)*.42+(n3-.5)*.34+(n4-.5)*.20;
+    const cC=pas(1.235,1.262,r)*(1-pas(1.512,1.530,r)),cB=pas(1.520,1.545,r)*(1-pas(1.944,1.952,r)),cD=pas(1.960,1.966,r)*(1-pas(2.016,2.026,r)),cA=pas(2.020,2.030,r)*(1-pas(2.258,2.272,r));
+    const aC=(.13+.22*pas(.52,.74,n2)+.10*pas(1.40,1.52,r))*vide(r,1.290,.0042)*vide(r,1.452,.0048),aB=Math.min(1,.80+.16*pas(1.60,1.82,r)+s*.34),aD=.05+.20*pas(.55,.80,n3),aA=(.62+s*.30+.14*(1-pas(2.03,2.075,r)))*vide(r,2.214,.0055)*vide(r,2.264,.0024);
+    const a=cC*aC+cB*aB+cD*aD+cA*aA,som=Math.max(1e-4,cC+cB+cD+cA),wB=cB/som,wA=(cA+cD)/som,wC=cC/som;
+    const g=wB*(.80+.16*pas(1.58,1.86,r)+s*.95)+wA*(.90+s*.50+.12*(1-pas(2.03,2.07,r)))+wC*(.86+.40*(n2-.5)),br=Math.max(0,-s)*wB; /* br : un sillon sombre de B tire vers le brun */
+    const w=wB+wA*.6;D[i*4]=Math.max(0,Math.min(255,Math.round((108+w*98)*g*(1+.10*br))));D[i*4+1]=Math.max(0,Math.min(255,Math.round((96+w*88)*g*(1-.10*br))));D[i*4+2]=Math.max(0,Math.min(255,Math.round((84+w*62)*g*(1-.34*br))));D[i*4+3]=Math.max(0,Math.min(255,Math.round(255*a)));}
+}
 const SATU=(function(){
-  const RI=1.22,RE=2.30,NP9=512,cv=document.createElement('canvas');cv.width=NP9;cv.height=1;
+  const RI=1.22,RE=2.30,NP9=SATU_FIN?1024:512,cv=document.createElement('canvas');cv.width=NP9;cv.height=1;
   const cx=cv.getContext('2d'),im=cx.createImageData(NP9,1),D=im.data,R=planetesAlea(1610);
   let lent=R(),fin=R();
   const pas=function(a,b,v){const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
-  for(let i=0;i<NP9;i++){const r=RI+(RE-RI)*(i+.5)/NP9; /* le rayon, en rayons de Saturne */
+  if(SATU_FIN)satuProfilFin(D,NP9,RI,RE,planetesAlea(1611));
+  else for(let i=0;i<NP9;i++){const r=RI+(RE-RI)*(i+.5)/NP9; /* le rayon, en rayons de Saturne */
     if(!(i%9))lent=R();fin=fin*.45+R()*.55;
     const cC=pas(1.235,1.27,r)*(1-pas(1.50,1.535,r)),cB=pas(1.515,1.56,r)*(1-pas(1.935,1.955,r)),cA=pas(2.02,2.04,r)*(1-pas(2.255,2.275,r));
     const enc=1-.85*Math.exp(-(r-2.214)*(r-2.214)/.00004),bInt=.80+.20*pas(1.62,1.90,r);       /* la lacune d'Encke ; l'anneau B plus dense vers l'extérieur */

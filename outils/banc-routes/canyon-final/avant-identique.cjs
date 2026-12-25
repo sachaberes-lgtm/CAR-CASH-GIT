@@ -21,7 +21,7 @@ function monde(ref, tel, q) {
   const connus = new Set([...morceaux.matchAll(/const (CY_[A-Z0-9]+)=/g), ...strates.matchAll(/const (CY_[A-Z0-9]+)=/g)].map(m => m[1])); for (const m of morceaux.matchAll(/,(CY_[A-Z0-9]+)=/g)) connus.add(m[1]);
   let tete = ''; const manque = []; for (const n of noms) if (!connus.has(n)) { const d = decl(n); if (d == null) manque.push(n); else tete += `let ${n};try{${n}=${d};}catch(e){${n}=undefined;}\n`; }
   const mul = lit('VERSION PRINCIPALE/index.html', null).match(/function mulberry32\([\s\S]*?\n?\}(?=\n|function|const|let|;)/)[0];
-  return new Function('location', 'ALLEGE', 'TEL_NATIF', 'HLW_GLSL', 'CY_V3', 'mulberry32', tete + strates + '\n' + morceaux + '\nreturn {fs:cyFS,st:function(nm){return cyStratesDonnees(new Uint8Array(4096),CY_PALS[nm]||null);},pals:Object.keys(CY_PALS),manque:' + JSON.stringify(manque) + '};')(loc, tel, tel, '/*phares*/', { on: true }, (0, eval)('(' + mul + ')'));
+  return new Function('location', 'ALLEGE', 'TEL_NATIF', 'HLW_GLSL', 'CY_V3', 'mulberry32', strates + '\n' + tete + morceaux + '\nreturn {fs:cyFS,st:function(nm){return cyStratesDonnees(new Uint8Array(4096),CY_PALS[nm]||null);},pals:Object.keys(CY_PALS),manque:' + JSON.stringify(manque) + '};')(loc, tel, tel, '/*phares*/', { on: true }, (0, eval)('(' + mul + ')'));
 }
 const A = monde(REF, false), T0 = monde(REF, true), COUPE = '?sans=' + (process.argv[3] || 'cylisse,cyroche,cygris,cynunoir,cycoulee'), B = monde(null, false, COUPE), T = monde(null, true, process.argv[3] ? '' : '?sans=cynunoir'), N = monde(null, false); let faux = 0;
 if (A.manque.length || B.manque.length) console.log('constantes non trouvées :', [...new Set([...A.manque, ...B.manque])].join(' '));

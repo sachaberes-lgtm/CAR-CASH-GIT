@@ -159,7 +159,7 @@ const CY_BRU=!/[?&]sans=([^&]*,)?cybrume(,|&|$)/.test(location.search);
    comme un BOUCHON de pierre brune. Au-delà de 50 m du regard, ce qui n'a pas de jour s'enfonce dans le noir (−66 % à 230 m) ; autour de la caisse rien ne change. `?sans=cyfond` = l'avant. */
 /* (25/12/2026) LA NUIT DANS LE TUBE : à l'ordinateur, au milieu d'un tube, la nuit, l'écran était noir pur hors des phares (vu, graine 7, s 9900 à 10500). Une faible clarté froide sur la roche, là où
    le jour n'entre pas : on lit les murs et le virage. Le jour elle ne se voit pas, et le téléphone garde son image. `?sans=cytubnuit` = l'avant ; `?cytubn=.05,.06,.09` : l'essayer. */
-const CY_TUBN=ALLEGE||/[?&]sans=([^&]*,)?cytubnuit(,|&|$)/.test(location.search)?'':(/[?&]cytubn=([\d.]+,[\d.]+,[\d.]+)/.exec(location.search)||[0,'.075,.090,.125'])[1];
+const CY_TUBN=!CY_PC||/[?&]sans=([^&]*,)?cytubnuit(,|&|$)/.test(location.search)?'':(/[?&]cytubn=([\d.]+,[\d.]+,[\d.]+)/.exec(location.search)||[0,'.075,.090,.125'])[1];
 const CY_FOND=!/[?&]sans=([^&]*,)?cyfond(,|&|$)/.test(location.search);
 /* LA BOUCHE A UNE ÉPAISSEUR DE LOIN (25/12/2026, revue du rendu) : CY_FOND assombrissait dès le bord ; à 250 m l'entrée était un aplat noir découpé dans la falaise (soir graine 14 s 6454, matin graine 73 s 3636).
    Le noir ne commence plus qu'au fond, et les premiers mètres du tube, encore au jour, prennent un peu de lumière : un bord clair, un dégradé, puis le noir. Rien ne change dehors (jour ≥ .80), ni à moins de 50 m.
@@ -212,10 +212,10 @@ if(CY_FINI&&CY_PISTE==='A')for(const k in CY_FINI_R)CY_LOOK.bio[k]=Object.assign
    au moins sur l'empreinte du pixel), dans le plan du mur ; la force s'éteint quand la case passe sous le pixel. La nuance passe de ±10 à ±8 %, la facette de ,20 à ,15, le joint s'en va.
    ESSAYÉS et non gardés : un bord qui s'éteint sans regarder la voisine (0,9 ‰, mais des points isolés, une passoire), un fondu de 24 % (2,1 à 4,1 ‰). Même nombre de tirages (8),
    aucune lecture de texture, aucun programme en plus. L'ordinateur seulement : la version ALLEGE garde son fragment, au caractère près. `?sans=cylisse` = l'avant. */
-const CY_LISSE=!ALLEGE&&!/[?&]sans=([^&]*,)?cylisse(,|&|$)/.test(location.search);
+const CY_LISSE=CY_PC&&!/[?&]sans=([^&]*,)?cylisse(,|&|$)/.test(location.search);
 /* ===== TOUTE PAROI RAIDE EST DE LA ROCHE (2026-12-25, Sacha : « magnifique ») ===== sous la porte de la graine 9 un mur entier était un aplat orange : le champ du relief y dit « terre » (part de roche
    nulle), et sans elle ni cannelures, ni facettes, ni ombre froide. La part de roche monte maintenant avec la pente (de 46° à 68°), dans la couleur seulement : le relief ne bouge pas. `?sans=cyraide` = l'avant. */
-const CY_RAIDE=!ALLEGE&&!/[?&]sans=([^&]*,)?cyraide(,|&|$)/.test(location.search);
+const CY_RAIDE=CY_PC&&!/[?&]sans=([^&]*,)?cyraide(,|&|$)/.test(location.search);
 /* ===== LA ROCHE DES TUNNELS (2026-12-24, Sacha : « la texture du tunnel n'est pas celle des parois ») =====
    REPRODUIT (matin, graines 6, 7, 8, 9 et 24) : le tube de la phrase du mur sortait en facettes beiges et brunes, une couleur unie par case de 6 × 9 m ; le tunnel d'arrivée en dégradés lisses, sa
    façade en grandes bandes plates entre deux parois pleines de détail. CAUSE : trois matières à part (deux sans éclairage, une à couleurs de sommet) qui imitaient la roche par une couleur
@@ -227,7 +227,7 @@ const CY_ROCHE=!ALLEGE&&CY_TEX&&!/[?&]sans=([^&]*,)?cyroche(,|&|$)/.test(locatio
 /* PAS DE PIXEL NOIR (2026-12-24) : le produit de deux directions normées dépasse 1 d'un rien quand on regarde une face bien en face ; `pow` d'un nombre négatif n'est pas défini, la carte graphique rend NaN
    (même multiplié par 0 : le terme de la pluie se calcule aussi par temps sec) et le halo l'étale en tache noire. Vu et mesuré sur les nuages par une autre session ; ici, la base est bornée PAR
    PRÉCAUTION, sur toutes les versions : la valeur ne change nulle part ailleurs. `?sans=cynunoir` = l'avant. */
-const CY_COULEE=!ALLEGE&&!/[?&]sans=([^&]*,)?cycoulee(,|&|$)/.test(location.search); /* (24/12) LES COULÉES DE L'AVERSE DEBOUT : lues dans un bruit deux fois plus large que haut, elles sortaient en taches couchées ; le bruit des cannelures (17 m de large, 89 de haut) les fait couler */
+const CY_COULEE=CY_PC&&!/[?&]sans=([^&]*,)?cycoulee(,|&|$)/.test(location.search); /* (24/12) LES COULÉES DE L'AVERSE DEBOUT : lues dans un bruit deux fois plus large que haut, elles sortaient en taches couchées ; le bruit des cannelures (17 m de large, 89 de haut) les fait couler */
 const CY_NUNOIR=!/[?&]sans=([^&]*,)?cynunoir(,|&|$)/.test(location.search);
 /* ===== LES PAROIS NE GRISONNENT PLUS (2026-12-24, Sacha : « les parois grisonnent ») =====
    MESURÉ sur la roche seule (Lab, graine 7, matin, 16 points) : 11,6 % de pixels gris (chroma < 16), jusqu'à 51 %. TROIS CAUSES, chacune éteinte seule :
@@ -466,6 +466,15 @@ function cyOrdre(c){const S=CY.S,on=CY_ORDRE.on,L=CY.grp?CY.grp.children:[];CY.m
   for(let q=0;q<L.length;q++){const o=L[q],T=o.userData.abri;if(!T)continue;let d=false; /* sous l'ouvrage : à moins de 30 m de l'axe de la route, entre ses deux bouts */
     if(on&&S)for(let i=Math.ceil(T[0]/S.ds),j=Math.min(S.n-1,Math.floor(T[1]/S.ds));i<=j&&!d;i++){const x=S.x[i]-c.x,y=S.y[i]-c.y,z=S.z[i]-c.z;d=x*x+y*y+z*z<900;}
     o.renderOrder=on?(d?8:10):0;}}
+/* ===== LE PLUS PROCHE D'ABORD (2026-12-25, Sacha : « magnifique, sans lag ») ===== les morceaux du relief partaient à la carte graphique dans l'ordre de la grille : une paroi lointaine était calculée, puis
+   recouverte par celle d'à côté. Rangés du plus proche au plus lointain (64 paniers de distance, un tri sans allocation), le mur proche passe en premier et la carte saute ce qu'il cache : c'est la même
+   image. L'ordinateur (CY_PC) ; `?sans=cytri` = l'avant. */
+const CY_TRI={on:CY_PC&&!/[?&]sans=([^&]*,)?cytri(,|&|$)/.test(location.search),B:null,k:null,c:new Uint16Array(66)};
+function cyTri(A,n,cx,cz){const T=CY_TRI,c=T.c;if(!T.B||T.B.length<A.length){T.B=new Float32Array(A.length);T.k=new Uint8Array(A.length>>2);}const B=T.B,k=T.k;c.fill(0);
+  for(let i=0,o=0;i<n;i++,o+=4){const s=A[o+2],dx=Math.max(A[o]-cx,0,cx-A[o]-s),dz=Math.max(A[o+1]-cz,0,cz-A[o+1]-s);c[(k[i]=Math.min(63,Math.floor(Math.log2(1+Math.sqrt(dx*dx+dz*dz)/32)*8)))+1]++;}
+  for(let b=1;b<65;b++)c[b]+=c[b-1];
+  for(let i=0,o=0;i<n;i++,o+=4){const j=c[k[i]]++*4;B[j]=A[o];B[j+1]=A[o+1];B[j+2]=A[o+2];B[j+3]=A[o+3];}
+  for(let j=0;j<n*4;j++)A[j]=B[j];}
 function cySelect(cam){const M=CY.mesh;if(!M||!M.visible)return;
   CY.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);CY.fr.setFromProjectionMatrix(CY.pm);
   const b9=CY_B9,cx=cam.position.x,cz=cam.position.z,R0=CY.R0,A=CY.aN.array,MAX=CY.maxN,y0=CY.yMin,y1=CY.yMax,bx=CY.box,L9=CY.lods;let n=0;
@@ -478,8 +487,9 @@ function cySelect(cam){const M=CY.mesh;if(!M||!M.visible)return;
   const SR=CY.S0*Math.pow(2,L9),reach=Math.min(R0*Math.pow(2,L9),(cam.far||9800)+400);
   for(let ix=Math.floor((cx-reach)/SR);ix<=Math.floor((cx+reach)/SR);ix++)for(let iz=Math.floor((cz-reach)/SR);iz<=Math.floor((cz+reach)/SR);iz++){
     if(dR(ix*SR,iz*SR,SR)>reach)continue;if(!sel(ix*SR,iz*SR,SR,L9))add(ix*SR,iz*SR,SR,L9);}
+  if(CY_TRI.on&&n>2)cyTri(A,n,cx,cz);
   CY.n=n;CY.geo.instanceCount=n;CY.aN.updateRange.offset=0;CY.aN.updateRange.count=n*4;CY.aN.needsUpdate=true;
-  CY.mat.uniforms.uCam.value.copy(cam.position);if(!ALLEGE)cyOrdre(cam.position);}
+  CY.mat.uniforms.uCam.value.copy(cam.position);if(CY_PC)cyOrdre(cam.position);}
 {const ob9=scene.onBeforeRender;scene.onBeforeRender=function(r9,s9,cam,rt){ob9.call(this,r9,s9,cam,rt);try{if(CY.on)cySelect(cam);}catch(e){window.__cyErr=e;}};} // CHAÎNÉ (jamais réassigné)
 /* LE SOLEIL DE L'HEURE — dans la boucle, avant les ombres : SUN_DIR = SUN_DIR0 → la direction de `cyA` (hauteur, azimut depuis +z vers +x),
    au fondu du niveau. Hors du canyon : SUN_DIR0 recopié au bit près (et ses deux vecteurs de base recalculés par les MÊMES opérations). */
@@ -494,7 +504,19 @@ function canyonSoleil(){const k=LVL.canyon||0,kv=VIT.solK||0; // (2026-10-17) + 
    bioApply, et seulement dans le canyon — rendus à leur valeur d'ambiance en sortant). */
 /* ===== LA RIVIÈRE DE NUIT (2026-12-25, Sacha : « magnifique, sans bug ») ===== l'eau de la nuit n'avait presque pas de couleur (.008, .02, .04) : au fond de la gorge elle sortait en noir pur, bords
    en dents de scie, comme un trou dans le sol (graines 5, 8 et 12). Elle prend le bleu du ciel qu'elle reflète ; deux couleurs changées, aucun calcul en plus. L'ordinateur seulement ; `?sans=cyeaunuit` = l'avant. */
-const CY_EAUN=!ALLEGE&&!/[?&]sans=([^&]*,)?cyeaunuit(,|&|$)/.test(location.search)?[new THREE.Color(.36,.52,.66),new THREE.Color(.16,.30,.46)]:null;
+const CY_EAUN=CY_PC&&!/[?&]sans=([^&]*,)?cyeaunuit(,|&|$)/.test(location.search)?[new THREE.Color(.36,.52,.66),new THREE.Color(.16,.30,.46)]:null;
+/* ===== LES LISERÉS DE NUIT, VERSION DOUCE (2026-12-25, au goût de Sacha : ÉTEINTE par défaut, `?cynuitdouce=1` pour la voir) ===== sous la lune bleue, le lit froid des parois (un liseré bleu canard de 7 m)
+   sort en ruban bleu vif, comme peint sur la roche. Ici, la nuit seulement, il devient une veine de lavande pâle : 85 % de la clarté des lits d'à côté, mêlée à 80 % avec eux, et à 30 % sur ses bords, qui se fondent.
+   Ce sont des octets de la colonne des strates, réécrits une fois par piste : aucun calcul de plus par image. */
+const CY_NUITD=/[?&]cynuitdouce=1(&|$)/.test(location.search)?{c:[.78,.66,.70],g:.85,k:.8,b:.3,v:-1,n:-1}:null;
+function cyLitsNuit(){const q=CY_NUITD,t=CY.tStr,n9=(LVL.nuit||0)>.5?1:0;if(!t||(t.version===q.v&&n9===q.n))return;
+  if(t.version===q.v)cyStratesTeinte(CY.deco&&CY.deco.strates); /* la météo a changé sur place : on repart des lits du jour */
+  if(n9){const d=t.image.data,s0=d.slice(),N=s0.length/4,lu=function(o){return s0[o]*.3+s0[o+1]*.55+s0[o+2]*.15;},lc=q.c[0]*.3+q.c[1]*.55+q.c[2]*.15;
+    const met=function(y,v,k){const m=lu(v*4)*q.g/lc;for(let i=0;i<3;i++)d[y*4+i]=Math.min(255,Math.round(s0[v*4+i]*(1-k)+q.c[i]*m*k));};
+    for(let y=0;y<N;y++){if(s0[y*4+2]<=s0[y*4]*.98)continue;let b=y;while(b+1<N&&s0[b*4+6]>s0[b*4+4]*.98)b++; /* un lit froid : du premier texel bleu au dernier */
+      const A=Math.max(0,y-1),B=Math.min(N-1,b+1);for(let i=y;i<=b;i++)met(i,i<=(y+b)/2?A:B,q.k);if(A<y)met(A,A,q.b);if(B>b)met(B,B,q.b);y=b;}
+    t.needsUpdate=true;}
+  q.v=t.version;q.n=n9;}
 function canyonTick(dt){
   if(!CY.mat)return;const U=CY.mat.uniforms,c=BIO.cur,k=LVL.canyon||0;
   if(CY.on&&!paused)U.uTime.value=(U.uTime.value+dt)%4096;
@@ -525,6 +547,7 @@ function canyonTick(dt){
   if(CY.tunT&&CY.tunT.v2&&s>=CY.tunT.s0+25){ombre=Math.min(ombre,.3);prof=1;} // (2026-10-19) dans le TUNNEL DE GRÈS : à l'abri du soleil, sous ses anneaux
   CY.ombre+=(ombre-CY.ombre)*Math.min(1,dt*5);CY.prof+=(prof-CY.prof)*Math.min(1,dt*2);
   if(k>.001||CY.ecrit){const e=CY.on?k:0;sun.intensity=c.sunI*(1-.72*(1-CY.ombre)*e);hemi.intensity=c.hemiI*(1-.28*CY.prof*e);CY.ecrit=e>.001;}
+  if(CY_NUITD&&CY.on)cyLitsNuit();
   cyPousTick(dt,c); /* (2026-10-21) la poussière dorée (canyon-embellie.js) */
 }
 /* EN VOL : la roche, l'eau et le fond tuent (5 points de caisse, comme les piliers de jade) — renvoie la cause, ou '' */
