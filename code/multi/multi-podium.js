@@ -32,6 +32,7 @@
 MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisceaux:[],t0:0,avant:0,raf:0,suite:null,minuteurs:[],nVu:0,nPasse:0,derErreur:'',vraies:0,
   place:0,ordre:[],heros:null,gDuree:0,gainsVus:0,T:{a:.8,b:2.1,h:4,large:6.9,gains:7.3,fin:13}};
 (function(){
+  const GESTE=document.documentElement.classList.contains('pcClavier')?'CLIQUE':'TOUCHE'; /* (25/12/2026) l'ordinateur n'a pas d'écran à toucher : « CLIQUE POUR CONTINUER » */
   const P=MULTI.PODIUM;
   const lisse=function(u){ return u<0?0:u>1?1:u*u*(3-2*u); };
   const borne=function(u){ return u<0?0:u>1?1:u; };
@@ -400,7 +401,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     if(LENT30&&P.t0&&P.avant&&now-P.avant<29)return;
     try{
       if(!P.t0){ if(now-P.attA<5000&&!pretes())return; /* (24/12/2026) la cérémonie part quand ses programmes sont prêts (5 s au plus : VU au banc, partie trop tôt, elle montait des marches sans voiture) : elle partait dans l'image qui les compilait, et sautait son début */
-        P.t0=now; P.ouvertA=now; P.attente=Math.round(now-P.attA); P.div.classList.remove('mpAttend'); P.passerEl.textContent='TOUCHE POUR PASSER'; dire('debut',{rang:P.place,n:P.nb}); /* (13/12, DEBUG MULTI 3) MA place : la fanfare de multi-sons.js sonne sur MON bloc */ }
+        P.t0=now; P.ouvertA=now; P.attente=Math.round(now-P.attA); P.div.classList.remove('mpAttend'); P.passerEl.textContent=GESTE+' POUR PASSER'; dire('debut',{rang:P.place,n:P.nb}); /* (13/12, DEBUG MULTI 3) MA place : la fanfare de multi-sons.js sonne sur MON bloc */ }
       const t=(now-P.t0)/1000,dt=Math.min(.05,(now-(P.avant||now))/1000),T=P.T,H=P.heros; P.avant=now; P.tDer=t;
       for(const b of P.ordre)sortie(b,t,b.tHaut,b.heros);
       P.secousse=Math.max(0,P.secousse-dt*2.4);
@@ -439,7 +440,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
         d.style.transform='translate('+Math.round((V.x+1)/2*W)+'px,'+Math.round((1-V.y)/2*Hh)+'px) translate(-50%,-100%)'; d.style.visibility=V.z<1?'':'hidden'; }
       /* TES GAINS */
       if(P.gDuree>0&&t>=T.gains){ const g=t-T.gains; MULTI.GAINS.pas(g,P.silence);
-        if(!P.gVus&&g>=MULTI.GAINS.fin){ P.gVus=true; P.passerEl.textContent='TOUCHE POUR CONTINUER'; } }
+        if(!P.gVus&&g>=MULTI.GAINS.fin){ P.gVus=true; P.passerEl.textContent=GESTE+' POUR CONTINUER'; } }
       P.silence=false;
       if(t>=Math.min(T.fin,P.finA||1e9))finir();
     }catch(e){ P.derErreur=String(e&&e.message||e); console.warn('MULTI.PODIUM',e); finir(); }
@@ -471,7 +472,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     if(!P.on)return; const now=performance.now(); if(now-P.ouvertA<350||now-(P.tapA||0)<280){ P.refus=Math.round(now-P.ouvertA)+'/'+Math.round(now-(P.tapA||0)); return; } P.tapA=now; P.nPasse++;
     const t=P.t0?(now-P.t0)/1000:0,T=P.T;
     if(P.gDuree>0&&t<T.gains){ P.t0=now-T.gains*1000; P.silence=true; P.titre.classList.add('on'); P.bandes.classList.add('on'); dire('saut',{gains:0}); return; }
-    if(P.gDuree>0&&!P.gVus&&MULTI.GAINS.encours(t-T.gains)){ MULTI.GAINS.toutDeSuite(); P.gVus=true; P.finA=t+2.6; P.passerEl.textContent='TOUCHE POUR CONTINUER'; dire('saut',{gains:1}); return; }
+    if(P.gDuree>0&&!P.gVus&&MULTI.GAINS.encours(t-T.gains)){ MULTI.GAINS.toutDeSuite(); P.gVus=true; P.finA=t+2.6; P.passerEl.textContent=GESTE+' POUR CONTINUER'; dire('saut',{gains:1}); return; }
     finir();
   };
   /* (24/12/2026) l'app mise de côté pendant la cérémonie : elle reprend où elle en était (l'heure filait : au retour, tout avait défilé et l'écran se fermait) */
