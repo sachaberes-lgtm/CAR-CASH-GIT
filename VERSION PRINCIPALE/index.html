@@ -20652,6 +20652,11 @@ function n8CielTick(){let f=0;try{f=N8_CIEL&&CIEL2.mode==='N'&&CIEL2.rt&&scene.f
    La fenêtre dure 2 ms par quartier et par tour de sept secondes : à soixante quartiers visibles, à peu près un flash par seconde. ⚠ Un max(0.,.5+.5*sin(x)) ne protège de RIEN (essayé, mesuré : autant de trous) : le compilateur
    de Windows « sait » que ce calcul est dans [0,1] et retire le max. La base s'écrit .5001+.4999*sin(x) : jamais nulle, la même image, sans le trou.
    Règle pour tout le GLSL du jeu : la base d'un pow() se borne à zéro, et un sinus s'y écrit avec cette petite marge. `?sans=nunoir` = avant. */
+/* ===== LES NUAGES NAISSENT DU CIEL, PLUS D'UNE TRAME DE POINTS (25/12/2026, deuxième passe, Sacha : « magnifique, sans bug ni clignotement ») =====
+   VU en images (1920 × 1080, soir, les deux premières secondes de chaque course et de chaque zone) : la ouate d'une zone neuve monte en fondu pendant 2,4 s, et ce fondu jetait des points de l'écran :
+   tous les nuages du ciel sortaient en tissu à petits trous. Le nuage sait déjà lire le ciel qu'il cache (N8_CIEL) : il part de cette couleur-là et va vers la sienne. Même durée, même courbe, plus un
+   point jeté ; deux multiplications. L'ordinateur seulement (le téléphone n'a pas la lecture du ciel : il garde sa trame). `?sans=nufondu` = avant. */
+const N8_FONDU=N8_CIEL&&!/[?&]sans=[^&]*\bnufondu\b/.test(location.search);
 const N8_NOIR=!ALLEGE&&!/[?&]sans=[^&]*\bnunoir\b/.test(location.search);
 function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
   const U=THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);for(const k in N8_U)U[k]=N8_U[k];
@@ -20712,7 +20717,7 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       '  {vec3 bl=vec3(0.);float R2=uBoltR*uBoltR;for(int i9=0;i9<12;i9++){vec4 b=uBolt[i9];if(b.w>.01){vec3 dv=vW-b.xyz;float g=b.w*exp(-dot(dv,dv)/R2);bl+=vec3(.55,.44,1.)*g+vec3(.5)*g*g;}}col+=bl*(.55+.45*(1.-lit))*1.15;}', /* la ouate s éclaire AUTOUR des fils : violet, blanc au plus près (g²) */
       '  col=mix(col,max(col,soleil*.98),uDed*smoothstep(6.,70.,dd));', /* (2026-11-14) LE VRAI DEDANS : dans un grand nuage, les pans proches fondent dans la lumière (le blanc du soleil sur la ouate : la matière qu on traverse, pas un gris) */
       '  float pn=uPres*(1.-smoothstep(40.,220.,dd));col=mix(col,alb*mix(ombre,soleil,.85),pn*'+N8_PRES+');'+(N8_VAP?'e9*=1.-pn;':''), /* (2026-11-15, LA BRUME DE PRÈS ; le vérificateur : « des pans à arêtes droites au cœur des nappes ») au contact d un nuage de la route et dedans, la ouate proche (< 220 m) se fond dans sa propre lumière, et ses faces vues par la tranche ne s effilochent plus (e9, l alpha du bord) : un banc blanc qu on aborde, plus un plafond de carreaux fendus de ciel */
-      '  float a='+(NUVIT.vox&&N8_BORDNET?'':'(1.-pow(fr,6.)*.45*uK.w*(1.-pn))*')+'uFondu*(1.-min(1.,uDed*1.7)*(1.-smoothstep(18.,55.,dd)));', /* (2026-11-15) DEDANS un grand nuage, les dalles du corps à moins de 18-55 m (ce qui reste entre les trouées : des planches blanches à arêtes droites, photographiées) se dissolvent dans la trame ; uDed = 0 ailleurs : a inchangé */
+      '  float a='+(NUVIT.vox&&N8_BORDNET?'':'(1.-pow(fr,6.)*.45*uK.w*(1.-pn))*')+(N8_FONDU?'(uFondu<.004?0.:mix(uFondu,1.,uCielK.x))':'uFondu')+'*(1.-min(1.,uDed*1.7)*(1.-smoothstep(18.,55.,dd)));', /* (2026-11-15) DEDANS un grand nuage, les dalles du corps à moins de 18-55 m (ce qui reste entre les trouées : des planches blanches à arêtes droites, photographiées) se dissolvent dans la trame ; uDed = 0 ailleurs : a inchangé */
       ...(N8_VAP?['  col*=mix(1.,.955+.09*nz,kq*uVapK.y*(1.-e9));',NUVIT.vox&&N8_BORDNET?'':'  a*=mix(1.,smoothstep(e9*.9-.15,e9*.9+.15,nz),e9*uVapK.x);']:[]), /* (coton-blanc) le grain du cœur (±4,5 %), puis le bord qui s effiloche : plus on va vers la silhouette, plus la vapeur doit être dense pour rester */
       N8_VAP?'  a*=1.-tr9*tr9*clamp(.3+nz,0.,1.);':'  a*=1.-tr9*tr9*.8;',                              /* (2026-11-14) … et s effiloche */
       N8_CIEL&&N8_BRUME?N8_BRUME.replace('*(1.-smoothstep(2000.,2600.,fogFar))','*(1.-smoothstep(2000.,2600.,fogFar))*(1.-uCielK.x)'):N8_BRUME, /* (N8_CIEL) fondu dans le vrai ciel, le nuage garde tous ses points */
@@ -20724,7 +20729,7 @@ function nuage8Mat(){ if(COTON.mat8)return COTON.mat8;
       ...(NUVIT.vox&&N8_PEAUF?['  {float fp=max(0.,1.-abs(dot(N0,V))),lp=smoothstep(uR.x,uR.y,dot(N0,uSunW));vec3 cp=mix(vec3(1.,.985,.96)*(.8+.2*lp),mix(ombre,soleil,lp),.3)+vec3(.9,.92,1.)*uSk.z;',
         '  col=mix(col,cp,min(.85,uSk.x+uSk.y*pow(fp,2.2))*smoothstep(uNearF.x+uPeauP.x,uNearF.y+uPeauP.y,dd));}']:[]), /* (24/12/2026) voir N8_PEAUF : le vernis de la peau, au même pixel que le corps */
       '  gl_FragColor=vec4(col,a);',
-      N8_CIEL?'#ifdef USE_FOG\n  {float f9=smoothstep(fogNear,fogFar,fogDepth)*uCielK.y;gl_FragColor.rgb=mix(gl_FragColor.rgb,uCielK.x>.5?texture2D(uBasTex,gl_FragCoord.xy*uBasInv).rgb:fogColor,f9);}\n#endif':'#include <fog_fragment>', /* (24/12/2026) voir N8_CIEL */
+      N8_CIEL?'#ifdef USE_FOG\n  {float f9=smoothstep(fogNear,fogFar,fogDepth)*uCielK.y;'+(N8_FONDU?'f9=1.-(1.-f9)*mix(1.,uFondu,uCielK.x);':'')+'gl_FragColor.rgb=mix(gl_FragColor.rgb,uCielK.x>.5?texture2D(uBasTex,gl_FragCoord.xy*uBasInv).rgb:fogColor,f9);}\n#endif':'#include <fog_fragment>', /* (24/12/2026) voir N8_CIEL */
       '}'].join('\n')});
   {m.fragmentShader=m.fragmentShader.replace('uniform vec3 uSunW,','uniform vec3 uLav,uSunW,').replace('vec3(.72,.78,.97)','uLav');m.uniforms.uLav=N8_U.uLav;} // (2026-10-14, passe graphismes · nuages-jour) même coût (un uniforme au lieu d'une constante), source différente = programme à part
   m.defines={NUAGE8_INST:''};m.customProgramCacheKey=function(){return N8_VAP?'nuage8inst2':'nuage8inst';}; /* (coton-blanc) la solo garde 'nuage8solo' : le titre (CHUTE.nuM) en partage le programme — sa source change déjà la clé de three */
@@ -36608,7 +36613,16 @@ function grtBioNom(met,k){return 'grt-'+(GRT_MET[met]?met:'matin')+'-'+GRT_SALLE
 function grtSalleIci(sc){const R=GROTTE.R;if(!R)return 0;let lo=R.i0,hi=R.n-21;while(lo<hi){const m=(lo+hi+1)>>1;if(R.S[m]<=sc)lo=m;else hi=m-1;}return R.SAL[lo];}
 const GRT_V=new THREE.Vector3(),GRT_PF=['w','z','k']; // (GRT_PF : les champs fondus des poussières — un tableau à demeure, rien d'alloué par image)
 const GRT_JOUR={matin:[.40,.46,.56],midi:[.52,.57,.64],soir:[.50,.33,.21],nuit:[.025,.035,.065],glace:[.46,.55,.66]}; /* (LA DESCENTE SE VOIT) la lumière du jour qui entre par la bouche, selon le temps */
-const GRT_FOGW={ok:0,r:new THREE.Color(),w:new THREE.Color(),t:new THREE.Color()};
+/* ===== PLUS DE DÉCOUPES SOMBRES AU FOND DES TUNNELS (25/12/2026, deuxième passe, Sacha : « sans bug », « les plus belles possible ») =====
+   VU en course (grotte du soir et de midi) : au bout du tunnel, des formes sombres et plates, à bord net, comme du papier découpé. Ce n'étaient pas des rochers : un tronçon n'est plus dessiné au-delà de la brume,
+   et derrière lui on voyait le DÔME, peint à 80 % de la brume brute, sans la teinte de profondeur et de jour que la grotte donne à sa brume (mesuré : 0,113 au lieu de 0,187). Sous la terre, le dôme EST la brume :
+   il prend sa couleur du moment, à chaque image ; le tronçon qui s'arrête ne se voit plus. En arrivant d'une autre carte, il suit le fondu. Aucun coût : quatre couleurs déjà envoyées.
+   L'ordinateur (modeste compris) ; le téléphone garde le sien. `?sans=grtciel` = avant. */
+const GRT_CIELBRUME=!TEL_NATIF&&(!ALLEGE||!!POSTE.allege)&&!/[?&]sans=([^&]*,)?grtciel(,|&|$)/.test(location.search);
+const GRT_FOGW={ok:0,r:new THREE.Color(),w:new THREE.Color(),t:new THREE.Color(),v:new THREE.Vector3(),ciel:null};
+window.dbgGrtCiel=function(){if(GRT_CIELBRUME)grtCielBrume();return [GRT_CIELBRUME,skyU.uJHor.value.toArray(),scene.fog?scene.fog.color.toArray():null];}; /* banc : le dôme et la brume, à l'instant */
+function grtCielBrume(){if(!scene.fog||!/^grt-/.test(BIO.name||''))return;const f=scene.fog.color,W=GRT_FOGW,k=BIO.k>=1||W.ciel===GROTTE.root?1:BIO.k*BIO.k;if(k===1)W.ciel=GROTTE.root;
+  W.v.set(f.r,f.g,f.b);skyU.uJHor.value.lerp(W.v,k);skyU.uJZen.value.lerp(W.v,k);skyU.uJMid.value.lerp(W.v,k);skyU.uJSol.value.multiplyScalar(1-k);}
 function grotteTick(dt){
   const on=!!GROTTE.root&&!!LVL.cur&&LVL.cur.id==='grotte'&&!PARK.on;
   if(!on){if(GRT_FX.part&&GRT_FX.part.visible)GRT_FX.part.visible=false;if(GROTTE.root&&!GROTTE.root.parent)grotteVide();return;} // (la grotte quittée : ses mailles rendues à la carte graphique tout de suite, pas au prochain passage)
@@ -36622,6 +36636,7 @@ function grotteTick(dt){
   if(GRT_DSC.lumiere){const j9=GRT_JOUR[GROTTE.met]||GRT_JOUR.matin;U.uJour.value.setRGB(j9[0],j9[1],j9[2]);
     if(scene.fog){const P9=U.uProf.value,dp=Math.max(0,Math.min(1,(P9.x-camera.position.y)/Math.max(1,P9.x-P9.y))),f=scene.fog.color,W=GRT_FOGW,jr=1-THREE.MathUtils.smoothstep(dp,0,P9.z*1.4);
       if(!W.ok||!f.equals(W.w))W.r.copy(f);W.ok=1;f.copy(W.r).multiply(W.t.setRGB(1-.48*dp,1-.42*dp,1-.28*dp));if(jr>0)f.lerp(W.t.setRGB(j9[0]*.5,j9[1]*.5,j9[2]*.5),.42*jr);W.w.copy(f);GROTTE.dp=dp;}}
+  if(GRT_CIELBRUME)grtCielBrume();
   GRT_V.set(0,0,1).applyQuaternion(carGroup.quaternion);U.uLantP.value.copy(carGroup.position).addScaledVector(GRT_V,12);U.uLantP.value.y+=2;
   // LA SALLE : sous la caisse (en vol, la route survolée) ; en entrant, l'ambiance de la salle (2,4 s)
   if(GROTTE.envPret!==GROTTE.root){GROTTE.envPret=GROTTE.root;for(const m9 in GRT_MET)for(let k9=0;k9<GRT_SALLES.length;k9++)envPrepare(BIOMES[grtBioNom(m9,k9)]);} /* (2026-10-24, passe perf) les ciels des reflets de TOUTES les salles, à tous les temps (la grotte change de temps en route : 24 ciels), partent au travailleur (envPrepare) : chaque entrée de salle recalculait le cube des reflets en JS — 210 ms d'image figée sur PC, en pleine course */
@@ -47063,7 +47078,7 @@ function orbiteTick(t){ // chaque image : lumière, visibilité, place et regard
 function orbiteChauffe(){ // au menu (chauffeDivers) : le pinceau de la lune lancé, les programmes compilés — rien ne naît au portail
   luneAvance(); /* (2026-11-11) la 1re étape du pinceau de la lune ; la boucle peint le reste, une étape par image (luneVoile) */
   renderer.compile(scene,camera); // lune, satellites et éclats sont DANS la scène (invisibles) : compile() les prend (il parcourt tout, visible ou non)
-  setTimeout(function(){try{nuagesTerre();if(renderer.initTexture)renderer.initTexture(NUAGES_T.tex);}catch(e){}setTimeout(function(){planetesPrepeint();},0);},0); /* (2026-12-09, passe debug Vercel) Mars se peignait dans la tâche des nuages (~200 ms d'un bloc) : elle part dans la tâche suivante */ /* (2026-11-12, optimisé) les nuages de la Terre, Mars et Saturne : peints au menu, une tâche chacun — plus rien au portail */
+  setTimeout(function(){try{nuagesTerre();if(renderer.initTexture)renderer.initTexture(NUAGES_T.tex);}catch(e){}setTimeout(function(){planetesPrepeint(marsFinLance);},0);},0); /* (2026-12-09, passe debug Vercel) Mars se peignait dans la tâche des nuages (~200 ms d'un bloc) : elle part dans la tâche suivante */ /* (2026-11-12, optimisé) les nuages de la Terre, Mars et Saturne : peints au menu, une tâche chacun — plus rien au portail */
 }
 window.dbgOrbite=function(k){  if(k==='cout'){const r=renderer.info,m=()=>{r.autoReset=false;r.reset();renderer.render(scene,camera);r.autoReset=true;return [r.render.calls,r.render.triangles];}; // (dev) dbgOrbite('cout') : ce que coûtent lune + satellites dans l'image vue
     const a=m(),v=SATS.map(im=>im.visible);for(const im of SATS)im.visible=false;const s=m();SATS.forEach((im,i)=>im.visible=v[i]);
@@ -47609,15 +47624,18 @@ skyU.uVid={value:1};
    franche (glaces et hauts-fonds, en dégradé, restent tels quels) et où un texel est plus gros qu'un pixel. Ni appel, ni triangle, ni texture en plus.
    Ordinateur seulement. `?sans=espcote` = avant. */
 const TERRE_COTE=!ALLEGE&&!TEL_NATIF&&renderer.capabilities.isWebGL2&&!/[?&]sans=([^&]*,)?espcote(,|&|$)/.test(location.search);
+/* (25/12/2026) MARS EN HAUTE DÉFINITION (orbite-mars.js) : le relief et le grain fin du globe, sous Mars seulement. `?sans=marsfin` = avant. */
+const MARS_FIN=!ALLEGE&&!TEL_NATIF&&renderer.capabilities.isWebGL2&&!/[?&]sans=([^&]*,)?marsfin(,|&|$)/.test(location.search);
 const TERRE_COTE_GLSL=['#ifdef USE_MAP','vec4 texelColor=texture2D(map,vUv);',
-  'if(uTyp<.5){vec2 z9=vec2('+(planetGroup.userData.W9||1024).toFixed(1)+','+(planetGroup.userData.H9||512).toFixed(1)+'),dx9=dFdx(vUv),dy9=dFdy(vUv);float px9=max(length(dx9*z9),length(dy9*z9));', /* px9 : texels par pixel */
+  ...(MARS_FIN?['if(uTyp>.5&&uTyp<1.5){hM9=texelColor.a;vec3 o9=normalize(vON9);float a9=nG9(o9*150.),b9=nG9(o9*150.+vec3(41.,17.,29.)),c9=nG9(o9*330.);vec4 q9=texture2D(map,vUv+(vec2(a9,b9)-.5)*vec2(.0011,.0014));if(hM9<.998){texelColor=q9;texelColor.rgb*=.87+.15*a9+.11*c9;}}']:[]), /* les bords de la toile froissés d'un demi-point, un grain fin : la toile (2,5 pixels par point) ne se voit plus */
+  ...(TERRE_COTE?['if(uTyp<.5){vec2 z9=vec2('+(planetGroup.userData.W9||1024).toFixed(1)+','+(planetGroup.userData.H9||512).toFixed(1)+'),dx9=dFdx(vUv),dy9=dFdy(vUv);float px9=max(length(dx9*z9),length(dy9*z9));', /* px9 : texels par pixel */
   ' if(px9<1.1){vec2 p9=vUv*z9-.5,i9=floor(p9),f9=p9-i9,a9=1.-f9,wA=(4.-3.*f9*f9*(2.-f9))/6.,g0=a9*a9*a9/6.+wA,g1=1.-g0,h0=(i9-.5+wA/g0)/z9,h1=(i9+1.5+f9*f9*f9/(6.*g1))/z9;',
   '  const vec3 K9=vec3(.5,.5,-1.);',                                                                    /* la mer : ≤ -.30 ; la terre : ≥ -.08 (la peinture de terrePinceau) */
   '  float qA=dot(texture2DGradEXT(map,h0,dx9,dy9).rgb,K9),qB=dot(texture2DGradEXT(map,vec2(h1.x,h0.y),dx9,dy9).rgb,K9),qC=dot(texture2DGradEXT(map,vec2(h0.x,h1.y),dx9,dy9).rgb,K9),qD=dot(texture2DGradEXT(map,h1,dx9,dy9).rgb,K9);',
   '  vec2 n9=vec2(mix(qB-qA,qD-qC,g1.y),mix(qC-qA,qD-qB,g1.x));float l9=length(n9),k9=smoothstep(.08,.18,l9)*(1.-smoothstep(.7,1.1,px9));',
   '  if(k9>0.){float q9=mix(mix(qA,qB,g1.x),mix(qC,qD,g1.x),g1.y)+.19,w9=.75*(abs(dot(n9,dx9*z9))+abs(dot(n9,dy9*z9)));vec2 o9=n9*(1.6/l9)/z9;', /* w9 : ce que q9 change d'un pixel à l'autre */
   '   vec4 te9=texture2DGradEXT(map,vUv+o9,dx9,dy9),me9=texture2DGradEXT(map,vUv-o9,dx9,dy9);if(dot(te9.rgb,K9)<-.11)te9=texelColor;if(dot(me9.rgb,K9)>-.27)me9=texelColor;', /* une langue de terre ou un bras de mer trop fins : la lecture simple */
-  '   texelColor=mix(texelColor,mix(me9,te9,clamp(q9/max(w9,1e-4)+.5,0.,1.)),k9);}}}',
+  '   texelColor=mix(texelColor,mix(me9,te9,clamp(q9/max(w9,1e-4)+.5,0.,1.)),k9);}}}']:[]),
   'texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;','#endif'].join('\n');
 /* ---- LA PLANÈTE : le volume, le limbe en deux températures, l'atmosphère qui suit le soleil ---- */
 (function(){
@@ -47631,23 +47649,23 @@ const TERRE_COTE_GLSL=['#ifdef USE_MAP','vec4 texelColor=texture2D(map,vUv);',
        · JUPITER : une atmosphère de 5 000 km — terminateur doux, nuit chaude et sombre, ASSOMBRISSEMENT DU BORD marqué (le centre brille, le limbe s'éteint).
      Le liseré bleu-blanc et l'aube or-rose du limbe ne sont plus qu'à la Terre : Mars garde son ocre, Jupiter sa crème. */
   gm.onBeforeCompile=function(sh){ob(sh);sh.uniforms.uOrb=OBEAU.u.uOrb;sh.uniforms.uOrbQ=OBEAU.u.uOrbQ;sh.uniforms.uSunO=OBEAU.u.uSunO;sh.uniforms.uNua=OBEAU.u.uNua;sh.uniforms.uNuaT=OBEAU.u.uNuaT;sh.uniforms.uTyp=OBEAU.u.uTyp;
-    sh.vertexShader=orbRempl(sh.vertexShader,'varying vec3 vWN9,vWP9,vL9;','varying vec3 vWN9,vWP9,vL9,vON9;uniform float uOrb;uniform vec3 uSunO;','globe vdef');
-    sh.vertexShader=orbRempl(sh.vertexShader,'vWN9=normalize(mat3(modelMatrix)*normal);','vWN9=normalize(mat3(modelMatrix)*normal);vON9=normal;','globe vobjet');
+    sh.vertexShader=orbRempl(sh.vertexShader,'varying vec3 vWN9,vWP9,vL9;','varying vec3 vWN9,vWP9,vL9,vON9'+(MARS_FIN?',vPo9':'')+';uniform float uOrb;uniform vec3 uSunO;','globe vdef');
+    sh.vertexShader=orbRempl(sh.vertexShader,'vWN9=normalize(mat3(modelMatrix)*normal);','vWN9=normalize(mat3(modelMatrix)*normal);vON9=normal;'+(MARS_FIN?'vPo9=normalize(mat3(modelMatrix)*vec3(0.,1.,0.));':''),'globe vobjet');
     sh.vertexShader=orbRempl(sh.vertexShader,'vL9=normalize(tc9*.5+vec3(0.,.75,0.)+sd9*.45);','vL9=normalize(mix(normalize(tc9*.5+vec3(0.,.75,0.)+sd9*.45),uSunO,uOrb));','globe vsoleil');
-    let f=orbRempl(sh.fragmentShader,'#include <common>','#include <common>\nvarying vec3 vON9;uniform float uOrb,uOrbQ,uNua,uTyp;uniform sampler2D uNuaT;float hG9(vec3 p3){p3=fract(p3*.1031);p3+=dot(p3,p3.zyx+31.32);return fract((p3.x+p3.y)*p3.z);}'+
+    let f=orbRempl(sh.fragmentShader,'#include <common>','#include <common>\nvarying vec3 vON9'+(MARS_FIN?',vPo9;float hM9=1.':'')+';uniform float uOrb,uOrbQ,uNua,uTyp;uniform sampler2D uNuaT;float hG9(vec3 p3){p3=fract(p3*.1031);p3+=dot(p3,p3.zyx+31.32);return fract((p3.x+p3.y)*p3.z);}'+
       'float nG9(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hG9(i),hG9(i+vec3(1.,0.,0.)),f.x),mix(hG9(i+vec3(0.,1.,0.)),hG9(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hG9(i+vec3(0.,0.,1.)),hG9(i+vec3(1.,0.,1.)),f.x),mix(hG9(i+vec3(0.,1.,1.)),hG9(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}','globe def');
     f=orbRempl(f,'  outgoingLight=c; }',[
       '  if(uOrb>0.){float nv=max(dot(N,V),0.);',
       /* (2026-11-12, Sacha : « fais pareil pour Mars et Saturne ») MARS (uTyp 1) : un air de 6 mbar — terminateur NET, nuit noire, rouille éteinte, un voile de poussière fin et pâle au bord.
          SATURNE (uTyp 2) : l'atmosphère épaisse — terminateur doux, l'assombrissement du bord marqué, les bandes crème. Même recette que la Terre, sans ses nuages ni ses villes. */
-      '    if(uTyp>.5){bool ma=uTyp<1.5;',
+      '    if(uTyp>.5){bool ma=uTyp<1.5;'+(MARS_FIN?'float rl9=0.;if(ma){vec3 E9=normalize(cross(vPo9,N)+vec3(1e-5)),O9=cross(N,E9);float z9=dot(vPo9,N),hE=texture2D(map,vUv+vec2(.00048828,0.)).a-hM9,hN=texture2D(map,vUv+vec2(0.,.00097656)).a-hM9;rl9=-11.*(hE/max(.2,sqrt(max(1.-z9*z9,0.)))*dot(E9,uSol)+hN*dot(O9,uSol));ndl+=rl9*.35;}':''),
       '      float jr=ma?smoothstep(-.03,.07,ndl):smoothstep(-.18,.32,ndl),lu=dot(c0,vec3(.30,.59,.11));',
       /* (2026-11-18, LA FINITION DE L'ESPACE) côté jour, la rouille et la crème gardent leur couleur (Mars sortait chocolat à 62 % de saturation) ; côté NUIT, le disque n'est
          plus un trou plus noir que le ciel : (tour 2) une ombre bleu-violet FIXE, ESP_NUIT, au lieu de c0 × un facteur (Mars n'a presque pas de bleu : c0 × bleu restait noir, mesuré [2,1,3]
          sRGB pour un ciel à [15,18,42]) — (reprise du 19/11) le tour 2 avait gardé (.045,.054,.140) : [9-10,11-12,28-30] sRGB, juste sous le ciel du HAUT mais 2,5-3× plus clair que le
          ciel du BAS du cadre ([4,4,12]). Trois essais au banc (Mars g7 portrait, ESP_NUIT .045 / .030 / .022 de rouge) : gardé (.030,.036,.095) = [6,8,20] en haut (70 % du ciel
          voisin [10,11,28]) et [6,7,19] en bas (1,6× le ciel [4,4,12]) : une nuit bleu marine qui ne se lit plus comme une lueur. Une multiplication de MOINS (`?sans=espacefini` = avant). */
-      '      vec3 cj=mix(vec3(lu),c0,ma?'+(ESPACE_FINI?'.80:.60':'.62:.50')+')*(ma?vec3(1.04,.94,.86):vec3(1.,.97,.90));',
+      '      vec3 cj=mix(vec3(lu),c0,ma?'+(ESPACE_FINI?'.80:.60':'.62:.50')+')*(ma?vec3(1.04,.94,.86):vec3(1.,.97,.90));'+(MARS_FIN?'if(ma&&hM9<.998)cj*=clamp(1.+1.5*rl9,.35,1.75)*mix(.92,1.42,smoothstep(0.,.75,ndl));':''),
       '      vec3 ct=mix('+(ESPACE_FINI?'vec3('+ESP_NUIT.map(function(x){return x.toFixed(4);}).join(',')+')':'c0*vec3(.012,.010,.012)')+',cj,jr);',
       '      ct*=ma?.52+.48*smoothstep(0.,.75,nv):.30+.70*pow(nv,.5);',
       '      float fl=pow('+(ALLEGE?'1.-nv':'max(1.-nv,0.)')+',ma?10.:6.),sl=smoothstep(-.15,.6,ndl);',
@@ -47663,9 +47681,9 @@ const TERRE_COTE_GLSL=['#ifdef USE_MAP','vec4 texelColor=texture2D(map,vUv);',
       '      c+=uOrb*fil*froid*(.35+1.15*so);',
       '      if(uOrbQ>.5)c+=uOrb*fil*mix(vec3(1.,.58,.30),vec3(1.,.36,.62),.35)*1.05*(1.-smoothstep(0.,.55,abs(ndl-.10)));}}',
       '  outgoingLight=c; }'].join('\n'),'globe limbe');
-    if(TERRE_COTE)f=orbRempl(f,'#include <map_fragment>',TERRE_COTE_GLSL,'globe cote');
+    if(TERRE_COTE||MARS_FIN)f=orbRempl(f,'#include <map_fragment>',TERRE_COTE_GLSL,'globe cote');
     sh.fragmentShader=f;};
-  gm.customProgramCacheKey=function(){return 'globeTerreAvant1'+(TERRE_COTE?'c':'');};
+  gm.customProgramCacheKey=function(){return 'globeTerreAvant1'+(TERRE_COTE?'c':'')+(MARS_FIN?'m':'');};
   am.onBeforeCompile=function(sh){oa(sh);sh.uniforms.uOrb=OBEAU.u.uOrb;sh.uniforms.uOrbQ=OBEAU.u.uOrbQ;sh.uniforms.uKh=this.userData.kh;sh.uniforms.uSunO=OBEAU.u.uSunO;sh.uniforms.uTyp=OBEAU.u.uTyp;
     sh.vertexShader=orbRempl(sh.vertexShader,'varying vec3 vN9a,vV9a;','varying vec3 vN9a,vV9a,vS9a;uniform float uOrb;uniform vec3 uSunO;','atmo vdef');
     sh.vertexShader=orbRempl(sh.vertexShader,'vV9a=-mvPosition.xyz;','vV9a=-mvPosition.xyz;vec3 tc9=normalize(cameraPosition-modelMatrix[3].xyz),sd9=normalize(cross(tc9,vec3(0.,1.,0.))+vec3(1e-4));vS9a=mat3(viewMatrix)*normalize(mix(normalize(tc9*.5+vec3(0.,.75,0.)+sd9*.45),uSunO,uOrb));','atmo vsoleil');
@@ -47751,6 +47769,11 @@ if(ESPACE_FINI){const A9=ESP_AMAS_L.map(function(x){return x.toFixed(3);});
     m.fragmentShader=orbRempl(f,'*(1.-w)*.22;','*(1.-w)*'+A9[4]+';','amas encre sat');}
   let f=orbRempl(ROCHE_MAT.fragmentShader,'*.40*smoothstep(-.1,.4,d)','*'+A9[2]+'*smoothstep(-.1,.4,d)','amas liseré roche');
   ROCHE_MAT.fragmentShader=orbRempl(f,'*.22*(1.-max(d,0.))','*'+A9[3]+'*(1.-max(d,0.))','amas ombre roche');}
+/* ===== LES ROCHES NE SONT PLUS DES TROUS (25/12/2026, deuxième passe, Sacha : « magnifique, sans bug ») =====
+   VU et mesuré (Mars, 1920 × 1080) : la face d'une roche tournée vers nous et à l'ombre sortait à 0, 0, 0 — un trou noir découpé dans la planète, sans une facette. Elle reçoit la lueur du ciel (un peu plus
+   par-dessus) et, sur son bord, la couleur de la planète qui est derrière elle : le relief se lit, l'ombre reste une ombre. Deux additions dans le même programme. Tous les ordinateurs, les modestes aussi ; le téléphone garde le sien. `?sans=esproche` = avant. */
+const ESP_ROCHE=!TEL_NATIF&&(!ALLEGE||!!POSTE.allege)&&!/[?&]sans=([^&]*,)?esproche(,|&|$)/.test(location.search);
+if(ESP_ROCHE)ROCHE_MAT.fragmentShader=orbRempl(ROCHE_MAT.fragmentShader,'col+=alb*vec3(.010,.012,.020)','col+=alb*vec3(.34,.30,.39)*(.62+.38*N.y)*(.5+.5*occ)+uPlan*pow(1.-clamp(dot(N,V),0.,1.),2.5)*.085','roche ombre');
 /* ===== fin de LA FINITION DE L'ESPACE, LES NOMBRES ===== */
 window.dbgBeau=function(k,o){o=o||{};
   if(o.vid!=null)skyU.uVid.value=+o.vid;if(o.pl!=null)OBEAU.kPl=+o.pl;if(o.nua!=null)OBEAU.u.uNua.value=+o.nua;
@@ -47764,6 +47787,10 @@ window.dbgBeau=function(k,o){o=o||{};
     const url=renderer.domElement.toDataURL('image/jpeg',.9);
     camera.quaternion.copy(OBEAU.q);camera.fov=OBEAU.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();return url;}
   return {vid:skyU.uVid.value,pl:OBEAU.kPl,nua:OBEAU.u.uNua.value,patchsRates:OBEAU.rate.slice(),vel:OBEAU.vel.toArray().map(function(v){return +v.toFixed(1);}),peint:planetGroup.userData.peint};};
+/* ===== LE BORD DES PLANÈTES EST ROND (25/12/2026, deuxième passe, Sacha : « magnifique ») =====
+   VU en course devant Mars et la Terre : le globe avait 44 côtés, et son bord, qui tient la moitié de l'écran, se lisait en segments droits (1 à 2 points d'écart à 1920 × 1080). 144 côtés : l'écart tombe sous
+   0,2 point. Même peinture, même place, un seul objet comme avant ; 24 000 triangles de plus quand une planète est là. L'ordinateur au maximum seulement. `?sans=globerond` = avant. */
+if(!ALLEGE&&!TEL_NATIF&&!/[?&]sans=([^&]*,)?globerond(,|&|$)/.test(location.search)){const m=planetGroup.userData.globe,av=m.geometry;m.geometry=new THREE.SphereGeometry(PLANET_R,144,92);av.dispose();}
 /* ==========================================================================
    SATURNE ET SES ANNEAUX · LES PLANÈTES IMMOBILES (2026-11-11, Sacha : « dans les maps espace enlève Jupiter et crée une jolie Saturne mais optimisée ;
    bug récurrent : les planètes se déplacent avec le joueur — c'est comme la lune sauf que la lune c'est un choix — les planètes doivent être immobiles
@@ -47801,12 +47828,29 @@ function planetesSaturne(x,W,H){ /* SATURNE : des bandes larges et douces (la br
     o[0]=r;o[1]=g;o[2]=b;});
 }
 PLANETES_PEINTRES.saturne=planetesSaturne;
+/* ===== LES ANNEAUX ONT LEURS SILLONS (25/12/2026, deuxième passe, Sacha : « magnifique, tous les graphismes peaufinés ») =====
+   VU le soir (1920 × 1080) : deux bandes larges et floues, presque unies, là où les vrais anneaux sont faits de centaines de sillons. La bande de 512 points suffisait à l'écran (deux points par pixel) ;
+   c'est son dessin qui était plat : 10 % d'écart d'un annelet à l'autre. Ici, d'après Cassini : l'anneau C sombre et transparent, ses plateaux et ses deux vides (Colombo, Maxwell) ; B plus clair vers
+   l'extérieur, en annelets crème et brun ; la division de Cassini, noire à son bord (Huygens), puis quelques fils ; A gris-beige, son bord intérieur clair, les lacunes d'Encke et de Keeler.
+   Quatre échelles de sillons, une seule lecture par pixel comme avant, les mipmaps fondent les plus fins : rien ne scintille. Son propre hasard. L'ordinateur seulement. `?sans=anneauxfins` = avant. */
+const SATU_FIN=!ALLEGE&&!TEL_NATIF&&!/[?&]sans=([^&]*,)?anneauxfins(,|&|$)/.test(location.search);
+function satuProfilFin(D,n,RI,RE,R){
+  const T=new Float32Array(1024);for(let i=0;i<1024;i++)T[i]=R();
+  const vb=function(x){const i=Math.floor(x),f=x-i,t=f*f*(3-2*f);return T[i&1023]+(T[i+1&1023]-T[i&1023])*t;},pas=function(a,b,v){const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);},vide=function(r,c,l){return 1-Math.exp(-(r-c)*(r-c)/(l*l));};
+  for(let i=0;i<n;i++){const r=RI+(RE-RI)*(i+.5)/n,n1=vb(r/.055),n2=vb(r/.021+137),n3=vb(r/.0095+391),n4=vb(r/.0047+677),s=(n1-.5)*.34+(n2-.5)*.42+(n3-.5)*.34+(n4-.5)*.20;
+    const cC=pas(1.235,1.262,r)*(1-pas(1.512,1.530,r)),cB=pas(1.520,1.545,r)*(1-pas(1.944,1.952,r)),cD=pas(1.960,1.966,r)*(1-pas(2.016,2.026,r)),cA=pas(2.020,2.030,r)*(1-pas(2.258,2.272,r));
+    const aC=(.13+.22*pas(.52,.74,n2)+.10*pas(1.40,1.52,r))*vide(r,1.290,.0042)*vide(r,1.452,.0048),aB=Math.min(1,.80+.16*pas(1.60,1.82,r)+s*.34),aD=.05+.20*pas(.55,.80,n3),aA=(.62+s*.30+.14*(1-pas(2.03,2.075,r)))*vide(r,2.214,.0055)*vide(r,2.264,.0024);
+    const a=cC*aC+cB*aB+cD*aD+cA*aA,som=Math.max(1e-4,cC+cB+cD+cA),wB=cB/som,wA=(cA+cD)/som,wC=cC/som;
+    const g=wB*(.80+.16*pas(1.58,1.86,r)+s*.95)+wA*(.90+s*.50+.12*(1-pas(2.03,2.07,r)))+wC*(.86+.40*(n2-.5)),br=Math.max(0,-s)*wB; /* br : un sillon sombre de B tire vers le brun */
+    const w=wB+wA*.6;D[i*4]=Math.max(0,Math.min(255,Math.round((108+w*98)*g*(1+.10*br))));D[i*4+1]=Math.max(0,Math.min(255,Math.round((96+w*88)*g*(1-.10*br))));D[i*4+2]=Math.max(0,Math.min(255,Math.round((84+w*62)*g*(1-.34*br))));D[i*4+3]=Math.max(0,Math.min(255,Math.round(255*a)));}
+}
 const SATU=(function(){
-  const RI=1.22,RE=2.30,NP9=512,cv=document.createElement('canvas');cv.width=NP9;cv.height=1;
+  const RI=1.22,RE=2.30,NP9=SATU_FIN?1024:512,cv=document.createElement('canvas');cv.width=NP9;cv.height=1;
   const cx=cv.getContext('2d'),im=cx.createImageData(NP9,1),D=im.data,R=planetesAlea(1610);
   let lent=R(),fin=R();
   const pas=function(a,b,v){const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
-  for(let i=0;i<NP9;i++){const r=RI+(RE-RI)*(i+.5)/NP9; /* le rayon, en rayons de Saturne */
+  if(SATU_FIN)satuProfilFin(D,NP9,RI,RE,planetesAlea(1611));
+  else for(let i=0;i<NP9;i++){const r=RI+(RE-RI)*(i+.5)/NP9; /* le rayon, en rayons de Saturne */
     if(!(i%9))lent=R();fin=fin*.45+R()*.55;
     const cC=pas(1.235,1.27,r)*(1-pas(1.50,1.535,r)),cB=pas(1.515,1.56,r)*(1-pas(1.935,1.955,r)),cA=pas(2.02,2.04,r)*(1-pas(2.255,2.275,r));
     const enc=1-.85*Math.exp(-(r-2.214)*(r-2.214)/.00004),bInt=.80+.20*pas(1.62,1.90,r);       /* la lacune d'Encke ; l'anneau B plus dense vers l'extérieur */
@@ -47866,6 +47910,94 @@ window.dbgOrbPerf=function(){ /* (banc, 2026-11-12, Sacha : « optimise au max �
   out.nuagesMs=NUAGES_T.ms;out.peinture={};for(const n of ['mars','saturne','terre','mars','terre']){const k=out.peinture[n]!=null?n+'2':n,t0=performance.now();try{planetesPeint(PLANETES[n]);}catch(e){out.peinture.err=String(e);}out.peinture[k]=Math.round(performance.now()-t0);}
   try{planetesPeint(LVL.cur&&LVL.cur.astre||PLANETES.terre);}catch(e){}
   return out;};
+/* ===== MARS EN HAUTE DÉFINITION (25/12/2026, deuxième passe, Sacha : « magnifique, tous les graphismes peaufinés ») =====
+   VU en images (1920 × 1080, midi) : Mars couvre le quart de l'écran et c'était l'image la plus pauvre de l'espace. Sa toile, calculée en 512 × 256 puis agrandie, valait 7 pixels d'écran par point ; son
+   bruit, posé à plat sur la carte, s'étirait en rayons autour du pôle ; ses cratères étaient des cercles tracés au trait. Elle est repeinte en 2048 × 1024 avec un bruit pris DANS LA SPHÈRE (rien ne
+   s'étire au pôle, rien ne se coupe en longitude) : plaines de poussière, mers de basalte aux bords déchiquetés, hautes terres du sud criblées de cratères (cuvette, rempart, pic central, éjectas),
+   Valles Marineris, Olympus Mons et ses trois voisins, calotte de glace aux sillons en spirale. Le canal alpha porte la HAUTEUR : le globe (orbite-embellie.js) en tire le relief, éclairé par le vrai
+   soleil de la planète, et les cratères s'allument et s'éteignent sur la ligne du jour.
+   Le coût : ni appel, ni triangle, ni programme de plus ; deux lectures et un grain fin par pixel de Mars. La peinture se fait au menu par tranches de 4 ms, JAMAIS pendant une course ; tant qu'elle n'est
+   pas finie, l'ancienne toile sert. Aucun tirage dans le hasard de la piste. L'ordinateur seulement (MARS_FIN). `?sans=marsfin` = avant. */
+function marsBruit(graine){ /* bruit de valeur à trois dimensions, lu dans une table (huit lectures) */
+  const R=planetesAlea(graine),P=new Float32Array(65536);for(let i=0;i<65536;i++)P[i]=R();
+  return function(x,y,z){const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z);let u=x-a,v=y-b,w=z-c;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);
+    const i=(a+b*157+c*6151)|0,p=P[i&65535],q=P[(i+1)&65535],r=P[(i+157)&65535],s=P[(i+158)&65535],p2=P[(i+6151)&65535],q2=P[(i+6152)&65535],r2=P[(i+6308)&65535],s2=P[(i+6309)&65535];
+    const h=p+(q-p)*u,k=r+(s-r)*u,h2=p2+(q2-p2)*u,k2=r2+(s2-r2)*u,m=h+(k-h)*v,m2=h2+(k2-h2)*v;return m+(m2-m)*w;};}
+function* marsPinceau(W,H){ /* rend les octets RVB + hauteur, la ligne 0 au pôle SUD (sens d'une texture de données) ; s'arrête à chaque ligne */
+  const N=marsBruit(4242),R=planetesAlea(4243),ss=planetesSmooth,rd=function(a,b){return a+R()*(b-a);},PI=Math.PI;
+  const cx=new Float32Array(W),sx=new Float32Array(W);for(let i=0;i<W;i++){const f=2*PI*(i+.5)/W;cx[i]=-Math.cos(f);sx[i]=Math.sin(f);} /* la sphère de three : x = -cos(lon), z = sin(lon) */
+  const dir=function(lon,lat){const f=lon*PI/180,t=lat*PI/180;return [-Math.cos(f)*Math.cos(t),Math.sin(t),Math.sin(f)*Math.cos(t)];}; /* degrés */
+  const HT=new Float32Array(W*H);yield 0;const AL=new Float32Array(W*H);yield 0;const ME=new Float32Array(W*H);yield 0; /* la hauteur, la clarté en plus ou en moins, la part de mer sombre */
+  /* 1. les grandes formes, en petit (elles sont lisses), puis le grain, au point */
+  const w4=W>>2,h4=H>>2,G=new Float32Array((w4+1)*(h4+1)),B=new Float32Array((w4+1)*(h4+1));
+  for(let j=0;j<=h4;j++){const la=PI*(j/h4-.5),y=Math.sin(la),c=Math.cos(la);
+    for(let i=0;i<=w4;i++){const f=2*PI*i/w4,x=-Math.cos(f)*c,z=Math.sin(f)*c,o=j*(w4+1)+i;
+      const t=N(x*2.1+7,y*2.1+3,z*2.1+5)*.6+N(x*4.3+17,y*4.3+31,z*4.3+11)*.4-.5;
+      const a=x*1.75+t*1.5,b=y*2.3+t*1.1,d=z*1.75-t*1.3;
+      B[o]=N(a+41,b+23,d+61)*.56+N(a*2.1+9,b*2.1+71,d*2.1+33)*.29+N(a*4.4+5,b*4.4+13,d*4.4+87)*.15;
+      G[o]=N(x*2.6+91,y*2.6+47,z*2.6+29)*.6+N(x*5.7+3,y*5.7+19,z*5.7+77)*.4;}
+    if(j%6===0)yield 0;}
+  const gros=function(T,i,j){const u=i*.25,v=j*.25,a=u|0,b=v|0,p=u-a,q=v-b,o=b*(w4+1)+a,r=o+w4+1;return (T[o]*(1-p)+T[o+1]*p)*(1-q)+(T[r]*(1-p)+T[r+1]*p)*q;};
+  for(let j=0;j<H;j++){const la=PI*((j+.5)/H-.5),y=Math.sin(la),c=Math.cos(la),sud=ss(.22,-.18,y); /* sud : les hautes terres */
+    for(let i=0;i<W;i++){const x=cx[i]*c,z=sx[i]*c,o=j*W+i,g=gros(G,i,j),b=gros(B,i,j);
+      const n1=N(x*13+3,y*13+7,z*13+1),n2=N(x*29+53,y*29+17,z*29+37),n3=N(x*63+11,y*63+97,z*63+59),n4=N(x*131+71,y*131+5,z*131+23);
+      const cr=1-Math.abs(n1*2-1),dt=n1*.4+n2*.28+n3*.19+n4*.13; /* cr : des crêtes */
+      HT[o]=.40+.10*sud+(g-.5)*.22+(cr-.5)*.05*(.4+sud)+(n2-.5)*.055+(n3-.5)*.036+(n4-.5)*.024;
+      const v=N(x*3.1+1,y*15+t9(x,z),z*3.1+9);                                                    /* des traînées de poussière, couchées le long des parallèles */
+      ME[o]=ss(.525,.585,b+(dt-.5)*.20)*(1-ss(.80,.93,Math.abs(y)));AL[o]=(dt-.5)*1.05+(v-.5)*.34+(.5-b)*.55;}
+    yield 0;}
+  /* 2. les cratères : cuvette, rempart, pic central, éjectas ; beaucoup au sud, peu sur les plaines jeunes du nord */
+  const creux=function*(d,a,pr,al,rayons){const la=Math.asin(d[1]),ex=a*(rayons?3.4:1.9),j0=Math.max(0,Math.floor((la-ex+PI/2)/PI*H)),j1=Math.min(H-1,Math.ceil((la+ex+PI/2)/PI*H)),lo=(Math.atan2(d[2],-d[0])+2*PI)%(2*PI),ph=d[0]*37+d[2]*91;
+    for(let j=j0;j<=j1;j++){const l=PI*((j+.5)/H-.5),y=Math.sin(l),c=Math.cos(l),m=Math.min(PI,ex/Math.max(.02,c)*1.15),n=Math.min(W>>1,Math.ceil(m/(2*PI)*W)),i0=Math.round(lo/(2*PI)*W-.5);
+      for(let k=-n;k<=(n===W>>1?n-1:n);k++){const i=((i0+k)%W+W)%W,p=cx[i]*c*d[0]+y*d[1]+sx[i]*c*d[2];if(p<Math.cos(ex))continue;
+        const o=j*W+i,q=Math.sqrt(Math.max(0,2-2*p))/a,ir=1+.10*Math.sin(5*k/(n+1)+ph)+(HT[o]-.45)*.35,t=q/ir; /* ir : un bord qui n'est jamais un cercle parfait */
+        if(t<1){const f=a>.035?Math.max(t*t,.52):t*t;HT[o]+=pr*(f*1.35-1.13)+(a>.05?pr*.55*Math.exp(-t*t*42):0);AL[o]+=al*(t<.62?-.16:.10);}
+        const e=Math.exp(-(t-1)*(t-1)*(t<1?70:14));HT[o]+=pr*.34*e;AL[o]+=al*.20*e;
+        if(rayons&&t>.9){const x=cx[i]*c-d[0],z=sx[i]*c-d[2],an=Math.atan2(y-d[1],x*d[2]-z*d[0]),ra=Math.pow(Math.abs(Math.sin(an*4.5+ph)*Math.sin(an*7.3+ph*2)),1.6);AL[o]+=al*.75*ra*Math.max(0,1-t/3.4);}}
+      if(a>.03&&(j-j0)%16===15)yield 0;}};
+  const NC=1500;for(let k=0;k<NC;k++){let d,y;for(let e=0;e<4;e++){y=rd(-1,1);const f=rd(0,2*PI),c=Math.sqrt(1-y*y);d=[Math.cos(f)*c,y,Math.sin(f)*c];if(y<.12||R()<.22)break;}
+    const a=.0042*Math.pow(1/Math.max(.004,R()),.52);yield* creux(d,Math.min(.105,a),Math.min(.17,.030+a*1.9),.55+.45*R(),false);if(k%5===0)yield 0;}
+  for(const q of [[38,-12,.012],[152,24,.010],[231,-31,.013],[305,41,.011],[96,8,.009],[268,-4,.010],[12,33,.010]]){yield* creux(dir(q[0],q[1]),q[2],.06,1.5,true);yield 0;} /* sept impacts frais et leurs rayons clairs */
+  yield* creux(dir(110,-42),.30,.13,-.7,false);yield 0; /* Hellas, le grand bassin */
+  /* 3. les volcans de Tharsis : un bouclier large, sa falaise, sa caldeira */
+  for(const q of [[226,18,.115,.30,1],[248,1,.062,.17,0],[241,11,.055,.15,0],[255,-9,.060,.16,0],[262,40,.10,.08,0]]){const d=dir(q[0],q[1]),a=q[2],ex=a*1.5,la=Math.asin(d[1]);
+    for(let j=Math.max(0,Math.floor((la-ex+PI/2)/PI*H));j<=Math.min(H-1,Math.ceil((la+ex+PI/2)/PI*H));j++){const l=PI*((j+.5)/H-.5),y=Math.sin(l),c=Math.cos(l);
+      for(let i=0;i<W;i++){const p=cx[i]*c*d[0]+y*d[1]+sx[i]*c*d[2];if(p<Math.cos(ex))continue;const o=j*W+i,t=Math.sqrt(Math.max(0,2-2*p))/a*(1+(HT[o]-.45)*.25);
+        const m=ss(1.06,.90,t)*(1-t*.62),ca=ss(.17,.12,t);HT[o]=HT[o]*(1-.6*m)+(.42+q[3])*m*.75+(HT[o]-.42)*0-ca*.17;AL[o]+=q[4]?ss(1.1,.8,t)*.10-ss(.09,.0,Math.abs(t-1.02))*.28-ca*.4:ss(1.1,.7,t)*.06-ca*.5;ME[o]*=1-ss(1.3,.9,t);}
+      if(j%4===0)yield 0;}}
+  /* 4. Valles Marineris : trois failles qui se rejoignent, des parois cannelées, un fond sombre, l'éventail du delta */
+  const faille=function*(P,la9,pr){const NS=P.length-1;for(let s=0;s<NS;s++){const a=P[s],b=P[s+1],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*7);
+      for(let k=0;k<n;k++){if(k%24===23)yield 0;const t=k/n,bt=Math.min(1,Math.min(s+t,NS-s-t)*2.6),lo=a[0]+(b[0]-a[0])*t,lt=a[1]+(b[1]-a[1])*t,d=dir(lo,lt),bz=N(d[0]*30+5,d[1]*30+9,d[2]*30+1),bz2=N(d[0]*95+5,d[1]*95+9,d[2]*95+1),lg=la9*(.35+.85*bz+.45*bz2)*(.25+.75*bt),lt2=lt+(bz-.5)*2.6;
+        const jc=(lt2+90)/180*H,ic=lo/360*W,rj=Math.ceil(lg/180*H*1.7);
+        for(let j=Math.max(0,Math.floor(jc-rj));j<=Math.min(H-1,Math.ceil(jc+rj));j++)for(let i=Math.floor(ic-1);i<=ic+1;i++){const o=j*W+((i%W)+W)%W,q=Math.abs(j-jc)/(lg/180*H),v=q<1?1:Math.max(0,1-(q-1)/.42);
+          if(v<=0)continue;const cible=.42-pr*(.3+.7*bt)*(q<1?.90+.10*bz2-.16*Math.exp(-q*q*30):v*v*.90);if(HT[o]>cible){HT[o]=cible;ME[o]=Math.max(ME[o],q<.8?.40*bt:0);AL[o]+=q>=1?.05:-.02;}}}}};
+  yield* faille([[262,-6],[272,-8],[283,-9],[296,-12],[307,-13],[318,-12]],2.1,.30);yield 0;yield* faille([[280,-5],[288,-6],[297,-8],[304,-12]],1.3,.24);yield 0;yield* faille([[284,-12],[293,-13.5],[302,-14]],1.0,.22);yield 0;
+  yield* faille([[318,-12],[324,-7],[330,0],[333,9],[337,18]],1.0,.13);yield 0;yield* faille([[262,-6],[256,-5],[251,-8]],.9,.14);yield 0;
+  /* 5. les couleurs : la rouille, la poussière claire, le basalte ; les calottes et leurs sillons en spirale */
+  const O=new Uint8Array(W*H*4);
+  for(let j=0;j<H;j++){const la=PI*((j+.5)/H-.5),y=Math.sin(la),c=Math.cos(la),nord=y>0,co=nord?PI/2-la:PI/2+la,jb=Math.max(0,j-2)*W,jh=Math.min(H-1,j+2)*W;
+    for(let i=0;i<W;i++){const o=j*W+i,h=HT[o],i1=(i+2)%W,i2=(i+W-2)%W,cv=h-(HT[jb+i]+HT[jh+i]+HT[j*W+i1]+HT[j*W+i2])*.25; /* cv : une crête (+) ou un creux (−) */
+      const cl=ss(-.42,.62,AL[o]),m=ME[o]*(.80+.2*ss(.3,-.3,AL[o]));let r=150+78*cl,g=82+78*cl,b=52+62*cl;
+      r+=(104-r)*m;g+=(69-g)*m;b+=(56-b)*m;const k=Math.max(.55,Math.min(1.5,1+cv*7.5));r*=k;g*=k;b*=k;
+      if(co<.34){const x=cx[i]*c,z=sx[i]*c,n=N(x*22+3,y*22,z*22+8)*.6+N(x*60+3,y*60,z*60+8)*.4,rc=nord?.215:.135,bd=rc+(n-.5)*.095,gl=ss(bd,bd-.012,co); /* la glace : un bord franc, déchiqueté */
+        const an=Math.atan2(z,x),sp=Math.sin(an*3+(nord?1:-1)*co*44+n*3.4),si=ss(.60,.93,sp)*ss(.028,.07,co)*ss(bd,bd-.05,co),gv=ss(bd+.10,bd,co)*.20*n; /* si : les sillons ; gv : le givre autour */
+        const bl=Math.max(gl*(1-.72*si),gv);r+=(244-r)*bl;g+=(236-g)*bl;b+=(232-b)*bl;HT[o]=h+gl*.075*(1-si)+gv*.02;}
+      const q=o*4;O[q]=r>255?255:r;O[q+1]=g>255?255:g;O[q+2]=b>255?255:b;O[q+3]=Math.max(1,Math.min(255,HT[o]*255+(R()-.5)));}
+    yield 0;}
+  return O;
+  function t9(x,z){return 2.2*N(x*2+31,z*2+7,3.3);}
+}
+const MARS_ETAT={pret:false,ms:0,tranches:0,debut:0,fin:0};window.dbgMars=function(){return Object.assign({fin_:MARS_FIN},MARS_ETAT,{peint:planetGroup.userData.peint});};
+function marsFinLance(){ /* (menu, après les toiles des planètes) la peinture fine, par tranches de 4 ms ; elle attend quand une course roule */
+  if(!MARS_FIN||MARS_ETAT.debut)return;const W=2048,H=1024,P=marsPinceau(W,H);MARS_ETAT.debut=performance.now();
+  const suite=function(){if(started&&!paused&&!gameOver){setTimeout(suite,500);return;}
+    const t0=performance.now();let r=null;try{while(performance.now()-t0<4){r=P.next();if(r.done)break;}}catch(e){MARS_ETAT.erreur=String(e);return;}
+    MARS_ETAT.ms+=performance.now()-t0;MARS_ETAT.tranches++;if(!r||!r.done){setTimeout(suite,0);return;}
+    const tx=new THREE.DataTexture(r.value,W,H,THREE.RGBAFormat);tx.wrapS=THREE.RepeatWrapping;tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.anisotropy=4;tx.needsUpdate=true;
+    try{if(renderer.initTexture)renderer.initTexture(tx);}catch(e){}
+    const g=planetGroup.userData,av=PLANETES_TEX.mars;PLANETES_TEX.mars=tx;if(g.peint==='mars'){g.globe.material.map=tx;g.tex=tx;}if(av&&av!==tx)av.dispose();
+    MARS_ETAT.pret=true;MARS_ETAT.fin=performance.now();};
+  setTimeout(suite,0);}
 /* ==========================================================================
    LE SOLEIL DE L'ORBITE : UN POINT DE LUMIÈRE (2026-11-11, Sacha : « dans l'espace rajoute un point lumineux pour faire un soleil ultra réaliste qui envoie une
    lumière rasante, pour avoir une source de lumière plus logique sur la route et la voiture. Tu le designes pas, ça doit être juste comme la vraie vie : un point de lumière »)
