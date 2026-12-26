@@ -437,7 +437,14 @@ MULTI.choix=null;
     if(id!=='muEntree')E.feuille(false);
     if(id&&id!=='muCharge')E.verdict(null);
     if(id!=='muRecherche')E.rechStop();
+    E.veille(id==='muRecherche'||id==='muSalle'||id==='muCharge');
     E.rafraichir();
+  };
+  /* (26/12/2026, bugs iOS) L'ÉCRAN DU TÉLÉPHONE NE S'ÉTEINT PLUS PENDANT L'ATTENTE : le verrou de veille n'est pris qu'en course (wakeAsk, moteur/init.js). Serveur endormi (jusqu'à 95 s) :
+     sans toucher, l'iPhone se verrouillait au bout de 30 s, l'app passait derrière et la place partait 15 s après. Rendu en quittant l'attente, et au bout de 5 minutes de toute façon. */
+  E.veille=function(on){
+    clearTimeout(E.veilleT); if(!on&&!E.veilleOn)return; E.veilleOn=on;
+    try{ if(on){ wakeAsk(); E.veilleT=setTimeout(function(){ E.veille(false); },300000); } else if(!MULTI.on&&!(started&&!gameOver))wakeLache(); }catch(e){}
   };
   E.moi=function(){ const id=MULTI.moi&&MULTI.moi.id,m=E.salle; return (id&&m&&m.joueurs.find(function(j){ return j.id===id; }))||null; };
   E.nom=function(id){ const m=E.salle,j=m&&m.joueurs.find(function(x){ return x.id===id; }); if(j)return E.pn(j); const A=MULTI.autres[id]; return (A&&A.pseudo)||'?'; };
