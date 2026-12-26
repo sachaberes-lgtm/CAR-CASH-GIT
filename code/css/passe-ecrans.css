@@ -84,7 +84,8 @@ html:not(.sans-ecraband) #multi #muAband .modB>.pb-red:is(:active,.appui){transf
   html:not(.sans-ecrserie) #serieW :is(.swBloc,.swG,.swD){gap:8px}
   html:not(.sans-ecrserie) #serieW .swPh{max-height:86px}
 }
-@media (orientation:portrait) and (max-height:600px){
+/* (2026-12-26, chasse aux bugs iOS) 320 × 693 : un iPhone à encoche en « affichage agrandi » ; il lui reste 617 px, le bouton descendait sur la barre du bas */
+@media (orientation:portrait) and (max-height:600px),(orientation:portrait) and (max-width:340px) and (max-height:700px){
   html:not(.sans-ecrserie) #serieW :is(.swBloc,.swG,.swD){gap:6px}
   html:not(.sans-ecrserie) #serieW .swHd b{font-size:var(--f7)}
   html:not(.sans-ecrserie) #serieW .swHd b .pxi{--pxs:3}
@@ -92,6 +93,11 @@ html:not(.sans-ecraband) #multi #muAband .modB>.pb-red:is(:active,.appui){transf
   html:not(.sans-ecrserie) #serieW .swIco{height:24px}
   html:not(.sans-ecrserie) #serieW .swPh{max-height:50px}
   html:not(.sans-ecrserie) #serieW .swGain{font-size:var(--f6)}
+}
+/* (2026-12-26, chasse aux bugs iOS) couché sous 340 px de haut (iPhone SE, affichage agrandi) : la colonne de droite dépassait, CONTINUER et la vitrine du 7e jour étaient rognés */
+@media (orientation:landscape) and (max-height:340px){
+  html:not(.sans-ecrserie) #serieW .swPh{max-height:12vh}
+  html:not(.sans-ecrserie) #serieW .swBt{min-height:48px}
 }
 
 /* 12. BOUTIQUE → FIGURES, LES NOMS (ecrnoms) — la carte garde 10 px de texte (8 px d'air au-dessus) : un nom plus large qu'elle passait à la ligne et sa seconde ligne était tranchée
