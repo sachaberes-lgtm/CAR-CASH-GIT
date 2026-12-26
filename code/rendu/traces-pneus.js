@@ -207,6 +207,7 @@ const FIN_SONS=['explosion','explosion.loin','impact.immeuble','mort.vide','mort
    Banc : dbgPub().admob ; outils/banc-pub/ (un faux module, Chrome muet). */
 const AMOB={on:false,init:false,cOk:false,ok:true,test:false,choix:false,etat:'',n:0,nI:0,
   r:{pret:false,charge:false,essai:0,tm:0,t:0,err:''},i:{pret:false,charge:false,essai:0,tm:0,t:0,err:''},res:null,resI:null,vu:false,tm:0,tmI:0,tmC:0,eC:0};
+function pubDevant(){try{return !!(AMOB.res||AMOB.resI);}catch(e){return false;}} /* (2026-12-26, chasse aux bugs iOS) une pub de Google est DEVANT le jeu : rien du jeu ne sonne dessous (acVeut, musicJoue) */
 (function(){try{
   const C=window.Capacitor;if(!C)return;
   let A=C.Plugins&&C.Plugins.AdMob;

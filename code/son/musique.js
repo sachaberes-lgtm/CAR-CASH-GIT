@@ -331,6 +331,7 @@ function musicSession(){try{const s9=navigator.audioSession,v9=((SES_AMB&&!SES_P
 if(SES_AMB)musicSession(); /* dès la lecture du script : ni l'intro ni le lobby n'ouvrent de session de lecteur */
 function musicJoue(){ // lance (ou relance) la lecture — un refus n'est jamais perdu : le prochain toucher réessaie
   if(!SND.music||!musicVoulue||paused)return;
+  if(pubDevant()){musicEnAttente=true;return;} /* (2026-12-26) la minuterie du menu, ou le retour de l'App Store, relançaient la musique SOUS la vidéo de pub ; pubSilence(false) ou le toucher suivant la relancent */
   if(MUS_TAIT&&musicMode==='menu')return; // (2026-10-14) à la boutique le lobby se tait — et au ciel là où son volume ne se règle pas (iPhone sans MUS_WA) : voir MUS_TAIT dans musicTick
   // ⚠ PAS de garde `document.hidden` ici : certaines WebViews se disent « cachées » au démarrage — la musique ne partirait jamais
   /* (2026-10-12, passe qualité) …SAUF une fois la page VUE visible (`_vu`, posé au retour visible et à chaque toucher) : trois minuteries
