@@ -196,7 +196,7 @@ function nfeuPas(dt,on,bleu,inf,speedKmh,F,mot){ // F : le moteur simulé (FLM) 
   const t0=performance.now();dt=Math.min(dt,.05);N.T+=dt;
   const cp=carGroup.position;
   if(N.pOk&&dt>0)N.v.subVectors(cp,N.pp).multiplyScalar(1/dt);else N.v.set(0,0,0);N.pp.copy(cp);N.pOk=true;
-  if(N.v.lengthSq()>4e4)N.v.set(0,0,0); // un replacement (téléport) n'est pas une vitesse
+  {const vm9=Math.max(250,1.7*Math.abs(speedKmh)/3.6+40);if(N.v.lengthSq()>vm9*vm9)N.v.set(0,0,0);} /* un replacement (téléport) n'est pas une vitesse. (2026-12-26, bugs iOS) Le seuil SUIT le compteur : à 200 m/s fixes (720 km/h), un bon moteur en nitro passait pour un téléport à chaque image — le feu perdait son vent, ses étincelles restaient sur place */
   N.up.set(0,1,0).applyQuaternion(carGroup.quaternion);
   for(let i=0;i<np;i++){potMonde(CAR_POTS[i],N.pw[i]);const D=N.D[i].copy(JET_DIR[i]).applyQuaternion(carGroup.quaternion).normalize();
     const R=N.R[i].crossVectors(D,N.up);if(R.lengthSq()<1e-4)R.set(1,0,0);R.normalize();N.U[i].crossVectors(R,D).normalize();}
