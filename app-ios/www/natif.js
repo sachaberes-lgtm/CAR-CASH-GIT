@@ -344,15 +344,36 @@
 
 
 
+
     var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;};
     var refus=function(){try{return JSON.parse(ls('ccMajRefus')||'[]');}catch(e){return [];}};
+    var refusee=function(v){return refus().filter(function(x){return x===v;}).length>1;};
     var ici0=fetch('maj.json',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return {};});
     var bilanEssai=function(){var essai=ls('ccMajEssai');if(!essai)return Promise.resolve();
       return ici0.then(function(ici){
         if(ici.version===essai){ls('ccMajEssai',null);dit('maj : la version '+essai+' a démarré');return;}
         return U.getNextBundle().then(function(n){if(n&&n.version===essai)return;
-          var r=refus();if(r.indexOf(essai)<0)r.push(essai);ls('ccMajRefus',JSON.stringify(r.slice(-20)));ls('ccMajEssai',null);
-          dit('maj : la version '+essai+' a échoué, elle ne sera plus retentée');}).catch(function(){});});};
+          var r=refus();r.push(essai);ls('ccMajRefus',JSON.stringify(r.slice(-20)));ls('ccMajEssai',null);
+          dit('maj : la version '+essai+' a échoué'+(refusee(essai)?', elle ne sera plus retentée':' une fois'));}).catch(function(){});});};
+
+
+
+
+
+    var plusNeuf=function(d,ici){return !!ici.version&&d.version!==ici.version&&Date.parse(d.date||'')>Date.parse(ici.date||'');};
+    var majPose=function(ici){
+      var m=null;try{m=JSON.parse(ls('ccMajPret')||'null');}catch(e){}
+      if(!m)return;
+      if(document.hidden){
+        var devant=function(){if(document.hidden)return;document.removeEventListener('visibilitychange',devant);if(!window.__gameReady)majPose(ici);};
+        document.addEventListener('visibilitychange',devant);return;}
+      ls('ccMajPret',null);
+      if(!m.id||!plusNeuf(m,ici)||refusee(m.version))return;
+      ls('ccMajEssai',m.version);dit('maj : la version '+m.version+' s’applique');
+      try{window.stop();}catch(e){}
+      setTimeout(function(){location.reload();},8000);
+      U.set({id:m.id}).catch(function(e){dit('maj : impossible à appliquer',e&&e.message);ls('ccMajEssai',null);location.reload();});};
+    ici0.then(majPose);
     var majVerif=function(){
       if(navigator.onLine===false)return;
       var der;
@@ -368,21 +389,38 @@
         var dI=Date.parse(ici.date||''),dD=Date.parse(der.date||'');
         if(!ici.version||!(dI>0)||!(dD>0)){dit('maj : version ou date illisible, rien');return null;}
         if(dD<=dI){dit('maj : '+der.version+' est plus ancienne que cette app, ignorée');return null;}
-        if(refus().indexOf(der.version)>=0){dit('maj : '+der.version+' a déjà échoué ici, ignorée');return null;}
+        if(refusee(der.version)){dit('maj : '+der.version+' a déjà échoué ici, ignorée');return null;}
         if(der.natifMin&&!vSup(natif,der.natifMin)){dit('maj : demande une app plus récente',der.natifMin,natif);return null;}
         return U.list().then(function(l){
-          var deja=((l&&l.bundles)||[]).filter(function(b){return b.version===der.version&&b.status!=='error'&&b.status!=='deleted'&&b.status!=='deleting';})[0];
+
+
+
+
+          var L9=(l&&l.bundles)||[],fini=function(b){return b.status==='pending'||b.status==='success';},deja=L9.filter(function(b){return b.version===der.version&&fini(b);})[0];
+          if(!deja&&enRoute()&&L9.some(function(b){return b.status==='downloading';})){dit('maj : un téléchargement court déjà');return null;}
+          L9.forEach(function(b){if(b!==deja&&b.status!=='success'&&b.version!==ici.version&&U.delete)U.delete({id:b.id}).catch(function(){});});
           if(deja)return deja;
-          dit('maj : téléchargement',der.version);
+          dit('maj : téléchargement',der.version);enRoute(1);
           return U.download({url:MAJ+'latest.json',version:der.version,
-            manifest:der.manifest.map(function(e){return {file_name:e.f,file_hash:e.h,download_url:MAJ+'f/'+e.h};})});});})
-      .then(function(b){if(b&&b.id)return U.next({id:b.id}).then(function(){ls('ccMajEssai',der.version);dit('maj : prête pour le prochain lancement',der.version);});})
+            manifest:der.manifest.map(function(e){return {file_name:e.f,file_hash:e.h,download_url:MAJ+'f/'+e.h};})})
+            .then(function(b){enRoute(0);return b;},function(e){enRoute(0);throw e;});});})
+      .then(function(b){if(b&&b.id){ls('ccMajPret',JSON.stringify({id:b.id,version:der.version,date:der.date}));dit('maj : prête pour le prochain lancement',der.version);}})
       .catch(function(e){dit('maj : rien',e&&e.message);});};
+ 
+    var enRoute=function(v){try{if(v===undefined)return sessionStorage.getItem('ccMajRoute')==='1';if(v)sessionStorage.setItem('ccMajRoute','1');else sessionStorage.removeItem('ccMajRoute');}catch(e){}return false;};
     var tours=0,guet=setInterval(function(){
       if(!window.__gameReady&&++tours<240)return;clearInterval(guet);
       if(!window.__gameReady)return;
       U.notifyAppReady().catch(function(){});
       setTimeout(function(){bilanEssai().then(majVerif);},4000);},500);
+
+
+
+    var tCale=0,guetCale=setInterval(function(){
+      if(window.__gameReady||++tCale>240){clearInterval(guetCale);return;}
+      var c=document.getElementById&&document.getElementById('ccCrash');if(!c||(c.dataset&&c.dataset.lent))return;clearInterval(guetCale);
+      ici0.then(function(ici){if(!ici.version||ls('ccMajEssai')!==ici.version||!U.reset)return;
+        dit('maj : la version '+ici.version+' plante au démarrage, retour à celle d’avant');U.reset({toLastSuccessful:true}).catch(function(){});});},500);
 
   }
 

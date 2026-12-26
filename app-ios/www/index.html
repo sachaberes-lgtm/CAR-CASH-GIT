@@ -86,10 +86,10 @@ document.documentElement.classList.add('misV2');
 
 
 
-const CC_BUILD='cc22788ae';
+const CC_BUILD='f10b952ea';
 
 
-const CC_PHOTOS='bd4d4f65b9efe9479cabf9a05466be2682be2884';
+const CC_PHOTOS='3fa8322bb7864b2d56afb1dc29f303204291df4c';
 const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b/.test(location.search)?' · SANS CIEL':'');
 (function(){
   var q=location.search,M=window.matchMedia;
@@ -309,7 +309,7 @@ var CC_ADSENSE='',CC_ADSENSE_SITES=['car-cash-git.vercel.app'];
 
 
 
-var CC_ADMOB={"test":true,"recompense":"ca-app-pub-8409305028912847/6839342600","interstitiel":"ca-app-pub-8409305028912847/5526260936","appareils":[]};
+var CC_ADMOB={"test":false,"recompense":"ca-app-pub-8409305028912847/6839342600","interstitiel":"ca-app-pub-8409305028912847/5526260936","appareils":[]};
 </script>
 <style>
 
@@ -2015,7 +2015,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px}
 <style id="appStore">
 #setBtn,#settings{display:none!important}
 </style>
-<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.e4b2cf1234.js">');else['vendor/three.min.js','jeu.e4b2cf1234.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
+<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.f8504b7032.js">');else['vendor/three.min.js','jeu.f8504b7032.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#07050f;color:#ffd75e;font:14px/1.8 monospace;text-align:center">CASH CAR a besoin de JavaScript pour tourner. Active-le puis recharge la page.<br>CASH CAR needs JavaScript to run. Turn it on and reload the page.</div></noscript>
 <script>
@@ -2682,8 +2682,10 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
 
 
 
-  var garde=function(n){setTimeout(function(){
-    if(!window.__gameReady&&document.readyState==='loading'&&n<12){garde(n+1);return;}
+
+
+  var garde=function(n){var t0=Date.now();setTimeout(function(){
+    if(!window.__gameReady&&(document.readyState==='loading'||document.hidden||Date.now()-t0>11000)&&n<12){garde(n+1);return;}
     if(!window.__gameReady){window.__ccLent=1;window.__crash(ccEn()?'The game loaded but never started.':'Le jeu s\'est chargé mais n\'a jamais démarré.');
       var k=0,iv=setInterval(function(){if(window.__gameReady){clearInterval(iv);var c=document.getElementById('ccCrash');if(c&&c.dataset.lent){c.remove();vu=false;}}else if(++k>240)clearInterval(iv);},500);return;}
     if(!window.__loopErr)return;
@@ -8010,7 +8012,7 @@ html body.coOn #fil,html.balade #fil,body.hTp:not(#ccH) #fil{visibility:hidden}
   #ecole .e3Haut{height:calc(var(--hT) + 110px)}
   #ecole .e3Pp{width:22px;height:22px}#ecole .e3Pp .pxi{--pxs:1.6;width:14px;height:14px}
   
-  #ecole .e3Prog{left:auto;right:calc(var(--hudD,16px) + env(safe-area-inset-right,0px) + 84px);transform:none}
+  #ecole .e3Prog{left:auto;right:calc(var(--hudD,16px) + 64px);transform:none}
   #ecole .e3Rappel{top:calc(var(--hT) + 32px);gap:6px}
   #ecole .e3RPh{font-size:10px}
   #ecole .e3Carte{top:calc(var(--hT) + 30px)}
@@ -8090,7 +8092,7 @@ html.pcClavier #ecole .e3Fle,html.pcClavier #ecole .e3Esp{bottom:calc(var(--ccB,
 
 html body:is(.hTp,.setPause,.setPauseSort) #ecole,html body:is(.hTp,.setPause,.setPauseSort) #ecPermis,#modale.on~#ecole,#modale.on~#ecPermis{visibility:hidden!important}
 html body:is(.hTp,.setPause,.setPauseSort) #ecole *,#modale.on~#ecole *{animation-play-state:paused!important;visibility:hidden!important}
-body.dead #ecole,html.balade #ecole,html.balade #ecPermis{display:none!important}
+body.dead #ecole,body.dead #ecPermis,html.balade #ecole,html.balade #ecPermis{display:none!important}
 
 @media (prefers-reduced-motion:reduce){#ecole *,#ecole *::before,#ecole *::after,#ecPermis *{animation:none!important;transition:none!important}
   #ecole .e3Mvt.f1,#ecole .e3Mvt.f2{display:none!important}#ecole .e3C{opacity:.8}#ecole .e3Onde.o1{opacity:.8;transform:scale(1.3)}
@@ -9184,7 +9186,7 @@ html #gBqPan .bqK.m2sec .bqKp.sec{white-space:normal;line-height:1.5;padding-lef
 #m2Rev.bout .m2RvNom{animation:none}
 #m2Rev.fin .m2RvCadre{opacity:0;transform:scale(1.05)!important;transition:opacity .45s var(--ease),transform .5s var(--ease)}
 #m2Rev.fin .m2RvFond{opacity:0;transition:opacity .5s var(--ease) .05s}
-@media (orientation:landscape) and (max-height:540px){.m2RvScene{width:min(46vw,320px)}.m2RvNom{font-size:var(--f6)}.m2RvBloc{gap:5px}.m2RvTx{min-height:2.4em}.m2RvHd{font-size:var(--f0);letter-spacing:4px}}
+@media (orientation:landscape) and (max-height:540px){.m2RvScene{width:min(46vw,320px,calc((100vh - var(--sB,0px) - 205px)*1.636))}.m2RvNom{font-size:var(--f6)}.m2RvBloc{gap:5px}.m2RvTx{min-height:2.4em}.m2RvHd{font-size:var(--f0);letter-spacing:4px}}
 @media (prefers-reduced-motion:reduce){#m2Rev *,#m2Rev *::before,#m2Rev *::after{animation:none!important;transition:none!important}}
 
 
@@ -9350,7 +9352,7 @@ html #gBqPan .bqK.m2sec .bqKp.sec{white-space:normal;line-height:1.5;padding-lef
 #m2Rev.bout .m2RvNom{animation:none}
 #m2Rev.fin .m2RvCadre{opacity:0;transform:scale(1.05)!important;transition:opacity .45s var(--ease),transform .5s var(--ease)}
 #m2Rev.fin .m2RvFond{opacity:0;transition:opacity .5s var(--ease) .05s}
-@media (orientation:landscape) and (max-height:540px){.m2RvScene{width:min(46vw,320px)}.m2RvNom{font-size:var(--f6)}.m2RvBloc{gap:5px}.m2RvTx{min-height:2.4em}.m2RvHd{font-size:var(--f0);letter-spacing:4px}}
+@media (orientation:landscape) and (max-height:540px){.m2RvScene{width:min(46vw,320px,calc((100vh - var(--sB,0px) - 205px)*1.636))}.m2RvNom{font-size:var(--f6)}.m2RvBloc{gap:5px}.m2RvTx{min-height:2.4em}.m2RvHd{font-size:var(--f0);letter-spacing:4px}}
 @media (prefers-reduced-motion:reduce){#m2Rev *,#m2Rev *::before,#m2Rev *::after{animation:none!important;transition:none!important}}
 
 
@@ -9776,6 +9778,8 @@ html:not(.sansGarJouer) body #garage#garage:not(.menu):not(.vitrine):not(.shopRe
 
 html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct{grid-template-columns:repeat(24,minmax(0,1fr))!important}
 html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct #gRang1>#gHomeBas{grid-column:1/5!important}
+
+@media (max-width:340px){html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct{column-gap:4px!important}}
 html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct>:is(#gJouer,#gEquip){grid-column:5/21!important}
 html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct #gRang1>#gOeil{grid-column:21/25!important}
 html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct>#gvCof#gvCof{grid-row:1!important;grid-column:1/8!important}
@@ -10700,6 +10704,20 @@ html body #mob #mDead.m5 #mObj.m6Joue>.obM.ok:not(.sec)>:is(.pxi,em){animation:m
   
   html body #mob #mDead.m5 #mObj{container:m6mis / size}
   @container m6mis (max-height:136px){html body #mob #mDead.m5 #mObj .obM6>span{-webkit-line-clamp:1}}
+}
+
+@media (orientation:landscape) and (max-height:350px){
+  html body #mob #mDead.m5.on{--m6H:44px;--m6Lg:44px;--m6E:8px;padding-top:calc(var(--sT,0px) + 8px)!important}
+  html body #mob #mDead.m5 .mHero.m5Hero,html body #mob #mDead.m5 #mObj{margin-top:8px!important}
+  html body #mob #mDead.m5 .m6Aura>.m6Graphe{min-height:34px}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:740px){
+  
+  html body #mob #mDead.m5 #mDouble:not([hidden]){gap:8px}
+  html body #mob #mDead.m5 #mDouble .dbT{font-size:var(--f3)}
+  html body #mob #mDead.m5 #mDouble :is(.dbS,.dbP){font-size:var(--f2);letter-spacing:0}
+  html body #mob #mDead.m5 #mObj#mObj>.obHd{gap:4px;letter-spacing:0}
+  html body #mob #mDead.m5 #mObj#mObj>.obHd>span>.pxi{display:none}
 }
 
 
@@ -14092,6 +14110,8 @@ html body.mdSwap #touchCtl{transition:none!important}
 
 @media (prefers-reduced-motion:reduce){#multi #mdGo.on{opacity:1}}
 html[data-reduced-motion="1"] #multi #mdGo.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#multi .muGrand.on{opacity:1}} 
+html[data-reduced-motion="1"] #multi .muGrand.on{opacity:1}
 
 
 
@@ -15006,7 +15026,8 @@ html:not(.sans-ecraband) #multi #muAband .modB>.pb-red:is(:active,.appui){transf
   html:not(.sans-ecrserie) #serieW :is(.swBloc,.swG,.swD){gap:8px}
   html:not(.sans-ecrserie) #serieW .swPh{max-height:86px}
 }
-@media (orientation:portrait) and (max-height:600px){
+
+@media (orientation:portrait) and (max-height:600px),(orientation:portrait) and (max-width:340px) and (max-height:700px){
   html:not(.sans-ecrserie) #serieW :is(.swBloc,.swG,.swD){gap:6px}
   html:not(.sans-ecrserie) #serieW .swHd b{font-size:var(--f7)}
   html:not(.sans-ecrserie) #serieW .swHd b .pxi{--pxs:3}
@@ -15014,6 +15035,11 @@ html:not(.sans-ecraband) #multi #muAband .modB>.pb-red:is(:active,.appui){transf
   html:not(.sans-ecrserie) #serieW .swIco{height:24px}
   html:not(.sans-ecrserie) #serieW .swPh{max-height:50px}
   html:not(.sans-ecrserie) #serieW .swGain{font-size:var(--f6)}
+}
+
+@media (orientation:landscape) and (max-height:340px){
+  html:not(.sans-ecrserie) #serieW .swPh{max-height:12vh}
+  html:not(.sans-ecrserie) #serieW .swBt{min-height:48px}
 }
 
 
@@ -15477,6 +15503,6 @@ html.pcClavier #tPanel .tp.go:focus-visible{outline-color:var(--auT,#2a1600)}
 -->
 <script defer src="sons-banque.js?v=43"></script>
 <script defer src="sfx.js?v=18"></script>
-<script src="jeu.e4b2cf1234.js"></script>
+<script src="jeu.f8504b7032.js"></script>
 </body>
 </html>
