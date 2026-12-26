@@ -1,4 +1,4 @@
-> **26/12/2026 : le build 153 (jeu v1831) est envoyé à App Store Connect** : la 152, plus les chargements courts, le Canyon corrigé et les corrections iOS du 26/12. Archive : `app-ios/build/153`. Reste à faire dans App Store Connect : retirer la 152 de l'examen, choisir le 153, soumettre à nouveau. Tout ce qui suit décrit la 152.
+> **26/12/2026 : le build 153 (jeu v1831) est envoyé à App Store Connect** : la 152, plus les chargements courts, le Canyon corrigé et les corrections iOS du 26/12. Archive : `app-ios/build/153`. SOUMIS À L'EXAMEN le 26/12 vers 17 h 37, à la place de la 152 : 39 éléments. Retirer une version sort aussi les 38 achats de l'envoi : les rajouter un par un (tous ensemble, App Store Connect plante) et compter 39 avant d'envoyer. Tout ce qui suit décrit la 152.
 
 # Envoyer CASH CAR 1.1.0 (152) à Apple : la marche à suivre
 
