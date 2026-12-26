@@ -15353,9 +15353,10 @@ if(typeof THREE==='undefined'){ // CDN indisponible : un message clair plutôt q
    · film : le film d'intro part dès que la page est lue, dessiné par un Worker ; le jeu charge dessous (moteur/film-worker.js, moteur/intro-161.js) ;
    · menu : le menu n'attend plus que ce qu'il montre — ni la ville (gameplay/ligne-parfaite.js), ni ce qu'aucune de ses images ne dessine (guichetRecule, rendu/guichet-puce.js) ;
    · halo : le halo de l'image naît avec UN programme au lieu de 9, les rapides prennent le relais au menu (haloUn, rendu/triptyque-bloom.js) ;
-   · passe : deux programmes « passe-partout » remplacent les treize variantes de peinture et de petits objets du menu, puis rendent la main (rendu/passe-partout.js). */
+   · passe : deux programmes « passe-partout » remplacent les treize variantes de peinture et de petits objets du menu, et leurs semblables en course (rendu/passe-partout.js) ;
+   · lecture : les programmes de l'écran titre partent à la puce dès la première image, pendant que les étapes tournent (moteur/des-la-lecture.js). */
 const VITE=(function(){const q=location.search,sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(q);},V={on:EN_APP&&!sans('vite')};
-  for(const n of ['film','menu','halo','passe'])V[n]=V.on&&!sans('vite'+n);
+  for(const n of ['film','menu','halo','passe','lecture'])V[n]=V.on&&!sans('vite'+n);
   return V;})();
 window.dbgVite=function(){return Object.assign({},VITE);};
 /* ===== LE TÉMOIN DES GELS (2026-12-13, optimisation ultime, tâche 6 — la boîte noire de l'iPhone de Sacha en Survivant : « 155 s de gels », des trous hors boucle jusqu'à 197 ms
@@ -18009,7 +18010,8 @@ function guichetPose(r){ /* (à la création d'un renderer) l'enveloppe de SON c
   if(!gl||!X){if(!GUI.ctx.length)GUI.on=false;return;} /* sans l'extension on ne peut pas demander « as-tu fini ? » : tout comme avant (le garde de course au délai, LIER.T) */
   const C={gl:gl,r:r,X:X,K:X.COMPLETION_STATUS_KHR,lie:gl.linkProgram,param:gl.getProgramParameter,W:null,wn:0};GUI.ctx.push(C);
   gl.linkProgram=function(p){if(!GUI.on||!p)return C.lie.call(gl,p);
-    let x=GUI.E.get(p);if(x){guichetOte(x);}x={p:p,C:C,e:0,t:0,rang:GUI.rang,r0:GUI.rang,tF:performance.now(),tP:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;GUI.nRang[x.rang]++;{const d9=GUI.dem||'dessin';x.q=d9;GUI.parQui[d9]=(GUI.parQui[d9]||0)+1;}if(GUI.L.length<600)GUI.L.push(x);if(GUI.qui)guichetQui();guichetPompe(performance.now());guichetVeille();};
+    let x=GUI.E.get(p);if(x){guichetOte(x);}const k9=!GUI.rang&&!GUI.dem&&!GUI.ouvert&&VITE.lecture&&GUI.img<1?1:GUI.rang; /* (26/12/2026) né dans la TOUTE PREMIÈRE vraie image du menu : elle montre aussi des réserves que la boucle cache aussitôt (étoiles, lueurs, étincelles). Rang 1 ; la vraie image suivante fait passer devant ce qu'elle attend vraiment (guichetDevant) */
+    x={p:p,C:C,e:0,t:0,rang:k9,r0:k9,tF:performance.now(),tP:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;GUI.nRang[x.rang]++;{const d9=GUI.dem||'dessin';x.q=d9;GUI.parQui[d9]=(GUI.parQui[d9]||0)+1;}if(GUI.L.length<600)GUI.L.push(x);if(GUI.qui)guichetQui();guichetPompe(performance.now());guichetVeille();};
   gl.getProgramParameter=function(p,k){const x=p&&GUI.E.get(p);
     if(x&&x.e<3){if(k===C.K)return false; /* « as-tu fini ? » : la réponse gardée, sans rien demander à la puce */
       if(!GUI.dedans)guichetForce(x,'getProgramParameter');}
@@ -105142,6 +105144,35 @@ function flushTot(){ /* juste après le rendu de l'image (boucle-6-hud.js) */
   try{renderer.getContext().flush();FLUSHT.n++;}catch(e){FLUSHT.on=false;}}
 window.dbgFlushtot=function(o){o=o||{};if(o.on!=null&&!FLUSHT.coupe)FLUSHT.on=!!o.on;if(o.fige!=null)BANC_FIGE=!!o.fige;
   return {on:FLUSHT.on,ab:FLUSHT.ab,coupe:FLUSHT.coupe,allege:ALLEGE,n:FLUSHT.n,fige:BANC_FIGE};};
+/* ===== LA PUCE TRAVAILLE DÈS LA LECTURE (26/12/2026, Sacha : « le temps de chargement de lancement… essaye de le réduire au maximum » ; app iPhone seulement) =====
+   MESURÉ (banc à 781 ms par programme) : la page est lue à 2,7 s, mais le premier programme ne partait à la puce qu'à 4,6 s, une fois toutes les étapes finies (la piste, la caisse, l'atelier) : deux
+   secondes pendant lesquelles elle ne faisait rien. Au lancement suivant (tout en cache), même chose : elle attendait la fin des étapes, puis le guichet apprenait sa vitesse, écran déjà prêt.
+   Or tout ce que l'écran titre dessine est connu dès la lecture : les deux passes de l'image, les deux passe-partout (rendu/passe-partout.js), les nuages, l'ombre de contact, le portail du bout,
+   le ciel en deux temps, la passe d'ombre. À la toute première image de la boucle, avant les étapes, leurs programmes partent donc à la puce (rang 0), sur des objets d'emprunt posés une seconde dans
+   la scène, sous SES lumières (leur nombre est écrit dans les programmes). Rien n'est dessiné. Les étapes tournent pendant qu'elle travaille ; `lierDemarrage` retrouve tout en route.
+   Ce qui manquerait à la liste (une autre caisse équipée, un réglage) naît comme avant, au dessin. `?sans=vitelecture` : comme avant. `dbgLecture()` : ce qui est parti, quand, et le calcul pris. */
+const LECT={on:VITE.lecture&&PAQ.on,fait:false,n:0,ms:0,t:0,M:[],err:''};
+function lectLance(){ /* (loop, une fois) */
+  LECT.fait=true;if(!LECT.on)return;
+  const t0=LECT.t=performance.now(),n0=GUI.n,r9=GUI.rang,rt=renderer.getRenderTarget(),kids=scene.children;
+  try{
+    lierInit();if(!LIER.X)return;
+    if(POST_ON)lierPasses(); /* le halo, l'image finale : sans eux aucune image */
+    const g=new THREE.BoxGeometry(1,1,1),L=[],un=function(m){const o=new THREE.Mesh(g,m);LECT.M.push(m);L.push(o);};
+    if(PPA.on){un(new THREE.MeshPhongMaterial());un(new THREE.MeshBasicMaterial());}
+    {const m=new THREE.SpriteMaterial({map:PPA.blanc||lampTex});LECT.M.push(m);L.push(new THREE.Sprite(m));}
+    try{un(nuage8Solo());nuCasseInit();if(NCB.mesh)L.push(NCB.mesh);}catch(e){LECT.err+=' nuages';}
+    try{pcubeInit();if(PCUBE.cub)L.push(PCUBE.cub);}catch(e){LECT.err+=' portail';}
+    if(CONTACT.m)L.push(CONTACT.m);
+    const C=skyDome.userData.ciel;if(CIEL2.on&&C){un(C.basN);un(C.netN);}
+    if(renderer.shadowMap.enabled)un(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.BackSide})); /* le jumeau de la matière d'ombre de three (même programme) */
+    GUI.rang=0;if(POST_ON&&composer&&composer.renderTarget1)renderer.setRenderTarget(composer.renderTarget1);
+    if(!PORTAL.lum)L.push(new THREE.PointLight(0,0,1)); /* la lampe du portail naît avec la piste : elle compte déjà (le nombre de lampes est écrit dans la peinture) */
+    scene.children=kids.filter(function(o){return o.isLight;}).concat(L);
+    guichetPour('menu',function(){compileDoux(scene,camera);});
+  }catch(e){LECT.err+=' '+e;console.warn('dès la lecture',e);}
+  finally{scene.children=kids;GUI.rang=r9;renderer.setRenderTarget(rt);LECT.n=GUI.n-n0;LECT.ms=Math.round((performance.now()-t0)*10)/10;}}
+window.dbgLecture=function(){return {on:LECT.on,programmes:LECT.n,t:Math.round(LECT.t),ms:LECT.ms,err:LECT.err};};
 /* L'ENTRÉE DU MENU APRÈS LE FILM (2026-11-16, lot lancement2, 2e passe). MESURÉ (banc film.cjs, ×4, grotte, 3 + 3 lancements) : avec « le film charge le reste », la 1re image du jeu
    découvert (celle où le voile s'ouvre, les éclats de l'explosion volent encore par-dessus) faisait 83 à 117 ms (avant : 33 au plus) — sous le serpent, l'ancien chemin laissait au menu
    caché ~3 s d'images qui avançaient la chauffe du menu (le pinceau de la lune : une étape jusqu'à 58 ms ×4, le moteur vif : un moteur compilé par image, les liaisons en cours) ;
@@ -105167,6 +105198,7 @@ luneVoile=function(dt9,lunOk){
 function loop(now){
   if(MG.on)mgSt('b1 entrée (chargement, cadence)'); /* (lot MESURE-RAFALES) sous-tranche, ?perfrec=2 seulement ; sur sa ligne (fusion avec qa/portv) */
   loop._raf=requestAnimationFrame(loop);if(GUI.on)try{guichetTic();}catch(e){} /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) questions, premières lectures, envois : une fois par image */ /* (2026-11-07, finition) l'identifiant : dbgStep annule l'image qu'un appel manuel programme (il empilait n boucles) */
+  if(!LECT.fait)lectLance(); /* (26/12/2026) moteur/des-la-lecture.js */
   if(chargementTick(now)){loop._pn=now;last=now;return;} if((PVE.ph||PVE.tient)&&pveTick(now)){loop._pn=now;last=now;return;}if(PVE.lib.length||PVE.apres.length)pveLib(now); /* (2026-11-17, lot portv) LE PORTAIL ÉTALÉ : sous le voile, l'image ne fait que la construction — voir piste-prebati.js */ /* (2026-11-05, passe perf mobile 2, A2.a) le chargement sous la boule : une étape par image, sans dessiner — voir CHARGEMENT */
   if(window.__introCouvre&&!froidVraie()&&!paqVraieFilm(now)){loop._pn=now;last=now;return;} /* (2026-12-16, lot H) paqVraieFilm : la boule attend le paquet « menu », une vraie image cachée par programme rendu */ /* (2026-12-10, LE FILM LIE LE RESTE) froidVraie : à froid, trois vraies images du menu sous le film, tout lié — voir interface/vignette-moteur.js */ // (2026-10-22, Léo : « ça bug ») l'INTRO DU STUDIO couvre tout l'écran : dessous, le jeu ne calcule ni ne dessine rien (il faisait saccader le film, surtout sur un Mac chargé) — voir moteur/intro-161.js
   if(lierDemarrage(now)){if(froidLanceur()||PAQ.on)denseTick(now);else if(ORDI_ATT&&denseActif())ordiAttente(performance.now()+DENSE_MS); /* (fusion 16/12) l'ordinateur (CHARGE_ORDI, voir ordiAttente) ; le téléphone (PAQ.on) passe par denseTick */loop._pn=now;last=now;return;} /* (2026-12-14, LES PAQUETS) au téléphone : le calcul pur (tôles, départ d'avance) se fait PENDANT que le paquet « menu » se lie */ /* (2026-12-10) à froid : la chauffe se lance PENDANT que la 1re image se lie */

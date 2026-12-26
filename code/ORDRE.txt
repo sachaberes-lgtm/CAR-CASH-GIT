@@ -237,7 +237,7 @@ voitures/classe-s-symphonie.js       # LA SYMPHONIE (classe S) : la supercar ros
 voitures/buildcar.js                 # buildCar : construire une voiture
 voitures/plaque.js                   # la plaque d'immatriculation, le profil
 interface/vignette-moteur.js         # vignette moteur, étapes de chauffe
-rendu/passe-partout.js               # LES PROGRAMMES PASSE-PARTOUT (26/12) : dans l'app, deux programmes à réglages remplacent les 13 variantes de Phong et de Basic du menu, le temps du lancement (?sans=vitepasse)
+rendu/passe-partout.js               # LES PROGRAMMES PASSE-PARTOUT (26/12) : dans l'app, deux programmes à réglages remplacent les 13 variantes de Phong et de Basic du menu et leurs semblables en course (?sans=vitepasse)
 rendu/ciel2.js                       # le ciel en deux temps (CIEL2)
 rendu/brume-loin.js                  # au téléphone, ce que la brume a mangé (au-delà de fog.far) n'est plus envoyé (?sans=brume)
 gameplay/pickups-fruits.js           # pièces pixel, l'étal de fruits
@@ -367,6 +367,7 @@ moteur/pilote-qualite.js               # LE PILOTE DE QUALITÉ (17/11) : un seul
 moteur/mobh-regime-chaud.js            # MOBH_ : le régime chaud (?mobh_chaud=1), effets décoratifs allégés quand mobChaud()
 moteur/profil-juge.js                  # LE JUGE DU PROFIL de l'iPhone : la classe tenue en course (deux courses lentes → un cran plus bas, mur 1-2-4-8 j), le témoin en vol, dbgJuge
 moteur/flushtot.js                   # l'image envoyée tôt à la puce (gl.flush juste après le rendu, ?sans=flushtot) — FLUSHT, dbgFlushtot
+moteur/des-la-lecture.js             # LA PUCE TRAVAILLE DÈS LA LECTURE (26/12) : dans l'app, les programmes de l'écran titre partent à la première image, avant les étapes (?sans=vitelecture)
 moteur/boucle-1.js                   # loop() : LA BOUCLE DE JEU — début, overdrive, pouvoirs, turbo, pilote auto
 moteur/boucle-2-conduite.js          # loop() — en course : anti-idle, momentum, drift, bord, portail, flaques
 moteur/boucle-3-physique.js          # loop() — en course : la conduite (physique au sol et en vol)

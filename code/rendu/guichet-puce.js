@@ -37,7 +37,8 @@ function guichetPose(r){ /* (à la création d'un renderer) l'enveloppe de SON c
   if(!gl||!X){if(!GUI.ctx.length)GUI.on=false;return;} /* sans l'extension on ne peut pas demander « as-tu fini ? » : tout comme avant (le garde de course au délai, LIER.T) */
   const C={gl:gl,r:r,X:X,K:X.COMPLETION_STATUS_KHR,lie:gl.linkProgram,param:gl.getProgramParameter,W:null,wn:0};GUI.ctx.push(C);
   gl.linkProgram=function(p){if(!GUI.on||!p)return C.lie.call(gl,p);
-    let x=GUI.E.get(p);if(x){guichetOte(x);}x={p:p,C:C,e:0,t:0,rang:GUI.rang,r0:GUI.rang,tF:performance.now(),tP:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;GUI.nRang[x.rang]++;{const d9=GUI.dem||'dessin';x.q=d9;GUI.parQui[d9]=(GUI.parQui[d9]||0)+1;}if(GUI.L.length<600)GUI.L.push(x);if(GUI.qui)guichetQui();guichetPompe(performance.now());guichetVeille();};
+    let x=GUI.E.get(p);if(x){guichetOte(x);}const k9=!GUI.rang&&!GUI.dem&&!GUI.ouvert&&VITE.lecture&&GUI.img<1?1:GUI.rang; /* (26/12/2026) né dans la TOUTE PREMIÈRE vraie image du menu : elle montre aussi des réserves que la boucle cache aussitôt (étoiles, lueurs, étincelles). Rang 1 ; la vraie image suivante fait passer devant ce qu'elle attend vraiment (guichetDevant) */
+    x={p:p,C:C,e:0,t:0,rang:k9,r0:k9,tF:performance.now(),tP:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;GUI.nRang[x.rang]++;{const d9=GUI.dem||'dessin';x.q=d9;GUI.parQui[d9]=(GUI.parQui[d9]||0)+1;}if(GUI.L.length<600)GUI.L.push(x);if(GUI.qui)guichetQui();guichetPompe(performance.now());guichetVeille();};
   gl.getProgramParameter=function(p,k){const x=p&&GUI.E.get(p);
     if(x&&x.e<3){if(k===C.K)return false; /* « as-tu fini ? » : la réponse gardée, sans rien demander à la puce */
       if(!GUI.dedans)guichetForce(x,'getProgramParameter');}
