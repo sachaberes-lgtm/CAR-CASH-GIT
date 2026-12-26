@@ -41,4 +41,11 @@ function suitePas(t,lim){ /* (mprMenu) les programmes de la map `t` naissent, ju
     if(S.i>=S.Q.length){S.fin=performance.now();S.Q=[];}}
   const d=performance.now()-a;if(w){S.ms+=d;if(d>S.pire)S.pire=d;}
   return w>0;}
-window.dbgSuite=function(){return {on:suiteActif(),suite:GUI.suite,map:SUITE.t?SUITE.t.carte+'-'+SUITE.t.meteo:null,nes:SUITE.n,programmes:SUITE.P.size,ms:Math.round(SUITE.ms),pire:Math.round(SUITE.pire),fini:Math.round(SUITE.fin)};};
+/* ===== LA PREMIÈRE PARTIE APRÈS UNE INSTALLATION COMMENCE PAR UNE MAP LÉGÈRE (26/12/2026, app) =====
+   MESURÉ (781 ms par programme, JOUER 1 s après le menu, v1826), programmes que la première image attend : grotte 6 (3,8 s), nuages 6 (4,7 s), canyon 8 (6,5 s), espace 8 (6,5 s), ville 10 (7,8 s),
+   jade 14 (11,5 s). Tant que la puce est lente (même le programme le plus vite rendu a pris 100 ms) ET qu'il lui reste du travail, le DÉPART ne tire ni la jade ni la ville. Le reste du tirage ne change pas
+   (les trois dernières maps écartées, le canyon rare) ; les portails, les liens de test et tous les lancements suivants non plus. `?sans=viteleger` : comme avant. */
+const LEGER={n:0};
+function puceFroide(){return GUI.on&&GUI.msMin<1e8&&GUI.msMin>=100&&GUI.file.length+GUI.vol.length>4;}
+function tirageLeger(ids){if(!VITE.leger||!puceFroide())return ids;const L=ids.filter(function(k){return k!=='jade'&&k!=='cryptoville';});if(!L.length||L.length===ids.length)return ids;LEGER.n++;return L;}
+window.dbgSuite=function(){return {on:suiteActif(),leger:LEGER.n,suite:GUI.suite,map:SUITE.t?SUITE.t.carte+'-'+SUITE.t.meteo:null,nes:SUITE.n,programmes:SUITE.P.size,ms:Math.round(SUITE.ms),pire:Math.round(SUITE.pire),fini:Math.round(SUITE.fin)};};

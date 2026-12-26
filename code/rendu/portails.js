@@ -113,7 +113,7 @@ function portDest(){
   if(BALADE||JADE_JEU)return {carte:'jade',meteo:'soir'};
   const z=runStats.zones|0,zn=Math.max(0,z-(LVL.tutoZ|0));
   if(SF.on&&(started||SF.pret)){let t=SF.tirage[zn+1];
-    if(!t){const pv=SF.tirage[zn]||SF.der;t=SF.tirage[zn+1]=SF.force?sfImpose(pv):sfTire(pv);}
+    if(!t){const pv=SF.tirage[zn]||SF.der;t=SF.tirage[zn+1]=SF.force?sfImpose(pv):sfTire(pv,null,true);}
     return {carte:t.carte,meteo:t.meteo,teinte:t.teinte||null};}
   const n9=NIVEAUX[(zn+1)%NIVEAUX.length];return n9?{carte:n9.id==='ville'&&n9.nuit?'ville':n9.id,meteo:n9.nuit?'nuit':null}:null;}
 function pcubeCle(d){ // la carte postale la plus proche qui existe : exacte, puis la map à une autre heure
