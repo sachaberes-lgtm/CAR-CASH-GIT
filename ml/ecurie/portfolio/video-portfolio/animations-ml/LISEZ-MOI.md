@@ -157,3 +157,11 @@ réagissent encore, mais il ne reste que le réglage fixe de chaque touche. Il g
 `outils/poser-sons.sh` : à partir du film et de ses annexes (sons.json, images.json, camera.json), pose la conduite, la nitro, le vent et les pièces,
 sans musique et sans réencoder l'image (contrôlée octet pour octet). Il lui faut la course rejouée ici, pour l'instant des pièces :
 `casting/jouer-lot.js` la joue sans écran (environ 25 s), et `outils/meme-course.js` refuse si ce n'est pas exactement la course filmée.
+
+## Les sons d'un flot de voitures (film « les débuts », 26/12)
+
+`outils/meler-voitures.cjs` : pour un film où plusieurs voitures roulent en même temps avec des départs décalés. Chaque voiture est rendue deux fois avec
+`son/conduite.html` (`palier=1`), avec sa nitro puis sans, dans `voix/v<k>.wav` et `voix/r<k>.wav`, à partir d'un `sons.json` sans la voiture hôte
+(`propre/`, muet avant le départ et après la fin). L'outil les mêle selon la distance et la place par rapport à la caméra, ajoute les sorties de route,
+les atterrissages et les vraies pièces de la voiture suivie, puis éloigne la fin. Ensuite : `son/masteriser.cjs … --cible -15`.
+Pas de moteur : le jeu publié n'en a plus. Les explosions hors de l'image restent muettes. Les réglages sont dans `R`, en tête du fichier.
