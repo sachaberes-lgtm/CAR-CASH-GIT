@@ -39,7 +39,8 @@ MULTI.choix=null;
   /* (2026-12-13, MULTI ESTHÉTIQUE, VU au banc : « EXPLOS£ » au classement) la police n'a pas de capitales accentuées : une cause écrite en capitales passe par sansAcc */
   const CAUSE_MAJ=function(c){ let t=String(CAUSES[c]||c||''); try{ t=sansAcc(t); }catch(e){} return t.toUpperCase(); };
   const ERREURS={salle_inconnue:'Cette salle n\'existe pas.',salle_pleine:'Cette salle est pleine.',en_course:'La course est déjà partie : attends la suivante.',
-    version:'Ta version du jeu est trop ancienne : recharge la page.',pas_assez:'Il faut au moins 2 voitures.',
+    version:EN_APP?'Ta version du jeu est trop ancienne : mets l\'app à jour.':'Ta version du jeu est trop ancienne : recharge la page.', /* (26/12/2026, bugs iOS) dans l'app, il n'y a pas de page à recharger */
+    pas_assez:'Il faut au moins 2 voitures.',
     refuse:'Seul l\'hôte peut faire ça.',serveur_plein:'Le serveur est plein. Réessaie dans un instant.',ecole:'Termine l\'auto-école avant de jouer en ligne.',deja_en_salle:'Tu es déjà dans une salle.'};
 
   /* ----- LES CLASSES (les couleurs de la maquette RÉCOMPENSES ; le couperet = la table du serveur, serveur-multi/serveur.cjs R.classes, en secondes) ----- */

@@ -20,7 +20,7 @@ const MU_EN={
  'Les places vides se rempliront de pilotes de ta classe.':'Empty spots will be filled with drivers of your class.','Le code fait 4 lettres.':'The code has 4 letters.',
  /* les erreurs */
  'Cette salle n\'existe pas.':'This room does not exist.','Cette salle est pleine.':'This room is full.','La course est déjà partie : attends la suivante.':'The race has already started: wait for the next one.',
- 'Ta version du jeu est trop ancienne : recharge la page.':'Your game is out of date: please update it.','Il faut au moins 2 voitures.':'At least 2 cars are needed.','Seul l\'hôte peut faire ça.':'Only the host can do that.',
+ 'Ta version du jeu est trop ancienne : recharge la page.':'Your game is out of date: please update it.','Ta version du jeu est trop ancienne : mets l\'app à jour.':'Your game is out of date: please update the app.','Il faut au moins 2 voitures.':'At least 2 cars are needed.','Seul l\'hôte peut faire ça.':'Only the host can do that.',
  'Le serveur est plein. Réessaie dans un instant.':'The server is full. Try again in a moment.','Termine l\'auto-école avant de jouer en ligne.':'Finish driving school before playing online.','Tu es déjà dans une salle.':'You are already in a room.',
  'Ce pseudo n\'est pas autorisé. Choisis-en un autre.':'This name is not allowed. Please choose another one.','Tu as été exclu du mode en ligne pour 24 h après plusieurs signalements.':'You are banned from online play for 24 hours after several reports.',
  'Le serveur ne répond pas. Réessaie dans un instant.':'The server is not responding. Try again in a moment.','Pas de connexion internet. Vérifie ton réseau et réessaie.':'No internet connection. Check your network and try again.',
