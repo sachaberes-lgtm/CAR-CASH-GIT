@@ -25,7 +25,7 @@ Object.assign(I18N,{'PUB':'AD','PAS DE PUB':'NO AD','EN BOUTIQUE':'IN THE SHOP',
 function pubDispo(){if(!PUBR.app||PUBR.secours)return true;try{return !!(typeof window.CC_PUB_PRETE==='function'&&window.CC_PUB_PRETE());}catch(e){return false;}} /* une vidéo récompensée est-elle chargée ? (le site et l'ancien app : toujours) */
 function pubSilence(on){try{ // une régie montre SA pub par-dessus le jeu : le jeu se tait (la musique en pause, le contexte audio suspendu), puis reprend
   if(on){PUBR.mus=!!(musicEl&&!musicEl.paused);if(PUBR.mus)musicEl.pause();if(AC&&AC.state==='running')AC.suspend();}
-  else{if(AC&&AC.state==='suspended')acReveil(AC);if(PUBR.mus&&musicVoulue&&!paused)musicJoue();PUBR.mus=false;}}catch(e){}}
+  else{if(AC&&AC.state!=='running')acReveil(AC); /* (26/12/2026, chasse aux bugs iOS) après une vraie pub, l'iPhone rend le son dans l'état « interrupted » (à lui) et pas « suspended » : la reprise 3·2·1 restait muette */if(PUBR.mus&&musicVoulue&&!paused)musicJoue();PUBR.mus=false;}}catch(e){}}
 function pubRecompense(nom,fin){
   if(PUBR.on||ENTRE.on)return false; /* un double appui, ou une pub plein écran en route : jamais deux pubs */
   PUBR.on=true;let fait=false;
