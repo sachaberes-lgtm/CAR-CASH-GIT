@@ -28160,7 +28160,7 @@ function mprTard(o){ /* vrai : dans le monde, mais pas dans l'image avant plusie
 function mprTardes(t){ /* les matières de cette map qu'on ne voit pas du départ : au menu, elles passent derrière le reste (mprRange) */
   const L=[];if(VITE.vue&&t)try{
     if(t.carte==='ville'){L.push(villeMatToursLoin(),villeMatNeonLoin(),villeMatPub());if(VILLE_VERRE_V)L.push(vitreMatToursNeonLoin());}
-    else if(prebPisteDe(t)==='canyon'&&CANYON_OK){const M9=cyMonuMats();L.push(M9.r,M9.l,M9.b,M9.g);if(TUN2_ON)L.push(cyT2Mats().o);}
+    else if(prebPisteDe(t)==='canyon'&&CANYON_OK&&CY.mat){ /* CY.mat : né avec le premier canyon bâti ; avant, rien à ranger (la zone « course » a vu l'erreur en console, 26/12/2026) */const M9=cyMonuMats();L.push(M9.r,M9.l,M9.b,M9.g);if(TUN2_ON)L.push(cyT2Mats().o);}
     else if(t.carte==='nuages'){if(NUEMB.A)L.push(NUEMB.A.material);if(NUEMB.B)L.push(NUEMB.B.material);}
     if(PCUBE.cub)L.push(PCUBE.cub.material,PCUBE.mem.material,PCUBE.halo.material);}catch(e){console.warn('monde : tard',e);}
   return L;}
