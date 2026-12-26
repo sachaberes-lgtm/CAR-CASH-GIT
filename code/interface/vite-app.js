@@ -8,8 +8,9 @@
    · passe : deux programmes « passe-partout » remplacent les treize variantes de peinture et de petits objets du menu, et leurs semblables en course (rendu/passe-partout.js) ;
    · lecture : les programmes de l'écran titre partent à la puce dès la première image, pendant que les étapes tournent (moteur/des-la-lecture.js) ;
    · ordre : le voile du départ n'attend plus ce qui ne se voit pas, et la puce prépare d'abord ce que la première image de la course montre (moteur/monde-pret.js) ;
-   · suite : la puce ne se repose plus entre le film et la première course, et la map du prochain départ naît d'avance (moteur/suite-puce.js). */
+   · suite : la puce ne se repose plus entre le film et la première course, et la map du prochain départ naît d'avance (moteur/suite-puce.js) ;
+   · oeil : l'écran titre n'attend plus les programmes d'objets qu'il ne montre pas (moteur/oeil-menu.js). */
 const VITE=(function(){const q=location.search,sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(q);},V={on:EN_APP&&!sans('vite')};
-  for(const n of ['film','menu','halo','passe','lecture','ordre','suite'])V[n]=V.on&&!sans('vite'+n);
+  for(const n of ['film','menu','halo','passe','lecture','ordre','suite','oeil'])V[n]=V.on&&!sans('vite'+n);
   return V;})();
 window.dbgVite=function(){return Object.assign({},VITE);};

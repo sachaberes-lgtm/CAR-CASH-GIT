@@ -21,7 +21,7 @@ if(CONTACT.on){(function(){
       if(MULTI.on)for(const id in MULTI.autres){const a=MULTI.autres[id],o=a.maille;if(!o||!o.visible||o.userData.lodBrume)continue;const e=MULTI.eDe(a),v=o.userData.vraie,q=CARS[v]||f;
         a.sol9=(a.sol9||0)+((e&&e[10]===1?0:1)-(a.sol9||0))*Math.min(1,dt*22);pose(o,a.sol9,q.w||1.9,q.l||4.2);}
     }
-    m.count=Math.max(1,CONTACT.n);if(!CONTACT.n)m.setMatrixAt(0,Z);const vu=CONTACT.n>0||t<30000;if(m.visible!==vu)m.visible=vu;
+    m.count=Math.max(1,CONTACT.n);if(!CONTACT.n)m.setMatrixAt(0,Z);const vu=CONTACT.n>0||(t<30000&&!VITE.oeil);if(m.visible!==vu)m.visible=vu;
     if(vu){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;}};
   const av=scene.onBeforeRender;scene.onBeforeRender=function(a,b,k,d,e,f){if(av)av.call(this,a,b,k,d,e,f);if(k===camera)try{CONTACT.image();}catch(x){if(!CONTACT.err){CONTACT.err=String(x);console.warn('ombre de contact',x);}}}; /* ⚠ chaîné, jamais réassigné */
   window.dbgContact=function(f){if(f!=null)mat.uniforms.uF.value=+f;return {n:CONTACT.n,f:mat.uniforms.uF.value,moi:+CONTACT.moi.k.toFixed(2),err:CONTACT.err||''};};

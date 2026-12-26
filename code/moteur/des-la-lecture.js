@@ -14,16 +14,18 @@ function lectLance(){ /* (loop, une fois) */
     if(POST_ON)lierPasses(); /* le halo, l'image finale : sans eux aucune image */
     const g=new THREE.BoxGeometry(1,1,1),L=[],un=function(m){const o=new THREE.Mesh(g,m);LECT.M.push(m);L.push(o);};
     if(PPA.on){un(new THREE.MeshPhongMaterial());un(new THREE.MeshBasicMaterial());}
-    {const m=new THREE.SpriteMaterial({map:PPA.blanc||lampTex});LECT.M.push(m);L.push(new THREE.Sprite(m));}
-    try{un(nuage8Solo());nuCasseInit();if(NCB.mesh)L.push(NCB.mesh);}catch(e){LECT.err+=' nuages';}
-    try{pcubeInit();if(PCUBE.cub)L.push(PCUBE.cub);}catch(e){LECT.err+=' portail';}
-    if(CONTACT.m)L.push(CONTACT.m);
+    const R=VITE.oeil; /* (26/12/2026, moteur/oeil-menu.js) sept programmes suffisent : les cinq autres ne changent pas un point de l'écran titre, ils naissent derrière (paqCachesG) */
+    if(!R){const m=new THREE.SpriteMaterial({map:PPA.blanc||lampTex});LECT.M.push(m);L.push(new THREE.Sprite(m));}
+    try{un(nuage8Solo());if(!R){nuCasseInit();if(NCB.mesh)L.push(NCB.mesh);}}catch(e){LECT.err+=' nuages';}
+    try{if(!R){pcubeInit();if(PCUBE.cub)L.push(PCUBE.cub);}}catch(e){LECT.err+=' portail';}
+    if(CONTACT.m&&!R)L.push(CONTACT.m);
     const C=skyDome.userData.ciel;if(CIEL2.on&&C){un(C.basN);un(C.netN);}
-    if(renderer.shadowMap.enabled)un(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.BackSide})); /* le jumeau de la matière d'ombre de three (même programme) */
+    const om=renderer.shadowMap.enabled?new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.BackSide}):null;if(om&&!R)un(om); /* le jumeau de la matière d'ombre de three (même programme) */
     GUI.rang=0;if(POST_ON&&composer&&composer.renderTarget1)renderer.setRenderTarget(composer.renderTarget1);
     if(!PORTAL.lum)L.push(new THREE.PointLight(0,0,1)); /* la lampe du portail naît avec la piste : elle compte déjà (le nombre de lampes est écrit dans la peinture) */
     scene.children=kids.filter(function(o){return o.isLight;}).concat(L);
     guichetPour('menu',function(){compileDoux(scene,camera);});
+    if(om&&R){LECT.M.push(om);scene.children=kids.filter(function(o){return o.isLight;}).concat([new THREE.Mesh(g,om)],L.filter(function(o){return o.isLight;}));GUI.rang=1;guichetPour('monde',function(){compileDoux(scene,camera);});} /* l'ombre de la caisse : la première course la montre */
   }catch(e){LECT.err+=' '+e;console.warn('dès la lecture',e);}
   finally{scene.children=kids;GUI.rang=r9;renderer.setRenderTarget(rt);LECT.n=GUI.n-n0;LECT.ms=Math.round((performance.now()-t0)*10)/10;}}
 window.dbgLecture=function(){return {on:LECT.on,programmes:LECT.n,t:Math.round(LECT.t),ms:LECT.ms,err:LECT.err};};

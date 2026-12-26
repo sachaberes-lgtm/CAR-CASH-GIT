@@ -45,7 +45,7 @@ function mprLoin(o){ /* vrai : à plus de 3 km de la caisse (le portail du bout 
   const d=MPR_V.distanceTo(carGroup.position);if(!VITE.ordre)return d-r>MPR_LOIN;
   return d-r>MPR_LOIN||(o===PCUBE.mem&&d>1000)||(o.frustumCulled&&!o.isInstancedMesh&&d>200&&r/d<.005);} /* (26/12/2026) la fenêtre du portail du bout dès 1 km (plus de dix secondes de route) ; et ce qui est trop petit pour être vu, moins de 3 points d'écran à cette distance (l'étiquette d'un pouvoir). Ils passent juste derrière */
 function mprVide(o){ /* vrai : une réserve encore vide (particules, panneaux, rangées). Elle se dit visible jusqu'à son premier dessin (tirelire-reserves.js), mais ne montre rien : le voile ne l'attend pas */
-  const g=o.geometry;if(!g)return false;if(VITE.ordre&&o===TRACE.mesh)return true; /* (26/12/2026) la trace de gomme : effacée à chaque départ. MESURÉ : née pendant l'attente, elle la rallongeait de 1,2 s (300 ms par programme) à 2,5 s, sur toutes les maps */
+  const g=o.geometry;if(!g)return false;if(VITE.oeil&&oeilNul(o))return true; /* (26/12/2026) les halos des feux, à la taille zéro depuis les feux LED */if(VITE.ordre&&o===TRACE.mesh)return true; /* (26/12/2026) la trace de gomme : effacée à chaque départ. MESURÉ : née pendant l'attente, elle la rallongeait de 1,2 s (300 ms par programme) à 2,5 s, sur toutes les maps */
   if(o.isInstancedMesh)return !o.count;if(g.isInstancedBufferGeometry)return g.instanceCount===0;
   if((o.isPoints||VITE.ordre&&o.isLine)&&g.attributes.position){const a=g.attributes.position.array;return a[1]<-9e4&&a[a.length-2]<-9e4;}return false;}
 function mprOmbre(){ /* le programme de la passe d'ombre appartient à three et ne naît qu'au premier dessin d'une ombre — donc après le voile : la caisse roulait 4 s sans ombre. On en dessine une ici, la caisse seule, hors écran */
@@ -76,7 +76,8 @@ function mprRange(F){
   const de=function(L){const U=new Set(),f=function(m){if(!m)return;if(Array.isArray(m)){m.forEach(f);return;}if(m.visible===false)return;const X=renderer.properties.get(m).programs;if(X)X.forEach(function(p){U.add(p.program);});};
     for(const o of L)if(o)o.traverse(function(x){if(x!==TRACE.mesh)f(x.material);});return U;};
   const W=PREB.W&&PREB.dep?(PREB.W.scn||[]).concat(PREB.W.decorTM||[]):[];
-  const U1=de(trackMeshes.concat([CONTACT.m,contactShadow],VITE.suite?[NFEU.m,NFEU.h]:[])),U2=de(W.concat(VITE.suite&&SUITE.t?suiteScene(SUITE.t):[])),UC=new Set(CY_PRG.P||[]),U3=de(scene.children.filter(function(o){return !o.isLight&&o.visible&&!mprVide(o);}));
+  const U1=de(trackMeshes.concat([CONTACT.m,contactShadow],VITE.suite?[NFEU.m,NFEU.h]:[]));if(VITE.oeil)for(const p of renderer.info.programs||[])if(p.name==='MeshDepthMaterial')U1.add(p.program); /* l'ombre du soleil : toute course la montre */
+  const U2=de(W.concat(VITE.suite&&SUITE.t?suiteScene(SUITE.t):[])),UC=new Set(CY_PRG.P||[]),U3=de(scene.children.filter(function(o){return !o.isLight&&o.visible&&!mprVide(o);}));
   const k=function(x){return x.rang===0?0:x.rang>1?5:U1.has(x.p)?1:U2.has(x.p)||UC.has(x.p)||SUITE.P.has(x.p)?2:U3.has(x.p)?3:4;},L=[[],[],[],[],[],[]];
   for(const x of F)L[k(x)].push(x);F.length=0;for(const l of L)for(const x of l)F.push(x);}
 function mprMenu(){
@@ -101,7 +102,7 @@ function mprEspace(){ /* (26/12/2026) l'espace ne s'allume qu'à la première im
   try{if(GEANTS.liste.length){for(const m of GT_LUNES.concat(GT_VOLS))if(m.userData.on)L.push(m);if(GEANTS.ep)L.push(GT_EPAVE);if(GEANTS.com)L.push(GT_GRAINS);if(GEANTS.nap)L.push(...GT_NAPPES);}}catch(e){}
   return L;}
 function mprReserves(monde){const L=[];
-  try{if(monde){if(mprCanyon())L.push(cyPousPoints());else if(LVL.cur&&LVL.cur.piste==='grotte')L.push(grtPartObj());else if(LVL.cur&&LVL.cur.carte==='nuages'&&NPOU.on){nuPouInit();L.push(NPOU.mesh);}else if(VITE.ordre&&LVL.espaceA>0)L.push(...mprEspace());if(MPR.dep)L.push(NFEU.m,NFEU.h);}
+  try{if(monde){if(mprCanyon())L.push(cyPousPoints());else if(LVL.cur&&LVL.cur.piste==='grotte')L.push(grtPartObj());else if(LVL.cur&&LVL.cur.carte==='nuages'&&NPOU.on){nuPouInit();L.push(NPOU.mesh);}else if(VITE.ordre&&LVL.espaceA>0)L.push(...mprEspace());if(MPR.dep)L.push(NFEU.m,NFEU.h);if(VITE.oeil&&CONTACT.m)L.push(CONTACT.m);}
     else{if(!TRACE.pos)traceInit();L.push(NFEU.m,NFEU.h,PXO.im,PSTAR.im,TRACE.mesh,BILL_IM);}}catch(e){console.warn('monde : réserves',e);}
   return L.filter(function(o){return o&&o.material;});}
 function mprRelief(){return mprActif()&&mprSolo()&&mprCanyon()&&!!CY.attente&&performance.now()-PVE.v0<pveMax();} /* le relief du canyon est encore chez son travailleur (il se pose dès qu'il répond : cyMondePose) */
