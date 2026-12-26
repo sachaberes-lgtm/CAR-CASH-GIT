@@ -31,16 +31,21 @@ cache et l'attente vient d'ailleurs : la lecture du script, les étapes en séri
 | Lancement → menu, les fois suivantes | 8,6 à 9,7 s | 4,1 à 4,6 s ; 5,5 à 6,2 s quand la grotte est tirée (une fois sur six) |
 | JOUER 1 s après le menu, juste après une installation | 16,3 s (nuages) · 23,0 s (canyon) | 4,7 à 5,1 s (nuages) · 5,6 à 6,5 s (canyon) · 3,8 s (grotte) · 6,5 s (espace) |
 | JOUER, les fois suivantes | 2,5 s | 2,5 à 2,7 s (pas de gain : 1,9 s de piqué voulu, le reste ne se voit presque pas) |
-| REJOUER, les fois suivantes | jusqu'à 4,3 s | 0,4 à 0,8 s |
+| REJOUER, les fois suivantes | 0,6 à 1,4 s ; 4,3 s vers la grotte | 0,4 à 0,9 s ; 1,2 à 2,3 s vers la jade ; vers la grotte 1,6 s après 4 s d'écran de fin, plus si on tape tout de suite |
 | RECOMMENCER, les fois suivantes | 1,1 s | 0,9 à 1,6 s (pas de gain : c'était déjà court) |
 Joueur qui attend le mot « TOUCHE » : 11,7 s de film et rien d'autre (vraie coquille, simulateur : 11,69 et 11,70 s ; avant la v1828 : 12,6 s et un film figé 1,7 s à son départ).
+
+Mesure de contrôle du 26/12 vers 14 h 25, les deux versions l'une après l'autre sur un Mac saturé par d'autres essais (donc tout est gonflé, seul l'écart compte) :
+juste après une installation, menu 46,0 → 9,6 s, JOUER (canyon) 23,1 → 5,6 s, REJOUER (grotte) 9,1 → 5,9 s ; les fois suivantes, menu 10,7 → 5,7 s, JOUER 2,8 → 2,8 s.
+REJOUER vers la grotte 1,5 s après la fin de partie : 5,6 s sans la correction v1829, 4,0 s avec.
 
 ## Ce qui reste, et pourquoi
 - **Le film d'intro lui-même : 11,7 s** pour qui attend (boule 6,9 s, texte 4,1 s, fondu 0,7 s). C'est la mise en scène demandée, pas du chargement. À ne raccourcir que si Sacha le veut.
 - **Le piqué de JOUER : 1,9 s**, voulu aussi.
 - **Juste après une installation**, les programmes que la première image montre vraiment (6 à 8) à 0,5-0,8 s chacun, deux à la fois. Plus de deux à la fois ferait dépasser les 15 s au-delà desquelles iOS coupe la 3D.
 - **À chaud** : lecture du script (~1 s), étapes (~1,5 s), menu prêt.
-- **La grotte** (une fois sur six) : ~1,5 s de plus au lancement, le temps de la creuser dans l'ouvrier.
+- **La grotte** (une fois sur six) : ~1,5 s de plus au lancement, le temps de la creuser dans l'ouvrier. REJOUER vers elle attend aussi ce creusement, sauf si on reste quelques secondes sur l'écran de fin.
+  (Un essai qui FORCE grotte → grotte montre 3 s de calcul dans `resetGame` : ce n'est pas un bug, `prebDecorG` ne prépare pas la map où l'on est, et le tirage ne donne jamais deux fois la même de suite.)
 
 ## Essayé sans résultat, ou écarté
 `transferToImageBitmap` et planche de la boule découpée (rien de mieux que l'image posée telle quelle) · plus de deux programmes à la fois (risque des 15 s) · les 7 programmes du menu envoyés avant le gros script (textes vite périmés)
@@ -52,7 +57,7 @@ Joueur qui attend le mot « TOUCHE » : 11,7 s de film et rien d'autre (vraie co
 
 ## Contrôles
 - Monde complet : `manque: 0` à chaque départ de chaque map, rien du décor dans « PAS VU ». Grotte v1829, avec et sans la correction : même grille, 493 maillages et 1 059 597 sommets identiques (positions et couleurs), 0 tronçon différent sur 842 (magma) et 673 (glace).
-- Vraie coquille (simulateur, moteur d'Apple) : départs filmés en canyon, grotte (deux météos), nuages et ville, entiers dès que le voile se lève.
+- Vraie app dans le simulateur (la coquille iOS, pas Safari) : départs filmés en canyon, grotte (deux météos), nuages et ville, entiers dès que le voile se lève.
 - Ordinateur : lancement et course sans erreur ; six maps photographiées en v1818 et v1828, mêmes images.
 - Portails (v1829, sans travail dessus) : nuages → grotte puis → espace, prêts d'avance, `manque: 0`.
 - Survivant (format iPhone, contre le serveur d'essai local) : course à 8 partie, 59 images/s, aucune erreur.
