@@ -413,6 +413,14 @@
       if(!window.__gameReady)return; // jamais démarré : pas de feu vert, le module reviendra à la version d'avant
       U.notifyAppReady().catch(function(){});
       setTimeout(function(){bilanEssai().then(majVerif);},4000);},500);
+    /* UNE MISE À JOUR QUI PLANTE AU DÉMARRAGE S'EN VA TOUT DE SUITE (2026-12-26, chasse aux bugs iOS). Le module attendait 60 s, app devant, avant de rendre la version d'avant : une minute sur
+       l'écran de panne, où RELANCER rechargeait la même version cassée ; et le compte repartait de zéro si le joueur fermait l'app avant. L'écran de panne du jeu dit déjà que c'est perdu : on
+       revient aussitôt. Seulement pour une version à l'essai (jamais encore démarrée ici), et jamais sur l'écran « trop lent » (data-lent), qui peut se retirer seul. */
+    var tCale=0,guetCale=setInterval(function(){
+      if(window.__gameReady||++tCale>240){clearInterval(guetCale);return;}
+      var c=document.getElementById&&document.getElementById('ccCrash');if(!c||(c.dataset&&c.dataset.lent))return;clearInterval(guetCale);
+      ici0.then(function(ici){if(!ici.version||ls('ccMajEssai')!==ici.version||!U.reset)return;
+        dit('maj : la version '+ici.version+' plante au démarrage, retour à celle d’avant');U.reset({toLastSuccessful:true}).catch(function(){});});},500);
     // une version qui ne démarre jamais ne donne pas le feu vert ; au lancement d'après (la version d'avant), bilanEssai la classe
   }
 
