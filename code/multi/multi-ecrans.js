@@ -757,7 +757,10 @@ MULTI.choix=null;
     const S=document.documentElement.style; S.setProperty('--muColD',Math.round(r.right)+'px'); S.setProperty('--muColB',Math.round(r.bottom)+'px');
   };
   /* l'explosion du couperet en cours : 0 avant la 1re, puis 1, 2… (une annonce « une fois par explosion » se range sur ce numéro) */
-  E.coupK=function(){ const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0)return -1; const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return -1; return tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1; };
+  E.coupK=function(){ const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0)return -1; const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return -1;
+    /* (26/12/2026, bugs iOS) le même répit que E.coupS : sans lui, le numéro changeait 5 s au plus avant l'explosion repoussée (deux nitros de survie et deux « TU ES DERNIER ! » pour la même) */
+    const P=MULTI.course._prochain; if(P!=null){ const k9=Math.max(0,Math.round((P-c.premier)/c.pas)); return tc<P?k9:k9+Math.floor((tc-P)/c.pas)+1; }
+    return tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1; };
   E.hud=function(){
     if(!(MULTI.on&&E.parti))return;
     { const n0=performance.now(); if(n0-(E._calA||0)>1000){ E._calA=n0; E.calerHud(); } } /* (2026-12-13, optimisation multi mobile) une fois par seconde au lieu de quatre : 8 lectures de boîte et de style (mise en page forcée) ; elle ne garde que le plus bas vu */
