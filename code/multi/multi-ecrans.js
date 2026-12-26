@@ -660,11 +660,12 @@ MULTI.choix=null;
   };
   /* (13/12/2026, pistes SURVIVANT 20) LES RIVAUX : les pseudos qui ont fini devant moi en partie classée (40 au plus, les plus récents), gardés sur l'appareil */
   E.rivaux=function(){ try{ const o=JSON.parse(localStorage.getItem('cashcarMultiRivaux')||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } };
-  E.rivalDe=function(nom){ const k=String(nom||'').toUpperCase(); if(!k||k==='?')return null; if(!E._riv)E._riv=E.rivaux(); return E._riv[k]||null; };
+  E.sansNom=function(k){ return !k||k==='?'||k==='JOUEUR'||k==='PLAYER'||(typeof MODER==='object'&&k===MODER.MASQUE); }; /* (26/12/2026, bugs iOS) le pseudo par défaut et le masque d'un bloqué ne désignent personne : « REVANCHE ! » s'affichait sur des inconnus */
+  E.rivalDe=function(nom){ const k=String(nom||'').toUpperCase(); if(E.sansNom(k))return null; if(!E._riv)E._riv=E.rivaux(); return E._riv[k]||null; };
   E.rivalNote=function(cl,moi){
     const mien=(cl||[]).find(function(c){ return c.id===moi; }); if(!mien||mien.rang<=1)return;
     const R=E.rivaux(),t=Date.now();
-    for(const c of cl){ if(c.id===moi||!(c.rang<mien.rang))continue; const k=String(c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id))).toUpperCase(); if(!k||k==='?')continue; R[k]={t:t,n:((R[k]&&R[k].n)|0)+1}; }
+    for(const c of cl){ if(c.id===moi||!(c.rang<mien.rang))continue; const k=String(c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id))).toUpperCase(); if(E.sansNom(k))continue; R[k]={t:t,n:((R[k]&&R[k].n)|0)+1}; }
     const ks=Object.keys(R).sort(function(a,b){ return R[b].t-R[a].t; }); for(const k of ks.slice(40))delete R[k];
     try{ localStorage.setItem('cashcarMultiRivaux',JSON.stringify(R)); }catch(e){}
     E._riv=R;
