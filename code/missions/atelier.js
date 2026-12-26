@@ -172,12 +172,12 @@ $('gBuy').addEventListener('click',e=>{e.stopPropagation();
     // (bloc mobile) repose l'accueil juste après closeGarage et écraserait la boutique.
     ecranWipe(function(){closeGarage();},function(){if(!garageOn&&window.__mGo)window.__mGo('shop');});return;}
   if(SHOP.tab!=='voiture'){const c9=SHOP.tab,i9=SHOP.i[c9];{const d9=COSM[c9]&&COSM[c9][i9];if(d9&&d9.eur&&!shopOwned(c9,d9.id)){habPaye(c9,i9,e.currentTarget);return;}} /* (2026-10-16) une peinture en EUROS (voir habPaye) */ const r9=shopBuy(c9,i9);
-    if(!r9.ok){if(r9.raison==='fonds-insuffisants'){gSecoue(e.currentTarget);uiClic('refus');toast(pxi('croix')+' '+TR('IL TE MANQUE')+' '+fmtC(r9.manque),true);}return;} /* (2026-10-14, session SON) toast muet : le refus a déjà dit « non » (avant : refus + erreur, deux non-non identiques) */
+    if(!r9.ok){if(r9.raison==='fonds-insuffisants'){gSecoue(e.currentTarget);uiClic('refus');toast(pxi('croix')+' '+TR('IL TE MANQUE')+' '+fmtC(Math.ceil(r9.manque)),true);}return;} /* (2026-10-14, session SON) toast muet : le refus a déjà dit « non » (avant : refus + erreur, deux non-non identiques) */
     try{bqVitreBrise();}catch(err){}garEquipeHabit(c9,i9);shopShow(c9,i9);hap([10,30,20,30,40]);pixBurst($('gCard'),26);gTampon(TR('À TOI !')); /* (2026-10-11) acheté = équipé */
     try{if(SONV2){sfx('ui.achat');if(!REDUCED_MOTION)sfx('ui.tampon',{t:.266});}else fanfare();}catch(err){}return;} /* (console de son) le tiroir-caisse, puis le TAMPON quand il s'abat (14 % de 1,9 s) — en mouvement réduit c'est un toast (ui.ok) */
   const r=carBuy(garageI);
   if(!r.ok){
-    if(r.raison==='fonds-insuffisants'){gSecoue(e.currentTarget);uiClic('refus');toast(pxi('croix')+' '+TR('IL TE MANQUE')+' '+fmtC(r.manque),true);} // #msg est masqué au garage : c'est un toast qui parle
+    if(r.raison==='fonds-insuffisants'){gSecoue(e.currentTarget);uiClic('refus');toast(pxi('croix')+' '+TR('IL TE MANQUE')+' '+fmtC(Math.ceil(r.manque)),true);} // #msg est masqué au garage : c'est un toast qui parle
     return;
   }
   try{GBQ.partant=GBQ.partant||{};GBQ.partant[garageI]=1;}catch(err){} /* (2026-11-11) sa carte reste dans la bande le temps de l'animation (bqAchatPart) */
@@ -262,9 +262,9 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)garDo
 addEventListener('pointerdown',e=>{if(garageDrag&&e.isPrimary&&e.pointerType==='touch')garDoigtPerdu();if(!garageOn||ecranWipe._on)return;
   if(VITE.film&&e.target.closest&&e.target.closest('#splash'))return; /* (26/12/2026) le doigt posé sur le film de l'intro ne traverse plus : il tapait aussi la caisse du menu, cachée derrière (la pluie d'argent, ses étincelles et ses morceaux partaient sous le film, et 5 programmes passaient devant ceux du menu) */
  if(e.target.closest&&e.target.closest('#gTop,#gBottom,#gFlot,#gmBas,#wipe,#modale,[data-m],#gInv,#gHub,#gTourne,#gHomeMini,#gBurnBtns,#gProf,#prof,#plq'))return; /* (2026-10-17) LA PLAQUE : le trophée et ses deux écrans ne font ni tourner l'atelier ni partir le burn-out */
-  if(GBQ.on&&e.target.closest&&e.target.closest('#gBq'))return; /* (2026-10-15) en boutique, la page de vente n'est jamais un glissé du garage : ses boutons gardent leur clic, le reste est la scène de la boutique (bqScene) */ /* (2026-10-11) #gFlot : HOME et l'ŒIL flottants ne sont pas un glissé de la vue */
+  if(GBQ.on&&(GBQ.drag||e.target.closest&&e.target.closest('#gBq')))return; /* GBQ.drag : (2026-12-26, chasse aux bugs iOS) le 2e doigt d'un pincement en boutique lançait le burn-out */ /* (2026-10-15) en boutique, la page de vente n'est jamais un glissé du garage : ses boutons gardent leur clic, le reste est la scène de la boutique (bqScene) */ /* (2026-10-11) #gFlot : HOME et l'ŒIL flottants ne sont pas un glissé de la vue */
   if(!garageDrag&&atlVise(e)){ATL.appui=e.pointerId;return;} // (même soir) LE BOUTON ROUGE du plateau : ni vue ni plateau, il s'enfonce // (2026-09-30) [data-m] : un bouton de l'accueil n'est pas un glissé · (2026-10-04) le tiroir de l'INVENTAIRE non plus
-  if(garageDrag){gPince=true;return;}
+  if(garageDrag){gPince=true;GAR.vW=0;GAR.platW=0;if(CHUTE&&CHUTE.on&&CHUTE_TAP.tient)chuteLache();return;} /* (2026-12-26, chasse aux bugs iOS) un 2e doigt : la caisse tenue au ciel n'était plus jamais lâchée (elle restait penchée), et au garage l'élan du 1er doigt la faisait tourner toute seule */
   garageDrag=true;gpId=e.pointerId;gPince=false;gpx=gpx0=e.clientX;gpy=gpy0=e.clientY;
   if(GAR.swK){GAR.vA=(GAR.vA||0)+(GAR.swO||0);garagePitch=THREE.MathUtils.clamp(garagePitch+(GAR.swP||0),.02,.82);GAR.swO=GAR.swP=GAR.swK=0;} // (2026-09-30) le balancement est VERSÉ dans le regard : pas de saut sous le doigt
   GAR.ret=null;GAR.tDoigt=performance.now(); // (LE RETOUR À LA PORTE) le doigt reprend la main, le compte à rebours repart

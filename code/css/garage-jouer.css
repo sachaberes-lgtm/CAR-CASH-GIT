@@ -89,6 +89,8 @@ html:not(.sansGarJouer) body #garage#garage:not(.menu):not(.vitrine):not(.shopRe
    (la barre ne change plus de forme). `?garjouer=0` = la barre d'avant. */
 html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct{grid-template-columns:repeat(24,minmax(0,1fr))!important}
 html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct #gRang1>#gHomeBas{grid-column:1/5!important}
+/* (2026-12-26, chasse aux bugs iOS) 320 px de large (affichage agrandi) : les 23 écarts de 8 px mangeaient la grille, HOME et l'ŒIL tombaient à 39 px ; à 4 px d'écart ils repassent les 44 */
+@media (max-width:340px){html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct{column-gap:4px!important}}
 html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct>:is(#gJouer,#gEquip){grid-column:5/21!important}
 html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct #gRang1>#gOeil{grid-column:21/25!important}
 html:not(.sansGarJouer) body #garage#garage#garage:not(.menu):not(.vitrine):not(.shopRet):not(.atelierInv) #gAct#gAct#gAct>#gvCof#gvCof{grid-row:1!important;grid-column:1/8!important}

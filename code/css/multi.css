@@ -300,6 +300,8 @@ html body.mdSwap #touchCtl{transition:none!important}
 /* GO! n'existe que par son animation : sans mouvement (règle plus haut, #multi *), il reste lisible le temps de sa classe */
 @media (prefers-reduced-motion:reduce){#multi #mdGo.on{opacity:1}}
 html[data-reduced-motion="1"] #multi #mdGo.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#multi .muGrand.on{opacity:1}} /* (2026-12-26, chasse aux bugs iOS) DUEL FINAL n'existait lui aussi que par son animation */
+html[data-reduced-motion="1"] #multi .muGrand.on{opacity:1}
 /* ===== LE TÉLÉPHONE, DEBOUT ET COUCHÉ (2026-12-12, session TÉLÉPHONE, Sacha : « tu adaptes la version au téléphone, mode vertical horizontal ») =====
    MESURÉ dans un vrai Chrome sans écran (outils/multi/telephone-mesures.cjs) à 844 x 390 et 667 x 375 couché, 390 x 844 et 375 x 667 debout, encoches simulées.
    Ce qui clochait : JOUER coupé de 2 px et l'entrée qui défilait (couché) ; le pseudo dans une case de 100 px et une plaque de timbre-poste (debout) ; la recherche

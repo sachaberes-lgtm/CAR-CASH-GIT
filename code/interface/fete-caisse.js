@@ -48,8 +48,10 @@ const FETE_CSS='#feteCaisse{position:fixed;inset:0;z-index:99990;pointer-events:
  +'@keyframes feLettre{0%{opacity:0;transform:translateY(-6vmin) scale(2.2)}100%{opacity:1;transform:none}}'
  +'@keyframes feReflet{0%{background-position:130% 0}100%{background-position:-30% 0}}';
 let feteT=0,feteRaf=0,feteTs=[];
-function feteCaisse(i,forceR){
+let feteI=-1,feteDeb=0,feteFile=[]; /* (2026-12-26, chasse aux bugs iOS) plusieurs caisses gagnées d'un coup (deux achats rendus ensemble, deux paliers) : chaque fête effaçait la précédente, on ne voyait que la dernière ; elles passent l'une après l'autre */
+function feteCaisse(i,forceR,suite){
   const car=CARS[i];if(!car)return;
+  if(!suite){if(document.getElementById('feteCaisse')&&i!==feteI&&performance.now()-feteDeb<250){if(feteFile.indexOf(i)<0)feteFile.push(i);return;}feteFile.length=0;feteDeb=performance.now();}feteI=i;
   const r=forceR||carRar(i),cfg=FETE_CFG[r]||FETE_CFG.commun,info=rarInfo(r),col=info.c,reduit=REDUCED_MOTION;
   if(!document.getElementById('feteCss')){const st=document.createElement('style');st.id='feteCss';st.textContent=FETE_CSS;document.head.appendChild(st);}
   feteFin();
@@ -93,7 +95,7 @@ function feteCaisse(i,forceR){
     for(let k=1;k<cfg.f;k++)T(function(){try{shake=Math.max(shake,cfg.s*.6);hap(14);}catch(e){}},K+k*380);
   }else{hap([14,30,24]);}
   const cv=el.querySelector('canvas');if(cv)feteParticules(cv,cfg,col,K);
-  feteT=setTimeout(function(){el.classList.add('sort');feteT=setTimeout(feteFin,620);},cfg.d);
+  feteT=setTimeout(function(){el.classList.add('sort');feteT=setTimeout(function(){feteFin();if(feteFile.length)feteCaisse(feteFile.shift(),undefined,true);},620);},cfg.d);
   if(!reduit&&cfg.k)T(flash,K); /* le flash de l'explosion (les suivants : plus haut) */
   else if(!reduit&&cfg.f)T(flash,0);
 }

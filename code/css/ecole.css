@@ -292,7 +292,7 @@
   #ecole .e3Haut{height:calc(var(--hT) + 110px)}
   #ecole .e3Pp{width:22px;height:22px}#ecole .e3Pp .pxi{--pxs:1.6;width:14px;height:14px}
   /* la jauge NITRO du HUD occupe le haut à gauche jusqu'au milieu : couché, les six tuiles passent à droite, devant le ⏸ */
-  #ecole .e3Prog{left:auto;right:calc(var(--hudD,16px) + env(safe-area-inset-right,0px) + 84px);transform:none}
+  #ecole .e3Prog{left:auto;right:calc(var(--hudD,16px) + 64px);transform:none}
   #ecole .e3Rappel{top:calc(var(--hT) + 32px);gap:6px}
   #ecole .e3RPh{font-size:10px}
   #ecole .e3Carte{top:calc(var(--hT) + 30px)}
@@ -372,7 +372,7 @@ html.pcClavier #ecole .e3Fle,html.pcClavier #ecole .e3Esp{bottom:calc(var(--ccB,
 /* ====== LA PAUSE, LES RÉGLAGES, LA FENÊTRE QUITTER PASSENT DEVANT ; la mort et la balade le cachent ====== */
 html body:is(.hTp,.setPause,.setPauseSort) #ecole,html body:is(.hTp,.setPause,.setPauseSort) #ecPermis,#modale.on~#ecole,#modale.on~#ecPermis{visibility:hidden!important}
 html body:is(.hTp,.setPause,.setPauseSort) #ecole *,#modale.on~#ecole *{animation-play-state:paused!important;visibility:hidden!important}
-body.dead #ecole,html.balade #ecole,html.balade #ecPermis{display:none!important}
+body.dead #ecole,body.dead #ecPermis,html.balade #ecole,html.balade #ecPermis{display:none!important}
 /* ====== RÉDUIRE LES ANIMATIONS (iOS) : tout est posé, rien ne bouge — le pouce à mi-geste, appuyé ====== */
 @media (prefers-reduced-motion:reduce){#ecole *,#ecole *::before,#ecole *::after,#ecPermis *{animation:none!important;transition:none!important}
   #ecole .e3Mvt.f1,#ecole .e3Mvt.f2{display:none!important}#ecole .e3C{opacity:.8}#ecole .e3Onde.o1{opacity:.8;transform:scale(1.3)}

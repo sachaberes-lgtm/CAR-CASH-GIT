@@ -451,6 +451,7 @@ function zRect(el){const r=el.getBoundingClientRect();
 function pixBurst(el,n){
   if(REDUCED_MOTION||!el||HUD_CALME.on)return; /* (2026-11-13, Sacha : « des étincelles sur la barre de flow ») HUD calme : plus de gerbe de pixels */
   const r=el.closest?zRect(el):el.getBoundingClientRect(),cx=Math.round((r.left+r.width/2)/2)*2,cy=Math.round((r.top+r.height/2)/2)*2,cols=pixCouleurs(el);
+  if(el.closest&&!r.width&&!r.height)return; /* (2026-12-26, chasse aux bugs iOS) un élément caché par le HUD léger n'a pas de place à l'écran : ses éclats partaient du coin haut gauche (0, 0) */
   n=Math.min(12,n||10);
   for(let i=0;i<n;i++){
     const p=document.createElement('i');p.className='pxBurst';

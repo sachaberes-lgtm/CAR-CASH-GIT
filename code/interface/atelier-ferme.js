@@ -670,7 +670,7 @@ const GAR_TAB_ANG={trainee:3.5,peinture:.42,aile:1.2,figure:1.25,voiture:+((/[?&
 function garTourneVers(a,D){if(!garageOn||GAR.go)return;a-=GAR.vA||0; /* (2026-10-24) l'angle se compte depuis la VUE : le regard tourné (jauge, doigt) n'envoie plus la caisse du mauvais côté */const a0=garageAng,T=2*Math.PI,d=((a-a0)%T+T*1.5)%T-T/2;if(Math.abs(d)<.02)return;GAR.angTw={a0:a0,d:d,t:0,D:D||.9};}
 function shopTab(tab){
   if(SHOP_CATS.indexOf(tab)<0)tab='voiture';
-  SHOP.tab=tab;
+  SHOP.tab=tab;if(tab!=='voiture'&&GAR.sw){GAR.sw=null;if(GAR.scan)GAR.scan.visible=false;carGroup.scale.set(1,1,1);} /* (2026-12-26, chasse aux bugs iOS) un autre onglet touché pendant la bascule d'une caisse : sa fin redessinait la grille et le nom des caisses sous l'onglet PEINTURE */
   document.querySelectorAll('#gTabs .gTab').forEach(function(b){const on=b.getAttribute('data-tab')===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
   const gt=$('gTitle');if(gt)gt.textContent=TR('GARAGE'); // la personnalisation fait partie du GARAGE (la BOUTIQUE, c'est le vrai argent)
   if(gEl){gEl.classList.toggle('shopMode',tab!=='voiture');gEl.classList.toggle('figTab',tab==='figure');}if(tab!=='figure'&&GFS)GFS.arme=-1;if(tab!=='figure')FSEL.dir=-1; /* (24/10) GFS est un var du script, pas de window : `window.GFS` valait toujours undefined */ // (2026-10-15) figTab : le sélecteur des trois figures (#gFigSel) au-dessus de la grille
@@ -730,7 +730,7 @@ function eurTxt(s){if(!s||LANG==='fr')return s;const v=parseFloat(String(s).repl
 function gTampon(t){const c=$('gCard');if(!c)return;if(REDUCED_MOTION){toast(pxi('coche')+' '+t);return;} /* « réduire les animations » : l'achat se DIT quand même */ c.dataset.tampon=t;c.classList.remove('tampon');void c.offsetWidth;c.classList.add('tampon');
   {const e=$('gEclat');if(e){e.style.setProperty('--rc',getComputedStyle(c).getPropertyValue('--rc')||'#ffd75e');e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}} // et un éclair de SA couleur derrière la caisse
   clearTimeout(gTampon._t);gTampon._t=setTimeout(function(){c.classList.remove('tampon');},2000);} // l'achat se FÊTE : le tampon d'or « À TOI ! »
-function gPrixHtml(peut,prix){return '<span>'+TR(peut?'ACHETER':'IL MANQUE')+'</span><b class="gPrix">'+fmtC(peut?prix:prix-bank())+'</b>';}
+function gPrixHtml(peut,prix){return '<span>'+TR(peut?'ACHETER':'IL MANQUE')+'</span><b class="gPrix">'+fmtC(peut?prix:Math.ceil(prix-bank()))+'</b>';}
 /* L'INVENTAIRE ILLUSTRÉ (2026-10-15, Sacha : « les peintures, ça va, mais les traînées, les ailes et les figures, il n'y a pas les images —
    il n'y a qu'à mettre une illustration ») : chaque objet de la console a SON dessin, plus un pictogramme commun à toute la famille.
    · les AILES et les TRAÎNÉES d'origine (les POP ont déjà le leur : `ico`/`col`) : un pictogramme et une couleur chacune (ILLU_COS) ; la nitro
