@@ -420,7 +420,7 @@ html #gBqPan .bqK.m2sec .bqKp.sec{white-space:normal;line-height:1.5;padding-lef
 #m2Rev.bout .m2RvNom{animation:none}
 #m2Rev.fin .m2RvCadre{opacity:0;transform:scale(1.05)!important;transition:opacity .45s var(--ease),transform .5s var(--ease)}
 #m2Rev.fin .m2RvFond{opacity:0;transition:opacity .5s var(--ease) .05s}
-@media (orientation:landscape) and (max-height:540px){.m2RvScene{width:min(46vw,320px)}.m2RvNom{font-size:var(--f6)}.m2RvBloc{gap:5px}.m2RvTx{min-height:2.4em}.m2RvHd{font-size:var(--f0);letter-spacing:4px}}
+@media (orientation:landscape) and (max-height:540px){.m2RvScene{width:min(46vw,320px,calc((100vh - var(--sB,0px) - 205px)*1.636))}.m2RvNom{font-size:var(--f6)}.m2RvBloc{gap:5px}.m2RvTx{min-height:2.4em}.m2RvHd{font-size:var(--f0);letter-spacing:4px}}
 @media (prefers-reduced-motion:reduce){#m2Rev *,#m2Rev *::before,#m2Rev *::after{animation:none!important;transition:none!important}}
 /* ===== LA MONTÉE DE LIGUE (2026-12-12, Sacha : « une animation spéciale pour ces voitures-là ») =====
    #m2Rev.lg : une japonaise des ligues (voir voitures/classes-atelier.js). --rc y vaut le NÉON de la caisse (halo, liseré, flaque, toile) ;
@@ -586,7 +586,7 @@ html #gBqPan .bqK.m2sec .bqKp.sec{white-space:normal;line-height:1.5;padding-lef
 #m2Rev.bout .m2RvNom{animation:none}
 #m2Rev.fin .m2RvCadre{opacity:0;transform:scale(1.05)!important;transition:opacity .45s var(--ease),transform .5s var(--ease)}
 #m2Rev.fin .m2RvFond{opacity:0;transition:opacity .5s var(--ease) .05s}
-@media (orientation:landscape) and (max-height:540px){.m2RvScene{width:min(46vw,320px)}.m2RvNom{font-size:var(--f6)}.m2RvBloc{gap:5px}.m2RvTx{min-height:2.4em}.m2RvHd{font-size:var(--f0);letter-spacing:4px}}
+@media (orientation:landscape) and (max-height:540px){.m2RvScene{width:min(46vw,320px,calc((100vh - var(--sB,0px) - 205px)*1.636))}.m2RvNom{font-size:var(--f6)}.m2RvBloc{gap:5px}.m2RvTx{min-height:2.4em}.m2RvHd{font-size:var(--f0);letter-spacing:4px}}
 @media (prefers-reduced-motion:reduce){#m2Rev *,#m2Rev *::before,#m2Rev *::after{animation:none!important;transition:none!important}}
 /* (2026-10-20, Léo, la série de sept jours ; 2026-11-03, Sacha : « enlève-la de l'écran missions ») LA CARTE .m2Serie DE L'ANCIEN ÉCRAN MISSIONS N'EST PLUS ÉCRITE NULLE
    PART (voir aujourdhui.js : plus de serieHtml) — la série vit dans #serieW (ci-dessus), à la mort. Les règles .m2Serie/.srL/.srC sont donc parties avec elle. */
