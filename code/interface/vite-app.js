@@ -6,8 +6,9 @@
    · menu : le menu n'attend plus que ce qu'il montre — ni la ville (gameplay/ligne-parfaite.js), ni ce qu'aucune de ses images ne dessine (guichetRecule, rendu/guichet-puce.js) ;
    · halo : le halo de l'image naît avec UN programme au lieu de 9, les rapides prennent le relais au menu (haloUn, rendu/triptyque-bloom.js) ;
    · passe : deux programmes « passe-partout » remplacent les treize variantes de peinture et de petits objets du menu, et leurs semblables en course (rendu/passe-partout.js) ;
-   · lecture : les programmes de l'écran titre partent à la puce dès la première image, pendant que les étapes tournent (moteur/des-la-lecture.js). */
+   · lecture : les programmes de l'écran titre partent à la puce dès la première image, pendant que les étapes tournent (moteur/des-la-lecture.js) ;
+   · ordre : le voile du départ n'attend plus ce qui ne se voit pas, et la puce prépare d'abord ce que la première image de la course montre (moteur/monde-pret.js). */
 const VITE=(function(){const q=location.search,sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(q);},V={on:EN_APP&&!sans('vite')};
-  for(const n of ['film','menu','halo','passe','lecture'])V[n]=V.on&&!sans('vite'+n);
+  for(const n of ['film','menu','halo','passe','lecture','ordre'])V[n]=V.on&&!sans('vite'+n);
   return V;})();
 window.dbgVite=function(){return Object.assign({},VITE);};

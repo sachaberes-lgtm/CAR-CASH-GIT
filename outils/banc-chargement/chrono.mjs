@@ -7,7 +7,7 @@
    tape=1  un joueur pressé : il touche l'écran 1 s après le début du film, puis toutes les 0,5 s jusqu'au menu · tape=0 : il regarde tout le film, puis touche la boule 0,6 s après qu'elle est prête
    menu=N  secondes passées au menu avant JOUER · fin=N secondes sur l'écran de fin avant REJOUER · roule=N secondes de course avant un portail ou un RECOMMENCER
    puce=bloc  la puce de outils/banc-demarrage/puce-iphone.cjs (toute lecture attend la file) au lieu de la simple (qui répond « pas encore »)
-   film=<dossier> pas=250 : des photos de l'écran, voiles compris · sortie=<f.json> · dit=1 : le détail de chaque programme · sources=<f.json> : le texte de tous les programmes · inventaire=<f.json> : les programmes nés au menu et qui s'en sert · carte= meteo= graine= : la 1re map imposée
+   film=<dossier> pas=250 : des photos de l'écran, voiles compris · sortie=<f.json> · dit=1 : le détail de chaque programme · sources=<f.json> : le texte de tous les programmes · inventaire=<f.json> : les programmes nés au menu et qui s'en sert · inventaire2=<f.json> : le même après la suite, en course · carte= meteo= graine= : la 1re map imposée
    "js=<expression>" + un pas « js » dans la suite : une question posée au jeu à cet instant (dbgHaloUn(), dbgMonde()…), sa réponse imprimée et gardée dans la sortie
    profil=<base> : le profil du processeur, de l'ouverture de la page au menu (base-<passe>.cpuprofile)
    modele= le modèle d'iPhone annoncé au jeu (iPhone14,2 = 13 Pro ; l'app l'écrit toute seule) : il choisit le profil d'image, donc le TEXTE des programmes (l'ombre y est deux fois plus courte)
@@ -23,7 +23,7 @@ const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 const PORTE='window.__gameReady=true;';
 /* La porte : les noms du jeu dont la sonde se sert, un par un (lire, écrire). ⚠ Pas de eval() dans la fermeture du jeu : MESURÉ dans le Safari du simulateur, sa seule présence y rend le jeu dix fois
    plus long à lire (toutes les variables doivent rester trouvables par leur nom). */
-const NOMS=(A.noms?A.noms.split(','):[]).concat('CHUTE GAR PVE PORTV PAQ PREB GUI LIER MPR FC renderer scene skyDome engVigScene engVigQuadScene garScene CHAUFFE_R lierAttend mprAttend ecranWipe started gameOver s LVL SF runStats DEPART_ATT DBG_IMMORTEL PVD CHARGEMENT FILM_TR guichetCompte guichetPret rejoueAttend resetGame classiqueJouer explode togglePause MULTI multi vKmh camera composer CARS'.split(' '));
+const NOMS=(A.noms?A.noms.split(','):[]).concat('CHUTE GAR PVE PORTV PAQ PREB GUI LIER MPR FC renderer scene skyDome engVigScene engVigQuadScene garScene CHAUFFE_R lierAttend mprAttend ecranWipe started gameOver s LVL SF runStats DEPART_ATT DBG_IMMORTEL PVD CHARGEMENT FILM_TR guichetCompte guichetPret rejoueAttend resetGame classiqueJouer explode togglePause MULTI multi vKmh camera composer CARS mprListe'.split(' '));
 const EXPORT='window.__X={'+[...new Set(NOMS)].map(n=>`get ${n}(){return ${n};},set ${n}(v){${n}=v;}`).join(',')+'};';
 function page(f){let h=fs.readFileSync(f,'utf8');const n=h.split(PORTE).length-1;if(n<1)throw new Error('porte introuvable');const i=h.lastIndexOf(PORTE);return h.slice(0,i)+EXPORT+h.slice(i);}
 const PAGE=Buffer.from(page(path.join(JEU,'index.html')));
@@ -92,21 +92,30 @@ J.suit=function(t,d){const c=couvert(),p=phase();
   if(p!==J.ph){J.P.push({t:Math.round(t),de:J.ph,a:p,ms:Math.round(t-t9),im:J.im-im,calcul:Math.round(J.busy-bu),puce:window.__PUCE?__PUCE.n:0,vol:GUI.vol.length,file:GUI.file.length});J.ph=p;im=J.im;bu=J.busy;t9=t;if(J.P.length>300)J.P.shift();}
   if(c!==J.cv){J.C.push([Math.round(t),c]);J.cv=c;if(J.C.length>300)J.C.shift();}};
 /* ce que l'œil n'a pas vu parce que la puce n'avait pas rendu le programme : une vraie image, l'écran découvert, en course (puce-lente/crochet.js) */
-J.T=new Map();const la0=lierAttend,rb=renderer.renderBufferDirect;let obj=null;renderer.renderBufferDirect=function(c,sc,g,m,o,gr){obj=o;return rb.call(this,c,sc,g,m,o,gr);};
+J.T=new Map();const la0=lierAttend,rb=renderer.renderBufferDirect;let obj=null;J.V=new Map();renderer.renderBufferDirect=function(c,sc,g,m,o,gr){obj=o;const r=rb.call(this,c,sc,g,m,o,gr);
+  if(J.vue&&!J.cv&&!PVE.ph&&started&&!gameOver&&renderer.getRenderTarget()!==CHAUFFE_R.rt){const p=renderer.properties.get(m).currentProgram;if(p&&!J.V.has(p)&&!p.__ccAtt)J.V.set(p,{t:performance.now(),o:nom(o)+combien(o)});}
+  return r;}; /* J.V : les programmes vraiment dessinés, l'écran découvert, et quand la première fois */
+const combien=function(o){const g=o&&o.geometry;return (g&&g.isInstancedBufferGeometry?' inst '+g.instanceCount:'')+(o&&o.isInstancedMesh?' ×'+o.count:'')+(g&&g.drawRange&&g.drawRange.count!==Infinity?' tirage '+g.drawRange.count:'')+(o&&(o.isPoints||o.isLine)&&g.attributes.position&&g.attributes.position.array[1]<-9e4?' vide':'');}; /* ce qu'un dessin contient : zéro exemplaire = rien à voir */
 const nom=function(o){if(!o)return '?';if(o===skyDome)return 'LE CIEL';const ch=[];let w=o;while(w.parent){w=w.parent;ch.push(w===scene?'SCÈNE':(w.name||w.type));}return (w===scene?'':w===engVigScene?'[vignette moteur] ':w===engVigQuadScene?'[carte moteur] ':'[autre scène] ')+(o.name||o.type)+' '+(o.geometry&&o.geometry.type||'')+(o.material&&o.material.color?' #'+o.material.color.getHexString():'')+' ⟵ '+ch.join(' ⟵ ');};
-lierAttend=function(p){const r=la0(p);if(!r&&started&&!gameOver&&renderer.getRenderTarget()!==CHAUFFE_R.rt&&!J.cv&&!PVE.ph){const n=performance.now();let e=J.T.get(p);if(!e){e={p:p,n:0,t0:n,s0:s,o:new Set()};J.T.set(p,e);}e.n++;e.t1=n;e.s1=s;if(e.o.size<3)e.o.add(nom(obj));}return r;};
+/* ce que le voile attend, à chaque relevé : les programmes (numéro, nom, un objet qui s'en sert) */
+J.A=[];const ml0=mprListe;mprListe=function(){const n=ml0(),U=new Map();scene.traverse(function(o){const L=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of L){const X=renderer.properties.get(m).programs;if(X)X.forEach(function(q){if(!U.has(q))U.set(q,nom(o)+combien(o));});}});
+  const d9=[];U.forEach(function(o,q){if(q.program&&!guichetPret(q.program)&&MPR.P.indexOf(q)<0)d9.push([q.id,(q.name||'').replace('Material',''),o]);}); /* pas prêts, et pas attendus */
+  J.A.push({t:Math.round(performance.now()),l:MPR.P.map(function(q){return [q.id,(q.name||'').replace('Material',''),U.get(q)||''];}),d:d9,r:MPR.R.map(function(m){return (m.o?nom(m.o):m.sub.length+'x '+nom(m.sub[0]))+' : '+(m.att?m.att.map(function(q){return '#'+q.id+(guichetPret(q.program)?'':'-');}).join(' '):'?');})});return n;};
+lierAttend=function(p){const r=la0(p);if(!r&&started&&!gameOver&&renderer.getRenderTarget()!==CHAUFFE_R.rt&&!J.cv&&!PVE.ph){const n=performance.now();let e=J.T.get(p);if(!e){e={p:p,n:0,t0:n,s0:s,o:new Set()};J.T.set(p,e);}e.n++;e.t1=n;e.s1=s;if(e.o.size<3)e.o.add(nom(obj)+combien(obj));}return r;};
 return 1;`;
 const manque=t0=>dedans(`return [...__J.T.values()].filter(e=>e.t1>=${t0}).map(e=>Math.round(e.t1-e.t0)+' ms · '+(e.p.name||'').replace('Material','')+' · '+[...e.o].join(' ; '));`);
 /* un temps : de l'appui à l'écran découvert sur une course qui roule */
-async function chrono(nom,geste,attente){const a=JSON.parse(await dedans(`__J.T.clear();const z9={t0:performance.now(),b:__J.busy,i:__J.im,n:window.__PUCE?__PUCE.n:0};__J.nP=__J.P.length;__J.nC=__J.C.length;${geste};return z9;`));
+async function chrono(nom,geste,attente){const a=JSON.parse(await dedans(`__J.T.clear();const z9={t0:performance.now(),b:__J.busy,i:__J.im,n:window.__PUCE?__PUCE.n:0};__J.nP=__J.P.length;__J.nC=__J.C.length;__J.nA=__J.A.length;__J.V.clear();__J.vue=1;${geste};return z9;`));
   let r=null;for(let k=0;k<2400;k++){await sleep(50);r=JSON.parse(await dedans(`const J=__J;if(!J.dec&&(performance.now()-${a.t0})>250&&(${attente})&&!J.couvert()&&!PVE.ph&&!CHUTE.go&&!GAR.go&&!ecranWipe._on){J.dec=performance.now();}return {dec:J.dec||0,b:J.busy,i:J.im,n:window.__PUCE?__PUCE.n:0};`));if(r.dec)break;}
   if(!r.dec)throw new Error(nom+' : la course ne part pas');
   await sleep(+(A.apres||4)*1000);
-  const d=JSON.parse(await dedans(`const J=__J,L=J.P.slice(J.nP),C=J.C.slice(J.nC);const dec=(C.filter(function(c){return !c[1]&&c[0]>${a.t0}+250;}).pop()||[J.dec])[0];J.dec=0;return {P:L,C:C,dec:dec,monde:dbgMonde().l.slice(-1)[0],map:LVL.cur&&(LVL.cur.carte||LVL.cur.id)+' '+(LVL.cur.meteo||''),pre:dbgPrebati(),rej:dbgRejoue(),dep:DEPART_ATT,att:PREB.tenuMs|0};`));
-  const o={nom,duree:Math.round(d.dec-a.t0),map:d.map,programmes:r.n-a.n,ecran:d.C.map(c=>[Math.round(c[0]-a.t0),c[1]||'DÉCOUVERT']),phases:d.P.filter(p=>p.t-a.t0<d.dec-a.t0+40).map(p=>({phase:p.de,ms:p.ms,images:p.im,calcul:p.calcul,puce:p.puce})),monde:d.monde,pasVu:JSON.parse(await manque(a.t0))};
+  const d=JSON.parse(await dedans(`const J=__J,L=J.P.slice(J.nP),C=J.C.slice(J.nC);const dec=(C.filter(function(c){return !c[1]&&c[0]>${a.t0}+250;}).pop()||[J.dec])[0];J.dec=0;return {P:L,C:C,dec:dec,monde:dbgMonde().l.slice(-1)[0],map:LVL.cur&&(LVL.cur.carte||LVL.cur.id)+' '+(LVL.cur.meteo||''),pre:dbgPrebati(),rej:dbgRejoue(),dep:DEPART_ATT,att:PREB.tenuMs|0,A:J.A.slice(J.nA),V:[...J.V].map(function(e){return [e[0].id,(e[0].name||'').replace('Material',''),Math.round(e[1].t-dec),e[1].o,e[0].cacheKey.length];})};`));
+  const o={nom,duree:Math.round(d.dec-a.t0),map:d.map,programmes:r.n-a.n,ecran:d.C.map(c=>[Math.round(c[0]-a.t0),c[1]||'DÉCOUVERT']),phases:d.P.filter(p=>p.t-a.t0<d.dec-a.t0+40).map(p=>({phase:p.de,ms:p.ms,images:p.im,calcul:p.calcul,puce:p.puce})),monde:d.monde,attendus:d.A.map(x=>({t:Math.round(x.t-a.t0),l:x.l,d:x.d,r:x.r})),vus:d.V,pasVu:JSON.parse(await manque(a.t0))};
   if(o.phases[0])o.phases[0].ms=Math.round(d.P[0].t-a.t0);
   console.log(`\n▶ ${nom} : ${(o.duree/1000).toFixed(1)} s · ${o.map} · ${o.programmes} programmes partis à la puce`);console.log('   écran : '+o.ecran.map(e=>(e[0]/1000).toFixed(1)+' '+e[1]).join(' · '));
   console.log('   travail : '+o.phases.map(p=>`${p.phase} ${(p.ms/1000).toFixed(2)} s (${p.images} im, calcul ${(p.calcul/1000).toFixed(2)})`).join(' · '));
+  if(A.dit)for(const x of o.attendus)console.log('   attendus à '+(x.t/1000).toFixed(1)+' s ('+x.l.length+') : '+x.l.map(q=>'#'+q[0]+' '+q[1]+' '+q[2].slice(0,60)).join(' | ')+(x.d&&x.d.length?'\n      derrière ('+x.d.length+') : '+x.d.map(q=>'#'+q[0]+' '+q[1]+' '+q[2].slice(0,70)).join(' | '):''));
+  if(A.dit)console.log('   dessinés, écran découvert ('+o.vus.length+') : '+o.vus.map(q=>(q[2]/1000).toFixed(1)+' s #'+q[0]+' '+q[1]+' '+q[3].slice(0,90)).join(' | '));
   if(o.monde)console.log('   monde : '+JSON.stringify(o.monde));if(o.pasVu.length)console.log('   PAS VU ('+o.pasVu.length+') : '+o.pasVu.slice(0,6).join(' | '));
   return o;}
 const DEC="started&&!gameOver";
@@ -159,6 +168,7 @@ async function lancement(quoi,lent,q){
     L.temps.push(await GESTES[k](...x));if(k==='jouer'||k==='rejouer'||k==='recommence')await dedans('dbgImmortel(true);dbgAuto(1,0,{nit:0});return 1');}
   if(A.dit)L.programmes=await ev("dbgGuichet('liste')");
   /* inventaire=<f.json> : au menu (avant la suite), chaque programme né : son rang à la puce, ses instants, les objets qui s'en servent, ses réglages (la clé de three) */
+  if(A.inventaire2){fs.mkdirSync(path.dirname(path.resolve(A.inventaire2)),{recursive:true});fs.writeFileSync(A.inventaire2,await dedans(INVENTAIRE));} /* le même, après la suite (en course) */
   if(A.sources){fs.mkdirSync(path.dirname(path.resolve(A.sources)),{recursive:true});fs.writeFileSync(A.sources,await dedans("const gl=renderer.getContext();return (renderer.info.programs||[]).map(function(p){return {n:p.name,id:p.id,cle:p.cacheKey,v:gl.getShaderSource(p.vertexShader),f:gl.getShaderSource(p.fragmentShader)};});"));}
   filme++;S.lancements.push(L);return L;}
 try{

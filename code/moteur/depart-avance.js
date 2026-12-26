@@ -379,7 +379,8 @@ function* pisteRoute(seed,W){ // (LE PRÉ-BÂTI) la route de buildTrack, en tran
       (function(){const m9=ligneMat();if(idA9==='jade'){m9.color.setHex(0xeaf0e8);m9.opacity=LIGNE_OPJ;JADE.ligne=m9;}return m9;})(),{ordre:1,marge:20,loin:0,nom:'piste ligne centrale'}); // (v12) aux PICS DE JADE : une ligne de jade pâle, discrète // au-delà du brouillard : plus de peinture (voir pisteTranches)
   })();
   yield* arPeint(seed,idA9,sEnt); /* (2026-11-13) L'AUTOROUTE VIVANTE (rendu/autoroute.js) : elle remplace la ligne centrale, sauf ?autoroute=0 */
-  if(AR_ON&&AR.vis)for(const m of trackMeshes)if(m.name==='piste ligne centrale')m.material.visible=false;
+  if(AR_ON&&AR.vis){let r9=null;if(VITE.ordre&&PPA.on){r9=new THREE.MeshBasicMaterial();r9.visible=false;} /* (26/12/2026) jamais dessinée : elle n'a pas de programme à elle non plus (la puce en préparait un, et le voile du départ l'attendait) */
+    for(const m of trackMeshes)if(m.name==='piste ligne centrale'){if(r9)m.material=r9;else m.material.visible=false;}}
   yield;
   // pads turbo (les deux faces)
   W.ligneOn=ligneOnPour(); // (LE PRÉ-BÂTI) ligneRaz part à l'installation (pisteInstalle) — LA LIGNE PARFAITE : ses pads et ses fruits se posent EN COURSE (ligneTick)

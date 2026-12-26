@@ -696,7 +696,7 @@ function pveChauffeUn(m){ /* un morceau : la chaîne de ses parents réduite à 
 function pveChauffe(lim){ /* vrai : finie */
   const t0=performance.now(),m0=mprActif(),l0=LIERC.libre;
   try{while(PVE.i<PVE.Q.length){const m=PVE.Q[PVE.i++];const o0=m.ch.length?m.ch[0]:m.o;if(!o0||o0.parent!==scene)continue;CHAUFFE_R.saute=0;
-    const u9=m0&&mprUtile(o0),n9=LIERC.nes+LIERC.sautes;LIERC.libre=u9;pveChauffeUn(m);if(u9&&LIERC.nes+LIERC.sautes!==n9)MPR.R.push(m); /* (25/12/2026, moteur/monde-pret.js) ce que le monde neuf montre naît sans budget ; ce qui n'était pas prêt est redessiné une fois, prêt */
+    const u9=m0&&mprUtile(o0),n9=LIERC.nes+LIERC.sautes;LIERC.libre=u9;pveChauffeUn(m);if(u9&&LIERC.nes+LIERC.sautes!==n9){if(VITE.ordre)m.att=mprManque(m);MPR.R.push(m);} /* (25/12/2026, moteur/monde-pret.js) ce que le monde neuf montre naît sans budget ; ce qui n'était pas prêt est redessiné une fois, prêt */
     PVE.chN++;if(performance.now()>lim)break;}}finally{LIERC.libre=l0;}
   PVE.chMs+=performance.now()-t0;
   return PVE.i>=PVE.Q.length;}
