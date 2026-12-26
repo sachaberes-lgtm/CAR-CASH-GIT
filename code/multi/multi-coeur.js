@@ -430,7 +430,7 @@ MULTI.relireSalle=function(m){
     if(j.bot&&j.classe){ const VA=MULTI._voitAlea||(MULTI._voitAlea={}); if(!(A.alea in VA)&&Object.keys(VA).length>240)MULTI._voitAlea={}; MULTI._voitAlea[A.alea]=A.voiture; } } /* (13/12, DEBUG MULTI 3) la caisse d'un bot par son alea : l'écran de fin la retrouve après arreter() */
 };
 MULTI.recu=function(m){
-  try{ if(m.t==='salle')MULTI.marquerBots(m.joueurs); else if(m.t==='bienvenue'&&m.salle)MULTI.marquerBots(m.salle.joueurs); else if(m.t==='fin')MULTI.marquerBots(m.classement); }catch(e){}
+  try{ if(m.t==='salle')MULTI.marquerBots(m.joueurs); else if(m.t==='bienvenue'&&m.salle){ if(!(m.reprise&&MULTI.moi&&MULTI.moi.code===m.salle.code))for(const k9 in MULTI.autres)MULTI.autres[k9].bot=false; /* (26/12/2026, bugs iOS) une NOUVELLE salle : les ids repartent de j1, le « j5 » robot de la partie d'avant ne dit rien du « j5 » d'ici (un vrai joueur passait pour un robot, avec la voiture d'un autre) */ MULTI.marquerBots(m.salle.joueurs); } else if(m.t==='fin')MULTI.marquerBots(m.classement); }catch(e){}
   switch(m.t){
     case 'pong': { const n=Date.now(),r=n-m.c; if(r>=0&&r<=MULTI.rtt*1.25){ MULTI.decalage=m.s+r/2-n; if(r<MULTI.rtt)MULTI.rtt=r; } return; }
     case 'bienvenue': {
