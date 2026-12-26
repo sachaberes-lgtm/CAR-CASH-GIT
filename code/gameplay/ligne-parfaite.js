@@ -42,10 +42,10 @@ function villeTri(cam){
   VT.fr.setFromProjectionMatrix(VT.pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   const P9=VT.pl,pl=VT.fr.planes;for(let i=0;i<6;i++){const n=pl[i].normal;P9[i*4]=n.x;P9[i*4+1]=n.y;P9[i*4+2]=n.z;P9[i*4+3]=pl[i].constant;} // (mesuré : le test de three appel par appel coûtait le double)
   const f=scene.fog,ff=(f&&f.isFog)?f.far:Infinity,e=cam.matrixWorldInverse.elements;
-  for(let q=0;q<Fs.length;q++){const F=Fs[q],Q=F.Q,E=F.e,Z=F.z,pP=F.pP,pL=F.pL;let uP=0,uL=0;
+  for(let q=0;q<Fs.length;q++){const F=Fs[q],Q=F.Q,E=F.e,Z=F.z,pP=F.pP,pL=F.pL,lo9=villeLoinPret(F);let uP=0,uL=0;
     for(let k=0,j=0;k<E.length;k++,j+=6){const w=E[k],r=Q[j+5],cx=Q[j+2],cy=Q[j+3],cz=Q[j+4],z=-(e[2]*cx+e[6]*cy+e[10]*cz+e[14]),rr=-(r+(w===0?0:VT.M));Z[k]=z;
       let s=1;for(let i=0;i<24;i+=4)if(P9[i]*cx+P9[i+1]*cy+P9[i+2]*cz+P9[i+3]<rr){s=0;break;} // la sphère entièrement hors d'un plan du champ
-      if(s===1&&z-r>ff+(w===2?0:VT.H))s=2;
+      if(s===1&&lo9&&z-r>ff+(w===2?0:VT.H))s=2;
       const sz=Q[j+1]-Q[j];E[k]=s;
       if(F.refait)continue;
       if(s===1){if(pL[k]>=0)villeTue(F,k);if(pP[k]<0){if(F.fP+sz>F.n){F.refait=true;continue;}villeMet(F,k,false);}uP+=sz;}
@@ -54,6 +54,10 @@ function villeTri(cam){
     villePousse(F);}
   VT.ms+=performance.now()-t00;VT.im++; // (banc) le coût processeur du tri, lu par dbgCity
 }
+function villeLoinPret(F){ /* (26/12/2026, « VITE.vue ») la matière nue du lointain n'est qu'une économie : le tampon complet dessine la même image, au point près. Tant que la puce ne l'a pas rendue, tout reste PRÈS, et le voile du départ ne l'attend pas (15 s au plus) */
+  if(!VITE.vue||F.lp)return true;const X=renderer.properties.get(F.imL.material).programs;let ok=!!X&&X.size>0;
+  if(ok)X.forEach(function(p){if(p&&p.program&&!guichetPret(p.program))ok=false;});if(!F.t0)F.t0=performance.now();
+  if(ok||performance.now()-F.t0>15000){F.lp=true;F.imL.visible=true;return true;}F.imL.visible=false;return false;}
 function villeMet(F,k,loin){ // AJOUTE le quartier k au bout d'un tampon (copie du tableau maître)
   const j=k*6,d=F.Q[j],g=F.Q[j+1],sz=g-d;
   if(loin){F.imL.instanceMatrix.array.set(F.M.subarray(d*16,g*16),F.fL*16);if(F.imL.instanceColor)F.imL.instanceColor.array.set(F.C.subarray(d*3,g*3),F.fL*3);F.pL[k]=F.fL;villeSale(F,1,F.fL,F.fL+sz);F.fL+=sz;}

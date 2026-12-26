@@ -15357,9 +15357,13 @@ if(typeof THREE==='undefined'){ // CDN indisponible : un message clair plutôt q
    · lecture : les programmes de l'écran titre partent à la puce dès la première image, pendant que les étapes tournent (moteur/des-la-lecture.js) ;
    · ordre : le voile du départ n'attend plus ce qui ne se voit pas, et la puce prépare d'abord ce que la première image de la course montre (moteur/monde-pret.js) ;
    · suite : la puce ne se repose plus entre le film et la première course, et la map du prochain départ naît d'avance (moteur/suite-puce.js) ;
-   · oeil : l'écran titre n'attend plus les programmes d'objets qu'il ne montre pas (moteur/oeil-menu.js). */
+   · oeil : l'écran titre n'attend plus les programmes d'objets qu'il ne montre pas (moteur/oeil-menu.js) ;
+   · vue : le voile du départ n'attend plus ce qui est derrière l'horizon — tunnels du canyon, tours et réclames au loin, portail du bout, auras lointaines (mprTard, moteur/monde-pret.js) ;
+   · file : dès que JOUER est tapé, la pluie de cœurs et de billets de l'écran titre ne passe plus avant la route (mprMenu, moteur/monde-pret.js) ;
+   · loupe : la loupe s'allume quand la puce l'a rendue, sans figer la première image de la course (rendu/loupe-caisse.js) ;
+   · trait : rails, lueur et traits de la route en un seul programme, l'ombre de contact dans un programme du menu (rendu/passe-partout.js). */
 const VITE=(function(){const q=location.search,sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(q);},V={on:EN_APP&&!sans('vite')};
-  for(const n of ['film','menu','halo','passe','lecture','ordre','suite','oeil'])V[n]=V.on&&!sans('vite'+n);
+  for(const n of ['film','menu','halo','passe','lecture','ordre','suite','oeil','vue','file','loupe','trait'])V[n]=V.on&&!sans('vite'+n);
   return V;})();
 window.dbgVite=function(){return Object.assign({},VITE);};
 /* ===== LE TÉMOIN DES GELS (2026-12-13, optimisation ultime, tâche 6 — la boîte noire de l'iPhone de Sacha en Survivant : « 155 s de gels », des trous hors boucle jusqu'à 197 ms
@@ -18002,7 +18006,7 @@ const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]li
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
 function guichetReste(){return (GUI.file.length+GUI.vol.length)*GUI.ms+GUI.lire.length*20;} /* les ms que la puce mettra encore, à peu près */
-function guichetDevant(p,vrai){const r=GUI.E.get(p);if(!r)return;r.img=GUI.img;if(r.e!==0||(!vrai&&r.r0>0&&suiteTri()))return;r.rang=0;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* (et il passe au rang 0 : voir LES RANGS) */
+function guichetDevant(p,vrai){const r=GUI.E.get(p);if(!r)return;r.img=GUI.img;if(r.e!==0||(!vrai&&(r.dec||r.r0>0&&suiteTri())))return;r.rang=0;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* (et il passe au rang 0 : voir LES RANGS) */
 /* (26/12/2026, « VITE.menu ») CE QU'AUCUNE IMAGE N'ATTEND PLUS. Une réserve est visible à la toute première image du menu, puis la boucle la cache (les étoiles des pièces, 107 lueurs, les étincelles) : ses programmes
    étaient passés au rang 0 et le menu les attendait, pour rien à l'écran. Un programme né pour la course, qui n'a plus retenu aucun objet dans les deux dernières vraies images, y retourne. (paqMenuVu, interface/vignette-moteur.js) */
 function guichetRecule(){if(!VITE.menu||GUI.ouvert)return;for(const L of [GUI.file,GUI.vol])for(const x of L)if(x.rang===0&&x.r0>0&&x.img!==undefined&&x.img<GUI.img-2){x.rang=x.r0;GUI.nRecul++;}}
@@ -18069,10 +18073,11 @@ function guichetK(){return GUI_KFIXE||!GUI.appris&&GUI.ms>=80?GUI.K:GUI.ms<50?Ma
 function guichetPause(ms){GUI.pause=Math.max(GUI.pause,performance.now()+ms);guichetVeille();return !GUI.vol.length;} /* le guichet n'envoie plus rien pendant `ms` : ce qui est en vol finit, puis la puce est au repos — pour une LECTURE DE PIXELS (une photo : readPixels attend elle aussi la file de la puce ; MESURÉ au banc : 564 ms dans readRenderTargetPixels avec 2 programmes en vol). Rend vrai si plus rien n'est en vol */
 function guichetPompe(now){ /* envoyer ce qui attend, GUI.K en vol au plus — jamais tant qu'il reste une première lecture à faire (elle se fait la puce au repos) */
   if(GUI.lire.length||now<GUI.pause||GUI.tient)return; /* GUI.tient (26/12/2026, mprMenu) : on fait naître et on range, l'envoi vient juste après */
-  let C=null;const rm=guichetRangMax(now),K=guichetK();
+  let C=null;const rm=guichetRangMax(now),K=guichetK(),P9=VITE.file&&MPR.dep&&MPR.vu&&MPR.P.length?new Set(MPR.P.map(function(p){return p.program;})):null;
   while(GUI.vol.length<K&&GUI.file.length){let i=0,e9=-1;
     if(GUI.essD&&!GUI.ouvert)for(let k=0;k<GUI.file.length;k++){const x9=GUI.file[k],q9=x9.q;if((q9==='passes'||q9==='menu')&&!(VITE.suite&&x9.rang>rm)){e9=k;break;}} /* (26/12/2026) sauf ce que le menu ne montre plus (guichetRecule) : deux programmes de fruits partaient encore avant la route */ /* (2026-12-16, lot H) avant le menu, l'INDISPENSABLE d'abord (guichetEssentiel) : sans cela, ce qu'une vraie image fait passer devant (guichetDevant : les nuages, les fruits) partait avant les passes et la caisse — MESURÉ au banc à 1 s par programme : le dernier indispensable était lié le dernier */
-    if(e9>=0)i=e9;else if(rm<2){while(i<GUI.file.length&&GUI.file[i].rang>rm)i++;if(i>=GUI.file.length)break;} /* les rangs retenus attendent : on prend le premier programme permis */
+    if(P9){while(i<GUI.file.length&&!P9.has(GUI.file[i].p))i++;if(i>=GUI.file.length)break;} /* (26/12/2026, « VITE.file ») sous le voile du départ, la puce ne prend QUE ce que l'image attend : le dernier part seul — mis par deux avec un programme de la suite, il revenait deux fois plus tard */
+    else if(e9>=0)i=e9;else if(rm<2){while(i<GUI.file.length&&GUI.file[i].rang>rm)i++;if(i>=GUI.file.length)break;} /* les rangs retenus attendent : on prend le premier programme permis */
     const x=GUI.file.splice(i,1)[0];guichetEnvoie(x,now);C=x.C;}
   if(C)try{C.gl.flush();}catch(e){}} /* l'envoi part tout de suite : sans cela la commande attend dans le tampon du navigateur la prochaine image dessinée (MESURÉ au banc, Chrome : sous le serpent et pendant le film, où le jeu ne dessine presque rien, 11 programmes liés en 55 s) */
 function guichetTrois(x){ /* l'objet programme de three.js qui porte ce programme WebGL (renderer.info.programs) */
@@ -19260,7 +19265,13 @@ function loupeChaud(){try{if(pilOn())return PILO.lpOff;}catch(e){} /* (2026-11-1
 function loupeDpr(rd,rb){if(!LOUPE.dprOn){LOUPE.horsDpr=false;return true;} /* (2026-11-14, intégration) sous profil seulement (PRF.on) ; `?sans=loupedpr` = la loupe d'avant */if(!rb||!(rb.width>0))return true;rd.getSize(LOUPE.sz);LOUPE.kq=LOUPE.sz.x*LOUPE.k/rb.width;
   if(LOUPE.horsDpr){if(LOUPE.kq>1.2)LOUPE.horsDpr=false;}else if(LOUPE.kq<1.12)LOUPE.horsDpr=true;return !LOUPE.horsDpr;}
 function loupeArete(){if(LOUPE.arF!=null)return !!LOUPE.arF;try{if(GP_ARETES&&gpN1()&&QL.k<=1)return true; /* (2026-12-14, GRAPHPLUS vague 5) le N1 de la classe 1, échelle à son départ */return PRF.q==='haute'&&PRF.n>=2&&!!PRF.T.n[PRF.n].loupeArete;}catch(e){return false;}} /* (2026-11-15) les arêtes hors du disque : réglage HAUTE et clé du NIVEAU courant (N2-N4), relus à chaque image (suivi à chaud) ; ou le forçage. (arbitrage du pilote, 2026-11-15) BASSE = la fluidité d'abord : éteintes, coût non mesuré */
-function loupeVeut(){if(!LOUPE.ok||!LOUPE.quad)return false;if(LOUPE.force!=null)return !!LOUPE.force;if(LOUPE.horsDpr)return false;
+/* (26/12/2026, Sacha : « quand on lance une partie en mode solo, c'était trop lent ») LA LOUPE QUAND LA PUCE L'A RENDUE. JOUER tapé avant que la chauffe du menu ne l'ait lancée, ses deux programmes naissaient à la
+   première image de la course : l'image restait figée jusqu'à 1,5 s, puis une lecture forcée bloquait le jeu (MESURÉ : 1 image tenue et 2 lectures forcées à chaque départ à froid). Dans l'app, la course part
+   sans elle, comme au menu, et elle s'allume dès que ses programmes sont prêts : l'image gagne en netteté dans la seconde ou deux. À chaud, le voile l'attend (30 ms). `?sans=viteloupe` : comme avant. */
+function loupePrete(){if(!VITE.loupe||LOUPE.prete||!GUI.on)return true;if(!LOUPE.ok||!LOUPE.quad)return true;if(!LOUPE.nee)return false;
+  const ok=function(m){const X=renderer.properties.get(m).programs;let r=!!X&&X.size>0;if(r)X.forEach(function(p){if(p&&p.program&&!guichetPret(p.program))r=false;});return r;};
+  return LOUPE.prete=ok(LOUPE.quad.material)&&ok(acesPass.material);}
+function loupeVeut(){if(!LOUPE.ok||!LOUPE.quad)return false;if(LOUPE.force!=null)return !!LOUPE.force;if(LOUPE.horsDpr||!loupePrete())return false;
   let hd=false;try{hd=VHD.on;}catch(e){}
   return started&&!gameOver&&!garageOn&&!hd&&!(typeof stallOn!=='undefined'&&stallOn)&&!loupeChaud();}
 /* la vraie taille de la toile (accesseurs natifs) — appelée juste avant de dessiner : la toile vidée par un changement de taille est repeinte dans la même image */
@@ -19372,7 +19383,8 @@ if(LOUPE.ok&&POST_ON&&acesPass){ try{
 function loupeChauffe(){try{if(!LOUPE.ok||!LOUPE.quad||!LOUPE.rt||!acesPass||!acesPass.material)return;
   const geo=new THREE.PlaneGeometry(2,2),c9=renderer.getRenderTarget();
   try{const s1=new THREE.Scene();s1.add(new THREE.Mesh(geo,acesPass.material));renderer.setRenderTarget(LOUPE.rt);renderer.compile(s1,camera); /* l'ACES qui écrit dans la cible de la loupe */
-    const s2=new THREE.Scene();s2.add(new THREE.Mesh(geo,LOUPE.quad.material));renderer.setRenderTarget(null);renderer.compile(s2,camera);} /* la loupe, à l'écran */
+    const s2=new THREE.Scene();s2.add(new THREE.Mesh(geo,LOUPE.quad.material));renderer.setRenderTarget(null);renderer.compile(s2,camera); /* la loupe, à l'écran */
+    if(VITE.loupe){renderer.compile(s1,camera);LOUPE.nee=true;}} /* (26/12/2026) et l'ACES reprend le programme qui écrit à l'écran : c'est lui que l'image attend (lierPassesPretes, lierPassesCourse) */
   finally{renderer.setRenderTarget(c9);geo.dispose();}}catch(e){}}
 window.dbgLoupe=function(o){if(o){if('on' in o)LOUPE.force=o.on==null?null:(o.on?1:0);if('voir' in o&&LOUPE.U)LOUPE.U.uVoir.value=o.voir?1:0;if(o.k)LOUPE.k=Math.min(3,Math.max(1,+o.k));if(o.r)LOUPE.r=+o.r;if(o.pique!=null&&LOUPE.U)LOUPE.U.uPq.value=+o.pique;
     if(o.caisse!=null){try{level=o.caisse|0;buildCar(CARS[level]);}catch(e){}} /* (banc) une autre caisse sur la même route */
@@ -25879,6 +25891,7 @@ function traitMat(m,minPx,pal){
         'c9*=.92+.16*fract(n9*91.7);}'+ // et son éclat (± 8 %), comme chaque cube du feu
         'gl_FragColor.rgb=mix(gl_FragColor.rgb,c9*I9,uRgb9);}':'')+'\n#include <fog_fragment>');
   };
+  if(!rgb9)m.onBeforeCompile.tr9={min:minPx,pal:pal,pays:0}; /* (26/12/2026) ce que ce trait dit au programme unique des traits (rendu/passe-partout.js) */
   if(!renderer.capabilities.isWebGL2)m.extensions={derivatives:true}; /* (2026-12-25, navigateurs) sans WebGL2, dFdx/dFdy se demandent : les bords de la route ne compilaient pas, donc absents. Avec WebGL2 : rien ne change */
   m.customProgramCacheKey=function(){return 'trait'+pal+'_'+minPx+'aa';};
   if(pal===0){m.blending=THREE.CustomBlending;m.blendSrc=THREE.SrcAlphaFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneFactor;} // (SANS ESCALIER) le rail reste dans la passe OPAQUE (pas de tri avec la fumée) mais mélange sa frange : renderOrder 30 (depart-avance), après le bitume et le ciel
@@ -26376,6 +26389,7 @@ function arpLignesMat(){ /* tous les rubans (fonds, traits, plots) : couleur, pa
       'if(vArX.a>.5){float sv9=dFdy(vArV);pc=mix(vArC.rgb,vArX.rgb,step(sv9,-.5*fwidth(vArV)))*(1.+.7*uArNuit);ag=1.;}'+ /* un plot : plus vif la nuit, d'une autre couleur à contresens */
       'float a=cw*vArC.a*ag,ab=cb*.8*(1.-a);vec3 c=pc*a+uArNoir*ab;float A=a+ab;'+
       'diffuseColor.rgb=A>1e-4?c/A:pc;diffuseColor.a*=A;}');};
+  m.onBeforeCompile.tr9={min:1.15,pal:2,pays:1,noir:noir}; /* (26/12/2026) le programme unique des traits (rendu/passe-partout.js) part de CE texte */
   m.customProgramCacheKey=function(){return 'arpLignes';};return m;}
 function arpMotifMat(){ /* chevrons et hachures : aI = (travers ±1, demi-largeur, s, force), aC = couleur, aZ = (type, pas, épaisseur, pente) */
   const m=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
@@ -28125,6 +28139,27 @@ function mprLoin(o){ /* vrai : à plus de 3 km de la caisse (le portail du bout 
   else{if(Math.abs(e[12])+Math.abs(e[13])+Math.abs(e[14])<1)return false; /* posé à l'origine, ses pièces sont ailleurs (les pièces d'or, les réserves) : on ne sait pas */MPR_V.set(e[12],e[13],e[14]);r=200;}
   const d=MPR_V.distanceTo(carGroup.position);if(!VITE.ordre)return d-r>MPR_LOIN;
   return d-r>MPR_LOIN||(o===PCUBE.mem&&d>1000)||(o.frustumCulled&&!o.isInstancedMesh&&d>200&&r/d<.005);} /* (26/12/2026) la fenêtre du portail du bout dès 1 km (plus de dix secondes de route) ; et ce qui est trop petit pour être vu, moins de 3 points d'écran à cette distance (l'étiquette d'un pouvoir). Ils passent juste derrière */
+/* ===== AU DÉPART, N'ATTENDRE QUE CE QUI SE VOIT (26/12/2026, Sacha : « quand on lance une partie en mode solo, c'était trop lent ») =====
+   MESURÉ programme par programme, au point près : la même image de course dessinée avec, puis sans chaque programme, sur 17 maps et météos, à 200, 330 et 500 m du départ. Ne changent PAS UN POINT :
+   les tunnels, le tube et le bouchon du canyon (à plus de 7 km), les cubes, la fenêtre et le halo du portail du bout, l'aura d'un fruit à plus de 600 m, les tours « au loin » et les réclames de la ville.
+   Ils se préparent juste derrière, pendant les premières secondes de course : prêts bien avant d'être vus. Une liste écrite et prouvée, pas une règle « hors du champ » : la caméra de course ouvre de 74° à 135°.
+   Les lumières et les oiseaux des nuages (moins de 500 points sur 3 millions) suivent aussi, les premiers. `?sans=vitevue` : comme avant. */
+function mprTard(o){ /* vrai : dans le monde, mais pas dans l'image avant plusieurs secondes */
+  if(!VITE.vue)return false;const n=o.name;let D=0;
+  if(o===PCUBE.cub||o===PCUBE.halo)D=1000;else if(n==='aura fruit')D=600;else if(n==='nuEmbLumiere'||n==='nuEmbOiseaux')return true;
+  else if(n==='ville réclames'){const a=o.instanceMatrix.array;let d=1e9;for(let i=0;i<o.count;i++){MPR_V.set(a[i*16+12],a[i*16+13],a[i*16+14]);d=Math.min(d,MPR_V.distanceTo(carGroup.position));}return d>700;} /* la plus proche */
+  else if(n!=='tunnel'&&n!=='tunnelRoche'&&n!=='tunnelFacade'&&n!=='tube'&&n.slice(0,8)!=='ouvrage ')return false;
+  o.updateWorldMatrix(true,false);let r=0;
+  if(D){const e=o.matrixWorld.elements;if(Math.abs(e[12])+Math.abs(e[13])+Math.abs(e[14])<1)return false;MPR_V.set(e[12],e[13],e[14]);}
+  else{D=6000;const g=o.geometry;if(!g)return false;if(!g.boundingSphere)try{g.computeBoundingSphere();}catch(x){return false;}const b=g.boundingSphere;if(!b||!(b.radius>=0))return false;MPR_V.copy(b.center).applyMatrix4(o.matrixWorld);r=b.radius*o.matrixWorld.getMaxScaleOnAxis();}
+  return MPR_V.distanceTo(carGroup.position)-r>D;}
+function mprTardes(t){ /* les matières de cette map qu'on ne voit pas du départ : au menu, elles passent derrière le reste (mprRange) */
+  const L=[];if(VITE.vue&&t)try{
+    if(t.carte==='ville'){L.push(villeMatToursLoin(),villeMatNeonLoin(),villeMatPub());if(VILLE_VERRE_V)L.push(vitreMatToursNeonLoin());}
+    else if(prebPisteDe(t)==='canyon'&&CANYON_OK){const M9=cyMonuMats();L.push(M9.r,M9.l,M9.b,M9.g);if(TUN2_ON)L.push(cyT2Mats().o);}
+    else if(t.carte==='nuages'){if(NUEMB.A)L.push(NUEMB.A.material);if(NUEMB.B)L.push(NUEMB.B.material);}
+    if(PCUBE.cub)L.push(PCUBE.cub.material,PCUBE.mem.material,PCUBE.halo.material);}catch(e){console.warn('monde : tard',e);}
+  return L;}
 function mprVide(o){ /* vrai : une réserve encore vide (particules, panneaux, rangées). Elle se dit visible jusqu'à son premier dessin (tirelire-reserves.js), mais ne montre rien : le voile ne l'attend pas */
   const g=o.geometry;if(!g)return false;if(VITE.oeil&&oeilNul(o))return true; /* (26/12/2026) les halos des feux, à la taille zéro depuis les feux LED */if(VITE.ordre&&o===TRACE.mesh)return true; /* (26/12/2026) la trace de gomme : effacée à chaque départ. MESURÉ : née pendant l'attente, elle la rallongeait de 1,2 s (300 ms par programme) à 2,5 s, sur toutes les maps */
   if(o.isInstancedMesh)return !o.count;if(g.isInstancedBufferGeometry)return g.instanceCount===0;
@@ -28134,16 +28169,21 @@ function mprOmbre(){ /* le programme de la passe d'ombre appartient à three et 
   const k9=scene.children,a9=sm.autoUpdate,n9=sm.needsUpdate,c9=renderer.getRenderTarget(),l9=LIERC.libre;scene.children=k9.filter(function(o){return o.isLight||o===carGroup;});LIERC.libre=true;sm.autoUpdate=true;sm.needsUpdate=true;
   try{guichetPour('monde',function(){renderer.setRenderTarget(CHAUFFE_R.rt);renderer.render(scene,camera);});}catch(e){console.warn('monde : ombre',e);}
   finally{scene.children=k9;sm.autoUpdate=a9;sm.needsUpdate=n9;LIERC.libre=l9;renderer.setRenderTarget(c9);}}
+const MPR_QUI=/[?&]mondequi=1\b/.test(location.search)?[]:null; /* (banc) `?mondequi=1` : les objets que le voile attend, avec leur distance (dbgMonde().qui) */
+function mprQui(o){const P=[];for(const m of [].concat(o.material))if(m)mprMat(m,P);if(!P.length)return;const c=[];for(let q=o;q&&c.length<5;q=q.parent)c.push(q.name||q.type);o.updateWorldMatrix(true,false);
+  MPR_QUI.push(P.map(function(p){return '#'+p.id;}).join('+')+' '+c.join('<')+(o.isInstancedMesh?' x'+o.count:'')+' à '+Math.round(MPR_V.setFromMatrixPosition(o.matrixWorld).distanceTo(carGroup.position))+' m, posé en '+MPR_V.toArray().map(Math.round).join(','));}
 function mprListe(){ /* ce qui manque encore à la puce pour montrer ce monde : A, ce que la première image montre (le voile l'attend : rend combien) ; B, ce qui est caché pour l'instant, juste derrière */
   const A=[],B=[],V=new Map();MPR.pi=new Set(trackMeshes);
   const prend=function(m,L,f){if(!m||(VITE.ordre&&!f&&m.visible===false))return;if(Array.isArray(m)){for(const x of m)prend(x,L,f);return;}const v=V.get(m);if(v===A||v===L)return;V.set(m,L);mprMat(m,L);};
-  const va=function(o,L,tout,map){if(!o.visible&&!tout)L=B;if(o.material){const l=L===A&&!tout&&(!map&&mprVide(o)||mprLoin(o))?B:L;if(VITE.ordre&&l===A&&!Array.isArray(o.material)&&!renderer.properties.get(o.material).programs)mprNait([o]); /* (26/12/2026) montré, et pas encore né (la poussière de la grotte) : il naît ici, sinon il coûtait un tour de plus */prend(o.material,l);prend(o.customDepthMaterial,l);}for(const c of o.children)va(c,L,tout,map);}; /* `map` : un objet de la piste, même encore vide (ses rangées se remplissent à la première image) */
+  const va=function(o,L,tout,map){if(!o.visible&&!tout||L===A&&mprTard(o))L=B;if(o.material){const l=L===A&&!tout&&(!map&&mprVide(o)||mprLoin(o))?B:L;if(VITE.ordre&&l===A&&!Array.isArray(o.material)&&!renderer.properties.get(o.material).programs)mprNait([o]); /* (26/12/2026) montré, et pas encore né (la poussière de la grotte) : il naît ici, sinon il coûtait un tour de plus */if(MPR_QUI&&l===A)mprQui(o);prend(o.material,l);prend(o.customDepthMaterial,l);}for(const c of o.children)va(c,L,tout,map);}; /* `map` : un objet de la piste, même encore vide (ses rangées se remplissent à la première image) */
   /* du plus grand au plus petit : si le plafond tombe, c'est le détail qui manque, pas la montagne */
   for(const c of mprCiels()){if(!c[0])continue;const q=new THREE.Mesh(skyDome.geometry,c[0]);q.frustumCulled=false;mprNait([q],c[1]?CIEL2.sc:null);prend(c[0],A);}
   const cy=mprCanyon()?[CY.mesh,CY.grp]:[];for(const o of cy)if(o&&o.parent===scene)va(o,A,true);
   for(const o of trackMeshes)if(o&&o.parent===scene)va(o,A,false,true);
   for(const o of scene.children)if(!MPR.pi.has(o)&&cy.indexOf(o)<0&&mprUtile(o))va(o,A,false,!!(MPR.av&&!MPR.av.has(o))||(VITE.ordre&&o===COTON.root)); /* (26/12/2026) les nuages de coton : leurs rangées se remplissent à la première image */
   mprOmbre();for(const p of renderer.info.programs||[])if(p.name==='MeshDepthMaterial'&&p.program&&!guichetPret(p.program))A.push(p); /* les ombres : la matière de profondeur appartient à three, aucun objet ne la porte */
+  if(VITE.loupe&&MPR.dep&&!loupePrete()){if(!LOUPE.nee)guichetPour('monde',function(){const l9=LIERC.libre;LIERC.libre=true;try{loupeChauffe();}finally{LIERC.libre=l9;}}); /* (26/12/2026) la loupe : attendue si la puce est rapide (à chaud), la première juste derrière sinon — le jeu se dessine sans elle en attendant */
+    const Z=[];mprMat(LOUPE.quad.material,Z);mprMat(acesPass.material,Z);if(GUI.ms<50)A.push(...Z);else B.unshift(...Z);}
   for(const e of [[A,true],[B,false]])for(const o of mprReserves(e[1])){if(!renderer.properties.get(o.material).programs)mprNait([o]);prend(o.material,e[0],true);}
   const P=A.filter(function(p,i){return A.indexOf(p)===i;}),S=B.filter(function(p,i){return B.indexOf(p)===i&&P.indexOf(p)<0;});
   for(const L of [S,P])for(let i=L.length-1;i>=0;i--)guichetDevant(L[i].program,true); /* le dernier passé est le premier servi */
@@ -28159,10 +28199,16 @@ function mprRange(F){
   const W=PREB.W&&PREB.dep?(PREB.W.scn||[]).concat(PREB.W.decorTM||[]):[];
   const U1=de(trackMeshes.concat([CONTACT.m,contactShadow],VITE.suite?[NFEU.m,NFEU.h]:[]));if(VITE.oeil)for(const p of renderer.info.programs||[])if(p.name==='MeshDepthMaterial')U1.add(p.program); /* l'ombre du soleil : toute course la montre */
   const U2=de(W.concat(VITE.suite&&SUITE.t?suiteScene(SUITE.t):[])),UC=new Set(CY_PRG.P||[]),U3=de(scene.children.filter(function(o){return !o.isLight&&o.visible&&!mprVide(o);}));
-  const k=function(x){return x.rang===0?0:x.rang>1?5:U1.has(x.p)?1:U2.has(x.p)||UC.has(x.p)||SUITE.P.has(x.p)?2:U3.has(x.p)?3:4;},L=[[],[],[],[],[],[]];
+  const UT=new Set();for(const m of mprTardes(SUITE.t)){const X=renderer.properties.get(m).programs;if(X)X.forEach(function(p){UT.add(p.program);});}
+  /* (26/12/2026, « VITE.file ») la pluie de l'écran titre (cœurs, billets, pièces, éclats) : dessinée dès l'ouverture, elle passait devant la route. Un décor qui tombe : juste après la route, quelques secondes plus tard au tout premier lancement */
+  if(VITE.file&&RICH.pret){const M=[];for(const q in RICH.M)M.push(...[].concat(RICH.M[q]));if(RICH.gl[0])M.push(RICH.gl[0].s.material);const UD=new Set();for(const m of M){const X=m&&m.isMaterial&&renderer.properties.get(m).programs;if(X)X.forEach(function(p){UD.add(p.program);});}
+    for(const x of F)if(!x.dec&&UD.has(x.p)&&!U1.has(x.p)){x.dec=1;if(x.rang===0&&x.r0>0)x.rang=x.r0;}}
+  const k=function(x){return x.rang===0?0:x.rang>1?7:U1.has(x.p)?1:x.dec?suiteTri()?6:2:UT.has(x.p)?5:U2.has(x.p)||UC.has(x.p)||SUITE.P.has(x.p)?3:U3.has(x.p)?4:6;},L=[[],[],[],[],[],[],[],[]];
   for(const x of F)L[k(x)].push(x);F.length=0;for(const l of L)for(const x of l)F.push(x);}
 function mprMenu(){
-  if(!mprActif()||!(GUI.ouvert||GUI.suite)||PAQ.course||(started&&!gameOver))return;const t=performance.now();if(t-MPR.tM<(VITE.suite?60:200))return;MPR.tM=t;
+  if(!mprActif()||!(GUI.ouvert||GUI.suite)||PAQ.course||(started&&!gameOver))return;
+  if(VITE.file){const j9=suiteTri();if(j9&&!SUITE.tri){for(const x of GUI.file)if(x.rang===0&&x.r0>0)x.rang=x.r0;MPR.nM=-1;MPR.tM=0;}SUITE.tri=j9;} /* (26/12/2026) JOUER vient d'être tapé : ce que l'écran titre réclamait encore retourne à sa place, derrière la route */
+  const t=performance.now();if(t-MPR.tM<(VITE.suite?60:200))return;MPR.tM=t;
   if(!VITE.suite){mprMenu0(t);return;}
   GUI.tient=true;try{mprMenu0(t);}finally{GUI.tient=false;}guichetPompe(performance.now());} /* (26/12/2026) chaque naissance envoyait aussitôt la tête de la file, pas encore rangée */
 function mprMenu0(t){
@@ -28226,7 +28272,7 @@ function mprCielPlein(C){ /* vrai : le ciel complet peut servir */
   const X=renderer.properties.get(C.plein),p=X.currentProgram;if(p&&p.program&&guichetPret(p.program))return true;
   if(!MPR.cielD){MPR.cielD=true;const q=new THREE.Mesh(skyDome.geometry,C.plein);mprNait([q]);const p9=renderer.properties.get(C.plein).currentProgram,r9=p9&&p9.program&&GUI.E.get(p9.program);if(r9&&r9.e===0)r9.rang=0;}
   return false;}
-window.dbgMonde=function(){return {on:mprActif(),dep:MPR.dep,voile:MPR.voile,ph:PVE.ph,attendus:MPR.P.map(function(p){return p.name;}),n:MPR.n,plafonds:MPR.plaf,l:MPR.l.slice()};};
+window.dbgMonde=function(){return {on:mprActif(),dep:MPR.dep,voile:MPR.voile,ph:PVE.ph,attendus:MPR.P.map(function(p){return p.name;}),n:MPR.n,plafonds:MPR.plaf,qui:MPR_QUI||undefined,l:MPR.l.slice()};};
 /* ===== LA PUCE NE S'ARRÊTE PLUS ENTRE LE FILM ET LA PREMIÈRE COURSE (26/12/2026, Sacha : « le lancement du jeu, l'écran de démarrage, et quand on lance une partie en mode solo, c'était trop lent ») =====
    MESURÉ (banc « chrono », iPhone juste après une installation, 781 ms par programme, JOUER 1 s après le menu) : les douze programmes du menu prêts, la puce se reposait jusqu'à la fin du film ; puis elle
    préparait les pièces, les fruits et les cristaux — une image cachée sous le film les avait réclamés — AVANT la route ; et les tours, les falaises et les ciels de la map tirée ne naissaient qu'au JOUER.
@@ -43755,6 +43801,7 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
     for(const a of [F.im.instanceMatrix,F.im.instanceColor,F.imL.instanceMatrix,F.imL.instanceColor])if(a)a.setUsage(THREE.DynamicDrawUsage);
     for(const x of [F.im,F.imL]){x.frustumCulled=false;root.add(x);trackMeshes.push(x);} // (le tri, c'est villeTri) — ⚠ la GÉOMÉTRIE part au rebuild (trackMeshes), les MATÉRIAUX sont partagés et gardés
     F.e.fill(1);villeRefait(F);villePousse(F); // tout PRÈS tant qu'aucun rendu n'a trié (= la ville d'avant)
+    villeLoinPret(F); /* (26/12/2026, « VITE.vue ») */
     return F;};
   CITY.fam=[];if(ech9())yield;
   if(VI){const A={a:[],k:[],c:[],f:[]},B={a:[],k:[],c:[],f:[]}; // (VILLE VITRÉE) deux familles : les tours à étages (VRILLÉE, FUSEAU) et toutes les autres
@@ -43771,7 +43818,7 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
   if(pubs.length){if(!CR)villePubAtlas(); /* (2026-10-16) repeint si la teinte de la ville a changé */ const Qp=new THREE.Quaternion(),Pp=new THREE.Vector3(),Sp=new THREE.Vector3(),Ay=new THREE.Vector3(0,1,0),PL=new THREE.PlaneGeometry(1,1),n9=pubs.length/6;
     const imP=new THREE.InstancedMesh(PL,CR?cryptoMatPub():villeMatPub(),n9);
     for(let i=0;i<n9;i++){const o=i*6;Qp.setFromAxisAngle(Ay,pubs[o+3]);Pp.set(pubs[o],pubs[o+1],pubs[o+2]);Sp.set(pubs[o+4],pubs[o+5],1);M.compose(Pp,Qp,Sp);imP.setMatrixAt(i,M);}
-    imP.instanceMatrix.needsUpdate=true;imP.frustumCulled=false;imP.renderOrder=3;root.add(imP);trackMeshes.push(imP);}
+    imP.instanceMatrix.needsUpdate=true;imP.name='ville réclames';imP.frustumCulled=false;imP.renderOrder=3;root.add(imP);trackMeshes.push(imP);}
   if(ech9())yield;
   if(CR)cryptoBatit(root); // (CRYPTOCITY) les pièces, les diamants, les dirigeables
   if(!VI&&!CR)try{villeRais(root,seed,corps,genre,NEON);}catch(e9){console.warn('rais',e9);} /* (2026-10-20, VILLE EMBELLIE) les rais de projecteur — hasard LOCAL (voir ville-embellie.js), aucun tirage `vr` ni `rnd` */
@@ -43823,10 +43870,10 @@ function villeTri(cam){
   VT.fr.setFromProjectionMatrix(VT.pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   const P9=VT.pl,pl=VT.fr.planes;for(let i=0;i<6;i++){const n=pl[i].normal;P9[i*4]=n.x;P9[i*4+1]=n.y;P9[i*4+2]=n.z;P9[i*4+3]=pl[i].constant;} // (mesuré : le test de three appel par appel coûtait le double)
   const f=scene.fog,ff=(f&&f.isFog)?f.far:Infinity,e=cam.matrixWorldInverse.elements;
-  for(let q=0;q<Fs.length;q++){const F=Fs[q],Q=F.Q,E=F.e,Z=F.z,pP=F.pP,pL=F.pL;let uP=0,uL=0;
+  for(let q=0;q<Fs.length;q++){const F=Fs[q],Q=F.Q,E=F.e,Z=F.z,pP=F.pP,pL=F.pL,lo9=villeLoinPret(F);let uP=0,uL=0;
     for(let k=0,j=0;k<E.length;k++,j+=6){const w=E[k],r=Q[j+5],cx=Q[j+2],cy=Q[j+3],cz=Q[j+4],z=-(e[2]*cx+e[6]*cy+e[10]*cz+e[14]),rr=-(r+(w===0?0:VT.M));Z[k]=z;
       let s=1;for(let i=0;i<24;i+=4)if(P9[i]*cx+P9[i+1]*cy+P9[i+2]*cz+P9[i+3]<rr){s=0;break;} // la sphère entièrement hors d'un plan du champ
-      if(s===1&&z-r>ff+(w===2?0:VT.H))s=2;
+      if(s===1&&lo9&&z-r>ff+(w===2?0:VT.H))s=2;
       const sz=Q[j+1]-Q[j];E[k]=s;
       if(F.refait)continue;
       if(s===1){if(pL[k]>=0)villeTue(F,k);if(pP[k]<0){if(F.fP+sz>F.n){F.refait=true;continue;}villeMet(F,k,false);}uP+=sz;}
@@ -43835,6 +43882,10 @@ function villeTri(cam){
     villePousse(F);}
   VT.ms+=performance.now()-t00;VT.im++; // (banc) le coût processeur du tri, lu par dbgCity
 }
+function villeLoinPret(F){ /* (26/12/2026, « VITE.vue ») la matière nue du lointain n'est qu'une économie : le tampon complet dessine la même image, au point près. Tant que la puce ne l'a pas rendue, tout reste PRÈS, et le voile du départ ne l'attend pas (15 s au plus) */
+  if(!VITE.vue||F.lp)return true;const X=renderer.properties.get(F.imL.material).programs;let ok=!!X&&X.size>0;
+  if(ok)X.forEach(function(p){if(p&&p.program&&!guichetPret(p.program))ok=false;});if(!F.t0)F.t0=performance.now();
+  if(ok||performance.now()-F.t0>15000){F.lp=true;F.imL.visible=true;return true;}F.imL.visible=false;return false;}
 function villeMet(F,k,loin){ // AJOUTE le quartier k au bout d'un tampon (copie du tableau maître)
   const j=k*6,d=F.Q[j],g=F.Q[j+1],sz=g-d;
   if(loin){F.imL.instanceMatrix.array.set(F.M.subarray(d*16,g*16),F.fL*16);if(F.imL.instanceColor)F.imL.instanceColor.array.set(F.C.subarray(d*3,g*3),F.fL*3);F.pL[k]=F.fL;villeSale(F,1,F.fL,F.fL+sz);F.fL+=sz;}
@@ -66247,7 +66298,8 @@ function lierPassesCourse(){
   /* (2026-12-14, lot 7 — MESURÉ au profil d'une course à 8, outils/multi/banc-perf-multi.cjs : lierPasses relancé à CHAQUE image, 6 % du temps de la boucle) three ne pose `__version` qu'au premier DESSIN
      d'une matière, pas à sa compilation : une passe compilée mais jamais dessinée (un étage de halo que ce réglage n'utilise pas, hors profil) restait « neuve » pour toujours. LPC.V retient la version
      déjà lancée : une matière n'est relancée que si elle a changé depuis ; jamais dessinée, elle n'est ni relancée ni attendue. `dbgLier().passesCourse.relances`. */
-  try{if(LOUPE.ok&&LOUPE.quad){const p=renderer.properties.get(LOUPE.quad.material).currentProgram;if(!p){loupeChauffe();a|=1;}else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}}catch(e){} /* le carré de la loupe n'est pas une passe du composer (rendu/loupe-caisse.js) : gardé ici aussi — MESURÉ au banc du Survivant, la course partie avant que la chauffe du menu l'ait lancé : 350 ms figées */
+  try{if(VITE.loupe){if(LOUPE.ok&&LOUPE.quad&&!LOUPE.nee)loupeChauffe();} /* (26/12/2026) elle attend son tour sans retenir l'image (loupePrete, rendu/loupe-caisse.js) */
+    else if(LOUPE.ok&&LOUPE.quad){const p=renderer.properties.get(LOUPE.quad.material).currentProgram;if(!p){loupeChauffe();a|=1;}else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}}catch(e){} /* le carré de la loupe n'est pas une passe du composer (rendu/loupe-caisse.js) : gardé ici aussi — MESURÉ au banc du Survivant, la course partie avant que la chauffe du menu l'ait lancé : 350 ms figées */
   if(!a){LPC.t=0;return true;}
   lierPret();const now=performance.now();if(!LPC.t)LPC.t=now;
   /* (2026-12-14, lot 8, relecture du diff) TENIR L'IMAGE, SEULEMENT À PETITE VITESSE. L'image d'avant qui reste pendant que la physique continue, c'est conduire à l'aveugle : sans danger sur la grille
@@ -66876,27 +66928,32 @@ function chauffeApres(k){
    PAS DE RELAIS : les programmes d'origine ne sont plus préparés du tout. MESURÉ (`dbgPasse('cout')`, 1170 x 2532, menu et course, Canyon et nuages) : l'image coûte de -5 % à +1 % de ce qu'elle coûtait
    (un peu plus de calcul par point, mais bien moins de changements de programme) ; les fabriquer quand même aurait pris la puce 10 s de plus, juste quand elle doit préparer la course et les autres maps.
    Une matière qui a une image spéciale, un seuil de transparence, un autre texte de shader… garde son programme, comme avant (ppaGenre).
-   Les accroches sont dans vendor/three.min.js (__ccPasse, __ccPasseU) : sans ce morceau, elles ne font rien. `?sans=vitepasse` : comme avant. `dbgPasse()` : l'état. */
-const PPA={on:false,O:new Map(),blanc:null,f0:THREE.Material.prototype.onBeforeCompile,force:false,n:0,T:{}}; /* O : les programmes d'origine qu'on n'a pas eu à préparer (clé → demandes) ; force : les programmes d'origine quand même (la preuve) */
+   Les accroches sont dans vendor/three.min.js (__ccPasse, __ccPasseU) : sans ce morceau, elles ne font rien. `?sans=vitepasse` : comme avant. `dbgPasse()` : l'état.
+   LES TRAITS DE LA ROUTE (26/12/2026, « quand on lance une partie en mode solo, c'était trop lent »). Les rails, la nappe de lueur, la ligne du milieu et les traits du pays : trois programmes, que TOUTE
+   course attend, pour un seul et même calcul (traitMat, rendu/bitume-beton.js). Un troisième passe-partout, 'T', les fait tous : l'épaisseur mini, la sorte (rail, lueur, peinture) et « traits du pays »
+   sont des réglages. Son texte n'est pas recopié : il est tiré de celui des traits du pays (arpLignesMat), et si une phrase attendue n'y est plus, chacun reprend son programme.
+   L'ombre de contact sous la caisse passe au Basic : sa couleur multipliée par son opacité (premultipliedAlpha) devient un réglage, uPma9. `?sans=vitetrait` : comme avant. */
+const PPA={on:false,tNon:false,O:new Map(),blanc:null,f0:THREE.Material.prototype.onBeforeCompile,force:false,n:0,T:{}}; /* O : les programmes d'origine qu'on n'a pas eu à préparer (clé → demandes) ; force : les programmes d'origine quand même (la preuve) */
 /* les réglages neutres : ceux d'une matière sans rien */
-function ppaNeutre(){return {uVC9:{value:0},uPlat9:{value:0},uGlow:{value:0},uRimC:{value:new THREE.Color(0,0,0)},uRimStr:{value:0},uRimPow:{value:3},uSunV:{value:new THREE.Vector3(0,0,1)},uVern:{value:new THREE.Vector4(1,1,1,0)},
+function ppaNeutre(){return {uVC9:{value:0},uPlat9:{value:0},uPma9:{value:0},uGlow:{value:0},uRimC:{value:new THREE.Color(0,0,0)},uRimStr:{value:0},uRimPow:{value:3},uSunV:{value:new THREE.Vector3(0,0,1)},uVern:{value:new THREE.Vector4(1,1,1,0)},
   uCj:{value:0},uRimK:{value:0},uStuHdr:{value:0},uFvA:{value:new THREE.Vector4(0,0,0,1)},uFvB:{value:new THREE.Vector4(0,0,0,1)},uFvC:{value:new THREE.Color(0,0,0)},uFvK:{value:0},uPotV:{value:new THREE.Vector4(0,0,0,0)},uPotF:{value:new THREE.Vector3(0,0,-1)}};}
 /* 'P' (Phong), 'B' (Basic) ou '' : cette matière garde son programme */
 function ppaGenre(P,m){
   const f=m.onBeforeCompile,nu=f===PPA.f0&&!Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey');
-  const g=m.isMeshPhongMaterial&&(nu||f.pp9)?'P':m.isMeshBasicMaterial&&nu?'B':'';
+  const g=m.isMeshPhongMaterial&&(nu||f.pp9)?'P':m.isMeshBasicMaterial&&nu?'B':m.isMeshBasicMaterial&&f.tr9&&VITE.trait&&ppaTraits()?'T':'';
   if(!g||P.defines&&Object.keys(P.defines).length)return '';
-  if(P.fogExp2||P.vertexAlphas||P.premultipliedAlpha||P.alphaTest||P.flipSided||P.alphaMap||P.specularMap||P.bumpMap||P.normalMap||P.lightMap||P.aoMap||P.displacementMap||P.skinning||P.morphTargets||P.morphNormals||
+  if(P.fogExp2||P.vertexAlphas||P.premultipliedAlpha&&!(g==='B'&&VITE.trait)||P.alphaTest||P.flipSided||P.alphaMap||P.specularMap||P.bumpMap||P.normalMap||P.lightMap||P.aoMap||P.displacementMap||P.skinning||P.morphTargets||P.morphNormals||
      P.dithering||P.numClippingPlanes||P.numClipIntersection||P.logarithmicDepthBuffer||P.physicallyCorrectLights||P.map&&P.mapEncoding!==THREE.LinearEncoding||P.emissiveMap&&P.emissiveMapEncoding!==THREE.LinearEncoding)return '';
-  if(P.envMap&&(g==='B'||P.combine!==THREE.MixOperation||P.envMapMode!==THREE.CubeReflectionMapping||P.envMapEncoding!==THREE.LinearEncoding||m.reflectivity>1))return '';
+  if(P.envMap&&(g!=='P'||P.combine!==THREE.MixOperation||P.envMapMode!==THREE.CubeReflectionMapping||P.envMapEncoding!==THREE.LinearEncoding||m.reflectivity>1))return '';
   return g;}
 /* (three, getParameters) P : les paramètres du programme de la matière m portée par l'objet o dans la scène sc. Les réécrit pour le passe-partout de sa famille */
 function ppaParam(P,m,o,R,W){
   if(!PPA.on||PPA.force||R!==renderer)return;
   const g=ppaGenre(P,m);if(!g)return;
   const cle=W.getProgramCacheKey(P);PPA.O.set(cle,(PPA.O.get(cle)||0)+1);
-  const S={vc:P.vertexColors?1:0,map:!!P.map,emi:!!P.emissiveMap,env:!!P.envMap,fog:!!(P.fog&&P.useFog),plat:P.flatShading?1:0};
-  P.__ins=P.instancing;P.instancing=false;P.instancingColor=false; /* (le texte déclare lui-même les deux attributs) */
+  const S={vc:P.vertexColors?1:0,map:!!P.map,emi:!!P.emissiveMap,env:!!P.envMap,fog:!!(P.fog&&P.useFog),plat:P.flatShading?1:0,pma:P.premultipliedAlpha?1:0};
+  if(g==='T'&&P.instancing)return;
+  P.__ins=P.instancing;P.instancing=false;P.instancingColor=false;P.premultipliedAlpha=false; /* (le texte déclare lui-même les deux attributs) */
   P.map=true;P.mapEncoding=THREE.LinearEncoding;P.vertexUvs=true;P.uvsVertexOnly=false;P.vertexColors=true;P.fog=true;P.useFog=true;P.fogExp2=false;P.flatShading=false;P.doubleSided=g==='P';
   if(g==='P'){P.emissiveMap=true;P.emissiveMapEncoding=THREE.LinearEncoding;P.envMap=true;P.envMapMode=THREE.CubeReflectionMapping;P.envMapEncoding=THREE.LinearEncoding;P.envMapCubeUV=false;P.combine=THREE.MixOperation;}
   P.customProgramCacheKey='passe-partout '+g;P.__pp=W.getProgramCacheKey(P);P.__ppS=S;P.__ppG=g;
@@ -66904,11 +66961,12 @@ function ppaParam(P,m,o,R,W){
 /* les uniformes du passe-partout, dans ceux de la matière : les neutres, puis ceux que SON texte pose (les mêmes objets que le jeu fait vivre : vernis, liseré, feux…) */
 function ppaAjoute(U,m){
   const d=ppaNeutre();for(const k in d)U[k]=d[k];
-  const f=m.onBeforeCompile;if(!f.pp9)return;
+  const f=m.onBeforeCompile;if(f.tr9){const t=f.tr9;U.uTr9={value:new THREE.Vector4(t.min,t.pal,t.pays,0)};U.uPx9=TRAIT_U.uPx;U.uRas9=TRAIT_U.uRas;U.uAA9=TRAIT_U.uAA;U.uArTrav=AR_U.uTrav;U.uArNuit=AR_U.uNuit;U.uArNoir={value:t.noir||new THREE.Color(0)};return;}
+  if(!f.pp9)return;
   const b={uniforms:{},vertexShader:'',fragmentShader:''};f.call(m,b,renderer);Object.assign(U,b.uniforms);
   if(f.pp9==='l')U.uRimK={value:.6};else U.uCj={value:1};} /* lpMat : le liseré compte pour .6 · rimify : le contre-jour toujours */
 function ppaRegle(U,S){
-  U.uVC9.value=S.vc;U.uPlat9.value=S.plat;
+  U.uVC9.value=S.vc;U.uPlat9.value=S.plat;U.uPma9.value=S.pma;
   if(!S.map&&U.map)U.map.value=PPA.blanc;
   if(!S.emi&&U.emissiveMap)U.emissiveMap.value=PPA.blanc;
   if(!S.env&&U.reflectivity)U.reflectivity.value=0;
@@ -66919,10 +66977,23 @@ const PPA_SOMMET='#ifndef USE_INSTANCING\n#define USE_INSTANCING\nattribute mat4
   PPA_NORMALE='float faceDirection=gl_FrontFacing?1.:-1.;\nvec3 normal=normalize(vNormal)*faceDirection;\n'+
     'if(uPlat9>.5){vec3 fdx=vec3(dFdx(vViewPosition.x),dFdx(vViewPosition.y),dFdx(vViewPosition.z));vec3 fdy=vec3(dFdy(vViewPosition.x),dFdy(vViewPosition.y),dFdy(vViewPosition.z));normal=normalize(cross(fdx,fdy));}\n'+
     'vec3 geometryNormal=normal;\n';
+/* le texte des traits : celui des traits du pays, où l'épaisseur, la sorte et le pays deviennent des réglages (uTr9 : épaisseur mini, sorte 0 rail · 1 lueur · 2 peinture, 1 = traits du pays) */
+function ppaTraits(){
+  if(PPA.tNon)return false;if(PPA.T.T)return true;
+  try{const L=THREE.ShaderLib.basic,b={uniforms:{},vertexShader:L.vertexShader,fragmentShader:L.fragmentShader},m=arpLignesMat();m.onBeforeCompile(b,renderer);
+    const n=function(s,x,y){if(s.split(x).length!==2)throw new Error('traits : '+x);return s.split(x).join(y);};
+    let v=b.vertexShader,f=b.fragmentShader;
+    v=n(v,"w9=1.15*.5*uPx9*d9;","w9=uTr9.x*.5*uPx9*d9;");v=n(v,"max(1.,1.15*.5*uPx9*d9/hw9)","max(1.,uTr9.x*.5*uPx9*d9/hw9)");
+    v='uniform float uVC9;uniform vec4 uTr9;\n'+n(v,'#include <color_vertex>','vColor=mix(vec3(1.),color,uVC9);\n');
+    f=n(f,'{float per=vArM.x,','if(uTr9.z<.5)diffuseColor.rgb*=vColor;else{float per=vArM.x,');
+    f='uniform vec4 uTr9;\n'+n(f,'gl_FragColor.a*=(.25+.75*vK9)*c9;','if(uTr9.y<.5){gl_FragColor.rgb*=.35+.65*sqrt(vK9);gl_FragColor.a=c9;}else if(uTr9.y<1.5)gl_FragColor.rgb*=vK9*vF9*c9;else gl_FragColor.a*=(.25+.75*vK9)*c9;');
+    PPA.T.T={v:v,f:f};m.dispose();return true;}
+  catch(e){PPA.tNon=true;console.warn('passe-partout',e);return false;}}
 function ppaTexte(g,v,f){
   const c=PPA.T[g];if(c)return c;
   const n=function(s,a,b){if(s.indexOf(a)<0)throw new Error('passe-partout : '+a);return s.replace(a,function(){return b;});};
   v=PPA_SOMMET+n(v,'#include <color_vertex>',PPA_COULEUR);
+  if(g==='B')f='uniform float uPma9;\n'+n(f,'#include <premultiplied_alpha_fragment>','gl_FragColor.rgb*=uPma9>.5?gl_FragColor.a:1.;');
   if(g==='P'){
     f=n(f,'#include <common>','#include <common>\nuniform float uPlat9;uniform float uGlow;uniform vec3 uRimC;uniform vec3 uSunV;uniform float uRimStr;uniform float uRimPow;uniform vec4 uVern;uniform float uCj;uniform float uRimK;\n'+FEU_GLSL+FSTU_HDR);
     f=n(f,'#include <normal_fragment_begin>',PPA_NORMALE);
@@ -76077,7 +76148,7 @@ function fauraNew(kind){
   for(let i=0;i<n;i++){sd[i*4]=r();sd[i*4+1]=r();sd[i*4+2]=r();sd[i*4+3]=r();
     if(kind===1){if(i<224){sd[i*4]=Math.floor(i/28)/8;sd[i*4+1]=(i%28)/27;}else sd[i*4]=2;}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aSeed',new THREE.BufferAttribute(sd,4));
-  const pts=new THREE.Points(g,fauraMat(kind));pts.frustumCulled=false;pts.renderOrder=20;pts.visible=n>0; // n=0 : pas d'aura (le RAISIN ne garde que ses ailes blanches)
+  const pts=new THREE.Points(g,fauraMat(kind));pts.name='aura fruit';pts.frustumCulled=false;pts.renderOrder=20;pts.visible=n>0; // n=0 : pas d'aura (le RAISIN ne garde que ses ailes blanches)
   const grp=new THREE.Group();grp.add(pts);grp.userData.faura={kind,pts};return grp;
 }
 
@@ -76589,7 +76660,7 @@ function fzMat(uG){const k=uG.toFixed(2);return FZ_MAT[k]||(FZ_MAT[k]=new THREE.
 function fauraCubes(kind,lev){
   const g=new THREE.Group(),uG=-lev;
   if(kind===1){const m=new THREE.Mesh(fzGeo(),fzMat(uG));m.renderOrder=22;g.add(m);}
-  else if(kind===0||kind===2||kind===3){const m=new THREE.Points(fcubGeo(kind),fcubMat(kind,uG));m.renderOrder=22;g.add(m);}
+  else if(kind===0||kind===2||kind===3){const m=new THREE.Points(fcubGeo(kind),fcubMat(kind,uG));m.name='aura fruit';m.renderOrder=22;g.add(m);}
   return g;
 }
 

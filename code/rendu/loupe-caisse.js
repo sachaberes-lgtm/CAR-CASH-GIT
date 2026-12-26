@@ -84,7 +84,13 @@ function loupeChaud(){try{if(pilOn())return PILO.lpOff;}catch(e){} /* (2026-11-1
 function loupeDpr(rd,rb){if(!LOUPE.dprOn){LOUPE.horsDpr=false;return true;} /* (2026-11-14, intégration) sous profil seulement (PRF.on) ; `?sans=loupedpr` = la loupe d'avant */if(!rb||!(rb.width>0))return true;rd.getSize(LOUPE.sz);LOUPE.kq=LOUPE.sz.x*LOUPE.k/rb.width;
   if(LOUPE.horsDpr){if(LOUPE.kq>1.2)LOUPE.horsDpr=false;}else if(LOUPE.kq<1.12)LOUPE.horsDpr=true;return !LOUPE.horsDpr;}
 function loupeArete(){if(LOUPE.arF!=null)return !!LOUPE.arF;try{if(GP_ARETES&&gpN1()&&QL.k<=1)return true; /* (2026-12-14, GRAPHPLUS vague 5) le N1 de la classe 1, échelle à son départ */return PRF.q==='haute'&&PRF.n>=2&&!!PRF.T.n[PRF.n].loupeArete;}catch(e){return false;}} /* (2026-11-15) les arêtes hors du disque : réglage HAUTE et clé du NIVEAU courant (N2-N4), relus à chaque image (suivi à chaud) ; ou le forçage. (arbitrage du pilote, 2026-11-15) BASSE = la fluidité d'abord : éteintes, coût non mesuré */
-function loupeVeut(){if(!LOUPE.ok||!LOUPE.quad)return false;if(LOUPE.force!=null)return !!LOUPE.force;if(LOUPE.horsDpr)return false;
+/* (26/12/2026, Sacha : « quand on lance une partie en mode solo, c'était trop lent ») LA LOUPE QUAND LA PUCE L'A RENDUE. JOUER tapé avant que la chauffe du menu ne l'ait lancée, ses deux programmes naissaient à la
+   première image de la course : l'image restait figée jusqu'à 1,5 s, puis une lecture forcée bloquait le jeu (MESURÉ : 1 image tenue et 2 lectures forcées à chaque départ à froid). Dans l'app, la course part
+   sans elle, comme au menu, et elle s'allume dès que ses programmes sont prêts : l'image gagne en netteté dans la seconde ou deux. À chaud, le voile l'attend (30 ms). `?sans=viteloupe` : comme avant. */
+function loupePrete(){if(!VITE.loupe||LOUPE.prete||!GUI.on)return true;if(!LOUPE.ok||!LOUPE.quad)return true;if(!LOUPE.nee)return false;
+  const ok=function(m){const X=renderer.properties.get(m).programs;let r=!!X&&X.size>0;if(r)X.forEach(function(p){if(p&&p.program&&!guichetPret(p.program))r=false;});return r;};
+  return LOUPE.prete=ok(LOUPE.quad.material)&&ok(acesPass.material);}
+function loupeVeut(){if(!LOUPE.ok||!LOUPE.quad)return false;if(LOUPE.force!=null)return !!LOUPE.force;if(LOUPE.horsDpr||!loupePrete())return false;
   let hd=false;try{hd=VHD.on;}catch(e){}
   return started&&!gameOver&&!garageOn&&!hd&&!(typeof stallOn!=='undefined'&&stallOn)&&!loupeChaud();}
 /* la vraie taille de la toile (accesseurs natifs) — appelée juste avant de dessiner : la toile vidée par un changement de taille est repeinte dans la même image */
@@ -196,7 +202,8 @@ if(LOUPE.ok&&POST_ON&&acesPass){ try{
 function loupeChauffe(){try{if(!LOUPE.ok||!LOUPE.quad||!LOUPE.rt||!acesPass||!acesPass.material)return;
   const geo=new THREE.PlaneGeometry(2,2),c9=renderer.getRenderTarget();
   try{const s1=new THREE.Scene();s1.add(new THREE.Mesh(geo,acesPass.material));renderer.setRenderTarget(LOUPE.rt);renderer.compile(s1,camera); /* l'ACES qui écrit dans la cible de la loupe */
-    const s2=new THREE.Scene();s2.add(new THREE.Mesh(geo,LOUPE.quad.material));renderer.setRenderTarget(null);renderer.compile(s2,camera);} /* la loupe, à l'écran */
+    const s2=new THREE.Scene();s2.add(new THREE.Mesh(geo,LOUPE.quad.material));renderer.setRenderTarget(null);renderer.compile(s2,camera); /* la loupe, à l'écran */
+    if(VITE.loupe){renderer.compile(s1,camera);LOUPE.nee=true;}} /* (26/12/2026) et l'ACES reprend le programme qui écrit à l'écran : c'est lui que l'image attend (lierPassesPretes, lierPassesCourse) */
   finally{renderer.setRenderTarget(c9);geo.dispose();}}catch(e){}}
 window.dbgLoupe=function(o){if(o){if('on' in o)LOUPE.force=o.on==null?null:(o.on?1:0);if('voir' in o&&LOUPE.U)LOUPE.U.uVoir.value=o.voir?1:0;if(o.k)LOUPE.k=Math.min(3,Math.max(1,+o.k));if(o.r)LOUPE.r=+o.r;if(o.pique!=null&&LOUPE.U)LOUPE.U.uPq.value=+o.pique;
     if(o.caisse!=null){try{level=o.caisse|0;buildCar(CARS[level]);}catch(e){}} /* (banc) une autre caisse sur la même route */

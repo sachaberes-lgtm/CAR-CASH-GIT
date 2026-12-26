@@ -69,6 +69,7 @@ function arpLignesMat(){ /* tous les rubans (fonds, traits, plots) : couleur, pa
       'if(vArX.a>.5){float sv9=dFdy(vArV);pc=mix(vArC.rgb,vArX.rgb,step(sv9,-.5*fwidth(vArV)))*(1.+.7*uArNuit);ag=1.;}'+ /* un plot : plus vif la nuit, d'une autre couleur à contresens */
       'float a=cw*vArC.a*ag,ab=cb*.8*(1.-a);vec3 c=pc*a+uArNoir*ab;float A=a+ab;'+
       'diffuseColor.rgb=A>1e-4?c/A:pc;diffuseColor.a*=A;}');};
+  m.onBeforeCompile.tr9={min:1.15,pal:2,pays:1,noir:noir}; /* (26/12/2026) le programme unique des traits (rendu/passe-partout.js) part de CE texte */
   m.customProgramCacheKey=function(){return 'arpLignes';};return m;}
 function arpMotifMat(){ /* chevrons et hachures : aI = (travers ±1, demi-largeur, s, force), aC = couleur, aZ = (type, pas, épaisseur, pente) */
   const m=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});

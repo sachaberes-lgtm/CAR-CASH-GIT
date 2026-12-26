@@ -44,6 +44,27 @@ function mprLoin(o){ /* vrai : à plus de 3 km de la caisse (le portail du bout 
   else{if(Math.abs(e[12])+Math.abs(e[13])+Math.abs(e[14])<1)return false; /* posé à l'origine, ses pièces sont ailleurs (les pièces d'or, les réserves) : on ne sait pas */MPR_V.set(e[12],e[13],e[14]);r=200;}
   const d=MPR_V.distanceTo(carGroup.position);if(!VITE.ordre)return d-r>MPR_LOIN;
   return d-r>MPR_LOIN||(o===PCUBE.mem&&d>1000)||(o.frustumCulled&&!o.isInstancedMesh&&d>200&&r/d<.005);} /* (26/12/2026) la fenêtre du portail du bout dès 1 km (plus de dix secondes de route) ; et ce qui est trop petit pour être vu, moins de 3 points d'écran à cette distance (l'étiquette d'un pouvoir). Ils passent juste derrière */
+/* ===== AU DÉPART, N'ATTENDRE QUE CE QUI SE VOIT (26/12/2026, Sacha : « quand on lance une partie en mode solo, c'était trop lent ») =====
+   MESURÉ programme par programme, au point près : la même image de course dessinée avec, puis sans chaque programme, sur 17 maps et météos, à 200, 330 et 500 m du départ. Ne changent PAS UN POINT :
+   les tunnels, le tube et le bouchon du canyon (à plus de 7 km), les cubes, la fenêtre et le halo du portail du bout, l'aura d'un fruit à plus de 600 m, les tours « au loin » et les réclames de la ville.
+   Ils se préparent juste derrière, pendant les premières secondes de course : prêts bien avant d'être vus. Une liste écrite et prouvée, pas une règle « hors du champ » : la caméra de course ouvre de 74° à 135°.
+   Les lumières et les oiseaux des nuages (moins de 500 points sur 3 millions) suivent aussi, les premiers. `?sans=vitevue` : comme avant. */
+function mprTard(o){ /* vrai : dans le monde, mais pas dans l'image avant plusieurs secondes */
+  if(!VITE.vue)return false;const n=o.name;let D=0;
+  if(o===PCUBE.cub||o===PCUBE.halo)D=1000;else if(n==='aura fruit')D=600;else if(n==='nuEmbLumiere'||n==='nuEmbOiseaux')return true;
+  else if(n==='ville réclames'){const a=o.instanceMatrix.array;let d=1e9;for(let i=0;i<o.count;i++){MPR_V.set(a[i*16+12],a[i*16+13],a[i*16+14]);d=Math.min(d,MPR_V.distanceTo(carGroup.position));}return d>700;} /* la plus proche */
+  else if(n!=='tunnel'&&n!=='tunnelRoche'&&n!=='tunnelFacade'&&n!=='tube'&&n.slice(0,8)!=='ouvrage ')return false;
+  o.updateWorldMatrix(true,false);let r=0;
+  if(D){const e=o.matrixWorld.elements;if(Math.abs(e[12])+Math.abs(e[13])+Math.abs(e[14])<1)return false;MPR_V.set(e[12],e[13],e[14]);}
+  else{D=6000;const g=o.geometry;if(!g)return false;if(!g.boundingSphere)try{g.computeBoundingSphere();}catch(x){return false;}const b=g.boundingSphere;if(!b||!(b.radius>=0))return false;MPR_V.copy(b.center).applyMatrix4(o.matrixWorld);r=b.radius*o.matrixWorld.getMaxScaleOnAxis();}
+  return MPR_V.distanceTo(carGroup.position)-r>D;}
+function mprTardes(t){ /* les matières de cette map qu'on ne voit pas du départ : au menu, elles passent derrière le reste (mprRange) */
+  const L=[];if(VITE.vue&&t)try{
+    if(t.carte==='ville'){L.push(villeMatToursLoin(),villeMatNeonLoin(),villeMatPub());if(VILLE_VERRE_V)L.push(vitreMatToursNeonLoin());}
+    else if(prebPisteDe(t)==='canyon'&&CANYON_OK){const M9=cyMonuMats();L.push(M9.r,M9.l,M9.b,M9.g);if(TUN2_ON)L.push(cyT2Mats().o);}
+    else if(t.carte==='nuages'){if(NUEMB.A)L.push(NUEMB.A.material);if(NUEMB.B)L.push(NUEMB.B.material);}
+    if(PCUBE.cub)L.push(PCUBE.cub.material,PCUBE.mem.material,PCUBE.halo.material);}catch(e){console.warn('monde : tard',e);}
+  return L;}
 function mprVide(o){ /* vrai : une réserve encore vide (particules, panneaux, rangées). Elle se dit visible jusqu'à son premier dessin (tirelire-reserves.js), mais ne montre rien : le voile ne l'attend pas */
   const g=o.geometry;if(!g)return false;if(VITE.oeil&&oeilNul(o))return true; /* (26/12/2026) les halos des feux, à la taille zéro depuis les feux LED */if(VITE.ordre&&o===TRACE.mesh)return true; /* (26/12/2026) la trace de gomme : effacée à chaque départ. MESURÉ : née pendant l'attente, elle la rallongeait de 1,2 s (300 ms par programme) à 2,5 s, sur toutes les maps */
   if(o.isInstancedMesh)return !o.count;if(g.isInstancedBufferGeometry)return g.instanceCount===0;
@@ -53,16 +74,21 @@ function mprOmbre(){ /* le programme de la passe d'ombre appartient à three et 
   const k9=scene.children,a9=sm.autoUpdate,n9=sm.needsUpdate,c9=renderer.getRenderTarget(),l9=LIERC.libre;scene.children=k9.filter(function(o){return o.isLight||o===carGroup;});LIERC.libre=true;sm.autoUpdate=true;sm.needsUpdate=true;
   try{guichetPour('monde',function(){renderer.setRenderTarget(CHAUFFE_R.rt);renderer.render(scene,camera);});}catch(e){console.warn('monde : ombre',e);}
   finally{scene.children=k9;sm.autoUpdate=a9;sm.needsUpdate=n9;LIERC.libre=l9;renderer.setRenderTarget(c9);}}
+const MPR_QUI=/[?&]mondequi=1\b/.test(location.search)?[]:null; /* (banc) `?mondequi=1` : les objets que le voile attend, avec leur distance (dbgMonde().qui) */
+function mprQui(o){const P=[];for(const m of [].concat(o.material))if(m)mprMat(m,P);if(!P.length)return;const c=[];for(let q=o;q&&c.length<5;q=q.parent)c.push(q.name||q.type);o.updateWorldMatrix(true,false);
+  MPR_QUI.push(P.map(function(p){return '#'+p.id;}).join('+')+' '+c.join('<')+(o.isInstancedMesh?' x'+o.count:'')+' à '+Math.round(MPR_V.setFromMatrixPosition(o.matrixWorld).distanceTo(carGroup.position))+' m, posé en '+MPR_V.toArray().map(Math.round).join(','));}
 function mprListe(){ /* ce qui manque encore à la puce pour montrer ce monde : A, ce que la première image montre (le voile l'attend : rend combien) ; B, ce qui est caché pour l'instant, juste derrière */
   const A=[],B=[],V=new Map();MPR.pi=new Set(trackMeshes);
   const prend=function(m,L,f){if(!m||(VITE.ordre&&!f&&m.visible===false))return;if(Array.isArray(m)){for(const x of m)prend(x,L,f);return;}const v=V.get(m);if(v===A||v===L)return;V.set(m,L);mprMat(m,L);};
-  const va=function(o,L,tout,map){if(!o.visible&&!tout)L=B;if(o.material){const l=L===A&&!tout&&(!map&&mprVide(o)||mprLoin(o))?B:L;if(VITE.ordre&&l===A&&!Array.isArray(o.material)&&!renderer.properties.get(o.material).programs)mprNait([o]); /* (26/12/2026) montré, et pas encore né (la poussière de la grotte) : il naît ici, sinon il coûtait un tour de plus */prend(o.material,l);prend(o.customDepthMaterial,l);}for(const c of o.children)va(c,L,tout,map);}; /* `map` : un objet de la piste, même encore vide (ses rangées se remplissent à la première image) */
+  const va=function(o,L,tout,map){if(!o.visible&&!tout||L===A&&mprTard(o))L=B;if(o.material){const l=L===A&&!tout&&(!map&&mprVide(o)||mprLoin(o))?B:L;if(VITE.ordre&&l===A&&!Array.isArray(o.material)&&!renderer.properties.get(o.material).programs)mprNait([o]); /* (26/12/2026) montré, et pas encore né (la poussière de la grotte) : il naît ici, sinon il coûtait un tour de plus */if(MPR_QUI&&l===A)mprQui(o);prend(o.material,l);prend(o.customDepthMaterial,l);}for(const c of o.children)va(c,L,tout,map);}; /* `map` : un objet de la piste, même encore vide (ses rangées se remplissent à la première image) */
   /* du plus grand au plus petit : si le plafond tombe, c'est le détail qui manque, pas la montagne */
   for(const c of mprCiels()){if(!c[0])continue;const q=new THREE.Mesh(skyDome.geometry,c[0]);q.frustumCulled=false;mprNait([q],c[1]?CIEL2.sc:null);prend(c[0],A);}
   const cy=mprCanyon()?[CY.mesh,CY.grp]:[];for(const o of cy)if(o&&o.parent===scene)va(o,A,true);
   for(const o of trackMeshes)if(o&&o.parent===scene)va(o,A,false,true);
   for(const o of scene.children)if(!MPR.pi.has(o)&&cy.indexOf(o)<0&&mprUtile(o))va(o,A,false,!!(MPR.av&&!MPR.av.has(o))||(VITE.ordre&&o===COTON.root)); /* (26/12/2026) les nuages de coton : leurs rangées se remplissent à la première image */
   mprOmbre();for(const p of renderer.info.programs||[])if(p.name==='MeshDepthMaterial'&&p.program&&!guichetPret(p.program))A.push(p); /* les ombres : la matière de profondeur appartient à three, aucun objet ne la porte */
+  if(VITE.loupe&&MPR.dep&&!loupePrete()){if(!LOUPE.nee)guichetPour('monde',function(){const l9=LIERC.libre;LIERC.libre=true;try{loupeChauffe();}finally{LIERC.libre=l9;}}); /* (26/12/2026) la loupe : attendue si la puce est rapide (à chaud), la première juste derrière sinon — le jeu se dessine sans elle en attendant */
+    const Z=[];mprMat(LOUPE.quad.material,Z);mprMat(acesPass.material,Z);if(GUI.ms<50)A.push(...Z);else B.unshift(...Z);}
   for(const e of [[A,true],[B,false]])for(const o of mprReserves(e[1])){if(!renderer.properties.get(o.material).programs)mprNait([o]);prend(o.material,e[0],true);}
   const P=A.filter(function(p,i){return A.indexOf(p)===i;}),S=B.filter(function(p,i){return B.indexOf(p)===i&&P.indexOf(p)<0;});
   for(const L of [S,P])for(let i=L.length-1;i>=0;i--)guichetDevant(L[i].program,true); /* le dernier passé est le premier servi */
@@ -78,10 +104,16 @@ function mprRange(F){
   const W=PREB.W&&PREB.dep?(PREB.W.scn||[]).concat(PREB.W.decorTM||[]):[];
   const U1=de(trackMeshes.concat([CONTACT.m,contactShadow],VITE.suite?[NFEU.m,NFEU.h]:[]));if(VITE.oeil)for(const p of renderer.info.programs||[])if(p.name==='MeshDepthMaterial')U1.add(p.program); /* l'ombre du soleil : toute course la montre */
   const U2=de(W.concat(VITE.suite&&SUITE.t?suiteScene(SUITE.t):[])),UC=new Set(CY_PRG.P||[]),U3=de(scene.children.filter(function(o){return !o.isLight&&o.visible&&!mprVide(o);}));
-  const k=function(x){return x.rang===0?0:x.rang>1?5:U1.has(x.p)?1:U2.has(x.p)||UC.has(x.p)||SUITE.P.has(x.p)?2:U3.has(x.p)?3:4;},L=[[],[],[],[],[],[]];
+  const UT=new Set();for(const m of mprTardes(SUITE.t)){const X=renderer.properties.get(m).programs;if(X)X.forEach(function(p){UT.add(p.program);});}
+  /* (26/12/2026, « VITE.file ») la pluie de l'écran titre (cœurs, billets, pièces, éclats) : dessinée dès l'ouverture, elle passait devant la route. Un décor qui tombe : juste après la route, quelques secondes plus tard au tout premier lancement */
+  if(VITE.file&&RICH.pret){const M=[];for(const q in RICH.M)M.push(...[].concat(RICH.M[q]));if(RICH.gl[0])M.push(RICH.gl[0].s.material);const UD=new Set();for(const m of M){const X=m&&m.isMaterial&&renderer.properties.get(m).programs;if(X)X.forEach(function(p){UD.add(p.program);});}
+    for(const x of F)if(!x.dec&&UD.has(x.p)&&!U1.has(x.p)){x.dec=1;if(x.rang===0&&x.r0>0)x.rang=x.r0;}}
+  const k=function(x){return x.rang===0?0:x.rang>1?7:U1.has(x.p)?1:x.dec?suiteTri()?6:2:UT.has(x.p)?5:U2.has(x.p)||UC.has(x.p)||SUITE.P.has(x.p)?3:U3.has(x.p)?4:6;},L=[[],[],[],[],[],[],[],[]];
   for(const x of F)L[k(x)].push(x);F.length=0;for(const l of L)for(const x of l)F.push(x);}
 function mprMenu(){
-  if(!mprActif()||!(GUI.ouvert||GUI.suite)||PAQ.course||(started&&!gameOver))return;const t=performance.now();if(t-MPR.tM<(VITE.suite?60:200))return;MPR.tM=t;
+  if(!mprActif()||!(GUI.ouvert||GUI.suite)||PAQ.course||(started&&!gameOver))return;
+  if(VITE.file){const j9=suiteTri();if(j9&&!SUITE.tri){for(const x of GUI.file)if(x.rang===0&&x.r0>0)x.rang=x.r0;MPR.nM=-1;MPR.tM=0;}SUITE.tri=j9;} /* (26/12/2026) JOUER vient d'être tapé : ce que l'écran titre réclamait encore retourne à sa place, derrière la route */
+  const t=performance.now();if(t-MPR.tM<(VITE.suite?60:200))return;MPR.tM=t;
   if(!VITE.suite){mprMenu0(t);return;}
   GUI.tient=true;try{mprMenu0(t);}finally{GUI.tient=false;}guichetPompe(performance.now());} /* (26/12/2026) chaque naissance envoyait aussitôt la tête de la file, pas encore rangée */
 function mprMenu0(t){
@@ -145,4 +177,4 @@ function mprCielPlein(C){ /* vrai : le ciel complet peut servir */
   const X=renderer.properties.get(C.plein),p=X.currentProgram;if(p&&p.program&&guichetPret(p.program))return true;
   if(!MPR.cielD){MPR.cielD=true;const q=new THREE.Mesh(skyDome.geometry,C.plein);mprNait([q]);const p9=renderer.properties.get(C.plein).currentProgram,r9=p9&&p9.program&&GUI.E.get(p9.program);if(r9&&r9.e===0)r9.rang=0;}
   return false;}
-window.dbgMonde=function(){return {on:mprActif(),dep:MPR.dep,voile:MPR.voile,ph:PVE.ph,attendus:MPR.P.map(function(p){return p.name;}),n:MPR.n,plafonds:MPR.plaf,l:MPR.l.slice()};};
+window.dbgMonde=function(){return {on:mprActif(),dep:MPR.dep,voile:MPR.voile,ph:PVE.ph,attendus:MPR.P.map(function(p){return p.name;}),n:MPR.n,plafonds:MPR.plaf,qui:MPR_QUI||undefined,l:MPR.l.slice()};};

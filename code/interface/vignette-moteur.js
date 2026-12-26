@@ -623,7 +623,8 @@ function lierPassesCourse(){
   /* (2026-12-14, lot 7 — MESURÉ au profil d'une course à 8, outils/multi/banc-perf-multi.cjs : lierPasses relancé à CHAQUE image, 6 % du temps de la boucle) three ne pose `__version` qu'au premier DESSIN
      d'une matière, pas à sa compilation : une passe compilée mais jamais dessinée (un étage de halo que ce réglage n'utilise pas, hors profil) restait « neuve » pour toujours. LPC.V retient la version
      déjà lancée : une matière n'est relancée que si elle a changé depuis ; jamais dessinée, elle n'est ni relancée ni attendue. `dbgLier().passesCourse.relances`. */
-  try{if(LOUPE.ok&&LOUPE.quad){const p=renderer.properties.get(LOUPE.quad.material).currentProgram;if(!p){loupeChauffe();a|=1;}else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}}catch(e){} /* le carré de la loupe n'est pas une passe du composer (rendu/loupe-caisse.js) : gardé ici aussi — MESURÉ au banc du Survivant, la course partie avant que la chauffe du menu l'ait lancé : 350 ms figées */
+  try{if(VITE.loupe){if(LOUPE.ok&&LOUPE.quad&&!LOUPE.nee)loupeChauffe();} /* (26/12/2026) elle attend son tour sans retenir l'image (loupePrete, rendu/loupe-caisse.js) */
+    else if(LOUPE.ok&&LOUPE.quad){const p=renderer.properties.get(LOUPE.quad.material).currentProgram;if(!p){loupeChauffe();a|=1;}else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}}catch(e){} /* le carré de la loupe n'est pas une passe du composer (rendu/loupe-caisse.js) : gardé ici aussi — MESURÉ au banc du Survivant, la course partie avant que la chauffe du menu l'ait lancé : 350 ms figées */
   if(!a){LPC.t=0;return true;}
   lierPret();const now=performance.now();if(!LPC.t)LPC.t=now;
   /* (2026-12-14, lot 8, relecture du diff) TENIR L'IMAGE, SEULEMENT À PETITE VITESSE. L'image d'avant qui reste pendant que la physique continue, c'est conduire à l'aveugle : sans danger sur la grille
