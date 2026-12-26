@@ -383,7 +383,7 @@ function richPrechauffe(C){
     for(let k=0;k<RICH.G.fleurs.length;k++)Q.push({o:L.fleur[k%L.fleur.length],g:RICH.G.fleurs[k]});
     for(let k=0;k<RICH.G.vins.length;k++)Q.push({o:L.champagne[k%L.champagne.length],g:RICH.G.vins[k],mt:RICH.M.vins[k]});
     for(let k=0;k<FRUIT_DEFS.length;k++)Q.push({o:L.fruit[k%L.fruit.length],k:k});}
-  if(++RICH.preN<300||gap>26)return; /* 5 s de calme au départ ; une image déjà lente ne reçoit rien de plus */
+  if(++RICH.preN<300||gap>Math.max(26,HC.on?HC.per*1.35:0))return; /* (2026-12-26, chasse aux bugs iOS) le menu du téléphone tourne exprès à 30 i/s (33 ms) : la limite de 26 ms n'y laissait jamais rien préparer, ni fruit, ni fleur, ni bouteille ne sortait */ /* 5 s de calme au départ ; une image déjà lente ne reçoit rien de plus */
   if(RICH.preN%8)return; /* puis UN objet toutes les 8 images */
   const w=RICH.preQ.shift();if(!w)return;const o=w.o;if(o.on){RICH.preQ.push(w);return;} /* (pris par un lancer : on le repasse plus tard) */
   if(w.k!==undefined){const g=fruitGeo(w.k);if(!g.boundingSphere)g.computeBoundingSphere();o.m.geometry=g;g.userData.chaud=1;}else if(w.g){o.m.geometry=w.g;w.g.userData.chaud=1;if(w.mt)o.m.material=w.mt;} /* userData.chaud : richLance ne sort que des formes déjà passées au rendu (jamais d'envoi à la carte au milieu d'une gerbe) */
