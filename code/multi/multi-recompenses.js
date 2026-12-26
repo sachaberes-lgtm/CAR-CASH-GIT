@@ -179,10 +179,12 @@ PILOTE.defisCourse=function(rang,n){
   for(const d of D.l){ if(d.ok&&!d.pa){ d.pa=true; payes.push({k:d.k,t:PILOTE.DEFIS[d.k].t,r:prix}); } }
   return payes;
 };
-/* B8 : la course publique en cours, posée au feu (le départ est donné), retirée au jugement */
+/* B8 : la course publique en cours, posée au GO, retirée au jugement.
+   (26/12/2026, bugs iOS) Elle était posée à l'annonce du départ (« feu »), 12 s AVANT le GO : l'appli tuée sur la grille (un appel, la mémoire…) coûtait une dernière place
+   au lancement suivant, pour une course jamais partie. Elle l'est maintenant par PILOTE.suspens (plus bas), une fois la course partie. */
 PILOTE.courseEnCours=function(){
   try{ if(!MULTI.on||RUNX.prive||!PILOTE.publique())return; const P=PILOTE.etat(),n=(MULTI.course&&MULTI.course.ordre&&MULTI.course.ordre.length)||8;
-    P.ec={t:Date.now(),n:Math.max(2,Math.min(8,n)),c:P.c|0}; SAVE.flush(); }catch(e){}
+    P.ec={t:Date.now(),n:Math.max(2,Math.min(8,n)),c:P.c|0}; }catch(e){} /* écrit par PILOTE.suspens, d'un bloc avec la place gardée */
 };
 /* la course perdue sans être jugée (appli fermée en course) : la dernière place, ses points seulement (ni prime ni pièces) */
 PILOTE.jugerAbsent=function(){
@@ -194,7 +196,7 @@ PILOTE.jugerAbsent=function(){
   const c0=P.c|0,p0=P.p|0,d=PILOTE.points(c0,r9,ec.n); let c=c0,p=p0+d; const b0=P.b|0;
   if(b0>0)P.b=b0-1;
   if(p<0&&c>0&&p0<=0&&b0>0)p=0; else if(p<0&&c>0&&p0<=0){ c--; p=PILOTE.CHUTE; P.b=PILOTE.BOUCLIER_CHUTE; } else if(p<0)p=0;
-  P.c=c; P.p=Math.min(c===5?PILOTE.PLAFOND_S:PILOTE.MONTEE-1,p); P.n=(P.n|0)+1; P.sp=0; SAVE.flush();
+  P.c=c; P.p=Math.min(c===5?PILOTE.PLAFOND_S:PILOTE.MONTEE-1,p); P.n=(P.n|0)+1; P.sp=0; P.s=0; P.sc=0; /* (26/12/2026) les séries repartent, comme dans PILOTE.juger */ SAVE.flush();
   return {c0:c0,p0:p0,c:c,p:P.p,d:d,n:ec.n,r:r9};
 };
 setTimeout(function(){ try{ if(!MULTI.on){ const r=PILOTE.jugerAbsent(); if(r)PILOTE.absentVu=r; } }catch(e){ console.warn('PILOTE absent',e); } },0);
@@ -206,7 +208,7 @@ setTimeout(function(){ try{ if(!MULTI.on){ const r=PILOTE.jugerAbsent(); if(r)PI
     return dire0.apply(this,arguments);
   };
   const feu0=MULTI.sur.feu;
-  MULTI.sur.feu=function(m){ MULTI.nCourses++; PILOTE.courseEnCours(); if(typeof feu0==='function')return feu0(m); };
+  MULTI.sur.feu=function(m){ MULTI.nCourses++; if(typeof feu0==='function')return feu0(m); };
   const perdu0=MULTI.sur.perdu;
   MULTI.sur.perdu=function(m){
     /* B8 : le lien est perdu EN COURSE (pas mort, pas jugé) : la dernière place encore en vie, comme un abandon */
@@ -247,7 +249,7 @@ setTimeout(function(){ try{ if(!MULTI.on){ const r=PILOTE.jugerAbsent(); if(r)PI
 PILOTE.enCourse=function(){ const c=MULTI.course; return !!(c&&!c._jugee&&c.publique===true&&c.t0>0&&MULTI.heure()>=c.t0); };
 PILOTE.nVoit=function(){ return (MULTI.course&&MULTI.course.ordre&&MULTI.course.ordre.length)||1; };
 PILOTE.rangEstime=function(){ let v=1; for(const id in MULTI.autres){ if(MULTI.autres[id].vivant)v++; } return Math.max(1,Math.min(PILOTE.nVoit(),v)); };
-PILOTE.suspens=function(){ try{ if(!MULTI.on||!MULTI.moi||!PILOTE.enCourse()||RUNX.prive)return; /* (13/12, DEBUG MULTI 3) le lien perdu pendant le décompte : plus de course à garder en suspens */ SAVE.d.piloteEnCours={n:PILOTE.nVoit(),r:PILOTE.rangEstime(),t:Date.now()}; SAVE.flush(); }catch(e){} };
+PILOTE.suspens=function(){ try{ if(!MULTI.on||!MULTI.moi||!PILOTE.enCourse()||RUNX.prive)return; /* (13/12, DEBUG MULTI 3) le lien perdu pendant le décompte : plus de course à garder en suspens */ SAVE.d.piloteEnCours={n:PILOTE.nVoit(),r:PILOTE.rangEstime(),t:Date.now()}; PILOTE.courseEnCours(); SAVE.flush(); }catch(e){} };
 /* (13/12, DEBUG MULTI 3) UNE COURSE PERDUE PAR LE RÉSEAU COMPTAIT COMME UNE VICTOIRE : « perdu » (8 essais sans réponse, jeton refusé, salle fermée) arrive APRÈS
    MULTI.arreter(), qui vide MULTI.autres : rangEstime() rendait 1, et PILOTE.juger(1,n) donnait les points, la prime et la série du 1er (reproductible en mode
    avion). La place est maintenant figée à l'entrée d'arreter, tant que les autres sont encore là. */

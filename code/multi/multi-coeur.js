@@ -291,7 +291,7 @@ MULTI.perteLien=function(w,delai){
   clearInterval(MULTI._ping); MULTI.lien=null; MULTI.etat('coupe');
   if(MULTI.moi&&MULTI._essais<8){ MULTI._essais++; MULTI._reprise=true; setTimeout(function(){ if(MULTI.moi&&!MULTI.lien)MULTI.connecter(); },delai); }
   /* 8 essais (12 s) sans retrouver le serveur : la place est perdue, on le DIT (sans ça la salle restait figée à l'écran, sans un mot) */
-  else if(MULTI.moi){ MULTI.moi=null; MULTI._reprise=false; MULTI._essais=0; MULTI._file=[]; if(MULTI.on)MULTI.arreter(); MULTI.appel('perdu','injoignable'); } /* (13/12) la file vidée : un « mort » ou « charge » périmé partait en tête de la recherche suivante (hors_salle) */
+  else if(MULTI.moi){ MULTI.moi=null; MULTI._reprise=false; MULTI._essais=0; MULTI._file=[]; if(MULTI.on)MULTI.arreter(); if(!MULTI._annule)MULTI.appel('perdu','injoignable'); /* (26/12/2026, bugs iOS) recherche déjà ANNULÉE : rien n'est perdu, « CONNEXION PERDUE » surgissait 20 s après */ } /* (13/12) la file vidée : un « mort » ou « charge » périmé partait en tête de la recherche suivante (hors_salle) */
   /* pas encore de place (JOUER, CRÉER ou REJOINDRE attend dans la file) : on retente avant que l'écran ne dise « injoignable » (E.delai, 7 s) ; (24/12/2026) 4 fois au lieu d'une : un trou de 4 s pile à la connexion renvoyait à l'écran d'entrée */
   else if(MULTI._file.length&&MULTI._ouvN<4){ MULTI._ouvN++; setTimeout(function(){ if(!MULTI.lien&&MULTI._file.length)MULTI.connecter(); },delai); }
 };
@@ -430,7 +430,7 @@ MULTI.relireSalle=function(m){
     if(j.bot&&j.classe){ const VA=MULTI._voitAlea||(MULTI._voitAlea={}); if(!(A.alea in VA)&&Object.keys(VA).length>240)MULTI._voitAlea={}; MULTI._voitAlea[A.alea]=A.voiture; } } /* (13/12, DEBUG MULTI 3) la caisse d'un bot par son alea : l'écran de fin la retrouve après arreter() */
 };
 MULTI.recu=function(m){
-  try{ if(m.t==='salle')MULTI.marquerBots(m.joueurs); else if(m.t==='bienvenue'&&m.salle)MULTI.marquerBots(m.salle.joueurs); else if(m.t==='fin')MULTI.marquerBots(m.classement); }catch(e){}
+  try{ if(m.t==='salle')MULTI.marquerBots(m.joueurs); else if(m.t==='bienvenue'&&m.salle){ if(!(m.reprise&&MULTI.moi&&MULTI.moi.code===m.salle.code))for(const k9 in MULTI.autres)MULTI.autres[k9].bot=false; /* (26/12/2026, bugs iOS) une NOUVELLE salle : les ids repartent de j1, le « j5 » robot de la partie d'avant ne dit rien du « j5 » d'ici (un vrai joueur passait pour un robot, avec la voiture d'un autre) */ MULTI.marquerBots(m.salle.joueurs); } else if(m.t==='fin')MULTI.marquerBots(m.classement); }catch(e){}
   switch(m.t){
     case 'pong': { const n=Date.now(),r=n-m.c; if(r>=0&&r<=MULTI.rtt*1.25){ MULTI.decalage=m.s+r/2-n; if(r<MULTI.rtt)MULTI.rtt=r; } return; }
     case 'bienvenue': {
@@ -509,7 +509,7 @@ MULTI.recu=function(m){
       if(MULTI.moi&&(m.code==='jeton_refuse'||m.code==='hors_salle'||(MULTI._reprise&&m.code==='salle_inconnue'))){ MULTI.moi=null; MULTI._reprise=false; MULTI._file=[]; if(MULTI.on)MULTI.arreter();
         /* (13/12, session DEBUG MULTI) la prise se ferme aussi : sans place, la veille pinguait toutes les 4 s jusqu'à la fin de la session (et tenait éveillé le serveur gratuit) */
         { const w9=MULTI.lien; MULTI.lien=null; clearInterval(MULTI._ping); if(w9)try{ w9.close(); }catch(e){} MULTI.etatLien='ferme'; }
-        MULTI.appel('perdu',m.code); return; }
+        if(!MULTI._annule)MULTI.appel('perdu',m.code); return; } /* (26/12/2026) ANNULÉE avant : pas de panneau */
       MULTI.appel('erreur',m.code); return;
   }
 };

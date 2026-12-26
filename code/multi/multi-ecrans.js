@@ -39,7 +39,8 @@ MULTI.choix=null;
   /* (2026-12-13, MULTI ESTHÉTIQUE, VU au banc : « EXPLOS£ » au classement) la police n'a pas de capitales accentuées : une cause écrite en capitales passe par sansAcc */
   const CAUSE_MAJ=function(c){ let t=String(CAUSES[c]||c||''); try{ t=sansAcc(t); }catch(e){} return t.toUpperCase(); };
   const ERREURS={salle_inconnue:'Cette salle n\'existe pas.',salle_pleine:'Cette salle est pleine.',en_course:'La course est déjà partie : attends la suivante.',
-    version:'Ta version du jeu est trop ancienne : recharge la page.',pas_assez:'Il faut au moins 2 voitures.',
+    version:EN_APP?'Ta version du jeu est trop ancienne : mets l\'app à jour.':'Ta version du jeu est trop ancienne : recharge la page.', /* (26/12/2026, bugs iOS) dans l'app, il n'y a pas de page à recharger */
+    pas_assez:'Il faut au moins 2 voitures.',
     refuse:'Seul l\'hôte peut faire ça.',serveur_plein:'Le serveur est plein. Réessaie dans un instant.',ecole:'Termine l\'auto-école avant de jouer en ligne.',deja_en_salle:'Tu es déjà dans une salle.'};
 
   /* ----- LES CLASSES (les couleurs de la maquette RÉCOMPENSES ; le couperet = la table du serveur, serveur-multi/serveur.cjs R.classes, en secondes) ----- */
@@ -437,7 +438,14 @@ MULTI.choix=null;
     if(id!=='muEntree')E.feuille(false);
     if(id&&id!=='muCharge')E.verdict(null);
     if(id!=='muRecherche')E.rechStop();
+    E.veille(id==='muRecherche'||id==='muSalle'||id==='muCharge');
     E.rafraichir();
+  };
+  /* (26/12/2026, bugs iOS) L'ÉCRAN DU TÉLÉPHONE NE S'ÉTEINT PLUS PENDANT L'ATTENTE : le verrou de veille n'est pris qu'en course (wakeAsk, moteur/init.js). Serveur endormi (jusqu'à 95 s) :
+     sans toucher, l'iPhone se verrouillait au bout de 30 s, l'app passait derrière et la place partait 15 s après. Rendu en quittant l'attente, et au bout de 5 minutes de toute façon. */
+  E.veille=function(on){
+    clearTimeout(E.veilleT); if(!on&&!E.veilleOn)return; E.veilleOn=on;
+    try{ if(on){ wakeAsk(); E.veilleT=setTimeout(function(){ E.veille(false); },300000); } else if(!MULTI.on&&!(started&&!gameOver))wakeLache(); }catch(e){}
   };
   E.moi=function(){ const id=MULTI.moi&&MULTI.moi.id,m=E.salle; return (id&&m&&m.joueurs.find(function(j){ return j.id===id; }))||null; };
   E.nom=function(id){ const m=E.salle,j=m&&m.joueurs.find(function(x){ return x.id===id; }); if(j)return E.pn(j); const A=MULTI.autres[id]; return (A&&A.pseudo)||'?'; };
@@ -652,11 +660,12 @@ MULTI.choix=null;
   };
   /* (13/12/2026, pistes SURVIVANT 20) LES RIVAUX : les pseudos qui ont fini devant moi en partie classée (40 au plus, les plus récents), gardés sur l'appareil */
   E.rivaux=function(){ try{ const o=JSON.parse(localStorage.getItem('cashcarMultiRivaux')||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } };
-  E.rivalDe=function(nom){ const k=String(nom||'').toUpperCase(); if(!k||k==='?')return null; if(!E._riv)E._riv=E.rivaux(); return E._riv[k]||null; };
+  E.sansNom=function(k){ return !k||k==='?'||k==='JOUEUR'||k==='PLAYER'||(typeof MODER==='object'&&k===MODER.MASQUE); }; /* (26/12/2026, bugs iOS) le pseudo par défaut et le masque d'un bloqué ne désignent personne : « REVANCHE ! » s'affichait sur des inconnus */
+  E.rivalDe=function(nom){ const k=String(nom||'').toUpperCase(); if(E.sansNom(k))return null; if(!E._riv)E._riv=E.rivaux(); return E._riv[k]||null; };
   E.rivalNote=function(cl,moi){
     const mien=(cl||[]).find(function(c){ return c.id===moi; }); if(!mien||mien.rang<=1)return;
     const R=E.rivaux(),t=Date.now();
-    for(const c of cl){ if(c.id===moi||!(c.rang<mien.rang))continue; const k=String(c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id))).toUpperCase(); if(!k||k==='?')continue; R[k]={t:t,n:((R[k]&&R[k].n)|0)+1}; }
+    for(const c of cl){ if(c.id===moi||!(c.rang<mien.rang))continue; const k=String(c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id))).toUpperCase(); if(E.sansNom(k))continue; R[k]={t:t,n:((R[k]&&R[k].n)|0)+1}; }
     const ks=Object.keys(R).sort(function(a,b){ return R[b].t-R[a].t; }); for(const k of ks.slice(40))delete R[k];
     try{ localStorage.setItem('cashcarMultiRivaux',JSON.stringify(R)); }catch(e){}
     E._riv=R;
@@ -748,7 +757,10 @@ MULTI.choix=null;
     const S=document.documentElement.style; S.setProperty('--muColD',Math.round(r.right)+'px'); S.setProperty('--muColB',Math.round(r.bottom)+'px');
   };
   /* l'explosion du couperet en cours : 0 avant la 1re, puis 1, 2… (une annonce « une fois par explosion » se range sur ce numéro) */
-  E.coupK=function(){ const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0)return -1; const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return -1; return tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1; };
+  E.coupK=function(){ const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0)return -1; const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return -1;
+    /* (26/12/2026, bugs iOS) le même répit que E.coupS : sans lui, le numéro changeait 5 s au plus avant l'explosion repoussée (deux nitros de survie et deux « TU ES DERNIER ! » pour la même) */
+    const P=MULTI.course._prochain; if(P!=null){ const k9=Math.max(0,Math.round((P-c.premier)/c.pas)); return tc<P?k9:k9+Math.floor((tc-P)/c.pas)+1; }
+    return tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1; };
   E.hud=function(){
     if(!(MULTI.on&&E.parti))return;
     { const n0=performance.now(); if(n0-(E._calA||0)>1000){ E._calA=n0; E.calerHud(); } } /* (2026-12-13, optimisation multi mobile) une fois par seconde au lieu de quatre : 8 lectures de boîte et de style (mise en page forcée) ; elle ne garde que le plus bas vu */

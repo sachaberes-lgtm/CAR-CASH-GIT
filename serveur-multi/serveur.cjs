@@ -154,8 +154,10 @@ function rangee(g,z,sq){ /* → [[k0,k1,k2] sans canyon, [k0,k1,k2] au canyon] *
 }               /* (2026-12-12) les fruits-pouvoirs contre les autres */
 const FRUIT_PARE={choc:1,grenade:1,pasteque:1,mure:1,durian:1};            /* ce qu'un ananas peut encaisser */
 
-function propre(p){ return String(p==null?'':p).replace(/[\u0000-\u001f\u007f<>&"'`\\]/g,'').trim().slice(0,12)||'JOUEUR'; }
-function entier(v,a,b){ v=Math.floor(+v); return v>=a&&v<=b?v:a; }
+/* (26/12/2026, bugs iOS) seuls un texte et un nombre se lisent ; 12 signes au plus sans couper un émoji en deux, et sans les signes invisibles qui retournent le texte (comme E.pseudo dans le jeu) */
+function texteDe(x){ return typeof x==='string'?x:typeof x==='number'?String(x):''; }
+function propre(p){ let o=''; for(const c of texteDe(p).replace(/[\u0000-\u001f\u007f<>&"'`\\\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim()){ if(o.length+c.length>12)break; o+=c; } return o.trim()||'JOUEUR'; }
+function entier(v,a,b){ v=Math.floor(+texteDe(v)); return v>=a&&v<=b?v:a; }
 
 function demarrer(options){
   const R=Object.assign({},REGLAGES,options||{});
@@ -245,7 +247,7 @@ function demarrer(options){
   function nouveauJoueur(S,ws,m,bot){
     const id=(bot&&!R.botsCaches?'b':'j')+(++S.seq);
     const j={id:id,pseudo:bot?'BOT':MOD.pseudo(propre(m.pseudo)),voiture:bot?0:entier(m.voiture,0,999),pret:!!bot&&!R.botsVivants,bot:!!bot,vivant:true,connecte:true,
-             pretA:bot?Date.now()+800+3200*Math.random():0,classe:bot?null:(R.classes[m.classe]?m.classe:null),graine:bot?0:(entier(m.graine,0,4294967295)>>>0),court:!bot&&m.court===true,av:!bot&&m.av===1, /* (24/12) av : son jeu sait lire les bots envoyés en avance */
+             pretA:bot?Date.now()+800+3200*Math.random():0,classe:bot?null:(classeConnue(m.classe)?m.classe:null),graine:bot?0:(entier(m.graine,0,4294967295)>>>0),court:!bot&&m.court===true,av:!bot&&m.av===1, /* (24/12) av : son jeu sait lire les bots envoyés en avance */
              ws:bot?null:ws,jeton:bot?null:crypto.randomBytes(12).toString('hex'),e:null,ts:0,neuf:false,prog:0,progA:0,rang:0,cause:null,coupeA:0,pilote:null,
              mes:bot?null:mesuresNeuves(ws)};
     S.joueurs.set(id,j);
@@ -295,8 +297,7 @@ function demarrer(options){
     if(salles.size>=R.maxSalles)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
     const code=codeNeuf(); if(!code)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
     const S={classe:classeConnue(m.classe)?m.classe:R.classeDefaut,code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:Date.now()};
-    salles.set(code,S);
-    const j=nouveauJoueur(S,ws,m,false); S.hote=j.id;
+    const j=nouveauJoueur(S,ws,m,false); S.hote=j.id; salles.set(code,S);
     dire(code,'salle créée par',j.pseudo,'('+j.mes.appareil+', '+j.mes.voie+')'); noter({quoi:'entre',salle:code,pseudo:j.pseudo,appareil:j.mes.appareil,voie:j.mes.voie,hote:true});
     bienvenue(ws,S,j,false);
   }
@@ -395,7 +396,7 @@ function demarrer(options){
   function rejoindre(ws,m){
     if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
     if(m.v!==R.proto)return envoyer(ws,{t:'erreur',code:'version'});
-    const S=salles.get(String(m.code||'').toUpperCase().slice(0,4));
+    const S=salles.get(texteDe(m.code).toUpperCase().slice(0,4));
     if(!S)return envoyer(ws,{t:'erreur',code:'salle_inconnue'});
     if(S.publique)return envoyer(ws,{t:'erreur',code:'salle_inconnue'}); /* on n'entre dans une salle publique que par « chercher » */
     if(S.phase!=='attente')return envoyer(ws,{t:'erreur',code:'en_course'});
@@ -407,9 +408,9 @@ function demarrer(options){
   }
   function reprendre(ws,m){
     if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
-    const S=salles.get(String(m.code||'').toUpperCase().slice(0,4));
+    const S=salles.get(texteDe(m.code).toUpperCase().slice(0,4));
     if(!S)return envoyer(ws,{t:'erreur',code:'salle_inconnue'});
-    let j=null; const jeton=String(m.jeton||'');
+    let j=null; const jeton=texteDe(m.jeton);
     S.joueurs.forEach(function(x){ if(!x.bot&&x.jeton&&x.jeton===jeton)j=x; });
     if(!j)return envoyer(ws,{t:'erreur',code:'jeton_refuse'});
     if(j.ws&&j.ws!==ws){ const vieux=j.ws; vieux.j=null; vieux.S=null; try{vieux.close(4000,'remplace');}catch(e){} }
@@ -515,7 +516,8 @@ function demarrer(options){
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ if(S.phase==='decompte'){ S.phase='course'; maj(S);
       /* (B9) parti pendant la préparation : classé ABANDON, à la dernière place (il ne s'en sort plus sans rien) */
-      S.joueurs.forEach(function(j){ if(j.parti&&!j.bot){ j.vivant=true; j.parti=false; eliminer(S,j,'abandon'); } }); finSiPersonne(S); } },dec); /* finSiPersonne : la session DEBUG MULTI (une course sans humain ne tourne pas à vide) */
+      /* (26/12/2026, bugs iOS) tous remis en course d'abord, PUIS classés un par un : à deux partis ils recevaient la même place (deux 5es sur 6, pas de 6e) */
+      const P=[]; S.joueurs.forEach(function(j){ if(j.parti&&!j.bot){ j.vivant=true; j.parti=false; P.push(j); } }); P.forEach(function(j){ eliminer(S,j,'abandon'); }); finSiPersonne(S); } },dec); /* finSiPersonne : la session DEBUG MULTI (une course sans humain ne tourne pas à vide) */
   }
   /* ----- (13/12) LES AIDES DE LA COURSE DE BOTS ----- */
   /* l'heure (ms de course) du prochain couperet, répit compris (piste 40) */
@@ -707,9 +709,9 @@ function demarrer(options){
     const o={t:'pouvoir',k:k,de:j.id,id:id};
     const bots=[];
     if(k==='pasteque'){
-      const z=Math.floor(+m.z),s=+m.s,lat=+m.lat;
+      const z=Math.floor(+texteDe(m.z)),s=+texteDe(m.s),lat=+texteDe(m.lat);
       if(!(z>=0&&z<1000)||!isFinite(s)||!isFinite(lat)){ stats.fruitsRefuses++; return; }
-      o.z=z; o.s=Math.round(Math.max(0,Math.min(1e6,s))*10)/10; o.lat=Math.round(Math.max(-60,Math.min(60,lat))*100)/100; o.face=m.face<0?-1:1;
+      o.z=z; o.s=Math.round(Math.max(0,Math.min(1e6,s))*10)/10; o.lat=Math.round(Math.max(-60,Math.min(60,lat))*100)/100; o.face=+texteDe(m.face)<0?-1:1;
       F.flaques[id]={t:t,z:z,p:(j.e&&j.e.length>=5)?[j.e[2],j.e[3],j.e[4]]:null};
     }
     else if(k==='grenade'){ /* les voitures autour de lui (même piste, à portée) — et la distance, qui dose la poussée. Un BOT touché tombe (sa course est enregistrée : il ne peut pas être seulement poussé) */
@@ -749,7 +751,7 @@ function demarrer(options){
   }
   /* (2026-12-12) un joueur a vu un bot entrer dans une flaque : le serveur ne voit pas la route, il vérifie que la flaque existe, est récente et sur la piste du bot */
   function glisse(S,j,m,t){
-    const F=fruitsDe(S),b=S.joueurs.get(String(m.id)),fl=F.flaques[typeof m.f==='string'?m.f:''];
+    const F=fruitsDe(S),b=S.joueurs.get(texteDe(m.id)),fl=F.flaques[typeof m.f==='string'?m.f:''];
     if(S.phase!=='course'||!b||!b.bot||!b.vivant||b.tombe===S.nCourse||!fl||t-fl.t>R.flaqueMs||!b.e||b.e.length<5||b.e[0]!==fl.z){ stats.fruitsRefuses++; return; }
     /* et le bot est bien près de la flaque : elle est ~9 m derrière celui qui l'a posée ; le bot est vu 120 ms dans le passé (~7 m) — 30 m de marge en tout */
     if(fl.p){ const dx=b.e[2]-fl.p[0],dy=b.e[3]-fl.p[1],dz=b.e[4]-fl.p[2]; if(dx*dx+dy*dy+dz*dz>30*30){ stats.fruitsRefuses++; return; } }
@@ -799,7 +801,7 @@ function demarrer(options){
                         déjà un choc entre ces deux-là à l'instant (les DEUX signalent le même contact : un seul est gardé). Renvoyé aux deux ;
                         un bot ne dévie pas (sa course est enregistrée) : le joueur seul le reçoit. */
         if(!R.chocs||S.phase!=='course'||!j.vivant||!j.e||j.e.length<5)return;
-        const k=S.joueurs.get(String(m.avec));
+        const k=S.joueurs.get(texteDe(m.avec));
         if(!k||k===j||!k.vivant||!k.e||k.e.length<5){ stats.chocsRefuses++; return; }
         const dx=j.e[2]-k.e[2],dy=j.e[3]-k.e[3],dz=j.e[4]-k.e[4];
         if(j.e[0]!==k.e[0]||dx*dx+dy*dy+dz*dz>R.chocPortee*R.chocPortee){ stats.chocsRefuses++; return; }
@@ -808,7 +810,7 @@ function demarrer(options){
         /* (2026-12-12) les protections : le départ, et une voiture qui vient d'être choquée (par n'importe qui) */
         if(t<S.t0+R.chocDepartMs||t-(j.chocA||0)<R.chocProtegeMs||t-(k.chocA||0)<R.chocProtegeMs){ stats.chocsRefuses++; return; }
         S.chocs[cle]=t; j.chocA=t; k.chocA=t; stats.chocs++;
-        const c={t:'choc',a:j.id,b:k.id,cote:m.cote<0?-1:1,long:Math.max(-9,Math.min(9,+m.long||0))};
+        const c={t:'choc',a:j.id,b:k.id,cote:+texteDe(m.cote)<0?-1:1,long:Math.max(-9,Math.min(9,+texteDe(m.long)||0))};
         /* (2026-12-12) LE COUP DE BÉLIER (nitro tenue ≥ 1 s, par l'arrière) : retenu si celle de derrière (long > 0 : k est devant j) est un joueur dont le dernier
            état dit bien sa nitro tenue (e[11], avec la marge d'un état en retard) */
         /* (2026-12-12, DA : « en classe E, pas de bélier ») les débutants n'ont que l'auto-tamponneuse */
@@ -855,7 +857,7 @@ function demarrer(options){
       case 'pret': if(S.phase==='attente'){ j.pret=!!m.v; maj(S); } return;
       case 'bot': {
         if(S.hote!==j.id||S.phase!=='attente')return envoyer(ws,{t:'erreur',code:'refuse'});
-        if(m.n>0){ if(S.joueurs.size>=R.maxVoitures)return envoyer(ws,{t:'erreur',code:'salle_pleine'}); nouveauJoueur(S,null,{},true); }
+        if(+texteDe(m.n)>0){ if(S.joueurs.size>=R.maxVoitures)return envoyer(ws,{t:'erreur',code:'salle_pleine'}); nouveauJoueur(S,null,{},true); }
         else{ let dernier=null; S.joueurs.forEach(function(x){ if(x.bot)dernier=x; }); if(dernier)S.joueurs.delete(dernier.id); }
         nommerBots(S); return maj(S);
       }
@@ -868,9 +870,9 @@ function demarrer(options){
       case 'quitter': return sortir(S,j);
       case 'signaler': { /* (2026-12-15) LE SIGNALEMENT (règle 1.2 d'Apple) : signaler{id,raison : pseudo|triche|autre}. Dix au plus par prise. Deux signaleurs dans la salle = son pseudo devient
            JOUEUR pour tous ; trois adresses en 24 h = exclu 24 h (moderation.cjs). Chaque signalement va dans les journaux, signalements.jsonl et le webhook de Sacha. */
-        const c=S.joueurs.get(String(m.id||'')); if(!c||c===j)return;
+        const c=S.joueurs.get(texteDe(m.id)); if(!c||c===j)return;
         ws.nSig=(ws.nSig|0)+1; if(ws.nSig>10)return envoyer(ws,{t:'signale',id:c.id});
-        const rep=MOD.signaler(S.code,{id:j.id,pseudo:j.pseudo,ip:ws.ip},{id:c.id,pseudo:c.pseudo,ip:c.ws&&c.ws.ip,bot:!!c.bot},String(m.raison||''));
+        const rep=MOD.signaler(S.code,{id:j.id,pseudo:j.pseudo,ip:ws.ip},{id:c.id,pseudo:c.pseudo,ip:c.ws&&c.ws.ip,bot:!!c.bot},texteDe(m.raison));
         if(rep.renomme&&c.pseudo!=='JOUEUR'){ c.pseudo='JOUEUR'; maj(S); }
         if(rep.exclu&&c.ws){ envoyer(c.ws,{t:'erreur',code:'exclu'}); sortir(S,c); }
         return envoyer(ws,{t:'signale',id:c.id}); }
