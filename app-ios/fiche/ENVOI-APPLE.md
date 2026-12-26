@@ -1,3 +1,5 @@
+> **26/12/2026 : le build 153 (jeu v1831) est envoyé à App Store Connect** : la 152, plus les chargements courts, le Canyon corrigé et les corrections iOS du 26/12. Archive : `app-ios/build/153`. Reste à faire dans App Store Connect : retirer la 152 de l'examen, choisir le 153, soumettre à nouveau. Tout ce qui suit décrit la 152.
+
 # Envoyer CASH CAR 1.1.0 (152) à Apple : la marche à suivre
 
 **SOUMIS À L'EXAMEN le 25/12/2026 à 17 h 27, sur l'accord de Sacha (« Oui, envoie tout »).** État chez Apple : « En attente de vérification », 39 éléments (la version 1.1.0 (152) et les 38 achats). Tout ce qui suit est FAIT : build 152 envoyé et choisi, 7 images en français et 7 en anglais (celles d'octobre retirées), âge 9+ enregistré, réponse au refus envoyée à 17 h 26. Si Apple accepte, le jeu sort tout seul (publication automatique). Le jeu dedans est la v1816 : la v1815 de l'app, plus le choix SOLO / SURVIVANT proposé dès le premier JOUER même quand le serveur dormait.
