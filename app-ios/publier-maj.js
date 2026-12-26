@@ -93,8 +93,10 @@ console.log('✓ mise à jour '+info.version+' (jeu '+info.jeu+', app native ≥
 if(LOCAL){console.log('  essai écrit dans '+DEST+' — à servir : python3 -m http.server 8765 --directory "'+DEST+'"');process.exit(0);}
 
 // 4. le commit sur app-maj, et l'envoi seulement sur demande
+/* (2026-12-26, chasse aux bugs iOS) SANS LES CROCHETS : le dépôt du Mac a un crochet post-commit qui pousse tout seul chaque commit d'une branche. Ce commit « local » partait donc aussitôt sur
+   app-maj, et tous les iPhone recevaient la version avant le oui de Sacha. `--no-verify` ne saute pas ce crochet-là : on lui donne un dossier de crochets vide. */
 git(['add','-A'],DEST);
-try{git(['commit','-q','-m','Mise à jour en direct '+info.version+' (jeu '+info.jeu+', app native ≥ '+natifMin+')'],DEST);}catch(e){meurt('commit impossible : '+(e.stderr||e.message));}
+try{git(['-c','core.hooksPath=/dev/null','commit','-q','-m','Mise à jour en direct '+info.version+' (jeu '+info.jeu+', app native ≥ '+natifMin+')'],DEST);}catch(e){meurt('commit impossible : '+(e.stderr||e.message));}
 if(!ENVOYER){console.log('  commit local sur app-maj ('+DEST+'). RIEN n\'est envoyé : node publier-maj.js --envoyer, sur le oui de Sacha.');process.exit(0);}
 git(['push','-q','origin','app-maj'],DEST);
 console.log('✓ ENVOYÉE : les iPhone la prendront à leur prochain lancement (lecture de '+MAJ_PROD+'latest.json, cache de GitHub : ~5 min).');
