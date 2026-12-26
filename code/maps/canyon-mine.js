@@ -338,8 +338,9 @@ function canyonProgs(t){
   if(!CANYON_OK||!CY.mesh)return false; /* le relief n'est pas encore là : le pré-bâti le prépare (cyBatitG), on y revient */
   if(CY_PRG.t!==t){CY_PRG.t=t;CY_PRG.k=0;}
   if(!CY_PRG.L){const M9=cyMonuMats(),bx=new THREE.BoxGeometry(1,1,1),ar=cyArbreGeo(),me=function(g,m){return function(){return new THREE.Mesh(g,m);};};
-    CY_PRG.L=[function(){return CY.mesh;},me(bx,M9.a),me(bx,M9.r)];if(CY_T2ROC)CY_PRG.L.push(me(ar,M9.l));if(TUN2_ON)CY_PRG.L.push(me(bx,cyT2Mats().o));
-    CY_PRG.L.push(function(){const i=new THREE.InstancedMesh(ar,M9.t,1);i.setMatrixAt(0,new THREE.Matrix4());return i;},me(ar,M9.g),me(cyPlein(bx.clone()),M9.b),function(){return cyPousPoints();},function(){const C=skyDome.userData.ciel;return C&&C.cy?new THREE.Mesh(skyDome.geometry,C.cy):null;});}
+    CY_PRG.L=[function(){return CY.mesh;},me(bx,M9.a),me(bx,M9.r)];if(CY_T2ROC)CY_PRG.L.push(me(ar,M9.l));const td9=TUN2_ON?me(bx,cyT2Mats().o):null,fa9=me(ar,M9.g);if(td9&&!VITE.suite)CY_PRG.L.push(td9);
+    CY_PRG.L.push(function(){const i=new THREE.InstancedMesh(ar,M9.t,1);i.setMatrixAt(0,new THREE.Matrix4());return i;});if(!VITE.suite)CY_PRG.L.push(fa9);CY_PRG.L.push(me(cyPlein(bx.clone()),M9.b),function(){return cyPousPoints();},function(){const C=skyDome.userData.ciel;return C&&C.cy?new THREE.Mesh(skyDome.geometry,C.cy):null;});
+    if(VITE.suite){if(td9)CY_PRG.L.push(td9);CY_PRG.L.push(fa9);}} /* (26/12/2026) le dedans du tunnel et sa façade en dernier : on ne les voit pas du départ */
   if(CY_PRG.k>=CY_PRG.L.length)return false;
   const o=CY_PRG.L[CY_PRG.k++]();if(!o)return true;mprNait([o]);CY_PRG.n++;
   const X=renderer.properties.get(o.material).programs;if(X)X.forEach(function(p){const r=p&&p.program&&GUI.E.get(p.program);if(!r||r.e>=3)return;if(CY_PRG.P.indexOf(p.program)<0)CY_PRG.P.push(p.program);if(r.e===0&&started&&!gameOver)r.rang=0;}); /* né au menu mais resté en file (le « reste », envoyé au repos seulement) : il part maintenant, sans doubler ce que l'écran attend */

@@ -15355,9 +15355,10 @@ if(typeof THREE==='undefined'){ // CDN indisponible : un message clair plutôt q
    · halo : le halo de l'image naît avec UN programme au lieu de 9, les rapides prennent le relais au menu (haloUn, rendu/triptyque-bloom.js) ;
    · passe : deux programmes « passe-partout » remplacent les treize variantes de peinture et de petits objets du menu, et leurs semblables en course (rendu/passe-partout.js) ;
    · lecture : les programmes de l'écran titre partent à la puce dès la première image, pendant que les étapes tournent (moteur/des-la-lecture.js) ;
-   · ordre : le voile du départ n'attend plus ce qui ne se voit pas, et la puce prépare d'abord ce que la première image de la course montre (moteur/monde-pret.js). */
+   · ordre : le voile du départ n'attend plus ce qui ne se voit pas, et la puce prépare d'abord ce que la première image de la course montre (moteur/monde-pret.js) ;
+   · suite : la puce ne se repose plus entre le film et la première course, et la map du prochain départ naît d'avance (moteur/suite-puce.js). */
 const VITE=(function(){const q=location.search,sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(q);},V={on:EN_APP&&!sans('vite')};
-  for(const n of ['film','menu','halo','passe','lecture','ordre'])V[n]=V.on&&!sans('vite'+n);
+  for(const n of ['film','menu','halo','passe','lecture','ordre','suite'])V[n]=V.on&&!sans('vite'+n);
   return V;})();
 window.dbgVite=function(){return Object.assign({},VITE);};
 /* ===== LE TÉMOIN DES GELS (2026-12-13, optimisation ultime, tâche 6 — la boîte noire de l'iPhone de Sacha en Survivant : « 155 s de gels », des trous hors boucle jusqu'à 197 ms
@@ -17995,12 +17996,12 @@ const kick=new THREE.DirectionalLight(0xff3d9e,.20);kick.position.set(-520,260,4
 /* (TEL_PUCE : le vrai téléphone, ou l'ordinateur qui le joue pour un banc — défini dans rendu/palier-appareil.js, avec la relance douce) */
 const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
   K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
-  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
+  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,suite:false,tient:false,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
   img:0,nRecul:0,n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
 function guichetReste(){return (GUI.file.length+GUI.vol.length)*GUI.ms+GUI.lire.length*20;} /* les ms que la puce mettra encore, à peu près */
-function guichetDevant(p){const r=GUI.E.get(p);if(!r)return;r.img=GUI.img;if(r.e!==0)return;r.rang=0;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* (et il passe au rang 0 : voir LES RANGS) */
+function guichetDevant(p,vrai){const r=GUI.E.get(p);if(!r)return;r.img=GUI.img;if(r.e!==0||(!vrai&&r.r0>0&&suiteTri()))return;r.rang=0;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* (et il passe au rang 0 : voir LES RANGS) */
 /* (26/12/2026, « VITE.menu ») CE QU'AUCUNE IMAGE N'ATTEND PLUS. Une réserve est visible à la toute première image du menu, puis la boucle la cache (les étoiles des pièces, 107 lueurs, les étincelles) : ses programmes
    étaient passés au rang 0 et le menu les attendait, pour rien à l'écran. Un programme né pour la course, qui n'a plus retenu aucun objet dans les deux dernières vraies images, y retourne. (paqMenuVu, interface/vignette-moteur.js) */
 function guichetRecule(){if(!VITE.menu||GUI.ouvert)return;for(const L of [GUI.file,GUI.vol])for(const x of L)if(x.rang===0&&x.r0>0&&x.img!==undefined&&x.img<GUI.img-2){x.rang=x.r0;GUI.nRecul++;}}
@@ -18057,7 +18058,7 @@ function guichetEnvoie(x,now){ /* le programme part à la puce */
    Tout programme qu'une image attend passe au rang 0 et en tête (guichetDevant). Ainsi la puce est libre dès que le joueur touche ou joue, et le reste se compile quand il regarde le menu.
    Hors des paquets (PAQ.on faux) : tout est au rang 0, GUI.ouvert vrai — comme au lot 1. */
 const GUI_REPOS=1500;
-function guichetRangMax(now){try{if(started&&!gameOver)return 0;}catch(e){}return !GUI.ouvert?0:now-GUI.tTouche>GUI_REPOS?2:1;}
+function guichetRangMax(now){try{if(started&&!gameOver)return VITE.suite&&MPR.dep&&!MPR.vu?1:0;}catch(e){}return !GUI.ouvert?(GUI.suite?1:0): /* (26/12/2026, moteur/suite-puce.js) derrière le film une fois le menu prêt, et sous le voile du départ tant que la liste des attendus n'est pas dressée : la suite part aussi */now-GUI.tTouche>GUI_REPOS?2:1;}
 try{for(const k of ['pointerdown','touchstart','keydown','wheel'])addEventListener(k,function(){GUI.tTouche=performance.now();},{capture:true,passive:true});}catch(e){}
 /* (2026-12-14, lot 4) COMBIEN EN VOL. GUI.K (2) quand la puce est lente : c'est ce qui borne l'attente. Quand elle est RAPIDE (cache chaud : le guichet a appris moins de 50 ms par programme), 4 en vol,
    3 sous 80 ms : l'attente possible reste sous 250 ms (4 × 50, 3 × 80), et le guichet fait moins d'allers-retours — MESURÉ au banc à 20 ms par programme (un 2e lancement) : sous le serpent le fil est
@@ -18066,10 +18067,10 @@ const GUI_KFIXE=/[?&]guichet=\d\b/.test(location.search);
 function guichetK(){return GUI_KFIXE||!GUI.appris&&GUI.ms>=80?GUI.K:GUI.ms<50?Math.max(GUI.K,4):GUI.ms<80?Math.max(GUI.K,3):GUI.K;}
 function guichetPause(ms){GUI.pause=Math.max(GUI.pause,performance.now()+ms);guichetVeille();return !GUI.vol.length;} /* le guichet n'envoie plus rien pendant `ms` : ce qui est en vol finit, puis la puce est au repos — pour une LECTURE DE PIXELS (une photo : readPixels attend elle aussi la file de la puce ; MESURÉ au banc : 564 ms dans readRenderTargetPixels avec 2 programmes en vol). Rend vrai si plus rien n'est en vol */
 function guichetPompe(now){ /* envoyer ce qui attend, GUI.K en vol au plus — jamais tant qu'il reste une première lecture à faire (elle se fait la puce au repos) */
-  if(GUI.lire.length||now<GUI.pause)return;
+  if(GUI.lire.length||now<GUI.pause||GUI.tient)return; /* GUI.tient (26/12/2026, mprMenu) : on fait naître et on range, l'envoi vient juste après */
   let C=null;const rm=guichetRangMax(now),K=guichetK();
   while(GUI.vol.length<K&&GUI.file.length){let i=0,e9=-1;
-    if(GUI.essD&&!GUI.ouvert)for(let k=0;k<GUI.file.length;k++){const q9=GUI.file[k].q;if(q9==='passes'||q9==='menu'){e9=k;break;}} /* (2026-12-16, lot H) avant le menu, l'INDISPENSABLE d'abord (guichetEssentiel) : sans cela, ce qu'une vraie image fait passer devant (guichetDevant : les nuages, les fruits) partait avant les passes et la caisse — MESURÉ au banc à 1 s par programme : le dernier indispensable était lié le dernier */
+    if(GUI.essD&&!GUI.ouvert)for(let k=0;k<GUI.file.length;k++){const x9=GUI.file[k],q9=x9.q;if((q9==='passes'||q9==='menu')&&!(VITE.suite&&x9.rang>rm)){e9=k;break;}} /* (26/12/2026) sauf ce que le menu ne montre plus (guichetRecule) : deux programmes de fruits partaient encore avant la route */ /* (2026-12-16, lot H) avant le menu, l'INDISPENSABLE d'abord (guichetEssentiel) : sans cela, ce qu'une vraie image fait passer devant (guichetDevant : les nuages, les fruits) partait avant les passes et la caisse — MESURÉ au banc à 1 s par programme : le dernier indispensable était lié le dernier */
     if(e9>=0)i=e9;else if(rm<2){while(i<GUI.file.length&&GUI.file[i].rang>rm)i++;if(i>=GUI.file.length)break;} /* les rangs retenus attendent : on prend le premier programme permis */
     const x=GUI.file.splice(i,1)[0];guichetEnvoie(x,now);C=x.C;}
   if(C)try{C.gl.flush();}catch(e){}} /* l'envoi part tout de suite : sans cela la commande attend dans le tampon du navigateur la prochaine image dessinée (MESURÉ au banc, Chrome : sous le serpent et pendant le film, où le jeu ne dessine presque rien, 11 programmes liés en 55 s) */
@@ -28144,7 +28145,7 @@ function mprListe(){ /* ce qui manque encore à la puce pour montrer ce monde : 
   mprOmbre();for(const p of renderer.info.programs||[])if(p.name==='MeshDepthMaterial'&&p.program&&!guichetPret(p.program))A.push(p); /* les ombres : la matière de profondeur appartient à three, aucun objet ne la porte */
   for(const e of [[A,true],[B,false]])for(const o of mprReserves(e[1])){if(!renderer.properties.get(o.material).programs)mprNait([o]);prend(o.material,e[0],true);}
   const P=A.filter(function(p,i){return A.indexOf(p)===i;}),S=B.filter(function(p,i){return B.indexOf(p)===i&&P.indexOf(p)<0;});
-  for(const L of [S,P])for(let i=L.length-1;i>=0;i--)guichetDevant(L[i].program); /* le dernier passé est le premier servi */
+  for(const L of [S,P])for(let i=L.length-1;i>=0;i--)guichetDevant(L[i].program,true); /* le dernier passé est le premier servi */
   MPR.P=P;MPR.aw=P.length;return P.length;}
 /* AU MENU, LA FILE DANS L'ORDRE UTILE. Après une installation la puce met une demi-minute à tout préparer ; les programmes cachés de la scène y partaient dans l'ordre de leur création — les satellites
    de l'orbite d'abord. D'abord ce que toute course montre (la route, les pièces, la caisse, l'ombre, le feu), puis le canyon quand c'est la map du prochain départ : chaque seconde passée au menu
@@ -28155,13 +28156,17 @@ function mprRange(F){
   const de=function(L){const U=new Set(),f=function(m){if(!m)return;if(Array.isArray(m)){m.forEach(f);return;}if(m.visible===false)return;const X=renderer.properties.get(m).programs;if(X)X.forEach(function(p){U.add(p.program);});};
     for(const o of L)if(o)o.traverse(function(x){if(x!==TRACE.mesh)f(x.material);});return U;};
   const W=PREB.W&&PREB.dep?(PREB.W.scn||[]).concat(PREB.W.decorTM||[]):[];
-  const U1=de(trackMeshes.concat([CONTACT.m,contactShadow])),U2=de(W),UC=new Set(CY_PRG.P||[]),U3=de(scene.children.filter(function(o){return !o.isLight&&o.visible&&!mprVide(o);}));
-  const k=function(x){return x.rang===0?0:x.rang>1?5:U1.has(x.p)?1:U2.has(x.p)||UC.has(x.p)?2:U3.has(x.p)?3:4;},L=[[],[],[],[],[],[]];
+  const U1=de(trackMeshes.concat([CONTACT.m,contactShadow],VITE.suite?[NFEU.m,NFEU.h]:[])),U2=de(W.concat(VITE.suite&&SUITE.t?suiteScene(SUITE.t):[])),UC=new Set(CY_PRG.P||[]),U3=de(scene.children.filter(function(o){return !o.isLight&&o.visible&&!mprVide(o);}));
+  const k=function(x){return x.rang===0?0:x.rang>1?5:U1.has(x.p)?1:U2.has(x.p)||UC.has(x.p)||SUITE.P.has(x.p)?2:U3.has(x.p)?3:4;},L=[[],[],[],[],[],[]];
   for(const x of F)L[k(x)].push(x);F.length=0;for(const l of L)for(const x of l)F.push(x);}
 function mprMenu(){
-  if(!mprActif()||!GUI.ouvert||PAQ.course||(started&&!gameOver))return;const t=performance.now();if(t-MPR.tM<200)return;MPR.tM=t;
+  if(!mprActif()||!(GUI.ouvert||GUI.suite)||PAQ.course||(started&&!gameOver))return;const t=performance.now();if(t-MPR.tM<(VITE.suite?60:200))return;MPR.tM=t;
+  if(!VITE.suite){mprMenu0(t);return;}
+  GUI.tient=true;try{mprMenu0(t);}finally{GUI.tient=false;}guichetPompe(performance.now());} /* (26/12/2026) chaque naissance envoyait aussitôt la tête de la file, pas encore rangée */
+function mprMenu0(t){
   let c=null;try{c=prebDepCible();}catch(e){}
-  if(c&&c.t&&prebPisteDe(c.t)==='canyon')try{canyonProgs(c.t);}catch(e){console.warn('monde : menu',e);}
+  if(VITE.suite){if(c&&c.t)try{suitePas(c.t,t+(GUI.ouvert?6:20));}catch(e){console.warn('suite',e);}} /* (26/12/2026) les programmes de la map du prochain départ (moteur/suite-puce.js) */
+  else if(c&&c.t&&prebPisteDe(c.t)==='canyon')try{canyonProgs(c.t);}catch(e){console.warn('monde : menu',e);}
   if(MPR.nM===GUI.n)return;MPR.nM=GUI.n; /* des programmes neufs dans la file : on range */
   const F=GUI.file,U=new Set(),pi=new Set(trackMeshes),R9=[coinIM,coinIM2,CONTACT.m,NFEU.m,NFEU.h];if(F.length<2)return;
   const prend=function(m){if(!m)return;if(Array.isArray(m)){m.forEach(prend);return;}const X=renderer.properties.get(m).programs;if(X)X.forEach(function(p){U.add(p.program);});};
@@ -28220,6 +28225,50 @@ function mprCielPlein(C){ /* vrai : le ciel complet peut servir */
   if(!MPR.cielD){MPR.cielD=true;const q=new THREE.Mesh(skyDome.geometry,C.plein);mprNait([q]);const p9=renderer.properties.get(C.plein).currentProgram,r9=p9&&p9.program&&GUI.E.get(p9.program);if(r9&&r9.e===0)r9.rang=0;}
   return false;}
 window.dbgMonde=function(){return {on:mprActif(),dep:MPR.dep,voile:MPR.voile,ph:PVE.ph,attendus:MPR.P.map(function(p){return p.name;}),n:MPR.n,plafonds:MPR.plaf,l:MPR.l.slice()};};
+/* ===== LA PUCE NE S'ARRÊTE PLUS ENTRE LE FILM ET LA PREMIÈRE COURSE (26/12/2026, Sacha : « le lancement du jeu, l'écran de démarrage, et quand on lance une partie en mode solo, c'était trop lent ») =====
+   MESURÉ (banc « chrono », iPhone juste après une installation, 781 ms par programme, JOUER 1 s après le menu) : les douze programmes du menu prêts, la puce se reposait jusqu'à la fin du film ; puis elle
+   préparait les pièces, les fruits et les cristaux — une image cachée sous le film les avait réclamés — AVANT la route ; et les tours, les falaises et les ciels de la map tirée ne naissaient qu'au JOUER.
+   Désormais, dans l'app :
+   · dès que le menu est prêt, le film encore à l'écran, la puce passe à la suite (GUI.suite : rang 1) ; elle ne s'arrête plus jusqu'à la course ;
+   · la file se range à l'instant où le menu s'ouvre, avant tout envoi : la route, la map du prochain départ, le visible, le caché (mprRange, moteur/monde-pret.js) ;
+   · les programmes de la map du prochain départ naissent dès qu'on la connaît : son ciel, puis les objets du monde bâti d'avance (PREB.W), et le peu qui naît d'ordinaire à la première image ;
+   · du JOUER jusqu'au lever du voile, un dessin ne fait plus passer personne devant : c'est la liste de ce que la première image montre (mprListe) qui décide.
+   Rien n'est dessiné en plus, aucun programme n'est ajouté : seul le moment change. L'app seulement ; `?sans=vitesuite` : comme avant. `dbgSuite()`. */
+const SUITE={t:null,L:[],Q:null,i:0,cy:false,P:new Set(),n:0,ms:0,pire:0,fin:0};
+function suiteActif(){return VITE.suite&&mprActif();}
+function suiteTri(){try{return VITE.suite&&!!(CHUTE.go||GAR.go||MPR.dep);}catch(e){return false;}} /* (guichetDevant) vrai : JOUER est tapé, ou le voile du départ est posé — un dessin ne range plus la file */
+function suiteOuvre(){ /* (introPartir, puis l'ouverture du guichet) la file rangée AVANT que la puce ne reçoive la suite */
+  const r=GUI.rang;GUI.suite=true;MPR.tM=0;MPR.nM=-1;GUI.rang=1;try{mprMenu();}catch(e){console.warn('suite',e);}finally{GUI.rang=r;}try{guichetVeille();}catch(e){}}
+function suiteCiels(t){ /* le ciel de cette map (la règle de mprCiels, avant que le niveau ne soit posé) : [matière, dans la petite scène de la passe lisse ?] */
+  const C=skyDome.userData.ciel,p9=prebPisteDe(t);if(!C||!CIEL2.on)return [];
+  if(p9==='jade')return C.jd?(JADE_CIEL_F<1?[[C.jdB,1],[C.jdN,0]]:[[C.jd,0]]):[];
+  if(p9==='canyon')return C.cy?[[C.cy,0]]:[];
+  if(t.carte==='ville')return [[C.basV,1],[C.netV,0]];
+  return [[C.basN,1],[C.netN,0]];}
+function suiteScene(t){ /* les objets de cette map qui sont déjà dans la scène, cachés */
+  if(t.carte==='nuages')return [COTON.root,NPOU.mesh];
+  if(t.carte==='espace')return [SOLEIL,planetGroup.userData.globe,planetGroup.userData.atmo,planetGroup.userData.halo].concat(t.meteo==='matin'?SATS:[ROCHES],t.meteo==='soir'?[SATU.ann]:[]);
+  return [];}
+function suiteNote(m){const X=m&&renderer.properties.get(m).programs;if(X)X.forEach(function(p){if(p&&p.program)SUITE.P.add(p.program);});}
+function suiteFile(W,t){ /* les objets du monde bâti d'avance, un seul par matière et par sorte (en exemplaires ou non : ce sont deux programmes) */
+  if(t.carte==='ville')return villeEssais(new THREE.BoxGeometry(1,1,1)).children.slice(); /* la ville ne se bâtit qu'au départ (buildVoxCity) : un objet d'essai par matière, comme sa chauffe — toutes les tours avant tous les néons */
+  const J=PREB.jadeM&&PREB.jadeM.J&&PREB.jadeM.J.root, /* la jade bâtie d'avance attend à part (la carte gardée) */
+    V=new Set(),L=[];for(const o of (J?[J]:[]).concat(W.scn||[],W.decorTM||[]))if(o&&o.traverse)o.traverse(function(x){const M=x.material;if(!M)return;
+    for(const m of Array.isArray(M)?M:[M]){if(m.visible===false)continue;const k=m.uuid+(x.isInstancedMesh?x.instanceColor?'c':'i':x.isPoints?'p':x.isSprite?'s':'');if(V.has(k))continue;V.add(k);L.push(x);break;}});
+  return L;}
+function suitePas(t,lim){ /* (mprMenu) les programmes de la map `t` naissent, jusqu'à l'échéance ; vrai : ce pas a travaillé */
+  const S=SUITE,a=performance.now();let w=0;
+  if(S.t!==t){S.t=t;S.Q=null;S.i=0;S.cy=false;S.fin=0;S.P=new Set();S.L=suiteCiels(t).map(function(c){return function(){const q=new THREE.Mesh(skyDome.geometry,c[0]);q.frustumCulled=false;return [q,c[1]?CIEL2.sc:null];};});
+    if(prebPisteDe(t)==='grotte')S.L.push(function(){return [grtPartObj()];});if(t.carte==='nuages'&&NPOU.on)S.L.push(function(){nuPouInit();return NPOU.mesh?[NPOU.mesh]:null;});}
+  const nait=function(o,sc){if(!renderer.properties.get(o.material).programs)mprNait([o],sc);suiteNote(o.material);S.n++;w++;};
+  while(S.L.length&&performance.now()<lim){const f=S.L.shift();try{const r=f();if(r)nait(r[0],r[1]);}catch(e){console.warn('suite',e);}}
+  if(!S.L.length&&!S.cy&&performance.now()<lim){if(prebPisteDe(t)==='canyon'){while(performance.now()<lim){if(!canyonProgs(t)){S.cy=!!(CY_PRG.L&&CY_PRG.k>=CY_PRG.L.length);break;}w++;}}else S.cy=true;} /* le canyon a sa liste (maps/canyon-mine.js) : le relief n'est pas toujours là, on y revient */
+  if(!S.L.length&&S.cy&&!S.fin&&PREB.W&&PREB.dep&&PREB.fait&&PREB.t===t){if(!S.Q){S.Q=suiteFile(PREB.W,t);S.i=0;}
+    while(S.i<S.Q.length&&performance.now()<lim){const o=S.Q[S.i++];try{mprNait([o]);for(const m of Array.isArray(o.material)?o.material:[o.material])suiteNote(m);S.n++;w++;}catch(e){console.warn('suite',e);}}
+    if(S.i>=S.Q.length){S.fin=performance.now();S.Q=[];}}
+  const d=performance.now()-a;if(w){S.ms+=d;if(d>S.pire)S.pire=d;}
+  return w>0;}
+window.dbgSuite=function(){return {on:suiteActif(),suite:GUI.suite,map:SUITE.t?SUITE.t.carte+'-'+SUITE.t.meteo:null,nes:SUITE.n,programmes:SUITE.P.size,ms:Math.round(SUITE.ms),pire:Math.round(SUITE.pire),fini:Math.round(SUITE.fin)};};
 /* LE DÉPART D'AVANCE (2026-10-19, session PERF — chantier du pré-bâti de Léo ; la passe perf du 18/10 : « JOUER : ~1,1 s d'image figée sous le
    nuage blanc · REJOUER : ~1 s de construction sous le volet · depuis l'accueil, la piste bâtie deux fois »). La 1re piste d'une partie se bâtit
    comme la map d'en face : AU MENU et À L'ÉCRAN DE FIN, quelques ms par image, par la même machine (pisteRoute, prebJade, prebDecorG), puis le
@@ -31338,8 +31387,9 @@ function canyonProgs(t){
   if(!CANYON_OK||!CY.mesh)return false; /* le relief n'est pas encore là : le pré-bâti le prépare (cyBatitG), on y revient */
   if(CY_PRG.t!==t){CY_PRG.t=t;CY_PRG.k=0;}
   if(!CY_PRG.L){const M9=cyMonuMats(),bx=new THREE.BoxGeometry(1,1,1),ar=cyArbreGeo(),me=function(g,m){return function(){return new THREE.Mesh(g,m);};};
-    CY_PRG.L=[function(){return CY.mesh;},me(bx,M9.a),me(bx,M9.r)];if(CY_T2ROC)CY_PRG.L.push(me(ar,M9.l));if(TUN2_ON)CY_PRG.L.push(me(bx,cyT2Mats().o));
-    CY_PRG.L.push(function(){const i=new THREE.InstancedMesh(ar,M9.t,1);i.setMatrixAt(0,new THREE.Matrix4());return i;},me(ar,M9.g),me(cyPlein(bx.clone()),M9.b),function(){return cyPousPoints();},function(){const C=skyDome.userData.ciel;return C&&C.cy?new THREE.Mesh(skyDome.geometry,C.cy):null;});}
+    CY_PRG.L=[function(){return CY.mesh;},me(bx,M9.a),me(bx,M9.r)];if(CY_T2ROC)CY_PRG.L.push(me(ar,M9.l));const td9=TUN2_ON?me(bx,cyT2Mats().o):null,fa9=me(ar,M9.g);if(td9&&!VITE.suite)CY_PRG.L.push(td9);
+    CY_PRG.L.push(function(){const i=new THREE.InstancedMesh(ar,M9.t,1);i.setMatrixAt(0,new THREE.Matrix4());return i;});if(!VITE.suite)CY_PRG.L.push(fa9);CY_PRG.L.push(me(cyPlein(bx.clone()),M9.b),function(){return cyPousPoints();},function(){const C=skyDome.userData.ciel;return C&&C.cy?new THREE.Mesh(skyDome.geometry,C.cy):null;});
+    if(VITE.suite){if(td9)CY_PRG.L.push(td9);CY_PRG.L.push(fa9);}} /* (26/12/2026) le dedans du tunnel et sa façade en dernier : on ne les voit pas du départ */
   if(CY_PRG.k>=CY_PRG.L.length)return false;
   const o=CY_PRG.L[CY_PRG.k++]();if(!o)return true;mprNait([o]);CY_PRG.n++;
   const X=renderer.properties.get(o.material).programs;if(X)X.forEach(function(p){const r=p&&p.program&&GUI.E.get(p.program);if(!r||r.e>=3)return;if(CY_PRG.P.indexOf(p.program)<0)CY_PRG.P.push(p.program);if(r.e===0&&started&&!gameOver)r.rang=0;}); /* né au menu mais resté en file (le « reste », envoyé au repos seulement) : il part maintenant, sans doubler ce que l'écran attend */
@@ -43694,8 +43744,8 @@ for(const f of [villeMatTours,villeMatNeon,villeMatToursLoin,villeMatNeonLoin])f
 /* L'HORIZON DE LA VILLE : le cylindre peint (2026-09-25) est RETIRÉ le 2026-09-26 — net derrière des tours noyées de brume, il se
    lisait comme un décor de théâtre, et en vol libre on en voyait les BORDS. La skyline vit désormais dans le dôme du ciel
    (`villeCiel`), calculée par direction du monde : aucune couture, fondue dans la brume comme le reste du lointain. */
-function villeChauffe(){ // une instance de chaque, compilée hors écran puis retirée — les vraies réutilisent le programme
-  const g=new THREE.Group(),geo=new THREE.BoxGeometry(1,1,1),c=new THREE.Color(1,1,1);
+function villeEssais(geo){ /* (26/12/2026) sortie de villeChauffe, à l'identique : un objet par matière de la ville, dans l'ordre utile — sert aussi à la suite (moteur/suite-puce.js) */
+  const g=new THREE.Group(),c=new THREE.Color(1,1,1);
   /* ⚠ LA CHAUFFE DOIT RESSEMBLER AU VRAI (2026-09-26, bug mesuré) : three r128 garde le PREMIER programme compilé pour un matériau, et
      ne le recompile pas quand un objet a ou n'a pas de couleur par instance. Chauffés AVEC `setColorAt`, les panneaux (qui n'en ont
      pas) héritaient d'un programme qui réclame `instanceColor` → `attributes.get(null)` → le rendu jetait à CHAQUE image dès que la
@@ -43705,6 +43755,9 @@ function villeChauffe(){ // une instance de chaque, compilée hors écran puis r
   // (passe perf) les deux matières NUES n'ont pas de couleur par instance. ⚠ L'ORDRE DE COMPILATION fait l'ordre de dessin (three trie les opaques par
   // numéro de programme) : TOUTES les tours avant TOUS les néons, comme avant — le dessus d'une couronne est au ras du toit, à égalité c'est le néon qui gagne.
   g.add(villeRaisChauffe()); /* (2026-10-20, VILLE EMBELLIE) le programme des rais, compilé au menu avec les autres */
+  return g;}
+function villeChauffe(){ // une instance de chaque, compilée hors écran puis retirée — les vraies réutilisent le programme
+  const geo=new THREE.BoxGeometry(1,1,1),g=villeEssais(geo);
   scene.add(g);
   /* (2026-11-07, passe perf 3, P3 / P6 : « 8 premiers dessins de programme à l'arrivée de ville:pluie ») `renderer.compile` LIE les programmes mais ne dessine rien : sur Metal le programme de la puce
      naît au PREMIER DESSIN (10 à 50 ms chacun), qui avait donc lieu au portail — tours, tours au loin, verre, néons, pubs, rais. Désormais chaque couple (matière, géométrie) est dessiné pour de
@@ -66239,7 +66292,7 @@ function ordiAttente(lim){
 const PAQ={on:GUI.on&&!!INTRO_APRES&&!SANS_CHAUFFE&&!/[?&]sans=[^&]*(dense|paquets)/.test(location.search),stable:0,vraie:false,c0:-1,niveau:0,course:false,caches:0,cachG:null,cachN:0,cachFin:0,cachT:0,ciel:0,tPas:0,tLie:0,tCourse:0,tFini:0,nMenu:0,nCourse:0,pas:0,ord:null};
 const PAQ_PAS=100,PAQ_MENU_MAX=45000;
 if(PAQ.on){GUI.rang=1;GUI.ouvert=false; /* sous le serpent : tout ce qui se compile hors de ce que le menu montre (les chauffes des maps, des fruits, du burn-out : MESURÉ au banc, 50 programmes pour la seule nuageChauffe) attend au rang 1, le menu d'abord */
-  const ouvre=function(){if(GUI.ouvert)return;GUI.ouvert=true;GUI.rang=0;try{guichetVeille();}catch(e){}};
+  const ouvre=function(){if(GUI.ouvert)return;GUI.ouvert=true;GUI.rang=0;if(VITE.suite)suiteOuvre(); /* (26/12/2026) rangée avant le premier envoi */try{guichetVeille();}catch(e){}};
   document.addEventListener('cc:revele',ouvre);setTimeout(ouvre,90000);} /* le menu paraît : la course puis le reste peuvent partir (filet : 90 s) */
 /* ===== LE FILM N'ATTEND PLUS TOUT LE PAQUET « MENU » (2026-12-16, retour-iphone-fable, lot H — Sacha : « le film part à 48 s au premier lancement sur l'iPhone chaud ») =====
    MESURÉ sur l'iPhone 13 Pro (passation/MESURES-IPHONE-V1772-V1773-NUIT.md) : les étapes du chargement finissent vers 3 s, puis le film attend que TOUT le paquet « menu » soit lié (34 à 42
@@ -66305,6 +66358,7 @@ function paqCompileSous(L){ /* le VISIBLE de ces sous-arbres de la scène, sous 
 const COMPILE_SEUL=!/[?&]sans=[^&]*compileseul/.test(location.search),CACHES_TR=!/[?&]sans=[^&]*cachestranches/.test(location.search);
 function compileSeul(L,nom){ /* L : des objets posés dans la scène (à n'importe quelle profondeur) ; nom : le demandeur (lot C, guichetPour) */
   if(nom&&!GUI.dem){guichetPour(nom,function(){compileSeul(L);});return;}
+  if(VITE.suite&&GUI.rang<1){GUI.rang=1;try{compileSeul(L,nom);}finally{GUI.rang=0;}return;} /* (26/12/2026, moteur/suite-puce.js) une chauffe n'est attendue par aucune image : celle des pouvoirs (gameplay/fruits-auras.js, un minuteur de 9 s) naissait au rang 0 et passait devant la route */
   if(!(PAQ.on&&COMPILE_SEUL)){compileDoux(scene,camera);return;}
   const R=[];for(let o of L){if(!o)continue;while(o.parent&&o.parent!==scene)o=o.parent;if(o.parent===scene&&R.indexOf(o)<0)R.push(o);}
   const kids=scene.children;scene.children=kids.filter(function(o){return o.isLight||R.indexOf(o)>=0;});try{compileDoux(scene,camera);}finally{scene.children=kids;}}
@@ -108954,7 +109008,7 @@ const FILMW=(function(){
     if(!FILMV.on)return;FILMV.repli=String(pq||'?');filmMain(true);if(lance)return;
     FILMV.on=false;chauffeOk=false;chauffeEnCours=false;prepEn='';prepVise='';setTimeout(chauffe,0);
     if(pretIntro)setTimeout(function(){essaiAuto(0);},60);}
-  function filmDessous(now){ /* (FILMV, boucle) le menu est prêt, le film joue encore : le départ d'avance finit à côté, par tranches de 24 ms, puis la 2e banque de sons */
+  function filmDessous(now){if(VITE.suite&&GUI.suite&&!FILMV.main){const r9=GUI.rang;GUI.rang=1;try{mprMenu();}catch(x){}finally{GUI.rang=r9;}} /* (26/12/2026) la route et la map du prochain départ, derrière le film (moteur/suite-puce.js) */ /* (FILMV, boucle) le menu est prêt, le film joue encore : le départ d'avance finit à côté, par tranches de 24 ms, puis la 2e banque de sons */
     if(!FC.fin){const a=performance.now();
       if(filmReste()){FILM_TR.fin=a+24;try{filmPiste(now);}catch(x){}finally{FILM_TR.fin=0;}FC.n++;const d=performance.now()-a;FC.ms+=d;if(d>FC.pire)FC.pire=d;}
       if(!filmReste())FC.fin=performance.now();return;}
@@ -109181,7 +109235,7 @@ const FILMW=(function(){
     if((lance&&!FILMV.on)||fini||revele||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */try{paqFilmPart();}catch(e){}try{cielPleinLance();}catch(e){} /* (2026-12-24) le ciel complet, derrière tout le reste : voir cielApres (rendu/ciel2.js) */ window.__ccFilmPart=true;introNote(manque);try{guichetNoteProg('prêt');}catch(e){} /* (2026-12-15, lot C) la ligne « programmes » : nés, envoyés, en file, par demandeur (rendu/guichet-puce.js) */ /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
     if(CHARGE_ORDI&&sansGesteSon()){try{gomAvance(48000);}catch(e){}}else try{ouvrir();}catch(e){} /* (2026-12-14) sur l'ordinateur, personne n'a encore cliqué : le son attend le clic sur la boule (tapBoule), sinon Chrome le fait naître endormi et l'écrit dans la console */ /* le son du jeu (initAudio) se prépare ICI, sous le serpent : plus au toucher */
     if(FILM_CH&&FILM_BANQUE){try{if(window.CCSON&&window.CCSON.filmDebut)FC.banque=window.CCSON.filmDebut()?1:0;}catch(e){}} /* (2026-11-15, LE FILM CHARGE LE RESTE) la 2e banque de sons : son fichier est LU ici (l'arrêt d'avant-film, sous le serpent : rien d'autre ne travaille), le film n'aura qu'à relever ses sons, par tranches */
-    if(FILMV.on){window.__introCouvre=true;window.__introPause=true;FC.restait=filmReste();FC.fin=FC.restait?0:performance.now();return;} /* le film joue déjà : le menu est prêt, le jeu se tait jusqu'à l'ouverture (menuPret9) */
+    if(FILMV.on){window.__introCouvre=true;window.__introPause=true;FC.restait=filmReste();FC.fin=FC.restait?0:performance.now();if(VITE.suite&&!manque)suiteOuvre(); /* (26/12/2026) le menu est prêt : la puce passe à la suite derrière le film (moteur/suite-puce.js) */return;} /* le film joue déjà : le menu est prêt, le jeu se tait jusqu'à l'ouverture (menuPret9) */
     /* LE JEU SE TAIT UN INSTANT AVANT LE FILM : sa boucle (donc ses rendus 3D, mis en file au processeur graphique) s'arrête INTRO_DRAIN ms avant que le film ne dessine sa 1re image — mesuré sur le Mac ×4 :
        400-500 ms d'intervalle entre la 1re et la 2e image du film (rendu d'avant : 3 ms ; sans le son : le même), le temps que la file graphique se vide. `?introdrain=0` = sans cet arrêt. */
     const go=function(){if(CTX_RELANCE){try{finRapide();}catch(e){try{secours();}catch(e2){}}return;} /* (2026-12-14, lot 2) relancé après une coupure de la 3D : pas de film, le menu par un fondu court */

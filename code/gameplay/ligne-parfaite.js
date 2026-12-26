@@ -1,8 +1,8 @@
 /* L'HORIZON DE LA VILLE : le cylindre peint (2026-09-25) est RETIRÉ le 2026-09-26 — net derrière des tours noyées de brume, il se
    lisait comme un décor de théâtre, et en vol libre on en voyait les BORDS. La skyline vit désormais dans le dôme du ciel
    (`villeCiel`), calculée par direction du monde : aucune couture, fondue dans la brume comme le reste du lointain. */
-function villeChauffe(){ // une instance de chaque, compilée hors écran puis retirée — les vraies réutilisent le programme
-  const g=new THREE.Group(),geo=new THREE.BoxGeometry(1,1,1),c=new THREE.Color(1,1,1);
+function villeEssais(geo){ /* (26/12/2026) sortie de villeChauffe, à l'identique : un objet par matière de la ville, dans l'ordre utile — sert aussi à la suite (moteur/suite-puce.js) */
+  const g=new THREE.Group(),c=new THREE.Color(1,1,1);
   /* ⚠ LA CHAUFFE DOIT RESSEMBLER AU VRAI (2026-09-26, bug mesuré) : three r128 garde le PREMIER programme compilé pour un matériau, et
      ne le recompile pas quand un objet a ou n'a pas de couleur par instance. Chauffés AVEC `setColorAt`, les panneaux (qui n'en ont
      pas) héritaient d'un programme qui réclame `instanceColor` → `attributes.get(null)` → le rendu jetait à CHAQUE image dès que la
@@ -12,6 +12,9 @@ function villeChauffe(){ // une instance de chaque, compilée hors écran puis r
   // (passe perf) les deux matières NUES n'ont pas de couleur par instance. ⚠ L'ORDRE DE COMPILATION fait l'ordre de dessin (three trie les opaques par
   // numéro de programme) : TOUTES les tours avant TOUS les néons, comme avant — le dessus d'une couronne est au ras du toit, à égalité c'est le néon qui gagne.
   g.add(villeRaisChauffe()); /* (2026-10-20, VILLE EMBELLIE) le programme des rais, compilé au menu avec les autres */
+  return g;}
+function villeChauffe(){ // une instance de chaque, compilée hors écran puis retirée — les vraies réutilisent le programme
+  const geo=new THREE.BoxGeometry(1,1,1),g=villeEssais(geo);
   scene.add(g);
   /* (2026-11-07, passe perf 3, P3 / P6 : « 8 premiers dessins de programme à l'arrivée de ville:pluie ») `renderer.compile` LIE les programmes mais ne dessine rien : sur Metal le programme de la puce
      naît au PREMIER DESSIN (10 à 50 ms chacun), qui avait donc lieu au portail — tours, tours au loin, verre, néons, pubs, rais. Désormais chaque couple (matière, géométrie) est dessiné pour de

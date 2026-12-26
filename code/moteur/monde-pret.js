@@ -65,7 +65,7 @@ function mprListe(){ /* ce qui manque encore à la puce pour montrer ce monde : 
   mprOmbre();for(const p of renderer.info.programs||[])if(p.name==='MeshDepthMaterial'&&p.program&&!guichetPret(p.program))A.push(p); /* les ombres : la matière de profondeur appartient à three, aucun objet ne la porte */
   for(const e of [[A,true],[B,false]])for(const o of mprReserves(e[1])){if(!renderer.properties.get(o.material).programs)mprNait([o]);prend(o.material,e[0],true);}
   const P=A.filter(function(p,i){return A.indexOf(p)===i;}),S=B.filter(function(p,i){return B.indexOf(p)===i&&P.indexOf(p)<0;});
-  for(const L of [S,P])for(let i=L.length-1;i>=0;i--)guichetDevant(L[i].program); /* le dernier passé est le premier servi */
+  for(const L of [S,P])for(let i=L.length-1;i>=0;i--)guichetDevant(L[i].program,true); /* le dernier passé est le premier servi */
   MPR.P=P;MPR.aw=P.length;return P.length;}
 /* AU MENU, LA FILE DANS L'ORDRE UTILE. Après une installation la puce met une demi-minute à tout préparer ; les programmes cachés de la scène y partaient dans l'ordre de leur création — les satellites
    de l'orbite d'abord. D'abord ce que toute course montre (la route, les pièces, la caisse, l'ombre, le feu), puis le canyon quand c'est la map du prochain départ : chaque seconde passée au menu
@@ -76,13 +76,17 @@ function mprRange(F){
   const de=function(L){const U=new Set(),f=function(m){if(!m)return;if(Array.isArray(m)){m.forEach(f);return;}if(m.visible===false)return;const X=renderer.properties.get(m).programs;if(X)X.forEach(function(p){U.add(p.program);});};
     for(const o of L)if(o)o.traverse(function(x){if(x!==TRACE.mesh)f(x.material);});return U;};
   const W=PREB.W&&PREB.dep?(PREB.W.scn||[]).concat(PREB.W.decorTM||[]):[];
-  const U1=de(trackMeshes.concat([CONTACT.m,contactShadow])),U2=de(W),UC=new Set(CY_PRG.P||[]),U3=de(scene.children.filter(function(o){return !o.isLight&&o.visible&&!mprVide(o);}));
-  const k=function(x){return x.rang===0?0:x.rang>1?5:U1.has(x.p)?1:U2.has(x.p)||UC.has(x.p)?2:U3.has(x.p)?3:4;},L=[[],[],[],[],[],[]];
+  const U1=de(trackMeshes.concat([CONTACT.m,contactShadow],VITE.suite?[NFEU.m,NFEU.h]:[])),U2=de(W.concat(VITE.suite&&SUITE.t?suiteScene(SUITE.t):[])),UC=new Set(CY_PRG.P||[]),U3=de(scene.children.filter(function(o){return !o.isLight&&o.visible&&!mprVide(o);}));
+  const k=function(x){return x.rang===0?0:x.rang>1?5:U1.has(x.p)?1:U2.has(x.p)||UC.has(x.p)||SUITE.P.has(x.p)?2:U3.has(x.p)?3:4;},L=[[],[],[],[],[],[]];
   for(const x of F)L[k(x)].push(x);F.length=0;for(const l of L)for(const x of l)F.push(x);}
 function mprMenu(){
-  if(!mprActif()||!GUI.ouvert||PAQ.course||(started&&!gameOver))return;const t=performance.now();if(t-MPR.tM<200)return;MPR.tM=t;
+  if(!mprActif()||!(GUI.ouvert||GUI.suite)||PAQ.course||(started&&!gameOver))return;const t=performance.now();if(t-MPR.tM<(VITE.suite?60:200))return;MPR.tM=t;
+  if(!VITE.suite){mprMenu0(t);return;}
+  GUI.tient=true;try{mprMenu0(t);}finally{GUI.tient=false;}guichetPompe(performance.now());} /* (26/12/2026) chaque naissance envoyait aussitôt la tête de la file, pas encore rangée */
+function mprMenu0(t){
   let c=null;try{c=prebDepCible();}catch(e){}
-  if(c&&c.t&&prebPisteDe(c.t)==='canyon')try{canyonProgs(c.t);}catch(e){console.warn('monde : menu',e);}
+  if(VITE.suite){if(c&&c.t)try{suitePas(c.t,t+(GUI.ouvert?6:20));}catch(e){console.warn('suite',e);}} /* (26/12/2026) les programmes de la map du prochain départ (moteur/suite-puce.js) */
+  else if(c&&c.t&&prebPisteDe(c.t)==='canyon')try{canyonProgs(c.t);}catch(e){console.warn('monde : menu',e);}
   if(MPR.nM===GUI.n)return;MPR.nM=GUI.n; /* des programmes neufs dans la file : on range */
   const F=GUI.file,U=new Set(),pi=new Set(trackMeshes),R9=[coinIM,coinIM2,CONTACT.m,NFEU.m,NFEU.h];if(F.length<2)return;
   const prend=function(m){if(!m)return;if(Array.isArray(m)){m.forEach(prend);return;}const X=renderer.properties.get(m).programs;if(X)X.forEach(function(p){U.add(p.program);});};

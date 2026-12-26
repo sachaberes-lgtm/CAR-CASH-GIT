@@ -21,12 +21,12 @@
 /* (TEL_PUCE : le vrai téléphone, ou l'ordinateur qui le joue pour un banc — défini dans rendu/palier-appareil.js, avec la relance douce) */
 const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
   K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
-  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
+  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,suite:false,tient:false,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
   img:0,nRecul:0,n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
 function guichetReste(){return (GUI.file.length+GUI.vol.length)*GUI.ms+GUI.lire.length*20;} /* les ms que la puce mettra encore, à peu près */
-function guichetDevant(p){const r=GUI.E.get(p);if(!r)return;r.img=GUI.img;if(r.e!==0)return;r.rang=0;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* (et il passe au rang 0 : voir LES RANGS) */
+function guichetDevant(p,vrai){const r=GUI.E.get(p);if(!r)return;r.img=GUI.img;if(r.e!==0||(!vrai&&r.r0>0&&suiteTri()))return;r.rang=0;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* (et il passe au rang 0 : voir LES RANGS) */
 /* (26/12/2026, « VITE.menu ») CE QU'AUCUNE IMAGE N'ATTEND PLUS. Une réserve est visible à la toute première image du menu, puis la boucle la cache (les étoiles des pièces, 107 lueurs, les étincelles) : ses programmes
    étaient passés au rang 0 et le menu les attendait, pour rien à l'écran. Un programme né pour la course, qui n'a plus retenu aucun objet dans les deux dernières vraies images, y retourne. (paqMenuVu, interface/vignette-moteur.js) */
 function guichetRecule(){if(!VITE.menu||GUI.ouvert)return;for(const L of [GUI.file,GUI.vol])for(const x of L)if(x.rang===0&&x.r0>0&&x.img!==undefined&&x.img<GUI.img-2){x.rang=x.r0;GUI.nRecul++;}}
@@ -83,7 +83,7 @@ function guichetEnvoie(x,now){ /* le programme part à la puce */
    Tout programme qu'une image attend passe au rang 0 et en tête (guichetDevant). Ainsi la puce est libre dès que le joueur touche ou joue, et le reste se compile quand il regarde le menu.
    Hors des paquets (PAQ.on faux) : tout est au rang 0, GUI.ouvert vrai — comme au lot 1. */
 const GUI_REPOS=1500;
-function guichetRangMax(now){try{if(started&&!gameOver)return 0;}catch(e){}return !GUI.ouvert?0:now-GUI.tTouche>GUI_REPOS?2:1;}
+function guichetRangMax(now){try{if(started&&!gameOver)return VITE.suite&&MPR.dep&&!MPR.vu?1:0;}catch(e){}return !GUI.ouvert?(GUI.suite?1:0): /* (26/12/2026, moteur/suite-puce.js) derrière le film une fois le menu prêt, et sous le voile du départ tant que la liste des attendus n'est pas dressée : la suite part aussi */now-GUI.tTouche>GUI_REPOS?2:1;}
 try{for(const k of ['pointerdown','touchstart','keydown','wheel'])addEventListener(k,function(){GUI.tTouche=performance.now();},{capture:true,passive:true});}catch(e){}
 /* (2026-12-14, lot 4) COMBIEN EN VOL. GUI.K (2) quand la puce est lente : c'est ce qui borne l'attente. Quand elle est RAPIDE (cache chaud : le guichet a appris moins de 50 ms par programme), 4 en vol,
    3 sous 80 ms : l'attente possible reste sous 250 ms (4 × 50, 3 × 80), et le guichet fait moins d'allers-retours — MESURÉ au banc à 20 ms par programme (un 2e lancement) : sous le serpent le fil est
@@ -92,10 +92,10 @@ const GUI_KFIXE=/[?&]guichet=\d\b/.test(location.search);
 function guichetK(){return GUI_KFIXE||!GUI.appris&&GUI.ms>=80?GUI.K:GUI.ms<50?Math.max(GUI.K,4):GUI.ms<80?Math.max(GUI.K,3):GUI.K;}
 function guichetPause(ms){GUI.pause=Math.max(GUI.pause,performance.now()+ms);guichetVeille();return !GUI.vol.length;} /* le guichet n'envoie plus rien pendant `ms` : ce qui est en vol finit, puis la puce est au repos — pour une LECTURE DE PIXELS (une photo : readPixels attend elle aussi la file de la puce ; MESURÉ au banc : 564 ms dans readRenderTargetPixels avec 2 programmes en vol). Rend vrai si plus rien n'est en vol */
 function guichetPompe(now){ /* envoyer ce qui attend, GUI.K en vol au plus — jamais tant qu'il reste une première lecture à faire (elle se fait la puce au repos) */
-  if(GUI.lire.length||now<GUI.pause)return;
+  if(GUI.lire.length||now<GUI.pause||GUI.tient)return; /* GUI.tient (26/12/2026, mprMenu) : on fait naître et on range, l'envoi vient juste après */
   let C=null;const rm=guichetRangMax(now),K=guichetK();
   while(GUI.vol.length<K&&GUI.file.length){let i=0,e9=-1;
-    if(GUI.essD&&!GUI.ouvert)for(let k=0;k<GUI.file.length;k++){const q9=GUI.file[k].q;if(q9==='passes'||q9==='menu'){e9=k;break;}} /* (2026-12-16, lot H) avant le menu, l'INDISPENSABLE d'abord (guichetEssentiel) : sans cela, ce qu'une vraie image fait passer devant (guichetDevant : les nuages, les fruits) partait avant les passes et la caisse — MESURÉ au banc à 1 s par programme : le dernier indispensable était lié le dernier */
+    if(GUI.essD&&!GUI.ouvert)for(let k=0;k<GUI.file.length;k++){const x9=GUI.file[k],q9=x9.q;if((q9==='passes'||q9==='menu')&&!(VITE.suite&&x9.rang>rm)){e9=k;break;}} /* (26/12/2026) sauf ce que le menu ne montre plus (guichetRecule) : deux programmes de fruits partaient encore avant la route */ /* (2026-12-16, lot H) avant le menu, l'INDISPENSABLE d'abord (guichetEssentiel) : sans cela, ce qu'une vraie image fait passer devant (guichetDevant : les nuages, les fruits) partait avant les passes et la caisse — MESURÉ au banc à 1 s par programme : le dernier indispensable était lié le dernier */
     if(e9>=0)i=e9;else if(rm<2){while(i<GUI.file.length&&GUI.file[i].rang>rm)i++;if(i>=GUI.file.length)break;} /* les rangs retenus attendent : on prend le premier programme permis */
     const x=GUI.file.splice(i,1)[0];guichetEnvoie(x,now);C=x.C;}
   if(C)try{C.gl.flush();}catch(e){}} /* l'envoi part tout de suite : sans cela la commande attend dans le tampon du navigateur la prochaine image dessinée (MESURÉ au banc, Chrome : sous le serpent et pendant le film, où le jeu ne dessine presque rien, 11 programmes liés en 55 s) */

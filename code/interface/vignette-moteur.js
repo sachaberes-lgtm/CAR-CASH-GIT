@@ -706,7 +706,7 @@ function ordiAttente(lim){
 const PAQ={on:GUI.on&&!!INTRO_APRES&&!SANS_CHAUFFE&&!/[?&]sans=[^&]*(dense|paquets)/.test(location.search),stable:0,vraie:false,c0:-1,niveau:0,course:false,caches:0,cachG:null,cachN:0,cachFin:0,cachT:0,ciel:0,tPas:0,tLie:0,tCourse:0,tFini:0,nMenu:0,nCourse:0,pas:0,ord:null};
 const PAQ_PAS=100,PAQ_MENU_MAX=45000;
 if(PAQ.on){GUI.rang=1;GUI.ouvert=false; /* sous le serpent : tout ce qui se compile hors de ce que le menu montre (les chauffes des maps, des fruits, du burn-out : MESURÉ au banc, 50 programmes pour la seule nuageChauffe) attend au rang 1, le menu d'abord */
-  const ouvre=function(){if(GUI.ouvert)return;GUI.ouvert=true;GUI.rang=0;try{guichetVeille();}catch(e){}};
+  const ouvre=function(){if(GUI.ouvert)return;GUI.ouvert=true;GUI.rang=0;if(VITE.suite)suiteOuvre(); /* (26/12/2026) rangée avant le premier envoi */try{guichetVeille();}catch(e){}};
   document.addEventListener('cc:revele',ouvre);setTimeout(ouvre,90000);} /* le menu paraît : la course puis le reste peuvent partir (filet : 90 s) */
 /* ===== LE FILM N'ATTEND PLUS TOUT LE PAQUET « MENU » (2026-12-16, retour-iphone-fable, lot H — Sacha : « le film part à 48 s au premier lancement sur l'iPhone chaud ») =====
    MESURÉ sur l'iPhone 13 Pro (passation/MESURES-IPHONE-V1772-V1773-NUIT.md) : les étapes du chargement finissent vers 3 s, puis le film attend que TOUT le paquet « menu » soit lié (34 à 42
@@ -772,6 +772,7 @@ function paqCompileSous(L){ /* le VISIBLE de ces sous-arbres de la scène, sous 
 const COMPILE_SEUL=!/[?&]sans=[^&]*compileseul/.test(location.search),CACHES_TR=!/[?&]sans=[^&]*cachestranches/.test(location.search);
 function compileSeul(L,nom){ /* L : des objets posés dans la scène (à n'importe quelle profondeur) ; nom : le demandeur (lot C, guichetPour) */
   if(nom&&!GUI.dem){guichetPour(nom,function(){compileSeul(L);});return;}
+  if(VITE.suite&&GUI.rang<1){GUI.rang=1;try{compileSeul(L,nom);}finally{GUI.rang=0;}return;} /* (26/12/2026, moteur/suite-puce.js) une chauffe n'est attendue par aucune image : celle des pouvoirs (gameplay/fruits-auras.js, un minuteur de 9 s) naissait au rang 0 et passait devant la route */
   if(!(PAQ.on&&COMPILE_SEUL)){compileDoux(scene,camera);return;}
   const R=[];for(let o of L){if(!o)continue;while(o.parent&&o.parent!==scene)o=o.parent;if(o.parent===scene&&R.indexOf(o)<0)R.push(o);}
   const kids=scene.children;scene.children=kids.filter(function(o){return o.isLight||R.indexOf(o)>=0;});try{compileDoux(scene,camera);}finally{scene.children=kids;}}
