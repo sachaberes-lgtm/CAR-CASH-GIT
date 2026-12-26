@@ -31,6 +31,11 @@
 const FILMW=(function(){
   const F={on:false,vite:false,tient:false,etat:'éteint',pourquoi:'',image:function(){return false;},accroche:function(){},pret:function(){return false;}};
   try{F.vite=VITE.film&&!!TEL_NATIF&&!CTX_RELANCE&&!/[?&]premier=fondu\b/.test(location.search);F.on=F.vite||(!!TEL_NATIF&&/[?&]plus=[^&]*filmworker/.test(location.search));}catch(e){F.on=F.vite=false;}
+  /* ===== LE FILM AVANT LE JEU (26/12/2026, l'app iPhone seulement : VITE.avant) =====
+     Dans la page de l'app, ce Worker-ci est déjà né : app-ios/natif/film-avant.js l'a lancé juste après l'écran de démarrage, avant que ce script soit lu. MESURÉ (vrai WebKit) : le film partait à
+     2,0-2,6 s, le temps de lire et d'exécuter le jeu ; la page, elle, est là à 0,2 s. Ici on le REPREND : même toile, même Worker, même horloge (`reprend`). Il a échoué, ou le jeu ne veut pas de
+     film : sa toile s'en va et tout se passe comme avant. Sur le site, `window.__ccFilmAvant` n'existe pas. `?sans=viteavant` : comme avant. */
+  F.avant=null;try{const a=window.__ccFilmAvant;if(a&&!a.mort){if(F.vite&&VITE.avant)F.avant=a;else a.arrete('refusé par le jeu');}}catch(e){}
   if(!F.on)return F;
   let A=null,T=null,el=null,pret=false,vu=false,mort=false,eEnv=null,dern='',vieT=0,sansVie=0,cache=false,figeOn=false,attFige=null,BIL=null,wEl=0,hEl=0,SUIVI=null,attSuivi=null,guetTO=0,tP=0,nP=0;
   const note=function(g,m){try{if(window.__ccNote)window.__ccNote(g,m);}catch(e){}};
@@ -46,7 +51,7 @@ const FILMW=(function(){
   function corpsW(){
     let cvW=null,tLE=0,latV=0,dH=0,actif=false,figeT=null,sprH=null,ditVu=false,vide=false,clos=false,SV=null,police=false,ORD=[];
     const RAF=typeof self.requestAnimationFrame==='function'?self.requestAnimationFrame.bind(self):function(f){return setTimeout(function(){f(performance.now());},16);};
-    const N={n:0,mx:0,k:0,prev:0,rd:0,rdMx:0,des:0,ret:0,retVide:0,vn:0,vms:0,vv:0,l:[],raf:typeof self.requestAnimationFrame==='function'?1:0};
+    const N={n:0,mx:0,k:0,prev:0,rd:0,rdMx:0,des:0,ret:0,retVide:0,vn:0,vms:0,vs:0,vv:0,l:[],raf:typeof self.requestAnimationFrame==='function'?1:0};
     const dit=function(o){try{self.postMessage(o);}catch(e){}};
     const tFilm=function(now){return(self.performance.timeOrigin+now+dH-tLE)/1000-latV;};
     const dessine=function(t){const a=performance.now();rendu0(t);vide=false;const d=performance.now()-a;N.rd=d;N.des++;if(d>N.rdMx)N.rdMx=d;if(SV&&SV.length<2400)SV.push([t,bYaw,bPit]);};
@@ -57,22 +62,52 @@ const FILMW=(function(){
       const rt=taille(); /* (le pivot) la nouvelle taille se pose ICI, et le dessin suit dans la même tâche */
       const d=now-N.prev;if(N.prev&&d<2000){N.n++;if(d>N.mx)N.mx=d;if(d>20){N.k++;if(N.l.length<6)N.l.push(tFilm(now).toFixed(1)+'s '+Math.round(d));}if(N.n%30===0)dit({k:'vie',n:N.n});}N.prev=now;
       if(!rt&&PCI_60&&tapT===null&&pciSaute(now))return; /* (une toile qu'on vient de retailler est toujours redessinée, même une image que le 120 Hz aurait sautée) */
+      const noir=tapT===null&&tFilm(now)<.66;if(noir&&!rt&&now-dernD<58){fond(13);return;} /* (26/12/2026) LE NOIR D'OUVERTURE : voir AU PAS DE LA PUCE, plus bas */
+      dernD=now;
       try{dessine(tFilm(now));}catch(e){actif=false;dit({k:'err',m:String(e&&e.stack||e).slice(0,300)});return;}
       finTache();
       if(!ditVu){ditVu=true;dit({k:'vu'});}
+      if(ORD.length)fond(noir?9:d>20?1:4);
     }
-    /* (VITE.film) LES VIGNETTES PEINTES ICI : `vign` en peint une (le même code que le fil principal, vignettePeint), `fond` les peint toutes à côté du film, dans l'ordre où les chiffres paraissent */
-    const vign=function(k,st,av){const L=sprH[k];if(L[st])return L[st];const a=performance.now(),cc=new OffscreenCanvas(48,64);vignettePeint(cc,Math.floor(k/GLYPHES.length),k%GLYPHES.length,st);
-      let b=cc;try{b=cc.transferToImageBitmap();}catch(e){}L[st]=b;N.vn++;if(!av)N.vv++;N.vms+=performance.now()-a;return b;};
-    const fond=function(){if(clos||!police||!ORD.length)return;const a=performance.now(),b=actif?7:30;
-      while(ORD.length&&performance.now()-a<b){const k=ORD[0];let st=0;while(st<NLUM&&sprH[k][st])st++;if(st>=NLUM){ORD.shift();continue;}vign(k,st,true);}
-      if(ORD.length)setTimeout(fond,0);else dit({k:'vignettes',n:N.vn,ms:Math.round(N.vms)});};
-    const ordonne=function(e){const I=[],vu=new Set();for(let i=0;i<e.n;i++)I.push(i);I.sort(function(a,b){return e.pciT0[a]-e.pciT0[b];});ORD=[];for(const i of I)if(!vu.has(e.gk[i])){vu.add(e.gk[i]);ORD.push(e.gk[i]);}};
+    /* (VITE.film) LES VIGNETTES PEINTES ICI, à côté du film (`fond`) ; celle qu'une image réclame avant son tour se peint sur-le-champ (`vign`).
+       AU PAS DE LA PUCE (26/12/2026, Sacha : « l'écran de démarrage […] c'était trop lent »). Dans Safari, dessiner ne fait qu'ENVOYER le dessin à un autre processus : le chronomètre d'ici voyait
+       partir les 590 vignettes en quelques dixièmes de seconde, et l'autre processus en avait pour plusieurs secondes. MESURÉ (vrai WebKit, la coquille de l'app) : pendant ce temps le film restait figé
+       sur son image, et le fil du jeu avec lui — poser une image du film garde un verrou que la page doit prendre chaque fois qu'elle retouche son affichage (une seule écriture de texte y a attendu
+       1 031 ms, dans la plaque d'immatriculation). D'où :
+       · une vignette se peint dans la mémoire du Worker (`willReadFrequently`), sur une seule toile découpée à chaque fois : 2,5 ms au lieu de 5,5, son premier affichage compris (mêmes images à 1/255 près) ;
+       · elle est posée une fois sur un point caché (`puceLa`) : son envoi est payé là, pas dans une image du film ; et relire ce point oblige à attendre que tout l'envoyé soit peint : le temps compté est le vrai ;
+       · quelques-unes après chaque image, jamais en rafale, dans l'ordre où le film les réclamera (`ordonne`) ;
+       · le noir d'ouverture (il ne montre qu'une lueur à peine visible) ne pose qu'une image sur quatre : le reste du temps va aux vignettes. */
+    let mire=null,boite=null,enFond=false,dernD=-1e9;
+    const vign=function(k,st){const L=sprH[k];if(L[st])return L[st];const a=performance.now(),cc=new OffscreenCanvas(48,64);cc.getContext('2d',{willReadFrequently:true});vignettePeint(cc,Math.floor(k/GLYPHES.length),k%GLYPHES.length,st);
+      L[st]=cc;N.vn++;N.vv++;createImageBitmap(cc).then(function(b){if(!clos&&L[st]===cc)L[st]=b;else b.close();},function(){});N.vms+=performance.now()-a;return cc;};
+    const puceLa=function(b){if(!mire)mire=new OffscreenCanvas(1,1).getContext('2d');mire.drawImage(b,0,0,1,1);mire.getImageData(0,0,1,1);};
+    const fond=async function(b){if(enFond||clos||!police||!ORD.length)return;enFond=true;const a=performance.now();
+      try{if(!boite)boite=new OffscreenCanvas(48,64).getContext('2d',{willReadFrequently:true});
+        while(ORD.length&&performance.now()-a<b){const c=ORD.shift(),k=Math.floor(c/NLUM),st=c%NLUM;if(sprH[k][st])continue;
+          boite.clearRect(0,0,48,64);vignettePeint({getContext:function(){return boite;}},Math.floor(k/GLYPHES.length),k%GLYPHES.length,st);
+          const im=await createImageBitmap(boite.canvas);if(clos||sprH[k][st]){im.close();if(clos)return;continue;}
+          sprH[k][st]=im;N.vn++;puceLa(im);}
+      }catch(e){ORD=[];N.fond=String(e).slice(0,120);} /* le reste se peindra à la demande */
+      enFond=false;N.vs+=performance.now()-a;
+      if(!ORD.length)dit({k:'vignettes',n:N.vn,ms:Math.round(N.vs),a:Math.round(tFilm(performance.now())*1000)});};
+    const fondSeul=function(){clearTimeout(fondSeul.to);if(actif||clos||!police||!ORD.length)return;fond(13).then(function(){fondSeul.to=setTimeout(fondSeul,0);});}; /* le film n'est pas parti : rien à l'écran, on avance (les images prennent la suite) */
+    /* L'ORDRE OÙ LE FILM LES RÉCLAMERA : le film est joué une fois À BLANC (le vrai dBoule, sur un contexte qui ne dessine rien, douze images par seconde), et chaque vignette est notée à sa première
+       demande. Avant : signe par signe, les dix lumières de chacun ; vers 4,5 s de film, deux cents vignettes pas encore peintes étaient réclamées presque ensemble (mesuré : 6 images par demi-seconde au lieu de 30). */
+    const ordonne=function(e){
+      const vu=new Set(),rien=function(){},blanc={save:rien,restore:rien,drawImage:rien},note=function(k,st){const c=k*NLUM+st;if(!vu.has(c)){vu.add(c);ORD.push(c);}return blanc;};
+      const garde=[bTP,bYaw,bPit,bVy,bVp,bDown,pasSon,tapT],a=performance.now();ORD=[];
+      const f=Object.assign({},e,{sprH:sprH.map(function(){return[];}),vign:note,pciQ:new Float64Array(e.n*4),pciZ:new Int8Array(e.n),pciL:new Uint8Array(e.n)});
+      try{tapT=null;bDown=true;for(let t=.7;t<14;t+=t<7?1/12:1/5){bTP=null;dBoule(blanc,t,f);}}catch(x){N.ordre=String(x).slice(0,120);}
+      [bTP,bYaw,bPit,bVy,bVp,bDown,pasSon,tapT]=garde;N.demandees=vu.size;
+      for(let i=0;i<e.n;i++)for(let st=0;st<NLUM;st++)note(e.gk[i],st); /* le reste : une boule tournée au doigt peut les montrer */
+      N.ordreMs=Math.round(performance.now()-a);
+    };
     const lettres=function(src){
       if(typeof FontFace!=='function'||!self.fonts)throw new Error('pas de FontFace dans le Worker');
       const ff=new FontFace('Press Start 2P',src);
       ff.load().then(function(f){self.fonts.add(f);g.font='44px "Press Start 2P",monospace';const a=g.measureText('W1.').width;g.font='44px monospace';const b=g.measureText('W1.').width;
-        if(Math.abs(a-b)<.5)dit({k:'err',m:'police non appliquée dans le Worker'});else{police=true;RAF(image);dit({k:'pret'});fond();}},function(e){dit({k:'err',m:'police : '+e});});};
+        if(Math.abs(a-b)<.5)dit({k:'err',m:'police non appliquée dans le Worker'});else{police=true;RAF(image);dit({k:'pret'});fondSeul();}},function(e){dit({k:'err',m:'police : '+e});});};
     const ferme=function(){ /* LA FIN : plus une image, les 664 ImageBitmap rendues, la toile vidée, le Worker fermé */
       clos=true;actif=false;let nb=0;
       try{if(sprH)for(const Lg of sprH)for(const b of Lg){try{b.close();nb++;}catch(e){}}}catch(e){}
@@ -84,7 +119,7 @@ const FILMW=(function(){
       if(m.k==='init'){cvW=m.cv;g=cvW.getContext('2d');if(!g)throw new Error('pas de contexte 2d');sprH=m.spr;SPR.atmB=m.halos[0];SPR.atmV=m.halos[1];SPR.atmJ=m.halos[2];SPR.bl=m.halos[3];lettres('url("'+m.police+'")');}
       else if(m.k==='vite'){cvW=m.cv;g=cvW.getContext('2d');if(!g)throw new Error('pas de contexte 2d');sprH=[];for(let k=0;k<ZONES.length*GLYPHES.length;k++)sprH.push([]);SPR.bl=lueur(255,255,255);} /* (VITE.film) rien à attendre du fil principal : les vignettes et les lueurs se peignent ici */
       else if(m.k==='police')lettres(m.b);
-      else if(m.k==='geo'){const n=m.g.n;ETS.boule=Object.assign({},m.g,{sprH:sprH,spr:[],vign:vign,pciT0:m.T0,pciQ:new Float64Array(n*4),pciZ:new Int8Array(n),pciL:new Uint8Array(n)});if(m.peint){ordonne(ETS.boule);fond();}} /* la boule ENTIÈRE du fil principal (voir `envoieGeo`), et ses vignettes clonées */
+      else if(m.k==='geo'){const n=m.g.n;ETS.boule=Object.assign({},m.g,{sprH:sprH,spr:[],vign:vign,pciT0:m.T0,pciQ:new Float64Array(n*4),pciZ:new Int8Array(n),pciL:new Uint8Array(n)});if(m.peint){ordonne(ETS.boule);fondSeul();}} /* la boule ENTIÈRE du fil principal (voir `envoieGeo`), et ses vignettes clonées */
       else if(m.k==='etat'){const v=m.v;tLE=v[0];latV=v[1];pretT=v[2];tapT=v[3];presFin=v[4];tenuJeu=!!v[5];bYaw=v[6];bPit=v[7];bVy=v[8];bVp=v[9];bDown=!!v[10];W=v[11];H=v[12];S=v[13];ku=v[14];actif=!!v[15]&&!v[16];bTP=v[19];} /* `bTP` : l'heure du film où le fil principal a intégré l'élan — `dBoule` d'ici n'intègre que de cette heure à celle de son image (sinon l'élan compte deux fois). La taille : posée dans `image`, pas ici. */
       else if(m.k==='ping')dit({k:'pong',m:m.m,w:self.performance.timeOrigin+performance.now()});
       else if(m.k==='horloge')dH=m.d;
@@ -114,7 +149,7 @@ const FILMW=(function(){
     if(m.k==='pret'){pret=true;F.etat='prêt';T.postMessage({k:'ping',m:performance.timeOrigin+performance.now()});}
     else if(m.k==='pong'){const m1=performance.timeOrigin+performance.now();if(m.w<m.m-3||m.w>m1+3){T.postMessage({k:'horloge',d:(m.m+m1)/2-m.w});F.horloge=Math.round((m.m+m1)/2-m.w);}else F.horloge=0;} /* l'horloge du Worker n'a pas la même origine : on la recale (sinon : rien) */
     else if(m.k==='vu')vu=true;
-    else if(m.k==='vignettes'){F.vignettes=[m.n,m.ms,Math.round(performance.now())];}
+    else if(m.k==='vignettes'){F.vignettes=[m.n,m.ms,Math.round(performance.now()),m.a];}
     else if(m.k==='vie'){sansVie=0;vieT=performance.now();}
     else if(m.k==='err')abandon('Worker : '+m.m);
     else if(m.k==='fige'){if(attFige){const f=attFige;attFige=null;f(true);}}
@@ -146,16 +181,23 @@ const FILMW=(function(){
       F.etat='démarre';
     }catch(x){abandon('démarrage : '+x);}
   }
+  function reprend(e){ /* (VITE.avant) le film joue déjà : sa toile et son Worker passent ici, avec ce que le Worker a dit en attendant */
+    const a=F.avant;a.repris=performance.now();el=a.el;T=a.T;eEnv=e;F.etat='repris';
+    T.onerror=function(x){abandon('Worker : '+((x&&x.message)||'erreur'));};T.onmessage=recu;
+    if(a.n!==e.n)envoieGeo(e); /* (la taille de l'écran a changé entre-temps, assez pour changer le nombre de points) */
+    for(const m of a.L.splice(0))recu({data:m,target:T});
+    note('filmworker','le film jouait déjà depuis '+((a.repris-a.t0)/1000).toFixed(2)+' s ('+Math.round(a.t0)+' ms après la page)');
+  }
   function demarreVite(){ /* (VITE.film) dès la fin du script : la toile, le Worker, la géométrie de la boule, la police en octets. Le Worker peint le reste pendant que le jeu charge. */
     try{
-      const e=A.geo();e.leger=true;
+      const e=A.geo();e.leger=true;setTimeout(function(){if(!pret&&!mort)abandon('pas prêt en 6 s');},6000);
+      if(F.avant){reprend(e);return;}
       el=document.createElement('canvas');el.id='fxCvW';el.setAttribute('aria-hidden','true');el.style.cssText='position:absolute;left:0;top:0;pointer-events:none;visibility:hidden';A.cv.after(el);
       const oc=el.transferControlToOffscreen();
       T=new Worker(URL.createObjectURL(new Blob([source()],{type:'text/javascript'})));
       T.onerror=function(x){abandon('Worker : '+((x&&x.message)||'erreur'));};T.onmessage=recu;
       T.postMessage({k:'vite',cv:oc},[oc]);eEnv=e;envoieGeo(e);
       fetch(new URL('assets/fonts/pressstart2p.woff2',location.href).href).then(function(r){if(!r.ok&&r.status)throw new Error(r.status);return r.arrayBuffer();}).then(function(b){if(!mort&&T)T.postMessage({k:'police',b:b});}).catch(function(x){abandon('police : '+x);});
-      setTimeout(function(){if(!pret&&!mort)abandon('pas prêt en 6 s');},6000);
       F.etat='démarre';
     }catch(x){abandon('démarrage : '+x);}
   }

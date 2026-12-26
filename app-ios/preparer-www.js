@@ -350,6 +350,13 @@ for(const[t,quoi]of[['data-m="shop"','la tuile OFFRES de l\'accueil (laissée in
   ['id="setBtn"','le bouton du vieux panneau RÉGLAGES (#setBtn)'],['id="settings"','le vieux panneau RÉGLAGES (#settings)']])
   if(h.indexOf(t)<0)meurt('témoin perdu — '+quoi+' : « '+t+' » n\'existe plus dans le jeu. L\'écran a changé : revoir la coupe de l\'édition App Store.');
 } /* fin de l'édition App Store (COMPLET=1 la saute) */
+/* LE FILM AVANT LE JEU (26/12/2026, Sacha : « c'est juste le lancement du jeu, l'écran de démarrage […] c'était trop lent ») : le film d'intro ne pouvait partir qu'une fois le script du jeu (7 Mo) lu
+   et exécuté, 1,7 à 2 s après la page (mesuré, vrai WebKit). outils/film-avant.cjs sort de ce script les fonctions de dessin du film, telles quelles, et les pose dans un petit script juste après
+   l'écran de démarrage (gabarit : natif/film-avant.js) ; le jeu reprend le film en route (code/moteur/film-worker.js). La page du site n'a rien de tout cela.
+   Une pièce qui manque (le film réécrit autrement) : la page part sans ce script, l'app démarre comme avant, et cet avertissement le dit. */
+{const G9=path.join(ICI,'natif','film-avant.js'),P9=path.join(WWW,'assets','fonts','pressstart2p.woff2');
+  try{const r=require('./outils/film-avant.cjs').pose(h,fs.readFileSync(G9,'utf8'),fs.readFileSync(P9));h=r.h;console.log('  le film avant le jeu : '+r.dit);}
+  catch(e){console.warn('⚠ LE FILM AVANT LE JEU N\'EST PAS POSÉ ('+String(e.message||e).slice(0,300)+') : l\'app démarrera comme avant, le film attendra la lecture du jeu. À revoir : app-ios/outils/film-avant.cjs');}}
 fs.writeFileSync(path.join(WWW,'index.html'),h);
 /* (2026-11-05, Opus) LA PAGE RETOUCHÉE SE RELIT : la garde du démarrage du site (outils/garde-demarrage.cjs : chaque <script> en ligne et chaque .js
    chargé se lit avec acorn, chaque <script src> existe) passe sur www/, avant ET après l'allègement. Une coupe qui casse la syntaxe arrête la

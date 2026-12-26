@@ -15,8 +15,9 @@
    · loupe : la loupe s'allume quand la puce l'a rendue, sans figer la première image de la course (rendu/loupe-caisse.js) ;
    · trait : rails, lueur et traits de la route en un seul programme, l'ombre de contact dans un programme du menu (rendu/passe-partout.js) ;
    · leger : tant que la puce prépare encore ses programmes après une installation, une partie ne COMMENCE pas par la jade ni par la ville, les deux maps les plus longues à préparer
-     (tirageLeger, moteur/suite-puce.js) ; on y va toujours par un portail, et dès que la puce a fini elles reviennent au tirage. */
+     (tirageLeger, moteur/suite-puce.js) ; on y va toujours par un portail, et dès que la puce a fini elles reviennent au tirage ;
+   · avant : le film d'intro part de la page de l'app, avant que le script du jeu soit lu ; le jeu le reprend en route (app-ios/natif/film-avant.js, moteur/film-worker.js). */
 const VITE=(function(){const q=location.search,sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(q);},V={on:EN_APP&&!sans('vite')};
-  for(const n of ['film','menu','halo','passe','lecture','ordre','suite','oeil','vue','file','loupe','trait','leger'])V[n]=V.on&&!sans('vite'+n);
+  for(const n of ['film','menu','halo','passe','lecture','ordre','suite','oeil','vue','file','loupe','trait','leger','avant'])V[n]=V.on&&!sans('vite'+n);
   return V;})();
 window.dbgVite=function(){return Object.assign({},VITE);};

@@ -131,7 +131,7 @@
        à côté du film (`filmDessous`).
      · Worker refusé ou en panne AVANT le film : le chemin d'avant, exact (`filmRepli`). En panne PENDANT le film : le fil du jeu reprend le dessin.
      `?sans=vitefilm` : comme avant. `dbgIntro.film().vite`, `dbgFilmW.etat()`. */
-  const FILMV={on:false,main:false,t0:0,part:0,pret:0,repli:''};
+  const FILMV={on:false,main:false,avant:false,t0:0,part:0,pret:0,son:0,repli:''}; /* avant (VITE.avant) : le film est parti de la page, avant ce script */
   try{FILMV.on=FILMW.vite&&FILM_CH&&PCI_ON;}catch(e){}
   /* (2026-11-07, OPTI ULTIME : « étape rendu 326 ms = le 1er dessin du canevas 2D plein écran ») sur TÉLÉPHONE (TEL_NATIF), le film se dessine à 1,5 pixel de canevas par point d'écran au lieu de 2 : 44 % de pixels en moins
      sur le canevas plein écran (iPhone 13 Pro : 585 × 1 266 au lieu de 780 × 1 688). Plafond FIXE (pas « bas puis haut » : changer de taille referait `prepare` — logo, fracture — au milieu du film). `?intros=2` = comme avant, `?intros=N` règle le plafond (banc). */
@@ -780,7 +780,7 @@
       let iv2=0;
       if(LIT){ /* la nappe du ciel : un filtre qui s'ouvre, le même pouls que la boule (elle passe par P), et une boucle SANS COUPURE : des voix qui se chevauchent de 0,35 s (fondu croisé), programmées au fil de l'eau */
         const lb=A.createBiquadFilter(),bg2=A.createGain();lb.type='lowpass';lb.Q.value=.7;lb.frequency.setValueAtTime(300,q);lb.frequency.exponentialRampToValueAtTime(1100,q+dur*1.6); /* (2026-11-02 soir, Léo : « la musique lobby qu'on est censé avoir enlevée joue en même temps que le nouveau pad, extrêmement dérangeant ») le morceau du ciel n'est plus JOUÉ, il est TRANSFORMÉ en nappe : ralenti de moitié (une octave plus bas : la mélodie s'étire en brume), filtré à 1 100 Hz au plus (plus d'attaque de piano ni de vibraphone), noyé dans la réverbération */
-        bg2.gain.setValueAtTime(.0003,q);bg2.gain.exponentialRampToValueAtTime(.28*top,q+Math.min(dur,2.6)); /* la nappe est là dès le début de la construction et elle ENTRE doucement (2026-11-02 : « un peu violent » → .34 en 3,4 s, puis « je n'entends pas le pad du début » : mesuré avec un vrai contexte audio, −40 dBFS à 2 s, trop bas → .46 en 2,2 s ; avant tout : .6 en 1,6 s) */lb.connect(bg2);bg2.connect(P);gs.push(bg2);const sw=A.createGain();sw.gain.value=.5;bg2.connect(sw);sw.connect(send); /* sw : la moitié de la nappe va à la salle */
+        bg2.gain.setValueAtTime(.0003,q);bg2.gain.exponentialRampToValueAtTime(.28*top,q+Math.min(dur,FILMV.avant?Math.max(1,2.6-el):2.6)); /* (VITE.avant) le son a rejoint le film en route : la nappe est pleine au même instant du film s'il est là avant 1,6 s, sinon 1 s après son entrée */ /* la nappe est là dès le début de la construction et elle ENTRE doucement (2026-11-02 : « un peu violent » → .34 en 3,4 s, puis « je n'entends pas le pad du début » : mesuré avec un vrai contexte audio, −40 dBFS à 2 s, trop bas → .46 en 2,2 s ; avant tout : .6 en 1,6 s) */lb.connect(bg2);bg2.connect(P);gs.push(bg2);const sw=A.createGain();sw.gain.value=.5;bg2.connect(sw);sw.connect(send); /* sw : la moitié de la nappe va à la salle */
         const RATE=.5,D=LIT.duration/RATE,X=1.2,pas=D-X;let k=0; /* RATE .5 : deux fois plus lent, une octave plus bas ; X : un fondu croisé de 1,2 s entre deux tours */
         const voix=function(){const t=q+k*pas,sv=A.createBufferSource(),gv=A.createGain();sv.buffer=LIT;sv.playbackRate.value=RATE;
           gv.gain.setValueAtTime(k?.0001:1,t);if(k)gv.gain.linearRampToValueAtTime(1,t+X);gv.gain.setValueAtTime(1,t+pas);gv.gain.linearRampToValueAtTime(.0001,t+D);
@@ -859,12 +859,29 @@
     const vol9=iAC.createGain();vol9.gain.value=(typeof sfxVol==='function'?sfxVol():VOL.sfx);vol9.connect(iAC.destination); /* le curseur EFFETS, après le compresseur */
     if(!geste&&iAC.state!=='running'){ /* le film part SANS toucher et le navigateur refuse le son : il passe muet ; la casse, elle, sonnera au toucher (le contexte attend, déjà construit) */
       filmMuet=true;VOL9=vol9;SON=construitSon(iAC,0,vol9);latV=0;return;}
+    if(FILMV.avant){sonEnRoute(vol9);return;} /* (VITE.avant) le film joue déjà : c'est le son qui se cale sur l'image */
     t0a=iAC.currentTime+dSon;latV=.05+Math.min(.25,iAC.outputLatency||iAC.baseLatency||0); /* l'image attend le son : elle part quand on l'ENTEND */
     const b0=performance.now();
     VOL9=vol9;SON=construitSon(iAC,t0a,vol9);SONS_DEMO[0]=SON;
     SON.suite();if(BOULE)SON.charge(t0a,0,false); /* tout le premier acte se fabrique MAINTENANT, avant que l'image ne parte : plus d'à-coup pendant les blips */
     dSon=Math.min(.6,Math.max(.12,(performance.now()-b0)/1000*1.6));
     tLance=performance.now()+Math.max(0,t0a-iAC.currentTime)*1000; /* le film part quand le son part : l'horloge de l'image est calée sur celle de l'AudioContext */
+  }
+  /* ===== LE SON REJOINT LE FILM (26/12/2026, app : VITE.avant) =====
+     Le film part maintenant de la page (app-ios/natif/film-avant.js), avant que ce script soit lu ; son son, lui, se fabrique ici. Il le prend en route, à l'heure exacte où il en est : `charge(q, el)`
+     savait déjà le faire (le film muet du site libéré par un toucher). La nappe entre doucement en 2,6 s de film : elle est pleine au même instant qu'avant si le son est là avant 1,6 s, sinon 1 s après son entrée. */
+  function sonEnRoute(vol9){
+    const b0=performance.now(),q=iAC.currentTime+dSon,en=Math.max(0,(b0-tLance)/1000-latV+dSon+Math.min(.25,iAC.outputLatency||iAC.baseLatency||0));
+    t0a=q-en;VOL9=vol9;SON=construitSon(iAC,t0a,vol9);SONS_DEMO[0]=SON;SON.suite();
+    if(tapT===null&&!bPasse)SON.charge(q,en,pretT!==null); /* un toucher est déjà là : la planète explose, pas de nappe */
+    dSon=Math.min(.6,Math.max(.12,(performance.now()-b0)/1000*1.6));FILMV.son=Math.round(b0);
+  }
+  function sonRejoint(vite){ /* la nappe décodée (3,5 s au plus, comme avant) et le contexte audio réveillé (0,4 s au plus) ; `vite` : un toucher, tout de suite */
+    if(!FILMV.avant||SON||fini||doux)return;clearTimeout(sonRejoint.to);
+    if(!vite){
+      if(document.hidden||(litEnCours&&!LIT&&performance.now()-FILMV.t0<3500)){sonRejoint.to=setTimeout(sonRejoint,30);return;}
+      if(preAC&&preAC.state!=='running'&&(sonRejoint.n=(sonRejoint.n|0)+1)<13){sonRejoint.to=setTimeout(sonRejoint,30);return;}}
+    try{crea('son',function(){son(!!vite);});}catch(e){} /* le son ne doit JAMAIS bloquer les visuels */
   }
   function programmerCasse(vite){
     if(!SON||sonCasseFait)return;sonCasseFait=true;
@@ -939,10 +956,12 @@
     if(tapT!==null){if((performance.now()-tLance)/1000-latV-tapT>=.35)presPasse=true;return true;}
     if(pretT!==null)return false; /* la boule est prête : l'appui de toujours */
     bPasse=true;try{if(iAC&&iAC.state!=='running')acReveil(iAC);}catch(e){} /* le son se libère DANS le geste : l'explosion, elle, viendra d'une image */
+    sonRejoint(true); /* (VITE.avant) le son n'avait pas encore rejoint le film : il naît ici, l'explosion sonne */
     return true;
   }
   function tapBoule(){ /* l'appui, une fois que c'est prêt : la boule explose en CASH CAR, le jeu se prépare dessous, puis le voile fond */
     if(!lance||fini||tapT!==null||pretT===null)return;
+    sonRejoint(true); /* (VITE.avant) */
     tapT=(performance.now()-tLance)/1000-latV;passee=true;FC.tap=performance.now();
     try{if(iAC&&iAC.state!=='running')acReveil(iAC);}catch(e){}
     try{if(SON){SON.suite();
@@ -1070,7 +1089,7 @@
     setTimeout(function(){ttl.style.display='none';},180);
   }
   function lancer(geste){
-    if(lance||fini)return;lance=true;RM=reduit();tLance=performance.now();window.__intro='joue'; /* l'intro passe : pas de rechargement */
+    if(lance||fini)return;lance=true;RM=reduit();tLance=FILMV.avant?FILMW.avant.t0:performance.now();window.__intro='joue'; /* l'intro passe : pas de rechargement */ /* (VITE.avant) le film joue depuis la page : son heure de départ est la sienne */
     eteintTitre();
     FC.part=tLance;if(FILM_CH){FC.restait=filmReste();if(!FC.restait)FC.fin=tLance;} /* (2026-11-16) l'instant du départ du film, noté partout (un horodatage : la ligne « chargement2 » le donne aussi pour `?sans=filmcharge` et l'ordinateur) */
     if(window.__ccSondeTache)try{const a9=performance.now();void document.body.offsetHeight;if(window.__ccSondeCrea)window.__ccSondeCrea('layout-lancer',a9,performance.now()-a9);}catch(e){} /* (2026-11-07, OPTI ULTIME) pendant le guet seulement : un layout forcé au départ du film, chronométré (le style + layout du DOM entier, natif, est-il le trou de 1,1 s ?) */
@@ -1078,8 +1097,10 @@
     if(!dessous)window.__introCouvre=true; /* le film couvre l'écran : le jeu ne calcule ni ne dessine plus rien dessous, jusqu'à 0,5 s avant la casse (voir `boucle`) */
     if(INTRO_AP){if(!dessous)window.__introPause=true;setTimeout(function(){try{if(window.__ccGuetFin)window.__ccGuetFin();}catch(e){}},3000);} /* (2026-11-08) et RIEN d'autre ne travaille : photos, pré-bâti… (jusqu'à `reveler`) ; la sonde du serpent écrit sa ligne 3 s après le départ du film */
     try{if(prepEn!==W+'x'+H+'x'+S)crea('prepare',prepare);}catch(e){} /* (déjà prêt si on a attendu un peu sur l'écran titre) */
+    if(!FILMV.avant){
     try{crea('son',function(){son(geste);});}catch(e){} /* le son ne doit JAMAIS bloquer les visuels */
     if(!iAC)tLance=performance.now(); /* (sans son : le film part tout de suite) */
+    }
     if(FILMV.on)setTimeout(function(){try{bumPrerend();}catch(e){BUM.err=true;}},80); /* le coup de l'appui, dans le noir d'ouverture : le premier toucher compte à 1 s */
   }
   /* ===== LE PIVOT PENDANT L'INTRO (2026-11-13, Sacha : « horizontal / vertical, il faut que ça marche même au démarrage ») =====
@@ -1119,7 +1140,9 @@
   function chauffeVite(){ /* (FILMV) ce que le fil du jeu prépare encore pour le film : la salle (la réverbération) et le contexte audio ; tout le reste est chez le Worker */
     chauffeOk=true;try{irPret();}catch(e){}
     try{if(!preAC&&!SANS_SON&&SND.sfx&&VOL.sfx>0)preAC=crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){preAC=null;}
-    filmVitePart();}
+    if(FILMV.avant)sonRejoint();else filmVitePart();}
+  function filmRepris(a){ /* (VITE.avant) le film joue depuis la page de l'app : le jeu le prend en route. Le serpent d'iOS fond déjà ; un toucher venu pendant la lecture du script est gardé */
+    FILMV.avant=true;chCl.nat=1;lancer(false);if(a.tap)bPasse=true;}
   function filmVitePart(){ /* (FILMV) le film part : le Worker a sa police, la page est là, la nappe du son est décodée (3,5 s au plus, comme avant) */
     if(!FILMV.on||lance||fini)return;clearTimeout(filmVitePart.to);
     if(document.hidden||document.readyState==='loading'||!FILMW.pret()||(litEnCours&&!LIT&&performance.now()-FILMV.t0<3500)){filmVitePart.to=setTimeout(filmVitePart,16);return;}
@@ -1137,6 +1160,7 @@
     if(FC.banque===1){filmBanque(now,performance.now()+8);return;}
     if(FILM_GAB&&!FC.gFin)filmGab(now);}
   function chauffe(){ /* pendant l'attente du toucher, hors de vue : tout ce qui est lourd la première fois (le calcul du film, le code du son) se fait maintenant, pas au toucher */
+    if(FILMV.avant){if(!fini&&!chauffeOk)chauffeVite();return;} /* (VITE.avant) le film joue déjà : reste la salle, le contexte audio, et le son qui le rejoint */
     if(lance||fini)return;
     if(FILMV.on){chauffeVite();return;}
     if(CHAUFFE_TR){chauffeEtalee();return;}
@@ -1383,6 +1407,7 @@
   window.__ccIntroAuto={lancer:lancer,tapBoule:tapBoule,lance:function(){return lance;},pret:function(){return pretT!==null;},fini:function(){return fini;}}; /* (2026-11-07, banc iPhone automatique : banc-iphone.js touche l'écran titre tout seul ; inerte sinon) */
   FILMV.t0=performance.now();
   if(FILMW.on&&(!FILMW.vite||FILMV.on))try{FILMW.accroche({cv:cv,sp:sp,SPR:SPR,chCl:chCl,geo:function(){prepVite();return ETS.boule;},T0:bouleT0,repli:filmRepli,main:filmMain,e:function(){return ETS.boule;},boule:function(c,t){dBoule(c,t,ETS.boule||(ETS.boule=geoLabSphere()));},lit:function(){return[tLance,latV,pretT,tapT,presFin,tenuJeu?1:0,bYaw,bPit,bVy,bVp,bDown?1:0,W,H,S,ku,lance?1:0,fini?1:0,casse?1:0,manuel?1:0,bTP];},K:{BOULE_PLACE:BOULE_PLACE,NLUM:NLUM,ZONES:ZONES,GLYPHES:GLYPHES,PRES_FIN:PRES_FIN,TOUCHE_BOULE:TOUCHE_BOULE,INV_GESTE9:INV_GESTE9,PCI_ON:PCI_ON,PCI_60:PCI_60,FIB_GLISSE:FIB_GLISSE,BOULE_ANCIEN:BOULE_ANCIEN,BOULE_PRET_T:BOULE_PRET_T},src:{borne:borne,lisse:lisse,sort3:sort3,halo:halo,pciSaute:pciSaute,lueur:lueur,couleurPlanete:couleurPlanete,vignettePeint:vignettePeint,cloche:cloche,dBoule:dBoule,dToucheBoule:dToucheBoule,dAttenteJeu:dAttenteJeu,dPresente:dPresente,rendu0:rendu0}});}catch(e){} /* (2026-11-15, lot SONDEOC, `?plus=filmworker`) le Worker du film reçoit l'état et le TEXTE des fonctions de dessin (voir film-worker.js) */
+  if(FILMW.avant){if(FILMV.on&&!FILMW.avant.mort&&FILMW.avant.repris)try{filmRepris(FILMW.avant);}catch(e){}else FILMW.avant.arrete('refusé par l\'intro');} /* (26/12/2026, app) LE FILM AVANT LE JEU : voir film-worker.js */
   window.dbgIntro={TL:TL,construitSon:function(A,t0,d){const r=construitSon(A,t0,d);r.suite();r.acte3();return r;},
     voir:function(t,id){manuel=true;forceId=id||null;if(!lance){lance=true;RM=reduit();eteintTitre();}if(!LOGO||!Object.keys(ETS).length){mesure();prepare();}
       if(t<TL.casse){casse=false;ECL=null;if(vuRev){vuRev=false;sp.id='splash';sp.style.cssText='';}}else if(!casse)casser(TL.casse,true);

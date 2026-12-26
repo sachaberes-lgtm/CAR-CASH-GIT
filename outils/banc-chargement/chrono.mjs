@@ -26,7 +26,9 @@ const PORTE='window.__gameReady=true;';
 const NOMS=(A.noms?A.noms.split(','):[]).concat('CHUTE GAR PVE PORTV PAQ PREB GUI LIER MPR FC renderer scene skyDome engVigScene engVigQuadScene garScene CHAUFFE_R lierAttend mprAttend ecranWipe started gameOver s LVL SF runStats DEPART_ATT DBG_IMMORTEL PVD CHARGEMENT FILM_TR guichetCompte guichetPret rejoueAttend resetGame classiqueJouer explode togglePause MULTI multi vKmh camera composer CARS mprListe guichetDevant'.split(' '));
 const EXPORT='window.__X={'+[...new Set(NOMS)].map(n=>`get ${n}(){return ${n};},set ${n}(v){${n}=v;}`).join(',')+'};';
 function page(f){let h=fs.readFileSync(f,'utf8');const n=h.split(PORTE).length-1;if(n<1)throw new Error('porte introuvable');const i=h.lastIndexOf(PORTE);return h.slice(0,i)+EXPORT+h.slice(i);}
-const PAGE=Buffer.from(page(path.join(JEU,'index.html')));
+/* la page de l'app met son grand script dans un fichier à part (jeu.<empreinte>.js) : la porte s'y ouvre alors */
+const APART=(/<script[^>]*\bsrc="(jeu\.[0-9a-f]+\.js)"/.exec(fs.readFileSync(path.join(JEU,'index.html'),'utf8'))||[])[1]||'';
+const PAGE=APART?fs.readFileSync(path.join(JEU,'index.html')):Buffer.from(page(path.join(JEU,'index.html'))),JEU_JS=APART?Buffer.from(page(path.join(JEU,APART))):null;
 const SIM={src:'',ordres:[],attend:null,rep:new Map(),n:0};
 const TETE='<meta charset="UTF-8">';
 const site=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);
@@ -36,6 +38,7 @@ if(p.endsWith('/'))p+='index.html';const f=path.join(JEU,p);if(!f.startsWith(JEU
   if(A.sim&&p==='/sw.js'){r.writeHead(404);return r.end();} /* (le cache du site prendrait les échanges du banc pour lui) */
   if(p==='/__vide'){r.writeHead(200,{'Content-Type':'text/html'});return r.end('<p>banc fini</p>');}
   const rend=b=>{r.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});r.end(b);};
+  if(JEU_JS&&p==='/'+APART)return rend(JEU_JS);
   if(p==='/index.html'){if(!A.sim)return rend(PAGE);const h=PAGE.toString();return rend(Buffer.from(h.replace(TETE,()=>TETE+'\n<script>'+SIM.src+'</script>')));}fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end();}rend(b);});});
 await new Promise(r=>site.listen(PORT,'127.0.0.1',r));
 const PI=req(path.join(RACINE,'outils/banc-demarrage/puce-iphone.cjs')),REF0=PI.refPC();
@@ -73,7 +76,7 @@ const AVANT=(lent)=>`(function(){
   document.addEventListener('cc:revele',function(){if(!J.ev.menu)J.ev.menu=pn();});
   addEventListener('DOMContentLoaded',function(){J.ev.dom=pn();});addEventListener('load',function(){J.ev.load=pn();});
   /* l'intro : le film part, la boule est prête, elle explose, le menu */
-  var guet=st(function g(){try{var I=window.__ccIntroAuto,n=pn();if(window.__gameReady&&!J.ev.jeu)J.ev.jeu=n;if(I){if(I.lance()&&!J.ev.film)J.ev.film=n;if(I.pret()&&!J.ev.boule)J.ev.boule=n;if(I.fini()&&!J.ev.fini)J.ev.fini=n;}}catch(e){}if(!J.ev.menu||!J.ev.fini)st(g,8);},0);
+  var guet=st(function g(){try{var I=window.__ccIntroAuto,n=pn();if(window.__gameReady&&!J.ev.jeu)J.ev.jeu=n;if(window.__ccFilmAvant&&!__ccFilmAvant.mort&&__ccFilmAvant.t0&&!J.ev.film)J.ev.film=__ccFilmAvant.t0;if(I){if(I.lance()&&!J.ev.film)J.ev.film=n;if(I.pret()&&!J.ev.boule)J.ev.boule=n;if(I.fini()&&!J.ev.fini)J.ev.fini=n;}}catch(e){}if(!J.ev.menu||!J.ev.fini)st(g,8);},0);
   ${A.sim?`var U=window.__PUCE={n:0},sel=${lent>0?'(Date.now()%1e6)+Math.random()':0},MAIN=/void\\s+main\\s*\\(\\s*(void)?\\s*\\)\\s*\\{/;[window.WebGL2RenderingContext,window.WebGLRenderingContext].forEach(function(C){if(!C)return;var P=C.prototype,lp=P.linkProgram,ss=P.shaderSource;
     P.linkProgram=function(p){U.n++;return lp.call(this,p);};if(sel)P.shaderSource=function(x,t){try{if(/^#version 300 es/.test(t)&&MAIN.test(t)){sel+=1.37;var S=sel.toFixed(3);t=t.replace(MAIN,function(m){return m+(t.indexOf('pc_fragColor')>=0?' if(gl_FragCoord.x<-'+S+'){pc_fragColor=vec4('+S+');return;} ':t.indexOf('gl_Position')>=0?' if(float(gl_VertexID)<-'+S+'){gl_Position=vec4('+S+');return;} ':'');});}}catch(e){}return ss.call(this,x,t);};});
   addEventListener('error',function(e){fetch('/__rep',{method:'POST',body:JSON.stringify({erreur:String(e.error&&e.error.stack||e.message).slice(0,400)})});});
