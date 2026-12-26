@@ -146,7 +146,8 @@ if(MC_WEBP)une("im.src='assets/ciel/mer-cumulus.png'","im.src='assets/ciel/mer-c
   const TEST_PUB='3940256099942544',BLOC=/^ca-app-pub-\d{10,20}\/\d{6,14}$/,APPID=/^ca-app-pub-\d{10,20}~\d{6,14}$/;
   if(typeof A9.test!=='boolean')stopPub('admob.json : « test » doit valoir true ou false');
   /* (2026-11-24) L'ARCHIVE POUR APPLE (archiver.sh) passe CC_PUB_VRAIE=1 : les vraies pubs, et SEULEMENT là. admob.json garde test:true pour tous les builds de dev. */
-  if(process.env.CC_PUB_VRAIE==='1'){if(ESSAI)stopPub('CC_PUB_VRAIE=1 ne vaut que pour la vraie fabrication de l\'archive, pas pour un essai');A9.test=false;}
+  /* (2026-12-26, chasse aux bugs iOS) … et la PUBLICATION d'une mise à jour en direct (publier-maj.js, sans --local : `--publication`), qui remplace le jeu de l'app chez les joueurs. */
+  if(process.env.CC_PUB_VRAIE==='1'){if(ESSAI&&!process.argv.includes('--publication'))stopPub('CC_PUB_VRAIE=1 ne vaut que pour la vraie fabrication de l\'archive ou une publication, pas pour un essai');A9.test=false;}
   if(A9.appareilsTest!=null&&(!Array.isArray(A9.appareilsTest)||A9.appareilsTest.some(x=>!/^[A-Za-z0-9-]{8,64}$/.test(String(x)))))stopPub('admob.json : appareilsTest doit être une liste d\'identifiants');
   if(!APPID.test(String(A9.appId||'')))stopPub('admob.json : appId « '+A9.appId+' » n\'est pas un App ID AdMob (ca-app-pub-…~…)');
   for(const k of ['recompense','interstitiel'])if(A9[k]&&!BLOC.test(A9[k]))stopPub('admob.json : '+k+' « '+A9[k]+' » n\'est pas un bloc AdMob (ca-app-pub-…/…)');

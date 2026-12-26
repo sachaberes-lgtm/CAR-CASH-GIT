@@ -43,13 +43,20 @@ process.on('exit',()=>{try{fs.rmSync(TMP,{recursive:true,force:true});}catch(e){
 /* (2026-11-13, finition · COMPLET) un COMPLET=1 resté dans le terminal (après une app de mesure) faisait partir à tous les iPhone le jeu NON COUPÉ : la fabrication
    tourne toujours sans lui, et une édition marquée complète (maj.json) est refusée. */
 if(process.env.COMPLET)console.warn('⚠ COMPLET est posé dans ce terminal : ignoré, la mise à jour en direct est toujours l\'édition App Store');
-const ENV9=Object.assign({},process.env);delete ENV9.COMPLET;
+const ENV9=Object.assign({},process.env);delete ENV9.COMPLET;delete ENV9.CC_PUB_VRAIE;
+/* (2026-12-26, chasse aux bugs iOS) LES VRAIES PUBS PARTENT AVEC LA PUBLICATION, comme avec l'archive (archiver.sh). Une mise à jour en direct REMPLACE le jeu de l'app : fabriquée comme un
+   essai, elle portait toujours les pubs de TEST de Google (`"test":true`, c'était le cas de celle du 13/12) et tous les iPhone seraient passés aux fausses pubs, sans un centime.
+   Un essai (--local) garde les pubs de test, toujours. */
+if(!LOCAL)ENV9.CC_PUB_VRAIE='1';
 /* (2026-11-15, qualité · lot LANCEMENT) --jeu-fichier, comme `npm run sync` (package.json) : le script du jeu en fichier jeu.<empreinte>.js (cache de bytecode de WebKit au relancement).
    Sans lui ici, une mise à jour en direct remettrait le script en ligne dans l'app. Le fichier entre dans le manifeste comme les autres (nom neuf à chaque version). */
-try{execFileSync(process.execPath,[path.join(ICI,'preparer-www.js'),'--essai',SRC,'--sortie',TMP,'--maj',MAJ,'--jeu-fichier'],{stdio:['ignore','pipe','inherit'],env:ENV9});}
+try{execFileSync(process.execPath,[path.join(ICI,'preparer-www.js'),'--essai',SRC,'--sortie',TMP,'--maj',MAJ,'--jeu-fichier'].concat(LOCAL?[]:['--publication']),{stdio:['ignore','pipe','inherit'],env:ENV9});}
 catch(e){meurt('la fabrication de l\'édition App Store a échoué (voir plus haut)');}
 const info=JSON.parse(fs.readFileSync(path.join(TMP,'maj.json'),'utf8'));
 if(info.complet)meurt('l\'édition fabriquée est COMPLÈTE (jeu non coupé, COMPLET=1) : jamais en mise à jour en direct');
+{const pub9=(/var CC_ADMOB=(\{[^;]*\});/.exec(fs.readFileSync(path.join(TMP,'index.html'),'utf8'))||[])[1];let test9=null;try{test9=JSON.parse(pub9).test;}catch(e){}
+  if(!LOCAL&&test9!==false)meurt('l\'édition fabriquée n\'a pas les vraies pubs (CC_ADMOB.test = '+test9+') : jamais vers les iPhone des joueurs');
+  if(LOCAL&&test9!==true)meurt('un essai --local ne porte jamais les vraies pubs (CC_ADMOB.test = '+test9+')');}
 /* (2026-11-07, achats App Store, passe finale : R14) UNE ÉDITION AVEC LES ACHATS (achats.js) NE VISE JAMAIS PAR DÉFAUT UN BINAIRE SANS LE PLUGIN : le build 1 de
    l'App Store n'a pas le plugin Achats ; lui servir un jeu où le vrai argent n'est plus converti en argent du jeu serait une boutique en € sans caisse.
    natifMin par défaut = MARKETING_VERSION (1.0.0 = build sans plugin) : trop bas. On exige donc --natif-min <x.y.z> écrit à la main = la version du PREMIER binaire qui contient le plugin. */
@@ -93,8 +100,10 @@ console.log('✓ mise à jour '+info.version+' (jeu '+info.jeu+', app native ≥
 if(LOCAL){console.log('  essai écrit dans '+DEST+' — à servir : python3 -m http.server 8765 --directory "'+DEST+'"');process.exit(0);}
 
 // 4. le commit sur app-maj, et l'envoi seulement sur demande
+/* (2026-12-26, chasse aux bugs iOS) SANS LES CROCHETS : le dépôt du Mac a un crochet post-commit qui pousse tout seul chaque commit d'une branche. Ce commit « local » partait donc aussitôt sur
+   app-maj, et tous les iPhone recevaient la version avant le oui de Sacha. `--no-verify` ne saute pas ce crochet-là : on lui donne un dossier de crochets vide. */
 git(['add','-A'],DEST);
-try{git(['commit','-q','-m','Mise à jour en direct '+info.version+' (jeu '+info.jeu+', app native ≥ '+natifMin+')'],DEST);}catch(e){meurt('commit impossible : '+(e.stderr||e.message));}
+try{git(['-c','core.hooksPath=/dev/null','commit','-q','-m','Mise à jour en direct '+info.version+' (jeu '+info.jeu+', app native ≥ '+natifMin+')'],DEST);}catch(e){meurt('commit impossible : '+(e.stderr||e.message));}
 if(!ENVOYER){console.log('  commit local sur app-maj ('+DEST+'). RIEN n\'est envoyé : node publier-maj.js --envoyer, sur le oui de Sacha.');process.exit(0);}
 git(['push','-q','origin','app-maj'],DEST);
 console.log('✓ ENVOYÉE : les iPhone la prendront à leur prochain lancement (lecture de '+MAJ_PROD+'latest.json, cache de GitHub : ~5 min).');

@@ -541,11 +541,18 @@ final class GardeThermique {
     private func guetteAutreSon() {
         let s = AVAudioSession.sharedInstance()
         if !GardeThermique.ambiant && GardeThermique.autreSon && !s.isOtherAudioPlaying { GardeThermique.autreSon = false; ditAutreSon(); return }
-        vue?.evaluateJavaScript("(function(){var v=window.__ccAutreSonJS|0;if(v<0)window.__ccAutreSonJS=0;return (v+1)+10*(window.__ccAmbiant|0);})()") { [weak self] r, _ in
+        vue?.evaluateJavaScript("(function(){var v=window.__ccAutreSonJS|0;if(v<0)window.__ccAutreSonJS=0;return (v+1)+10*(window.__ccAmbiant|0)+100*((window.__ccAutreSon|0)>0?1:0);})()") { [weak self] r, _ in
             guard let self = self, let n = r as? Int else { return }
             let v = (n % 10) - 1
-            GardeThermique.ambiant = n >= 10
+            GardeThermique.ambiant = (n / 10) % 10 > 0
             if v == 1 { GardeThermique.autreSon = true } else if v == -1 { GardeThermique.autreSon = false; self.forceJeu = true }
+            /* (2026-12-26, chasse aux bugs iOS) LA PAGE RELANCÉE CROIT ENCORE CE QU'IOS DISAIT AU LANCEMENT. Le script du début de document (poseScriptDebut) est écrit une fois : une page relancée plus
+               tard (page tuée par iOS, contexte 3D perdu, mise à jour en direct) relit ce vieux `__ccAutreSon`, et on ne lui parlait qu'aux CHANGEMENTS. La musique du joueur arrêtée entre-temps : le jeu
+               restait sans musique ; lancée entre-temps : celle du jeu partait par-dessus. Ce que la page croit se compare donc à ce qu'on sait, chaque seconde. */
+            if v == 0, (n >= 100) != GardeThermique.autreSon {
+                self.ditAutreSon(); self.noteSon("page relancée : l'autre musique remise à jour (\(GardeThermique.autreSon ? 1 : 0))")
+                return
+            }
             guard GardeThermique.ambiant else { return }
             let indice = s.secondaryAudioShouldBeSilencedHint
             if !indice { self.forceJeu = false }

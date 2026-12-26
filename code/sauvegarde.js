@@ -267,10 +267,12 @@ const SAVE={
   get natif(){return this._n;},
   set natif(v){const avant=this._n;this._n=v;if(v===2&&avant!==2)this.fige();},
   fige(){if(this.neuf||!this.d)return;
-    try{this.d.v=this.V;const s=JSON.stringify(this.d);
-      try{localStorage[this.K]=s;this.dirty=false;this._ecrit=s;}catch(e){}
+    try{this.d.v=this.V;const s=JSON.stringify(this.d);let rate=false;
+      try{localStorage[this.K]=s;this.dirty=false;this._ecrit=s;}catch(e){rate=true;}
       try{localStorage.removeItem(this.K+'_natif');}catch(e){}
-      try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences)window.Capacitor.Plugins.Preferences.set({key:this.K,value:s});}catch(e){}
+      try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences){window.Capacitor.Plugins.Preferences.set({key:this.K,value:s});
+        /* (2026-12-26, chasse aux bugs iOS) stockage de la page plein : l'ancienne copie, restée lisible, passait devant au rechargement — RESTAURER disait « restauré » et EFFACER n'effaçait rien. Le miroir porte la bonne : l'ancienne s'en va */
+        if(rate)localStorage.removeItem(this.K);}}catch(e){}
     }catch(e){}},
   flush(){if(this.natif===2||this.neuf)return;this._fT=Date.now();try{this.d.v=this.V;const s=JSON.stringify(this.d);try{localStorage[this.K]=s;this.dirty=false;this.refus=false;this._ecrit=s;if(this.natif===1)localStorage[this.K+'_natif']='1';}catch(e){this.dirty=true;this.refus=true;} /* (2026-12-09, passe debug Vercel) une écriture refusée relève `dirty` : après un SAVE.flush() direct (sans mark) il restait baissé et le filet ne réessayait jamais */ /* (2026-11-03, audit p3) TÉMOIN « miroir non confirmé » : écrite pendant que le secours n'est pas lu, cette sauvegarde (peut-être vierge) ne doit pas passer pour la vraie au lancement suivant (voir plus bas) */ /* (2026-10-14, chasse aux bugs) localStorage plein/refusé : le miroir natif doit partir quand même (avant, l'exception sautait Preferences.set) ; `dirty` reste levé, le filet de 30 s réessaie */
     // P0-03 : miroir natif sous Capacitor — NSUserDefaults (Preferences) survit aux purges WKWebView.
@@ -367,7 +369,7 @@ document.addEventListener('cc:revele',function(){setTimeout(function(){try{if(!S
 /* le filet : rien ne se perd plus de 30 s — (2026-11-13, finition · sauvegarde en course) EN COURSE il patiente jusqu'à 120 s depuis la dernière écriture
    (les compteurs de nitro et de vol salissent la sauvegarde à chaque image : elle était réécrite en entier, pont natif compris, toutes les 30 s de course).
    Le plafond garde une vue web tuée en pleine course de tout perdre ; la fin de course, la pause d'arrière-plan et pagehide écrivent toujours aussitôt. */
-setInterval(()=>{if(!SAVE.dirty)return;let enC9=false;try{enC9=started&&!gameOver&&!paused;}catch(e){}if(enC9&&Date.now()-(SAVE._fT||0)<120000)return;SAVE.flush();saveRefusDit();},30000);
+setInterval(()=>{if(!SAVE.dirty)return;let enC9=false;try{enC9=started&&!gameOver&&!paused;}catch(e){}if(enC9&&Date.now()-(SAVE._fT||0)<120000)return;if(enC9&&EN_APP)enCoursPose(); /* (2026-12-26, chasse aux bugs iOS) L'ARGENT DE LA COURSE PART AVEC : cette écriture gardait les compteurs, pas ce que la course avait rapporté (posé seulement au passage en arrière-plan). iOS tue la page app DEVANT, quand la mémoire manque : tout l'argent de la course était perdu. L'instantané s'écrase à chaque fois et part à la fin de la course (commitExploits, enCoursRetire) */ SAVE.flush();saveRefusDit();},30000);
 SND.sfx=SAVE.d.sfx;SND.music=SAVE.d.mus;SND.vib=SAVE.d.vib!==false;if(window.__ccAutreSon===1&&AUTRE_SON.ok){if(!AUTRE_MEL)SND.sfx=false;SND.music=false;AUTRE_SON.on=true;if(AUTRE_MEL&&SND.sfx)window.__ccAutreSon=2; /* (2026-11-13, DEEZER ET LES EFFETS ENSEMBLE) seule la musique du jeu se tait ; 2 = « une autre musique joue, les effets sont voulus » : natif.js peut réveiller le contexte */} /* (2026-11-12, Sacha) L'AUTRE MUSIQUE : une musique joue déjà sur le téléphone au lancement — le jeu démarre muet (intro comprise), les réglages sauvegardés ne changent pas ; voir autreSon (son/curseurs.js) */
 VOL.mus=SAVE.d.vol.mus;VOL.sfx=SAVE.d.vol.sfx;
 /* (2026-10-14, Sacha : « la musique est très importante dans le jeu ; quand un joueur se déconnecte longtemps et qu'il revient, la musique
