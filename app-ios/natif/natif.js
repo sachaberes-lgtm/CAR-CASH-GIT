@@ -327,8 +327,8 @@
         démarrage ne bloque jamais un joueur ;
      b. on lit latest.json. Si sa version diffère de la nôtre (maj.json, écrit par preparer-www.js) et que l'app native est assez
         récente (natifMin), le module télécharge SEULEMENT les fichiers changés (le manifeste donne chaque fichier par son
-        empreinte sha256 ; les autres sont repris de la version installée), puis la nouvelle version s'applique au prochain
-        passage en arrière-plan ou au prochain lancement — jamais en pleine course.
+        empreinte sha256 ; les autres sont repris de la version installée) ;
+     c. la version reçue s'applique au tout début du lancement SUIVANT (majPose), jamais en arrière-plan ni en pleine course.
      Rien n'est envoyé : la lecture de fichiers publics, sans identifiant. Hors ligne, ou si le dépôt ne répond pas, rien ne change. */
   var MAJ='https://raw.githubusercontent.com/sachaberes-lgtm/CAR-CASH-GIT/app-maj/'; // (preparer-www.js --maj <adresse> : un essai)
   var U=P.CapacitorUpdater;
@@ -341,18 +341,39 @@
       return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});};
     /* LA MÉMOIRE DES ÉCHECS (essai au simulateur, 14/10) : le module revient bien seul à la version d'avant quand une mise à jour
        ne démarre pas, mais il la gardait en cache et la RÉAPPLIQUAIT au passage en arrière-plan suivant — une minute d'écran de
-       panne à chaque fois. On note donc la version qu'on vient de préparer (ccMajEssai) ; si au lancement suivant on tourne sur
-       une AUTRE version et qu'elle n'attend plus son tour (getNextBundle), c'est qu'elle a été appliquée puis rejetée : elle part
-       dans ccMajRefus et n'est plus jamais retentée. Une version qui démarre (__gameReady) efface sa marque. */
+       panne à chaque fois. On note donc la version qu'on applique (ccMajEssai) ; si ensuite on tourne sur une AUTRE version et
+       qu'elle n'attend plus son tour (getNextBundle), c'est qu'elle a été appliquée puis rejetée : elle part dans ccMajRefus.
+       Une version qui démarre (__gameReady) efface sa marque. (2026-12-26) DEUX échecs avant le refus définitif, et non un seul :
+       un premier démarrage interrompu (app quittée, iPhone au bout de ses forces) n'est pas une version cassée. */
     var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;};
     var refus=function(){try{return JSON.parse(ls('ccMajRefus')||'[]');}catch(e){return [];}};
+    var refusee=function(v){return refus().filter(function(x){return x===v;}).length>1;};
     var ici0=fetch('maj.json',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return {};});
     var bilanEssai=function(){var essai=ls('ccMajEssai');if(!essai)return Promise.resolve();
       return ici0.then(function(ici){
         if(ici.version===essai){ls('ccMajEssai',null);dit('maj : la version '+essai+' a démarré');return;}
         return U.getNextBundle().then(function(n){if(n&&n.version===essai)return; // pas encore appliquée : elle attend son tour
-          var r=refus();if(r.indexOf(essai)<0)r.push(essai);ls('ccMajRefus',JSON.stringify(r.slice(-20)));ls('ccMajEssai',null);
-          dit('maj : la version '+essai+' a échoué, elle ne sera plus retentée');}).catch(function(){});});};
+          var r=refus();r.push(essai);ls('ccMajRefus',JSON.stringify(r.slice(-20)));ls('ccMajEssai',null);
+          dit('maj : la version '+essai+' a échoué'+(refusee(essai)?', elle ne sera plus retentée':' une fois'));}).catch(function(){});});};
+    /* LA VERSION REÇUE S'APPLIQUE AU DÉBUT D'UN LANCEMENT (2026-12-26, chasse aux bugs iOS). On la confiait à U.next : le module ne l'applique PAS au lancement, il l'applique au premier départ
+       en arrière-plan, en rechargeant la page (installNext, dans appMovedToBackground). Répondre à un message en pleine course faisait donc perdre la course ; et le jeu neuf démarrait app
+       cachée, sans écran, peut-être suspendu : passé 60 s sans feu vert le module le retirait, et il était refusé pour toujours. Ici on garde son numéro (ccMajPret) et on l'applique au tout
+       début du chargement suivant, app devant, avant que le jeu ait démarré : U.set recharge la page sur elle. Une seule fois (la marque part d'abord), et jamais vers un jeu plus vieux que
+       celui-ci : une app plus récente a pu arriver de l'App Store entre-temps. */
+    var plusNeuf=function(d,ici){return !!ici.version&&d.version!==ici.version&&Date.parse(d.date||'')>Date.parse(ici.date||'');};
+    var majPose=function(ici){
+      var m=null;try{m=JSON.parse(ls('ccMajPret')||'null');}catch(e){}
+      if(!m)return;
+      if(document.hidden){ // page chargée app cachée : on attend qu'elle passe devant, sauf si le jeu a démarré d'ici là (ce sera pour le lancement d'après)
+        var devant=function(){if(document.hidden)return;document.removeEventListener('visibilitychange',devant);if(!window.__gameReady)majPose(ici);};
+        document.addEventListener('visibilitychange',devant);return;}
+      ls('ccMajPret',null);
+      if(!m.id||!plusNeuf(m,ici)||refusee(m.version))return;
+      ls('ccMajEssai',m.version);dit('maj : la version '+m.version+' s’applique');
+      try{window.stop();}catch(e){} // le reste de cette page ne servira pas
+      setTimeout(function(){location.reload();},8000); // filet : si rien ne s'est rechargé, le jeu en place repart
+      U.set({id:m.id}).catch(function(e){dit('maj : impossible à appliquer',e&&e.message);ls('ccMajEssai',null);location.reload();});};
+    ici0.then(majPose);
     var majVerif=function(){
       if(navigator.onLine===false)return;
       var der;
@@ -368,16 +389,25 @@
         var dI=Date.parse(ici.date||''),dD=Date.parse(der.date||'');
         if(!ici.version||!(dI>0)||!(dD>0)){dit('maj : version ou date illisible, rien');return null;}
         if(dD<=dI){dit('maj : '+der.version+' est plus ancienne que cette app, ignorée');return null;}
-        if(refus().indexOf(der.version)>=0){dit('maj : '+der.version+' a déjà échoué ici, ignorée');return null;}
+        if(refusee(der.version)){dit('maj : '+der.version+' a déjà échoué ici, ignorée');return null;}
         if(der.natifMin&&!vSup(natif,der.natifMin)){dit('maj : demande une app plus récente',der.natifMin,natif);return null;}
         return U.list().then(function(l){
-          var deja=((l&&l.bundles)||[]).filter(function(b){return b.version===der.version&&b.status!=='error'&&b.status!=='deleted'&&b.status!=='deleting';})[0];
+          /* (2026-12-26, chasse aux bugs iOS) UN TÉLÉCHARGEMENT COUPÉ N'EST PAS UNE VERSION PRÊTE. L'app fermée en route laisse un dossier à moitié plein, marqué « downloading » : on le prenait
+             pour la version toute faite — lancée avec des fichiers en moins, ou bien, s'il lui manquait la page, refusée à chaque lancement sans jamais rien retélécharger. Seules comptent
+             les versions finies (« pending », « success »). Les restes (coupés, en erreur, dépassés) sont effacés : le module les garde sinon pour toujours, 60 Mo à chaque fois. Un téléchargement
+             lancé par la page d'avant, dans la même ouverture de l'app, court peut-être encore : on ne touche à rien, il servira au lancement suivant. */
+          var L9=(l&&l.bundles)||[],fini=function(b){return b.status==='pending'||b.status==='success';},deja=L9.filter(function(b){return b.version===der.version&&fini(b);})[0];
+          if(!deja&&enRoute()&&L9.some(function(b){return b.status==='downloading';})){dit('maj : un téléchargement court déjà');return null;}
+          L9.forEach(function(b){if(b!==deja&&b.status!=='success'&&b.version!==ici.version&&U.delete)U.delete({id:b.id}).catch(function(){});});
           if(deja)return deja;
-          dit('maj : téléchargement',der.version);
+          dit('maj : téléchargement',der.version);enRoute(1);
           return U.download({url:MAJ+'latest.json',version:der.version,
-            manifest:der.manifest.map(function(e){return {file_name:e.f,file_hash:e.h,download_url:MAJ+'f/'+e.h};})});});})
-      .then(function(b){if(b&&b.id)return U.next({id:b.id}).then(function(){ls('ccMajEssai',der.version);dit('maj : prête pour le prochain lancement',der.version);});})
+            manifest:der.manifest.map(function(e){return {file_name:e.f,file_hash:e.h,download_url:MAJ+'f/'+e.h};})})
+            .then(function(b){enRoute(0);return b;},function(e){enRoute(0);throw e;});});})
+      .then(function(b){if(b&&b.id){ls('ccMajPret',JSON.stringify({id:b.id,version:der.version,date:der.date}));dit('maj : prête pour le prochain lancement',der.version);}})
       .catch(function(e){dit('maj : rien',e&&e.message);});};
+    /* `ccMajRoute` : un téléchargement lancé dans CETTE ouverture de l'app (sessionStorage part avec elle, et survit à un rechargement de la page) */
+    var enRoute=function(v){try{if(v===undefined)return sessionStorage.getItem('ccMajRoute')==='1';if(v)sessionStorage.setItem('ccMajRoute','1');else sessionStorage.removeItem('ccMajRoute');}catch(e){}return false;};
     var tours=0,guet=setInterval(function(){
       if(!window.__gameReady&&++tours<240)return;clearInterval(guet);
       if(!window.__gameReady)return; // jamais démarré : pas de feu vert, le module reviendra à la version d'avant
