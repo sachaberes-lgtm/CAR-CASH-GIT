@@ -244,6 +244,20 @@ html body #mob #mDead.m5 #mObj.m6Joue>.obM.ok:not(.sec)>:is(.pxi,em){animation:m
   html body #mob #mDead.m5 #mObj{container:m6mis / size}
   @container m6mis (max-height:136px){html body #mob #mDead.m5 #mObj .obM6>span{-webkit-line-clamp:1}}
 }
+/* (2026-12-26, chasse aux bugs iOS) couché sous 350 px de haut (iPhone SE, affichage agrandi) : la carte AURA n'avait plus que ~95 px pour 114 px de contenu */
+@media (orientation:landscape) and (max-height:350px){
+  html body #mob #mDead.m5.on{--m6H:44px;--m6Lg:44px;--m6E:8px;padding-top:calc(var(--sT,0px) + 8px)!important}
+  html body #mob #mDead.m5 .mHero.m5Hero,html body #mob #mDead.m5 #mObj{margin-top:8px!important}
+  html body #mob #mDead.m5 .m6Aura>.m6Graphe{min-height:34px}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:740px){
+  /* la plaque ×2 touchait ou dépassait ses deux bords (211 px de texte pour 188 à 211) et « MISSIONS » passait sous « 0 / 50 » */
+  html body #mob #mDead.m5 #mDouble:not([hidden]){gap:8px}
+  html body #mob #mDead.m5 #mDouble .dbT{font-size:var(--f3)}
+  html body #mob #mDead.m5 #mDouble :is(.dbS,.dbP){font-size:var(--f2);letter-spacing:0}
+  html body #mob #mDead.m5 #mObj#mObj>.obHd{gap:4px;letter-spacing:0}
+  html body #mob #mDead.m5 #mObj#mObj>.obHd>span>.pxi{display:none}
+}
 
 /* ---------- LES MISSIONS : le même panneau que ses deux voisins ----------
    plus de pied (« VOIR » est la flèche de l'en-tête, « À RÉCUPÉRER » la pastille verte) ; chaque mission en cours : son texte sur toute la
