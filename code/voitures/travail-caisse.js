@@ -16,7 +16,7 @@ function patineGeo(G,o){o=o||{};const P=G.attributes.position.array,C=G.attribut
     ech=o.echelle||.35,mar=o.marbre==null?.05:o.marbre,cra=o.crasse||0,yc=o.yCrasse||.5,pou=o.poussiere||0,rou=o.rouille||0,gr=(o.graine||1)*7.31,lmin=o.lumMin==null?.12:o.lumMin,
     sm=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t);};
   for(let i=0;i<P.length;i+=3){const r=C[i],g=C[i+1],b=C[i+2],lum=(r+g+b)/3;if(lum<lmin)continue;
-    const x=P[i]/ech+gr,y=P[i+1]/ech+gr*.7,z=P[i+2]/ech+gr*1.3,h=P[i+1];
+    const x=P[i]/ech+gr,y=P[i+1]/ech+gr*.7,z=P[i+2]/ech+gr*1.3,h=o.my?o.my[0]*P[i]+o.my[1]*P[i+1]+o.my[2]*P[i+2]+o.my[3]:P[i+1]; /* o.my (26/12/2026) : la vraie hauteur d'une pièce mobile, voir finMarbre */
     let k=1+mar*(2*(.65*patBruit(x,y,z)+.35*patBruit(x*2.7+5,y*2.7,z*2.7))-1);
     if(cra)k*=1-cra*(1-sm((h-.10)/yc));
     if(pou&&N[i+1]>.6)k*=1+pou*(N[i+1]-.6)/.4;
