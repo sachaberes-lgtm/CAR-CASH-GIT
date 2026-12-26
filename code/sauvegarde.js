@@ -267,10 +267,12 @@ const SAVE={
   get natif(){return this._n;},
   set natif(v){const avant=this._n;this._n=v;if(v===2&&avant!==2)this.fige();},
   fige(){if(this.neuf||!this.d)return;
-    try{this.d.v=this.V;const s=JSON.stringify(this.d);
-      try{localStorage[this.K]=s;this.dirty=false;this._ecrit=s;}catch(e){}
+    try{this.d.v=this.V;const s=JSON.stringify(this.d);let rate=false;
+      try{localStorage[this.K]=s;this.dirty=false;this._ecrit=s;}catch(e){rate=true;}
       try{localStorage.removeItem(this.K+'_natif');}catch(e){}
-      try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences)window.Capacitor.Plugins.Preferences.set({key:this.K,value:s});}catch(e){}
+      try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences){window.Capacitor.Plugins.Preferences.set({key:this.K,value:s});
+        /* (2026-12-26, chasse aux bugs iOS) stockage de la page plein : l'ancienne copie, restée lisible, passait devant au rechargement — RESTAURER disait « restauré » et EFFACER n'effaçait rien. Le miroir porte la bonne : l'ancienne s'en va */
+        if(rate)localStorage.removeItem(this.K);}}catch(e){}
     }catch(e){}},
   flush(){if(this.natif===2||this.neuf)return;this._fT=Date.now();try{this.d.v=this.V;const s=JSON.stringify(this.d);try{localStorage[this.K]=s;this.dirty=false;this.refus=false;this._ecrit=s;if(this.natif===1)localStorage[this.K+'_natif']='1';}catch(e){this.dirty=true;this.refus=true;} /* (2026-12-09, passe debug Vercel) une écriture refusée relève `dirty` : après un SAVE.flush() direct (sans mark) il restait baissé et le filet ne réessayait jamais */ /* (2026-11-03, audit p3) TÉMOIN « miroir non confirmé » : écrite pendant que le secours n'est pas lu, cette sauvegarde (peut-être vierge) ne doit pas passer pour la vraie au lancement suivant (voir plus bas) */ /* (2026-10-14, chasse aux bugs) localStorage plein/refusé : le miroir natif doit partir quand même (avant, l'exception sautait Preferences.set) ; `dirty` reste levé, le filet de 30 s réessaie */
     // P0-03 : miroir natif sous Capacitor — NSUserDefaults (Preferences) survit aux purges WKWebView.
