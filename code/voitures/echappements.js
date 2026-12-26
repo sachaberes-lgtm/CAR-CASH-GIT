@@ -390,5 +390,6 @@ function lpMat(g,ar){ // `ar` : (2026-10-20, FINITION STUDIO) une matière de CA
     if(ar){sh.uniforms.uStuHdr=FSTU.uHdr;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+FSTU_HDR).replace('envColor.xyz*mix(vec3(1.),diffuseColor.rgb,uVern.w)','fstuHdr(envColor.xyz)*mix(vec3(1.),diffuseColor.rgb,uVern.w)');
       if(FSTU.aretes)sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+FSTU_F).replace('#include <dithering_fragment>',FSTU_FM+'#include <dithering_fragment>');}
   };
+  if(!(ar&&FSTU.aretes))m.onBeforeCompile.pp9='l'; /* (26/12/2026) connue du programme passe-partout (rendu/passe-partout.js) */
   m.userData.lp=1;m.userData.g=g;m.userData.uG=uG;m.userData.uV=uV;return m; // `g` : la famille de matière (le banc des laques y reconnaît la tôle) · `uG` : le plancher lumineux (l'atelier le relève pour ses meubles)
 }

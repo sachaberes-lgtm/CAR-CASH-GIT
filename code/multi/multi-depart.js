@@ -242,7 +242,7 @@ MULTI.D=(function(){
   /* (24/12/2026) la copie d'un rival prend le liseré des rivaux (RIM_AUTRES) au lieu du mien ; la clé du programme reste celle de l'original (r128 la tire du texte de
      onBeforeCompile) : aucun programme de plus. `?sans=rimautres` : comme avant. */
   const rimAutre=function(c,m){ if(/[?&]sans=[^&]*rimautres/.test(location.search)||typeof RIM_AUTRES==='undefined')return; const f=m.onBeforeCompile,k=m.customProgramCacheKey?m.customProgramCacheKey.call(m):f.toString();
-    c.onBeforeCompile=function(sh,r){ f.call(this,sh,r); if(sh.uniforms.uRimC===RIM_U.uRimC){ sh.uniforms.uRimC=RIM_AUTRES.uRimC; sh.uniforms.uRimStr=RIM_AUTRES.uRimStr; } };
+    c.onBeforeCompile=function(sh,r){ f.call(this,sh,r); if(sh.uniforms.uRimC===RIM_U.uRimC){ sh.uniforms.uRimC=RIM_AUTRES.uRimC; sh.uniforms.uRimStr=RIM_AUTRES.uRimStr; } }; c.onBeforeCompile.pp9=f.pp9; /* (le texte est celui de l'original : connu du passe-partout) */
     c.customProgramCacheKey=function(){ return k; }; };
   D.vraie=function(id,h){
     const cle=MULTI.cleHabit(id,h);

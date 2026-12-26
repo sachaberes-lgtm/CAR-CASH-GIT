@@ -237,6 +237,7 @@ voitures/classe-s-symphonie.js       # LA SYMPHONIE (classe S) : la supercar ros
 voitures/buildcar.js                 # buildCar : construire une voiture
 voitures/plaque.js                   # la plaque d'immatriculation, le profil
 interface/vignette-moteur.js         # vignette moteur, étapes de chauffe
+rendu/passe-partout.js               # LES PROGRAMMES PASSE-PARTOUT (26/12) : dans l'app, deux programmes à réglages remplacent les 13 variantes de Phong et de Basic du menu, le temps du lancement (?sans=vitepasse)
 rendu/ciel2.js                       # le ciel en deux temps (CIEL2)
 rendu/brume-loin.js                  # au téléphone, ce que la brume a mangé (au-delà de fog.far) n'est plus envoyé (?sans=brume)
 gameplay/pickups-fruits.js           # pièces pixel, l'étal de fruits

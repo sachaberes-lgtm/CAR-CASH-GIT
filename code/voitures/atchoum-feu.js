@@ -309,6 +309,7 @@ function rimify(m,v,rimK,fvK){ // fvK : la part du REFLET DES FEUX (voir FEU_U) 
       .replace('#include <dithering_fragment>',RIM_GLSL('1.')+ // seulement le flanc au soleil : un liseré, pas un halo cartoon (+ le contre-jour : voir RIM_GLSL)
         'gl_FragColor.rgb+=uRimC*rimF*uRimStr*uRimK;\n'+FEU_APPEL+'#include <dithering_fragment>'); // (2026-10-17) + la lueur des feux arrière (voir FEU_U)
   };
+  m.onBeforeCompile.pp9='r'; /* (26/12/2026) connue du programme passe-partout (rendu/passe-partout.js) */
 }
 const wheels=[];
 /* (2026-09-25, user : « la voiture doit vraiment pencher sur le côté lors des virages ») LA CARROSSERIE : tout ce qui n'est ni roue ni
