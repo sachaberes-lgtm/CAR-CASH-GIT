@@ -26,7 +26,7 @@ Commits :
 
 ## Essais passés
 - Avant les corrections : 24 couples map/météo (graine 1), 36 passages map vers map, 51 interruptions (pause, app cachée, recommencer, quitter, mourir), 48 photos, route par le calcul (5 graines, 90 routes de ville, 40 de canyon).
-- Sur le code corrigé (sauf le choc du tube, committé juste après) : 16 couples (graine 3) puis 6 (graine 4 : trois Canyon, deux grottes, un Jade), aucun blocage ; 0 erreur sur les 6 derniers (le premier essai a été coupé avant son bilan). Vingt parties de suite : 0 erreur, mémoire et écouteurs qui se stabilisent. Argent et aura : 9 cas (mort, seconde chance, veille, app tuée, quitter), 0 écart. Atterrissages, nuages, 144 lâchers : 0 écart à 120 i/s, 1 à 30, 2 à 20 (cas au ras du bord). RECOMMENCER au pire moment, nuages : bon.
+- Sur le code corrigé (toutes les corrections du tableau) : 16 couples (graine 3) puis 6 (graine 4 : trois Canyon, deux grottes, un Jade), aucun blocage ; 0 erreur sur les 6 derniers (le premier essai a été coupé avant son bilan). Vingt parties de suite : 0 erreur, mémoire et écouteurs qui se stabilisent. Argent et aura : 9 cas (mort, seconde chance, veille, app tuée, quitter), 0 écart. Atterrissages, nuages, 144 lâchers : 0 écart à 120 i/s, 1 à 30, 2 à 20 (cas au ras du bord). RECOMMENCER au pire moment, nuages : bon.
 - Toute la zone a été lue.
 
 ## Pas fait
