@@ -516,7 +516,8 @@ function demarrer(options){
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ if(S.phase==='decompte'){ S.phase='course'; maj(S);
       /* (B9) parti pendant la préparation : classé ABANDON, à la dernière place (il ne s'en sort plus sans rien) */
-      S.joueurs.forEach(function(j){ if(j.parti&&!j.bot){ j.vivant=true; j.parti=false; eliminer(S,j,'abandon'); } }); finSiPersonne(S); } },dec); /* finSiPersonne : la session DEBUG MULTI (une course sans humain ne tourne pas à vide) */
+      /* (26/12/2026, bugs iOS) tous remis en course d'abord, PUIS classés un par un : à deux partis ils recevaient la même place (deux 5es sur 6, pas de 6e) */
+      const P=[]; S.joueurs.forEach(function(j){ if(j.parti&&!j.bot){ j.vivant=true; j.parti=false; P.push(j); } }); P.forEach(function(j){ eliminer(S,j,'abandon'); }); finSiPersonne(S); } },dec); /* finSiPersonne : la session DEBUG MULTI (une course sans humain ne tourne pas à vide) */
   }
   /* ----- (13/12) LES AIDES DE LA COURSE DE BOTS ----- */
   /* l'heure (ms de course) du prochain couperet, répit compris (piste 40) */
