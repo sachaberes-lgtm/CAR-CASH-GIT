@@ -36,7 +36,7 @@ function suitePas(t,lim){ /* (mprMenu) les programmes de la map `t` naissent, ju
   const nait=function(o,sc){if(!renderer.properties.get(o.material).programs)mprNait([o],sc);suiteNote(o.material);S.n++;w++;};
   while(S.L.length&&performance.now()<lim){const f=S.L.shift();try{const r=f();if(r)nait(r[0],r[1]);}catch(e){console.warn('suite',e);}}
   if(!S.L.length&&!S.cy&&performance.now()<lim){if(prebPisteDe(t)==='canyon'){while(performance.now()<lim){if(!canyonProgs(t)){S.cy=!!(CY_PRG.L&&CY_PRG.k>=CY_PRG.L.length);break;}w++;}}else S.cy=true;} /* le canyon a sa liste (maps/canyon-mine.js) : le relief n'est pas toujours là, on y revient */
-  if(!S.L.length&&S.cy&&!S.fin&&PREB.W&&PREB.dep&&PREB.fait&&PREB.t===t){if(!S.Q){S.Q=suiteFile(PREB.W,t);S.i=0;}
+  if(!S.L.length&&S.cy&&!S.fin&&PREB.W&&PREB.dep&&(PREB.fait||prebAssez(1))&&PREB.t===t){if(!S.Q){S.Q=suiteFile(PREB.W,t);S.i=0;}
     while(S.i<S.Q.length&&performance.now()<lim){const o=S.Q[S.i++];try{mprNait([o]);for(const m of Array.isArray(o.material)?o.material:[o.material])suiteNote(m);S.n++;w++;}catch(e){console.warn('suite',e);}}
     if(S.i>=S.Q.length){S.fin=performance.now();S.Q=[];}}
   const d=performance.now()-a;if(w){S.ms+=d;if(d>S.pire)S.pire=d;}

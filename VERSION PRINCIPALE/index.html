@@ -15364,9 +15364,10 @@ if(typeof THREE==='undefined'){ // CDN indisponible : un message clair plutôt q
    · trait : rails, lueur et traits de la route en un seul programme, l'ombre de contact dans un programme du menu (rendu/passe-partout.js) ;
    · leger : tant que la puce prépare encore ses programmes après une installation, une partie ne COMMENCE pas par la jade ni par la ville, les deux maps les plus longues à préparer
      (tirageLeger, moteur/suite-puce.js) ; on y va toujours par un portail, et dès que la puce a fini elles reviennent au tirage ;
-   · avant : le film d'intro part de la page de l'app, avant que le script du jeu soit lu ; le jeu le reprend en route (app-ios/natif/film-avant.js, moteur/film-worker.js). */
+   · avant : le film d'intro part de la page de l'app, avant que le script du jeu soit lu ; le jeu le reprend en route (app-ios/natif/film-avant.js, moteur/film-worker.js) ;
+   · grotte : le menu, JOUER et REJOUER n'attendent plus que la grotte soit taillée jusqu'au portail, seulement ce que le départ en montre (maps/grotte-tot.js). */
 const VITE=(function(){const q=location.search,sans=function(n){return new RegExp('[?&]sans=([^&]*,)?'+n+'(,|&|$)').test(q);},V={on:EN_APP&&!sans('vite')};
-  for(const n of ['film','menu','halo','passe','lecture','ordre','suite','oeil','vue','file','loupe','trait','leger','avant'])V[n]=V.on&&!sans('vite'+n);
+  for(const n of ['film','menu','halo','passe','lecture','ordre','suite','oeil','vue','file','loupe','trait','leger','avant','grotte'])V[n]=V.on&&!sans('vite'+n);
   return V;})();
 window.dbgVite=function(){return Object.assign({},VITE);};
 /* ===== LE TÉMOIN DES GELS (2026-12-13, optimisation ultime, tâche 6 — la boîte noire de l'iPhone de Sacha en Survivant : « 155 s de gels », des trous hors boucle jusqu'à 197 ms
@@ -28314,7 +28315,7 @@ function suitePas(t,lim){ /* (mprMenu) les programmes de la map `t` naissent, ju
   const nait=function(o,sc){if(!renderer.properties.get(o.material).programs)mprNait([o],sc);suiteNote(o.material);S.n++;w++;};
   while(S.L.length&&performance.now()<lim){const f=S.L.shift();try{const r=f();if(r)nait(r[0],r[1]);}catch(e){console.warn('suite',e);}}
   if(!S.L.length&&!S.cy&&performance.now()<lim){if(prebPisteDe(t)==='canyon'){while(performance.now()<lim){if(!canyonProgs(t)){S.cy=!!(CY_PRG.L&&CY_PRG.k>=CY_PRG.L.length);break;}w++;}}else S.cy=true;} /* le canyon a sa liste (maps/canyon-mine.js) : le relief n'est pas toujours là, on y revient */
-  if(!S.L.length&&S.cy&&!S.fin&&PREB.W&&PREB.dep&&PREB.fait&&PREB.t===t){if(!S.Q){S.Q=suiteFile(PREB.W,t);S.i=0;}
+  if(!S.L.length&&S.cy&&!S.fin&&PREB.W&&PREB.dep&&(PREB.fait||prebAssez(1))&&PREB.t===t){if(!S.Q){S.Q=suiteFile(PREB.W,t);S.i=0;}
     while(S.i<S.Q.length&&performance.now()<lim){const o=S.Q[S.i++];try{mprNait([o]);for(const m of Array.isArray(o.material)?o.material:[o.material])suiteNote(m);S.n++;w++;}catch(e){console.warn('suite',e);}}
     if(S.i>=S.Q.length){S.fin=performance.now();S.Q=[];}}
   const d=performance.now()-a;if(w){S.ms+=d;if(d>S.pire)S.pire=d;}
@@ -28413,7 +28414,7 @@ function prebDepTick(now){ // (prebTick, hors course) commencer, vérifier, trav
   const c=prebDepCible();
   if(PREB.W&&(!c||c.t!==PREB.t||c.st!==PREB.ctx||c.eng!==PREB.eng)){prebAnnule(!c?'cible':c.t!==PREB.t?'map':'contexte');return;}
   if(!c||PREB.fait)return;
-  if(ecranWipe._on||(typeof GAR!=='undefined'&&GAR.go&&!GAR.go.attend)||(CHUTE.go&&!CHUTE.go.attend)||!(CHAUFFE_R.fait||PAQ.on)||CHAUFFE_R.t|| /* (2026-12-14, LES PAQUETS) au téléphone la chauffe se fait au menu, au repos : le départ d'avance (du calcul pur) ne l'attend pas */(!JADE.geos&&!GAB_FOND.fini&&c.t.carte==='jade'))return; // ni volet, ni lâcher, ni piqué ; la chauffe d'abord — et les gabarits de la jade, si c'est elle qu'on bâtit (2026-10-24, passe perf : pour une autre map, le départ passe AVANT les gabarits — voir jadeGabFond)
+  if(ecranWipe._on||(typeof GAR!=='undefined'&&GAR.go&&!GAR.go.attend)||(CHUTE.go&&!CHUTE.go.attend&&!prebAssez(1))||!(CHAUFFE_R.fait||PAQ.on)||CHAUFFE_R.t|| /* (2026-12-14, LES PAQUETS) au téléphone la chauffe se fait au menu, au repos : le départ d'avance (du calcul pur) ne l'attend pas */(!JADE.geos&&!GAB_FOND.fini&&c.t.carte==='jade'))return; // ni volet, ni lâcher, ni piqué ; la chauffe d'abord — et les gabarits de la jade, si c'est elle qu'on bâtit (2026-10-24, passe perf : pour une autre map, le départ passe AVANT les gabarits — voir jadeGabFond)
   const ins9=now-PREB.tNeuf<700||(PREB.fin0&&now-PREB.fin0<800); // le monde neuf (le menu, l'écran de fin) s'installe d'abord
   if(ins9&&!PREB.W)return;
   if(!PREB.W){if(c.t!==PREB.non&&PREB.echecs<3)prebPart(c);return;} // (l'image suivante travaille)
@@ -28437,7 +28438,7 @@ function rejoueAttend(){
   if(/[?&]attente=0\b/.test(location.search)||!PREB.W||!PREB.dep||PREB.fait)return Promise.resolve();
   const t0=performance.now();REJ_ATT.n++;
   return new Promise(function(ok){const pas=function(){
-    if(!PREB.W||!PREB.dep||PREB.fait||!(started&&gameOver)||performance.now()-t0>12000){REJ_ATT.ms=Math.round(performance.now()-t0);REJ_ATT.sortie=PREB.fait?'prêt':'12 s ou annulé';ok();return;}
+    if(!PREB.W||!PREB.dep||PREB.fait||prebAssez()||!(started&&gameOver)||performance.now()-t0>12000){REJ_ATT.ms=Math.round(performance.now()-t0);REJ_ATT.sortie=PREB.fait?'prêt':prebAssez()?'assez':'12 s ou annulé';ok();return;}
     try{chauffeGrace();prebTravaille(performance.now()+30);}catch(e){}
     requestAnimationFrame(pas);};requestAnimationFrame(pas);});}
 const REJ_ATT={n:0,ms:0,sortie:''};
@@ -37239,7 +37240,7 @@ function grtBouche(V){const n0=V.pool.length;let n=0;
   return n;}
 function grotteVide(garde9){ /* (2026-12-09, passe debug Vercel) garde9 (prebDecor) : la grotte pré-bâtie qu'on installe n'est pas finie de mailler, son travail de mailles reste vivant */
   if(GROTTE.root){const r9=GROTTE.root;if((typeof PORTV_ON!=="undefined"&&PORTV_ON)&&PVE.dedans)pveApres(function(){return grotteJetteG(r9);}); /* (2026-11-17, lot portv) au passage étalé, la grotte qu'on quitte est libérée APRÈS (en tranches, pveApres) */else r9.traverse(function(o){if(o.userData.jeter&&o.geometry)o.geometry.dispose();});GROTTE.root=null;}
-  GROTTE.V=null;GROTTE.R=null;GROTTE.galeries=null;GROTTE.grp=[];GROTTE.file=null;GROTTE.fi=0;GROTTE.msFile=0;GROTTE.pret=false;GROTTE.col=null;GROTTE.salle=-1;GROTTE.piliers=null;
+  GROTTE.V=null;GROTTE.R=null;GROTTE.galeries=null;GROTTE.grp=[];GROTTE.file=null;GROTTE.fi=0;GROTTE.pres=0;GROTTE.pres0=0;GROTTE.msFile=0;GROTTE.pret=false;GROTTE.col=null;GROTTE.salle=-1;GROTTE.piliers=null;
   GROTTE.petits=null;GROTTE.lotsF=null;GROTTE.puits=null;GROTTE.lac=null;GROTTE.lavLum=null;GROTTE.eau=null;GROTTE.dec=null;GROTTE.LL=null;GROTTE.heurt='';if(!garde9)grwFin();
   GROTTE.envPret=null;} /* (2026-11-03, passe maps cohérentes) envPret (le témoin des ciels préparés, voir grotteTick) gardait la RACINE de la grotte quittée — tous ses tronçons et leurs mailles
    restaient dans le tas JavaScript jusqu'à la grotte suivante */
@@ -37288,18 +37289,18 @@ function* buildGrotteG(seed){ // ses rendez-vous (JF.lim) ne rendent la main qu'
   GROTTE.n.troncons=V.pool.length;GROTTE.n.air=V.nAir;GROTTE.n.col=GROTTE.col.n;GROTTE.msCreuse=tm.creuse+tm.puits;
   if(performance.now()>JF.lim)yield;t9=performance.now();
   GROTTE.petits=GRT_OPT.lots?[]:null;GROTTE.lotsF=null; /* (LES LOTS) */
-  const ord=[];for(let c=0;c<V.pool.length;c++)ord.push(c);ord.sort(function(a,b){return V.chS[a]-V.chS[b];});GROTTE.file=ord;GROTTE.fi=0;grwMailleInit(V,R,ord);
+  const ord=[];for(let c=0;c<V.pool.length;c++)ord.push(c);ord.sort(function(a,b){return V.chS[a]-V.chS[b];});GROTTE.file=ord;GROTTE.fi=0;GROTTE.pres=grtProches(V,R,ord);grwMailleInit(V,R,ord); /* (26/12/2026, app) grtProches : ce que le départ peut montrer passe devant (maps/grotte-tot.js) */
   /* (2026-10-20, Sacha : « beaucoup de freeze et de latence sur la version vercel ») « D'UN TRAIT » SE RELIT ICI, PAS SEULEMENT AU DÉBUT. Un pré-bâti
      pas fini quand vient le JOUER (ou le portail) est fini par prebTravaille(Infinity) : `direct`, lu au début du générateur, valait faux, et
      TOUTE la grotte restante se maillait dans la même image (MESURÉ en ligne, trace Chrome : 220 ms de grtTroncon/grtMailleNets au JOUER, sur
      l'ordi). Comme un bâti direct : les 1 100 premiers mètres tout de suite, le reste par les tranches de grotteTick (grtTranches). */
-  let mailleFinie9=false;try{while(GROTTE.fi<ord.length){const c=ord[GROTTE.fi];if((direct||jfDirect())&&R.S[Math.min(R.n-1,V.chS[c])]>1100)break;yield* grtTronconG(c);GROTTE.fi++;if(performance.now()>JF.lim)yield;}mailleFinie9=true;}
+  let mailleFinie9=false;try{while(GROTTE.fi<ord.length){const c=ord[GROTTE.fi];if((direct||jfDirect())&&R.S[Math.min(R.n-1,V.chS[c])]>1100)break;if((yield* grtTronconG(c))===false)break;GROTTE.fi++;if(performance.now()>JF.lim)yield;}mailleFinie9=true;}
   finally{if(!mailleFinie9)grwFin();} /* (2026-12-09, passe debug Vercel) pré-bâti annulé (ou une erreur) pendant les tronçons : la copie de la grille chez le travailleur des mailles est rendue tout de suite, plus à la grotte suivante */
   GROTTE.pret=GROTTE.fi>=ord.length;tm.mailles=Math.round(performance.now()-t9);
   GROTTE.ms=Math.round(performance.now()-t0);
   grotteMeteo(GROTTE.met,started?bioPortDur():.01);
 }
-function grtTroncon(c){jadeFini(grtTronconG(c));} // d'un trait (les tranches en course) — au pré-bâti : yield* grtTronconG
+function grtTroncon(c){return jadeFini(grtTronconG(c));} // d'un trait (les tranches en course) — au pré-bâti : yield* grtTronconG
 /* (2026-11-03, passe maps cohérentes) LA COPIE JAVASCRIPT DES MAILLES EST JETÉE UNE FOIS ENVOYÉE À LA CARTE GRAPHIQUE (comme nuLibre, les fantômes des nuages) :
    une maille de roche n'est jamais relue (la collision lit le champ de densité, la sphère de culling est calculée avant l'envoi) et la page se recharge si le
    contexte est perdu. Chaque sommet de la grotte (non indexé : 20 octets) existait deux fois — à la carte graphique ET dans le tas JavaScript, toute la course. */
@@ -37354,7 +37355,7 @@ function* grtTronconG(c){const V=GROTTE.V,d=V.cle[c],ci=d%V.CX,cj=((d/V.CX)|0)%V
     ge.setAttribute('position',q?new THREE.BufferAttribute(q.A,4,true):new THREE.BufferAttribute(p.P,3));ge.setAttribute('aF',new THREE.BufferAttribute(p.F,4));ge.setAttribute('aL',new THREE.BufferAttribute(p.L,4,true));
     if(p.I)ge.setIndex(new THREE.BufferAttribute(p.I,1));if(q)ge.boundingSphere=q.S;else if(!bornes9(ge,false,true))ge.computeBoundingSphere();if(!petit){for(const k9 in ge.attributes)ge.attributes[k9].onUpload(grtLibere);if(ge.index)ge.index.onUpload(grtLibere);}
     const me=new THREE.Mesh(ge,M.roche);me.name='grotte roche';me.matrixAutoUpdate=false;if(q){me.position.set(q.o[0],q.o[1],q.o[2]);me.scale.setScalar(65535/256);me.userData.p16=1;}me.updateMatrix();me.userData.jeter=1;g.add(me);grtBorne(g,p.P);if(petit)GROTTE.petits.push({me:me,g:g,k:(ci>>1)+','+(cj>>1)+','+(ck>>1)});};
-  const m=yield* grwMailleDe(V,c,LL);GROTTE.n.triangles=(GROTTE.n.triangles|0)+m.nt;
+  const m=yield* grwMailleDe(V,c,LL);if(!m)return false; /* (26/12/2026, app) chez l'ouvrier : plus tard (grtPatiente) */GROTTE.n.triangles=(GROTTE.n.triangles|0)+m.nt;
   const L9=GROTTE.dec&&GROTTE.dec.get(d);let pd=null;
   if(L9&&L9.length){const qs=V.chS[c],sal=qs<1e9&&GROTTE.R?GROTTE.R.SAL[Math.min(GROTTE.R.n-1,qs)]:0,p=grtMailleDecor(V,c,L9,LL,sal);if(p.nv){pd=p;GROTTE.n.decors=(GROTTE.n.decors|0)+L9.length;GROTTE.n.triangles+=p.I.length/3;GROTTE.n.triDecor=(GROTTE.n.triDecor|0)+p.I.length/3;}}
   /* (2026-10-24, embellir) LA ROCHE ET LES DÉCORS D'UN TRONÇON EN UN SEUL MAILLAGE (un seul appel de dessin : avant, chaque tronçon à décors en payait deux — les cristaux à teintes en ajoutent partout) : les sommets du décor (indexé) sont dépliés à la suite de ceux de la roche (non indexée), même matière, mêmes attributs */
@@ -37365,7 +37366,7 @@ function* grtTronconG(c){const V=GROTTE.V,d=V.cle[c],ci=d%V.CX,cj=((d/V.CX)|0)%V
   else{if(m.nt)mk(m);if(pd)mk(pd);}
   g.userData.c=new THREE.Vector3(g.position.x+C/2,g.position.y+C/2,g.position.z+C/2);GROTTE.root.add(g);GROTTE.grp.push(g);}
 function grtTranches(ms){const F=GROTTE.file;if(!F||GROTTE.fi>=F.length)return;const t0=performance.now();
-  while(GROTTE.fi<F.length&&performance.now()-t0<ms){grtTroncon(F[GROTTE.fi]);GROTTE.fi++;}
+  while(GROTTE.fi<F.length&&performance.now()-t0<ms){if(grtTroncon(F[GROTTE.fi])===false)break;GROTTE.fi++;}
   GROTTE.msFile+=performance.now()-t0;if(GROTTE.fi>=F.length)GROTTE.pret=true;}
 /* ---------------- LES MÉTÉOS : la grotte glisse d'un temps à l'autre au même fondu que l'ambiance ---------------- */
 function grotteMeteo(m,dur){const T9=GRT_MET[m]||GRT_MET.matin;GROTTE.met=GRT_MET[m]?m:'matin';
@@ -37705,7 +37706,7 @@ function grwTravailleur(){
       "postMessage({job:m.job,n:n,P:P,D:D,SI:SI,SD:SD,dir:V.dir,chS:V.chS,cle:V.cle,nAir:V.nAir,ms:Math.round(performance.now()-t0),plat:GRW_PLAT},[P.buffer,D.buffer,SI.buffer,SD.buffer,V.dir.buffer]);};";
     GRW.code=code; /* (2026-11-15, banc : dbgGrotte('capture')) */
     const W=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
-    W.onmessage=function(e){const r=e.data;if(r.t==='maille'){tgAct(TGK.maille,r.nt||0);const J=GRW.maille;if(J&&r.job===J.job&&!J.fait.has(r.c)){J.res.set(r.c,r);}return;}tgAct(TGK.trav,r.ms||0); /* (2026-12-13, le témoin des gels) le retour du travailleur */const c=GRW.cur;if(!c||r.job!==c.job||c.annule)return;c.r=r;c.fini=true;};
+    W.onmessage=function(e){const r=e.data;if(r.t==='maille'){tgAct(TGK.maille,r.nt||0);const J=GRW.maille;if(J&&r.job===J.job){J.der=performance.now();if(!J.fait.has(r.c))J.res.set(r.c,r);}return;}tgAct(TGK.trav,r.ms||0); /* (2026-12-13, le témoin des gels) le retour du travailleur */const c=GRW.cur;if(!c||r.job!==c.job||c.annule)return;c.r=r;c.fini=true;};
     W.onerror=function(e){GRW.err=String(e&&e.message||e);GRW.on=false;GRW.w=null;if(GRW.maille)GRW.maille.annule=true;const c=GRW.cur;if(c)c.echec=true;try{W.terminate();}catch(e2){}};
     GRW.w=W;}catch(e){GRW.err=String(e&&e.message||e);GRW.w=null;GRW.on=false;}
   return GRW.w;}
@@ -37742,7 +37743,7 @@ function grwMailleInit(V,R,ord){
       SAL:R.SAL.slice(),lac:GROTTE.lac?{y:GROTTE.lac.y}:null,eau:GROTTE.eau?{y:GROTTE.eau.y}:null,piliers:pil,lavLum:GROTTE.lavLum||null,gal:GROTTE.galeries?GROTTE.galeries.map(function(g){return {P:g.P,r:g.r,dS:g.dS,bb:g.bb};}):null,LL:LL},[P.buffer,D.buffer,SI.buffer]);
     GRW.maille=J;tgAct(TGK.envoiTrav,performance.now()-tg9);}catch(e){GRW.err=String(e&&e.message||e);GRW.maille=null;grwNote('repli mailles : '+GRW.err);}}
 function grwMailleTire(J,c){const i=J.pos.get(c);if(i==null)return;const l=[];for(let k=i;k<Math.min(J.ord.length,i+GRW_AVANCE);k++){const cc=J.ord[k];if(!J.dem.has(cc)&&!J.fait.has(cc)){J.dem.add(cc);l.push(cc);}}
-  if(l.length&&GRW.w)try{GRW.w.postMessage({t:'pull',job:J.job,list:l});}catch(e){J.annule=true;}}
+  if(l.length&&GRW.w)try{GRW.w.postMessage({t:'pull',job:J.job,list:l});J.der=performance.now();}catch(e){J.annule=true;}}
 function* grwMailleDe(V,c,LL){ /* les tableaux de maille du tronçon c : ceux du travailleur s'ils sont prêts (ou si l'on peut attendre), sinon calculés ici */
   const J=GRW.maille;
   if(J&&J.V===V&&!J.annule&&GRW.w){
@@ -37750,7 +37751,7 @@ function* grwMailleDe(V,c,LL){ /* les tableaux de maille du tronçon c : ceux du
     const t0=performance.now();
     for(;;){const r=J.res.get(c);
       if(r){J.res.delete(c);J.fait.add(c);GRW.mfaits++;grwMailleTire(J,c);if(GRW.cmp)grwCompare(V,c,LL,r);return {P:r.P,F:r.F,L:r.L,I:null,nv:r.nv,nt:r.nt};}
-      if(jfDirect()||J.annule||performance.now()-t0>8000)break;
+      if(jfDirect()||J.annule||performance.now()-t0>8000){if(grtPatiente(J))return null;break;} /* (26/12/2026, app) null : un tronçon lointain, en route chez l'ouvrier — on y reviendra */
       yield 'attente';}
     J.fait.add(c);} /* ce tronçon sera maillé ici : un résultat tardif du travailleur est ignoré */
   GRW.minline++;
@@ -37769,6 +37770,36 @@ window.dbgGrotteDecorHash=function(){ /* (2026-11-12, grande vitesse, banc) l'em
 window.dbgGrotteHash=function(){const V=GROTTE.V;if(!V)return null;let h=2166136261>>>0;const mix=function(a){for(let i=0;i<a.length;i++){h^=a[i]&255;h=Math.imul(h,16777619)>>>0;}};
   for(let c=0;c<V.pool.length;c++){mix(V.pool[c]);mix(new Uint8Array(V.dn[c].buffer,V.dn[c].byteOffset,V.dn[c].byteLength));mix(new Uint8Array(V.si[c].buffer,V.si[c].byteOffset,V.si[c].byteLength));}
   return {hash:h.toString(16),troncons:V.pool.length,air:V.nAir,chS:V.chS.length,travailleur:GROTTE.tm&&GROTTE.tm.travailleur,tm:GROTTE.tm||null,pretMailles:!!GROTTE.pret,triangles:GROTTE.n&&GROTTE.n.triangles};};
+/* ===== LA GROTTE N'A PLUS BESOIN D'ÊTRE ENTIÈRE POUR PARTIR (26/12/2026, Sacha : « le lancement du jeu, l'écran de démarrage, et quand on lance une partie en mode solo, c'était trop lent ») =====
+   MESURÉ (banc « chrono », page de l'app, à chaud, joueur pressé) : le menu s'ouvrait en 4,1 à 4,9 s pour toutes les maps, sauf la grotte : 7,5 à 7,9 s ; et un REJOUER qui tombait sur elle prenait 2,9 s au lieu
+   de 0,5. Le fil du jeu n'y était pour rien : il ATTENDAIT l'ouvrier, qui taille les ~400 tronçons de la grotte entière (~1,7 s), jusqu'au portail, à cinq kilomètres du départ.
+   Désormais, dans l'app :
+   · les tronçons que le départ peut montrer passent devant : les 1 100 premiers mètres de route (la règle de toujours d'une grotte bâtie d'un trait), et tous ceux qui se trouvent, à vol d'oiseau, à portée de
+     vue des premiers mètres (la brume de la mine s'arrête à 740 m au plus), même si la route n'y passe que bien plus loin ;
+   · les premiers posés, le menu peut s'ouvrir ; les seconds aussi, JOUER, REJOUER et RECOMMENCER peuvent partir (prebAssez) ; l'ouvrier finit le reste pendant la fin du film, le menu, le piqué, au pire pendant
+     les premières secondes de course ;
+   · en course, un tronçon que l'ouvrier est en train de tailler n'est plus retaillé sur le fil du jeu (8 à 20 ms d'un coup) : il vient à l'image suivante. Si l'ouvrier se tait 1,5 s, on fait comme avant.
+   La roche est la même au bit près, la collision aussi (elle lit la grille, déjà entière). L'app seulement ; `?sans=vitegrotte` : comme avant. `dbgGrotteTot()`. */
+const GRT_TOT={vue:760,route:250,n:0,pres:0,total:0,loin:0,patiente:0,tard:0};
+function grtProches(V,R,ord){ /* range `ord` : d'abord les 1 100 premiers mètres, puis ce qui est à portée de vue du départ, puis le reste (chaque groupe garde l'ordre de la route) ; rend le nombre des deux premiers (0 : comme avant) */
+  if(!VITE.grotte||!(R.n>1))return 0;
+  const C=16*V.B,D=GRT_TOT.vue+C*.8661,D2=D*D,Q=[],a=[],b=[],c9=[]; /* ,8661 : du centre d'un tronçon à son coin */
+  for(let q=R.i0|0,s9=-1e9;q<R.n&&R.S[q]<=GRT_TOT.route;q++)if(R.S[q]-s9>=30){s9=R.S[q];Q.push(q);}
+  if(!Q.length)return 0;
+  for(const c of ord){if(R.S[Math.min(R.n-1,V.chS[c])]<=1100){a.push(c);continue;}
+    const d=V.cle[c],x=V.ox+(d%V.CX+.5)*C,y=V.oy+(((d/V.CX)|0)%V.CY+.5)*C,z=V.oz+(((d/(V.CX*V.CY))|0)+.5)*C;let vu=false;
+    for(const q of Q){const dx=x-R.X[q],dy=y-R.Y[q],dz=z-R.Z[q];if(dx*dx+dy*dy+dz*dz<D2){vu=true;break;}}
+    (vu?b:c9).push(c);}
+  let i=0;for(const l of [a,b,c9])for(const c of l)ord[i++]=c;
+  GRT_TOT.n++;GRT_TOT.pres=a.length;GRT_TOT.loin=b.length;GRT_TOT.total=ord.length;GROTTE.pres0=a.length;return a.length+b.length;}
+function grtPatiente(J){ /* (grwMailleDe) vrai : ce tronçon lointain est chez l'ouvrier, qui travaille ; on le prendra plus tard */
+  if(!VITE.grotte||!(GROTTE.pres>0)||GROTTE.fi<GROTTE.pres||J.annule||!GRW.w)return false;
+  if(performance.now()-(J.der||0)>1500){GRT_TOT.tard++;return false;}
+  GRT_TOT.patiente++;return true;}
+function prebAssez(menu){ /* vrai : du départ préparé d'avance, il ne manque plus que des tronçons que le départ ne montre pas. `menu` : pour OUVRIR LE MENU, les 1 100 premiers mètres suffisent (la course est encore à trois secondes au moins : le toucher, le piqué) ; pour PARTIR, tout ce qui est à portée de vue */
+  if(!VITE.grotte)return false;
+  try{const W=PREB.W;if(!W||!PREB.dep||PREB.fait||W.piste!=='grotte')return false;const G=W.mods&&W.mods[0]&&W.mods[0][1];return !!G&&!!G.file&&G.pres>0&&G.fi>=(menu?G.pres0:G.pres);}catch(e){return false;}}
+window.dbgGrotteTot=function(){return Object.assign({on:VITE.grotte,assez:prebAssez(),faits:GROTTE.fi,file:GROTTE.file?GROTTE.file.length:0,pret:!!GROTTE.pret},GRT_TOT);};
 /* ===== LES GROTTES EMBELLIES : DES CRISTAUX À TEINTES DANS LES PAROIS (2026-10-24, reprise sur le code d'aujourd'hui de la passe du 20/10 ; Sacha : « amélioration visuelle des maps — ajouter des éléments, améliorer les textures,
    améliorer les lumières ; chaque map un peu plus belle, sans que ce soit trop gourmand pour le téléphone ») =====
    La LUMIÈRE-VEDETTE des Profondeurs : des grappes de cristaux ROSE (#F24AA0, la marque), VIOLET (l'améthyste de la map), AZUR (le froid) et OR MIEL (le cash) qui sortent
@@ -66337,7 +66368,7 @@ function departAttend(G){ /* vrai : cette image, la course ne part pas encore (l
   if(!G||SANS_CHAUFFE||/[?&]attente=0\b/.test(location.search))return false;
   const now=performance.now();if(!G.att0)G.att0=now;
   const chaud=mprAttend()||(PAQ.on?PAQ.course:(engChaudI>ENGINE_TIERS.length&&CHAUFFE_R.fait&&lierPret())); /* (25/12/2026) mprAttend : la piste posée, le départ attend EXACTEMENT ce que la map montre (mondeDepart, moteur/monde-pret.js) — plus tout le paquet « course », 60 programmes dont la moitié ne sert pas */ /* (2026-12-14, LES PAQUETS) au téléphone : le paquet « course » lié suffit ; le reste se compile au repos */
-  let pb=true;try{pb=!PREB.on||!PREB.W||PREB.fait||!prebDepCible();}catch(e){} /* le départ d'avance n'est attendu que s'il est DÉJÀ en route (MESURÉ, iPhone à froid : pas commencé avant le JOUER, il ne démarre pas sous le voile — le voile tenait jusqu'aux 20 s pour rien ; la piste se bâtit alors au départ, ~0,6 s de JS, sans compilation) */
+  let pb=true;try{pb=!PREB.on||!PREB.W||PREB.fait||prebAssez()||!prebDepCible();}catch(e){} /* le départ d'avance n'est attendu que s'il est DÉJÀ en route (MESURÉ, iPhone à froid : pas commencé avant le JOUER, il ne démarre pas sous le voile — le voile tenait jusqu'aux 20 s pour rien ; la piste se bâtit alors au départ, ~0,6 s de JS, sans compilation) */
   if(chaud&&pb||now-G.att0>20000){if(G.attend){DEPART_ATT.n++;DEPART_ATT.ms=Math.round(now-G.att0);DEPART_ATT.sortie=chaud&&pb?'prêt':'20 s';G.attend=false;
     if(TEL_NATIF&&DEPART_ATT.ms>1500)try{window.__ccNote('attente','départ attendu '+DEPART_ATT.ms+' ms ('+DEPART_ATT.sortie+') · map '+((typeof SF!=='undefined'&&SF.tirage&&SF.tirage[0]&&SF.tirage[0].carte)||'?'));}catch(e){}} /* (2026-11-12, ios-ultime) la boîte noire dit combien de temps le voile a tenu */
     return false;}
@@ -109199,6 +109230,7 @@ const FILMW=(function(){
     if(!FC.fin){const a=performance.now();
       if(filmReste()){FILM_TR.fin=a+24;try{filmPiste(now);}catch(x){}finally{FILM_TR.fin=0;}FC.n++;const d=performance.now()-a;FC.ms+=d;if(d>FC.pire)FC.pire=d;}
       if(!filmReste())FC.fin=performance.now();return;}
+    if(prebAssez(1)){FILM_TR.fin=performance.now()+12;try{filmPiste(now);}catch(x){}finally{FILM_TR.fin=0;}return;} /* (26/12/2026) la grotte que le départ montre est prête ; le reste arrive de l'ouvrier (maps/grotte-tot.js) */
     if(FC.banque===1){filmBanque(now,performance.now()+8);return;}
     if(FILM_GAB&&!FC.gFin)filmGab(now);}
   function chauffe(){ /* pendant l'attente du toucher, hors de vue : tout ce qui est lourd la première fois (le calcul du film, le code du son) se fait maintenant, pas au toucher */
@@ -109314,7 +109346,7 @@ const FILMW=(function(){
       return '';
     }catch(x){return '';}
   }
-  function filmReste(){try{return (PREB.on&&PREB.W&&PREB.dep&&!PREB.fait)?'depart-avance':'';}catch(x){return '';}} /* ce que le film doit encore charger avant d'accepter le toucher */
+  function filmReste(){try{return (PREB.on&&PREB.W&&PREB.dep&&!PREB.fait&&!prebAssez(1))?'depart-avance':'';}catch(x){return '';}} /* ce que le film doit encore charger avant d'accepter le toucher */
   /* (2026-11-16, lot lancement2, 3e passe) LES PAS LONGS CONNUS RESTENT SOUS LE SERPENT. MESURÉ (profil du banc ×4, grotte) : le décor de la grotte a des pas indivisibles
      (maps/ interdit) — l'entrée (grtEchantillons, grtGaleries, grtMonde : 44-58 ms ×4), les piliers (grtPiliers, grtBouche : 21-50 ms), puis décors, lumières, grwMailleInit ; tombé dans
      la boule visible, c'était une image de 50 ms (contrôle adverse : 1,33 s ; reproduit sans ce correctif : 1,43 s). Le film attend donc ces pas sous le serpent : niveau 3 (défaut) =

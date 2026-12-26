@@ -1157,6 +1157,7 @@
     if(!FC.fin){const a=performance.now();
       if(filmReste()){FILM_TR.fin=a+24;try{filmPiste(now);}catch(x){}finally{FILM_TR.fin=0;}FC.n++;const d=performance.now()-a;FC.ms+=d;if(d>FC.pire)FC.pire=d;}
       if(!filmReste())FC.fin=performance.now();return;}
+    if(prebAssez(1)){FILM_TR.fin=performance.now()+12;try{filmPiste(now);}catch(x){}finally{FILM_TR.fin=0;}return;} /* (26/12/2026) la grotte que le départ montre est prête ; le reste arrive de l'ouvrier (maps/grotte-tot.js) */
     if(FC.banque===1){filmBanque(now,performance.now()+8);return;}
     if(FILM_GAB&&!FC.gFin)filmGab(now);}
   function chauffe(){ /* pendant l'attente du toucher, hors de vue : tout ce qui est lourd la première fois (le calcul du film, le code du son) se fait maintenant, pas au toucher */
@@ -1272,7 +1273,7 @@
       return '';
     }catch(x){return '';}
   }
-  function filmReste(){try{return (PREB.on&&PREB.W&&PREB.dep&&!PREB.fait)?'depart-avance':'';}catch(x){return '';}} /* ce que le film doit encore charger avant d'accepter le toucher */
+  function filmReste(){try{return (PREB.on&&PREB.W&&PREB.dep&&!PREB.fait&&!prebAssez(1))?'depart-avance':'';}catch(x){return '';}} /* ce que le film doit encore charger avant d'accepter le toucher */
   /* (2026-11-16, lot lancement2, 3e passe) LES PAS LONGS CONNUS RESTENT SOUS LE SERPENT. MESURÉ (profil du banc ×4, grotte) : le décor de la grotte a des pas indivisibles
      (maps/ interdit) — l'entrée (grtEchantillons, grtGaleries, grtMonde : 44-58 ms ×4), les piliers (grtPiliers, grtBouche : 21-50 ms), puis décors, lumières, grwMailleInit ; tombé dans
      la boule visible, c'était une image de 50 ms (contrôle adverse : 1,33 s ; reproduit sans ce correctif : 1,43 s). Le film attend donc ces pas sous le serpent : niveau 3 (défaut) =

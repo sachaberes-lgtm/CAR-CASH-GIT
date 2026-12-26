@@ -48,7 +48,7 @@ function prebDepTick(now){ // (prebTick, hors course) commencer, vérifier, trav
   const c=prebDepCible();
   if(PREB.W&&(!c||c.t!==PREB.t||c.st!==PREB.ctx||c.eng!==PREB.eng)){prebAnnule(!c?'cible':c.t!==PREB.t?'map':'contexte');return;}
   if(!c||PREB.fait)return;
-  if(ecranWipe._on||(typeof GAR!=='undefined'&&GAR.go&&!GAR.go.attend)||(CHUTE.go&&!CHUTE.go.attend)||!(CHAUFFE_R.fait||PAQ.on)||CHAUFFE_R.t|| /* (2026-12-14, LES PAQUETS) au téléphone la chauffe se fait au menu, au repos : le départ d'avance (du calcul pur) ne l'attend pas */(!JADE.geos&&!GAB_FOND.fini&&c.t.carte==='jade'))return; // ni volet, ni lâcher, ni piqué ; la chauffe d'abord — et les gabarits de la jade, si c'est elle qu'on bâtit (2026-10-24, passe perf : pour une autre map, le départ passe AVANT les gabarits — voir jadeGabFond)
+  if(ecranWipe._on||(typeof GAR!=='undefined'&&GAR.go&&!GAR.go.attend)||(CHUTE.go&&!CHUTE.go.attend&&!prebAssez(1))||!(CHAUFFE_R.fait||PAQ.on)||CHAUFFE_R.t|| /* (2026-12-14, LES PAQUETS) au téléphone la chauffe se fait au menu, au repos : le départ d'avance (du calcul pur) ne l'attend pas */(!JADE.geos&&!GAB_FOND.fini&&c.t.carte==='jade'))return; // ni volet, ni lâcher, ni piqué ; la chauffe d'abord — et les gabarits de la jade, si c'est elle qu'on bâtit (2026-10-24, passe perf : pour une autre map, le départ passe AVANT les gabarits — voir jadeGabFond)
   const ins9=now-PREB.tNeuf<700||(PREB.fin0&&now-PREB.fin0<800); // le monde neuf (le menu, l'écran de fin) s'installe d'abord
   if(ins9&&!PREB.W)return;
   if(!PREB.W){if(c.t!==PREB.non&&PREB.echecs<3)prebPart(c);return;} // (l'image suivante travaille)
@@ -72,7 +72,7 @@ function rejoueAttend(){
   if(/[?&]attente=0\b/.test(location.search)||!PREB.W||!PREB.dep||PREB.fait)return Promise.resolve();
   const t0=performance.now();REJ_ATT.n++;
   return new Promise(function(ok){const pas=function(){
-    if(!PREB.W||!PREB.dep||PREB.fait||!(started&&gameOver)||performance.now()-t0>12000){REJ_ATT.ms=Math.round(performance.now()-t0);REJ_ATT.sortie=PREB.fait?'prêt':'12 s ou annulé';ok();return;}
+    if(!PREB.W||!PREB.dep||PREB.fait||prebAssez()||!(started&&gameOver)||performance.now()-t0>12000){REJ_ATT.ms=Math.round(performance.now()-t0);REJ_ATT.sortie=PREB.fait?'prêt':prebAssez()?'assez':'12 s ou annulé';ok();return;}
     try{chauffeGrace();prebTravaille(performance.now()+30);}catch(e){}
     requestAnimationFrame(pas);};requestAnimationFrame(pas);});}
 const REJ_ATT={n:0,ms:0,sortie:''};
