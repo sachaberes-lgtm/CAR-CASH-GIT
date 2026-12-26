@@ -74,8 +74,8 @@ function cyMine(iv){const S=CY.S;if(!S)return null;const i0=Math.max(1,Math.roun
 function cyMineHeurt(p,M){const S=CY.S;if(!M)return false;let bi=-1,bd=1e18;
   for(let i=Math.max(0,M.i0-3);i<=Math.min(S.n-1,M.i1+3);i++){const d=(p.x-S.x[i])**2+(p.z-S.z[i])**2;if(d<bd){bd=d;bi=i;}}
   if(bi<0||bd>(M.L0+60)**2)return false;const yr=S.y[bi],lt=(p.x-S.x[bi])*-S.tz[bi]+(p.z-S.z[bi])*S.tx[bi],a=Math.abs(lt);
-  if(bi<M.i0||bi>M.i1){ // devant une bouche : la façade (hors de l'ouverture) est dure
-    const e=bi<M.i0?M.i0:M.i1,al=(p.x-S.x[e])*S.tx[e]+(p.z-S.z[e])*S.tz[e];if(Math.abs(al)<3&&(a>M.L0-1||p.y>S.y[e]+CY_MINE.MH-1))return true;return false;}
+  if(bi<=M.i0||bi>=M.i1){ // devant une bouche : la façade (hors de l'ouverture) est dure
+    const e=bi<=M.i0?M.i0:M.i1,al=(p.x-S.x[e])*S.tx[e]+(p.z-S.z[e])*S.tz[e],h=p.y-S.y[e];if(Math.abs(al)<3&&a<40&&h>-40&&h<CY_MINE.MH+90&&(a>M.L0-1||h>CY_MINE.MH-1))return true;if(bi!==e)return false;} /* (26/12/2026, chasse aux bugs iOS) ce test ne servait jamais : l'échantillon le plus proche était hors de la mine, donc à plus de 4 m de la façade, et on demandait moins de 3 m. Borné à ce qui est toujours dessiné : 40 m de côté, 90 m au-dessus du plafond */
   if(a<M.L0&&p.y>yr+CY_MINE.MH-1.5)return true;                               // le plafond
   return a>M.L0-1.2&&a<M.L0+20&&p.y<yr+CY_MINE.MH+2&&p.y>yr-THICK-3;}       // les murs
 /* LA ROUTE 66 (2026-10-15 soir, Sacha : « le niveau dans le canyon doit commencer par une longue ligne droite, une vieille station-service
