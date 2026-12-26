@@ -178,7 +178,7 @@ function plqCherche(sd,W9,H9,L9,y0,pw,exclus,verre){
     M=carGroup.matrixWorld,Mi=new THREE.Matrix4().copy(M).invert(),cib=[];
   carGroup.traverse(function(m){if(!m.isMesh||m.isSprite||m.isInstancedMesh||!m.geometry||!m.visible)return; /* (les effets instanciés : flammes, écume, gouttes — pas de la tôle, et chers à viser) */const u=m.userData||{};if(u.sol||u.fx||u.noShadow||u.plqNon)return; /* (19/10, RONDES) plqNon : une pièce qui n'est pas la poupe (la queue du chat) */
     let p=m;while(p&&p!==carGroup){if(exclus.indexOf(p)>=0||!p.visible)return;p=p.parent;}cib.push(m);});
-  /* (26/12/2026, chasse aux bugs iOS) LAGON INTERDIT, NUIT DE GOTHAM et LAMPADAIRE peignent la tôle dans la famille `g`, celle des vitres : toute la caisse passait pour du verre, la plaque se posait
+  /* (26/12/2026, chasse aux bugs iOS) LAGON INTERDIT, la peinture `gotham` et LAMPADAIRE peignent la tôle dans la famille `g`, celle des vitres : toute la caisse passait pour du verre, la plaque se posait
      sur autre chose ou flottait derrière (jusqu'à 1 m), et la place fausse restait en mémoire jusqu'au redémarrage. Avec elles, la famille `g` EST la tôle. */
   const pV9=EN_APP&&(cosmSur('peinture')||{}).g==='g',
     verreOu=function(mt){return !mt||mt===verre||mt.transparent||(!pV9&&mt.userData&&mt.userData.g==='g');}; // ni verre (le kit : g · hors kit : la vitre), ni ce qui se voit à travers
