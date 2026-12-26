@@ -320,7 +320,7 @@ window.dbgSonLent=function(v){try{if(v)localStorage.setItem('cc_son_lent',String
 const AC_REV={rates:0,essais:0,dern:'',arme:false};
 function acVeut(A){ /* ce contexte doit-il tourner maintenant ? (le jeu peut l'avoir endormi exprès depuis le refus) */
   if(!A||A.state==='running'||A.state==='closed'||document.hidden)return false;
-  if(A===AC)return !paused&&(SND.sfx||musGraphe());
+  if(A===AC)return !paused&&!pubDevant()&&(SND.sfx||musGraphe()); /* (2026-12-26) une vidéo de pub devant : le veilleur du son de l'app (natif.js) réveillait le jeu dessous au bout de 0,7 s */
   return true;}
 function acReveil(A){
   A=A||AC;if(!A||A.state==='running'||A.state==='closed')return Promise.resolve(!!A&&A.state==='running');

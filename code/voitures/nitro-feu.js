@@ -196,14 +196,15 @@ function nfeuPas(dt,on,bleu,inf,speedKmh,F,mot){ // F : le moteur simulé (FLM) 
   const t0=performance.now();dt=Math.min(dt,.05);N.T+=dt;
   const cp=carGroup.position;
   if(N.pOk&&dt>0)N.v.subVectors(cp,N.pp).multiplyScalar(1/dt);else N.v.set(0,0,0);N.pp.copy(cp);N.pOk=true;
-  if(N.v.lengthSq()>4e4)N.v.set(0,0,0); // un replacement (téléport) n'est pas une vitesse
+  {const vm9=EN_APP?Math.max(250,1.7*Math.abs(speedKmh)/3.6+40):200;if(N.v.lengthSq()>vm9*vm9)N.v.set(0,0,0);} /* un replacement (téléport) n'est pas une vitesse. (2026-12-26, bugs iOS) Le seuil SUIT le compteur : à 200 m/s fixes (720 km/h), un bon moteur en nitro passait pour un téléport à chaque image — le feu perdait son vent, ses étincelles restaient sur place */
   N.up.set(0,1,0).applyQuaternion(carGroup.quaternion);
   for(let i=0;i<np;i++){potMonde(CAR_POTS[i],N.pw[i]);const D=N.D[i].copy(JET_DIR[i]).applyQuaternion(carGroup.quaternion).normalize();
     const R=N.R[i].crossVectors(D,N.up);if(R.lengthSq()<1e-4)R.set(1,0,0);R.normalize();N.U[i].crossVectors(R,D).normalize();}
   N.vs=Math.min(NFEU_JET.vMax,NFEU_JET.v0+Math.abs(speedKmh)*NFEU_JET.vK); /* (le JET PROPULSÉ) — avant : 3,2 à 7 m/s, la vitesse d'un slime */ /* plus la caisse file, plus le vent étire le feu (1,3 à 2 m). MESURÉ (dbgFlamme('proj')) : debout, la caméra de poursuite
      regarde la poupe presque d'AU-DESSUS (les pots à −0,6 de la hauteur d'écran, à 3,8 m) — un feu qui MONTE fonce dans l'objectif et fait un mur, un feu qui
      s'ÉLARGIT barre tout le bas de l'écran : il file donc à plat sur la route, pas plus large que la caisse, et c'est sa matière qui le rend vénère */
-  {let T9=null;try{T9=nfeuPalTrainee();}catch(e9){}N.pal=T9?(bleu?T9.b:inf?T9.v:T9.pal):bleu?NFEU_P10.b:inf?NFEU_P10.v:NFEU_P10.f;} /* (2026-10-15 soir) le feu à la couleur de la traînée achetée */
+  if(!EN_APP){N.bl=!!bleu;N.nf=!!inf;}else if(on){N.bl=!!bleu&&(nitroX>.005||!!N.bl);N.nf=!!inf;}else if(N.k<.02)N.bl=N.nf=false; /* (2026-12-26, bugs iOS) au lâcher, le feu qui finit de brûler GARDE sa couleur : toute la gerbe passait du bleu (ou du violet) à l'orange en une image. Et sans vraie réserve (nitroX vide) la jauge qui se vide n'est pas du bleu */
+  {let T9=null;try{T9=nfeuPalTrainee();}catch(e9){}N.pal=T9?(N.bl?T9.b:N.nf?T9.v:T9.pal):N.bl?NFEU_P10.b:N.nf?NFEU_P10.v:NFEU_P10.f;} /* (2026-10-15 soir) le feu à la couleur de la traînée achetée */
   N.dp=np?camera.position.distanceTo(N.pw[0]):4;N.kd=Math.pow(Math.min(3.2,Math.max(1,N.dp/3.8)),.75); // la caméra RECULE (en vol : ~21 m) : le feu grossit, sinon il n'est plus que trois points
   N.vs*=1+.45*(N.kd-1);
   if(N.k>.02&&np){const q=(QUAL_LOW?.6:1)*(REDUCED_MOTION?.5:1)*(!GFX_PLEIN&&mobhChaud()?MOBH_R.feu:1);

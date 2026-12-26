@@ -207,6 +207,7 @@ const FIN_SONS=['explosion','explosion.loin','impact.immeuble','mort.vide','mort
    Banc : dbgPub().admob ; outils/banc-pub/ (un faux module, Chrome muet). */
 const AMOB={on:false,init:false,cOk:false,ok:true,test:false,choix:false,etat:'',n:0,nI:0,
   r:{pret:false,charge:false,essai:0,tm:0,t:0,err:''},i:{pret:false,charge:false,essai:0,tm:0,t:0,err:''},res:null,resI:null,vu:false,tm:0,tmI:0,tmC:0,eC:0};
+function pubDevant(){try{return !!(AMOB.res||AMOB.resI);}catch(e){return false;}} /* (2026-12-26, chasse aux bugs iOS) une pub de Google est DEVANT le jeu : rien du jeu ne sonne dessous (acVeut, musicJoue) */
 (function(){try{
   const C=window.Capacitor;if(!C)return;
   let A=C.Plugins&&C.Plugins.AdMob;
@@ -233,8 +234,10 @@ const AMOB={on:false,init:false,cOk:false,ok:true,test:false,choix:false,etat:''
   let tmO=0;const retourne=function(){clearTimeout(tmO);tmO=setTimeout(function(){const o=sens(); /* 0,6 s : le temps que la rotation finisse */
     for(const k of ['r','i']){const s=AMOB[k];if(s.pret&&s.o&&s.o!==o&&!(k==='r'?AMOB.res:AMOB.resI)){s.pret=false;charge(k);}}},600);};
   try{const mq9=window.matchMedia&&matchMedia('(orientation: landscape)');if(mq9&&mq9.addEventListener)mq9.addEventListener('change',retourne);else addEventListener('resize',retourne);}catch(e){}
-  const finR=function(v){clearTimeout(AMOB.tm);const r=AMOB.res;AMOB.res=null;if(!r)return;AMOB.etat=v===true?'vue':v===false?'pas vue':'pas montrée';r(v===true?true:v===false?false:null);setTimeout(function(){charge('r');},1000);}; /* null = Google n'a rien montré : le jeu passe au secours (la pub maison) */
-  const finI=function(){clearTimeout(AMOB.tmI);const r=AMOB.resI;AMOB.resI=null;if(!r)return;r(true);setTimeout(function(){charge('i');},1000);};
+  /* (2026-12-26, chasse aux bugs iOS) LE FILET NE COMPTE QUE LE TEMPS PASSÉ DEVANT. Toucher la pub ouvre l'App Store ; trois minutes plus tard, au retour, le minuteur échu sonnait tout de suite et la course repartait SOUS la pub encore affichée. */
+  const filet=function(ms,f){let n=0;const id=setInterval(function(){if(document.hidden||(n+=5000)<ms)return;clearInterval(id);f();},5000);return id;};
+  const finR=function(v){clearInterval(AMOB.tm);const r=AMOB.res;AMOB.res=null;if(!r)return;AMOB.etat=v===true?'vue':v===false?'pas vue':'pas montrée';r(v===true?true:v===false?false:null);setTimeout(function(){charge('r');},1000);}; /* null = Google n'a rien montré : le jeu passe au secours (la pub maison) */
+  const finI=function(){clearInterval(AMOB.tmI);const r=AMOB.resI;AMOB.resI=null;if(!r)return;r(true);setTimeout(function(){charge('i');},1000);};
   const ecoute=function(n,f){try{A.addListener(n,f);}catch(e){}};
   ecoute('onRewardedVideoAdReward',function(){if(AMOB.res)AMOB.vu=true;});
   ecoute('onRewardedVideoAdDismissed',function(){setTimeout(function(){finR(AMOB.vu);},250);}); /* (une récompense annoncée juste après la fermeture compte encore) */
@@ -269,7 +272,7 @@ const AMOB={on:false,init:false,cOk:false,ok:true,test:false,choix:false,etat:''
     if(!pret('r')||AMOB.res||AMOB.resI){charge('r');return null;} /* rien de prêt : la plaque aurait dû être grise */
     AMOB.r.pret=false;AMOB.vu=false;AMOB.affiche=false;AMOB.n++;AMOB.etat='montrée';
     const p=new Promise(function(res){AMOB.res=res;});
-    AMOB.tm=setTimeout(function(){finR(AMOB.vu);},180000); /* une pub qui ne rend jamais la main : 3 min, puis ce qui a été gagné */
+    AMOB.tm=filet(180000,function(){finR(AMOB.vu);}); /* une pub qui ne rend jamais la main : 3 min, puis ce qui a été gagné */
     Promise.resolve().then(function(){return A.showRewardVideoAd();})
       .then(function(){AMOB.vu=true;},function(){setTimeout(function(){finR(AMOB.vu?true:AMOB.affiche?false:null);},300);}); /* rejetée : fermée avant la fin (Dismissed suit) ou jamais montrée (null : le secours) */
     return p;};
@@ -277,7 +280,7 @@ const AMOB={on:false,init:false,cOk:false,ok:true,test:false,choix:false,etat:''
     if(!avecI||!pret('i')||AMOB.res||AMOB.resI){charge('i');return null;}
     AMOB.i.pret=false;AMOB.nI++;
     const p=new Promise(function(res){AMOB.resI=res;});
-    AMOB.tmI=setTimeout(finI,120000);
+    AMOB.tmI=filet(120000,finI);
     Promise.resolve().then(function(){return A.showInterstitial();}).then(null,function(){setTimeout(finI,300);});
     return p;};
   window.CC_PUB_CHOIX=function(){ /* RÉGLAGES › CHOIX DES PUBS : le formulaire de Google, puis son nouvel avis */

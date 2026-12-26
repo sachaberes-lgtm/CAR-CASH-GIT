@@ -71,6 +71,9 @@ function finMarbre(spec){if(!MARBRE_ON||!spec||spec.shape==='epave'||typeof pati
     const g=o.material.userData.g,G=o.geometry;if(!(g==='p'||g==='k'||g==='n'||(typeof g==='string'&&g.indexOf('pm:')===0)))return;
     if(G.userData.marbre||!G.attributes.color||!G.attributes.position||!G.attributes.normal)return;G.userData.marbre=1;
     try{const o9=Object.assign({marbre:.045,echelle:.42,graine:gr,crasse:.30,yCrasse:.70,poussiere:0,lumMin:.30},FIN_PATINE[spec.shape]||{}),C0=Float32Array.from(G.attributes.color.array);
+      /* (26/12/2026, chasse aux bugs iOS) LA PORTE PLUS SALE QUE LA CAISSE : la crasse du bas se lit sur la hauteur du sommet, et une pièce mobile (porte à ciseaux du LOUP, couvercles de phares de la VETTE et
+         de KELLY CHERRY) a la sienne autour de SA charnière : 0, donc jusqu'à 30 % plus sombre que la tôle d'à côté. On lui donne sa hauteur dans la caisse. */
+      if(EN_APP&&o.userData.lp===1){const M9=new THREE.Matrix4();for(let q=o;q&&q!==carGroup;q=q.parent){if(q.matrixAutoUpdate)q.updateMatrix();M9.premultiply(q.matrix);}const e9=M9.elements;if(Math.abs(e9[13])>.05||Math.abs(e9[1])+Math.abs(e9[9])>.05)o9.my=[e9[1],e9[5],e9[9],e9[13]];}
       patineGeo(G,o9);if(o9.bande&&!/[?&]bande=0/.test(location.search))finBande(G,o9.bande);finTeinte(G,C0);}catch(e){console.warn('marbrure',e);}});}
 // toutes les pièces de la caisse dont la matière dessine les arêtes : la tôle (laque, métallisé, nacre) calcule ses arêtes, le reste porte des zéros
 function finCaisse(){carGroup.traverse(o=>{if(!o.isMesh||!o.geometry||Array.isArray(o.material)||!o.material||!o.material.userData.arete)return;
@@ -221,7 +224,7 @@ function envGarde(cle,F){ENVC.cache.delete(cle);ENVC.cache.set(cle,F);while(ENVC
 function envOuvrier(){if(ENVC.w!==undefined)return ENVC.w;
   try{const src="'use strict';var FSTU_DIR=null;\n"+fstuDirs.toString()+"\n"+envCielCalc.toString()+"\nvar ECL="+JSON.stringify(FSTU_ECL)+";\n"+
       "onmessage=function(e){var m=e.data,a=m.a,F=envCielCalc(a[0],a[1],a[2],a[3],a[4],fstuDirs(128).T,ECL,128);postMessage({id:m.id,cle:m.cle,F:F},F.map(function(x){return x.buffer;}));};";
-    const W=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    const W=new Worker(ENVC.u||(ENVC.u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})))); /* (26/12/2026) une seule adresse gardée : il est refait à chaque réveil, et chacune restait en mémoire */
     W.onmessage=function(e){const m=e.data;if(ENVC.att.get(m.cle)!==m.id)return;ENVC.att.delete(m.cle);envGarde(m.cle,m.F);ENVC.av++;envOuvrierRepos(W);};
     W.onerror=function(e){try{e.preventDefault();}catch(x){}ENVC.w=null;ENVC.att.clear();};
     ENVC.w=W;}catch(e){ENVC.w=null;}
