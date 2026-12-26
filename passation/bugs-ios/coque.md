@@ -34,7 +34,7 @@ Contexte 3D perdu (le jeu se relance, l'argent est versé), alerte mémoire en c
 - Arrière-plan puis retour dans chaque écran (`cycle.mjs`, écrit, jamais lancé).
 - Bancs navigateur sortie, fond-solo, pub, integrite et adversaire : restés dans la file, aucun résultat. Le banc pause n'a pas été mis en file.
 - Longue partie au hasard ; les deux passes complètes sans nouveau bug ; `temoin-test.cjs` et `publier-maj-test.cjs` sur le code final ; page d'essai refaite avec toutes les corrections.
-- `achats-test.cjs` : bon plus tôt dans la journée, relancé à la fin sans résultat lu.
+- (Fait : `achats-test.cjs` et `garde-depart-test.cjs` sont bons sur le code des corrections, avant le dernier commit de `natif.js`.)
 - Impossible ici : vrai iPhone, vrai achat, vraie pub, appel ou Siri, iOS 16.4 en vrai (simulateur en 26.5).
 
 **Conditions d'arrêt :** la première est remplie (fichiers de la zone lus), la cinquième en partie. Les 2, 3 et 4 ne le sont pas : la certitude de 90 % n'est pas atteinte.
