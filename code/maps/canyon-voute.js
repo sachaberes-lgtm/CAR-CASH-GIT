@@ -79,6 +79,9 @@ function cyVouG(lat,up){const V=CY_VOU;return Math.pow(Math.abs(lat)/V.A,V.p)+Ma
    d'arrivée (cyTubeIci → cyCouloirIci) : on ne tombe plus entre la route et la roche. `?sans=cyvouroche` = le tube d'avant. */
 const CY_VOUROC=!/[?&]sans=([^&]*,)?cyvouroche(,|&|$)/.test(location.search);
 function cyTubeIci(){const T=CY.vouT;if(!T||!CY_VOUROC||!CY_TEX||!CY_V3.on)return false;for(let k=0;k<T.length;k++)if(s>=T[k].s0&&s<=T[k].s1)return true;return false;}
+/* (26/12/2026, chasse aux bugs iOS) LÀ OÙ LA ROCHE EST LOIN DU BORD : le tube (paroi à 40-44 m de l'axe, la route s'arrête à 28) et la salle du portail (de 40 à 78 m). On y frotte au bord, comme voulu, mais la caisse
+   n'EXPLOSE plus : elle mourait « encastrée dans la paroi » à plus de dix mètres de la roche dessinée. */
+function cyMurLoin(){return cyTubeIci()||!!(CY.on&&CY.tunT&&CY.tunT.v2&&s>L-CY_TUN2.ev0+18);}
 function cyVouteRoche(iv){
   const V=CY_VOU,len=iv[1]-iv[0];if(!(len>60)||!CY.grp)return null;
   const F9={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},step=Math.max(8,len/170),n=Math.ceil(len/step),P=[],O=[],I=[],SOL=-.35;
