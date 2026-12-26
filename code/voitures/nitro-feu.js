@@ -203,7 +203,8 @@ function nfeuPas(dt,on,bleu,inf,speedKmh,F,mot){ // F : le moteur simulé (FLM) 
   N.vs=Math.min(NFEU_JET.vMax,NFEU_JET.v0+Math.abs(speedKmh)*NFEU_JET.vK); /* (le JET PROPULSÉ) — avant : 3,2 à 7 m/s, la vitesse d'un slime */ /* plus la caisse file, plus le vent étire le feu (1,3 à 2 m). MESURÉ (dbgFlamme('proj')) : debout, la caméra de poursuite
      regarde la poupe presque d'AU-DESSUS (les pots à −0,6 de la hauteur d'écran, à 3,8 m) — un feu qui MONTE fonce dans l'objectif et fait un mur, un feu qui
      s'ÉLARGIT barre tout le bas de l'écran : il file donc à plat sur la route, pas plus large que la caisse, et c'est sa matière qui le rend vénère */
-  {let T9=null;try{T9=nfeuPalTrainee();}catch(e9){}N.pal=T9?(bleu?T9.b:inf?T9.v:T9.pal):bleu?NFEU_P10.b:inf?NFEU_P10.v:NFEU_P10.f;} /* (2026-10-15 soir) le feu à la couleur de la traînée achetée */
+  if(on){N.bl=!!bleu&&(nitroX>.005||!!N.bl);N.nf=!!inf;}else if(N.k<.02)N.bl=N.nf=false; /* (2026-12-26, bugs iOS) au lâcher, le feu qui finit de brûler GARDE sa couleur : toute la gerbe passait du bleu (ou du violet) à l'orange en une image. Et sans vraie réserve (nitroX vide) la jauge qui se vide n'est pas du bleu */
+  {let T9=null;try{T9=nfeuPalTrainee();}catch(e9){}N.pal=T9?(N.bl?T9.b:N.nf?T9.v:T9.pal):N.bl?NFEU_P10.b:N.nf?NFEU_P10.v:NFEU_P10.f;} /* (2026-10-15 soir) le feu à la couleur de la traînée achetée */
   N.dp=np?camera.position.distanceTo(N.pw[0]):4;N.kd=Math.pow(Math.min(3.2,Math.max(1,N.dp/3.8)),.75); // la caméra RECULE (en vol : ~21 m) : le feu grossit, sinon il n'est plus que trois points
   N.vs*=1+.45*(N.kd-1);
   if(N.k>.02&&np){const q=(QUAL_LOW?.6:1)*(REDUCED_MOTION?.5:1)*(!GFX_PLEIN&&mobhChaud()?MOBH_R.feu:1);
