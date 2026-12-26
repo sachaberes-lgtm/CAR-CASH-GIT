@@ -318,6 +318,8 @@ function campDebut(){ // une zone commence (newTrack, et le 1er départ de la se
 function campStop(){eclVide();
   /* (24/12/2026, grande optimisation) LE VOILE DES NUAGES S'EFFACE AUSSI : mourir ou quitter au cœur d'un grand nuage laissait #cloudFx et #cloudDed (plein écran, jusqu'à 0,9) figés par-dessus l'écran de fin — seul updateClouds les écrivait, et il s'arrête avec la course */
   try{cloudInS=0;NUA_POUF.ded=NUA_POUF.dedS=NUA_POUF.bru=0;N8_U.uDed.value=0;updateClouds._o='';cloudFxEl.style.opacity=0;nuVoileDedans();}catch(e){}
+  /* (26/12/2026, chasse aux bugs iOS) LE FONDU DES NUAGES S'ACHÈVE : quitter dans les 2,4 s où ils montent les laissait à moitié transparents sur l'écran de fin ET à l'accueil — là aussi seul updateClouds écrit l'opacité */
+  try{if(N8_U.uFondu.value<1){nuageFondu=N8_U.uFondu.value=1;CLOUD_MAT.opacity=.82;CLOUD_MAT_IN.opacity=CLOUD_MAT_IN8.opacity=.93;if(COTON.mat)COTON.mat.opacity=.82;}}catch(e){}
   if(GH.on){GH.g.visible=false;trailStep(GH.tr,0,0,0,0,0,0,0);}vChip('');}
 /* LA ROUTE QUI TE RATTRAPE — LES DEUX PAIEMENTS (Sacha : « un virage bien pris paie PLUS qu'une chute rattrapée »).
    VIRAGE À FOND : traverser un virage à filet sans quitter la route, sans jamais descendre sous FILET.vFond × sa vitesse de calcul

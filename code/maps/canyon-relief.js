@@ -907,7 +907,7 @@ function cyT2Strate(y,o,e){const d=CY.tStr&&CY.tStr.image&&CY.tStr.image.data;if
   const v=y/(e||3.7)-.5,i=Math.floor(v),u=v-i,a=(((i%1024)+1024)%1024)*4,b=((((i+1)%1024)+1024)%1024)*4;
   for(let c=0;c<3;c++)o[c]=(d[a+c]+(d[b+c]-d[a+c])*u)/255;return o;}
 function cyTunnel2(iv){const S=CY.S;if(!S||!(S.n>3))return null;
-  const T=CY_TUN2,s0=iv[0],s1=L+T.fin,NQ=T.NQ,NP=2*NQ+3,hc=PCUBE.H,sP=L-25,P=[],C=[],I=[],st=[0,0,0];
+  CYT2_FAL=null;const T=CY_TUN2,s0=iv[0],s1=L+T.fin,NQ=T.NQ,NP=2*NQ+3,hc=PCUBE.H,sP=L-25,P=[],C=[],I=[],st=[0,0,0];
   const pal=PCUBE.pal||null,cP=new THREE.Color(pal?pal[2]:0xffe0b8).lerp(new THREE.Color(1,.85,.7),.5),cH=new THREE.Color(pal?pal[0]:0xffb060),met=LVL.cur&&LVL.cur.meteo,jour=T2_JOUR[met]!=null?T2_JOUR[met]:.8;
   const RG=[];for(let a=s0+12;a<=L-T.rgF;a+=T.an)RG.push(a); // les anneaux : à 12 m de la bouche, puis tous les 36 m — dans la salle aussi, jusqu'à ~55 m du bout : de grandes arches d'or autour du portail
   /* LA LUMIÈRE CUITE d'un sommet : l'ambiance (violette, l'ombre commune des maps), les anneaux d'or, le jour de la bouche, la fenêtre du portail */
@@ -943,7 +943,7 @@ function cyTunnel2(iv){const S=CY.S;if(!S||!(S.n>3))return null;
    const ma=new THREE.Mesh(ga,cyT2Mats().o);ma.userData.jeter=1;ma.matrixAutoUpdate=false;ma.updateMatrix();ma.renderOrder=3;CY.grp.add(ma);}
   if(!RO)try{triF=cyT2Facade(s0);}catch(e){console.warn('canyon : façade du tunnel',e);}
   const i0=Math.max(0,Math.floor(s0/S.ds)),i1=S.n-1;
-  return {v2:1,i0:i0,i1:i1,s0:s0,s1:s1,an:RG.length,tri:tri9,triA:RG.length*2*(NP-5),triF:triF};}
+  return {v2:1,i0:i0,i1:i1,s0:s0,s1:s1,an:RG.length,tri:tri9,triA:RG.length*2*(NP-5),triF:triF,fal:CYT2_FAL};}
 /* LA FAÇADE ET SES VOUSSOIRS (la matière `.g` des pièces du canyon : la couleur au carré, éclairée par l'heure). La falaise en tranches
    horizontales d'un texel de strate (3,7 m, la couleur nette d'un lit à l'autre), affinées à 1,2 m le long de la bouche ; un relief doux la creuse
    (jusqu'à 22 m, nul près de l'arc). Les voussoirs : des blocs de ~4,3 m le long du bord de la bouche, 5 m de large, 2,2 m en saillie. */
@@ -970,6 +970,13 @@ function cyT2Bords(o,FW){if(!CY.Z)return null;const P9=[[],[]];for(const q of [0
   let yr=1e9;for(const p of P9){const t=p.slice(15,106).sort((a,b)=>a-b);yr=Math.min(yr,t[Math.floor(t.length*.75)]);}if(!(yr>160))return null;
   return {yr:yr,roc:l=>P9[l>0?1:0][Math.min(P9[0].length-1,Math.round(Math.abs(l)/4))],
     bord:(h,q)=>{const p=P9[q],y=Math.min(h+1,yr-12);let i=1;while(i<p.length&&p[i]<y)i++;if(i>=p.length)return FW;let j=i;while(j<p.length-1&&j<i+10&&p[j+1]>=y)j++;return j*4;}};}
+/* ===== LA FALAISE DE L'ARRIVÉE EST DURE (26/12/2026, chasse aux bugs iOS) ===== elle est dessinée jusqu'au plateau, mais le choc en vol s'arrêtait 12 m au-dessus de la voûte (cyTun2Heurt) : un saut dans la descente
+   finale passait À TRAVERS la roche, volait dans la montagne vide et ne mourait que 60 à 400 m plus loin. CYT2_FAL garde ce que la façade a dessiné (son repère, sa crête, jusqu'où elle va de chaque côté, son relief) ;
+   cyFalHeurt : de la surface à 46 m derrière (l'épaisseur du dessus de la crête). La bouche et la coque du tunnel gardent leur propre test. */
+let CYT2_FAL=null;
+function cyFalHeurt(p,W){const dx=p.x-W.o.x,dz=p.z-W.o.z,al=dx*W.o.tx+dz*W.o.tz;if(al<=0||al>46)return false;const l=dz*W.o.tx-dx*W.o.tz,a=Math.abs(l),h=p.y-W.o.y;
+  if(h<W.bas||h>W.haut-14||(a<W.W+12&&h<CY_TUN2.ha+12))return false; /* −14 : la crête est inégale, on ne meurt jamais dans le vide au-dessus d'elle */
+  return a<(W.bord?Math.max(W.W+30,W.bord(h,l>0?1:0)):CY_TUN2.fw)&&al>W.D(l,h);}
 function cyT2Facade(s0,RO){const S=CY.S,T=CY_TUN2,W=ROAD_HALF+CY_COU.g,o=Object.assign({},cyT2Fr(s0,T2F)),i=Math.min(S.n-1,Math.round(s0/S.ds));
   const FW=T.fw,yb=Math.min(S.F[i],S.y[i]-40)-10,yt=o.y+34+Math.max(520,S.R[i]-S.y[i]+80),bx=-o.tz,bz=o.tx; // (les dimensions de la façade d'avant)
   const wM=h=>h<-.4||h>T.ha?0:h<=T.hw?W:W*Math.sqrt(Math.max(0,1-((h-T.hw)/(T.ha-T.hw))*((h-T.hw)/(T.ha-T.hw)))); // la demi-largeur de la bouche à la hauteur h
@@ -984,6 +991,7 @@ function cyT2Facade(s0,RO){const S=CY.S,T=CY_TUN2,W=ROAD_HALF+CY_COU.g,o=Object.
    H.push(yt-o.y);for(let h=-.4;h<T.ha;h+=1.2)H.push(h);H.push(T.ha);H.sort((a,b)=>a-b);}
   let B9=null;if(CY_ARRIVE)try{B9=cyT2Bords(o,FW);}catch(e){console.warn('canyon : bords de la façade',e);}
   if(B9){while(H[H.length-1]>B9.yr-26)H.pop();H.push(B9.yr);}
+  CYT2_FAL={o:o,W:W,bas:yb-o.y,haut:B9?B9.yr:yt-o.y,bord:B9?B9.bord:null,D:D};
   const cre=l=>{const r=B9.roc(l),y=B9.yr+10*(cyNz((o.x+bx*l)/190,(o.z+bz*l)/190,3)-.5)-4;return r<B9.yr-12?y:Math.min(y,r-2);}; /* la crête : inégale au-dessus du vide, sous la roche une fois dedans */
   const cou=(ls,m)=>{const r=ls.filter(l=>l<m-3);r.push(m);return r;}; /* des colonnes coupées au bord */
   const row=(h0,h1,ls,col)=>{const b=P.length/3;for(const l of ls){pt(l,h0,col);pt(l,B9&&h1===B9.yr?cre(l):h1,col);}for(let k=0;k<ls.length-1;k++){const a=b+k*2;I.push(a,a+1,a+2,a+2,a+1,a+3);}};
@@ -1028,7 +1036,7 @@ function cyT2Bornes(a){const n=CY_TUN2.NQ+2;let jm=0,mx=-1;for(let j=0;j<n;j++)i
     const w=Math.abs(l1-l0)>1e-6?(a-l0)/(l1-l0):1,h=h0+(h1-h0)*w;
     if(j<jm){if(h>lo){lo=h;sol=j===0;}}else if(h<hi)hi=h;} // avant le point le plus large : le bas (le sol, le bas du dôme) ; après : la voûte
   T2B.lo=lo;T2B.hi=hi;T2B.sol=sol;T2B.max=mx;return T2B;}
-function cyTun2Heurt(p,C){const S=CY.S;if(!C||!S)return '';let bi=-1,bd=1e18;
+function cyTun2Heurt(p,C){const S=CY.S;if(!C||!S)return '';if(C.fal&&cyFalHeurt(p,C.fal))return 'paroi';let bi=-1,bd=1e18;
   for(let i=C.i0;i<=C.i1;i+=2){const d=(p.x-S.x[i])**2+(p.z-S.z[i])**2;if(d<bd){bd=d;bi=i;}}
   if(bi<0||bd>130*130)return '';
   const s9=bi*S.ds+(p.x-S.x[bi])*S.tx[bi]+(p.z-S.z[bi])*S.tz[bi];if(s9<C.s0||s9>C.s1)return '';

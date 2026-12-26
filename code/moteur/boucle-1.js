@@ -220,7 +220,7 @@ function loop(now){
       if(nitroR>=take)nitroR-=take;
       else{take-=nitroR;nitroR=0;nitroX=Math.max(0,nitroX-take);}
     }
-    nitroBlue=nitroOn&&nitroR<=.01; // réserve bleue = plus puissante
+    nitroBlue=nitroOn&&nitroR<=.01&&(nitroX>.005||nitroBlue); /* (26/12/2026, chasse aux bugs iOS) seulement s'il RESTE une réserve : la dernière image d'une jauge qui se vide passait pour le 2e étage (éclair bleu, boule de feu, sifflet), puis tout s'éteignait. Une vraie réserve reste bleue jusqu'à sa dernière goutte */ // réserve bleue = plus puissante
     // TURBO v2 : spool à l'enclenchement (au sol), blow-off + flutter à la relâche (partout)
     if(!wantN){NSEC.sous=false;NSEC.etage=false;} // (2026-10-17) le doigt levé : le prochain allumage est un VRAI appui (voir NSEC)
     if(nitroOn&&!loop._nOn&&mode==='drive'&&!NSEC.sous)nitroSpool();
