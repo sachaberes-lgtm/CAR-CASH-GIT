@@ -322,8 +322,10 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
      1,6 Mo à recevoir, puis three.js, puis 4,5 Mo de script à lire. L'écran « a calé » se posait PAR-DESSUS un jeu qui démarrait dessous
      (et RELANCER retéléchargeait tout : la boucle). Tant que la page arrive encore (readyState 'loading'), on réarme (jusqu'à ~1 min 40) ;
      et si le jeu finit par démarrer sous l'écran, l'écran s'en va. */
-  var garde=function(n){setTimeout(function(){
-    if(!window.__gameReady&&document.readyState==='loading'&&n<12){garde(n+1);return;}
+  /* (2026-12-26, chasse aux bugs iOS) LE TEMPS PASSÉ DERRIÈRE NE COMPTE PAS : l'app quittée pendant le chargement (un message, un appel) dort ; au retour le chrono de 8 s, échu entre-temps, sonnait
+     tout de suite et « a calé » se posait sur un jeu qui chargeait. Page cachée, ou chrono très en retard (la page dormait) : on repart pour 8 s. */
+  var garde=function(n){var t0=Date.now();setTimeout(function(){
+    if(!window.__gameReady&&(document.readyState==='loading'||document.hidden||Date.now()-t0>11000)&&n<12){garde(n+1);return;}
     if(!window.__gameReady){window.__ccLent=1;window.__crash(ccEn()?'The game loaded but never started.':'Le jeu s\'est chargé mais n\'a jamais démarré.');
       var k=0,iv=setInterval(function(){if(window.__gameReady){clearInterval(iv);var c=document.getElementById('ccCrash');if(c&&c.dataset.lent){c.remove();vu=false;}}else if(++k>240)clearInterval(iv);},500);return;}
     if(!window.__loopErr)return;
