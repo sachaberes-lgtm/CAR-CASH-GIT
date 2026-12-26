@@ -292,7 +292,7 @@
   #ecole .e3Haut{height:calc(var(--hT) + 110px)}
   #ecole .e3Pp{width:22px;height:22px}#ecole .e3Pp .pxi{--pxs:1.6;width:14px;height:14px}
   /* la jauge NITRO du HUD occupe le haut à gauche jusqu'au milieu : couché, les six tuiles passent à droite, devant le ⏸ */
-  #ecole .e3Prog{left:auto;right:calc(var(--hudD,16px) + env(safe-area-inset-right,0px) + 84px);transform:none}
+  #ecole .e3Prog{left:auto;right:calc(var(--hudD,16px) + 64px);transform:none}
   #ecole .e3Rappel{top:calc(var(--hT) + 32px);gap:6px}
   #ecole .e3RPh{font-size:10px}
   #ecole .e3Carte{top:calc(var(--hT) + 30px)}
