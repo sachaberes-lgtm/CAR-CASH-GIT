@@ -11,7 +11,7 @@ let passes=0,rates=0;const ok=(c,t)=>{if(c)passes++;else{rates++;console.log('  
 const lire=f=>{try{return fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(s=>JSON.parse(s));}catch(e){return [];}};
 const BAC=fs.mkdtempSync(path.join(os.tmpdir(),'cashcar-selection-'));
 function config(nom,plus){
-  const c=JSON.parse(fs.readFileSync(path.join(EXP,'config.json'),'utf8'));delete c.veterans;c.sacre=Object.assign({},c.sacre);delete c.sacre.dossier;
+  const c=JSON.parse(fs.readFileSync(path.join(EXP,'config.json'),'utf8'));delete c.veterans;delete c.recompense;delete c.souche;delete c.noteHorsValidation;c.phases={B:30,C:60};c.sacre=Object.assign({},c.sacre);delete c.sacre.dossier;delete c.sacre.memoire;
   for(const k of Object.keys(plus||{}))c[k]=plus[k];
   c.epreuve='epreuve-simulee.js';c.simulation={paysage:'riche',graine:7,graineBruit:7};
   const f=path.join(BAC,nom+'.json');fs.writeFileSync(f,JSON.stringify(c));return f;
@@ -19,7 +19,7 @@ function config(nom,plus){
 function lancer(etat,cfg,gens){const r=cp.spawnSync(process.execPath,[path.join(EXP,'expert.js'),'lancer','--etat',etat,'--config',cfg,'--generations',String(gens),'--avec-la-selection','--n','4'],{cwd:RACINE,encoding:'utf8',windowsHide:true});return r.status;}
 const etatDe=n=>path.join(BAC,n);
 /* pour que des tentatives de sacre tombent en peu de generations : un pretendant des 8 epreuves, meme a peine mieux note, sans repos */
-const SACRE=Object.assign({},JSON.parse(fs.readFileSync(path.join(EXP,'config.json'),'utf8')).sacre,{epreuvesMin:8,margeNote:1.2,repos:0});
+const SACRE=Object.assign({},JSON.parse(fs.readFileSync(path.join(EXP,'config.json'),'utf8')).sacre,{epreuvesMin:8,margeNote:1.2,repos:0});delete SACRE.memoire;
 try{
   /* 1. la boucle d'avant : aucune des nouvelles cles */
   {const e=etatDe('avant'),c=config('avant',{sacre:Object.assign({},SACRE,{dossier:undefined,regardsMax:3,alpha:0.05})});

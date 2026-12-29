@@ -270,6 +270,27 @@ Sacha, 1/12 vers 0 h 50 : « lance des simulation ou il essayent en boucle de pa
   Leur constat qui reste : la règle a été vérifiée sur des vues fabriquées et une main simulée, **pas encore sur des courses** : c'est la
   pépinière elle-même qui dira si la ligne ou le virage d'après servent à quelque chose.
 
+## Le flow et l'argent (13/12/2026)
+
+La note reste les morts par minute. On lui retire au plus **0,04** :
+
+`bonus = min(0,04 ; 0,025 × flow/4 + 0,025 × argent par minute / 20 000)`.
+
+`flow` est le niveau moyen de la jauge (`FLOW.lv`, 4 = frénésie). Sans flow ni argent sur la course, le bonus vaut 0 et la note ne bouge pas. Le sacre, lui, regarde toujours les morts : un pilote qui meurt beaucoup plus n'est pas couronné parce qu'il a ramassé.
+
+Mesuré sur l'épreuve simulée, 8 jours de Xeon, 2 graines (`banc-selection.js`, variantes `mort` et `trois`). Départ : 0,41 mort/min, flow 1, 5 000 d'argent/min.
+
+| | morts/min (riche) | argent/min du champion | morts/min (pauvre) | argent/min |
+|---|---|---|---|---|
+| note de morts seule | 0,333 (0,296 et 0,370) | 3 040 | 0,416 | 3 306 |
+| morts + flow + argent | 0,357 (0,349 et 0,365) | 4 993 | 0,410 | 4 957 |
+
+Les figures et les raccourcis ne sont pas dans cette note. Sur le monde riche ils passent de 1,25 à 0,65 (morts seules) et de 1,25 à 0,97 (avec le bonus) : un effet de bord, pas un terme.
+
+Quatre leviers de boucle (mémoire du sacre, souche, note hors validation, phase B dès la génération 8) ont été mesurés au même budget. Aucun ne fait mieux que la boucle actuelle. Ils restent dans le code, **éteints** (pas de clé dans `config.json`).
+
+**Nouvelle époque : oui.** `epreuve.js` écrit maintenant l'argent, et `enfant.js` (fichiers du bot) le flow et l'argent du Ryzen. La population est gardée, les épreuves d'avant ne comptent plus. Au relancement : `ml\usine.cmd expert --nouvelle-epoque`. Ne pas arrêter `projection.js`.
+
 ## 7. Les fichiers
 
 | fichier | rôle |

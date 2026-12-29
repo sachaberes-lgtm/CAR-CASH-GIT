@@ -55,10 +55,15 @@ function causesMortsDe(partie){
 }
 
 /* r : ce que rend piloter.course ; J : le jeu ouvert ; C : le pilote charge ; compte : celui d'envelopper (lot « genes v4 ») */
-function resultatCompact(r,J,C,graine,compte){
+function resultatCompact(r,J,C,graine,compte,plus){
   const b=r.bilan;
   let mes=null;
   try{mes=require('../bot/ressemblance').mesuresPartie(r.partie)||null;}catch(e){mes=null;}
+  /* (13/12) flow et argent, poses SUR les mesures deja gardees : pas de champ neuf a la racine (l'ordre des cles ne change pas).
+     Sans mesures (partie courte) : rien. Sans ces nombres, la note du Ryzen ne bouge pas. */
+  if(mes&&plus){
+    if(typeof plus.flow==='number'&&plus.flow===plus.flow)mes.flow=plus.flow;
+    if(typeof plus.argentMin==='number'&&plus.argentMin===plus.argentMin)mes.argentMin=plus.argentMin;}
   return {graine:graine,palier:b.palier,pieces:b.pieces,survie_s:b.duree_s,cause:b.cause,morts:b.morts_en_vol,vols:b.vols,
     pannes:b.pannes,erreurs:b.erreurs,derniereErreur:b.derniereErreur==null?null:b.derniereErreur,cerveau_ms_moy:b.cerveau_ms_moy,
     yeuxTirages:b.yeuxTirages==null?null:b.yeuxTirages,mesures:mes,
@@ -108,8 +113,15 @@ function jouer(m){
   const compte=envelopper(C);
   const oc=optionsCourse(m);
   if(oc.carte&&m.carteTenue===true)tenirLaCarte(J,oc.carte);
+  /* (13/12) toutes les 5 s de course, le niveau de flow (FLOW.lv). Lecture seule : ca n'ecrit rien dans le jeu.
+     L'argent est deja dans le bilan (money a la fin / minutes). enfant.js entre dans l'epoque des courses. */
+  const sondes={n:0,flow:0};
+  oc.image=function(J2,fr){
+    if(fr<60||fr%300)return;
+    try{const v=J2.ev('(typeof FLOW==="object"&&FLOW)?(FLOW.lv|0):0');const n=typeof v==='number'?v:+v;if(n===n){sondes.flow+=n;sondes.n++;}}catch(e){}
+  };
   const r=course(J,C,m.graine,oc);
-  const res=resultatCompact(r,J,C,m.graine,compte);
+  const res=resultatCompact(r,J,C,m.graine,compte,{flow:sondes.n?Math.round(sondes.flow/sondes.n*1000)/1000:null,argentMin:r.bilan&&typeof r.bilan.argent_min==='number'?r.bilan.argent_min:null});
   res.fichiers_sha=fichiers_sha;
   if(m.complet)res.complet={bilan:r.bilan,partie:r.partie,touches:r.touches};
   return res;

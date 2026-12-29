@@ -250,6 +250,25 @@ test('comparer avec la config du depot : dF = dPalier + dS ; le garde-fou (c) ne
   /* avec les reglages d'avant, A n'est pas sacre : il ressemble moins */
   const v=N.comparer(LA,LB,{REF:REF0,cfg:cfg,tirages:400,rng:Gr.rngDe('s')});egal(v.dS,0);egal(v.sacre,false);});
 
+test('flow et argent : bonus ajoute, nul sans mesure, et un palier perdu n\'est pas rachete',()=>{
+  const R=CS.recompense;vrai(R&&R.plafond>0&&R.plafond<1,'plafond sous un palier');
+  const L=[];for(let g=0;g<8;g++){L.push(partie('a',g,10,120,1,1));L.push(partie('b',g,10,120,1,1));}
+  const sans=N.noter(L,{REF:REF0,cfg:CFG_VRAI});
+  proche(sans.par.a.F,sans.par.b.F,1e-9,'sans flow ni argent, meme note');egal(sans.par.a.bonus,0);
+  const avec=JSON.parse(JSON.stringify(L));
+  for(const l of avec)if(l.id==='a'&&l.mesures){l.mesures.flow=4;l.mesures.argentMin=20000;}
+  const n2=N.noter(avec,{REF:REF0,cfg:CFG_VRAI});
+  proche(n2.par.a.bonus,R.plafond,1e-12);egal(n2.par.b.bonus,0);
+  proche(n2.par.a.F-n2.par.b.F,R.plafond,1e-9,'le plein de flow et d\'argent ajoute le plafond, pas plus');
+  const coupe=JSON.parse(JSON.stringify(CFG_VRAI));delete coupe.note.recompense;
+  const n0=N.noter(avec,{REF:REF0,cfg:coupe});egal(n0.par.a.bonus,0);proche(n0.par.a.F,n0.par.b.F,1e-6,'sans la cle, les mesures ne changent pas F');
+  const pire=JSON.parse(JSON.stringify(avec));for(const l of pire)if(l.id==='a')l.palier=8;
+  const n3=N.noter(pire,{REF:REF0,cfg:CFG_VRAI});
+  vrai(n3.par.a.F<n3.par.b.F,'deux paliers de moins ne sont pas rachetes par le bonus ('+n3.par.a.F+' contre '+n3.par.b.F+')');
+  const o={REF:REF0,cfg:CFG_VRAI,tirages:50,rng:Gr.rngDe('recompense')};
+  const cmp=N.comparer(avec.filter(l=>l.id==='a'),avec.filter(l=>l.id==='b'),o);
+  proche(cmp.dB,R.plafond,1e-9);proche(cmp.dF,cmp.dPalier+cmp.dS+cmp.dB,1e-9);});
+
 const s=(Date.now()-t0)/1000;
 test('moins de 10 s sur un coeur',()=>vrai(s<10,s+' s'));
 console.log(`\n${passes} passe(s), ${rates} echec(s) en ${s.toFixed(1)} s`);process.exit(rates?1:0);

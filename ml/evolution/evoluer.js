@@ -429,6 +429,16 @@ function texteGreffe(greffe,id,champ,muteEnPlus,essais){
   return 'greffe '+Gf.texte(greffe)+' : '+court(id)+' ne du champion '+court(champ)+
     (muteEnPlus?' (le champion portait deja ces valeurs ou l\'enfant etait deja vu : plus une mutation ordinaire'+(essais?', '+essais+' remutation(s)':'')+')':' (aucune autre mutation)');
 }
+/* (13/12) la souche : l'immigre ordinaire nait du mieux note qui a assez de courses, pas seulement du champion.
+   Sans cfg.souche : le champion, et aucun tirage de plus. Les greffes restent nees du champion (le texte « ne du champion » ne change pas). */
+function parentSouche(ctx,notes,champion){
+  if(!ctx.cfg.souche)return champion;
+  const min=typeof ctx.cfg.souche==='object'&&ctx.cfg.souche&&ctx.cfg.souche.courses?ctx.cfg.souche.courses:((ctx.cfg.validation&&ctx.cfg.validation.nMin)||48);
+  let m=null,mf=-Infinity;
+  for(const v of ctx.pop.vivants){const n=nDe(notes,v.id),f=fDe(notes,v.id);if(n<min||!fini(f))continue;
+    if(f>mf||(f===mf&&m&&String(v.id)<String(m.id))){m=v;mf=f;}}
+  return m||champion;
+}
 function naissances(ctx,G){
   const cfg=ctx.cfg,pop=ctx.pop;
   /* (28/11, lot « regles », M6) plus assez de graines d'entrainement neuves : arret AVANT toute naissance (rien n'est change ni ecrit ; l'etat reste a la
@@ -455,7 +465,8 @@ function naissances(ctx,G){
         g=Gf.forcer(champion.genome,greffe);parents=[champion.id];origine='immigre';
         if(Gf.dejaPorte(champion.genome,greffe)||vus.has(Gn.idDe(g))){g=Gf.forcer(Gn.muter(g,rng,{phase:phase,cfg:cfg}).genome,greffe);repli=true;}
       }else{
-        g=Gn.muter(champion.genome,rng,{phase:phase,cfg:cfg,genes:cfg.immigreGenes,sigma:cfg.immigreSigma}).genome;parents=[champion.id];origine='immigre';
+        const parent=parentSouche(ctx,notes,champion);
+        g=Gn.muter(parent.genome,rng,{phase:phase,cfg:cfg,genes:cfg.immigreGenes,sigma:cfg.immigreSigma}).genome;parents=[parent.id];origine='immigre';
       }
     }else{
       const p1=tournoi(ctx,notes,rng,null,G),u=rng.suivant();
