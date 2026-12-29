@@ -138,6 +138,10 @@ const CAMS={
     /* la visee glisse de la voiture vers un point au loin sur la route (devant), pour reveler la route */
     const vis=V.lerp(V.add(R.p,V.mul(av,6)),V.add(R.p,V.mul(av,dv*kv)),kv);
     return {pos:pos,vis:vis,fov:val(pl.fov||[55,65],u)};},
+  /* LA CAMERA ATTACHEE (29/12, studio vertical) : par image du film, un decalage deja calcule par rapport a la position exacte de la voiture
+     (plan.table = [[position3, visee3, haut3, fov], ...], table[0] = l'image « image0 »). Rien n'est lisse apres : la voiture ne sort jamais. */
+  attachee(C,pl){const R=C.rep(pl.cible),k=Math.round((pl.de+C.u*(pl.a-pl.de))*60)-pl.image0,T=pl.table[Math.max(0,Math.min(pl.table.length-1,k))];
+    return {pos:V.add(R.p,T.slice(0,3)),vis:V.add(R.p,T.slice(3,6)),haut:T.slice(6,9),fov:T[9],dur:true};},
   /* LE FOUET (whip pan, ~6 images) : de la camera de la fin du plan d'avant a celle du debut du plan d'apres, la visee tourne tres vite (le flou
      de mouvement fait le reste). Calcule apres les autres plans (il a besoin de ses voisins) : ici une place seulement. */
   fouet(C,pl){const R=C.rep(pl.cible);return {pos:R.p,vis:V.add(R.p,[0,0,1]),fov:50,fouet:true};},

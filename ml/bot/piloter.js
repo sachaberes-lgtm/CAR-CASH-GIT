@@ -118,6 +118,8 @@ function normaliserGarage(g){
     return id;});
   return S.some(Boolean)?{figures:S}:null;}
 /* le garage → les champs de la sauvegarde du jeu : les figures possedees (celles du debutant, plus les equipees) et les trois emplacements */
+/* (29/12, studio vertical) la voiture equipee au depart (son index dans CARS) : elle entre dans la sauvegarde comme les figures */
+function avecVoiture(s,v){return v==null?s:Object.assign({},s||{},{equipped:v|0,owned:[0,v|0]});}
 function sauvegardeDe(garage){
   if(!garage)return null;
   return {figs:[...new Set(['tailwhip','salto'].concat(garage.figures.filter(Boolean)))],figEq3:garage.figures.slice()};}
@@ -210,7 +212,7 @@ function course(J,cerveau,graine,o){
   o=o||{};
   const tmax=o.tmax||TMAX_DEFAUT,N=Math.round(tmax*60);
   /* (2026-11-26, LE GARAGE) les figures du pilote entrent dans la sauvegarde avant le depart ; ce que le jeu en a fait (figSlots) est dit au bilan */
-  const SAUV=sauvegardeDe(cerveau.garage||null);
+  const SAUV=avecVoiture(sauvegardeDe(cerveau.garage||null),o.voiture);
   J.lancer(graine,Object.assign(o.carte?{carte:o.carte,meteo:o.meteo}:{},SAUV?{sauvegarde:SAUV}:{}));
   let equipees=null;if(SAUV){try{equipees=JSON.parse(J.ev('JSON.stringify(figSlots())'));}catch(e){equipees=null;}}
   J.ev('__JR.debut()');
@@ -295,11 +297,12 @@ function course(J,cerveau,graine,o){
   const morte=!!(RC.fin&&(RC.fin.ev||[]).some(e=>e[1]==='mort'));
   if(partie.fin&&(abandon||!morte))partie.fin.cause=abandon?'panne':'temps'; /* arretee par la limite de temps (ou abandonnee : le cerveau en panne), pas par une mort */
   partie.bot={nom:cerveau.nom,graine:graine,carte:o.carte||null,meteo:o.meteo||null,jeu:J.version,jeu_sha:J.sha||null,regime:J.regime||'max',tmax:tmax,main:cerveau.profilSha||null,simulateur:J.simulateur||null};
-  if(SAUV){partie.bot.garage=cerveau.garage.figures.slice();partie.bot.garageSha=cerveau.garageSha;}   /* (LE GARAGE) le rejeu en a besoin : sans lui, d'autres figures tournent */
+  if(o.voiture!=null)partie.bot.voiture=o.voiture|0;
+  if(cerveau.garage){partie.bot.garage=cerveau.garage.figures.slice();partie.bot.garageSha=cerveau.garageSha;}   /* (LE GARAGE) le rejeu en a besoin : sans lui, d'autres figures tournent */
   delete partie.ecran;
   const bilan=Object.assign({graine:graine,images:fr,ms:ms,foisTempsReel:+(fr/60/Math.max(.001,ms/1000)).toFixed(2),
     decisions:decisions,ordresVides:vide,pannes:(cerveau.pannes|0)-pannes0,erreurs:(cerveau.erreurs|0)-erreurs0,derniereErreur:((cerveau.erreurs|0)-erreurs0||(cerveau.pannes|0)-pannes0)?(cerveau.derniere||null):null,gestesRefuses:D.refus,appuis:D.touches.filter(x=>x[2]&&x[1]!=='C').length,
-    main:PROFIL?{sha:cerveau.profilSha,graine:PROFIL.graine,modele:PROFIL.modele}:null,garage:SAUV?{sha:cerveau.garageSha,figures:cerveau.garage.figures.slice(),equipees:equipees}:undefined,driftSansProfil:driftPerdus||undefined,ensuiteSansProfil:ensuitePerdus||undefined,
+    main:PROFIL?{sha:cerveau.profilSha,graine:PROFIL.graine,modele:PROFIL.modele}:null,garage:cerveau.garage?{sha:cerveau.garageSha,figures:cerveau.garage.figures.slice(),equipees:equipees}:undefined,driftSansProfil:driftPerdus||undefined,ensuiteSansProfil:ensuitePerdus||undefined,
     empreinte:h.digest('hex').slice(0,12),empreinteVues:hv.digest('hex').slice(0,12),yeux:yeux,yeuxTirages:etat?MY.tirages:null,cerveau_ms_moy:a3(MY.msCerveau/Math.max(1,MY.textes))},D.resume()||{},mesures(partie));
   return {partie:partie,touches:D.touches,bilan:bilan,vues:o.trace?vues:undefined};
 }
@@ -348,7 +351,7 @@ function rejouer(J,graine,touches,o){
   o=o||{};
   const N=Math.round((o.tmax||TMAX_DEFAUT)*60),JR=J.g.sandbox.__JR,h=crypto.createHash('sha1'),serie=[];
   /* (2026-11-26, LE GARAGE) o.garage : les trois figures equipees de la course d'origine (le rejeu les garde) */
-  const SAUV=sauvegardeDe(o.garage?normaliserGarage({figures:o.garage}):null);
+  const SAUV=avecVoiture(sauvegardeDe(o.garage?normaliserGarage({figures:o.garage}):null),o.voiture);
   J.lancer(graine,Object.assign(o.carte?{carte:o.carte,meteo:o.meteo}:{},SAUV?{sauvegarde:SAUV}:{}));
   J.ev('__JR.debut()');
   let fr=0,k=0,vue=null,HAS=null,R=null;const hasard=[],appels=[],morceaux=[],etat=o.hasard?J.ev('Math.random.__etat'):null;
@@ -382,4 +385,4 @@ function rejouer(J,graine,touches,o){
   /* hasard : images[i] = l'etat au debut de l'image i · appels[i] = [fonction, etat, fonction, etat…] dans l'ordre des appels de l'image i · noms = les fonctions */
   return {partie:partie,images:fr,empreinte:h.digest('hex').slice(0,12),serie:o.serie?serie:undefined,hasard:o.hasard?{images:hasard,noms:HAS.noms,appels:appels}:undefined,bilan:mesures(partie)};
 }
-module.exports={ouvrir,charger,course,rejouer,shaJeu,shaProfil,TMAX_DEFAUT,JR_CODE,HASARD_CODE,BAC_CODE,MAIN_CODE,catalogue,normaliserGarage,sauvegardeDe};
+module.exports={ouvrir,charger,course,rejouer,shaJeu,shaProfil,TMAX_DEFAUT,JR_CODE,HASARD_CODE,BAC_CODE,MAIN_CODE,catalogue,normaliserGarage,sauvegardeDe,avecVoiture};

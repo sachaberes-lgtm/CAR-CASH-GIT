@@ -93,6 +93,16 @@ function controle(R){
     decisions:[S0.length,S1.length],ecartMaxMetres:+pire.toFixed(3),imageCoupee:R.imageCoupee|0,hasardDecale:R.hasard?R.hasard.images:null,hasardPremieres:R.hasard&&R.hasard.premieres?R.hasard.premieres:null,
     premiereDifference:k<0?null:{decision:k,image:S0[k][0],seconde:+(S0[k][0]/60).toFixed(2),sansEcran:S0[k],avecImage:S1[k]},
     images:R.images,aide:'serie : [image, mode, s, lat, vitesse, nitro, argent] a chaque decision ; exact = toutes identiques, meme nombre, aucune image coupee, aucun ecart de hasard'};
+  /* (29/12, studio vertical) la seconde chance peut decaler la jauge de nitro PENDANT l'explosion (0 m d'ecart, tout est remis d'accord apres).
+     Le film est accepte si TOUTES les differences sont dans une explosion, hors du passage filme (une seconde de marge), avec autant de decisions.
+     Le verdict strict reste ecrit (exactStrict), et la liste des differences aussi. */
+  b.exactStrict=b.exact;
+  if(!b.exact&&PLAN&&PLAN.temps){const T=PLAN.temps,F0=T[0].course*60-60,F1=T[T.length-1].course*60+60,D=[];
+    for(let i=0;i<n;i++)if(JSON.stringify(S0[i])!==JSON.stringify(S1[i]))D.push(S0[i]);
+    const HP=(R.hasard&&R.hasard.premieres)||[],hors=x=>x<F0||x>F1;
+    b.differences={nombre:D.length,modes:[...new Set(D.map(x=>x[1]))],images:D.length?[D[0][0],D[D.length-1][0]]:null,fenetre:[Math.round(F0),Math.round(F1)]};
+    /* ce qui differe APRES le passage n'a pas pu le changer (le film s'arrete avant) ; AVANT, seulement pendant une explosion */b.exact=n>0&&S0[n-1][0]>F1&&!(R.imageCoupee|0)&&D.every(x=>x[0]>F1||(x[1]==='boom'&&x[0]<F0))&&(!R.hasard||(R.hasard.images<=HP.length&&HP.every(x=>hors(x.image))));
+    if(b.exact)b.exactDans='la fenetre filmee';dire('differences : '+JSON.stringify(b.differences)+(b.exact?' : EXACT dans la fenetre filmee':''));}
   return b;
 }
 const PLAN=fs.existsSync(PLAN_F)?lisJson(PLAN_F):null;
@@ -156,6 +166,7 @@ const srv=http.createServer(async function(req,res){
     if(p==='/__plan-controle'&&req.method==='POST'){let R0=null;try{R0=JSON.parse((await corps(req)).toString('utf8'));}catch(e){}
       VERDICTS._plan=Object.assign(VERDICTS._plan||{},R0||{erreur:'illisible'});fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
       if(R0&&R0.traversees&&R0.traversees.echec)dire('TRAVERSEE : des caisses se traversent ; plan signale en echec (controle.json, _plan.traversees)');
+      if(R0&&R0.coupesPile)dire('COUPE PILE SUR UNE IMAGE : '+R0.coupesPile.coupes.map(x=>x.coupe+' s = image '+x.image+', recue par le plan '+x.recoit+(x.juste?'':' (le plan d\'avant : SECOUSSE)')).join(', ')+' (controle.json, _plan.coupesPile)');
       if(R0&&R0.chocRalenti&&R0.chocRalenti.avertissement)dire('CHOC EN AVANCE AU RALENTI : '+R0.chocRalenti.voitures.filter(x=>x.avertissement).map(x=>x.rejeu+' image '+x.imageFilm+' (x'+x.ralenti+', '+x.imagesFilmParPas+' images par pas, caisse dessinee a '+x.distanceDessinee_m+' m du choc)').join(', ')+' (controle.json, _plan.chocRalenti)');
       if(R0&&R0.cadre&&R0.cadre.echec)dire('CADRE : plan signale en echec ('+(R0.cadre.motifs||[]).join(', ')+') (controle.json, _plan.cadre)');
       res.writeHead(200,{'Content-Type':MIME['.json']});return res.end('{}');}
