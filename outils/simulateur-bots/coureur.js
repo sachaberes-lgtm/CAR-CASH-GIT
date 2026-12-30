@@ -44,6 +44,6 @@ process.once('message', t => {
     if (lot.length) envoyer({ k: 'poses', p: lot });
     const b = r.bilan;
     delete b.yeux;
-    process.send({ k: 'fin', nom: C.nom, rate: rate.length ? rate : undefined, chargement, calcul: Date.now() - c1, cpu: Math.round((process.cpuUsage().user + process.cpuUsage().system) / 1e3), memoire: Math.round(process.resourceUsage().maxRSS / 1024 / (process.platform === 'darwin' ? 1024 : 1)), bilan: b, touches: t.garder ? r.touches : undefined }, () => process.exit(0));
+    process.send({ k: 'fin', nom: C.nom, rate: rate.length ? rate : undefined, chargement, calcul: Date.now() - c1, cpu: Math.round((process.cpuUsage().user + process.cpuUsage().system) / 1e3), memoire: Math.round(process.resourceUsage().maxRSS / 1024), bilan: b, touches: t.garder ? r.touches : undefined }, () => process.exit(0));
   } catch (e) { process.send({ k: 'panne', raison: String(e && e.stack || e).slice(0, 600) }, () => process.exit(1)); }
 });

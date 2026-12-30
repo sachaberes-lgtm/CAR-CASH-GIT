@@ -9,7 +9,7 @@ Il fait courir des bots au hasard, en série, dans le vrai moteur du jeu, sans i
 4. Ouvrir http://127.0.0.1:8161 : classement, progrès, course en direct.
 
 Options : `--coureurs N` (courses à la fois), `--secondes N` (durée la plus longue d'une course), `--courses N` (s'arrête après N), `--exact 1` (sans les accélérations), `--bots dossier`, `--etat dossier`, `--port N`.
-Compter environ 1 Go de mémoire par course à la fois, à vérifier sur chaque machine.
+Mesuré sur le Mac : environ 0,5 Go de mémoire par course à la fois (0,6 au plus), et 100 s de processeur pour 180 s de jeu.
 
 ## Déposer un bot (en direct, sans rien arrêter)
 - `bots/<nom>.js` : le pilote prêt à jouer, tout dans un seul fichier. Contrat : `ml/bot/README.md`, § 1 à 3.
@@ -25,5 +25,10 @@ Chaque course est écrite dans `etat/courses.jsonl`.
 
 ## Les accélérations (`vite.js`)
 Elles sautent du travail de dessin. Une accélération n'est gardée que si la même graine donne la même empreinte de course qu'avec `--exact 1`.
-Contrôle : `node outils/essai.js bots/<nom>.js max <graine> <secondes> <carte> tout` (moteur d'origine), puis la même ligne avec `-` à la place de `tout` : `emp` doit être identique.
-Vérifié jusqu'ici : 5 secondes, une graine, un bot ; jade pour cubes, reflet et peinture, grotte pour bruit et roche. Tout le reste est à vérifier.
+Contrôle : `bash outils/controle.sh [secondes] [graine] [courses à la fois]` compare le moteur d'origine et l'accéléré, décor par décor, et écrit PAREIL ou DIFFERENT.
+Vérifié le 30/12/2026 : PAREIL sur nuages, canyon, jade, espace, grotte, ville et crypto (25 s, une graine, virtuose) et sur une course de 100 s (espace, ville, jade, expert). Gain de processeur : jusqu'à 40 %.
+Pas vérifié : les autres décors, d'autres graines. À relancer après tout changement du moteur.
+
+## Le rapport chiffré
+`node outils/rapport.js` : moyennes par bot, sur les seules courses que tous les bots ont faites (même graine, même voiture), puis la note course par course.
+Les boosts ne sont pas encore comptés.

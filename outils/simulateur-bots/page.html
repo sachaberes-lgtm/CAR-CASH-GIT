@@ -5,7 +5,7 @@
 @media (prefers-color-scheme:dark){:root{--fond:#121419;--carte:#1b1e25;--texte:#eceef2;--gris:#9aa1ae;--trait:#2c313b;--accent:#7fa9ff;--bon:#6fd39b;--mauvais:#ff8f87;--rail:#2a2f39}}
 *{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.45 -apple-system,system-ui,sans-serif}
 main{max-width:1280px;margin:0 auto;padding:20px 16px 48px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}
-.tete{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin-bottom:16px}.gris{color:var(--gris)}.petit{font-size:13px}
+.tete{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin-bottom:16px}.gris{color:var(--gris)}.petit{font-size:13px}.sous{display:block}
 .grille{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.grille{grid-template-columns:minmax(0,1fr)}}
 section{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:14px;min-width:0}
 .defile{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--gris);font-size:13px;text-align:right;padding:4px 8px;white-space:nowrap}
@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}button[a
 <div class="tete"><h1>Simulateur de bots</h1><span id="etat" class="gris">Connexion…</span></div>
 <div class="grille">
  <div class="pile">
-  <section><h2>Classement</h2><div class="defile"><table><thead><tr><th>Bot</th><th title="100 = comme un vrai joueur">Note</th><th>Progrès</th><th>Figures/min</th><th>Vols/min</th><th>En l'air</th><th>Pièces/min</th><th>km/h</th><th>Survie</th><th>Courses</th></tr></thead><tbody id="bots"></tbody></table></div>
+  <section><h2>Classement</h2><div class="defile"><table><thead><tr><th>Bot</th><th title="100 = comme un vrai joueur">Note</th><th>Progrès</th><th>Courses</th><th>Figures/min</th><th>Vols/min</th><th>En l'air</th><th>Pièces/min</th><th>km/h</th><th>Survie</th></tr></thead><tbody id="bots"></tbody></table></div>
    <p class="gris petit" id="legende"></p></section>
   <section><h2>Progression de chaque bot, version après version</h2><div id="courbe"></div></section>
  </div>
@@ -46,11 +46,11 @@ async function maj(){
   $('etat').textContent=T.total+' courses · '+T.enCours.length+' en cours · '+vir(T.cadence.minutes)+' minutes de jeu simulées sur les 10 dernières minutes'+(T.disque<2?' · disque plein, rien n\'est enregistré':'');
   $('legende').textContent='Note : 100 = comme un vrai joueur ('+vir(T.barre.figures)+' figures, '+vir(T.barre.vols)+' vols et '+T.barre.pieces+' pièces par minute). Progrès : comparé à la version précédente, sur les mêmes courses.';
   const B=$('bots');B.replaceChildren();
-  for(const b of T.bots){const r=el('tr',null,b.present?'':'off'),n=el('td');n.append(el('b',b.nom),el('span',(b.numero>1?'  version '+b.numero:'')+(b.fiche&&b.fiche.classe?'  classe '+b.fiche.classe:'')+(b.main?'  main robot':'')+(b.present?'':'  (retiré)'),'gris petit'));r.append(n);
+  for(const b of T.bots){const r=el('tr',null,b.present?'':'off'),n=el('td');n.append(el('b',b.nom),el('span',[b.numero>1&&'version '+b.numero,b.fiche&&b.fiche.classe&&'classe '+b.fiche.classe,b.main&&'main robot',!b.present&&'retiré'].filter(Boolean).join(' · '),'gris petit sous'));r.append(n);
     if(b.etat!=='ok'){const c=el('td','Refusé : '+b.raison,'raison');c.colSpan=9;c.style.textAlign='left';r.append(c);B.append(r);continue;}
-    const x=b.r;if(!x){const c=el('td','première course en cours…','gris');c.colSpan=9;c.style.textAlign='left';r.append(c);B.append(r);continue;}
+    const x=b.r;if(!x){const c=el('td',T.enCours.some(e=>e.nom===b.nom)?'première course en cours…':'attend son tour','gris');c.colSpan=9;c.style.textAlign='left';r.append(c);B.append(r);continue;}
     r.append(el('td',x.note,'note'));const p=b.progres;r.append(p?el('td',(p.note>0?'+':'')+p.note,p.note>0?'bon':p.note<0?'mauvais':'gris'):el('td','–','gris'));
-    r.append(el('td',vir(x.figures)),el('td',vir(x.vols)),el('td',Math.round(x.air)+' %'),el('td',x.pieces),el('td',x.kmh),el('td',x.survie+' s'),el('td',x.courses));B.append(r);
+    r.append(el('td',x.courses),el('td',vir(x.figures)),el('td',vir(x.vols)),el('td',Math.round(x.air)+' %'),el('td',x.pieces),el('td',x.kmh),el('td',x.survie+' s'));B.append(r);
     if(b.erreurs){const q=el('tr'),c=el('td',b.erreurs+' décisions en erreur : '+b.erreur,'raison');c.colSpan=10;c.style.borderTop='0';c.style.textAlign='left';q.append(c);B.append(q);}}
   if(!T.bots.length){const r=el('tr'),c=el('td','Dépose un bot dans le dossier : '+T.dossier,'gris');c.colSpan=10;r.append(c);B.append(r);}
   choix('cours',T.enCours,c=>c.nom+' · '+c.voiture,c=>Math.round(c.t)+' s');

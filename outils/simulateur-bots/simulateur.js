@@ -49,10 +49,12 @@ function lireBots() {
     const s = sha(src + (M ? '|main ' + M.decision + ',' + M.appui : '')), B = bots.get(f) || { fichier: f, versions: [], present: true };
     B.present = true; bots.set(f, B);
     const act = B.versions[B.versions.length - 1];
-    if (act && act.sha === s) continue;
+    const lu = { source: src, etat: raison ? 'refuse' : 'ok', raison, main: M, fiche: fiche && { id: fiche.id, classe: fiche.classe, origine: fiche.origine, date: fiche.date } };
+    /* meme version : apres un redemarrage elle vient de l'histoire, sans son texte ni sa main ; apres une fiche corrigee, la fiche change seule */
+    if (act && act.sha === s) { const neuf = !act.source; Object.assign(act, lu); if (neuf) dire('RETROUVE ' + f + ' ' + s); continue; }
     if (act) act.source = null;
     const deja = B.versions.findIndex(x => x.sha === s); if (deja >= 0) B.versions.splice(deja, 1);
-    B.versions.push({ sha: s, source: src, depuis: Date.now(), etat: raison ? 'refuse' : 'ok', raison, main: M, fiche: fiche && { id: fiche.id, classe: fiche.classe, origine: fiche.origine, date: fiche.date }, nom: f.replace(/\.c?js$/, ''), pannes: 0 });
+    B.versions.push(Object.assign({ sha: s, depuis: Date.now(), nom: f.replace(/\.c?js$/, ''), pannes: 0 }, lu));
     dire((act ? 'NOUVELLE VERSION ' : 'NOUVEAU BOT ') + f + ' ' + s);
   }
   for (const B of bots.values()) if (B.present && !F.includes(B.fichier)) { B.present = false; vus.delete(B.fichier); dire('RETIRE ' + B.fichier); }
@@ -66,7 +68,7 @@ try { manches.push(...JSON.parse(fs.readFileSync(FM, 'utf8'))); } catch (e) {}
 try { for (const l of fs.readFileSync(JOURNAL, 'utf8').split('\n')) { if (!l) continue; let o; try { o = JSON.parse(l); } catch (e) { continue; } if (o.moteur === MOTEUR) courses.push(o); } } catch (e) {}
 nCourse = courses.reduce((a, c) => Math.max(a, c.id), 0);
 /* les versions deja jugees reviennent dans l'histoire de chaque bot (sans leur texte) */
-for (const c of courses) { let B = bots.get(c.fichier); if (!B) bots.set(c.fichier, B = { fichier: c.fichier, versions: [], present: false }); if (!B.versions.some(v => v.sha === c.version)) B.versions.push({ sha: c.version, source: null, depuis: c.fini, etat: 'ok', raison: null, nom: c.nom || c.fichier, pannes: 0 }); }
+for (const c of courses) { let B = bots.get(c.fichier); if (!B) bots.set(c.fichier, B = { fichier: c.fichier, versions: [], present: false }); if (!B.versions.some(v => v.sha === c.version)) B.versions.push({ sha: c.version, source: null, depuis: c.fini, etat: 'ok', raison: null, nom: c.fichier.replace(/\.c?js$/, ''), pannes: 0 }); }
 function tirer() {
   const m = { n: manches.length, graine: 20000000 + crypto.randomInt(9000000), voiture: VOITURES[crypto.randomInt(VOITURES.length)].i };
   manches.push(m); if (libre() > LIBRE_MIN) { fs.writeFileSync(FM + '.tmp', JSON.stringify(manches)); fs.renameSync(FM + '.tmp', FM); }
@@ -117,16 +119,17 @@ function lancer(p) {
   enCours.set(id, e); traces.set(id, tr);
   let rendu = false, err = '';
   h.stderr.on('data', d => { err = (err + d).slice(-400); }); h.stdout.on('data', () => {});
-  const montre = setTimeout(() => { err = 'trop long (15 min)'; h.kill('SIGKILL'); }, 15 * 60e3);
+  /* coupee seulement si elle ne donne plus de nouvelles : sur une machine chargee, une course saine peut etre tres longue */
+  let montre; const guetter = () => { clearTimeout(montre); montre = setTimeout(() => { err = 'aucune nouvelle depuis 15 min'; h.kill('SIGKILL'); }, 15 * 60e3); }; guetter();
   const clore = () => { if (rendu) return false; rendu = true; clearTimeout(montre); enCours.delete(id); garderTraces(); return true; };
-  h.on('message', m => {
+  h.on('message', m => { if (!rendu) guetter();
     if (m.k === 'route') tr.routes.push({ carte: m.carte, demi: m.demi, pts: m.pts });
     else if (m.k === 'poses') { tr.poses.push(...m.p); e.t = tr.poses[tr.poses.length - 1][0]; }
     else if (m.k === 'refus') { if (clore()) { p.v.etat = 'refuse'; p.v.raison = m.raison; traces.delete(id); dire('REFUSE ' + p.B.fichier + ' : ' + m.raison); suite(); } }
     else if (m.k === 'panne') { err = m.raison; }
     else if (m.k === 'fin') {
       if (!clore()) return;
-      const b = m.bilan; if (m.nom) p.v.nom = m.nom;
+      const b = m.bilan;   /* le nom affiche reste celui du fichier : beaucoup de bots portent le meme nom interieur (« evolution ») */
       if (b.cause === 'panne') { p.v.etat = 'refuse'; p.v.raison = 'le bot met trop de temps a decider (boucle sans fin ?)'; dire('REFUSE ' + p.B.fichier + ' : ' + p.v.raison); suite(); return; }
       const c = { id, moteur: MOTEUR, fichier: p.B.fichier, version: p.v.sha, nom: p.v.nom, manche: p.m.n, graine: p.m.graine, voiture: V.nom, vi: V.i, duree: b.duree_s, cause: b.cause, figures: b.figures_payees, vols: b.vols, air: b.air_pct, raccourcis: b.raccourcis, pieces: b.pieces_ramassees, palier: b.palier, kmh: b.kmh_moyen, vmax: b.vmax, cartes: b.cartes, erreurs: b.erreurs, erreur: b.derniereErreur || undefined, calcul: m.calcul, chargement: m.chargement, cpu: m.cpu, memoire: m.memoire, fini: Date.now() };
       c.note = note({ minutes: c.duree / 60, figures: c.figures, vols: c.vols, air: c.air, raccourcis: c.raccourcis, pieces: c.pieces, survie: c.duree });
@@ -180,7 +183,7 @@ function tableau() {
     enCours: [...enCours.values()].map(e => ({ id: e.id, nom: e.v.nom, voiture: e.voiture, t: e.t, manche: e.m.n })),
     recentes: courses.slice(-14).reverse().map(court), meilleures: courses.slice().sort((a, b) => b.note - a.note).slice(0, 8).map(court) };
 }
-const court = c => ({ id: c.id, nom: c.nom, voiture: c.voiture, note: c.note, figures: c.figures, vols: c.vols, duree: c.duree, cause: c.cause, cartes: c.cartes, trace: traces.has(c.id) || fs.existsSync(path.join(ETAT, 'traces', c.id + '-' + MOTEUR + '.json.gz')) });
+const court = c => ({ id: c.id, nom: c.fichier.replace(/\.c?js$/, ''), voiture: c.voiture, note: c.note, figures: c.figures, vols: c.vols, duree: c.duree, cause: c.cause, cartes: c.cartes, trace: traces.has(c.id) || fs.existsSync(path.join(ETAT, 'traces', c.id + '-' + MOTEUR + '.json.gz')) });
 function trace(id, dp, dr) {
   let t = traces.get(id);
   if (!t) { try { t = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ETAT, 'traces', id + '-' + MOTEUR + '.json.gz')))); traces.set(id, t); garderTraces(); } catch (e) { return null; } }
