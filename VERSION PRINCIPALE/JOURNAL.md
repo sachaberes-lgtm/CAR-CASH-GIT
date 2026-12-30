@@ -5,6 +5,25 @@
 
 
 
+## LE MODE STUDIO (2026-12-30, v1816, session MODE STUDIO — Sacha : « il y aura un mode studio où les gens pourront filmer leur truc, il y a un bouton où ils peuvent enregistrer […] un truc complet sans bug et qui est esthétique, qui reprend l'esthétique du jeu avec un bouton sympa quelque part dans le garage »)
+- **Le parcours** : jouer normalement → bouton STUDIO du garage (sous le ⚙ et le trophée, avec le nombre de vols posés depuis la dernière visite) → choisir un vol → choisir une caméra → REC → un vrai
+  fichier vidéo. Rien ne part sur un serveur. Le site seulement : invisible dans l'app (`STU_OK=!EN_APP`), au multijoueur, à l'auto-école, au parc. `?sans=studio` l'éteint partout.
+- **LES NOTES (`studio/note.js`)** : en solo, 38 nombres par image dans des blocs recyclés (≈ 20 minutes, 11 Mo au plus), aucune allocation en course, effacés avec la page. Chaque route est notée AU MOMENT OÙ ELLE SE
+  BÂTIT (`stnRouteNote` : graine, palier, mémoire des routes, tirage) : celle d'après un portail se prépare d'avance, au palier de ce moment-là. `stuBatit` la refait et compare 7 points et la longueur (`stnSig`) :
+  une route qui ne revient pas à l'identique est écartée, jamais montrée.
+- **LES MOMENTS (`moments.js`)** : chaque vol, de 2,5 s avant l'envol à 2,5 s après la pose, jamais au-delà d'une casse, d'un portail ou d'une remise en place ; les instants gardés par le joueur (touche M, ou GARDER
+  CE MOMENT dans la pause) passent devant ; dix au plus. Une partie sage (moins de trois vrais vols) propose aussi ses petits sauts ; sans aucun saut, ses huit dernières secondes.
+- **LE REJEU (`rejoue.js`)** : `loop()` tourne, la SIMULATION non (LA PORTE, `STU.on` dans `boucle-1.js`). `stuRange`/`stuRemet` rangent et remettent l'état du jeu ; ni sauvegarde, ni argent, ni mission, ni score.
+  Les rivaux ne sont pas rejoués. Les ombres sous la caisse, posées à plat dans le jeu, épousent ici la courbe de la route (`stuOmbre`) : de côté, elles étaient coupées au couteau.
+- **LES CAMÉRAS (`camera.js`)** : DOS, FLANC, FACE, TOUR, DRONE, JEU. Une caméra est un trajet calculé d'un bloc, donc l'aperçu EST le film. `stuContourne` juge 36 places autour de la caisse à chaque instant et prend le
+  chemin le moins cher sur le moment entier : jamais dans la route, jamais la route entre l'œil et la caisse, même quand elle se pose DESSOUS. Le côté se choisit seul (la route, puis le soleil) ; une caisse
+  qui longe le bord un peu plus bas que lui se filme du dehors (les deux faces de la dalle comptent, `stuVoit`).
+  `stuEntiere` ouvre le champ quand la caisse part en travers : elle reste entière à l'image. Une pièce ou un fruit au ras de l'objectif rapetisse (`stuPres`) ;
+  en orbite, le soleil suit la face où roule la caisse (`stuFace`), pas celle où passe la caméra.
+- **LE FILM (`film.js`)** : image par image, 60 i/s pile, 1080p (720p sur un vieux téléphone), H.264 par WebCodecs, MP4 écrit ici (`stfMp4`), musique de course coupée à la longueur. Repli : MediaRecorder en direct ; sans rien
+  des deux, un message clair. Pendant une image du film, `performance.now()` donne l'heure du film.
+- **Vérifier** : `dbgNotes()`, `dbgMoments()`, `dbgStudio()`, `dbgFilm()` ; `STF.force='direct'|'rien'|'trames'` (dans la fermeture) essaie les replis.
+
 ## L'AIDE QUI ACCOMPAGNE (2026-12-12, v1674 — committée v1670 sur la branche, renumérotée aux fusions —, session GAMEPLAY ENFANTS — Sacha, la v1669 sur son iPhone : « c'est pas mal, mais le magnétisme qui attire au-dessus de la route en airtime est trop fort […] il te ramène trop brutalement […] quand tu essayes de voler, ça te ramène directement au milieu, c'est pas agréable […] un léger magnétisme aussi quand tu roules sur la route, pour aider à prendre des virages, mais léger […] ça accompagne le mouvement du joueur, ça assiste ; s'il veut aller ailleurs, tu vas pas le forcer »)
 - **EN VOL (`aideVol` refaite)** : elle ne vise plus le milieu. Au-dessus de la route (70 % de sa largeur) : RIEN. Elle regarde où la caisse sera dans 1,2 s ; hors de la bande seulement, elle
   courbe la trajectoire vers le BORD de la bande, à 12 m/s² de côté au plus (la v1669 allait jusqu'à ~60), en fondu (0,45 s), 0,25 s après le décollage, 0,35 s après le dernier geste du

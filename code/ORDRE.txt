@@ -37,6 +37,7 @@ css/garage-jouer.css                 # uiRevue, jouerGarage, garShop
 page/ecrans-garage.html              # HTML : accueil, garage, atelier, inventaire, voile du départ, compteur, dark triad, niveaux
 css/plaque.css                       # <style id="plaque"> (plaque d'immatriculation)
 css/boutons-flottants.css           # <style id="boutonsFlottants"> : ⚙ · œil · trophée flottants en haut à droite, BOUTIQUE en L (touche entrée)
+css/studio.css                       # <style id="studioCss"> : LE STUDIO (2026-12-30) — la table de montage, le viseur, la ligne de temps, REC
 css/palier-leger.css                 # <style id="palierLeger"> : le CSS par palier (balayages décoratifs de l'atelier figés sur ANCIEN/MOYEN), réglages sans flou sur tactile
 css/ecrans-iphone.css                # <style id="ecransIphone"> : les écrans sur tous les iPhone (pause couchée, fin du SE, HOME, noms des caisses)
 css/mort-flottante.css               # <style id="mortFlottante"> : l'écran de mort flottant (argent et moteur sans cadre, graphe d'aura en bougies, GARAGE · RÉGLAGES)
@@ -304,6 +305,7 @@ gameplay/pose-verdict.js             # le verdict de pose, le HUD discret
 interface/jus-echelle.js             # le jus sur l'objectif, l'échelle des paliers
 gameplay/portail-passage.js          # passage du portail, par la fenêtre, pose parfaite
 gameplay/demi-tour.js                # le demi-tour
+studio/note.js                       # LE STUDIO, LES NOTES (2026-12-30) : STU (l'écran), STNO (une ligne de chiffres par image de course, les routes bâties, les prises, les marques), dbgNotes
 rendu/traces-pneus.js                # les traces de pneus
 gameplay/seconde-chance.js           # la pub qui ressuscite, la seconde chance, la résurrection
 interface/menu-logo.js               # le menu : le logo qu'on casse
@@ -363,6 +365,12 @@ moteur/pilote-qualite.js               # LE PILOTE DE QUALITÉ (17/11) : un seul
 moteur/mobh-regime-chaud.js            # MOBH_ : le régime chaud (?mobh_chaud=1), effets décoratifs allégés quand mobChaud()
 moteur/profil-juge.js                  # LE JUGE DU PROFIL de l'iPhone : la classe tenue en course (deux courses lentes → un cran plus bas, mur 1-2-4-8 j), le témoin en vol, dbgJuge
 moteur/flushtot.js                   # l'image envoyée tôt à la puce (gl.flush juste après le rendu, ?sans=flushtot) — FLUSHT, dbgFlushtot
+studio/moments.js                    # LE STUDIO, LES MOMENTS : les notes lues en vols à rejouer (stuMoments), dbgMoments
+studio/rejoue.js                     # LE STUDIO, LE REJEU : la route rebâtie, la caisse posée image par image à la place de la simulation, entrer / sortir sans rien toucher à la sauvegarde, les ombres qui épousent la route, dbgStudio
+studio/camera.js                     # LE STUDIO, LES CAMÉRAS : DOS, FLANC, FACE, TOUR, DRONE, JEU — trajets calculés d'un bloc, sans retard, qui contournent la route et les murs
+studio/ecran.js                      # LE STUDIO, L'ÉCRAN : la vue, les réglages, la ligne de temps, les gestes (stuOuvre, stuFerme)
+studio/bouton.js                     # LE STUDIO, SA PORTE (2026-12-30) : le bouton du garage (#gStudio), garder un moment (touche M, ligne de la pause)
+studio/film.js                       # LE STUDIO, LE FILM : REC image par image (WebCodecs), repli MediaRecorder, la musique, le fichier MP4 (stfMp4), la fenêtre du film prêt, dbgFilm
 moteur/boucle-1.js                   # loop() : LA BOUCLE DE JEU — début, overdrive, pouvoirs, turbo, pilote auto
 moteur/boucle-2-conduite.js          # loop() — en course : anti-idle, momentum, drift, bord, portail, flaques
 moteur/boucle-3-physique.js          # loop() — en course : la conduite (physique au sol et en vol)

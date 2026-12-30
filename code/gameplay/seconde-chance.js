@@ -551,6 +551,7 @@ function resetGame(){
   showMsg(pickL(GO_LINES),'#7dff9b');
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
+  stnCourse(); /* (2026-12-30, LE STUDIO) une course de plus dans les notes : sa caisse, son habillage (studio/note.js) */
   engAvance(); /* (25/12/2026) les moteurs d'après se fabriquent dans la première demi-seconde, un à la fois, plus en pleine course (interface/vignette-moteur.js) */
 }
 // Fin de run : les exploits de la partie rejoignent les compteurs À VIE. Cumuls pour ce qui se
@@ -611,7 +612,7 @@ function commitExploits(){
    créditée et l'instantané. Bac à sable, auto-école et parc : rien n'est posé. */
 function enCoursPose(){
   try{
-    if(!(started&&!gameOver&&!SANDBOX&&!TUTO.on&&!PARK.on))return false;
+    if(!(started&&!gameOver&&!SANDBOX&&!TUTO.on&&!PARK.on)||(STU&&STU.on))return false; // (2026-12-30) un rejeu du Studio n'est pas une partie en cours
     const g=(CHA.n&&mode==='drive'&&running)?Math.round(CHA.pts*Math.max(1,CHA.x)):0; // endGame : chaineEncaisse() au sol seulement
     const rs9=(CHANCE.used&&CHANCE.rs)||{tr:0,ga:0,bu:0,sv:0}; // (2026-10-14) SECONDE CHANCE : la 1re fin a déjà versé sa part
     SAVE.d.enCours={v:Math.max(0,money-chanceBase()),a:Math.max(0,Math.round(auraRun)-(CHANCE.used?CHANCE.a0:0))+Math.max(0,g),e:engTier|0,
@@ -746,5 +747,6 @@ function start(){
   musicStartRun(true); // la bande-son démarre avec la partie, en fondu, pendant le boost offert (LE DÉPART EN MUSIQUE)
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
+  stnCourse(); /* (2026-12-30, LE STUDIO) une course de plus dans les notes : sa caisse, son habillage (studio/note.js) */
   engAvance(); /* (25/12/2026) les moteurs d'après se fabriquent dans la première demi-seconde, un à la fois, plus en pleine course (interface/vignette-moteur.js) */
 }

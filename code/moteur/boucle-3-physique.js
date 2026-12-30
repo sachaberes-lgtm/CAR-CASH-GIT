@@ -623,6 +623,7 @@ if(MG.on)mgTs(3); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 3
     // fondu près de l'objectif, se voyait depuis la caméra de poursuite comme un TAPIS orange sur toute la moitié basse de l'écran à
     // la nitro (mesuré en capture) — la « nappe lumineuse derrière la caisse » du verdict. Les deux rubans des tuyères (trailL/R)
     // et la plume font ce travail. (Elle allouait aussi deux tableaux par image.) `trailPush` reste défini, plus appelé.
+    } /* (2026-12-30, LE STUDIO) fin de la porte ouverte dans boucle-1.js */
     tmp3.set(0,0,1).applyQuaternion(carGroup.quaternion);
     tmp.set(1,0,0).applyQuaternion(carGroup.quaternion);
     tmp2.set(0,1,0).applyQuaternion(carGroup.quaternion);

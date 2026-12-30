@@ -68,7 +68,7 @@ function orbFxTick(dt){
    (mesuré : au-delà de ×4,6 la caisse décolle à chaque relief et meurt « TROP LONGTEMPS EN L'AIR »). C'est le plafond de TOUT ce qui multiplie
    l'avance (VITESSE +25% aujourd'hui). Un seul endroit : la boucle (spdMult) et la LIGNE PARFAITE (ligneTick) lisent vitMult(). */
 function vitMult(){return Math.min(2.6,1+.25*pwrSpdK)*(MULTI&&MULTI.on&&MULTI.P?MULTI.P.lentK():1);} /* (2026-12-12, Sacha : « 25% de vitesse en plus, pas x2 ») pwrSpdK : le +25% de VITESSE monte et retombe en ~0,4 s (voir pwrSpdK) */
-function portailPasse(){
+function portailPasse(){if(STU&&STU.on)return; /* (2026-12-30) un rejeu du Studio ne change pas de route */
   if((BALADE||JADE_JEU)&&LVL.cur&&LVL.cur.id==='jade'&&JADE.root){jadeFinale();return;} // (v14) la balade de jade a une FIN : l'arrivée, puis le départ
   const sP=survPortS(); // (2026-09-30) ce que la course du Survivant avance au passage (en vol : voir survPortS)
   if(TUTO.on&&!PARK.on){SURV.pBase+=sP;newTrack();return;} // (2026-09-28) l'auto-école ne s'échappe pas par le portail (le débutant qui n'osait pas sauter finissait la leçon dans la VILLE) : la piste d'apprentissage repart

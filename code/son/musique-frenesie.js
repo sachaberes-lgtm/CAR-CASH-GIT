@@ -277,7 +277,7 @@ function musicTick(dt,mvt){
       musique se lance au garage ») ; dès que MUS_WA se branche, elle revient en fondu. (2) SON coupé, MUSIQUE allumée : pas de vent du tout
       (chuteDoux exige SND.sfx), et la musique restait à −16/−22 dB « derrière » ce vent absent — un ciel presque muet. Sans vent, plus de
       MUS_CIEL : le niveau du garage. */
-   const ciel9=musicMode==='menu'&&typeof CHUTE!=='undefined'&&!!CHUTE.on,cielV9=ciel9, /* (2026-11-11, Sacha : « pas de musique dans l'écran d'accueil, juste le vent ») le ciel se tait TOUJOURS (le vent seul) ; la musique revient au garage */tait9=bq9||cielV9;MUS_TAIT=tait9;
+   const ciel9=musicMode==='menu'&&typeof CHUTE!=='undefined'&&!!CHUTE.on,cielV9=ciel9, /* (2026-11-11, Sacha : « pas de musique dans l'écran d'accueil, juste le vent ») le ciel se tait TOUJOURS (le vent seul) ; la musique revient au garage */tait9=bq9||cielV9||!!(STU&&STU.on);MUS_TAIT=tait9; /* (2026-12-30) au Studio, c'est la musique du film qu'on entend (studio/film.js) */
    {let g9=false;try{g9=!!garageOn;}catch(e){} /* (2026-11-21, musiquegarage) on arrive là où la musique s'entend (le garage : depuis le ciel, la boutique, l'écran de mort) et le lobby avait raté un départ : un nouvel essai (borné, voir lobbyRelance) */
     if(musicMode==='menu'&&!tait9&&(musicTick._t9===true||(g9&&musicTick._g9===false))&&lobbyRelance('garage')){try{if(musicEl&&!musicEl.paused)stopMusic();}catch(e){} pbjLobby();}
     musicTick._t9=musicMode==='menu'?tait9:null;musicTick._g9=g9;}

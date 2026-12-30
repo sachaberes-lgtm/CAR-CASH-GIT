@@ -7,11 +7,12 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
     // que rien n'apparaisse sous le nez, et en VOL on se recentre sur la portion de piste survolée
     // (`lastNearS`) — sinon le couloir resterait figé au point de décollage et la zone d'arrivée
     // se retrouverait vide pendant tout le saut.
+    stnImage(dt,speedKmh); /* (2026-12-30, LE STUDIO) la ligne de chiffres de cette image (studio/note.js) : la simulation est finie, rien n'est encore dessiné */
     if(MG.on)mgSt('b4 pièces (couloir, coinFlush)');
     {
       const cS=(mode==='fall'?lastNearS:s),lodR=620+Math.abs(vA)*1.1,pieceArr=C3_ON?PAL.b('pieceArr',1e9):1e9; /* (2026-11-05, perf mobile 2, C3) les pièces À PLUS DE 150 m DERRIÈRE la caisse (ancien) ne sont dans aucune vue : on ne les range plus (`?c3=0` = avant) */
       if(CALG.ok){const on9=CALG.on;CALG.entree=on9&&!CALG.was;CALG.sortie=CALG.was&&!on9;if(CALG.entree){CALG.id++;CALG.vus=0;CALG.neufs=0;CALG.perdus=0;}if(CALG.sortie)CALG.pres=CALG_PRES();CALG.was=on9;} /* (2026-11-15) LA GARDE DU CALME : voir CALG (cadence.js) — l'entrée photographie le couloir, la sortie décide de ce qui arrive pendant le calme */
-      JUM.n=0;
+      JUM.n=0;const st9=STU.on; /* (2026-12-30, LE STUDIO) un fruit qui passerait au ras de l'objectif s'efface : voir stuPres (studio/camera.js) */
       for(const pk of pickups){
         if(pk.taken)continue;
         // ⚠ LA FACE D'EN DESSOUS NE SE DESSINE PAS AU SOL (2026-09-25) : chaque pickup existe en miroir sous la
@@ -21,11 +22,11 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
           if(CALG.entree){pk.cok=CALG.id;if(c9)CALG.vus++;} // déjà là : reste, se ramasse
           else if(CALG.sortie&&pk.cok!==CALG.id&&!pk.cgo){if(pk.s-cS>CALG.pres){pk.cap=0;if(c9)CALG.neufs++;}else{pk.cgo=1;if(c9)CALG.perdus++;}}} // arrivé pendant le calme : il grandit ; seul le TRÈS proche (moins de 0,5 s de route, CALG_PRES) ne vient plus
         let vis=near9&&(mode==='fall'||pk.face===side)&&(!pk.ci||pk.s>=cS-pieceArr)&&!(CALG.ok?calmeCache(pk):HUD_CALME.on&&(pk.nitro||pk.pow||pk.cle)); /* (2026-11-13, Sacha) HUD calme : les fruits et pouvoirs de la route s'effacent, et reviennent dès qu'on reprend le nitro · (2026-11-14, Sacha : « en HUD calme réactive le ramassage de pièces ») LES PIÈCES, elles, restent à l'écran */ /* (LES SENTIERS DE LUCIOLES) le fil se voit de 800 m, quelle que soit la dalle la plus proche */
-        if(vis&&mode==='fall'&&!jumVu(pk)){vis=false;JUM.n++;} /* (2026-11-19, astuces-chauffe) en vol, le jumeau que la dalle cache ne part plus au dessin — voir jumVu (pouvoirs-grisants.js), ?sans=jumeaux */
+        if(vis&&st9&&!stuPres(pk))vis=false;if(vis&&mode==='fall'&&!jumVu(pk)){vis=false;JUM.n++;} /* (2026-11-19, astuces-chauffe) en vol, le jumeau que la dalle cache ne part plus au dessin — voir jumVu (pouvoirs-grisants.js), ?sans=jumeaux */
         if(pk.mesh.visible!==vis)pk.mesh.visible=vis;
         if(!vis)continue; // hors couloir : on ne l'anime même pas (une pièce instanciée n'est tout simplement pas rangée)
         pk.mesh.rotateOnWorldAxis(pk.ax,dt*(pk.pow?1.4:2.5)+(pk.ci?coinEveil(pk,cS,dt):0)); /* (2026-11-11) L'ÉVEIL des pièces devant la caisse (coinEveil) */
-        if(pk.nitro||pk.pow){if(pk.sc0==null)pk.sc0=pk.mesh.scale.x;pk.mesh.scale.setScalar(pk.sc0*(1+(pk.pow?.10:.08)*Math.sin(t*6+pk.s)));} // (2026-09-26) le battement RESPECTE l'échelle (il ramenait les fruits de ×1,9 à ×1)
+        if(pk.nitro||pk.pow){if(pk.sc0==null)pk.sc0=pk.mesh.scale.x;pk.mesh.scale.setScalar(pk.sc0*(1+(pk.pow?.10:.08)*Math.sin(t*6+pk.s)));if(st9)pk.mesh.scale.multiplyScalar(stuPres(pk));} // (2026-09-26) le battement RESPECTE l'échelle (il ramenait les fruits de ×1,9 à ×1)
         if(pk.cap!=null&&pk.cap<1){if(pk.sc0==null)pk.sc0=pk.mesh.scale.x;pk.cap=Math.min(1,pk.cap+dt/.4);const e9=1-(1-pk.cap)*(1-pk.cap);pk.mesh.scale.setScalar(((pk.nitro||pk.pow)?pk.mesh.scale.x:pk.sc0)*Math.max(.001,e9));} /* (2026-11-15, garde du calme) à la sortie du calme, l'objet lointain arrivé pendant le calme GRANDIT en 0,4 s au lieu de surgir */
         pk.mesh.updateMatrix(); // (perf) les objets sont GELÉS : on recalcule à la main ceux qui tournent (et ceux que l'aimant a tirés plus haut)
         if(pk.ci)coinPose(pk); // la pièce : sa matrice est rangée en tête de l'instance
@@ -54,6 +55,7 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
     if(SURV.last&&!gameOver){carLight.color.setHex(Math.sin(t*18)>0?0xff3030:0x7a1010);carLight.intensity=1.6+Math.sin(t*18)*.9;} // DERNIER : la caisse clignote rouge
     else if(fever>0){carLight.color.setHex(0xffd75e);carLight.intensity=.9+Math.sin(t*12)*(lampePartagee(dt)?.45*LAMPE9.k:.45);} /* (24/12/2026) voir lampePartagee, multi-suivi.js : ma lampe ne fait plus clignoter en doré la rivale d'à côté */
     else{carLight.color.setHex(0xfff2ea);carLight.intensity=1;}
+    if(STU.on)stuLampe(); /* (2026-12-30) LE STUDIO : la lampe passe du côté de la caméra (studio/camera.js) */
     // PHARES : le spot suit le nez de la caisse et pose sa flaque chaude 30 m devant (éteint quand la caisse explose)
     carGroup.getWorldDirection(hsF);
     if(PHS_ON){ /* (2026-11-09) le projecteur a la forme du faisceau (voir PHS_ANG) : il part des deux lampes, dans le repère des phares (à niveau en vol, PH_VOL) — son axe est l'horizon des lampes, comme le faisceau de la route */

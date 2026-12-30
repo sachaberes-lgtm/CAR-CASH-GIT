@@ -1,0 +1,155 @@
+<style id="studioCss">
+/* ===== LE STUDIO (2026-12-30, Sacha : « un mode studio où les gens pourront filmer leur truc, qui reprend l'esthétique du jeu ») =====
+   Une table de montage de nuit : la laque et la matrice du jeu, l'or pour ce qui est choisi, le rouge pour REC seul. La toile du jeu se pose
+   dans le cadre (--stX, --stY), tout le reste du HUD est caché. Couché : caméras à gauche, réglages à droite, le temps en bas. Debout : tout
+   en rangées sous la vue. */
+#studio{display:none}
+html.stuOn body{background:var(--k0)}
+html.stuOn body>canvas{position:fixed!important;left:var(--stX,0);top:var(--stY,0);z-index:1;scale:none!important;transition:none!important}
+html.stuOn.stuGr body>canvas{filter:none}
+/* tout ce qui vit à côté de la toile se cache (le HUD, la barre de flow, la pause, les éclats), sauf les fenêtres, les messages et les voiles */
+html.stuOn body>:not(canvas,#studio,#modale,#toast,#wipe,#voileSerpent),html.stuOn body>:not(canvas,#studio,#modale,#toast,#wipe,#voileSerpent) *{visibility:hidden!important;pointer-events:none!important;animation-play-state:paused!important}
+#studio.on{position:fixed;inset:0;z-index:44;display:grid;box-sizing:border-box;gap:8px 10px;padding:calc(var(--sT) + 8px) calc(var(--sR) + 12px) calc(var(--sB) + 10px) calc(var(--sL) + 12px);
+  grid-template:"haut haut haut" auto "cams vue regl" minmax(0,1fr) "temps temps rec" auto/104px minmax(0,1fr) 142px;
+  font-family:var(--pix);color:var(--tx);font-size:var(--f0);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#studio::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--fondEcran);
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--stX) var(--stY),var(--stX) calc(var(--stY) + var(--stH)),calc(var(--stX) + var(--stW)) calc(var(--stY) + var(--stH)),calc(var(--stX) + var(--stW)) var(--stY),var(--stX) var(--stY))}
+#studio button{font:inherit;color:inherit;margin:0;padding:0;border:0;cursor:pointer;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#studio button:disabled{opacity:.28;cursor:default}
+#studio :focus-visible{outline:2px solid var(--neoC);outline-offset:3px}
+/* le haut */
+#studio .stHaut{grid-area:haut;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+#studio .stRet{width:46px;min-width:46px;min-height:40px;margin-bottom:5px}
+#studio .stMom{display:flex;align-items:center;gap:4px}
+#studio .stMom button{width:44px;height:44px;display:grid;place-items:center;color:var(--neoC)}
+#studio .stMom .pxi{--pxs:2}
+#studio .stNom{min-width:158px;text-align:center;display:grid;gap:6px;justify-items:center}
+#studio .stNom b{font-size:var(--f3);font-weight:400;color:var(--or);letter-spacing:1px;text-shadow:0 2px 0 var(--txO);white-space:nowrap;display:flex;align-items:center;gap:6px}
+#studio .stNom b .pxi{--pxs:1.3}
+#studio .stNom small{font-size:var(--f0);color:var(--tx2);white-space:nowrap}
+#studio .stOpt{display:flex;gap:6px}
+#studio .stOpt button,#studio .stRal button,#studio .stCam{background:var(--laqueP);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07),0 0 0 1px var(--anneau);color:var(--tx2)}
+#studio .stOpt button{height:40px;min-width:44px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px}
+#studio .stOpt .pxi{--pxs:2}
+#studio .stOpt i:not(.pxi){display:block;border:2px solid currentColor;box-sizing:border-box}
+#studio .stF0{width:18px;height:11px}#studio .stF1{width:10px;height:17px}
+#studio :is(.stOpt,.stRal) button.on{color:var(--auT);background:linear-gradient(180deg,#fffadf 0%,#ffe78e 15%,#ffd044 40%,#f7ae16 72%,#ffc84e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px var(--auO)}
+#studio .stOpt [data-st="mus"]:not(.on){position:relative;opacity:.75}
+#studio .stOpt [data-st="mus"]:not(.on)::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:2px;margin-top:-1px;background:var(--neoR);rotate:-38deg}
+/* les caméras */
+#studio .stCams{grid-area:cams;display:grid;grid-auto-rows:minmax(0,1fr);gap:6px;max-height:330px;align-self:center;height:100%}
+#studio .stCam{display:flex;align-items:center;gap:8px;padding:0 6px 0 9px;min-height:36px;position:relative}
+#studio .stCam svg{width:24px;height:24px;flex:none;color:var(--neoC)}
+#studio .stCam.on{color:var(--or);box-shadow:inset 3px 0 0 var(--or),inset 40px 0 30px -26px rgba(255,199,42,.55),inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px var(--au3)}
+#studio .stCam.on svg{color:var(--or)}
+/* la vue et son viseur */
+#studio .stVue{grid-area:vue;position:relative;min-width:0;min-height:0}
+#studio .stCadre{position:fixed;left:var(--stX);top:var(--stY);width:var(--stW);height:var(--stH);cursor:grab;touch-action:none;box-shadow:0 0 0 1px rgba(200,184,255,.28),0 0 0 3px var(--k0),0 0 26px rgba(0,234,255,.16)}
+#studio .stCadre:active{cursor:grabbing}
+#studio .stCadre>i{position:absolute;width:16px;height:16px;border:2px solid rgba(255,255,255,.72);pointer-events:none}
+#studio .stCadre>i:nth-of-type(1){left:9px;top:9px;border-right:0;border-bottom:0}#studio .stCadre>i:nth-of-type(2){right:9px;top:9px;border-left:0;border-bottom:0}
+#studio .stCadre>i:nth-of-type(3){left:9px;bottom:9px;border-right:0;border-top:0}#studio .stCadre>i:nth-of-type(4){right:9px;bottom:9px;border-left:0;border-top:0}
+/* les réglages */
+#studio .stRegl{grid-area:regl;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+#studio .stCur{display:grid;gap:4px;cursor:pointer;touch-action:none}
+#studio .stCur>span,#studio .stRal>span{color:var(--tx2);line-height:1.4}
+#studio .stRail{position:relative;height:28px}
+#studio .stRail::before{content:'';position:absolute;left:0;right:0;top:12px;height:4px;background:var(--k4);box-shadow:0 0 0 1px var(--anneau)}
+#studio .stCur[data-c="ang"] .stRail::after{content:'';position:absolute;left:50%;top:9px;width:2px;height:10px;margin-left:-1px;background:var(--kl2)}
+#studio .stRail i{position:absolute;top:12px;height:4px;background:var(--neoC);left:0;width:calc(var(--u,0)*100%)}
+#studio .stCur[data-c="ang"] .stRail i{left:min(50%,calc(var(--u,.5)*100%));width:max(calc(50% - var(--u,.5)*100%),calc(var(--u,.5)*100% - 50%))}
+#studio .stRail b{position:absolute;left:calc(var(--u,0)*(100% - 14px));top:4px;width:14px;height:20px;z-index:1;background:linear-gradient(180deg,#fffadf,#ffd044 45%,#f7ae16);box-shadow:0 0 0 1px var(--auO),0 3px 0 0 var(--auE)}
+#studio .stRal{display:grid;gap:6px}
+#studio .stRal>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#studio .stRal button{height:36px}
+#studio.sansRegl .stCur{opacity:.28;pointer-events:none}
+/* le temps */
+#studio .stTemps{grid-area:temps;display:flex;align-items:center;gap:12px;min-height:52px}
+#studio .stTemps>button{width:46px;height:44px;flex:none;display:grid;place-items:center;color:var(--or);background:var(--laqueP);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px var(--anneau)}
+#studio .stTemps>button .pxi{--pxs:2}
+#studio .stLigne{position:relative;flex:1;height:44px;margin:0 8px;cursor:pointer;touch-action:none}
+#studio .stLigne::before{content:'';position:absolute;left:0;right:0;top:14px;height:16px;background:var(--k3);box-shadow:0 0 0 1px var(--anneau),inset 0 0 0 1px rgba(255,255,255,.06)}
+#studio .stLigne i{position:absolute;top:14px;height:16px;pointer-events:none}
+#studio .stVol{left:calc(var(--d,0)*100%);width:calc((var(--f,0) - var(--d,0))*100%);background:repeating-linear-gradient(115deg,rgba(0,234,255,.5) 0 5px,rgba(0,234,255,.28) 5px 10px)}
+#studio .stFait{left:calc(var(--a,0)*100%);width:calc(max(0,var(--t,0) - var(--a,0))*100%);background:linear-gradient(180deg,rgba(255,231,142,.85),rgba(247,174,22,.75))}
+#studio .stLigne::after{content:'';position:absolute;inset:14px 0;pointer-events:none;background:linear-gradient(rgba(7,5,15,.72),rgba(7,5,15,.72)) 0 0/calc(var(--a,0)*100%) 100% no-repeat,linear-gradient(rgba(7,5,15,.72),rgba(7,5,15,.72)) 100% 0/calc((1 - var(--z,1))*100%) 100% no-repeat}
+#studio .stLigne u{position:absolute;top:9px;width:8px;height:26px;z-index:2;text-decoration:none;background:var(--or);box-shadow:0 0 0 1px var(--auO);pointer-events:none}
+#studio .stBa{left:calc(var(--a,0)*100%);translate:-8px 0}#studio .stBz{left:calc(var(--z,1)*100%)}
+#studio .stLigne b{position:absolute;top:5px;left:calc(var(--t,0)*100%);width:2px;height:34px;margin-left:-1px;z-index:3;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 8px rgba(255,255,255,.7);pointer-events:none}
+#studio .stSec{flex:none;min-width:52px;text-align:right;color:var(--tx2);font-size:var(--f0)}
+/* REC */
+#studio .stRec{grid-area:rec;min-height:50px;font-size:var(--f5);letter-spacing:3px;padding:0 10px;margin-bottom:6px;align-self:center}
+#studio .stPt{width:14px;height:14px;background:#fff;border-radius:50%;box-shadow:0 0 10px rgba(255,255,255,.8);animation:stPouls 1.4s ease-in-out infinite}
+@keyframes stPouls{50%{opacity:.35}}
+/* pendant le film : tout s'efface sauf la vue, le temps et ANNULER */
+#studio .stAnn,#studio .stCadre em{display:none}
+#studio.filme :is(.stRet,.stMom button,.stOpt,.stCams,.stRegl,.stTemps>button){opacity:.22;pointer-events:none;transition:opacity .2s}
+#studio.filme :is(.stLigne,.stCadre){pointer-events:none}
+#studio.filme .stRec>:is(.stPt,span:not(.stAnn)){display:none}
+#studio.filme .stRec .stAnn{display:inline;font-size:var(--f3);letter-spacing:1px}
+#studio.filme .stCadre{box-shadow:0 0 0 2px var(--neoR),0 0 0 5px var(--k0),0 0 34px rgba(255,59,91,.42)}
+#studio.filme .stCadre em{display:block;position:absolute;left:50%;top:10px;translate:-50% 0;padding:7px 10px 6px 26px;font-style:normal;font-size:var(--f1);line-height:1.2;white-space:nowrap;color:#fff;background:rgba(7,5,15,.78);box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+#studio.filme .stCadre em::before{content:'';position:absolute;left:10px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:var(--neoR);animation:stPouls 1s ease-in-out infinite}
+/* le film prêt : il prend la place de la vue */
+#studio .stFini{display:contents}
+#studio .stFini video{position:fixed;left:var(--stX);top:var(--stY);width:var(--stW);height:var(--stH);z-index:3;background:#000;object-fit:contain}
+#studio.fini :is(.stMom,.stOpt){visibility:hidden;pointer-events:none}
+#studio .stSuite{grid-area:regl;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}
+#studio .stSuite b{font-size:var(--f2);font-weight:400;line-height:1.7;color:var(--or);text-shadow:0 2px 0 var(--txO)}
+#studio .stSuite small{font-size:var(--f0);line-height:1.6;color:var(--tx2);margin-top:-8px}
+#studio .stSuite .pbtn{min-height:46px;padding:0 8px;font-size:var(--f1);letter-spacing:0;gap:8px;text-decoration:none;justify-content:center}
+#studio.fini.on{grid-template:"haut haut" auto "vue regl" minmax(0,1fr)/minmax(0,1fr) 180px}
+#studio.fini :is(.stCams,.stTemps,.stRec,.stRegl){display:none}
+@media (max-height:430px) and (orientation:landscape){#studio.on{gap:5px 10px;padding-top:calc(var(--sT) + 4px);padding-bottom:calc(var(--sB) + 5px)}#studio .stRegl{gap:7px}#studio .stRail{height:26px}#studio .stRal button{height:32px}#studio .stCams{gap:4px}}
+@media (orientation:portrait){
+  #studio.on{grid-template:"haut" auto "vue" minmax(0,1fr) "temps" auto "cams" auto "regl" auto "rec" auto/minmax(0,1fr);gap:8px}
+  #studio .stHaut{flex-wrap:nowrap;gap:4px}
+  #studio .stNom{min-width:104px}#studio .stMom button{width:32px}#studio .stMom{gap:0}
+  #studio .stOpt{gap:4px}#studio .stOpt button{min-width:36px;padding:0 5px}#studio .stOpt button span{display:none}
+  #studio .stNom.court b span{display:none}
+  #studio .stCams{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:56px;gap:5px;height:auto;max-height:none}
+  #studio .stCam{flex-direction:column;justify-content:center;gap:6px;padding:4px 0 2px}
+  #studio .stCam.on{box-shadow:inset 0 3px 0 var(--or),inset 0 30px 26px -24px rgba(255,199,42,.5),0 0 0 1px var(--au3)}
+  #studio .stRegl{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+  #studio .stRal{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+  #studio .stRec{min-height:58px;justify-self:center;width:min(260px,78%)}
+  #studio .stTemps{min-height:46px;gap:8px}
+  #studio.fini.on{grid-template:"haut" auto "vue" minmax(0,1fr) "regl" auto/minmax(0,1fr)}
+  #studio .stSuite{align-items:center;gap:12px;padding-bottom:6px}#studio .stSuite small{margin-top:-6px}
+  #studio .stSuite .pbtn{min-width:min(280px,82%);min-height:52px}#studio .stFini.tel .stPart{order:-1}#studio .stFini.tel :is(b,small){order:-2}}
+@media (max-width:374px) and (orientation:portrait){#studio .stNom{min-width:0}#studio .stNom small span{display:none}#studio .stMom button{width:28px}}
+@media (max-width:344px) and (orientation:portrait){#studio .stNom b span{display:none}}
+/* — LA PORTE : le bouton du garage, un petit viseur sous le ⚙ et le trophée (--ghTx, --ghTy : ghPlace, garage-cadrage.js) — */
+#gStudio{display:none}
+html:not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage.on.consoleCachee:not(.menu):not(.vitrine):not(.quiet):not(.launching):not(.modeShop):not(.atelierInv):not(.shopRet):not(.vueSeule) #gStudio.on{
+  position:fixed;z-index:5;right:calc(var(--ghTx) - var(--fw));top:calc(var(--ghTy) + var(--fh) / 2 + 9px);left:auto;bottom:auto;box-sizing:border-box;width:calc(2 * var(--fw) + var(--fg));height:42px;min-width:0;min-height:0;margin:0;padding:1px 0 0;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;border:0;border-radius:0;outline:0;clip-path:none;overflow:visible;transform:none;rotate:none;filter:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;
+  font-family:var(--pix);font-weight:400;font-size:var(--f1);line-height:1;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 var(--txO);
+  background:linear-gradient(115deg,rgba(255,255,255,.13) 0 22%,transparent 22% 100%),linear-gradient(180deg,rgba(112,28,66,.88),rgba(38,14,44,.92));
+  box-shadow:inset 0 -3px 0 var(--neoR),0 0 20px rgba(255,59,91,.26)}
+#gStudio .gsC{position:absolute;width:8px;height:8px;border:2px solid #ffd9e0;box-sizing:border-box;pointer-events:none;transition:translate var(--t-fast) var(--ease)}
+#gStudio .gsC:nth-of-type(1){left:-2px;top:-2px;border-right:0;border-bottom:0}#gStudio .gsC:nth-of-type(2){right:-2px;top:-2px;border-left:0;border-bottom:0}
+#gStudio .gsC:nth-of-type(3){left:-2px;bottom:-2px;border-right:0;border-top:0}#gStudio .gsC:nth-of-type(4){right:-2px;bottom:-2px;border-left:0;border-top:0}
+#gStudio .pxi{--pxs:2;margin:0;flex:none;background:linear-gradient(135deg,rgba(255,246,236,.95) 0 26%,transparent 26% 100%),linear-gradient(135deg,transparent 0 66%,rgba(110,0,40,.5) 66% 100%),linear-gradient(180deg,#ff9aa8,var(--neoR) 58%,#b3123c);filter:drop-shadow(1px 0 0 var(--k1)) drop-shadow(-1px 0 0 var(--k1)) drop-shadow(0 1px 0 var(--k1)) drop-shadow(0 -1px 0 var(--k1))}
+#gStudio s{position:absolute;right:7px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--neoR);box-shadow:0 0 6px var(--neoR);animation:stPouls 1.4s ease-in-out infinite}
+#gStudio em{position:absolute;left:-9px;top:-9px;min-width:20px;height:20px;padding:1px 4px 0;box-sizing:border-box;display:grid;place-items:center;font-style:normal;font-size:var(--f1);letter-spacing:0;color:var(--auT);text-shadow:none;background:linear-gradient(180deg,#fffadf,#ffd044 45%,#f7ae16);box-shadow:0 0 0 2px var(--k1)}
+#gStudio em[hidden]{display:none}
+#gStudio:is(:active,.appui) .gsC:nth-of-type(1){translate:3px 3px}#gStudio:is(:active,.appui) .gsC:nth-of-type(2){translate:-3px 3px}#gStudio:is(:active,.appui) .gsC:nth-of-type(3){translate:3px -3px}#gStudio:is(:active,.appui) .gsC:nth-of-type(4){translate:-3px -3px}
+@media (hover:hover){#gStudio:hover .gsC:nth-of-type(1){translate:-2px -2px}#gStudio:hover .gsC:nth-of-type(2){translate:2px -2px}#gStudio:hover .gsC:nth-of-type(3){translate:-2px 2px}#gStudio:hover .gsC:nth-of-type(4){translate:2px 2px}}
+#gStudio:focus-visible{outline:2px solid var(--neoC)!important;outline-offset:5px}
+/* — la pause : garder ce moment — */
+#tPanel .tp.stGarde.cache{display:none!important}
+#tPanel#tPanel#tPanel#tPanel .tpPanel>.tp.ligne.stGarde{grid-column:1/-1}
+#tPanel#tPanel#tPanel#tPanel .tpPanel>.tp.ligne.stGarde::after{display:none}
+#tPanel .tp.stGarde>kbd{display:none;grid-column:2;grid-row:1/span 2;justify-self:end;align-self:center;margin:0 10px 0 0;padding:4px 8px 3px;font:400 var(--f1)/1 var(--pix);color:var(--k1);background:#fff;border:0;border-radius:0;box-shadow:0 3px 0 #8a83b8}
+html.pcClavier #tPanel .tp.stGarde:not(.fait)>kbd{display:block}
+/* — garder un moment en course : un coup de viseur — */
+#stuEclair{position:fixed;z-index:43;display:none;left:12%;right:12%;top:calc(var(--sT,0px) + 11%);bottom:calc(var(--sB,0px) + 11%);pointer-events:none}
+#stuEclair.on{display:block}
+#stuEclair>i{position:absolute;width:26px;height:26px;box-sizing:border-box;border:4px solid #fff;filter:drop-shadow(0 2px 0 var(--k1))}
+#stuEclair>i:nth-of-type(1){left:0;top:0;border-right:0;border-bottom:0}#stuEclair>i:nth-of-type(2){right:0;top:0;border-left:0;border-bottom:0}#stuEclair>i:nth-of-type(3){left:0;bottom:0;border-right:0;border-top:0}#stuEclair>i:nth-of-type(4){right:0;bottom:0;border-left:0;border-top:0}
+#stuEclair b{position:absolute;left:50%;bottom:-4px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:8px 12px 7px;font:400 var(--f2)/1 var(--pix);letter-spacing:1px;white-space:nowrap;color:#fff;text-shadow:0 2px 0 var(--k1);background:rgba(24,12,38,.86);box-shadow:inset 0 -3px 0 var(--neoR)}
+#stuEclair .pxi{--pxs:2;margin:0;color:var(--neoR);background:linear-gradient(180deg,#ff9aa8,var(--neoR) 58%)}
+html[data-reduced-motion="1"] :is(#gStudio s,#studio .stPt){animation:none}
+@media (prefers-reduced-motion:reduce){:is(#gStudio s,#studio .stPt){animation:none}}
+</style>

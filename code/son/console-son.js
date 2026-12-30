@@ -91,6 +91,7 @@ const SONS_COFFRE=['coffre.arrive','coffre.choisit','coffre.cle','coffre.serrure
 function sonsChauffe(L,fixe){try{if(SONV2&&window.CCSON&&window.CCSON.chauffe){if(fixe||SND.sfx||SAVE.d.sfx!==false)window.CCSON.chauffe(L,!!fixe); /* (2026-12-09, passe debug Vercel) les effets coupés par le joueur : on ne décode plus le paquet de course (~110 tampons) pour rien ; le noyau (fixe) reste, et un son rallumé en pleine course passe par la demande */if(L===SONS_COURSE&&window.CCSON.enCourse)window.CCSON.enCourse();}}catch(e){}} /* (2026-11-10, refonte du son) chauffer les sons de la course = une course commence (ou continue, au portail) : le lecteur ne rend plus aucun tampon jusqu'à la mort — la PREMIÈRE course ne passait pas par resetGame, ses sons étaient évincés au bout de 60 s */
 function sfx(id,o){
   if(typeof id!=='string'){sonPanne('sfx sans identifiant',String(id));return null;} /* (2026-11-05, DEBUG-TOTAL) id.indexOf hors du try : un id absent LEVAIT chez l'appelant (souvent dans la boucle) */
+  if(STU&&STU.on&&id.indexOf('ui.')!==0)return null; /* (2026-12-30, LE STUDIO) un rejeu n'a que sa musique : seuls les boutons sonnent */
   if(SONV2&&id.indexOf('ui.')===0&&pauseSonDort())return pauseSon(id,o); // (2026-10-16) LE CLIC DANS LA PAUSE (voir pauseSon)
   if(!SONV2||!sfxOk()||document.hidden)return null;
   /* (2026-11-13, son-solide) UN SON PROGRAMMÉ SUR L'HORLOGE AUDIO (`o.t` > 50 ms : l'écran de mort, voir mCompteSon) : son creux de moteur (SON_DUCK) et le recul de la musique (SIG_RECUL)

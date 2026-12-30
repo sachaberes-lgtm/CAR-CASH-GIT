@@ -379,6 +379,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
       else if(a==='mus')e.innerHTML=tpLbl('musique','MUSIQUE',SND.music?'ON':'OFF',SND.music);
       else if(a==='ctl')e.innerHTML=tpLbl(TCTL.pad?'fleches':'volant','COMMANDES',TCTL.pad?'FLECHES':'VOLANT',true);
       else if(a==='q'){if(Q2_ON){e.innerHTML=pxi('eclair')+'<span class="tpL">'+TR('IMAGE')+'</span><b class="choix2" role="radiogroup">'+qChoixHtml()+'</b>';const a9=document.getElementById('tpQAide');if(a9){a9.hidden=false;a9.textContent=qAideTxt();if(a9.parentNode)a9.parentNode.classList.add('q2');}} /* (2026-11-14) HAUTE / BASSE */else e.innerHTML=tpLbl('eclair','IMAGE',qLbl(),true);}
+      else if(a==='stu')stuGardeSync(e);
       else if(a==='surv')e.innerHTML=tpLbl('drapeau','SURVIVANT',SURV.armed?'ON':'OFF',SURV.armed); }
     const hd=pan.querySelector('.tpH'); if(hd)hd.textContent=run?'PAUSE':'CASH CAR'; }
   function panOpen(o,compte){ if(!pan)return;
@@ -430,6 +431,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
       SAVE.d.tctl=TCTL.pad?'pad':'stick'; SAVE.flush(); panSync(); }
     else if(a==='q'){ qRegle(qVers(e.target)); panSync(); } /* (2026-11-14, HAUTE / BASSE) la moitié touchée, ou l'autre position ; l'ordinateur : le cycle à trois */
     else if(a==='surv'){ clic(survBtnEl); panSync(); }
+    else if(a==='stu'){ stuGardeLigne(el); } /* (2026-12-30, LE STUDIO) garder ce moment (studio/bouton.js) */
     else if(a==='tous'){ setPauseOuvre(); } // (2026-10-14, charte 6) TOUS LES REGLAGES : l'écran complet par-dessus la pause
     else if(a==='resp'){ panOpen(false); if(started&&!gameOver&&mode==='drive')respawn(); }
     else if(a==='reset'||a==='quit'){ const q9=a==='quit'; // (2026-09-25) CONFIRMÉS : QUITTER tombait sous le pouce et terminait la partie d'un seul tap

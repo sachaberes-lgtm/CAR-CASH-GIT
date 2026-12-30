@@ -358,7 +358,7 @@ const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
 /* ============ MOBILE / TACTILE / PAUSE / PWA — ajout non intrusif (rien de la physique n'est réécrit) ============ */
 // PAUSE commune : clavier P, bouton tactile ⏸ et pause auto passent tous par ici (gère aussi le son)
 function busPlein(){busPlein.n=(busPlein.n|0)+1;clearTimeout(togglePause._t); /* (2026-10-16) compté : LE CLIC DANS LA PAUSE (pauseSon) sait que la partie a repris la sortie */if(AC&&BUSOUT){const t9=AC.currentTime;BUSOUT.gain.cancelScheduledValues(t9);BUSOUT.gain.setValueAtTime(1,t9);}} // (2026-09-28) la sortie commune à plein (voir le fondu de la pause)
-function togglePause(){ if(!started||gameOver)return;
+function togglePause(){ if(!started||gameOver||(STU&&STU.on))return;
   if(mode==='boom'&&!paused)return; // (audit p12) PAS de pause pendant l'EXPLOSION (touche P au clavier) : elle figeait la boule de feu, coupait le son de mort et faisait refuser boomSkip — comme tous les chemins tactiles (visibilitychange, ⏸, P via __panBascule) ; la REPRISE (paused vrai) reste toujours possible
   paused=!paused; showMsg(paused?'PAUSE':'GO !');
   if(PORTV.ser)try{portSerpent();}catch(e){} /* (24/12/2026) le voile du serpent s'efface devant la feuille PAUSE et revient à la reprise si le passage n'est pas fini — voir portSerpent (gameplay/portail-passage.js) */
@@ -421,7 +421,7 @@ function rotaJoue(){const b=document.body;if(!b)return;ROTA.n++;
 function rotaPivot(){if(!ROTA.on||innerWidth<1||innerHeight<1)return;const p=innerWidth>innerHeight;if(p===ROTA.paysage)return;ROTA.paysage=p;rotaJoue();}
 addEventListener('resize',rotaPivot);addEventListener('orientationchange',function(){setTimeout(rotaPivot,60);});
 window.dbgPivot=function(v){if(v)rotaJoue();return {on:ROTA.on,paysage:ROTA.paysage,pivots:ROTA.n,gels:ROTA.gels,gele:ROTA.gel,classes:(document.body.className.match(/rot[AB]/g)||[]).join(' ')};};
-function applyDPR(){ try{ const W=innerWidth,H=innerHeight;
+function applyDPR(){ if(STU&&STU.on){stuTaille();return;}/* (2026-12-30) au Studio, la toile a la taille de la vue ou du film */ try{ const W=innerWidth,H=innerHeight;
   renderer.getSize(DPR_V9);const neuve=DPR_V9.x!==W||DPR_V9.y!==H;
   const prNeuf=!ROT_DOUX||Math.abs(renderer.getPixelRatio()-curDPR)>1e-4; /* (LA ROTATION SANS ÉCRAN NOIR) même ratio, même taille : rien à réallouer */
   if(prNeuf||neuve)try{pilRetaille(neuve);}catch(e){} /* (2026-11-17, LE PILOTE) chaque toile refaite est notée avec son moment */if(prNeuf)renderer.setPixelRatio(curDPR);if(neuve)renderer.setSize(W,H);if(PT_U)PT_U.uPxMax.value=26*curDPR; // le plafond des particules suit la résolution

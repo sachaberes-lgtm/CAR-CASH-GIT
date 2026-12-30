@@ -1,6 +1,6 @@
 if(MG.on)mgTs(5); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 5 — voir moteur/mouchard-gels.js */
     // sons continus
-    try{if(AC){ /* (2026-11-05, DEBUG-TOTAL) les sons continus dans LEUR try : une panne de son ne saute plus le HUD, la caméra ni la mort (voir sonPanne) */
+    try{if(AC&&!STU.on){ /* (2026-11-05, DEBUG-TOTAL) les sons continus dans LEUR try : une panne de son ne saute plus le HUD, la caméra ni la mort (voir sonPanne) */
       const spd3=speedKmh;
       if(duckT>0)duckT=Math.max(0,duckT-dt*2.6);else duckT=0; /* (2026-11-05, DEBUG-TOTAL) else : un NaN reçu par un Math.max(duckT,…) restait POUR TOUJOURS (NaN>0 est faux, rien ne le remettait à zéro, ni la mort ni REJOUER) et rendait non finis tous les gains de la boucle (dk) */ // les gros événements creusent le mix, puis il respire
       const dk=(1-.5*duckT);
@@ -203,5 +203,5 @@ if(MG.on)mgTs(5); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 5
     // portail qui pulse + pads RGB qui défilent
     if(PCUBE.on)pcubeTick(t,speedKmh,dt); // (2026-10-17) LE PORTAIL DE CUBES : l'onde, les flotteurs, l'aspiration
     // (console de son) LE PORTAIL APPROCHE : un bourdon qui monte, UNE fois par portail (portalMesh est neuf à chaque piste), ~2 s avant l'ovule — et près du BOUT de la piste (un ruban qui repasse sous l'ovule ne le déclenche pas)
-    if(SONV2&&portalMesh&&PORTAL.son!==portalMesh&&!PARK.on&&mode!=='boom'){const v9=Math.max(10,speedKmh/3.6),d9=carGroup.position.distanceTo(PORTAL.c)-PORTAL.R*.95;if(d9<v9*2&&L-(mode==='fall'?lastNearS:s)<v9*3+120){PORTAL.son=portalMesh;sfx('portail.proche');}}
+    if(!STU.on&&SONV2&&portalMesh&&PORTAL.son!==portalMesh&&!PARK.on&&mode!=='boom'){const v9=Math.max(10,speedKmh/3.6),d9=carGroup.position.distanceTo(PORTAL.c)-PORTAL.R*.95;if(d9<v9*2&&L-(mode==='fall'?lastNearS:s)<v9*3+120){PORTAL.son=portalMesh;sfx('portail.proche');}}
     updatePadTex(t); /* (2026-12-09, passe debug Vercel) pads turbo : la texture ne fait que glisser (offset, ni dessin ni envoi à la puce) ; la garde « un pad en vue » lisait s, figé en vol : les chevrons s'arrêtaient */

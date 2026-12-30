@@ -9985,6 +9985,161 @@ html.hub:not(.poki):not(.zz):not(.zy) body #mHome.acc2 .mAccP>.mPlay{translate:1
 @media (orientation:portrait){
   html.hub:not(.poki):not(.zz):not(.zy) body #mHome.acc2 .mAccP>.mPlay{translate:0 0}}
 </style>
+<style id="studioCss">
+/* ===== LE STUDIO (2026-12-30, Sacha : « un mode studio où les gens pourront filmer leur truc, qui reprend l'esthétique du jeu ») =====
+   Une table de montage de nuit : la laque et la matrice du jeu, l'or pour ce qui est choisi, le rouge pour REC seul. La toile du jeu se pose
+   dans le cadre (--stX, --stY), tout le reste du HUD est caché. Couché : caméras à gauche, réglages à droite, le temps en bas. Debout : tout
+   en rangées sous la vue. */
+#studio{display:none}
+html.stuOn body{background:var(--k0)}
+html.stuOn body>canvas{position:fixed!important;left:var(--stX,0);top:var(--stY,0);z-index:1;scale:none!important;transition:none!important}
+html.stuOn.stuGr body>canvas{filter:none}
+/* tout ce qui vit à côté de la toile se cache (le HUD, la barre de flow, la pause, les éclats), sauf les fenêtres, les messages et les voiles */
+html.stuOn body>:not(canvas,#studio,#modale,#toast,#wipe,#voileSerpent),html.stuOn body>:not(canvas,#studio,#modale,#toast,#wipe,#voileSerpent) *{visibility:hidden!important;pointer-events:none!important;animation-play-state:paused!important}
+#studio.on{position:fixed;inset:0;z-index:44;display:grid;box-sizing:border-box;gap:8px 10px;padding:calc(var(--sT) + 8px) calc(var(--sR) + 12px) calc(var(--sB) + 10px) calc(var(--sL) + 12px);
+  grid-template:"haut haut haut" auto "cams vue regl" minmax(0,1fr) "temps temps rec" auto/104px minmax(0,1fr) 142px;
+  font-family:var(--pix);color:var(--tx);font-size:var(--f0);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#studio::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--fondEcran);
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--stX) var(--stY),var(--stX) calc(var(--stY) + var(--stH)),calc(var(--stX) + var(--stW)) calc(var(--stY) + var(--stH)),calc(var(--stX) + var(--stW)) var(--stY),var(--stX) var(--stY))}
+#studio button{font:inherit;color:inherit;margin:0;padding:0;border:0;cursor:pointer;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#studio button:disabled{opacity:.28;cursor:default}
+#studio :focus-visible{outline:2px solid var(--neoC);outline-offset:3px}
+/* le haut */
+#studio .stHaut{grid-area:haut;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+#studio .stRet{width:46px;min-width:46px;min-height:40px;margin-bottom:5px}
+#studio .stMom{display:flex;align-items:center;gap:4px}
+#studio .stMom button{width:44px;height:44px;display:grid;place-items:center;color:var(--neoC)}
+#studio .stMom .pxi{--pxs:2}
+#studio .stNom{min-width:158px;text-align:center;display:grid;gap:6px;justify-items:center}
+#studio .stNom b{font-size:var(--f3);font-weight:400;color:var(--or);letter-spacing:1px;text-shadow:0 2px 0 var(--txO);white-space:nowrap;display:flex;align-items:center;gap:6px}
+#studio .stNom b .pxi{--pxs:1.3}
+#studio .stNom small{font-size:var(--f0);color:var(--tx2);white-space:nowrap}
+#studio .stOpt{display:flex;gap:6px}
+#studio .stOpt button,#studio .stRal button,#studio .stCam{background:var(--laqueP);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07),0 0 0 1px var(--anneau);color:var(--tx2)}
+#studio .stOpt button{height:40px;min-width:44px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px}
+#studio .stOpt .pxi{--pxs:2}
+#studio .stOpt i:not(.pxi){display:block;border:2px solid currentColor;box-sizing:border-box}
+#studio .stF0{width:18px;height:11px}#studio .stF1{width:10px;height:17px}
+#studio :is(.stOpt,.stRal) button.on{color:var(--auT);background:linear-gradient(180deg,#fffadf 0%,#ffe78e 15%,#ffd044 40%,#f7ae16 72%,#ffc84e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px var(--auO)}
+#studio .stOpt [data-st="mus"]:not(.on){position:relative;opacity:.75}
+#studio .stOpt [data-st="mus"]:not(.on)::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:2px;margin-top:-1px;background:var(--neoR);rotate:-38deg}
+/* les caméras */
+#studio .stCams{grid-area:cams;display:grid;grid-auto-rows:minmax(0,1fr);gap:6px;max-height:330px;align-self:center;height:100%}
+#studio .stCam{display:flex;align-items:center;gap:8px;padding:0 6px 0 9px;min-height:36px;position:relative}
+#studio .stCam svg{width:24px;height:24px;flex:none;color:var(--neoC)}
+#studio .stCam.on{color:var(--or);box-shadow:inset 3px 0 0 var(--or),inset 40px 0 30px -26px rgba(255,199,42,.55),inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px var(--au3)}
+#studio .stCam.on svg{color:var(--or)}
+/* la vue et son viseur */
+#studio .stVue{grid-area:vue;position:relative;min-width:0;min-height:0}
+#studio .stCadre{position:fixed;left:var(--stX);top:var(--stY);width:var(--stW);height:var(--stH);cursor:grab;touch-action:none;box-shadow:0 0 0 1px rgba(200,184,255,.28),0 0 0 3px var(--k0),0 0 26px rgba(0,234,255,.16)}
+#studio .stCadre:active{cursor:grabbing}
+#studio .stCadre>i{position:absolute;width:16px;height:16px;border:2px solid rgba(255,255,255,.72);pointer-events:none}
+#studio .stCadre>i:nth-of-type(1){left:9px;top:9px;border-right:0;border-bottom:0}#studio .stCadre>i:nth-of-type(2){right:9px;top:9px;border-left:0;border-bottom:0}
+#studio .stCadre>i:nth-of-type(3){left:9px;bottom:9px;border-right:0;border-top:0}#studio .stCadre>i:nth-of-type(4){right:9px;bottom:9px;border-left:0;border-top:0}
+/* les réglages */
+#studio .stRegl{grid-area:regl;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+#studio .stCur{display:grid;gap:4px;cursor:pointer;touch-action:none}
+#studio .stCur>span,#studio .stRal>span{color:var(--tx2);line-height:1.4}
+#studio .stRail{position:relative;height:28px}
+#studio .stRail::before{content:'';position:absolute;left:0;right:0;top:12px;height:4px;background:var(--k4);box-shadow:0 0 0 1px var(--anneau)}
+#studio .stCur[data-c="ang"] .stRail::after{content:'';position:absolute;left:50%;top:9px;width:2px;height:10px;margin-left:-1px;background:var(--kl2)}
+#studio .stRail i{position:absolute;top:12px;height:4px;background:var(--neoC);left:0;width:calc(var(--u,0)*100%)}
+#studio .stCur[data-c="ang"] .stRail i{left:min(50%,calc(var(--u,.5)*100%));width:max(calc(50% - var(--u,.5)*100%),calc(var(--u,.5)*100% - 50%))}
+#studio .stRail b{position:absolute;left:calc(var(--u,0)*(100% - 14px));top:4px;width:14px;height:20px;z-index:1;background:linear-gradient(180deg,#fffadf,#ffd044 45%,#f7ae16);box-shadow:0 0 0 1px var(--auO),0 3px 0 0 var(--auE)}
+#studio .stRal{display:grid;gap:6px}
+#studio .stRal>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#studio .stRal button{height:36px}
+#studio.sansRegl .stCur{opacity:.28;pointer-events:none}
+/* le temps */
+#studio .stTemps{grid-area:temps;display:flex;align-items:center;gap:12px;min-height:52px}
+#studio .stTemps>button{width:46px;height:44px;flex:none;display:grid;place-items:center;color:var(--or);background:var(--laqueP);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px var(--anneau)}
+#studio .stTemps>button .pxi{--pxs:2}
+#studio .stLigne{position:relative;flex:1;height:44px;margin:0 8px;cursor:pointer;touch-action:none}
+#studio .stLigne::before{content:'';position:absolute;left:0;right:0;top:14px;height:16px;background:var(--k3);box-shadow:0 0 0 1px var(--anneau),inset 0 0 0 1px rgba(255,255,255,.06)}
+#studio .stLigne i{position:absolute;top:14px;height:16px;pointer-events:none}
+#studio .stVol{left:calc(var(--d,0)*100%);width:calc((var(--f,0) - var(--d,0))*100%);background:repeating-linear-gradient(115deg,rgba(0,234,255,.5) 0 5px,rgba(0,234,255,.28) 5px 10px)}
+#studio .stFait{left:calc(var(--a,0)*100%);width:calc(max(0,var(--t,0) - var(--a,0))*100%);background:linear-gradient(180deg,rgba(255,231,142,.85),rgba(247,174,22,.75))}
+#studio .stLigne::after{content:'';position:absolute;inset:14px 0;pointer-events:none;background:linear-gradient(rgba(7,5,15,.72),rgba(7,5,15,.72)) 0 0/calc(var(--a,0)*100%) 100% no-repeat,linear-gradient(rgba(7,5,15,.72),rgba(7,5,15,.72)) 100% 0/calc((1 - var(--z,1))*100%) 100% no-repeat}
+#studio .stLigne u{position:absolute;top:9px;width:8px;height:26px;z-index:2;text-decoration:none;background:var(--or);box-shadow:0 0 0 1px var(--auO);pointer-events:none}
+#studio .stBa{left:calc(var(--a,0)*100%);translate:-8px 0}#studio .stBz{left:calc(var(--z,1)*100%)}
+#studio .stLigne b{position:absolute;top:5px;left:calc(var(--t,0)*100%);width:2px;height:34px;margin-left:-1px;z-index:3;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 8px rgba(255,255,255,.7);pointer-events:none}
+#studio .stSec{flex:none;min-width:52px;text-align:right;color:var(--tx2);font-size:var(--f0)}
+/* REC */
+#studio .stRec{grid-area:rec;min-height:50px;font-size:var(--f5);letter-spacing:3px;padding:0 10px;margin-bottom:6px;align-self:center}
+#studio .stPt{width:14px;height:14px;background:#fff;border-radius:50%;box-shadow:0 0 10px rgba(255,255,255,.8);animation:stPouls 1.4s ease-in-out infinite}
+@keyframes stPouls{50%{opacity:.35}}
+/* pendant le film : tout s'efface sauf la vue, le temps et ANNULER */
+#studio .stAnn,#studio .stCadre em{display:none}
+#studio.filme :is(.stRet,.stMom button,.stOpt,.stCams,.stRegl,.stTemps>button){opacity:.22;pointer-events:none;transition:opacity .2s}
+#studio.filme :is(.stLigne,.stCadre){pointer-events:none}
+#studio.filme .stRec>:is(.stPt,span:not(.stAnn)){display:none}
+#studio.filme .stRec .stAnn{display:inline;font-size:var(--f3);letter-spacing:1px}
+#studio.filme .stCadre{box-shadow:0 0 0 2px var(--neoR),0 0 0 5px var(--k0),0 0 34px rgba(255,59,91,.42)}
+#studio.filme .stCadre em{display:block;position:absolute;left:50%;top:10px;translate:-50% 0;padding:7px 10px 6px 26px;font-style:normal;font-size:var(--f1);line-height:1.2;white-space:nowrap;color:#fff;background:rgba(7,5,15,.78);box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+#studio.filme .stCadre em::before{content:'';position:absolute;left:10px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:var(--neoR);animation:stPouls 1s ease-in-out infinite}
+/* le film prêt : il prend la place de la vue */
+#studio .stFini{display:contents}
+#studio .stFini video{position:fixed;left:var(--stX);top:var(--stY);width:var(--stW);height:var(--stH);z-index:3;background:#000;object-fit:contain}
+#studio.fini :is(.stMom,.stOpt){visibility:hidden;pointer-events:none}
+#studio .stSuite{grid-area:regl;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}
+#studio .stSuite b{font-size:var(--f2);font-weight:400;line-height:1.7;color:var(--or);text-shadow:0 2px 0 var(--txO)}
+#studio .stSuite small{font-size:var(--f0);line-height:1.6;color:var(--tx2);margin-top:-8px}
+#studio .stSuite .pbtn{min-height:46px;padding:0 8px;font-size:var(--f1);letter-spacing:0;gap:8px;text-decoration:none;justify-content:center}
+#studio.fini.on{grid-template:"haut haut" auto "vue regl" minmax(0,1fr)/minmax(0,1fr) 180px}
+#studio.fini :is(.stCams,.stTemps,.stRec,.stRegl){display:none}
+@media (max-height:430px) and (orientation:landscape){#studio.on{gap:5px 10px;padding-top:calc(var(--sT) + 4px);padding-bottom:calc(var(--sB) + 5px)}#studio .stRegl{gap:7px}#studio .stRail{height:26px}#studio .stRal button{height:32px}#studio .stCams{gap:4px}}
+@media (orientation:portrait){
+  #studio.on{grid-template:"haut" auto "vue" minmax(0,1fr) "temps" auto "cams" auto "regl" auto "rec" auto/minmax(0,1fr);gap:8px}
+  #studio .stHaut{flex-wrap:nowrap;gap:4px}
+  #studio .stNom{min-width:104px}#studio .stMom button{width:32px}#studio .stMom{gap:0}
+  #studio .stOpt{gap:4px}#studio .stOpt button{min-width:36px;padding:0 5px}#studio .stOpt button span{display:none}
+  #studio .stNom.court b span{display:none}
+  #studio .stCams{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:56px;gap:5px;height:auto;max-height:none}
+  #studio .stCam{flex-direction:column;justify-content:center;gap:6px;padding:4px 0 2px}
+  #studio .stCam.on{box-shadow:inset 0 3px 0 var(--or),inset 0 30px 26px -24px rgba(255,199,42,.5),0 0 0 1px var(--au3)}
+  #studio .stRegl{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+  #studio .stRal{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+  #studio .stRec{min-height:58px;justify-self:center;width:min(260px,78%)}
+  #studio .stTemps{min-height:46px;gap:8px}
+  #studio.fini.on{grid-template:"haut" auto "vue" minmax(0,1fr) "regl" auto/minmax(0,1fr)}
+  #studio .stSuite{align-items:center;gap:12px;padding-bottom:6px}#studio .stSuite small{margin-top:-6px}
+  #studio .stSuite .pbtn{min-width:min(280px,82%);min-height:52px}#studio .stFini.tel .stPart{order:-1}#studio .stFini.tel :is(b,small){order:-2}}
+@media (max-width:374px) and (orientation:portrait){#studio .stNom{min-width:0}#studio .stNom small span{display:none}#studio .stMom button{width:28px}}
+@media (max-width:344px) and (orientation:portrait){#studio .stNom b span{display:none}}
+/* — LA PORTE : le bouton du garage, un petit viseur sous le ⚙ et le trophée (--ghTx, --ghTy : ghPlace, garage-cadrage.js) — */
+#gStudio{display:none}
+html:not(.garLeo):not(.poki):not(.portesHaut) body #garage#garage#garage#garage#garage.on.consoleCachee:not(.menu):not(.vitrine):not(.quiet):not(.launching):not(.modeShop):not(.atelierInv):not(.shopRet):not(.vueSeule) #gStudio.on{
+  position:fixed;z-index:5;right:calc(var(--ghTx) - var(--fw));top:calc(var(--ghTy) + var(--fh) / 2 + 9px);left:auto;bottom:auto;box-sizing:border-box;width:calc(2 * var(--fw) + var(--fg));height:42px;min-width:0;min-height:0;margin:0;padding:1px 0 0;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;border:0;border-radius:0;outline:0;clip-path:none;overflow:visible;transform:none;rotate:none;filter:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;
+  font-family:var(--pix);font-weight:400;font-size:var(--f1);line-height:1;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 var(--txO);
+  background:linear-gradient(115deg,rgba(255,255,255,.13) 0 22%,transparent 22% 100%),linear-gradient(180deg,rgba(112,28,66,.88),rgba(38,14,44,.92));
+  box-shadow:inset 0 -3px 0 var(--neoR),0 0 20px rgba(255,59,91,.26)}
+#gStudio .gsC{position:absolute;width:8px;height:8px;border:2px solid #ffd9e0;box-sizing:border-box;pointer-events:none;transition:translate var(--t-fast) var(--ease)}
+#gStudio .gsC:nth-of-type(1){left:-2px;top:-2px;border-right:0;border-bottom:0}#gStudio .gsC:nth-of-type(2){right:-2px;top:-2px;border-left:0;border-bottom:0}
+#gStudio .gsC:nth-of-type(3){left:-2px;bottom:-2px;border-right:0;border-top:0}#gStudio .gsC:nth-of-type(4){right:-2px;bottom:-2px;border-left:0;border-top:0}
+#gStudio .pxi{--pxs:2;margin:0;flex:none;background:linear-gradient(135deg,rgba(255,246,236,.95) 0 26%,transparent 26% 100%),linear-gradient(135deg,transparent 0 66%,rgba(110,0,40,.5) 66% 100%),linear-gradient(180deg,#ff9aa8,var(--neoR) 58%,#b3123c);filter:drop-shadow(1px 0 0 var(--k1)) drop-shadow(-1px 0 0 var(--k1)) drop-shadow(0 1px 0 var(--k1)) drop-shadow(0 -1px 0 var(--k1))}
+#gStudio s{position:absolute;right:7px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--neoR);box-shadow:0 0 6px var(--neoR);animation:stPouls 1.4s ease-in-out infinite}
+#gStudio em{position:absolute;left:-9px;top:-9px;min-width:20px;height:20px;padding:1px 4px 0;box-sizing:border-box;display:grid;place-items:center;font-style:normal;font-size:var(--f1);letter-spacing:0;color:var(--auT);text-shadow:none;background:linear-gradient(180deg,#fffadf,#ffd044 45%,#f7ae16);box-shadow:0 0 0 2px var(--k1)}
+#gStudio em[hidden]{display:none}
+#gStudio:is(:active,.appui) .gsC:nth-of-type(1){translate:3px 3px}#gStudio:is(:active,.appui) .gsC:nth-of-type(2){translate:-3px 3px}#gStudio:is(:active,.appui) .gsC:nth-of-type(3){translate:3px -3px}#gStudio:is(:active,.appui) .gsC:nth-of-type(4){translate:-3px -3px}
+@media (hover:hover){#gStudio:hover .gsC:nth-of-type(1){translate:-2px -2px}#gStudio:hover .gsC:nth-of-type(2){translate:2px -2px}#gStudio:hover .gsC:nth-of-type(3){translate:-2px 2px}#gStudio:hover .gsC:nth-of-type(4){translate:2px 2px}}
+#gStudio:focus-visible{outline:2px solid var(--neoC)!important;outline-offset:5px}
+/* — la pause : garder ce moment — */
+#tPanel .tp.stGarde.cache{display:none!important}
+#tPanel#tPanel#tPanel#tPanel .tpPanel>.tp.ligne.stGarde{grid-column:1/-1}
+#tPanel#tPanel#tPanel#tPanel .tpPanel>.tp.ligne.stGarde::after{display:none}
+#tPanel .tp.stGarde>kbd{display:none;grid-column:2;grid-row:1/span 2;justify-self:end;align-self:center;margin:0 10px 0 0;padding:4px 8px 3px;font:400 var(--f1)/1 var(--pix);color:var(--k1);background:#fff;border:0;border-radius:0;box-shadow:0 3px 0 #8a83b8}
+html.pcClavier #tPanel .tp.stGarde:not(.fait)>kbd{display:block}
+/* — garder un moment en course : un coup de viseur — */
+#stuEclair{position:fixed;z-index:43;display:none;left:12%;right:12%;top:calc(var(--sT,0px) + 11%);bottom:calc(var(--sB,0px) + 11%);pointer-events:none}
+#stuEclair.on{display:block}
+#stuEclair>i{position:absolute;width:26px;height:26px;box-sizing:border-box;border:4px solid #fff;filter:drop-shadow(0 2px 0 var(--k1))}
+#stuEclair>i:nth-of-type(1){left:0;top:0;border-right:0;border-bottom:0}#stuEclair>i:nth-of-type(2){right:0;top:0;border-left:0;border-bottom:0}#stuEclair>i:nth-of-type(3){left:0;bottom:0;border-right:0;border-top:0}#stuEclair>i:nth-of-type(4){right:0;bottom:0;border-left:0;border-top:0}
+#stuEclair b{position:absolute;left:50%;bottom:-4px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:8px 12px 7px;font:400 var(--f2)/1 var(--pix);letter-spacing:1px;white-space:nowrap;color:#fff;text-shadow:0 2px 0 var(--k1);background:rgba(24,12,38,.86);box-shadow:inset 0 -3px 0 var(--neoR)}
+#stuEclair .pxi{--pxs:2;margin:0;color:var(--neoR);background:linear-gradient(180deg,#ff9aa8,var(--neoR) 58%)}
+html[data-reduced-motion="1"] :is(#gStudio s,#studio .stPt){animation:none}
+@media (prefers-reduced-motion:reduce){:is(#gStudio s,#studio .stPt){animation:none}}
+</style>
 <style id="palierLeger">
 /* ===== LE CSS PAR PALIER (2026-10-23, audit mobile, Sacha : « une version mobile fluide sans que ça baisse trop en qualité ») =====
    `html[data-palier]` était écrit par PAL mais aucune règle ne le lisait : un iPhone 7 repeignait les mêmes balayages décoratifs en boucle qu'un
@@ -15079,6 +15234,7 @@ Object.assign(PXI_G,{ // (2026-10-15, Sacha : « les traînées, les ailes et le
   fg_demi:'............|............|............|............|............|...###......|.##.........|#...........|#...........|.##..#......|...####.....|.....#......'});
 /* (2026-11-01, Léo : « changer l'icône en haut aussi… oui, partout ») LA FLAMME REMPLACE L'ÉCLAIR dans toute l'interface (barre de boost, réglages, auto-école, orbe de vitesse…) ; l'éclair d'avant reste sous le nom `foudre` (la FOUDRE DIVINE) et revient partout avec ?boost=eclair */
 PXI_G.info='...###...|...###...|.........|..####...|...###...|...###...|...###...|..#####..|.........'; /* (24/12/2026, passe des écrans) les règles du Survivant : leur bouton portait un CADENAS, on le croyait verrouillé. `?sans=ecrregles` */
+PXI_G.camera='...........|...........|#######...#|########.##|###########|###########|########.##|#######...#|...........'; /* (2026-12-30) LE STUDIO : la caméra */
 PXI_G.foudre=PXI_G.eclair;if(!/[?&]boost=eclair/.test(location.search))PXI_G.eclair=PXI_G.flamme;
 (function(){
   let css='',vars='';
@@ -17775,7 +17931,7 @@ let retailleRaf=0;
 const RETAILLE1=TEL_NATIF&&!/[?&]sans=[^&]*retaille1/.test(location.search);
 const RTL={w:0,h:0,faites:0,sautees:0,demandes:0,images:0,rs:0,rp:0,cs:0,cp:0,espion:false};
 function retailleDemande(){RTL.demandes++;if(!retailleRaf)applyDPR._img=0; /* un drapeau d'avant (une bascule de QL déjà redessinée par la boucle) ne compte pas : seul ce qui sera réalloué d'ici le rAF */cancelAnimationFrame(retailleRaf);retailleRaf=requestAnimationFrame(retailleFait);}
-function retailleFait(){retailleRaf=0;if(innerWidth<1||innerHeight<1)return;const W=innerWidth,H=innerHeight;
+function retailleFait(){retailleRaf=0;if(innerWidth<1||innerHeight<1)return;if(STU&&STU.on){stuPlace();return;}/* (2026-12-30) le Studio place sa vue lui-même */const W=innerWidth,H=innerHeight;
   camera.aspect=W/H;camera.updateProjectionMatrix();fovFit();
   renderer.getSize(DPR_V9);const pr=Math.abs(renderer.getPixelRatio()-curDPR)>1e-4&&curDPR>0;
   if(DPR_V9.x===W&&DPR_V9.y===H&&!pr&&!applyDPR._img){RTL.sautees++;RTL.w=W;RTL.h=H;return;} /* déjà à cette taille : rien à réallouer, rien à redessiner */
@@ -17787,7 +17943,7 @@ window.dbgRetaille=function(espion){if(espion&&!RTL.espion){RTL.espion=true; /* 
   if(espion===2){RTL.faites=RTL.sautees=RTL.demandes=RTL.images=RTL.rs=RTL.rp=RTL.cs=RTL.cp=0;}
   return {on:RETAILLE1,faites:RTL.faites,sautees:RTL.sautees,demandes:RTL.demandes,images:RTL.images,rendererSetSize:RTL.rs,rendererSetPixelRatio:RTL.rp,composerSetSize:RTL.cs,composerSetPixelRatio:RTL.cp,taille:[RTL.w,RTL.h]};};
 if(RETAILLE1)addEventListener('resize',retailleDemande);
-else addEventListener('resize',()=>{cancelAnimationFrame(retailleRaf);retailleRaf=requestAnimationFrame(()=>{retailleRaf=0;if(innerWidth<1||innerHeight<1)return;RTL.faites++;RTL.images++; /* (2026-11-05, DEBUG-TOTAL) une fenêtre à 0 px (iframe du cadre cachée, rotation de WebView) : aspect infini, matrice NaN et toiles à 0 jusqu'au resize suivant — on attend une vraie taille */camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();fovFit();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);{const k9=SL_K(),w9=Math.round(innerWidth*k9),h9=Math.round(innerHeight*k9);if(slCv.width!==w9||slCv.height!==h9||slCv._k!==k9){slCv._k=k9;slCv.width=w9;slCv.height=h9;}} /* (2026-12-10, passe debug Vercel) le resize de l'ordinateur (RETAILLE1 faux) remettait la toile du vent en points sans toucher slCv._k : même densité qu'applyDPR (SL_K, boost-depart.js) */if(juiceCv&&(juiceCv.width!==innerWidth||juiceCv.height!==innerHeight)){juiceCv.width=innerWidth;juiceCv.height=innerHeight;}try{retailleImage();}catch(e){} /* (2026-11-13, LA ROTATION SANS ÉCRAN NOIR) la toile vient d'être effacée par la retaille : une image tout de suite (vrai téléphone seulement) */});});
+else addEventListener('resize',()=>{cancelAnimationFrame(retailleRaf);retailleRaf=requestAnimationFrame(()=>{retailleRaf=0;if(innerWidth<1||innerHeight<1)return;if(STU&&STU.on){stuPlace();return;}RTL.faites++;RTL.images++; /* (2026-11-05, DEBUG-TOTAL) une fenêtre à 0 px (iframe du cadre cachée, rotation de WebView) : aspect infini, matrice NaN et toiles à 0 jusqu'au resize suivant — on attend une vraie taille */camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();fovFit();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);{const k9=SL_K(),w9=Math.round(innerWidth*k9),h9=Math.round(innerHeight*k9);if(slCv.width!==w9||slCv.height!==h9||slCv._k!==k9){slCv._k=k9;slCv.width=w9;slCv.height=h9;}} /* (2026-12-10, passe debug Vercel) le resize de l'ordinateur (RETAILLE1 faux) remettait la toile du vent en points sans toucher slCv._k : même densité qu'applyDPR (SL_K, boost-depart.js) */if(juiceCv&&(juiceCv.width!==innerWidth||juiceCv.height!==innerHeight)){juiceCv.width=innerWidth;juiceCv.height=innerHeight;}try{retailleImage();}catch(e){} /* (2026-11-13, LA ROTATION SANS ÉCRAN NOIR) la toile vient d'être effacée par la retaille : une image tout de suite (vrai téléphone seulement) */});});
 const hemi=new THREE.HemisphereLight(0xba86b6,0x18162e,0.40);scene.add(hemi); // ambiance VICE CITY NUIT (assombrie) : ciel rose-mauve baissé, sol indigo — la pénombre gagne, les lumières de la caisse vivent (nommée : les BIOMES la pilotent)
 const sun=new THREE.DirectionalLight(0xff6a3c,1.45);sun.position.copy(SUN_DIR).multiplyScalar(3800);scene.add(sun); // BRAISE ROUGE-CORAIL : la lumière rasante peint le bitume en rouge sombre — golden hour devenue red hour
 const fill=new THREE.DirectionalLight(0x4f74e8,.24);fill.position.set(-200,-400,-100);scene.add(fill); // fill BLEU NÉON par en dessous : les ventres de caisse prennent la ville
@@ -21756,7 +21912,7 @@ function nuMoodTick(dt){
 
 /* (2026-10-21, Léo : « propulsé et dispersé lorsque touché par la voiture, de manière brusque ») LE CONTACT AVEC LE DÉCOR : les nuages en instances (COTON) n'avaient aucune collision — seuls les bancs réagissaient.
    La caisse (au sol, ou en vol à travers un cumulus du bord) qui entre dans l'ellipsoïde d'un nuage (x1,02) le fait éclater, une fois par nuage et par ~3 s. Visuel seulement. */
-function nuCasseDecor(){
+function nuCasseDecor(){if(STU.on&&!STU.dT)return; /* (2026-12-30, LE STUDIO) en pause, rien n'éclate */
   if(NUA_POUF.on&&nua2On())return; /* (2026-11-12, LE POUF — voir nuages-modules.js) sur la route des nuages, c'est le pouf qui répond quand on traverse un nuage du décor : MESURÉ, cet éclatement-ci (16 à 30 gros blocs qui se cassent deux fois : 240 à 300 cubes vivants, et une secousse de caméra de 0,5 à 0,7) partait EN PLUS du pouf à chaque mouton, téléphone compris. Les autres maps gardent l'éclatement de Léo */
   if(!NCB.mesh||!started||gameOver||mode==='boom'||!(COTON.n>0)||!COTON.I)return;const I=COTON.I,cp=carGroup.position,now=performance.now();
   for(let j=0;j<COTON.n;j++){const o=j*COTON_ST,r=I[o+3];if(r<20)continue;const S=COTON.S[I[o+5]],rx=r*I[o+8]*1.02,ry=Math.max(8,(S.top-S.base)*r*I[o+9]*.5)*1.02,
@@ -23645,7 +23801,7 @@ const NU_DEDANS=!/[?&]sans=[^&]*\bnudedans\b/.test(location.search),NU_VOLPRES=!
    `?sans=nupeaupres` = la peau d avant ; `?sans=nubrume` = le corps d avant. Rien de plus à dessiner : deux uniformes ; la peau proche n est plus mélangée (moins de remplissage). */
 const NU_VOILEDED=!/[?&]sans=[^&]*\bnuvoileded\b/.test(location.search),NU_BRUME=!/[?&]sans=[^&]*\bnubrume\b/.test(location.search),NU_PEAUPRES=!/[?&]sans=[^&]*\bnupeaupres\b/.test(location.search);
 function cotonPouf(cp,dt){ /* à chaque image (updateClouds) */
-  const t=performance.now()*.001;nuaPoufPulses(t);{const fx=POUF_GPU.fx||(NCB.mesh&&POUF_GPU.on?poufGpu():null);if(fx&&fx.mesh.visible){fx.tick(Math.min(.1,Math.max(0,dt||0)));poufGpuSuit();}} /* le pouf aérien naît (et se compile) dès que la matière des cubes existe : au menu, pas au premier nuage */
+  const t=STU.on?STU.tj:performance.now()*.001; /* (2026-12-30, LE STUDIO) son horloge s'arrête en pause et ralentit au ralenti */ nuaPoufPulses(t);{const fx=POUF_GPU.fx||(NCB.mesh&&POUF_GPU.on?poufGpu():null);if(fx&&fx.mesh.visible){fx.tick(Math.min(.1,Math.max(0,dt||0)));poufGpuSuit();}} /* le pouf aérien naît (et se compile) dès que la matière des cubes existe : au menu, pas au premier nuage */
   {const ul=t-NUA_POUF.tl;NUA_POUF.lum=ul>=0&&ul<.25?(ul<.05?ul/.05:1-(ul-.05)/.2):0;} /* LE SOUFFLE de lumière à la sortie d'un grand nuage : 0,05 s pour monter, 0,2 s pour retomber */
   {const vb=t-NUA_POUF.tv;NUA_POUF.bru=NU_DECH&&vb>=0&&vb<.6?NUA_POUF.kv*.6*(vb<.05?vb/.05:Math.exp(-(vb-.05)*7)):0;} /* LA BRUME SUR L'OBJECTIF : au pouf, le voile monte en 0,05 s (27 à 48 % d'opacité selon la profondeur) et retombe en ~0,3 s — brève : la matière qu'on traverse, pas un écran blanc */
   {const p9=NU_BRUME?Math.min(1,Math.max(NUA_POUF.pres,NUA_POUF.dedS/.6)):0;NUA_POUF.presS+=(p9-NUA_POUF.presS)*Math.min(1,(dt||0)*(p9>NUA_POUF.presS?5:3));if(NUA_POUF.presS<.004)NUA_POUF.presS=0;N8_U.uPres.value=NUA_POUF.presS;} /* LA BRUME DE PRÈS : monte en ~0,5 s quand le contact est prévu, retombe en ~0,8 s */
@@ -47036,7 +47192,7 @@ function orbiteLumiere(dt9){ // LA LUMIÈRE SPATIALE : le soleil dur, la Terre q
      est donc la NORMALE DE LA DALLE sous la caisse (frameAt) — sur une route à plat c'est le ciel du monde : la même lumière au bit près.
      Le retard (1,1/s) reste pour les virages ; il se raccourcit quand la dalle échappe au soleil (une vrille) : la route ne passe plus au noir. */
   const hz=ORB.hz||(ORB.hz=new THREE.Vector3()),FL=ORB.FL||(ORB.FL={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()});
-  if(NP>1&&ORB.actif){frameAt(ORB.sLum!=null?ORB.sLum:s,FL);hz.copy(FL.n);if(ORB.t1.subVectors(camera.position,FL.p).dot(hz)<0)hz.negate();}else hz.copy(ORB.haut); /* (2026-11-13 soir, LE NOIR — la supervision des routes, pour Sacha) la clé suit la face VISIBLE : la caméra sous la dalle (la caisse sur sa face du dessous), le haut du soleil est la face qu'on voit — c'était toujours la face du dessus, la face roulée restait sans soleil */
+  if(NP>1&&ORB.actif){frameAt(ORB.sLum!=null?ORB.sLum:s,FL);hz.copy(FL.n);if(STU&&STU.on)hz.multiplyScalar(stuFace(dt9));/* (2026-12-30) studio/camera.js */else if(ORB.t1.subVectors(camera.position,FL.p).dot(hz)<0)hz.negate();}else hz.copy(ORB.haut); /* (2026-11-13 soir, LE NOIR — la supervision des routes, pour Sacha) la clé suit la face VISIBLE : la caméra sous la dalle (la caisse sur sa face du dessous), le haut du soleil est la face qu'on voit — c'était toujours la face du dessus, la face roulée restait sans soleil */
   const cf=ORB.t3;camera.getWorldDirection(cf);cf.addScaledVector(hz,-cf.dot(hz));if(cf.lengthSq()<1e-6)cf.copy(FL.t).addScaledVector(hz,-FL.t.dot(hz));if(cf.lengthSq()<1e-6)cf.set(0,0,-1);cf.normalize();
   const dr=ORB.dr.crossVectors(cf,hz).normalize(); // la droite de l'image, dans le plan de la dalle
   // LE SOLEIL : une lumière RASANTE de côté — à gauche de l'image, ~20° au-dessus de la dalle, un rien devant l'œil (hors cadre) — rejoint avec retard (comme la lune).
@@ -64819,7 +64975,7 @@ function profBranche(){const el=$p('prof');if(!el||el._b)return;el._b=1;
 /* l'horloge du compte : cinq secondes de plus toutes les cinq secondes où le jeu est à l'écran */
 /* (2026-11-13, finition · sauvegarde au repos) plus de SAVE.mark ici : il levait le filet des 30 s en permanence (la sauvegarde entière réécrite sur le disque
    toutes les 30 s, même téléphone posé sur l'accueil). Le temps de jeu, purement affiché, part avec la prochaine écriture (fin de course, réglage, arrière-plan). */
-function plqHorloge(){try{if(document.hidden)return;const p=SAVE.d.prof;if(!p)return;p.tA=Math.min(1e9,(p.tA||0)+5);}catch(e){}}
+function plqHorloge(){try{if(document.hidden||(STU&&STU.on))return; /* (2026-12-30) le Studio n'écrit rien dans la sauvegarde */ const p=SAVE.d.prof;if(!p)return;p.tA=Math.min(1e9,(p.tA||0)+5);}catch(e){}}
 /* le trophée ne se montre que sur la vue principale de l'atelier (là où JOUER attend) : ni inventaire ouvert, ni « la voiture seule », ni
    boutique, ni missions, ni garage-menu — relu 4 fois par seconde, écrit seulement quand ça change. Sa place (2026-10-18 soir, Sacha : « la
    disposition des boutons est catastrophique… le trophée doit être en haut à droite ») : le coin HAUT-DROIT, en MIROIR du compte (#gCompteur
@@ -68310,7 +68466,7 @@ let driftC=0,driftLv=0,driftSpk=0,driftEnCours=false,driftArm=0,driftCd=0,fovPun
 const SCOUP={p:0,pv:0,ht:0,hf:0,hop:0,hopP:false}; // le tangage EN PLUS du jeu (rad, rad/s) — le roulis et le débattement ont déjà leurs ressorts (rollV, susV) · ht/hf : la dernière vibration · hop/hopP : la hauteur du petit saut en cours (dos d'âne, replacement) et s'il porte une pose déclarée en l'air
 function sensCoup(versLat,nez,pompe){if(!SENS||mode!=='drive')return;rollV=THREE.MathUtils.clamp(rollV-(versLat||0),-5,5);SCOUP.pv=THREE.MathUtils.clamp(SCOUP.pv+(nez||0),-4,4);susV=THREE.MathUtils.clamp(susV+(pompe||0),-4,4);}
 SCOUP.vp=0;SCOUP.vt=0;SCOUP.fp=0;SCOUP.fh=0; // (2026-10-14, œil · pose) fp/fh : la récompense du PARFAIT (1 parfait · 2 divin) et son gel, qui attendent le contact eux aussi // (2026-10-14, gameplay · accord) la vibration du verdict de pose qui attend le contact (motif, heure) — voir tryLand
-function sensHap(p,force){if(!SENS)return;const t=performance.now(),f=force||1;if(t-SCOUP.ht<(f>=SCOUP.hf?70:220))return;if(t-(hap._t||-1e9)<70&&(hap._k||0)>=f)return;SCOUP.ht=t;SCOUP.hf=f;hap(p);}
+function sensHap(p,force){if(!SENS||(STU&&STU.on))return;const t=performance.now(),f=force||1;if(t-SCOUP.ht<(f>=SCOUP.hf?70:220))return;if(t-(hap._t||-1e9)<70&&(hap._k||0)>=f)return;SCOUP.ht=t;SCOUP.hf=f;hap(p);}
 /* (2026-10-14, gameplay · accord) LA MAIN N'A QU'UNE VOIX PAR ÉVÉNEMENT. Le limiteur ne voyait que les vibrations de la passe : un détail
    SENS pouvait doubler, à la même image, le coup que le jeu venait de donner (le braquage qui arrache la caisse : [16,40,16] PUIS le tic
    du décollage). `hap` note désormais l'heure de sa dernière impulsion (`hap._t`) et un détail SENS se TAIT dans les 70 ms qui suivent
@@ -79642,7 +79798,7 @@ function musicTick(dt,mvt){
       musique se lance au garage ») ; dès que MUS_WA se branche, elle revient en fondu. (2) SON coupé, MUSIQUE allumée : pas de vent du tout
       (chuteDoux exige SND.sfx), et la musique restait à −16/−22 dB « derrière » ce vent absent — un ciel presque muet. Sans vent, plus de
       MUS_CIEL : le niveau du garage. */
-   const ciel9=musicMode==='menu'&&typeof CHUTE!=='undefined'&&!!CHUTE.on,cielV9=ciel9, /* (2026-11-11, Sacha : « pas de musique dans l'écran d'accueil, juste le vent ») le ciel se tait TOUJOURS (le vent seul) ; la musique revient au garage */tait9=bq9||cielV9;MUS_TAIT=tait9;
+   const ciel9=musicMode==='menu'&&typeof CHUTE!=='undefined'&&!!CHUTE.on,cielV9=ciel9, /* (2026-11-11, Sacha : « pas de musique dans l'écran d'accueil, juste le vent ») le ciel se tait TOUJOURS (le vent seul) ; la musique revient au garage */tait9=bq9||cielV9||!!(STU&&STU.on);MUS_TAIT=tait9; /* (2026-12-30) au Studio, c'est la musique du film qu'on entend (studio/film.js) */
    {let g9=false;try{g9=!!garageOn;}catch(e){} /* (2026-11-21, musiquegarage) on arrive là où la musique s'entend (le garage : depuis le ciel, la boutique, l'écran de mort) et le lobby avait raté un départ : un nouvel essai (borné, voir lobbyRelance) */
     if(musicMode==='menu'&&!tait9&&(musicTick._t9===true||(g9&&musicTick._g9===false))&&lobbyRelance('garage')){try{if(musicEl&&!musicEl.paused)stopMusic();}catch(e){} pbjLobby();}
     musicTick._t9=musicMode==='menu'?tait9:null;musicTick._g9=g9;}
@@ -80968,6 +81124,7 @@ const SONS_COFFRE=['coffre.arrive','coffre.choisit','coffre.cle','coffre.serrure
 function sonsChauffe(L,fixe){try{if(SONV2&&window.CCSON&&window.CCSON.chauffe){if(fixe||SND.sfx||SAVE.d.sfx!==false)window.CCSON.chauffe(L,!!fixe); /* (2026-12-09, passe debug Vercel) les effets coupés par le joueur : on ne décode plus le paquet de course (~110 tampons) pour rien ; le noyau (fixe) reste, et un son rallumé en pleine course passe par la demande */if(L===SONS_COURSE&&window.CCSON.enCourse)window.CCSON.enCourse();}}catch(e){}} /* (2026-11-10, refonte du son) chauffer les sons de la course = une course commence (ou continue, au portail) : le lecteur ne rend plus aucun tampon jusqu'à la mort — la PREMIÈRE course ne passait pas par resetGame, ses sons étaient évincés au bout de 60 s */
 function sfx(id,o){
   if(typeof id!=='string'){sonPanne('sfx sans identifiant',String(id));return null;} /* (2026-11-05, DEBUG-TOTAL) id.indexOf hors du try : un id absent LEVAIT chez l'appelant (souvent dans la boucle) */
+  if(STU&&STU.on&&id.indexOf('ui.')!==0)return null; /* (2026-12-30, LE STUDIO) un rejeu n'a que sa musique : seuls les boutons sonnent */
   if(SONV2&&id.indexOf('ui.')===0&&pauseSonDort())return pauseSon(id,o); // (2026-10-16) LE CLIC DANS LA PAUSE (voir pauseSon)
   if(!SONV2||!sfxOk()||document.hidden)return null;
   /* (2026-11-13, son-solide) UN SON PROGRAMMÉ SUR L'HORLOGE AUDIO (`o.t` > 50 ms : l'écran de mort, voir mCompteSon) : son creux de moteur (SON_DUCK) et le recul de la musique (SIG_RECUL)
@@ -88227,7 +88384,7 @@ function orbFxTick(dt){
    (mesuré : au-delà de ×4,6 la caisse décolle à chaque relief et meurt « TROP LONGTEMPS EN L'AIR »). C'est le plafond de TOUT ce qui multiplie
    l'avance (VITESSE +25% aujourd'hui). Un seul endroit : la boucle (spdMult) et la LIGNE PARFAITE (ligneTick) lisent vitMult(). */
 function vitMult(){return Math.min(2.6,1+.25*pwrSpdK)*(MULTI&&MULTI.on&&MULTI.P?MULTI.P.lentK():1);} /* (2026-12-12, Sacha : « 25% de vitesse en plus, pas x2 ») pwrSpdK : le +25% de VITESSE monte et retombe en ~0,4 s (voir pwrSpdK) */
-function portailPasse(){
+function portailPasse(){if(STU&&STU.on)return; /* (2026-12-30) un rejeu du Studio ne change pas de route */
   if((BALADE||JADE_JEU)&&LVL.cur&&LVL.cur.id==='jade'&&JADE.root){jadeFinale();return;} // (v14) la balade de jade a une FIN : l'arrivée, puis le départ
   const sP=survPortS(); // (2026-09-30) ce que la course du Survivant avance au passage (en vol : voir survPortS)
   if(TUTO.on&&!PARK.on){SURV.pBase+=sP;newTrack();return;} // (2026-09-28) l'auto-école ne s'échappe pas par le portail (le débutant qui n'osait pas sauter finissait la leçon dans la VILLE) : la piste d'apprentissage repart
@@ -89163,6 +89320,66 @@ function tryLand(dt){
   caseHud.style.opacity=0;caseHud.className='';caseHot=false;
   return true;
 }
+/* ===== LE STUDIO, LES NOTES (2026-12-30, Sacha : « un mode studio où les gens pourront filmer leur truc ») =====
+   En solo, chaque image de course laisse une ligne de CHIFFRES en mémoire : la pose de la caisse, sa vitesse, la nitro, la caméra du
+   jeu. Ni image, ni envoi, ni disque : tout s'efface avec la page. Le Studio (studio/rejoue.js) rejoue ces lignes sous d'autres angles.
+   · STU : l'écran ouvert (STU.on) et ce qu'il rejoue. STNO : les notes.
+   · Le temps STNO.t est la somme des dt de la simulation : une pause ou un gel n'y laissent aucun trou.
+   · Les lignes vivent dans STNO.NB blocs de 1024 (≈ 17 s chacun) qui se recyclent : le plus vieux bloc est réécrit, rien ne grossit.
+   · Chaque route bâtie est notée (graine, palier VRAIMENT utilisé pour la bâtir, mémoire des routes, carte, météo) : c'est ce qui permet
+     de la rebâtir au mètre près. Une route d'après portail se prépare d'avance, au palier du moment où elle se prépare, pas du passage.
+   Éteint dans l'app (EN_APP), au multijoueur, à l'auto-école et au parc. ?sans=studio l'éteint partout. */
+const STU_OK=!EN_APP&&!/[?&]sans=([^&]*,)?studio(,|&|$)/.test(location.search);
+var STU={on:false,r9:null}; /* var : la taille de l'écran (applyDPR) se pose avant ce morceau, une const y ferait une erreur */
+const STN_C=38,STN_L=1024;
+const STNO={on:STU_OK,NB:72,bl:[],i:0,t:0,tl:-1,ml:-1,rl:-1,r:null,att:null,rid:0,routes:[],run:0,runs:[],ev:[],marq:[],lg:0,td:0,nv:0}; /* td : l'envol en cours · nv : les vols posés depuis la dernière visite au Studio (le chiffre du bouton) */
+/* une ligne : 0 mode (0 sol, 1 vol, 2 casse) · 1 s · 2 lat · 3 vA · 4 face · 5 drapeaux · 6 glisse · 7-9 caisse · 10-13 son quaternion ·
+   14-15 carrosserie x y · 16-17 carrosserie tangage, roulis · 18 boost · 19 élan · 20 km/h · 21-23 caméra · 24-27 son quaternion ·
+   28 champ (celui d'un écran couché) · 29 route · 30 course · 31 volant · 32 roues · 33-34 écart à la route en vol · 35 son point · 36 caisse · 37 palier */
+const STN_D={NIT:1,BLEU:2,NINF:4,GAZ:8,DRIFT:16,FEVER:32,TRACE:64};
+function stnImage(dt,kmh){
+  if(!STNO.on||STU.on||!STNO.r||MULTI.on||PARK.on||TUTO.on||introD)return;
+  STNO.t+=dt;const m=mode==='fall'?1:mode==='boom'?2:0;
+  if(m===STNO.ml&&STNO.r.id===STNO.rl&&STNO.t-STNO.tl<.0105)return; /* un écran à 120 ou 144 Hz : une image sur deux suffit au rejeu */
+  if(m!==STNO.ml){if(m===1)STNO.td=STNO.t;else if(m===0&&STNO.ml===1&&STNO.t-STNO.td>1.2)STNO.nv++;}
+  STNO.ml=m;STNO.rl=STNO.r.id;STNO.tl=STNO.t;
+  const b=Math.floor(STNO.i/STN_L),k=STNO.i%STN_L;let B=STNO.bl[b%STNO.NB];
+  if(!B)B=STNO.bl[b%STNO.NB]={b:-1,t:new Float64Array(STN_L),a:new Float32Array(STN_L*STN_C)};
+  if(B.b!==b){B.b=b;if(b>=STNO.NB)stnOublie();}
+  B.t[k]=STNO.t;const a=B.a,P=carGroup.position,Q=carGroup.quaternion,X=carBody.position,R=carBody.rotation,C=camera.position,O=camera.quaternion;let o=k*STN_C;
+  a[o++]=m;a[o++]=m===1?lastNearS:s;a[o++]=lat;a[o++]=vA;a[o++]=side;
+  a[o++]=(nitroOn?1:0)|(nitroBlue?2:0)|(pwrNitroT>0?4:0)|(loop._wasUp?8:0)|(driftEnCours?16:0)|(fever>0?32:0)|(TRACE.r[0]?64:0);
+  a[o++]=glisse9;a[o++]=P.x;a[o++]=P.y;a[o++]=P.z;a[o++]=Q.x;a[o++]=Q.y;a[o++]=Q.z;a[o++]=Q.w;
+  a[o++]=X.x;a[o++]=X.y;a[o++]=R.x;a[o++]=R.z;a[o++]=boost;a[o++]=momT;a[o++]=kmh;
+  a[o++]=C.x;a[o++]=C.y;a[o++]=C.z;a[o++]=O.x;a[o++]=O.y;a[o++]=O.z;a[o++]=O.w;a[o++]=FOV_TK===1?camera.fov:Math.atan(Math.tan(camera.fov*Math.PI/360)/FOV_TK)*360/Math.PI;
+  a[o++]=STNO.r.id;a[o++]=STNO.run;a[o++]=steer;a[o++]=ROUES.v;a[o++]=curHOff;a[o++]=curLatOff;a[o++]=tryLand._bi==null?-1:tryLand._bi;a[o++]=level;a[o]=engTier;
+  STNO.i++;}
+/* un bloc se recycle : les prises, les marques et les routes d'avant la plus vieille ligne partent avec lui */
+function stnOublie(){const t0=stnT(stnDebut());let n=0;while(n<STNO.ev.length&&STNO.ev[n][0]<t0)n++;if(n)STNO.ev.splice(0,n);
+  n=0;while(n<STNO.marq.length&&STNO.marq[n]<t0)n++;if(n)STNO.marq.splice(0,n);
+  const r0=stnV(stnDebut(),29);while(STNO.routes.length>1&&STNO.routes[0].id<r0&&STNO.routes[0]!==STNO.r)STNO.routes.shift();}
+function stnDebut(){return Math.max(0,(Math.floor((STNO.i-1)/STN_L)-STNO.NB+1)*STN_L);} /* la plus vieille ligne encore là */
+function stnT(i){return STNO.bl[Math.floor(i/STN_L)%STNO.NB].t[i%STN_L];}
+function stnV(i,c){return STNO.bl[Math.floor(i/STN_L)%STNO.NB].a[(i%STN_L)*STN_C+c];}
+/* la dernière ligne à t ou avant (STNO.lg : la recherche repart de la précédente, le rejeu avance pas à pas) */
+function stnCherche(t){let a=stnDebut(),b=STNO.i-1;const g=STNO.lg;
+  if(g>=a&&g<b&&stnT(g)<=t){if(stnT(g+1)>t)return g;if(g+2<=b&&stnT(g+2)>t)return STNO.lg=g+1;a=g;}
+  while(a<b){const m=(a+b+1)>>1;if(stnT(m)<=t)a=m;else b=m-1;}return STNO.lg=a;}
+/* LA ROUTE : notée au moment où elle se bâtit (engTier est alors le palier de SA construction), posée quand la caisse y arrive */
+function stnRouteNote(sd){if(!STNO.on||STU.on)return;
+  const p=!!PREB.prend,zn=Math.max(0,(runStats.zones|0)-(LVL.tutoZ|0)),t=SF.tirage[zn];
+  STNO.att={id:++STNO.rid,sd:sd,eng:engTier,mem:p?PREB.mem:rmPrend(),z:runStats.zones|0,tz:LVL.tutoZ|0,st:p?(PREB.dep?!!PREB.ctx:true):!!started,t:t?{carte:t.carte,meteo:t.meteo,teinte:t.teinte}:null,n:LVL.n};}
+function stnRouteVa(){const r=STNO.att;if(!r)return;STNO.att=null;r.engP=engTier;r.bio=BIO.name;r.sig=stnSig();r.nom=LVL.cur?(LVL.cur.carte||LVL.cur.id):'';r.meteo=LVL.cur?(LVL.cur.meteo||''):'';
+  STNO.r=r;STNO.routes.push(r);if(STNO.routes.length>60&&STNO.i===0)STNO.routes.shift();}
+function stnSig(){const o=[NP,Math.round(L*100)/100];for(const u of [0,.13,.29,.5,.71,.88,1]){const p=pts[Math.round(u*(NP-1))];if(p)o.push(+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2));}return o;}
+/* LA COURSE : la caisse et son habillage au départ (pour la rejouer même si le garage a changé depuis) */
+function stnHabit(){const o={};for(const c of ['peinture','aile','trainee']){let i=0;try{i=Math.max(0,COSM[c].indexOf(cosm(c)));}catch(e){}o[c]=i;}return o;}
+function stnCourse(){if(!STNO.on||STU.on)return;STNO.run++;STNO.runs.push({id:STNO.run,car:level,hab:stnHabit(),t:STNO.t});if(STNO.runs.length>80)STNO.runs.shift();}
+function stnPrise(p){if(STNO.on&&!STU.on&&STNO.r&&!MULTI.on)STNO.ev.push([STNO.t,p.s,p.lat,p.face]);}
+/* MARQUER : le joueur garde l'instant (bouton de la pause, touche M) — le moment choisi passe en tête au Studio */
+function stnMarque(){if(!STNO.on||STU.on||!STNO.i||!started||gameOver||MULTI.on||PARK.on||TUTO.on)return false;
+  const n=STNO.marq.length;if(n&&STNO.t-STNO.marq[n-1]<.8)return true;STNO.marq.push(STNO.t);return true;}
+window.dbgNotes=function(){return {on:STNO.on,lignes:STNO.i,debut:STNO.i?stnDebut():0,t:+STNO.t.toFixed(2),blocs:STNO.bl.length,ko:Math.round(STNO.bl.length*STN_L*(STN_C*4+8)/1024),routes:STNO.routes.map(function(r){return [r.id,r.nom,r.meteo,r.eng,r.z];}),courses:STNO.runs.length,prises:STNO.ev.length,marques:STNO.marq.length};};
 /* LES TRACES DE PNEUS v2 (2026-09-26, user : « lors des virages il faut laisser des traces noires » puis « moins foncées, avec un
    MOTIF de pneu et une légère transparence pour le motif de la route ; il faut aussi qu'elles SORTENT DIRECTEMENT des roues de
    chaque voiture »).
@@ -89273,8 +89490,8 @@ function* newTrack0G(){
   {const id9=niv&&niv.id,av9=ORBFX.prev;ORBFX.prev=id9; // (2026-09-28) L'ORBITE A SES PORTES : tunnel en y entrant, feu en en sortant (portail franchi en course)
    if(started&&!gameOver&&runStats.zones>0&&!PARK.on&&av9&&id9&&av9!==id9)pvAnn(function(){if(id9==='espace')orbWarp();else if(av9==='espace')orbFeu();});} /* (lot portv, 2e tour) pvAnn : à l'ouverture du voile pendant l'étalement */
   pvMq('debut');if(!leger9){const s9=prebGraine(niv);if(s9!=null)sd=s9;}pvMq('graine'); // (2026-10-17) LE PRÉ-BÂTI : au passage du portail, la piste d'en face bâtie d'avance garde SA graine (voir PREB)
-  if(niv&&niv.graine)sd=niv.graine;if(MULTI&&MULTI.on)sd=MULTI.graineDePiste(runStats.zones|0); /* (2026-12-10, LE MULTIJOUEUR) la même piste chez tous les joueurs d'une salle : sa graine vient de la salle et de la zone (multi/multi-coeur.js) */// (2026-09-27) CAMPAGNE : la même piste, les mêmes pièces, les mêmes nuages à chaque essai
-  if(!leger9){const e9=prebPalier(),m9=(MULTI&&MULTI.on)?engTier:null;if(m9!=null)engTier=MULTI.palierDePiste(runStats.zones|0); /* (2026-12-10, LE MULTIJOUEUR) …et elle se bâtit au palier de sa zone, pas à celui du joueur (l'échelle d'une piste suit le palier) */try{yield* buildTrackG(sd);}finally{if(m9!=null)engTier=m9;if(e9!=null)engTier=e9;} // (LE PRÉ-BÂTI) le décor d'une piste bâtie d'avance se bâtit à son palier (prebPalier)
+  if(niv&&niv.graine)sd=niv.graine;if(MULTI&&MULTI.on)sd=MULTI.graineDePiste(runStats.zones|0);if(STU.on&&STU.r9)sd=STU.r9.sd; /* (2026-12-30, LE STUDIO) la route notée se rebâtit avec SA graine (studio/rejoue.js) */ /* (2026-12-10, LE MULTIJOUEUR) la même piste chez tous les joueurs d'une salle : sa graine vient de la salle et de la zone (multi/multi-coeur.js) */// (2026-09-27) CAMPAGNE : la même piste, les mêmes pièces, les mêmes nuages à chaque essai
+  if(!leger9){const e9=prebPalier(),m9=(MULTI&&MULTI.on)?engTier:null;if(m9!=null)engTier=MULTI.palierDePiste(runStats.zones|0); /* (2026-12-10, LE MULTIJOUEUR) …et elle se bâtit au palier de sa zone, pas à celui du joueur (l'échelle d'une piste suit le palier) */const u9=STU.on&&STU.r9?engTier:null;if(u9!=null)engTier=STU.r9.eng; /* (LE STUDIO) …et au palier de sa construction */stnRouteNote(sd);try{yield* buildTrackG(sd);}finally{if(m9!=null)engTier=m9;if(e9!=null)engTier=e9;if(u9!=null)engTier=u9;} // (LE PRÉ-BÂTI) le décor d'une piste bâtie d'avance se bâtit à son palier (prebPalier)
   padsInstancier();pvMq('pads');}if(PORTV_ON)yield; /* (lot portv) les yields de la fin de newTrack0G : des pauses possibles pour le passage étalé (d'un trait, rien ne change) */ // (2026-09-27, passe perf iPhone) …et les plaques turbo : 82 appels de dessin → 1
   // LE CIEL : chaque NIVEAU tire le sien dans sa propre liste (voir NIVEAUX). Hors niveaux (parc
   // freestyle), l'ancien CYCLE DU CIEL : une heure du jour au hasard, jamais deux fois la même de
@@ -89292,7 +89509,7 @@ function* newTrack0G(){
   pvMq('ciel');if(PORTV_ON)yield;if(!leger9)computeMinimap();pvMq('minicarte');if(PORTV_ON)yield;
   pvAnn(function(){try{musicSuitLieu();}catch(e){}}); /* (lot portv, 2e tour) le morceau du niveau entre à l'ouverture du voile */ // LA MUSIQUE PAR MONDE : change si le lieu en réclame une autre
   if(!leger9){if(PORTV_ON){const g9=spawnPickupsG(mulberry32(sd^0x9e3779b9));yield* (DECOR_ECH?decorEchG(g9):g9);} /* (2026-12-15, lot D2) decorEchG : voir LES NUAGES ET LES PIÈCES DU CHARGEMENT (moteur/depart-avance.js) */else spawnPickups(mulberry32(sd^0x9e3779b9));}pvMq('pieces');if(PORTV_ON)yield; /* (lot portv) les pièces en tranches */ /* (2026-11-05, LES SENTIERS DE LUCIOLES) les fils de la forêt : après les pièces */
-  dmtCoupe();POSE_F=null;hopY=0;hopV=0;try{frCoupe();}catch(e){}s=0;lat=0;psi=0;side=1;driveDir=1;prevTvalid=false;safeS=0;loop._camDriveT=0;if(pvFinPartie())return; /* (lot portv, 2e tour) l'étalement finit sur une partie finie (mort, QUITTER) : la caisse posée sur la piste neuve, rien de plus — ni sons, ni vitesse, ni mode='drive' */sonsChauffe(SONS_COURSE); // (2026-09-28) la caméra repart de sa place sur la NOUVELLE piste (la coupe se cache sous le flash du portail)
+  dmtCoupe();POSE_F=null;hopY=0;hopV=0;try{frCoupe();}catch(e){}stnRouteVa(); /* (2026-12-30, LE STUDIO) la caisse arrive sur cette route : ses notes la citent (studio/note.js) */s=0;lat=0;psi=0;side=1;driveDir=1;prevTvalid=false;safeS=0;loop._camDriveT=0;if(pvFinPartie())return; /* (lot portv, 2e tour) l'étalement finit sur une partie finie (mort, QUITTER) : la caisse posée sur la piste neuve, rien de plus — ni sons, ni vitesse, ni mode='drive' */sonsChauffe(SONS_COURSE); // (2026-09-28) la caméra repart de sa place sur la NOUVELLE piste (la coupe se cache sous le flash du portail)
   if(vA<20)vA=20;
   mode='drive';
   campDebut(); // (2026-09-27) la zone qui commence : l'orage repart, la caisse-nuage se range, l'événement rare se pose
@@ -90036,6 +90253,7 @@ function resetGame(){
   showMsg(pickL(GO_LINES),'#7dff9b');
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
+  stnCourse(); /* (2026-12-30, LE STUDIO) une course de plus dans les notes : sa caisse, son habillage (studio/note.js) */
   engAvance(); /* (25/12/2026) les moteurs d'après se fabriquent dans la première demi-seconde, un à la fois, plus en pleine course (interface/vignette-moteur.js) */
 }
 // Fin de run : les exploits de la partie rejoignent les compteurs À VIE. Cumuls pour ce qui se
@@ -90096,7 +90314,7 @@ function commitExploits(){
    créditée et l'instantané. Bac à sable, auto-école et parc : rien n'est posé. */
 function enCoursPose(){
   try{
-    if(!(started&&!gameOver&&!SANDBOX&&!TUTO.on&&!PARK.on))return false;
+    if(!(started&&!gameOver&&!SANDBOX&&!TUTO.on&&!PARK.on)||(STU&&STU.on))return false; // (2026-12-30) un rejeu du Studio n'est pas une partie en cours
     const g=(CHA.n&&mode==='drive'&&running)?Math.round(CHA.pts*Math.max(1,CHA.x)):0; // endGame : chaineEncaisse() au sol seulement
     const rs9=(CHANCE.used&&CHANCE.rs)||{tr:0,ga:0,bu:0,sv:0}; // (2026-10-14) SECONDE CHANCE : la 1re fin a déjà versé sa part
     SAVE.d.enCours={v:Math.max(0,money-chanceBase()),a:Math.max(0,Math.round(auraRun)-(CHANCE.used?CHANCE.a0:0))+Math.max(0,g),e:engTier|0,
@@ -90231,6 +90449,7 @@ function start(){
   musicStartRun(true); // la bande-son démarre avec la partie, en fondu, pendant le boost offert (LE DÉPART EN MUSIQUE)
   try{pilMoment('depart');}catch(e){} /* (2026-11-17, LE PILOTE DE QUALITÉ, moteur/pilote-qualite.js) le départ : niveau et cran posés avant la première image de course */
   try{document.dispatchEvent(new Event('cc:jeu'));}catch(e){} // la course part ou s'arrête : les commandes le savent À L'INSTANT, pas au prochain tick
+  stnCourse(); /* (2026-12-30, LE STUDIO) une course de plus dans les notes : sa caisse, son habillage (studio/note.js) */
   engAvance(); /* (25/12/2026) les moteurs d'après se fabriquent dans la première demi-seconde, un à la fois, plus en pleine course (interface/vignette-moteur.js) */
 }
 /* ============================================================================
@@ -101776,7 +101995,7 @@ function pickupsTick(dt){
       if(p.hk>RAM_T){P9.copy(carGroup.position);RAM.n[7]++;} // le filet (jamais atteint en simulation)
     }
     if(ramD(p.mesh.position,RAM.q,p.ax,3.8+mag*.5)<3.8+mag*.5||(gros9&&!enVol&&MAGB.port&&p.mesh.position.distanceTo(RAM.Bp)<3.8+mag*.5)||(p.ci&&!enVol&&RAM.av&&ramAv(p.mesh.position,3.8+mag*.5))/* (2026-11-11) LA PRISE ANTICIPÉE *//* (2026-11-10) la pièce tirée par l'aimant est prise à la même portée de la place où la caisse SERA dessinée (RAM.Bp) */||(p.ligne&&mode==='drive'&&p.face===side&&Math.abs(p.lat-side*lat)<4.5&&Math.abs(s-sA9)<60&&(p.s-sA9)*(p.s-s)<=0)){ // (2026-09-26) portée FIXE (les objets ont grossi)
-      const vol9=enVol||p.hk>0,cal9=!CALG.ok&&HUD_CALME.on&&!!(p.nitro||p.pow||p.cle); /* (2026-11-15) garde du calme : le fruit déjà là se prend AVEC son croc, comme une pièce */if(HUD_CALME.on&&p.nitro)CALG.ret[cal9?'f0':'f1']++; /* (banc) le fruit pris au calme : muet (f0) ou montré (f1) */p.taken=true;p.hk=0;scene.remove(p.mesh);if(p.nid)try{MULTI.P.filePrisN.push(p.nid);}catch(e){} /* (13/12/2026, petites pistes multi : guettefruits) le fruit de nitro partagé du multi : sa prise est rangée pour MULTI.P.guetteN */ // (une pièce instanciée sort d'elle-même du couloir au prochain LOD)
+      const vol9=enVol||p.hk>0,cal9=!CALG.ok&&HUD_CALME.on&&!!(p.nitro||p.pow||p.cle); /* (2026-11-15) garde du calme : le fruit déjà là se prend AVEC son croc, comme une pièce */if(HUD_CALME.on&&p.nitro)CALG.ret[cal9?'f0':'f1']++; /* (banc) le fruit pris au calme : muet (f0) ou montré (f1) */p.taken=true;p.hk=0;scene.remove(p.mesh);stnPrise(p); /* (LE STUDIO) */if(p.nid)try{MULTI.P.filePrisN.push(p.nid);}catch(e){} /* (13/12/2026, petites pistes multi : guettefruits) le fruit de nitro partagé du multi : sa prise est rangée pour MULTI.P.guetteN */ // (une pièce instanciée sort d'elle-même du couloir au prochain LOD)
       /* (2026-11-13, Sacha : « en HUD calme on doit même plus voir les pièces ou les ramasser… pareil pour les pouvoirs et tout ») cal9 : au HUD calme la prise se fait EN SILENCE et SANS RIEN MONTRER — ni pièce qui vole dans la caisse, ni étincelle, ni jus, ni secousse, ni éclat ; l'argent, la nitro, le pouvoir et le flow comptent comme avant (le son est coupé au bus : sonCalme, cadence.js) */
       RAM.n[(vol9?3:0)+(p.pow?2:p.nitro?1:0)]++; // (banc) pris au sol ou EN VOL — accroché en vol et arrivé après la pose, il compte en vol
       if(p.cle)clePrend(p); /* (24/12) LES COFFRES : la clé entre dans la sauvegarde */
@@ -104348,6 +104567,710 @@ function flushTot(){ /* juste après le rendu de l'image (boucle-6-hud.js) */
   try{renderer.getContext().flush();FLUSHT.n++;}catch(e){FLUSHT.on=false;}}
 window.dbgFlushtot=function(o){o=o||{};if(o.on!=null&&!FLUSHT.coupe)FLUSHT.on=!!o.on;if(o.fige!=null)BANC_FIGE=!!o.fige;
   return {on:FLUSHT.on,ab:FLUSHT.ab,coupe:FLUSHT.coupe,allege:ALLEGE,n:FLUSHT.n,fige:BANC_FIGE};};
+/* ===== LE STUDIO, LES MOMENTS (2026-12-30) =====
+   À l'ouverture, les notes (studio/note.js) sont lues d'un trait : chaque vol posé devient un moment à rejouer, de 2,5 s avant l'envol à
+   2,5 s après la pose, jamais au-delà d'une casse, d'un portail ou d'un saut de place (seconde chance). Un petit rebond ne coupe pas un vol.
+   Les instants marqués par le joueur passent devant, puis les plus beaux vols (durée, tours, hauteur) ; les petits sauts ne comptent que
+   s'il y a moins de trois vrais vols. Sans aucun saut : les dernières secondes de la dernière course. Un moment : {a,z} ses bords, p0 l'élan du film, {d0,z0} l'envol et la pose, i0,i1 ses lignes, r sa route, run sa course. */
+const STM={AV:2.5,AP:2.5,MAX:10,CONTACT:.4};
+/* les tronçons : lignes qui se suivent sur la même route, dans la même course, sans casse ni saut de place */
+function stuTroncons(){const L=[],n=STNO.i;let c=null,x=0,y=0,z=0,t=0;
+  for(let i=stnDebut();i<n;i++){const m=stnV(i,0),r=stnV(i,29),u=stnV(i,30),X=stnV(i,7),Y=stnV(i,8),Z=stnV(i,9),T=stnT(i);
+    if(m===2||!Number.isFinite(X+Y+Z)){c=null;continue;}
+    const dd=c?(X-x)*(X-x)+(Y-y)*(Y-y)+(Z-z)*(Z-z):0,dm=Math.max(30,(T-t)*700);
+    if(!c||c.r!==r||c.run!==u||dd>dm*dm||T-t>.25){c={i0:i,i1:i,r:r,run:u};L.push(c);}
+    c.i1=i;x=X;y=Y;z=Z;t=T;}
+  return L.filter(function(c){return stnT(c.i1)-stnT(c.i0)>1.2;});}
+function stuVols(c){const V=[];let v=null;
+  for(let i=c.i0;i<=c.i1;i++){const m=stnV(i,0);
+    if(m===1){if(!v){const p=V[V.length-1];if(p&&stnT(i)-stnT(p.b)<STM.CONTACT){v=V.pop();}else v={a:i,b:i,pose:false};}v.b=i;v.pose=false;}
+    else if(v){v.b=i;v.pose=true;V.push(v);v=null;}}
+  if(v)V.push(v);
+  /* une vraie pose est suivie de route : un tiers de seconde au moins. Sinon (remise en place, fin de course), le vol s'arrête à sa dernière ligne en l'air */
+  const p=V[V.length-1];if(p&&p.pose&&stnT(c.i1)-stnT(p.b)<.33){p.pose=false;while(p.b>p.a&&stnV(p.b,0)!==1)p.b--;p.fin=stnT(p.b);}return V;}
+function stuMesure(v){let h=0,k=0,tour=0,dh=0;const q=function(i){return [stnV(i,10),stnV(i,11),stnV(i,12),stnV(i,13)];};let p=q(v.a);const y0=stnV(v.a,8);
+  for(let i=v.a;i<=v.b;i++){k=Math.max(k,stnV(i,20));h=Math.max(h,Math.abs(stnV(i,33)));dh=Math.max(dh,Math.abs(stnV(i,8)-y0));
+    if(i>v.a){const n=q(i),d=Math.min(1,Math.abs(p[0]*n[0]+p[1]*n[1]+p[2]*n[2]+p[3]*n[3])),g=2*Math.acos(d);if(g>.012)tour+=g;p=n;}}
+  return {kmh:Math.round(k),haut:Math.round(Math.max(Math.min(h,400),dh)),tours:Math.max(0,tour/(2*Math.PI)-.25)};}
+function stuMoments(){
+  const C=stuTroncons(),R={};for(const r of STNO.routes)R[r.id]=r;let L=[];
+  const pose=function(c,ta,tz,o){const t0=stnT(c.i0),t1=stnT(c.i1),a=Math.max(t0,ta),z=Math.min(t1-.02,tz);if(z-a<1.5)return null;
+    const p0=Math.max(t0,a-.8),i0=Math.max(c.i0,stnCherche(p0)-2),i1=Math.min(c.i1,stnCherche(z)+3);return Object.assign({a:a,z:z,p0:p0,i0:i0,i1:i1,r:R[c.r],run:c.run,d0:0,z0:0,vol:0,note:0,marque:false},o);};
+  for(const c of C){if(!R[c.r]||!R[c.r].t)continue; /* une route dont on ne sait plus rien ne se rebâtit pas */
+    for(const v of stuVols(c)){const d0=stnT(v.a),z0=stnT(v.b),d=z0-d0;if(d<.35)continue;const g=stuMesure(v);
+      const m=pose(c,d0-STM.AV,v.fin||z0+STM.AP,Object.assign({d0:d0,z0:z0,vol:d,pose:v.pose,note:d*(1+Math.min(3,g.tours))*Math.log(20+g.haut)*(v.pose?1:.25)},g));if(m)L.push(m);}
+    for(const t of STNO.marq)if(t>=stnT(c.i0)&&t<=stnT(c.i1)+.3){const v=L.find(function(m){return m.run===c.run&&m.r.id===c.r&&t>=m.a-.5&&t<=m.z+1.5;});
+      if(v)v.marque=true;else{const m=pose(c,t-6,t+2,{marque:true,t:t});if(m){const vu=stuVolDans(c,m);Object.assign(m,vu);L.push(m);}}}}
+  const garde=function(mi){return L.filter(function(m){return m.marque||(m.vol>=mi&&(m.pose||(mi<1&&m.vol>1)));});};let bons=garde(1.2);if(bons.length<3)bons=garde(.7);if(bons.length<3)bons=garde(.35);L=bons;
+  L.sort(function(a,b){return (b.marque-a.marque)||(!!b.pose-!!a.pose)||(b.note-a.note);});
+  if(!L.length&&C.length){for(let j=C.length-1;j>=0&&!L.length;j--){const c=C[j];if(!R[c.r]||!R[c.r].t)continue;const z=stnT(c.i1),m=pose(c,z-8,z,{});if(m)L.push(m);}}
+  L=L.slice(0,STM.MAX);
+  /* ce que le ralenti ralentit : le vol ; sans vol, les deux secondes d'avant l'instant marqué ; sinon la fin */
+  L.forEach(function(m,i){m.n=i+1;if(m.vol>0){m.r0=m.d0;m.r1=m.z0;}else{m.r1=Math.min(m.t||m.z,m.z)-.5;m.r0=Math.max(m.a+.2,m.r1-2);}});return L;}
+/* un instant marqué peut contenir un bout de vol : le ralenti et les caméras le suivent aussi */
+function stuVolDans(c,m){for(const v of stuVols(c)){const d0=stnT(v.a),z0=stnT(v.b);if(d0>m.a-.1&&d0<m.z&&z0-d0>.5)return {d0:d0,z0:Math.min(z0,m.z),vol:Math.min(z0,m.z)-d0,pose:v.pose};}return {};}
+window.dbgMoments=function(){return stuMoments().map(function(m){return {n:m.n,vol:+m.vol.toFixed(2),pose:!!m.pose,haut:m.haut,tours:+(m.tours||0).toFixed(1),kmh:m.kmh,marque:m.marque,duree:+(m.z-m.a).toFixed(2),route:m.r.id,carte:m.r.nom,meteo:m.r.meteo,run:m.run};});};
+/* ===== LE STUDIO, LE REJEU (2026-12-30) =====
+   Un moment choisi (studio/moments.js) se rejoue dans le vrai jeu : sa route est rebâtie avec sa graine, son palier et sa mémoire, puis
+   chaque image pose la caisse là où elle était (courbe d'Hermite entre les lignes notées : on peut ralentir quatre fois sans à-coup). La
+   simulation ne tourne pas (LA PORTE, moteur/boucle-1.js) : rien ne touche à l'argent, aux missions, aux scores ni à la sauvegarde.
+   · STU.T : l'instant rejoué, dans le temps des notes. STU.tj : l'horloge des décors. STU.dT : le pas de cette image (0 en pause).
+   · Entrer range l'état du jeu dans STU.av, sortir le remet et rebâtit la scène de l'accueil. */
+Object.assign(STU,{film:false,pret:false,bati:false,M:null,L:[],T:0,tj:0,dT:0,joue:true,ral:1,route:null,run:0,av:null,a:0,z:0,poses:0,err:0,saut:true,wT:0});
+const STE={w:[0,0,0,0],d:[0,0,0,0],k:[0,0,0,0],i:0,u:0,P:new THREE.Vector3(),Q:new THREE.Quaternion(),V:new THREE.Vector3(),N:new THREE.Vector3(),f:new THREE.Vector3(),r:new THREE.Vector3(),u9:new THREE.Vector3(),
+  F:{p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},m:0};
+/* les quatre lignes autour de T et leurs poids. La pente ne traverse jamais un envol ni une pose : l'impact reste franc */
+function stuPoids(T,M){
+  const i=Math.max(M.i0,Math.min(M.i1-1,stnCherche(T))),j=i+1,a=i>M.i0?i-1:i,b=j<M.i1?j+1:j,t0=stnT(i),t1=stnT(j),H=Math.max(1e-5,t1-t0),u=Math.max(0,Math.min(1,(T-t0)/H));
+  const mi=stnV(i,0),mj=stnV(j,0),W=STE.w,D=STE.d,K=STE.k,u2=u*u,u3=u2*u;K[0]=a;K[1]=i;K[2]=j;K[3]=b;STE.i=i;STE.u=u;
+  const di=a<i&&stnV(a,0)===mi,dj=b>j&&stnV(b,0)===mj&&mi===mj;
+  const met=function(O,h00,h10,h01,h11){O[0]=O[3]=0;O[1]=h00;O[2]=h01;
+    if(di){const h=t0-stnT(a),c1=H/(h*(h+H)),c2=h/(H*(h+H));O[0]-=h10*H*c1;O[1]+=h10*H*(c1-c2);O[2]+=h10*H*c2;}else{O[1]-=h10;O[2]+=h10;}
+    if(dj){const h=stnT(b)-t1,d1=h/(H*(H+h)),d2=H/(h*(H+h));O[1]-=h11*H*d1;O[2]+=h11*H*(d1-d2);O[3]+=h11*H*d2;}else{O[1]-=h11;O[2]+=h11;}};
+  met(W,2*u3-3*u2+1,u3-2*u2+u,3*u2-2*u3,u3-u2);met(D,(6*u2-6*u)/H,(3*u2-4*u+1)/H,(6*u-6*u2)/H,(3*u2-2*u)/H);}
+function stuC(c){const W=STE.w,K=STE.k;return W[0]*stnV(K[0],c)+W[1]*stnV(K[1],c)+W[2]*stnV(K[2],c)+W[3]*stnV(K[3],c);}
+function stuCd(c){const W=STE.d,K=STE.k;return W[0]*stnV(K[0],c)+W[1]*stnV(K[1],c)+W[2]*stnV(K[2],c)+W[3]*stnV(K[3],c);}
+function stuCl(c){const v=stnV(STE.k[1],c);return v+(stnV(STE.k[2],c)-v)*STE.u;}
+function stuCq(c,out){const W=STE.w,K=STE.k,q=[0,0,0,0],x=stnV(K[1],c),y=stnV(K[1],c+1),z=stnV(K[1],c+2),w=stnV(K[1],c+3);
+  for(let n=0;n<4;n++){const k=K[n],a=stnV(k,c),b=stnV(k,c+1),d=stnV(k,c+2),e=stnV(k,c+3),s9=(a*x+b*y+d*z+e*w<0?-1:1)*W[n];q[0]+=a*s9;q[1]+=b*s9;q[2]+=d*s9;q[3]+=e*s9;}
+  return out.set(q[0],q[1],q[2],q[3]).normalize();}
+/* la caisse à l'instant T (place, assiette, vitesse) : tout ce qu'il faut aux caméras, sans rien toucher au jeu */
+function stuPose(T,M){stuPoids(T,M);STE.P.set(stuC(7),stuC(8),stuC(9));stuCq(10,STE.Q);STE.V.set(stuCd(7),stuCd(8),stuCd(9));STE.m=stnV(STE.i,0);return STE;}
+
+/* ---- LE TEMPS : la lecture, le ralenti du vol (montée et sortie douces), la boucle ---- */
+function stuVit(T,ral){const M=STU.M,r=ral==null?STU.ral:ral;if(!M||r>=1||!(M.r1>M.r0))return 1;const d=function(a,b){const x=Math.max(0,Math.min(1,(T-a)/(b-a)));return x*x*(3-2*x);};
+  return 1+(r-1)*d(M.r0-.12,M.r0+.22)*(1-d(M.r1+.12,M.r1+.5));}
+function stuDuree(a,z,ral){let t=0;for(let T=a;T<z;T+=1/120)t+=1/120/stuVit(T,ral);return t;}
+function stuDt(dt){STU.dT=0;if(!STU.pret||!STU.M)return 0;if(STU.film)dt=STU.pas;if(!STU.joue&&!STU.film)return 0;
+  const v=stuVit(STU.T);STU.dT=dt*v;if(!STU.film&&STU.T+STU.dT>=STU.z){if(STU.direct){STU.T=STU.z;return STU.dT=0;}STU.finB=(STU.finB||0)+dt;if(STU.finB<.55)return STU.dT=0;stuVa(STU.a);return STU.dT=0;} /* au bout : une demi-seconde d'arrêt, puis la boucle */
+  STU.finB=0;STU.tj+=STU.dT;return STU.dT;}
+function stuVa(T){STU.T=Math.max(STU.a,Math.min(STU.z,T));STU.saut=true;STU.airS=true;STU.finB=0;}
+
+/* ---- L'IMAGE : appelée par la boucle à la place de la simulation, rend la vitesse affichée ---- */
+function stuImage(dt,t){const M=STU.M;if(!STU.pret||!M)return 0;
+  const T0=STU.T;STU.T=Math.max(M.p0,Math.min(M.z,T0+dt));const T=STU.T,m0=STE.m,E=stuPose(T,M),i=E.i,dr=stnV(i,5)|0,vol=E.m===1;
+  const kmh=stuCl(20),nit=!!(dr&STN_D.NIT);
+  if(STU.saut)stuCoupe();
+  carGroup.position.copy(E.P);carGroup.quaternion.copy(E.Q);carGroup.scale.set(1,1,1);carGroup.visible=true;
+  carBody.position.set(stuC(14),stuC(15),0);carBody.rotation.set(stuC(16),0,stuC(17));carBody.scale.set(1,1,1);
+  mode=vol?'fall':'drive';side=stnV(vol?i:STE.k[STE.u>.5?2:1],4)<0?-1:1;const sv=stuCl(1);if(vol)lastNearS=sv;s=THREE.MathUtils.clamp(sv,0,L-.02);lat=stuCl(2);vA=stuCl(3);steer=stuCl(31);
+  glisse9=vol?0:stuCl(6);driftEnCours=!vol&&!!(dr&STN_D.DRIFT);boost=stuCl(18);momT=stuCl(19);fever=(dr&STN_D.FEVER)?5:0;pwrNitroT=(dr&STN_D.NINF)?1:0;
+  hopY=0;hopV=0;levreY=0;ROUES.v=stuCl(32);loop._wasUp=!!(dr&STN_D.GAZ);
+  const pal=stnV(i,37)|0;if(pal!==engTier)engTier=pal;
+  fallPos.copy(E.P);fallVel.copy(E.V).multiplyScalar(1/SPD);
+  if(vol){curHOff=stuCl(33);curLatOff=stuCl(34);const b=stnV(i,35);if(b>=0&&b<NP){tryLand._bi=b;lastNearY=pts[b].y;const x=E.P.x-pts[b].x,z=E.P.z-pts[b].z;lastNearH2=x*x+z*z;}}
+  /* la nitro s'allume, s'éteint : son feu, sans le son ni la vibration de la partie */
+  if(nit!==nitroOn||(nit&&!!(dr&STN_D.BLEU)!==nitroBlue)){nitroBlue=nit&&!!(dr&STN_D.BLEU);if(nit&&!STU.saut)stuAllume(vol);else if(!nit)try{NFX.off=STU.saut?0:1;nfeuFin();}catch(e){}nitroOn=nit;}
+  if(dt>0||STU.saut){stuPieces(T);if(dt>0){stuFeux(dt,kmh,vol,nit);if(!vol&&m0===1&&!STU.saut)stuGerbe(T,M);}}
+  STU.saut=false;
+  stuCamera(T);stuTete();stuAir();
+  return kmh;}
+/* une coupe (choix d'un moment, retour au début, doigt sur la ligne de temps) : les traînées, les traces et les éclats d'avant s'effacent */
+function stuCoupe(){try{traceVide();for(const r of SILS)r.init=false;rainbowCoupe();nfeuCoupe();}catch(e){}
+  try{for(const p of [flames,flameCore,embers,dust,sparkGold,spray,smokePool])if(p&&p.life)for(let k=0;k<p.n;k++)p.life[k]=Math.min(p.life[k],.0001);}catch(e){}
+  try{PT_CP.copy(STE.P);PT_U.uVc.value.copy(STE.V);JETS.k=0;trailK=0;NFX.ign=0;NFX.off=0;NFX.ringT=9;NFX.ring.visible=false;loop._arcK=0;}catch(e){}STU.eA=0;STU.face=null;
+  stuOuate();wingT=STE.m===1?1:0;}
+function stuOuateDans(P){const I=COTON.I,n9=performance.now();NCB.ct.clear();if(!I||!COTON.S)return;for(let j=0;j<COTON.n;j++){const o=j*COTON_ST,r=I[o+3],S=COTON.S[I[o+5]];if(r<20||!S)continue;
+    const rx=r*I[o+8]*1.02,ry=Math.max(8,(S.top-S.base)*r*I[o+9]*.5)*1.02,x=P.x-I[o],z=P.z-I[o+2],y=P.y-(I[o+1]+S.base*r*I[o+9]+I[o+7]*.5);if((x*x+z*z)/(rx*rx)+y*y/(ry*ry)<1)NCB.ct.set(j,n9);}}
+/* les nuages traversés avant la coupe se referment, leurs éclats s'en vont ; celui où l'on se trouve ne refait pas son pouf */
+function stuOuate(){try{const P=STE.P;NCB.n=0;NCB.acc=0;NCB.has=false;NCB.cv.copy(STE.V).clampLength(0,140);stuOuateDans(P);for(const h of NCB.hs)h.t=h.d;if(NCB.mesh){NCB.mesh.count=0;NCB.mesh.visible=false;}
+    if(POUF_GPU.fx)POUF_GPU.fx.fini();nuaPoufRaz();if(NUA_POUF.dans)NUA_POUF.dans.fill(0);NUA_POUF.t=NUA_POUF.tt=STU.tj;NUA_POUF.tv=NUA_POUF.tl=-1e9;NUA_POUF.ded=NUA_POUF.dedS=NUA_POUF.bru=NUA_POUF.lum=0;NUA_POUF.ch=0;
+    for(const c of CLOUDS){c.brokenT=0;const x=P.x-c.g.position.x,y=P.y-c.g.position.y,z=P.z-c.g.position.z;c.wasIn=(x*x+z*z)/(c.r*c.r)+y*y/(c.ry*c.ry)<1.3;}}catch(e){}}
+function stuAllume(vol){try{NFX.t0=performance.now();NFX.ign=1;NFX.ignK=1;NFX.off=0;NFX.ringT=0;NFX.ringK=1;NFX.air=vol;NFX_FIL.arme=true;NFX.col.setHex(nitroBlue?NFX_C.b:NFX_C.n);nfeuCoup(1);}catch(e){}}
+/* ce que la simulation crache d'habitude (boucle-3-physique.js) : le feu des pots, la fumée des glisses, les traces. Le compte suit le temps
+   REJOUÉ, au hasard près : au ralenti les flammes gardent leur densité */
+function stuTire(n){const e=Math.floor(n);return e+(Math.random()<n-e?1:0);}
+function stuFeux(dt,kmh,vol,nit){const fw=STE.f.set(0,0,1).applyQuaternion(carGroup.quaternion),rt=STE.r.set(1,0,0).applyQuaternion(carGroup.quaternion),up=STE.u9.set(0,1,0).applyQuaternion(carGroup.quaternion),V=STE.V,R=Math.random,spec=CARS[level],n60=dt*60*Math.min(1,emiK0()||1);
+  flames.mesh.material.size=Math.min(.62,.27+Math.min(engTier,15)*.022)*(nit?1.2:1);flameCore.mesh.material.size=Math.min(.34,.14+Math.min(engTier,15)*.012)*(nit?1.25:1);
+  flames.mesh.material.color.set(nit?(nitroBlue?0x5b7dff:pwrNitroT>0?NINF.jet:0xff7a24):0xff9030);flameCore.mesh.material.color.set(nit?(nitroBlue?0xd6e2ff:pwrNitroT>0?NINF.core:0xffe4bc):0xffe2a8);
+  embers.mesh.material.color.set(nitroBlue?0x8ea4ff:pwrNitroT>0?0xc79bff:0xffa24a);
+  if(vol){traceTick(false);if(!nit)return;
+    for(let j=0;j<5;j++)for(let q=stuTire(n60);q>0;q--){potMonde(CAR_POTS[j%CAR_POTS.length],tmp2);tmp2.addScaledVector(V,-dt*R());const pw=21+R()*9,sp=1.7;
+      spawnP(flames,tmp2.x+(R()-.5)*.14,tmp2.y+(R()-.5)*.14,tmp2.z+(R()-.5)*.14,-fw.x*pw+(R()-.5)*sp,-fw.y*pw+(R()-.5)*sp,-fw.z*pw+(R()-.5)*sp,.07+R()*.1);
+      if(j<3)spawnP(flameCore,tmp2.x,tmp2.y,tmp2.z,-fw.x*(pw+7)+(R()-.5)*.9,-fw.y*(pw+7)+(R()-.5)*.9,-fw.z*(pw+7)+(R()-.5)*.9,.05+R()*.07);}
+    if(R()<n60*1.1){potAuHasard(tmp2);spawnP(embers,tmp2.x,tmp2.y,tmp2.z,-fw.x*(8+R()*10)+(R()-.5)*5,-fw.y*8+2+R()*3,-fw.z*(8+R()*10)+(R()-.5)*5,.4+R()*.45);}
+    return;}
+  const v=Math.abs(kmh/3.6);
+  if(v>4){const fl=(loop._wasUp||nit)?(nit?(FLM_ON&&NFEU.on&&NFEU.k>.3?1:5):2)+Math.min(3,Math.floor(level/5)):(v>8?1:0),n8=nit?8:0,pu=Math.min(level,15)*.3,vs=nit?.6:.9;
+    for(let k=0;k<fl;k++)for(let q=stuTire(n60);q>0;q--){potMonde(CAR_POTS[k%CAR_POTS.length],tmp2);tmp2.addScaledVector(V,-dt*R());
+      spawnP(flames,tmp2.x+(R()-.5)*.1,tmp2.y+(R()-.5)*.1,tmp2.z+(R()-.5)*.1,V.x-fw.x*(13+pu+n8)+(R()-.5)*vs,V.y-fw.y*(13+pu+n8)+up.y*.5+(R()-.5)*vs,V.z-fw.z*(13+pu+n8)+(R()-.5)*vs,.05+(nit?.04:0)+R()*.05);
+      if(R()<.3)spawnP(embers,tmp2.x,tmp2.y,tmp2.z,V.x-fw.x*(2+R()*4)+(R()-.5)*3,V.y-fw.y*(2+R()*4)+1+R()*3,V.z-fw.z*(2+R()*4)+(R()-.5)*3,.15+R()*.15);
+      if(k<2)spawnP(flameCore,tmp2.x+(R()-.5)*.06,tmp2.y+(R()-.5)*.06,tmp2.z+(R()-.5)*.06,V.x-fw.x*(16+pu+n8)+(R()-.5)*.5,V.y-fw.y*(16+pu+n8)+(R()-.5)*.5,V.z-fw.z*(16+pu+n8)+(R()-.5)*.5,.04+R()*.04+(nit?.03:0));}}
+  carGroup.updateMatrixWorld();traceTick(!!((stnV(STE.i,5)|0)&STN_D.TRACE));
+  if(glisse9>0&&v>14){const nD=1+(glisse9>.5?1:0);for(let k=0;k<nD;k++)for(let q=stuTire(n60);q>0;q--){const sd=k?1:-1;tmp2.copy(carGroup.position).addScaledVector(fw,-spec.l/2).addScaledVector(rt,sd*spec.w/2).addScaledVector(V,-dt*R());
+      spawnP(dust,tmp2.x,tmp2.y,tmp2.z,V.x*.9-fw.x*3+rt.x*sd*2.5*glisse9+(R()-.5)*1.5,V.y*.9+up.y*1.2+R()*.8,V.z*.9-fw.z*3+rt.z*sd*2.5*glisse9+(R()-.5)*1.5,.3+R()*.25);}}}
+/* la pose : la gerbe d'étincelles du jeu, à la force de l'impact noté */
+function stuGerbe(T,M){try{const i=Math.max(M.i0,STE.i-2),j=Math.max(M.i0,STE.i-1),dt=Math.max(1e-3,stnT(j)-stnT(i)),F9=STE.F;frameAt(s,F9);const n=F9.n,
+    vN=((stnV(j,7)-stnV(i,7))*n.x+(stnV(j,8)-stnV(i,8))*n.y+(stnV(j,9)-stnV(i,9))*n.z)/dt/SPD;poseGerbe(carGroup.position,n,side,F9.t,STE.V.dot(F9.t),Math.min(16,Math.abs(vN)));STU.poses++;}catch(e){}}
+/* les pièces et les fruits : ceux pris avant T ont disparu, ceux d'après sont là (on peut revenir en arrière) */
+function stuPieces(T){const P=STU.pr;if(!P)return;for(const q of P){const pris=q.t<=T;if(q.p.taken!==pris){q.p.taken=pris;if(pris)q.p.mesh.visible=false;}}}
+function stuPrises(M){STU.pr=[];const t1=stnT(M.i1);for(const e of STNO.ev){if(e[0]>t1)break;let b=null,bd=9;
+    for(const p of pickups){if(p.face!==e[3])continue;const d=Math.abs(p.s-e[1])*2+Math.abs(p.lat-e[2]);if(d<bd){bd=d;b=p;}}
+    if(b&&bd<1&&stuMemeRoute(e[0],M))STU.pr.push({t:e[0],p:b});}
+  const pris=new Set(STU.pr.map(function(q){return q.p;}));for(const p of pickups)if(!pris.has(p)&&p.taken&&p._stu){p.taken=false;}for(const q of STU.pr)q.p._stu=1;}
+function stuMemeRoute(t,M){const i=stnCherche(t+1e-4);return stnV(i,29)===M.r.id&&stnV(i,30)===M.run;}
+
+/* ---- LES OMBRES SOUS LA CAISSE : le jeu les pose à plat et, de derrière, on ne voit pas la route courbe en manger un bout. Filmées de côté, elles étaient
+   coupées au couteau. Au Studio elles épousent la route (sa courbe, sa vrille), s'arrêtent à son bord, et la caisse qui vole SOUS la dalle a la sienne aussi.
+   À la pose, la caisse finit de descendre sur deux dixièmes : son ombre se resserre avec elle ---- */
+const STO={Q:null,F:{p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},A:{p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},
+  Z:{p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},v:new THREE.Vector3(),M:new THREE.Matrix4(),I:new THREE.Matrix4(),B:new THREE.Matrix4()};
+function stuOmbrePret(){if(!STO.Q){const f=function(m,tourne){const g=new THREE.PlaneGeometry(1,1,6,10);if(tourne)g.rotateX(-Math.PI/2);g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),4);return {m:m,g0:m.geometry,g:g,b:g.attributes.position.array.slice(),plat:true};};
+    STO.Q=[f(contactShadow,false)];if(CONTACT.m)STO.Q.push(f(CONTACT.m,true));}
+  for(const o of STO.Q)o.m.geometry=o.g;}
+function stuOmbreFin(){if(STO.Q)for(const o of STO.Q)o.m.geometry=o.g0;if(CONTACT.m)CONTACT.m.material.uniforms.uF.value=CONTACT.f;}
+function stuOmbre(){const Q=STO.Q,F9=STO.F,A=STO.A,Z=STO.Z,v=STO.v,C=contactShadow,vol=mode==='fall',bi=tryLand._bi;if(!Q)return;let S9=side<0?-1:1,s9=s,d=3.5,ok=mode==='drive';
+  if(vol&&bi!=null&&bi>=0&&Nn[bi]){const h=curHOff>0?curHOff:-curHOff-THICK,k=1+h*.05;ok=h>.4&&h<46&&Math.abs(curLatOff)<ROAD_HALF+1.5;S9=curHOff>0?1:-1;s9=bi/(NP-1)*L;d=Math.max(3.5,2.6*k);
+    if(ok&&S9<0){const m=C.material;if(m.map!==contactTex)m.map=contactTex;C.position.copy(fallPos).addScaledVector(Nn[bi],h);C.quaternion.setFromRotationMatrix(STO.M.makeBasis(T[bi],v.copy(B[bi]).negate(),A.n.copy(Nn[bi]).negate()));
+      C.scale.set(6.6*k,5.4*k,1);m.opacity=Math.max(0,Math.min(.7*(1-h/46),(h-.4)*1.2));C.visible=true;}
+    else if(!ok&&curHOff<=0)C.visible=false;/* le long du bord, plus bas que lui : pas de disque à plat en l'air */}
+  if(ok){frameAt(s9,F9);frameAt(s9-d,A);frameAt(s9+d,Z);
+    if(!vol){const h=Math.max(0,S9*v.copy(carGroup.position).sub(F9.p).dot(F9.n)-(S9<0?THICK:0)),k=1/(1+h*h*5);C.material.opacity=.36+.36*k;if(CONTACT.m)CONTACT.m.material.uniforms.uF.value=CONTACT.f*k;}}
+  /* la route autour de ce point : hauteur et milieu, le long du chemin (deux paraboles), et le dévers qui tourne */
+  let xa=-1,xz=1,hp=0,hq=0,lp=0,lq=0,tw=0;if(ok){A.p.sub(F9.p);Z.p.sub(F9.p);xa=A.p.dot(F9.t);xz=Z.p.dot(F9.t);const pa=xa<-.5,pz=xz>.5,f=function(ya,yz){const ka=pa?ya/xa:0,kz=pz?yz/xz:0;if(pa&&pz){const q=(kz-ka)/(xz-xa);return [kz-q*xz,q];}return [pa?ka:kz,0];};
+    [hp,hq]=f(A.p.dot(F9.n),Z.p.dot(F9.n));[lp,lq]=f(A.p.dot(F9.b),Z.p.dot(F9.b));if(xz-xa>1)tw=(Z.b.dot(F9.n)-A.b.dot(F9.n))/(xz-xa);}
+  for(const o of Q){const at=o.g.attributes.position,P=at.array,b=o.b,mien=o.m===C;if(!ok||(mien?!C.visible:vol)){if(!o.plat){P.set(b);at.needsUpdate=true;o.plat=true;}continue;}
+    if(mien)STO.M.compose(C.position,C.quaternion,C.scale);else{const c=CARS[carGroup.userData.lvl]||CARS[level]||CARS[0];STO.M.compose(carGroup.position,carGroup.quaternion,carGroup.scale).multiply(STO.B.makeScale((c.w||1.9)*1.5,1,(c.l||4.2)*1.18));}
+    STO.I.copy(STO.M).invert();const e=mien?.035:.05;
+    for(let i=0;i<P.length;i+=3){v.set(b[i],b[i+1],b[i+2]).applyMatrix4(STO.M).sub(F9.p);const x=v.dot(F9.t),m=lp*x+lq*x*x,l=Math.max(-ROAD_HALF,Math.min(ROAD_HALF,v.dot(F9.b)-m)),h=hp*x+hq*x*x+tw*x*l+(S9>0?e:-THICK-e);
+      v.copy(F9.p).addScaledVector(F9.t,x).addScaledVector(F9.b,l+m).addScaledVector(F9.n,h).applyMatrix4(STO.I);P[i]=v.x;P[i+1]=v.y;P[i+2]=v.z;}
+    at.needsUpdate=true;o.plat=false;}}
+
+/* ---- LA ROUTE : rebâtie par tranches sous le voile (le serpent tourne), la boucle du jeu attend ---- */
+function stuBatit(r){return new Promise(function(fini){
+    try{if(PREB.W)prebAnnule('studio');}catch(e){}
+    try{rmRemet(r.mem);}catch(e){}RU.muet=true;
+    SF.force=null;SF.prochain=null;SF.neuf=false;SF.pret=true;SF.tirage=[];LVL.tutoZ=r.tz;runStats.zones=r.z;SF.tirage[Math.max(0,r.z-r.tz)]=r.t;ORBFX.prev=null;ORBFX.warp=0;ORBFX.feu=0;EVT.arme=false;
+    started=r.st;gameOver=false;running=false;engTier=r.engP;STU.r9=r;STU.bati=true;STU.t9=performance.now();
+    const g=newTrackG();
+    const fin=function(e){PISTE_TRANCHE=Infinity;STU.r9=null;STU.bati=false;started=true;last=performance.now();loop._pn=0;if(e){console.warn('studio, route',e);fini(false);return;}
+      try{if(BIO.name!==r.bio&&BIOMES[r.bio])bioGo(r.bio,.01);BIO.dip=0;bioStep(9);lvlStep(9);}catch(x){}
+      STU.route=r;const a=stnSig(),b=r.sig;let ok=a.length===b.length;for(let i=0;ok&&i<a.length;i++)if(Math.abs(a[i]-b[i])>.05)ok=false;
+      STU.dBati={ms:Math.round(performance.now()-STU.t9),ok:ok,carte:r.nom};if(!ok)console.warn('studio : la route rebâtie diffère',a,b);fini(ok);};
+    const pas=function(){try{PISTE_TRANCHE=12;const t0=performance.now();let q;do{q=g.next();}while(!q.done&&performance.now()-t0<14);PISTE_TRANCHE=Infinity;if(q.done)fin();else requestAnimationFrame(pas);}catch(e){fin(e);}};
+    pas();});}
+/* un moment prend la scène : sa route si ce n'est pas la même, sa caisse et son habillage, ses pièces → promesse (vrai : prêt à jouer) */
+function stuCharge(M){STU.pret=false;running=false;
+  const suite=function(ok){if(!STU.on)return false;if(!ok){M.casse=true;return false;}
+    const R=STNO.runs.find(function(x){return x.id===M.run;}),car=R&&CARS[R.car]&&!CARS[R.car].retire?R.car:equippedCar(),hab=R?R.hab:stnHabit(),cle=car+'|'+JSON.stringify(hab);
+    if(STU.cle!==cle){STU.cle=cle;level=car;COSM_IMPOSE=Object.assign({},hab);try{buildCar(CARS[car]);}catch(e){console.warn('studio, caisse',e);}}
+    STU.M=M;STU.a=M.a;STU.z=M.z;STU.T=M.a;STU.pr=null;stuPrises(M);STU.camT=null;stuVa(M.a);started=true;gameOver=false;running=true;paused=false;STU.pret=true;STU.err=0;last=performance.now();return true;};
+  return STU.route===M.r?Promise.resolve(suite(true)):stuBatit(M.r).then(suite);}
+
+/* ---- ENTRER, SORTIR : tout ce que le rejeu bouge se range puis se remet ---- */
+function stuRange(){const o={started:started,gameOver:gameOver,running:running,paused:paused,mode:mode,s:s,lat:lat,psi:psi,vA:vA,side:side,engTier:engTier,level:level,fever:fever,boost:boost,momT:momT,steer:steer,
+    pn:pwrNitroT,nit:nitroOn,bleu:nitroBlue,retour:MENUV.retour,rs:JSON.stringify(runStats),tutoZ:LVL.tutoZ,mem:rmPrend(),muet:!!RU.muet,prebOn:PREB.on,evt:Object.assign({},EVT),
+    sf:{der:SF.der,tirage:SF.tirage.slice(),prochain:SF.prochain,prochainDer:SF.prochainDer,force:SF.force,neuf:SF.neuf,pret:SF.pret},hist:SF_HIST.slice(),surv:SURV.last,imp:COSM_IMPOSE,safeS:safeS,far:camera.far,
+    aMenu:GMODE.m,sauve:JSON.stringify(SAVE.d)};
+  try{o.lsHist=localStorage.getItem('cc_sfhist');}catch(e){}stuOmbrePret();return o;}
+function stuRemet(o){STU.pret=false;running=o.running;/* il reste vrai d'une course à l'autre : à faux, la suivante ne partirait pas */
+  started=o.started;gameOver=o.gameOver;paused=o.paused;mode=o.mode==='boom'?'drive':o.mode;s=0;lat=0;psi=0;vA=0;side=1;engTier=o.engTier;level=o.level;fever=0;boost=0;momT=0;steer=0;pwrNitroT=0;nitroOn=false;nitroBlue=false;loop._nOn=false;loop._nBl=false;glisse9=0;driftEnCours=false;ROUES.v=0;
+  try{const r=JSON.parse(o.rs);for(const k in runStats)delete runStats[k];Object.assign(runStats,r);}catch(e){}
+  MENUV.retour=o.retour;LVL.tutoZ=o.tutoZ;try{rmRemet(o.mem);}catch(e){}RU.muet=o.muet;PREB.on=o.prebOn;Object.assign(EVT,o.evt);SURV.last=o.surv;COSM_IMPOSE=o.imp;safeS=o.safeS;
+  SF.der=o.sf.der;SF.tirage=o.sf.tirage;SF.prochain=o.sf.prochain;SF.prochainDer=o.sf.prochainDer;SF.force=o.sf.force;SF.neuf=o.sf.neuf;SF.pret=o.sf.pret;
+  SF_HIST.length=0;for(const x of o.hist)SF_HIST.push(x);try{if(o.lsHist==null)localStorage.removeItem('cc_sfhist');else localStorage.setItem('cc_sfhist',o.lsHist);}catch(e){}
+  stuOmbreFin();stuCoupe();try{NUA_POUF.t=NUA_POUF.tt=-1e9;}catch(e){}try{clearBoom();}catch(e){}carBody.position.set(0,0,0);carBody.rotation.set(0,0,0);carBody.scale.set(1,1,1);}
+/* une image du rejeu qui échoue ne finit pas la partie : après 40 de suite, on ressort au garage */
+function stuPanne(e){STU.err++;if(STU.err===1)console.warn('studio, image',e);if(STU.err>40&&!STU.film){STU.err=0;stuFerme();}}
+window.dbgStudio=function(){const M=STU.M;return {ok:STU_OK,on:STU.on,pret:STU.pret,bati:STU.bati,T:+STU.T.toFixed(3),a:+STU.a.toFixed(2),z:+STU.z.toFixed(2),joue:STU.joue,ral:STU.ral,film:STU.film,n:STU.L.length,M:M?M.n:0,carte:M?M.r.nom:'',route:STU.dBati||null,poses:STU.poses,err:STU.err,mode:mode,side:side,s:+s.toFixed(1)};};
+/* ===== LE STUDIO, LES CAMÉRAS (2026-12-30) =====
+   Tout le trajet est connu d'avance : la caméra n'a pas à courir après la caisse. Chaque angle est calculé d'un bloc sur le moment entier
+   (60 points par seconde), lissé dans les deux sens (aucun retard), puis écarté de la route avant d'y toucher. Le même calcul sert à
+   l'écran et au film : ce qu'on voit est ce qu'on enregistre, au doigt près, même en pause.
+   · a : l'angle autour de la caisse (0 derrière, 90 à droite, 180 devant), r la distance, h la hauteur, pris à l'envol, au milieu du vol et
+     à la pose. cy : la hauteur visée ; cz : combien devant la caisse ; plat : ce qu'on oublie de la chute pour garder l'horizon ; por : la distance d'un film debout.
+   · Les réglages du joueur s'ajoutent : STU.ang (degrés), STU.dist (×), STU.haut (degrés d'élévation). */
+const STC=[
+  {id:'DOS',ico:'dos',a:[6,-12,10],r:[5.7,6.5,5.5],h:[1.05,1.7,1],cy:.72,cz:1.6,fov:68,suivi:5,plat:.5,por:1.02},
+  {id:'FLANC',ico:'flanc',a:[60,88,114],r:[6.8,7.8,6.6],h:[.75,1.3,.95],cy:.55,cz:0,fov:54,suivi:4,plat:.6,por:1.14},
+  {id:'FACE',ico:'face',a:[206,182,157],r:[8.2,7.4,8.2],h:[.55,1.05,1.3],cy:.5,cz:0,fov:56,suivi:5,plat:.5,por:.96},
+  {id:'TOUR',ico:'tour',tour:1,r:[7.6,8.4,7.6],h:[1.5,2.1,1.5],cy:.55,cz:0,fov:60,suivi:4,plat:.6,por:1.08},
+  {id:'DRONE',ico:'drone',drone:1,cy:.45,off:7.4,loin:48,suivi:3,plat:.7,por:1.1},
+  {id:'JEU',ico:'jeu',jeu:1}];
+Object.assign(STU,{cam:0,ang:0,dist:1,haut:0,camT:null,camCle:'',fmt:0,W:16,H:9});
+const STCV={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),d:new THREE.Vector3(),e:new THREE.Vector3(),q:new THREE.Quaternion()};
+/* lissage sans retard : un passage dans chaque sens */
+function stuLisse(A,n,w,k,H){const e=1-Math.exp(-H*k);for(let c=0;c<w;c++){for(let i=1;i<n;i++)A[i*w+c]=A[(i-1)*w+c]+(A[i*w+c]-A[(i-1)*w+c])*e;for(let i=n-2;i>=0;i--)A[i*w+c]=A[(i+1)*w+c]+(A[i*w+c]-A[(i+1)*w+c])*e;}}
+function stuNorme(A,n){for(let i=0;i<n;i++){const o=i*3,l=Math.hypot(A[o],A[o+1],A[o+2])||1;A[o]/=l;A[o+1]/=l;A[o+2]/=l;}}
+/* une valeur à trois temps : l'envol, le milieu du vol, la pose */
+function stuCle(M,k,T){if(!Array.isArray(k))return k;if(!(M.vol>0))return k[1];const t0=M.d0-.5,tm=(M.d0+M.z0)/2,t1=M.z0+.3,S=function(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  return T<=tm?k[0]+(k[1]-k[0])*S((T-t0)/(tm-t0)):k[1]+(k[2]-k[1])*S((T-tm)/(t1-tm));}
+/* le trajet de la caisse, son sens et son haut, 60 fois par seconde. Une demi-seconde prolongée tout droit à chaque bout : le lissage y prend son
+   élan, sinon il tire la première image en avant (dix mètres à 480 km/h) */
+function stuTrajet(M,c){const H=1/60,X=36,n=Math.max(4,Math.ceil((M.z-M.p0)/H)+1),m=n+2*X,P=new Float64Array(m*3),D=new Float64Array(m*3),U=new Float64Array(m*3),Z=new Float32Array(n*7),q=STCV.q,v=STCV.a,u=STCV.b;
+  const fin=Math.max(M.z,stnT(M.i1)-.001);
+  for(let i=0;i<n;i++){const T=Math.min(fin,M.p0+i*H),E=stuPose(T,M),o=(i+X)*3;P[o]=E.P.x;P[o+1]=E.P.y;P[o+2]=E.P.z;Z.set([E.P.x,E.P.y,E.P.z,E.Q.x,E.Q.y,E.Q.z,E.Q.w],i*7);
+    stuCq(24,q);u.set(0,1,0).applyQuaternion(q);if(E.m===0)u.set(0,1,0).applyQuaternion(E.Q);U[o]=u.x;U[o+1]=u.y;U[o+2]=u.z;
+    v.copy(E.V);if(v.lengthSq()<9)v.set(0,0,1).applyQuaternion(E.Q);else v.normalize();if(E.m===1)v.addScaledVector(u,-v.dot(u)*(c.plat||0)).normalize();D[o]=v.x;D[o+1]=v.y;D[o+2]=v.z;}
+  for(let k=0;k<3;k++){const a=X*3+k,z=(X+n-1)*3+k,da=(P[a+9]-P[a])/3,dz=(P[z]-P[z-9])/3;for(let i=1;i<=X;i++){P[a-i*3]=P[a]-da*i;P[z+i*3]=P[z]+dz*i;D[a-i*3]=D[a];D[z+i*3]=D[z];U[a-i*3]=U[a];U[z+i*3]=U[z];}}
+  stuLisse(P,m,3,14,H);stuLisse(D,m,3,(c.suivi||5)*1.5,H);stuNorme(D,m);stuLisse(U,m,3,5,H);stuNorme(U,m);
+  const co=function(A){return new Float32Array(A.subarray(X*3,(X+n)*3));},B9={n:n,H:H,P:co(P),D:co(D),U:co(U),Z:Z};B9.G=new Float32Array(n*3);for(let i=0;i<n*3;i++)B9.G[i]=B9.P[i]+B9.U[i]*.7;return B9;} /* G : le milieu de la caisse, ce que la caméra doit voir ; Z : sa pose vraie, sans lissage */
+/* ---- LA ROUTE NE SE TRAVERSE PAS, ET NE CACHE PAS LA CAISSE ----
+   Une caisse qui sort par le bord peut se poser SOUS la route : la caméra doit alors faire le tour du bord avec elle. À chaque instant, trente-six
+   places autour du sens de la marche (une tous les dix degrés) sont jugées : libre, à pousser un peu, bouchée. Le chemin gardé est le moins cher sur
+   le moment ENTIER : il part en avance, tourne doucement et ne passe jamais au travers. Quand rien ne gêne (le cas courant), rien ne bouge.
+   Un trajet R : C l'œil, X le point autour duquel il tourne, A l'axe, V ce qu'il vise, U le haut, F le champ, dm la distance à garder. */
+const STG={j:-1,s:1,o:new Float64Array(3)};
+/* la route à moins de 62 m de la caisse, un point tous les deux mètres, quinze fois par seconde (une fois par trajet) */
+function stuAlentours(B9){if(B9.pr)return B9.pr;const pas=Math.max(1,Math.round((NP-1)/L*2)),n=B9.n,q=4,m=Math.ceil((n-1)/q)+1,O=new Int32Array(m+1),K=[];
+  for(let k=0;k<m;k++){O[k]=K.length;const o=Math.min(n-1,k*q)*3,x=B9.P[o],y=B9.P[o+1],z=B9.P[o+2];for(let j=0;j<NP;j+=pas){const p=pts[j],a=p.x-x,b=p.y-y,c=p.z-z;if(a*a+b*b+c*c<3844)K.push(j);}}
+  O[m]=K.length;return B9.pr={q:q,m:m,O:O,K:Int32Array.from(K),w:L/(NP-1)*pas*.5};}
+/* la poussée qu'il faut à un point pour rester du côté de la caisse, à 1 m au moins du bitume (STG.j : où, STG.s : quelle face) */
+function stuGene(pr,k,cx,cy,cz,px,py,pz){const bord=ROAD_HALF+2.2,mg=1.05,w=pr.w+1.2,a1=pr.O[k+1];let best=0;STG.j=-1;
+  for(let a=pr.O[k];a<a1;a++){const j=pr.K[a],q=pts[j],T9=T[j],dx=cx-q.x,dy=cy-q.y,dz=cz-q.z;if(Math.abs(dx*T9.x+dy*T9.y+dz*T9.z)>w)continue;
+    const b=B[j],lt=Math.abs(dx*b.x+dy*b.y+dz*b.z);if(lt>bord)continue;
+    const N9=Nn[j],hc=dx*N9.x+dy*N9.y+dz*N9.z,hp=(px-q.x)*N9.x+(py-q.y)*N9.y+(pz-q.z)*N9.z,sg=hp>=-THICK*.5?1:-1,h=sg>0?hc:-THICK-hc; /* hauteur au-dessus de la face où roule (ou vole) la caisse */
+    if(h>mg||h<-26)continue;const f=lt<ROAD_HALF?1:1-(lt-ROAD_HALF)/2.2,g=(mg-h)*f;if(g>best){best=g;STG.j=j;STG.s=sg;}}
+  return best;}
+/* rien de la route entre l'œil et la caisse ? Ses deux faces comptent : une caisse qui bascule par-dessus le bord passe à côté de la dalle, plus haut que son dessous */
+function stuVoit(pr,k,cx,cy,cz,px,py,pz){const x=px-cx,y=py-cy,z=pz-cz,w=pr.w+.3,a1=pr.O[k+1];
+  for(let a=pr.O[k];a<a1;a++){const j=pr.K[a],q=pts[j],N9=Nn[j],qx=cx-q.x,qy=cy-q.y,qz=cz-q.z,h0=qx*N9.x+qy*N9.y+qz*N9.z,h1=h0+x*N9.x+y*N9.y+z*N9.z;
+    for(let f=0;f<2;f++){const u0=h0+f*THICK,u1=h1+f*THICK;if((u0>0)===(u1>0))continue;
+      const v=u0/(u0-u1);if(v<.02||v>.96)continue;const b=B[j],T9=T[j],ax=qx+x*v,ay=qy+y*v,az=qz+z*v;if(Math.abs(ax*T9.x+ay*T9.y+az*T9.z)<w&&Math.abs(ax*b.x+ay*b.y+az*b.z)<ROAD_HALF+.2)return false;}}
+  return true;}
+/* dans la roche, un immeuble, un pilier ? Les mêmes essais que la mort en vol (boucle-3-physique.js) : ils sont purs, ils ne touchent à rien */
+function stuDur(x,y,z){const p=STCV.e.set(x,y,z);try{return !!(GROTTE.root&&grotteHeurt(p)||JADE.col&&jadeHeurt(p)||CY.on&&canyonHeurt(p)||DN.on&&dunesHeurt(p)||rochesHeurt(p)||CITY.col&&villeHeurt(p)||GEANTS.col&&geantsHeurt(p));}catch(e){return false;}}
+/* un mur entre l'œil et la caisse ? (deux à cinq points sur les trois premiers quarts du chemin : plus près d'elle, la marge du jeu crierait trop tôt) */
+function stuMasque(cx,cy,cz,px,py,pz){const x=px-cx,y=py-cy,z=pz-cz,n=Math.max(2,Math.min(5,Math.round(Math.hypot(x,y,z)/7)));for(let k=1;k<=n;k++){const v=k/n*.72;if(stuDur(cx+x*v,cy+y*v,cz+z*v))return true;}return false;}
+/* l'œil de l'image i, tourné de f radians autour de son axe */
+function stuPivote(R,i,f,o){const e=i*3,C=R.C,X=R.X,A=R.A,x=C[e]-X[e],y=C[e+1]-X[e+1],z=C[e+2]-X[e+2];if(!f){o[0]=C[e];o[1]=C[e+1];o[2]=C[e+2];return;}
+  const gx=A[e],gy=A[e+1],gz=A[e+2],c=Math.cos(f),s9=Math.sin(f),t=(x*gx+y*gy+z*gz)*(1-c);
+  o[0]=X[e]+x*c+(gy*z-gz*y)*s9+gx*t;o[1]=X[e+1]+y*c+(gz*x-gx*z)*s9+gy*t;o[2]=X[e+2]+z*c+(gx*y-gy*x)*s9+gz*t;}
+/* le chemin le moins cher. R.K : l'angle à ajouter, image par image (null : la place de la table convient d'un bout à l'autre). Rend son prix moyen */
+function stuContourne(B9,R,vite){const pr=stuAlentours(B9),P=B9.G,n=B9.n,N9=36,TT=Math.PI*2/N9,o=STG.o,BOU=400,sa=vite||ALLEGE?2:1,m=Math.ceil((pr.m-1)/sa)+1;
+  const prix=function(k9,f){const k=Math.min(pr.m-1,k9*sa),i=Math.min(n-1,k*pr.q),e=i*3;stuPivote(R,i,f*TT,o);const g=stuGene(pr,k,o[0],o[1],o[2],P[e],P[e+1],P[e+2]);if(g>3)return 1600;
+    let x=o[0],y=o[1],z=o[2];if(g>0){const q=Nn[STG.j],v=STG.s*g;x+=q.x*v;y+=q.y*v;z+=q.z*v;}if(!stuVoit(pr,k,x,y,z,P[e],P[e+1],P[e+2]))return BOU;if(stuDur(x,y,z))return 1600;if(stuMasque(x,y,z,P[e],P[e+1],P[e+2]))return BOU;
+    /* pour choisir un côté : la caisse qui longe le bord, un peu plus bas que lui, se filme du dehors — du dedans, la route lui mangerait les roues */
+    return g*3+(vite&&!stuVoit(pr,k,x,y,z,B9.P[e]+B9.U[e]*.2,B9.P[e+1]+B9.U[e+1]*.2,B9.P[e+2]+B9.U[e+2]*.2)?30:0);};
+  const G=new Float32Array(m*N9),mal=[];let t=0;R.K=null;for(let k=0;k<m;k++){const v=G[k*N9]=prix(k,0);t+=v;if(v>=BOU)mal.push(k);}
+  if(!mal.length)return t/m;
+  /* les autres places ne se jugent qu'à une seconde et demie de ce qui gêne : ailleurs, la caméra garde la sienne */
+  const pres=new Uint8Array(m),au=Math.ceil(23/sa);for(const k of mal)for(let a=Math.max(0,k-au);a<=Math.min(m-1,k+au);a++)pres[a]=1;
+  for(let k=0;k<m;k++)for(let f=1;f<N9;f++)G[k*N9+f]=pres[k]?prix(k,f):BOU;
+  const Q=new Float32Array(m*N9);for(let k=0;k<m;k++)for(let f=0;f<N9;f++){const c=k*N9;let v=G[c+f];if(!pres[k]&&f)v=1e6;else if(pres[k]&&v<BOU){if(G[c+(f+1)%N9]>=BOU||G[c+(f+N9-1)%N9]>=BOU)v+=30;if((k>0&&G[c-N9+f]>=BOU)||(k<m-1&&G[c+N9+f]>=BOU))v+=30;}const d=Math.min(f,N9-f);Q[c+f]=v+d*d*.04;}
+  let V=new Float32Array(N9),W=new Float32Array(N9);const S9=new Int8Array(m*N9),sm=3/sa,dx=sa>1?5:3;for(let f=0;f<N9;f++)V[f]=Q[f];
+  for(let k=1;k<m;k++){for(let f=0;f<N9;f++){let b=1e18,bd=0;for(let d=-dx;d<=dx;d++){const v=V[(f-d+N9)%N9]+d*d*sm;if(v<b){b=v;bd=d;}}W[f]=b+Q[k*N9+f];S9[k*N9+f]=bd;}const z=V;V=W;W=z;}
+  let f=0;for(let a=1;a<N9;a++)if(V[a]<V[f])f=a;const total=V[f]/m;if(vite)return total;
+  const psi=new Float32Array(m);let u=f>N9/2?f-N9:f;for(let k=m-1;k>=0;k--){psi[k]=u*TT;const d=S9[k*N9+f];u-=d;f=(f-d+N9)%N9;}
+  const K=new Float32Array(n);for(let i=0;i<n;i++){const x=i/pr.q/sa,a=Math.min(m-1,Math.floor(x)),b=Math.min(m-1,a+1);K[i]=psi[a]+(psi[b]-psi[a])*(x-a);}stuLisse(K,n,1,9,B9.H);R.K=K;return total;}
+/* entre plusieurs trajets (à gauche, à droite…) : le moins cher, et à égalité celui que le soleil éclaire. Jugé une fois par moment et par caméra */
+function stuBon(B9,L9,fait){let b=L9[0],bn=1e9;const P=B9.P,n=B9.n;for(const o of L9){if(o.si&&bn<3)break;const R=fait(o),C=R.C;let v=stuContourne(B9,R,true)+(o.p||0),t=0,k=0;
+    for(let i=0;i<n;i+=8){const e=i*3,x=C[e]-P[e],y=C[e+1]-P[e+1],z=C[e+2]-P[e+2];t+=(x*L_DIR.x+y*L_DIR.y+z*L_DIR.z)/Math.max(1,Math.hypot(x,y,z));k++;}
+    v-=t/Math.max(1,k);if(v<bn){bn=v;b=o;}}return b;}
+/* un besoin noté image par image devient un geste : le plus grand des environs, puis la moyenne — toujours au moins ce qu'il faut, sans à-coup */
+function stuGeste(G,n,w){const A=new Float32Array(n),O=new Float32Array(n);for(let i=0;i<n;i++){let m=0;for(let k=Math.max(0,i-w);k<=Math.min(n-1,i+w);k++)if(G[k]>m)m=G[k];A[i]=m;}
+  for(let i=0;i<n;i++){let s9=0,q=0;for(let k=Math.max(0,i-w);k<=Math.min(n-1,i+w);k++){s9+=A[k];q++;}O[i]=s9/q;}return O;}
+/* une bosse, une crête : la caméra se soulève, au plus de trois mètres */
+function stuEcarte(B9,C){const pr=stuAlentours(B9),n=B9.n,P=B9.G,G=new Float32Array(n),X=new Float32Array(n*3);let vu=false;
+  for(let i=0;i<n;i+=2){const o=i*3,g=stuGene(pr,Math.min(pr.m-1,Math.round(i/pr.q)),C[o],C[o+1],C[o+2],P[o],P[o+1],P[o+2]);
+    if(g>0&&g<3.2){vu=true;const N9=Nn[STG.j],sg=STG.s;for(let k=i;k<Math.min(n,i+2);k++){G[k]=g;X[k*3]=N9.x*sg;X[k*3+1]=N9.y*sg;X[k*3+2]=N9.z*sg;}}}
+  if(!vu)return;let vx=0,vy=0,vz=0;for(let i=0;i<n;i++){const o=i*3;if(G[i]>0){vx=X[o];vy=X[o+1];vz=X[o+2];}else{X[o]=vx;X[o+1]=vy;X[o+2]=vz;}}
+  for(let i=n-1;i>=0;i--){const o=i*3;if(X[o]||X[o+1]||X[o+2]){vx=X[o];vy=X[o+1];vz=X[o+2];}else{X[o]=vx;X[o+1]=vy;X[o+2]=vz;}}
+  const M2=stuGeste(G,n,12);stuLisse(X,n,3,9,B9.H);for(let i=0;i<n;i++){const o=i*3;C[o]+=X[o]*M2[i];C[o+1]+=X[o+1]*M2[i];C[o+2]+=X[o+2]*M2[i];}}
+/* trop près de la caisse : l'œil recule le long du passage (toujours libre), jusqu'à la distance qu'il faut */
+function stuRecule(B9,C,dm){const n=B9.n,P=B9.P,D=B9.D,G=new Float32Array(n);let vu=false;
+  for(let i=0;i<n;i++){const o=i*3,x=C[o]-P[o],y=C[o+1]-P[o+1],z=C[o+2]-P[o+2],d2=x*x+y*y+z*z,r=dm[i];if(d2>=r*r)continue;const g=x*D[o]+y*D[o+1]+z*D[o+2];G[i]=Math.max(0,g+Math.sqrt(g*g+r*r-d2));if(G[i]>.01)vu=true;}
+  if(!vu)return;const K=stuGeste(G,n,16);for(let i=0;i<n;i++){const o=i*3;C[o]-=D[o]*K[i];C[o+1]-=D[o+1]*K[i];C[o+2]-=D[o+2]*K[i];}}
+/* le haut de l'image suit celui de la caisse sans jamais basculer d'un coup : quand l'œil passe juste au-dessus d'elle, il garde le sien ; un demi-tour (elle se
+   pose sous la route) prend au moins deux tiers de seconde */
+function stuRoule(R,n){const O=new Float32Array(n*3),C=R.C,V=R.V,U=R.U;let x=0,y=0,z=0;
+  for(let i=0;i<n;i++){const o=i*3;let a=V[o]-C[o],b=V[o+1]-C[o+1],c=V[o+2]-C[o+2],l=Math.hypot(a,b,c)||1;a/=l;b/=l;c/=l;let p=U[o]*a+U[o+1]*b+U[o+2]*c,dx=U[o]-a*p,dy=U[o+1]-b*p,dz=U[o+2]-c*p;const q=Math.hypot(dx,dy,dz)||1e-6;dx/=q;dy/=q;dz/=q;
+    if(!i){x=dx;y=dy;z=dz;}
+    else{p=x*a+y*b+z*c;x-=a*p;y-=b*p;z-=c*p;l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;let w=Math.max(0,Math.min(1,(q-.22)/.4));w=w*w*(3-2*w)*.16;
+      const sx=b*z-c*y,sy=c*x-a*z,sz=a*y-b*x,f=Math.max(-.075,Math.min(.075,Math.atan2(dx*sx+dy*sy+dz*sz,dx*x+dy*y+dz*z)*w)),cs=Math.cos(f),sn=Math.sin(f);x=x*cs+sx*sn;y=y*cs+sy*sn;z=z*cs+sz*sn;}
+    O[o]=x;O[o+1]=y;O[o+2]=z;}
+  stuLisse(O,n,3,10,1/60);stuNorme(O,n);R.U=O;}
+
+/* la caisse entière à l'image, même en travers ou déportée dans une courbe : le champ s'ouvre juste ce qu'il faut, en douceur. Un joueur qui s'est rapproché
+   garde son gros plan */
+function stuEntiere(B9,R){const n=B9.n,Z=B9.Z,s9=CARS[level],w=s9.w/2,h=s9.h,l=s9.l/2,as=STU.W/STU.H,kf=Math.tan(stuFov(50)*Math.PI/360)/Math.tan(50*Math.PI/360),ma=1.06*Math.min(1,STU.dist),G=new Float32Array(n),q=STCV.q,v=STCV.a;let vu=false;
+  for(let i=0;i<n;i++){const o=i*3,e=i*7,C=R.C,x=C[o],y=C[o+1],z=C[o+2];let a=R.V[o]-x,b=R.V[o+1]-y,c=R.V[o+2]-z,m=Math.hypot(a,b,c)||1,be=0;a/=m;b/=m;c/=m;
+    let rx=b*R.U[o+2]-c*R.U[o+1],ry=c*R.U[o]-a*R.U[o+2],rz=a*R.U[o+1]-b*R.U[o];m=Math.hypot(rx,ry,rz)||1;rx/=m;ry/=m;rz/=m;const ux=ry*c-rz*b,uy=rz*a-rx*c,uz=rx*b-ry*a;q.set(Z[e+3],Z[e+4],Z[e+5],Z[e+6]);
+    for(let k=0;k<8;k++){v.set(k&1?w:-w,k&2?h:0,k&4?l:-l).applyQuaternion(q);const X=v.x+Z[e]-x,Y=v.y+Z[e+1]-y,W=v.z+Z[e+2]-z,d=Math.max(.5,X*a+Y*b+W*c);be=Math.max(be,Math.abs(X*rx+Y*ry+W*rz)/d/as,Math.abs(X*ux+Y*uy+W*uz)/d);}
+    const f=2*Math.atan(be*ma/kf)*180/Math.PI;if(f>R.F[i]){G[i]=f-R.F[i];vu=true;}}
+  if(!vu)return;const K=stuGeste(G,n,16);for(let i=0;i<n;i++)R.F[i]=Math.min(92,R.F[i]+K[i]);}
+
+/* ---- LES TRAJETS ---- */
+/* autour de la caisse : l'angle, la distance et la hauteur de la table, plus les réglages du joueur (nu : sans eux, pour juger d'un côté) */
+function stuAutour(M,c,B9,sg,nu){const n=B9.n,U=B9.U,D=B9.D,P=B9.P,C=new Float32Array(n*3),g=STCV.a,u=STCV.b,rt=STCV.c,di=nu?1:STU.dist,kr=(STU.W<STU.H?c.por||1:1)*di,el=nu?0:STU.haut*Math.PI/180,an=nu?0:STU.ang;
+  const R={C:C,X:P,A:D,U:U};if(!nu){R.V=new Float32Array(n*3);R.F=new Float32Array(n);R.dm=new Float32Array(n);}
+  const az=new Float32Array(n);for(let i=0;i<n;i++)az[i]=c.tour?stuTour(M,M.p0+i*B9.H):stuCle(M,c.a,M.p0+i*B9.H);stuLisse(az,n,1,7,B9.H);
+  for(let i=0;i<n;i++){const o=i*3,T=M.p0+i*B9.H;g.set(D[o],D[o+1],D[o+2]);u.set(U[o],U[o+1],U[o+2]);u.addScaledVector(g,-u.dot(g)).normalize();rt.crossVectors(g,u).normalize();
+    const a=(az[i]*sg+an)*Math.PI/180,r=stuCle(M,c.r,T)*kr,h=stuCle(M,c.h,T)*(.6+.4*di)+Math.sin(el)*r,rh=r*Math.cos(el),ca=-Math.cos(a)*rh,sa=Math.sin(a)*rh;
+    C[o]=P[o]+g.x*ca+rt.x*sa+u.x*h;C[o+1]=P[o+1]+g.y*ca+rt.y*sa+u.y*h;C[o+2]=P[o+2]+g.z*ca+rt.z*sa+u.z*h;if(nu)continue;
+    const cz=(c.cz||0)*Math.max(0,Math.cos(a));R.V[o]=P[o]+u.x*c.cy+g.x*cz;R.V[o+1]=P[o+1]+u.y*c.cy+g.y*cz;R.V[o+2]=P[o+2]+u.z*c.cy+g.z*cz;R.F[i]=c.fov;R.dm[i]=Math.max(3.2,r*.78);}
+  return R;}
+/* DRONE : il vole sur le chemin de la caisse, un peu moins vite qu'elle. Elle arrive de face, passe tout près en plein vol, puis file devant lui.
+   Jamais plus loin que cinquante mètres : ni immeuble, ni nuage, ni paroi entre eux. L'angle du joueur le fait tourner autour du chemin */
+function stuDrone(M,c,B9,q,nu){const n=B9.n,P=B9.P,C=new Float32Array(n*3),X=new Float32Array(n*3),A=new Float32Array(n*3),di=nu?1:STU.dist,off=c.off*di*(STU.W<STU.H?c.por:1),fi=(q.f-(nu?0:STU.haut*Math.sign(q.f||1))+(nu?0:STU.ang))*Math.PI/180,ca=Math.cos(fi)*off,sa=Math.sin(fi)*off;
+  if(!B9.p2){const co=function(S9,k,ls){const E=36,m=n+2*E,O=new Float64Array(m*3);for(let i=0;i<m;i++){const j=Math.max(0,Math.min(n-1,i-E))*3,o=i*3;O[o]=S9[j];O[o+1]=S9[j+1];O[o+2]=S9[j+2];}
+      if(k>0)for(let w=0;w<3;w++){const a=E*3+w,z=(E+n-1)*3+w,da=(S9[9+w]-S9[w])/3,dz=(S9[(n-1)*3+w]-S9[(n-4)*3+w])/3;for(let i=1;i<=E;i++){O[a-i*3]=O[a]-da*i;O[z+i*3]=O[z]+dz*i;}}
+      stuLisse(O,m,3,ls,B9.H);return new Float32Array(O.subarray(E*3,(E+n)*3));};B9.p2=co(P,1,10);B9.d2=co(B9.D,0,3.2);stuNorme(B9.d2,n);B9.u2=co(B9.U,0,3.2);stuNorme(B9.u2,n);}
+  const p2=B9.p2,g=STCV.a,u=STCV.b,rt=STCV.c,ip=(q.t-M.p0)/B9.H,la=Math.max(ip,n-1-ip,1),i9=Math.max(1,Math.min(n-2,Math.round(ip)))*3,vi=Math.max(20,Math.hypot(P[i9+3]-P[i9-3],P[i9+4]-P[i9-2],P[i9+5]-P[i9-1])/(2*B9.H)),av=Math.min(.6,c.loin*(q.k||1)*Math.sqrt(di)/vi)/B9.H;
+  const R={C:C,X:X,A:A,doux:1};if(!nu){R.V=new Float32Array(n*3);R.F=new Float32Array(n);R.dm=new Float32Array(n);R.U=new Float32Array(n*3);}
+  for(let i=0;i<n;i++){const x9=(ip-i)/la,j=Math.max(0,Math.min(n-1.001,i+Math.sign(x9)*Math.pow(Math.abs(x9),1.45)*av)),b=Math.floor(j),w=j-b,o=i*3,e=b*3,v=function(S9,k){return S9[e+k]*(1-w)+S9[e+3+k]*w;};
+    g.set(v(B9.d2,0),v(B9.d2,1),v(B9.d2,2)).normalize();u.set(v(B9.u2,0),v(B9.u2,1),v(B9.u2,2));u.addScaledVector(g,-u.dot(g)).normalize();rt.crossVectors(g,u).normalize();
+    X[o]=v(p2,0);X[o+1]=v(p2,1);X[o+2]=v(p2,2);A[o]=g.x;A[o+1]=g.y;A[o+2]=g.z;C[o]=X[o]+rt.x*sa+u.x*ca;C[o+1]=X[o+1]+rt.y*sa+u.y*ca;C[o+2]=X[o+2]+rt.z*sa+u.z*ca;if(nu)continue;
+    const cu=B9.U;R.V[o]=P[o]+cu[o]*c.cy;R.V[o+1]=P[o+1]+cu[o+1]*c.cy;R.V[o+2]=P[o+2]+cu[o+2]*c.cy;R.U[o]=u.x*.6+cu[o];R.U[o+1]=u.y*.6+cu[o+1];R.U[o+2]=u.z*.6+cu[o+2];R.dm[i]=Math.max(4.2,off*.78);}
+  if(!nu)stuNorme(R.U,n);return R;}
+/* le trajet de la caméra choisie, refait quand un réglage change */
+function stuCamPiste(){const M=STU.M,c=STC[STU.cam],cle=[M.n,M.a,STU.cam,STU.ang.toFixed(1),STU.dist.toFixed(3),STU.haut.toFixed(1),STU.fmt].join('|');if(STU.camT&&STU.camCle===cle)return STU.camT;STU.camCle=cle;
+  if(c.jeu)return STU.camT={jeu:true};
+  if(!STU.base||STU.base.M!==M||STU.base.c!==c){STU.base={M:M,c:c,B:stuTrajet(M,c)};STU.base.B.pr=M.pr;}
+  const B9=STU.base.B,n=B9.n,ct=M.ct||(M.ct={}),o=STG.o;let R;
+  if(c.drone){const L9=[];for(const k of [1,.45])for(const t of M.vol>0?[M.d0+M.vol*.55,M.d0+.1,M.z0+.15]:[(M.a+M.z)/2+.4])for(const f of [68,-68,8])L9.push({t:t,f:f,k:k,p:(1-k)*2+(L9.length>2?.3:0)+(f===8?.4:0),si:L9.length>0&&L9.length%3===0});
+    R=stuDrone(M,c,B9,ct[STU.cam]||(ct[STU.cam]=stuBon(B9,L9,function(q){return stuDrone(M,c,B9,q,true);})));}
+  else R=stuAutour(M,c,B9,(ct[STU.cam]||(ct[STU.cam]=stuBon(B9,[{s:1},{s:-1,p:.2}],function(q){return stuAutour(M,c,B9,q.s,true);}))).s);
+  R.prix=stuContourne(B9,R);M.pr=B9.pr;if(R.K){const C=new Float32Array(n*3);for(let i=0;i<n;i++){stuPivote(R,i,R.K[i],o);C[i*3]=o[0];C[i*3+1]=o[1];C[i*3+2]=o[2];}R.C=C;}
+  stuEcarte(B9,R.C);stuRecule(B9,R.C,R.dm);stuRoule(R,n);
+  if(c.drone){for(let i=0;i<n;i++){const e=i*3;R.F[i]=Math.max(17,Math.min(72,2*Math.atan(3.9/Math.max(1,Math.hypot(R.V[e]-R.C[e],R.V[e+1]-R.C[e+1],R.V[e+2]-R.C[e+2])))*180/Math.PI));}stuLisse(R.F,n,1,7,B9.H);} /* de loin, il resserre */
+  stuEntiere(B9,R);
+  R.n=n;R.H=B9.H;return STU.camT=R;}
+/* LE SOLEIL DE L'ORBITE (orbiteLumiere, maps/orbite-2.js) éclaire la face de la route où se tient la caméra du jeu, qui ne quitte pas la caisse. Celle du
+   Studio passe sous la dalle en plein vol : la lumière et les ombres sautaient d'une image à l'autre. Ici le soleil suit la caisse : la face où elle roule
+   puis, passé le milieu du vol, celle où elle va se poser. Il en change en douceur (1 dessus, -1 dessous). */
+function stuFace(dt){const M=STU.M;let c=side;
+  if(M&&stnV(STE.i,0)===1){let a=STE.i,b=a;while(a>M.i0&&stnV(a,0)===1)a--;while(b<M.i1&&stnV(b,0)===1)b++;const A=stnV(a,0)!==1,B=stnV(b,0)!==1;c=stnV(!B||A&&STU.T-stnT(a)<stnT(b)-STU.T?a:b,4)<0?-1:1;}
+  if(STU.face==null){ORB.cleOk=false;return STU.face=c;}return STU.face+=(c-STU.face)*(1-Math.exp(-5*dt));}
+/* LA LAMPE DE STUDIO : la lampe de carrosserie du jeu (carLight, elle existe déjà : aucune lumière de plus) se tient du côté de la caméra au lieu du
+   toit. De nuit, le flanc qu'on filme sort de l'ombre ; de jour, la lampe se retire d'elle-même (triptyque-bloom.js). La caméra du jeu garde la sienne */
+function stuLampe(){if(!STU.M||STC[STU.cam].jeu)return;const p=carGroup.position,v=STCV.d.copy(camera.position).sub(p),d=v.length()||1;v.multiplyScalar(Math.min(4.6,d*.7)/d);
+  carLight.position.copy(p).add(v).addScaledVector(camera.up,1.7);carLight.distance=15;carLight.intensity*=2.3;}
+/* une pièce ou un fruit sur le passage de l'objectif remplirait l'image d'un coup : il rapetisse en approchant (1 loin, 0 tout près) */
+function stuPres(pk){const r=pk.ci?2.2:4.5,d=pk.mesh.position.distanceTo(camera.position);return Math.max(0,Math.min(1,(d-r)/r));}
+/* TOUR : un tour complet autour du vol, en trois secondes et demie au moins, parti de derrière la caisse et revenu derrière elle */
+function stuTour(M,T){const m=M.vol>0?(M.d0+M.z0)/2:(M.a+M.z)/2,d=Math.max(1.7,M.vol>0?M.vol/2+.4:(M.z-M.a)/2),x=Math.max(0,Math.min(1,(T-m+d)/d/2));return 20+360*(x*x*(3-2*x)*.6+x*.4);}
+/* le champ d'un film debout : on garde la caisse entière dans la largeur */
+function stuFov(d){const a=STU.W/STU.H;if(a>=1.2)return d;const k=Math.min(2.1,Math.max(1,1.02/a));return Math.min(110,2*Math.atan(Math.tan(d*Math.PI/360)*k)*180/Math.PI);}
+function stuCamera(T){const M=STU.M,K=stuCamPiste(),v=STCV;
+  if(K.jeu){camera.position.set(stuC(21),stuC(22),stuC(23));stuCq(24,camera.quaternion);const a=STU.W/STU.H,k9=a<1?Math.min(1.3,Math.max(1,.8/a)):1;camera.fov=2*Math.atan(Math.tan(stuC(28)*Math.PI/360)*Math.tan(k9*.2*Math.PI)/Math.tan(.2*Math.PI))*180/Math.PI;camera.updateProjectionMatrix();return;}
+  const x=Math.max(0,Math.min(K.n-1.001,(T-M.p0)/K.H)),i=Math.floor(x),u=x-i,a=Math.max(0,i-1)*3,b=i*3,c=(i+1)*3,d=Math.min(K.n-1,i+2)*3,u2=u*u,u3=u2*u,w0=(-u3+2*u2-u)/2,w1=(3*u3-5*u2+2)/2,w2=(-3*u3+4*u2+u)/2,w3=(u3-u2)/2;
+  const lit=function(A,o){return o.set(A[a]*w0+A[b]*w1+A[c]*w2+A[d]*w3,A[a+1]*w0+A[b+1]*w1+A[c+1]*w2+A[d+1]*w3,A[a+2]*w0+A[b+2]*w1+A[c+2]*w2+A[d+2]*w3);};
+  lit(K.C,camera.position);lit(K.V,v.a);lit(K.U,v.b);
+  /* la main qui tient la caméra : à peine ; et le choc de la pose, qui s'éteint en un tiers de seconde */
+  const t=T-M.a,q9=K.doux?.5:1;let hx=(Math.sin(t*1.7)+Math.sin(t*2.9+1.3)*.6)*.016*q9,hy=(Math.sin(t*2.1+.7)+Math.sin(t*3.7)*.5)*.014*q9;
+  if(M.pose&&M.vol>0){const e=T-M.z0;if(e>0&&e<.7){const f=Math.exp(-e*7)*.11*Math.min(1,.4+M.vol/4);hy+=Math.sin(e*46)*f;hx+=Math.sin(e*39+1)*f*.6;}}
+  v.c.subVectors(v.a,camera.position);v.d.crossVectors(v.c,v.b).normalize();camera.position.addScaledVector(v.d,hx).addScaledVector(v.b,hy);
+  camera.up.copy(v.b);camera.lookAt(v.a);
+  const f=stuFov(K.F[i]+(K.F[Math.min(K.n-1,i+1)]-K.F[i])*u);if(Math.abs(camera.fov-f)>1e-3){camera.fov=f;camera.updateProjectionMatrix();}}
+/* ===== LE STUDIO, L'ÉCRAN (2026-12-30) =====
+   Trois gestes : choisir un vol (en haut), choisir une caméra (à gauche, ou en rangée debout), appuyer sur REC. La vue au milieu est l'image du
+   film : ce qu'on y voit est ce qu'on enregistre. Le doigt sur la vue tourne la caméra, le pincement ou la molette l'éloigne.
+   L'écran naît au premier passage (rien au chargement du jeu). Il vit hors du HUD, qui se cache avec le garage. */
+Object.assign(I18N,{'VOL':'FLIGHT','MOMENT':'MOMENT','DOS':'BACK','FLANC':'SIDE','FACE':'FRONT','TOUR':'ORBIT','DRONE':'DRONE','JEU':'GAME','ANGLE':'ANGLE','DISTANCE':'DISTANCE','RALENTI':'SLOW-MO','SANS RALENTI':'OFF',
+  'STUDIO':'STUDIO','AUCUN VOL POUR LE MOMENT':'NO FLIGHTS YET','Fais une course : tes plus beaux vols arrivent ici, prêts à filmer.':'Play a run: your best flights show up here, ready to film.',
+  'REJEU IMPOSSIBLE':'REPLAY FAILED','Ce vol ne peut pas être rejoué. Refais une course et reviens.':'This flight cannot be replayed. Play a run and come back.',
+  'Retour au garage':'Back to the garage','Vol précédent':'Previous flight','Vol suivant':'Next flight','Lecture ou pause':'Play or pause','Enregistrer la vidéo':'Record the video','Format paysage':'Landscape format','Format vertical':'Vertical format','Musique du film':'Film music','Caméra':'Camera'});
+I18N_FR['SANS RALENTI']='NON';
+Object.assign(STU,{el:null,cadre:null,pr:null,sort:false,ouvre:false,mus:true,fw:0,fh:0});
+const STU_FMT=[[16,9],[9,16]];
+/* les pictogrammes des caméras : la caisse vue de dessus, l'œil où il est */
+const STU_ICO=(function(){const v='<path d="M9 7h6v10H9z" fill="currentColor" opacity=".38"/><path d="M10 9h4v2h-4z" fill="currentColor"/>',S=function(d){return '<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">'+d+'</svg>';},o=function(x,y){return '<path d="M'+(x-2)+' '+(y-2)+'h4v4h-4z" fill="currentColor"/>';};
+  return {dos:S(v+o(12,22)+'<path d="M12 20L7 14M12 20l5-6" stroke="currentColor" fill="none" opacity=".55"/>'),flanc:S(v+o(22,12)+'<path d="M20 12l-4-5M20 12l-4 5" stroke="currentColor" fill="none" opacity=".55"/>'),
+    face:S(v+o(12,2)+'<path d="M12 4L7 9M12 4l5 5" stroke="currentColor" fill="none" opacity=".55"/>'),tour:S(v+'<path d="M12 2a10 10 0 1 0 10 10" stroke="currentColor" stroke-width="2" fill="none"/><path d="M19 9h6v6z" fill="currentColor"/>'),
+    drone:S('<path d="M2 6h8M14 6h8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5 7h2v4H5zM17 7h2v4h-2z" fill="currentColor" opacity=".5"/><path d="M5 10h14v4H5z" fill="currentColor"/><path d="M10 15h4v4h-4z" fill="currentColor" opacity=".5"/>'),
+    jeu:S('<path d="M3 5h18v12H3z" stroke="currentColor" stroke-width="2" fill="none"/><path d="M10 9h4v5h-4z" fill="currentColor"/><path d="M8 20h8v1H8z" fill="currentColor"/>')};})();
+function stuDom(){if(STU.el)return STU.el;const e=STU.el=document.createElement('div');e.id='studio';e.setAttribute('role','dialog');e.setAttribute('aria-label','STUDIO');
+  const cur=function(k,n){return '<div class="stCur" data-c="'+k+'" role="slider" tabindex="0" aria-label="'+n+'"><span data-fr="'+n+'">'+TR(n)+'</span><div class="stRail"><i></i><b></b></div></div>';};
+  e.innerHTML='<div class="stHaut"><div class="pbtn pbCarre stRet" data-st="retour" role="button" tabindex="0" aria-label="Retour au garage">'+pxi('gauche')+'</div>'+
+    '<div class="stMom"><button data-st="avant" aria-label="Vol précédent">'+pxi('gauche')+'</button><div class="stNom" aria-live="polite"><b></b><small></small></div><button data-st="apres" aria-label="Vol suivant">'+pxi('droite')+'</button></div>'+
+    '<div class="stOpt"><button data-fmt="0" aria-label="Format paysage"><i class="stF0"></i><span>16:9</span></button><button data-fmt="1" aria-label="Format vertical"><i class="stF1"></i><span>9:16</span></button><button data-st="mus" aria-label="Musique du film">'+pxi('musique')+'</button></div></div>'+
+    '<div class="stCams" role="radiogroup" aria-label="Caméra">'+STC.map(function(c,i){return '<button class="stCam" data-cam="'+i+'" role="radio">'+STU_ICO[c.ico]+'<span data-fr="'+c.id+'">'+TR(c.id)+'</span></button>';}).join('')+'</div>'+
+    '<div class="stVue"><div class="stCadre"><i></i><i></i><i></i><i></i><em></em></div></div>'+
+    '<div class="stRegl">'+cur('ang','ANGLE')+cur('dist','DISTANCE')+'<div class="stRal"><span data-fr="RALENTI">'+TR('RALENTI')+'</span><div role="radiogroup" aria-label="RALENTI"><button data-ral="1" role="radio"><span data-fr="SANS RALENTI">'+TR('SANS RALENTI')+'</span></button><button data-ral=".5" role="radio">1/2</button><button data-ral=".25" role="radio">1/4</button></div></div></div>'+
+    '<div class="stTemps"><button data-st="joue" aria-label="Lecture ou pause">'+pxi('pause')+'</button><div class="stLigne"><i class="stVol"></i><i class="stFait"></i><u class="stBa"></u><u class="stBz"></u><b></b></div><small class="stSec"></small></div>'+
+    '<div class="pbtn pb-red stRec" data-st="rec" role="button" tabindex="0" aria-label="Enregistrer la vidéo"><i class="stPt"></i><span>REC</span><span class="stAnn" data-fr="ANNULER LE FILM">'+TR('ANNULER LE FILM')+'</span></div>';
+  document.body.appendChild(e);try{applyLangDOM();}catch(x){}stuGestes(e);return e;}
+const stQ=function(s){return STU.el?STU.el.querySelector(s):null;};
+
+/* ---- LA PLACE DE LA VUE : l'image au format du film, au plus grand dans le trou du milieu ---- */
+function stuPlace(){if(!STU.on||!STU.el)return;const v=stQ('.stVue').getBoundingClientRect(),F=STU_FMT[STU.fmt];STU.W=F[0];STU.H=F[1];const a=F[0]/F[1];if(v.width<8||v.height<8)return;
+  let w=v.width,h=w/a;if(h>v.height){h=v.height;w=h*a;}w=Math.round(w);h=Math.round(h);const x=Math.round(v.left+(v.width-w)/2),y=Math.round(v.top+(v.height-h)/2);STU.cadre={x:x,y:y,w:w,h:h};
+  const R=document.documentElement.style;R.setProperty('--stX',x+'px');R.setProperty('--stY',y+'px');R.setProperty('--stW',w+'px');R.setProperty('--stH',h+'px');stuTaille();}
+/* la toile du jeu à la taille de la vue, ou à celle du film pendant l'enregistrement (la vue ne bouge pas : seul le nombre de points change) */
+function stuTaille(){const c=STU.cadre;if(!STU.on||!c)return;const F=STU.fw>0,w=F?STU.fw:c.w,h=F?STU.fh:c.h,bud=ALLEGE?1.0e6:3.2e6,pr=F?1:Math.max(.5,Math.min(devicePixelRatio||1,Math.sqrt(bud/(w*h))));
+  renderer.getSize(DPR_V9);if(Math.abs(renderer.getPixelRatio()-pr)>1e-4||DPR_V9.x!==w||DPR_V9.y!==h){renderer.setPixelRatio(pr);renderer.setSize(w,h,false);if(composer){composer.setPixelRatio(pr);composer.setSize(w,h);}
+    const s9=renderer.domElement.style;s9.width=c.w+'px';s9.height=c.h+'px';}
+  camera.aspect=w/h;camera.updateProjectionMatrix();if(PT_U)PT_U.uPxMax.value=.052*Math.min(w,h)*pr;if(acesPass&&acesPass.uniforms.uSharp)acesPass.uniforms.uSharp.value=0;}
+/* sur ordinateur l'étalonnage final est un filtre CSS posé sur la toile : le film ne l'aurait pas. Au Studio il passe dans le shader, vue et film
+   ont les mêmes couleurs */
+function stuGrade(on){if(GRADE_ACES||!acesPass)return;const fin='gl_FragColor=vec4(c,1.0);}}';
+  if(on&&!STU.mG){const m=acesPass.material,f=m.fragmentShader;if(f.split(fin).length!==2)return;STU.m0=m;
+    STU.mG=new THREE.ShaderMaterial({defines:m.defines,uniforms:acesPass.uniforms,vertexShader:m.vertexShader,fragmentShader:f.replace(fin,'c=clamp(max(mix(vec3(dot(c,vec3(.213,.715,.072))),c,1.12),0.)*1.0185-.02425,0.,1.);'+fin),glslVersion:m.glslVersion});
+    STU.mG.depthTest=m.depthTest;STU.mG.depthWrite=m.depthWrite;STU.mG.blending=m.blending;STU.mG.toneMapped=m.toneMapped;}
+  if(STU.mG){acesPass.material=on?STU.mG:STU.m0;document.documentElement.classList.toggle('stuGr',!!on);}}
+
+/* ---- CE QUE L'ÉCRAN DIT ---- */
+function stuVirg(x,n){const t=x.toFixed(n);return LANG==='fr'?t.replace('.',','):t;}
+function stuAffiche(){const e=STU.el,M=STU.M;if(!e)return;const on=function(s,f){e.querySelectorAll(s).forEach(function(b){const o=f(b);b.classList.toggle('on',o);if(b.getAttribute('role')==='radio')b.setAttribute('aria-checked',o?'true':'false');});};
+  if(M){stQ('.stNom').classList.toggle('court',!!M.marque&&!(M.vol>0));stQ('.stNom b').innerHTML=(M.marque?pxi('etoile'):'')+'<span>'+TR(M.vol>0?'VOL':'MOMENT')+'</span>'+(STU.L.indexOf(M)+1)+'/'+STU.L.length;
+    stQ('.stNom small').innerHTML=stuVirg(M.vol>0?M.vol:M.z-M.a,1)+' S'+(M.kmh?'<span> · '+M.kmh+' KM/H</span>':'');}
+  e.querySelectorAll('.stMom button').forEach(function(b){b.disabled=STU.L.length<2;});
+  on('.stCam',function(b){return +b.dataset.cam===STU.cam;});on('[data-fmt]',function(b){return +b.dataset.fmt===STU.fmt;});on('[data-ral]',function(b){return +b.dataset.ral===STU.ral;});on('[data-st="mus"]',function(){return STU.mus;});
+  e.classList.toggle('sansRegl',!!STC[STU.cam].jeu);
+  stuCurseurs();stuBornes();stuLecture();}
+function stuCurseurs(){const p=function(k,u,t){const c=stQ('.stCur[data-c="'+k+'"]');if(!c)return;c.style.setProperty('--u',u.toFixed(4));c.setAttribute('aria-valuenow',t);};p('ang',(STU.ang+180)/360,Math.round(STU.ang));p('dist',Math.log(STU.dist/.55)/Math.log(3/.55),Math.round(STU.dist*100));}
+function stuBornes(){const M=STU.M,e=stQ('.stLigne');if(!M||!e)return;const u=function(t){return Math.max(0,Math.min(1,(t-M.a)/(M.z-M.a))).toFixed(4);};
+  e.style.setProperty('--a',u(STU.a));e.style.setProperty('--z',u(STU.z));e.style.setProperty('--d',u(M.r0));e.style.setProperty('--f',u(M.r1));STU.durA=stuDuree(STU.a,STU.z);STU.tete=null;stuTete();}
+function stuTete(){const M=STU.M,e=STU.el;if(!M||!e||!STU.on)return;const u=Math.max(0,(STU.T-M.a)/(M.z-M.a)).toFixed(4);if(u===STU.tete)return;STU.tete=u;(STU.elL||(STU.elL=stQ('.stLigne'))).style.setProperty('--t',u);
+  const s9=stuVirg(STU.durA||0,1)+' S';if(s9!==STU.sec){STU.sec=s9;stQ('.stSec').textContent=s9;}}
+function stuLecture(){const b=stQ('[data-st="joue"] .pxi');if(b)b.className='pxi pxi-'+(STU.joue?'pause':'lecture');}
+
+/* ---- LES CHOIX ---- */
+function stuCam(i){if(i===STU.cam||!STC[i])return;STU.cam=i;STU.ang=0;STU.haut=0;STU.dist=1;STU.camT=null;stuAffiche();}
+function stuFormat(k){if(k===STU.fmt)return;STU.fmt=k;STU.camT=null;stuPlace();stuAffiche();}
+function stuRal(v){if(v===STU.ral)return;STU.ral=v;stuVa(STU.T>=STU.a&&STU.T<STU.z?STU.T:STU.a);stuAffiche();}
+function stuChoisit(d){const n=STU.L.length;if(n<2||STU.bati||ecranWipe._on)return;const i=(STU.L.indexOf(STU.M)+d+n)%n,M=STU.L[i];
+  if(STU.route===M.r){stuCharge(M).then(function(){stuAffiche();});return;}
+  ecranWipe(function(){return stuCharge(M).then(function(ok){if(!ok&&STU.on)return stuSuivantBon(M);});},stuAffiche);}
+/* un moment dont la route ne revient pas à l'identique sort de la liste : on passe au suivant */
+function stuSuivantBon(M){const i=STU.L.indexOf(M);if(i>=0)STU.L.splice(i,1);STU.L.forEach(function(m,k){m.n=k+1;});if(!STU.L.length)return Promise.resolve(false);const N=STU.L[Math.min(i,STU.L.length-1)];return stuCharge(N).then(function(ok){return ok||(STU.on?stuSuivantBon(N):false);});}
+
+/* ---- ENTRER, SORTIR ---- */
+function stuOuvre(){if(!STU_OK||STU.on||STU.ouvre||ecranWipe._on||MULTI.on||(started&&!gameOver))return false;
+  const L=stuMoments();if(!L.length){modale({titre:'AUCUN VOL POUR LE MOMENT',texte:'Fais une course : tes plus beaux vols arrivent ici, prêts à filmer.',boutons:[{l:'JOUER',ic:'droite',cls:'pb-gold',v:1},{l:'RETOUR',ic:'gauche',v:0}]}).then(function(r){if(r.v){const b=$('gJouer');if(b)b.click();}});return false;}
+  STU.ouvre=true;let bon=false;STNO.nv=0;stuAirPret();
+  ecranWipe(function(){STU.av=stuRange();MENUV.retour=false;/* la vitrine du menu lâche la caisse */closeGarage(true);overlay.style.display='none';if(pigGroup)pigGroup.visible=false;stuDom();
+      STU.on=true;STU.L=L;STU.M=null;STU.route=null;STU.cle='';STU.joue=true;STU.ral=1;STU.cam=0;STU.ang=0;STU.haut=0;STU.dist=1;STU.poses=0;STU.fmt=innerWidth<innerHeight?1:0;STU.tj=performance.now()/1000;
+      document.documentElement.classList.add('stuOn');STU.el.classList.add('on');stuGrade(true);stuPlace();
+      return stuCharge(L[0]).then(function(ok){return ok||stuSuivantBon(L[0]);}).then(function(ok){bon=ok;if(ok)stuAffiche();});},
+    function(){STU.ouvre=false;if(!bon){stuFerme(true);}});
+  return true;}
+function stuFerme(rate){if(!STU.on||STU.sort||STU.film||STU.direct)return;STU.sort=true;try{stfFerme();}catch(e){}STU.joue=false;stuAir();
+  const va=function(){ecranWipe(function(){const o=STU.av;stuRemet(o);STU.on=false;STU.av=null;STU.M=null;STU.route=null;STU.pr=null;STU.base=null;STU.camT=null;STU.L=[];STU.el.classList.remove('on','filme','fini');document.documentElement.classList.remove('stuOn');stuGrade(false);
+      renderer.domElement.style.width=renderer.domElement.style.height='';camera.up.set(0,1,0);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();fovFit(true);curDPR=curDPR||1;applyDPR();
+      last=performance.now();loop._pn=0;loop._qlT=0;try{CAD.der=0;HC.der=0;FPS.der=0;}catch(e){}
+      try{rebuildMenuScene();}catch(e){console.warn('studio, retour',e);}openGarage();
+      if(JSON.stringify(SAVE.d)!==o.sauve)STU.sauveChange=(STU.sauveChange||0)+1;},
+    function(){STU.sort=false;if(rate)modale({titre:'REJEU IMPOSSIBLE',texte:'Ce vol ne peut pas être rejoué. Refais une course et reviens.',boutons:[{l:'OK',ic:'coche',v:0}]});});};
+  if(ecranWipe._on)setTimeout(function(){STU.sort=false;stuFerme(rate);},200);else va();}
+
+/* ---- LES GESTES ---- */
+function stuGestes(e){
+  const stop=function(ev){ev.stopPropagation();};for(const n of ['touchstart','touchend','pointerdown','pointermove','pointerup','click','wheel','keydown'])e.addEventListener(n,stop);
+  e.addEventListener('touchmove',function(ev){ev.stopPropagation();if(ev.cancelable)ev.preventDefault();},{passive:false});
+  e.addEventListener('click',function(ev){const b=ev.target.closest('button,[data-st]');if(!b||b.disabled)return;const k=b.dataset;if(STU.film||STU.direct){if(k.st==='rec'){uiClic('retour');STF.stop=true;}return;}
+    if(k.cam!=null){uiClic('onglet');stuCam(+k.cam);}else if(k.fmt!=null){uiClic('onglet');stuFormat(+k.fmt);}else if(k.ral!=null){uiClic('onglet');stuRal(+k.ral);}
+    else if(k.st==='retour'){uiClic('retour');stuFerme();}else if(k.st==='avant'||k.st==='apres'){uiClic(k.st==='avant'?'precedent':'suivant');stuChoisit(k.st==='avant'?-1:1);}
+    else if(k.st==='joue'){uiClic('');STU.airKo=0;STU.joue=!STU.joue;stuLecture();}else if(k.st==='mus'){STU.airKo=0;STU.mus=!STU.mus;uiClic(STU.mus?'on':'off');stuAffiche();}
+    else if(k.st==='rec'){uiClic('');stuFilme();}});
+  /* la ligne de temps : le doigt promène la tête, ou une borne s'il l'attrape */
+  const lg=e.querySelector('.stLigne');let dl=null;
+  const uL=function(ev){const r=lg.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));},poseL=function(ev){const M=STU.M;if(!M||!dl)return;const T=M.a+uL(ev)*(M.z-M.a),mn=Math.min(1,(M.z-M.a)*.5);
+    if(dl.k==='a'){STU.a=Math.max(M.a,Math.min(STU.z-mn,T));stuVa(STU.a);stuBornes();}else if(dl.k==='z'){STU.z=Math.min(M.z,Math.max(STU.a+mn,T));stuVa(STU.z);stuBornes();}else stuVa(T);stuTete();};
+  lg.addEventListener('pointerdown',function(ev){if(STU.film||STU.direct||!STU.M||dl)return;const M=STU.M,r=lg.getBoundingClientRect(),x=ev.clientX-r.left,xa=(STU.a-M.a)/(M.z-M.a)*r.width,xz=(STU.z-M.a)/(M.z-M.a)*r.width,p=ev.pointerType==='touch'?18:11;
+    dl={id:ev.pointerId,j:STU.joue,k:Math.abs(x-xa)<p&&(x<xa+4||x<r.width*.5)&&Math.abs(x-xa)<=Math.abs(x-xz)?'a':Math.abs(x-xz)<p?'z':'t'};STU.joue=false;try{lg.setPointerCapture(ev.pointerId);}catch(x9){}poseL(ev);hap(5);});
+  lg.addEventListener('pointermove',function(ev){if(dl&&ev.pointerId===dl.id)poseL(ev);});
+  const finL=function(ev){if(!dl||ev.pointerId!==dl.id)return;STU.joue=dl.j;if(dl.k==='z')stuVa(Math.max(STU.a,STU.z-1));dl=null;};lg.addEventListener('pointerup',finL);lg.addEventListener('pointercancel',finL);
+  /* les curseurs */
+  const val={ang:function(u){let v=u*360-180;if(Math.abs(v)<7)v=0;STU.ang=v;},dist:function(u){let v=.55*Math.pow(3/.55,u);if(Math.abs(v-1)<.045)v=1;STU.dist=v;}};
+  e.querySelectorAll('.stCur').forEach(function(c){const k=c.dataset.c,ra=c.querySelector('.stRail');let id=null;const f=function(ev){const r=ra.getBoundingClientRect();val[k](Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)));stuCurseurs();};
+    c.addEventListener('pointerdown',function(ev){if(STU.film||STU.direct||id!=null||STC[STU.cam].jeu)return;id=ev.pointerId;try{c.setPointerCapture(id);}catch(x){}f(ev);});c.addEventListener('pointermove',function(ev){if(ev.pointerId===id)f(ev);});
+    const l=function(ev){if(ev.pointerId===id)id=null;};c.addEventListener('pointerup',l);c.addEventListener('pointercancel',l);
+    c.addEventListener('dblclick',function(){if(k==='ang'){STU.ang=0;STU.haut=0;}else STU.dist=1;stuCurseurs();});});
+  /* la vue : un doigt tourne, deux doigts (ou la molette) éloignent */
+  const vu=e.querySelector('.stCadre'),D=new Map();let pi=0;
+  vu.addEventListener('pointerdown',function(ev){if(STU.film||STU.direct||STC[STU.cam].jeu)return;D.set(ev.pointerId,[ev.clientX,ev.clientY]);try{vu.setPointerCapture(ev.pointerId);}catch(x){}pi=0;});
+  vu.addEventListener('pointermove',function(ev){const p=D.get(ev.pointerId);if(!p)return;const dx=ev.clientX-p[0],dy=ev.clientY-p[1];p[0]=ev.clientX;p[1]=ev.clientY;
+    if(D.size===2){const q=[...D.values()],d=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]);if(pi>0&&d>10)STU.dist=Math.max(.55,Math.min(3,STU.dist*pi/d));pi=d;stuCurseurs();return;}
+    STU.ang=((STU.ang-dx/STU.cadre.w*200+540)%360+360)%360-180;STU.haut=Math.max(-12,Math.min(62,STU.haut+dy/STU.cadre.h*80));stuCurseurs();});
+  const finV=function(ev){D.delete(ev.pointerId);pi=0;};vu.addEventListener('pointerup',finV);vu.addEventListener('pointercancel',finV);
+  vu.addEventListener('wheel',function(ev){ev.preventDefault();if(STU.film||STU.direct||STC[STU.cam].jeu)return;STU.dist=Math.max(.55,Math.min(3,STU.dist*Math.exp(ev.deltaY*.0012)));stuCurseurs();},{passive:false});}
+/* le clavier : tout s'arrête ici tant que le Studio est ouvert */
+if(STU_OK)addEventListener('keydown',function(ev){if(!STU.on)return;if(document.querySelector('#modale.on'))return;const c=ev.code;if(ev.metaKey||ev.ctrlKey||ev.altKey)return;ev.stopImmediatePropagation();if(c==='Tab')return;
+  const a=document.activeElement,ds=a&&STU.el&&STU.el.contains(a);if((c==='Enter'||c==='Space')&&ds&&a.matches('button,[role="button"]')){ev.preventDefault();if(!ev.repeat)a.click();return;}
+  if(stuFilmTouche(ev))return;if(ecranWipe._on)return;
+  const d=c==='ArrowLeft'?-1:c==='ArrowRight'?1:0,h=c==='ArrowUp'?1:c==='ArrowDown'?-1:0;if(d||h||c==='Space')ev.preventDefault();
+  if(ds&&a.classList.contains('stCur')&&(d||h)){const v=d||h;if(a.dataset.c==='ang')STU.ang=Math.max(-180,Math.min(180,STU.ang+v*5));else STU.dist=Math.max(.55,Math.min(3,STU.dist*(1+v*.06)));stuCurseurs();return;}
+  if(ev.repeat&&!d)return;if(c==='Escape'){uiClic('retour');stuFerme();}else if(c==='Space'){STU.joue=!STU.joue;stuLecture();}else if(d){STU.joue=false;stuLecture();stuVa(STU.T+d/15);}else if(h)stuChoisit(-h);
+  else if(/^Digit[1-6]$/.test(c))stuCam(+c[5]-1);},true);
+/* ===== LE STUDIO, SA PORTE (2026-12-30, Sacha : « avec un bouton sympa quelque part dans le garage ») =====
+   · Le bouton du garage : un petit viseur sous le ⚙ et le trophée, son point rouge qui bat, et le nombre de vols posés depuis la dernière visite.
+     Il se montre là où le trophée se montre (plqGarage) : la vue principale, jamais par-dessus l'inventaire, la boutique ou les missions.
+   · Garder un moment : la touche M en course, ou la ligne GARDER CE MOMENT de la pause. Il passe en tête au Studio, avec son étoile.
+   Rien de tout cela n'existe dans l'app, ni avec ?sans=studio (STU_OK). */
+Object.assign(I18N,{'GARDER CE MOMENT':'SAVE THIS MOMENT','C’EST GARDÉ':'SAVED','Studio : filme tes vols':'Studio: film your flights'});
+function stuBouton(){if(!STU_OK||STU.bt)return;const h=document.getElementById('gTop');if(!h)return;const b=STU.bt=document.createElement('button');b.id='gStudio';b.type='button';b.setAttribute('aria-label',TR('Studio : filme tes vols'));
+  b.innerHTML='<i class="gsC" aria-hidden="true"></i><i class="gsC" aria-hidden="true"></i><i class="gsC" aria-hidden="true"></i><i class="gsC" aria-hidden="true"></i>'+pxi('camera')+'<span data-fr="STUDIO">'+TR('STUDIO')+'</span><s aria-hidden="true"></s><em hidden></em>';h.appendChild(b);
+  b.addEventListener('click',function(e){e.stopPropagation();if(!garageOn||GAR.go||ecranWipe._on||STU.on)return;uiPop(b);uiClic('menu');stuOuvre();});
+  b.addEventListener('keydown',function(e){if(e.code!=='Enter'&&e.code!=='Space')return;e.preventDefault();e.stopPropagation();if(!e.repeat)b.click();});}
+/* quatre fois par seconde au garage : montré ou non, le compte à jour (rien n'est écrit quand rien ne change) */
+function stuBoutonSuit(){const b=STU.bt;if(!b||!garageOn)return;const p=document.getElementById('gProf'),on=!!p&&p.classList.contains('on');if(b.classList.contains('on')!==on)b.classList.toggle('on',on);
+  const n=Math.min(STM.MAX,STNO.nv);if(b._n!==n){b._n=n;const e=b.querySelector('em');e.textContent=n;e.hidden=!n;b.classList.toggle('neuf',n>0);}}
+/* garder un moment */
+function stuGarde(){if(!stnMarque())return false;if(!STNO.nv)STNO.nv=1;return true;}
+function stuGardeLigne(e){if(e.classList.contains('fait'))return;if(stuGarde()){e.classList.add('fait');e.innerHTML=tpLbl('coche','C’EST GARDÉ');hap(12);}}
+function stuGardeSync(e){const ok=STNO.on&&!MULTI.on&&!PARK.on&&!TUTO.on&&STNO.i>0;e.classList.remove('fait');e.classList.toggle('cache',!ok);e.innerHTML=tpLbl('camera','GARDER CE MOMENT')+'<kbd>M</kbd>';}
+/* en course, la touche M répond par un coup de viseur : quatre coins qui se posent, C'EST GARDÉ, puis plus rien (aucune mise en page forcée) */
+function stuEclair(){let e=STU.ec;if(!e){e=STU.ec=document.createElement('div');e.id='stuEclair';e.setAttribute('role','status');e.innerHTML='<i></i><i></i><i></i><i></i><b>'+pxi('camera')+'<span></span></b>';document.body.appendChild(e);}
+  const t=e.lastElementChild.lastElementChild,x=TR('C’EST GARDÉ');if(t.textContent!==x)t.textContent=x;e.classList.add('on');clearTimeout(STU.ecT);STU.ecT=setTimeout(function(){e.classList.remove('on');},1250);
+  if(e.animate)try{for(const a of STU.ecA||[])a.cancel();STU.ecA=[e.animate(REDUCED_MOTION?[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.8},{opacity:0}]:[{opacity:0,transform:'scale(1.12)'},{opacity:1,transform:'scale(1)',offset:.14},{opacity:1,transform:'scale(1)',offset:.78},{opacity:0,transform:'scale(1)'}],{duration:1200,easing:'ease-out',fill:'both'})];}catch(z){}}
+if(STU_OK){stuBouton();setInterval(stuBoutonSuit,250);
+  const q9=document.getElementById('tpQAide');if(q9&&q9.parentNode){const l=document.createElement('div');l.className='tp ligne lien stGarde';l.setAttribute('data-a','stu');l.setAttribute('data-g','run');q9.parentNode.insertBefore(l,q9);}
+  addEventListener('keydown',function(ev){if(ev.repeat||ev.metaKey||ev.ctrlKey||ev.altKey||String(ev.key).toLowerCase()!=='m'||STU.on||!started||gameOver||paused||garageOn||document.querySelector('#modale.on'))return;
+    const t=ev.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;if(stuGarde()){stuEclair();sfx('ui.ok');hap(12);}});}
+/* ===== LE STUDIO, LE FILM (2026-12-30) =====
+   REC refait le moment image par image, à 60 images par seconde pile, quel que soit l'ordinateur : le jeu dessine une image, la puce vidéo du
+   navigateur (WebCodecs) l'encode en H.264, on passe à la suivante. Un vieux téléphone met plus longtemps, son film est aussi fluide. Le MP4 est
+   écrit ici, octet par octet (stfMp4) ; rien ne part sur un serveur. Une page cachée continue son film.
+   · Le navigateur sans WebCodecs filme en direct (MediaRecorder) ; sans rien du tout, un message clair, jamais un bouton muet.
+   · La musique : AURA · 30 PALIERS, celle des courses (rendu figé, palier 6), coupée à la longueur du film, avec une sortie en douceur quand le
+     navigateur sait encoder l'AAC ; sinon ses trames passent telles quelles.
+   · L'horloge : pendant qu'une image se calcule (et seulement là), performance.now() donne l'heure du film. Les effets avancent au rythme du film. */
+Object.assign(I18N,{'REC':'REC','ANNULER LE FILM':'CANCEL','TON FILM EST PRÊT':'YOUR CLIP IS READY','TÉLÉCHARGER':'DOWNLOAD','PARTAGER LE FILM':'SHARE','UN AUTRE':'ANOTHER ONE',
+  'ENREGISTREMENT IMPOSSIBLE':'CANNOT RECORD','Ton navigateur ne sait pas fabriquer de vidéo. Essaie avec Chrome, Edge ou Safari à jour.':'Your browser cannot create videos. Try an up-to-date Chrome, Edge or Safari.',
+  'FILM INTERROMPU':'CLIP INTERRUPTED','Le film n’a pas pu se terminer. Réessaie.':'The clip could not be finished. Try again.','Le film':'The clip'});
+I18N_FR['PARTAGER LE FILM']='PARTAGER';I18N_FR['ANNULER LE FILM']='ANNULER';
+const STF={stop:false,url:'',fich:null,mus:null,force:'',dit:null,MUS:'assets/audio/music/course/pal-aura-30/p6.m4a'};
+/* un souffle entre deux images : la page répond (annuler, la barre), même cachée — un minuteur y serait freiné à une fois par seconde */
+const stfSouffle=(function(){let c=null;const L=[];return function(){return new Promise(function(r){if(!c){c=new MessageChannel();c.port1.onmessage=function(){const f=L.shift();if(f)f();};}L.push(r);c.port2.postMessage(0);});};})();
+
+/* ---- CE QUE LE NAVIGATEUR SAIT FAIRE ---- */
+async function stfPlan(){const por=!!STU.fmt,D=function(k){const a=Math.round(1920*k/2)*2,b=Math.round(1080*k/2)*2;return por?[b,a]:[a,b];},grand=!ALLEGE||PAL.n>=2;
+  if(STF.force!=='direct'&&typeof VideoEncoder==='function'&&typeof VideoFrame==='function'&&VideoEncoder.isConfigSupported)
+    for(const e of [[1,60,16e6,'2A'],[1,30,10e6,'28'],[2/3,60,9e6,'20'],[2/3,30,6e6,'1F']]){if(e[0]===1&&!grand)continue;const d=D(e[0]);
+      for(const p of ['avc1.6400','avc1.4D40','avc1.42E0']){const c={codec:p+e[3],width:d[0],height:d[1],bitrate:e[2],framerate:e[1],bitrateMode:'variable',latencyMode:'quality',avc:{format:'avc'}};
+        try{const r=await VideoEncoder.isConfigSupported(c);if(r&&r.supported)return {api:'image',conf:c,w:d[0],h:d[1],ips:e[1]};}catch(x){}}}
+  return stfPlanDirect(D(grand?1:2/3));}
+function stfPlanDirect(d){const cv=renderer.domElement;if(typeof MediaRecorder!=='function'||!cv.captureStream||STF.force==='rien')return null;
+  for(const t of ['video/mp4;codecs=avc1.64002A,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])try{if(MediaRecorder.isTypeSupported(t))return {api:'direct',type:t,w:d[0],h:d[1],ips:60,debit:14e6};}catch(x){}
+  return null;}
+
+/* ---- REC ---- */
+async function stuFilme(){if(!STU.on||!STU.pret||STU.film||STU.direct||STF.att||ecranWipe._on)return;
+  STF.att=true;let P=null;try{P=await stfPlan();}catch(e){}STF.att=false;if(!STU.on||!STU.pret)return;
+  if(!P){modale({titre:'ENREGISTREMENT IMPOSSIBLE',texte:'Ton navigateur ne sait pas fabriquer de vidéo. Essaie avec Chrome, Edge ou Safari à jour.',boutons:[{l:'OK',ic:'coche',v:0}]});return;}
+  const j9=STU.joue;STF.stop=false;STF.err=null;STF.t0=performance.now();STU.el.classList.add('filme');stfDit(0);try{wakeAsk();}catch(e){}
+  let R=null;try{R=P.api==='image'?await stfImages(P):await stfDirect(P);
+      if(!R&&!STF.stop&&P.api==='image'){const Q=stfPlanDirect([P.w,P.h]);if(Q)R=await stfDirect(Q);}}catch(e){STF.err=e;console.warn('studio, film',e);}
+  try{wakeLache();}catch(e){}STU.film=false;STU.direct=false;STU.fw=0;if(!STU.on)return;STU.el.classList.remove('filme');stuTaille();stuAffiche();
+  if(R){STF.dit={api:P.api,w:P.w,h:P.h,ips:P.ips,images:R.n,ms:Math.round(performance.now()-STF.t0),octets:R.blob.size,type:R.blob.type,son:R.son||'',codec:P.conf?P.conf.codec:P.type};stfFini(R.blob);}
+  else{STU.joue=j9;stuVa(STU.a);stuLecture();if(!STF.stop)modale({titre:'FILM INTERROMPU',texte:'Le film n’a pas pu se terminer. Réessaie.',boutons:[{l:'OK',ic:'coche',v:0}]});}}
+function stfDit(u){const t='REC '+Math.round(Math.min(1,u)*100)+' %';if(t===STF.txt)return;STF.txt=t;const e=stQ('.stCadre em');if(e)e.textContent=t;}
+
+/* ---- IMAGE PAR IMAGE ---- */
+async function stfImages(P){const W=P.w,H=P.h,ips=P.ips,V=[],cv=renderer.domElement;let conf=null,err=null,n=0,faux=performance.now();
+  const enc=new VideoEncoder({output:function(c,m){const d=new Uint8Array(c.byteLength);c.copyTo(d);V.push({d:d,t:c.timestamp,k:c.type==='key'});if(m&&m.decoderConfig&&m.decoderConfig.description)conf=m.decoderConfig;},error:function(e){err=e;}});
+  try{enc.configure(P.conf);
+    const total=Math.max(1,stuDuree(STU.a,STU.z)*ips),son=STU.mus?stfMusique(total/ips).catch(function(){return null;}):Promise.resolve(null);
+    STU.film=true;STU.fw=W;STU.fh=H;stuTaille();cancelAnimationFrame(loop._raf);
+    /* une image : la boucle entière, à l'heure du film. Si elle a sauté le dessin (un programme se lie encore), on la redemande sur place */
+    const image=function(){let p=1/ips;faux+=1000/ips;for(let k=0;k<200;k++){const i0=window.__imagesJeu|0,T0=STU.T;STU.pas=p;performance.now=function(){return faux;};try{loop(faux);}finally{delete performance.now;}
+        if((window.__imagesJeu|0)!==i0)return true;if(STU.T!==T0)p=0;faux+=1;}return false;};
+    /* l'élan : un peu moins d'une seconde rejouée avant la première image, pour que le feu et les traînées soient déjà là */
+    STU.T=Math.max(STU.M.p0,STU.a-.75);STU.saut=true;STU.finB=0;while(STU.T<STU.a-.5/ips&&!STF.stop&&!err){if(!image())throw new Error('image');await stfSouffle();}
+    STU.T=STU.a;
+    const max=Math.ceil(total*1.2)+ips;
+    while(STU.T<STU.z-1e-3&&n<max&&!STF.stop&&!err){if(!STU.on)return null;if(!image())throw new Error('image');
+      const f=new VideoFrame(cv,{timestamp:Math.round(n*1e6/ips),duration:Math.round(1e6/ips)});enc.encode(f,{keyFrame:n%ips===0});f.close();n++;
+      if(n%6===0)stfDit(n/total*.97);await stfSouffle();while(enc.encodeQueueSize>4&&!err&&!STF.stop)await stfSouffle();}
+    if(STF.stop||err)throw err||new Error('annulé');
+    await enc.flush();if(err)throw err;const A=await son;stfDit(1);
+    if(!conf||!V.length)throw new Error('encodeur muet');
+    return {blob:stfMp4({w:W,h:H,ips:ips,V:V,conf:conf,A:A}),n:n,son:A?A.via:''};
+  }catch(e){if(!STF.stop){STF.err=e;console.warn('studio, film',e);}return null;}
+  finally{delete performance.now;try{if(enc.state!=='closed')enc.close();}catch(e){}STU.film=false;STU.fw=0;last=performance.now();loop._pn=0;STU.joue=false;cancelAnimationFrame(loop._raf);loop._raf=requestAnimationFrame(loop);}}
+
+/* ---- EN DIRECT (repli) : le moment se joue une fois, le navigateur l'enregistre au vol ---- */
+async function stfDirect(P){const cv=renderer.domElement,B9=[],son=STU.mus?await stfSonDirect(stuDuree(STU.a,STU.z)):null;STU.fw=P.w;STU.fh=P.h;STU.direct=true;stuTaille();
+  return new Promise(function(fini){let R=null,parti=false,n=0;const bout=function(r){STU.direct=false;STU.fw=0;STU.joue=false;if(son)son.fin();fini(r);};
+    try{const fl=cv.captureStream(P.ips);if(son)son.piste(fl);R=new MediaRecorder(fl,{mimeType:P.type,videoBitsPerSecond:P.debit});}catch(e){STF.err=e;return bout(null);}
+    R.ondataavailable=function(e){if(e.data&&e.data.size)B9.push(e.data);};R.onerror=function(e){STF.err=e.error||e;try{R.stop();}catch(x){}};
+    R.onstop=function(){bout(STF.stop||STF.err||!B9.length?null:{blob:new Blob(B9,{type:P.type.split(';')[0]}),n:n,son:son?'direct':''});};
+    STU.T=Math.max(STU.M.p0,STU.a-.75);STU.saut=true;STU.finB=0;STU.joue=true;
+    const pas=function(){if(!STU.on||STF.stop){STF.stop=true;if(parti)R.stop();else bout(null);return;}
+      if(!parti&&STU.T>=STU.a){parti=true;R.start(1000);if(son)son.va();}
+      if(parti){n++;stfDit((STU.T-STU.a)/(STU.z-STU.a));if(STU.T>=STU.z-1e-3){setTimeout(function(){try{R.stop();}catch(e){bout(null);}},120);return;}}
+      requestAnimationFrame(pas);};
+    requestAnimationFrame(pas);});}
+
+/* ---- LA MUSIQUE ---- */
+/* le contenu d'une boîte MP4, par son chemin : [début, fin] */
+function stfBoite(d,a,z,N){for(let i=a;i+8<=z;){let t=d.getUint32(i);const n=String.fromCharCode(d.getUint8(i+4),d.getUint8(i+5),d.getUint8(i+6),d.getUint8(i+7));if(t===1)t=d.getUint32(i+12);if(t<8)t=z-i;
+    if(n===N[0])return N.length>1?stfBoite(d,i+8,i+t,N.slice(1)):[i+8,i+t];i+=t;}return null;}
+/* un .m4a → ses trames AAC, sa fiche (AudioSpecificConfig), sa cadence, les trames de chauffe à sauter */
+function stfTrames(buf){const d=new DataView(buf),u=new Uint8Array(buf),S=function(n){return stfBoite(d,0,buf.byteLength,['moov','trak','mdia','minf','stbl',n]);},T9=[];
+  const sz=S('stsz')[0],co=S('stco')[0],sc=S('stsc')[0],sd=S('stsd'),fixe=d.getUint32(sz+4),n=d.getUint32(sz+8),nc=d.getUint32(co+4),ns=d.getUint32(sc+4);
+  let k=0,e=0;for(let c=1;c<=nc&&k<n;c++){while(e+1<ns&&d.getUint32(sc+8+(e+1)*12)<=c)e++;let o=d.getUint32(co+8+(c-1)*4);for(let j=d.getUint32(sc+8+e*12+4);j>0&&k<n;j--,k++){const t=fixe||d.getUint32(sz+12+k*4);T9.push(u.subarray(o,o+t));o+=t;}}
+  const m=sd[0]+8+8,ch=d.getUint16(m+16),hz=d.getUint32(m+24)>>>16,es=stfBoite(d,m+28,sd[1],['esds']);let i=es[0]+4,asc=null;
+  const long=function(){let l=0,b;do{b=u[i++];l=l<<7|b&127;}while(b&128);return l;};
+  while(i<es[1]){const tag=u[i++],l=long();if(tag===3)i+=3;else if(tag===4)i+=13;else if(tag===5){asc=u.slice(i,i+l);break;}else i+=l;}
+  const el=stfBoite(d,0,buf.byteLength,['moov','trak','edts','elst']),saut=el?Math.round(d.getUint32(el[0]+12)/1024):0;
+  return {T:T9,asc:asc,hz:hz,ch:ch,saut:saut>0&&saut<T9.length/2?saut:1};}
+async function stfSource(){if(STF.mus)return STF.mus;for(const a of [STF.MUS,MENU_MUS.tire.garage])try{const r=await fetch(a);if(!r.ok)continue;return STF.mus=stfTrames(await r.arrayBuffer());}catch(e){}return null;}
+/* les trames pour `s` secondes : la boucle tourne si le film est plus long qu'elle */
+function stfCoupe(M,s,plus){const L9=[],n=Math.ceil(s*M.hz/1024)+(plus||0),N=M.T.length-M.saut-1;for(let i=0;i<n;i++)L9.push(M.T[M.saut+i%N]);return L9;}
+/* les mêmes trames décodées : chaque trame reçoit son en-tête ADTS, que decodeAudioData sait lire partout */
+async function stfDecode(M,s){const F=stfCoupe(M,s,4),hz=[96e3,88200,64e3,48e3,44100,32e3,24e3,22050,16e3,12e3,11025,8e3].indexOf(M.hz);if(hz<0)return null;let n=0;for(const t of F)n+=t.length+7;const o=new Uint8Array(n);let k=0;
+  for(const t of F){const l=t.length+7;o[k]=255;o[k+1]=241;o[k+2]=64|hz<<2|M.ch>>2;o[k+3]=(M.ch&3)<<6|l>>11;o[k+4]=l>>3&255;o[k+5]=(l&7)<<5|31;o[k+6]=252;o.set(t,k+7);k+=l;}
+  const C=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,Math.ceil(s*M.hz),M.hz),b=await new Promise(function(ok,non){const p=C.decodeAudioData(o.buffer,ok,non);if(p&&p.then)p.then(ok,non);});
+  const g=C.createGain(),q=C.createBufferSource();q.buffer=b;q.connect(g);g.connect(C.destination);g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(.9,.04);const f=Math.max(.05,s-Math.min(1.1,s*.25));g.gain.setValueAtTime(.9,f);g.gain.linearRampToValueAtTime(0,s);
+  q.start(0);return new Promise(function(ok,non){C.oncomplete=function(e){ok(e.renderedBuffer);};const p=C.startRendering();if(p&&p.catch)p.catch(non);});}
+async function stfMusique(s){const M=await stfSource();if(!M)return null;
+  try{if(STF.force!=='trames'&&typeof AudioEncoder==='function'&&typeof AudioData==='function'){const c={codec:'mp4a.40.2',sampleRate:M.hz,numberOfChannels:2,bitrate:160e3},r=await AudioEncoder.isConfigSupported(c);
+      if(r&&r.supported){const b=await stfDecode(M,s),T9=[];let asc=null,err=null;
+        const E=new AudioEncoder({output:function(x,m){const d=new Uint8Array(x.byteLength);x.copyTo(d);T9.push(d);if(m&&m.decoderConfig&&m.decoderConfig.description&&!asc){const q=m.decoderConfig.description;asc=new Uint8Array(q.buffer?q.buffer.slice(q.byteOffset,q.byteOffset+q.byteLength):q.slice(0));}},error:function(e){err=e;}});
+        E.configure(c);const g=b.getChannelData(0),d=b.numberOfChannels>1?b.getChannelData(1):g;
+        for(let i=0;i<b.length;i+=4096){const n=Math.min(4096,b.length-i),x=new Float32Array(n*2);x.set(g.subarray(i,i+n),0);x.set(d.subarray(i,i+n),n);const a=new AudioData({format:'f32-planar',sampleRate:M.hz,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/M.hz*1e6),data:x});E.encode(a);a.close();}
+        await E.flush();E.close();if(!err&&asc&&T9.length)return {T:T9,asc:asc,hz:M.hz,ch:2,via:'encodée'};}}}catch(e){console.warn('studio, musique',e);}
+  return {T:stfCoupe(M,s),asc:M.asc,hz:M.hz,ch:M.ch,via:'trames'};}
+/* le repli en direct : la même musique, branchée sur l'enregistreur seul (rien dans le haut-parleur) */
+async function stfSonDirect(s){try{const M=await stfSource(),C=window.AudioContext||window.webkitAudioContext;if(!M||!C)return null;const b=await stfDecode(M,s+.3),A=new C();try{await A.resume();}catch(e){}const D=A.createMediaStreamDestination(),q=A.createBufferSource();q.buffer=b;q.connect(D);
+    return {piste:function(f){const p=D.stream.getAudioTracks()[0];if(p)f.addTrack(p);},va:function(){q.start();},fin:function(){try{A.close();}catch(e){}}};}catch(e){return null;}}
+
+/* L'APERÇU AUSSI A SA MUSIQUE : celle du film, partie avec lui, arrêtée avec lui, revenue au début à chaque boucle ; elle s'éteint sur la dernière
+   seconde, comme dans le fichier. Rien ne se charge si le joueur a coupé la musique du jeu. */
+function stuAirPret(){if(STU.air||!SND.music)return;try{const a=STU.air=new Audio(STF.MUS);a.loop=true;a.preload='auto';const p=a.play();if(p&&p.catch)p.catch(function(){});a.pause();}catch(e){STU.air=null;}} /* dans le geste du joueur : Safari n'autorise la suite qu'à ce prix */
+function stuAir(){const A=STU.air;if(!A)return;const veut=STU.joue&&STU.mus&&SND.music&&STU.on&&!STU.sort&&!STU.film&&!STU.direct&&!STU.fini&&!document.hidden;
+  if(!veut){if(!A.paused)A.pause();return;}
+  if(STU.airS){STU.airS=false;try{A.currentTime=stuDuree(STU.a,STU.T)%20;}catch(e){}}
+  const v=Math.max(0,Math.min(1,VOL.mus*.85*Math.min(1,Math.max(0,(STU.z-STU.T-.05)/1.1))));if(Math.abs(A.volume-v)>.02||(!v&&A.volume))try{A.volume=v;}catch(e){}
+  if(A.paused&&!(STU.airKo>performance.now())){const p=A.play();if(p&&p.catch)p.catch(function(){STU.airKo=performance.now()+2000;});}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden||!STU.on)return;if(STU.air&&!STU.air.paused)STU.air.pause();const v=stQ('.stFini video');if(v&&!v.paused)v.pause();});
+
+/* ---- LE FICHIER MP4 : la table d'abord (lecture immédiate partout), puis les images et le son mêlés par demi-secondes ---- */
+function stfO(){let n=0;for(const a of arguments)n+=a.length;const o=new Uint8Array(n);let k=0;for(const a of arguments){o.set(a,k);k+=a.length;}return o;}
+function stfB(nom){const A=[].slice.call(arguments,1);let n=8;for(const a of A)n+=a.length;return stfO.apply(null,[stf4(n),[nom.charCodeAt(0),nom.charCodeAt(1),nom.charCodeAt(2),nom.charCodeAt(3)]].concat(A));}
+function stf4(){const o=[];for(const v of arguments)o.push(v>>>24&255,v>>>16&255,v>>>8&255,v&255);return o;}
+function stf2(){const o=[];for(const v of arguments)o.push(v>>>8&255,v&255);return o;}
+function stfMp4(F){const V=F.V,A=F.A,n=V.length,HZ=90000,pas=HZ/F.ips,dur=n/F.ips,ms=Math.round(dur*1000),na=A?Math.min(A.T.length,Math.ceil(dur*A.hz/1024)):0,MAT=stf4(65536,0,0,0,65536,0,0,0,1073741824);
+  /* l'ordre : le navigateur peut livrer les images dans l'ordre du décodage ; l'écart avec l'ordre d'affichage s'écrit alors (ctts) */
+  const ec=V.map(function(v,i){return Math.round(v.t*HZ/1e6)-i*pas;});let dec=0;for(const e of ec)dec=Math.max(dec,-e);const range=ec.some(function(e){return e!==0;});
+  const M=[];for(let k=0;k*.5<dur;k++){const v0=Math.round(k*.5*F.ips),v1=Math.min(n,Math.round((k+1)*.5*F.ips)),a0=A?Math.min(na,Math.round(k*.5*A.hz/1024)):0,fin=(k+1)*.5>=dur,a1=A?(fin?na:Math.min(na,Math.round((k+1)*.5*A.hz/1024))):0;M.push([v0,v1,a0,a1]);}
+  const C=F.conf.colorSpace||{},co=[{bt709:1,bt470bg:5,smpte170m:6}[C.primaries]||1,{bt709:1,smpte170m:6,'iec61966-2-1':13}[C.transfer]||1,{rgb:0,bt709:1,bt470bg:5,smpte170m:6}[C.matrix]];if(co[2]==null)co[2]=1;
+  const ds=F.conf.description,avcc=new Uint8Array(ds.buffer?ds.buffer.slice(ds.byteOffset,ds.byteOffset+ds.byteLength):ds.slice(0)),dinf=stfB('dinf',stfB('dref',stf4(0,1),stfB('url ',stf4(1)))),nul6=[0,0,0,0,0,0];
+  const piste=function(id,video,hz,duree,sup,stbl){return stfB('trak',stfB('tkhd',stf4(3,0,0,id,0,ms,0,0),stf2(0,0,video?0:256,0),MAT,stf4(video?F.w*65536:0,video?F.h*65536:0)),sup,
+    stfB('mdia',stfB('mdhd',stf4(0,0,0,hz,duree),stf2(0x55C4,0)),stfB('hdlr',stf4(0,0),[video?118:115,video?105:111,video?100:117,video?101:110],stf4(0,0,0),[0]),stfB('minf',video?stfB('vmhd',stf4(1,0,0)):stfB('smhd',stf4(0,0)),dinf,stbl)));};
+  const lots=function(j){const o=[];let p=-1;M.forEach(function(m,i){const q=m[j+1]-m[j];if(q!==p){o.push(i+1,q,1);p=q;}});return stfB('stsc',stf4(0,o.length/3),stf4.apply(null,o));};
+  const table=function(X,f){const o=[];for(let i=0;i<X.length;i++)o.push.apply(o,f(X[i],i));return new Uint8Array(o);};
+  const moov=function(ov,oa){
+    const vs=stfB('stbl',stfB('stsd',stf4(0,1),stfB('avc1',nul6,stf2(1,0,0),stf4(0,0,0),stf2(F.w,F.h),stf4(0x480000,0x480000,0),stf2(1),new Uint8Array(32),stf2(24,65535),stfB('avcC',avcc),stfB('colr',[110,99,108,120],stf2(co[0],co[1],co[2]),[C.fullRange?128:0]),stfB('pasp',stf4(1,1)))),
+      stfB('stts',stf4(0,1,n,pas)),range?stfB('ctts',stf4(0,n),table(ec,function(e){return stf4(1,e+dec);})):[],(function(){const K=[];V.forEach(function(v,i){if(v.k)K.push(i+1);});return stfB('stss',stf4(0,K.length),table(K,function(k){return stf4(k);}));})(),
+      lots(0),stfB('stsz',stf4(0,0,n),table(V,function(v){return stf4(v.d.length);})),stfB('stco',stf4(0,ov.length),table(ov,function(o){return stf4(o);})));
+    let son=[];if(A&&na){const a9=A.asc.length,es=stfB('esds',stf4(0),[3,23+a9,0,2,0,4,15+a9,64,21,0,0,0],stf4(192000,160000),[5,a9],A.asc,[6,1,2]);
+      son=piste(2,false,A.hz,na*1024,[],stfB('stbl',stfB('stsd',stf4(0,1),stfB('mp4a',nul6,stf2(1),stf4(0,0),stf2(A.ch,16,0,0),stf4(A.hz*65536),es)),stfB('stts',stf4(0,1,na,1024)),lots(2),stfB('stsz',stf4(0,0,na),table(A.T.slice(0,na),function(t){return stf4(t.length);})),stfB('stco',stf4(0,oa.length),table(oa,function(o){return stf4(o);}))));}
+    return stfB('moov',stfB('mvhd',stf4(0,0,0,1000,ms,65536),stf2(256,0),stf4(0,0),MAT,stf4(0,0,0,0,0,0,A?3:2)),piste(1,true,HZ,n*pas,dec?stfB('edts',stfB('elst',stf4(0,1,ms,dec,65536))):[],vs),son);};
+  const ftyp=stfB('ftyp',[105,115,111,109],stf4(512),[105,115,111,109,105,115,111,50,97,118,99,49,109,112,52,49]);
+  const zero=M.map(function(){return 0;}),t0=ftyp.length+moov(zero,zero).length+8,ov=[],oa=[],D=[];let o=t0;
+  for(const m of M){ov.push(o);for(let i=m[0];i<m[1];i++){D.push(V[i].d);o+=V[i].d.length;}oa.push(o);for(let i=m[2];i<m[3];i++){D.push(A.T[i]);o+=A.T[i].length;}}
+  return new Blob([ftyp,moov(ov,oa),new Uint8Array(stf4(o-t0+8)),new Uint8Array([109,100,97,116])].concat(D),{type:'video/mp4'});}
+
+/* ---- LE FILM EST PRÊT : on le regarde, on le garde ---- */
+function stfNom(t){return 'cash-car-'+String(STU.M&&STU.M.r.nom||'vol').replace(/[^a-z0-9]+/gi,'-')+'-'+(STU.fmt?'vertical':'paysage')+(/webm/.test(t)?'.webm':'.mp4');}
+function stfFini(blob){STU.joue=false;stfOublie();const nom=stfNom(blob.type);STF.url=URL.createObjectURL(blob);STF.fich=null;try{STF.fich=new File([blob],nom,{type:blob.type});}catch(e){}
+  let part=false;try{part=!!(STF.fich&&navigator.canShare&&navigator.canShare({files:[STF.fich]}));}catch(e){}
+  const e=STU.el,p=document.createElement('div');p.className='stFini'+(part&&TEL_NATIF?' tel':'');
+  p.innerHTML='<video playsinline loop controls preload="auto" aria-label="Le film"></video><div class="stSuite"><b data-fr="TON FILM EST PRÊT">'+TR('TON FILM EST PRÊT')+'</b><small></small>'+
+    '<a class="pbtn '+(part&&TEL_NATIF?'pb-cyan':'pb-gold')+' stTele" role="button">'+pxi('importer')+'<span data-fr="TÉLÉCHARGER">'+TR('TÉLÉCHARGER')+'</span></a>'+(part?'<div class="pbtn '+(TEL_NATIF?'pb-gold':'pb-cyan')+' stPart" role="button" tabindex="0">'+pxi('fleches')+'<span data-fr="PARTAGER LE FILM">'+TR('PARTAGER LE FILM')+'</span></div>':'')+
+    '<div class="pbtn stRefait" role="button" tabindex="0">'+pxi('rejouer')+'<span data-fr="UN AUTRE">'+TR('UN AUTRE')+'</span></div></div>';
+  const v=p.querySelector('video'),t=p.querySelector('.stTele');t.href=STF.url;t.download=nom;p.querySelector('small').textContent=stuVirg(blob.size/1048576,1)+(LANG==='fr'?' Mo':' MB')+' · '+(STF.dit?STF.dit.w+'×'+STF.dit.h:'');
+  p.addEventListener('click',function(ev){if(ev.target.closest('.stTele'))uiClic('');else if(ev.target.closest('.stPart')){uiClic('');try{navigator.share({files:[STF.fich],title:'CASH CAR'}).catch(function(){});}catch(x){}}else if(ev.target.closest('.stRefait')){uiClic('retour');stfFerme();}});
+  v.muted=!SND.music||!STU.mus;v.src=STF.url;e.appendChild(p);e.classList.add('fini');STU.fini=true;stuPlace();v.volume=Math.max(0,Math.min(1,VOL.mus+.1));uiPop(p.querySelector('.stSuite'));const j=v.play();if(j&&j.catch)j.catch(function(){v.muted=true;v.play().catch(function(){});});}
+function stfFerme(){const p=stQ('.stFini');if(p){const v=p.querySelector('video');try{v.pause();v.removeAttribute('src');v.load();}catch(e){}p.remove();}if(STU.el)STU.el.classList.remove('fini');STU.fini=false;stfOublie();if(STU.on&&STU.M){stuPlace();STU.joue=true;stuVa(STU.a);stuLecture();}}
+function stfOublie(){if(STF.url)try{URL.revokeObjectURL(STF.url);}catch(e){}STF.url='';STF.fich=null;}
+/* Échap pendant le film : on annule ; devant le film prêt : on revient aux réglages */
+function stuFilmTouche(ev){if(STU.film||STU.direct){if(ev.code==='Escape')STF.stop=true;return true;}if(STU.el&&STU.el.classList.contains('fini')){if(ev.code==='Escape')stfFerme();return ev.code!=='Tab';}return false;}
+window.dbgFilm=function(){return {dit:STF.dit,err:STF.err?String(STF.err):null,url:STF.url,film:STU.film,direct:!!STU.direct};};
 /* L'ENTRÉE DU MENU APRÈS LE FILM (2026-11-16, lot lancement2, 2e passe). MESURÉ (banc film.cjs, ×4, grotte, 3 + 3 lancements) : avec « le film charge le reste », la 1re image du jeu
    découvert (celle où le voile s'ouvre, les éclats de l'explosion volent encore par-dessus) faisait 83 à 117 ms (avant : 33 au plus) — sous le serpent, l'ancien chemin laissait au menu
    caché ~3 s d'images qui avançaient la chauffe du menu (le pinceau de la lune : une étape jusqu'à 58 ms ×4, le moteur vif : un moteur compilé par image, les liaisons en cours) ;
@@ -104372,20 +105295,20 @@ luneVoile=function(dt9,lunOk){
   try{return LUNE_ENT.voile(dt9,lunOk);}finally{LUNE_ENT.bloque=false;}};
 function loop(now){
   if(MG.on)mgSt('b1 entrée (chargement, cadence)'); /* (lot MESURE-RAFALES) sous-tranche, ?perfrec=2 seulement ; sur sa ligne (fusion avec qa/portv) */
-  loop._raf=requestAnimationFrame(loop);if(GUI.on)try{guichetTic();}catch(e){} /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) questions, premières lectures, envois : une fois par image */ /* (2026-11-07, finition) l'identifiant : dbgStep annule l'image qu'un appel manuel programme (il empilait n boucles) */
+  if(!STU.film)loop._raf=requestAnimationFrame(loop); /* (2026-12-30, LE STUDIO) pendant l'enregistrement, c'est studio/film.js qui mène la boucle, image par image */if(STU.bati){loop._pn=now;last=now;return;}/* sa route se rebâtit sous le voile : rien à dessiner */if(GUI.on)try{guichetTic();}catch(e){} /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) questions, premières lectures, envois : une fois par image */ /* (2026-11-07, finition) l'identifiant : dbgStep annule l'image qu'un appel manuel programme (il empilait n boucles) */
   if(chargementTick(now)){loop._pn=now;last=now;return;} if((PVE.ph||PVE.tient)&&pveTick(now)){loop._pn=now;last=now;return;}if(PVE.lib.length||PVE.apres.length)pveLib(now); /* (2026-11-17, lot portv) LE PORTAIL ÉTALÉ : sous le voile, l'image ne fait que la construction — voir piste-prebati.js */ /* (2026-11-05, passe perf mobile 2, A2.a) le chargement sous la boule : une étape par image, sans dessiner — voir CHARGEMENT */
   if(window.__introCouvre&&!froidVraie()&&!paqVraieFilm(now)){loop._pn=now;last=now;return;} /* (2026-12-16, lot H) paqVraieFilm : la boule attend le paquet « menu », une vraie image cachée par programme rendu */ /* (2026-12-10, LE FILM LIE LE RESTE) froidVraie : à froid, trois vraies images du menu sous le film, tout lié — voir interface/vignette-moteur.js */ // (2026-10-22, Léo : « ça bug ») l'INTRO DU STUDIO couvre tout l'écran : dessous, le jeu ne calcule ni ne dessine rien (il faisait saccader le film, surtout sur un Mac chargé) — voir moteur/intro-161.js
   if(lierDemarrage(now)){if(froidLanceur()||PAQ.on)denseTick(now);else if(ORDI_ATT&&denseActif())ordiAttente(performance.now()+DENSE_MS); /* (fusion 16/12) l'ordinateur (CHARGE_ORDI, voir ordiAttente) ; le téléphone (PAQ.on) passe par denseTick */loop._pn=now;last=now;return;} /* (2026-12-14, LES PAQUETS) au téléphone : le calcul pur (tôles, départ d'avance) se fait PENDANT que le paquet « menu » se lie */ /* (2026-12-10) à froid : la chauffe se lance PENDANT que la 1re image se lie */
   if(DENSE.ok&&denseTick(now)){loop._pn=now;last=now;return;} /* (2026-11-13, demarrage-vite) LE CHARGEMENT DENSE : sous le serpent, l'image ne fait que du chargement — voir interface/vignette-moteur.js */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : les programmes de la 1re image se lient à côté, le jeu ne dessine pas encore — voir interface/vignette-moteur.js */
   if(departDense(now)){loop._pn=now;last=now;return;} /* (2026-12-24) l'ordinateur, sous le voile blanc du départ : l'image ne fait que préparer la course — voir moteur/charge-ordi.js */
-  if(CAD.ok&&cadSauteH(now))return; // (2026-10-14, passe perf mobile) LA CADENCE STABLE : cette image d'écran se saute, sans RIEN toucher — voir CAD — (2026-11-17, lot lenteur) par l'horloge du calage (cadSauteH, cadence.js)
-  if((CAD.ok||PFR_ON)&&hcSaute(now))return; /* (2026-10-24) le téléphone au frais aussi (voir PFR_ON) */ /* (2026-10-23, audit mobile) hors course (accueil, garage) : 30 i/s sur les vieux paliers — voir HC */
+  if(!STU.film&&CAD.ok&&cadSauteH(now))return; // (2026-10-14, passe perf mobile) LA CADENCE STABLE : cette image d'écran se saute, sans RIEN toucher — voir CAD — (2026-11-17, lot lenteur) par l'horloge du calage (cadSauteH, cadence.js)
+  if(!STU.film&&(CAD.ok||PFR_ON)&&hcSaute(now))return; /* (2026-10-24) le téléphone au frais aussi (voir PFR_ON) */ /* (2026-10-23, audit mobile) hors course (accueil, garage) : 30 i/s sur les vieux paliers — voir HC */
   /* (2026-10-20, Sacha : « Chrome à 94-96 % de CPU ») PLAFOND À 60 i/s : rAF suit la fréquence de l'écran — 120/144/240 Hz = 2 à 4× plus d'images
      calculées (physique, particules, bloom) pour rien. On saute l'image d'écran trop proche de l'échéance (horloge cumulée : pas de dérive,
      pas de « une sur deux » raté sur 144 Hz), sans RIEN toucher : le dt de la suivante absorbe l'écart, comme la cadence 30 Hz. Sur un
      écran 60 Hz (ou 30 Hz imposé) rien ne se saute. Coupé quand CAD cale déjà à 30 (même horloge, pas de double saut). `?fps=0` = sans plafond.
      (2026-10-20, même jour) une image d'écran sur n, n ENTIER — voir fpsSaute : l'horloge à 1000/60 hachait les écrans 75/90/100/144 Hz. */
-  if(FPS_CAP&&!CAD.on&&!HC.on&&fpsSaute(now))return;
+  if(!STU.film&&FPS_CAP&&!CAD.on&&!HC.on&&fpsSaute(now))return;
   if(MG.on)mgSt('b1 échelle QL');if(BANC_ON)BANC_T0=performance.now(); // (banc ?banc=1) début de l'image chronométrée
   QLR.t0=performance.now(); // (tour 2) début de l'image, pour la sonde de la règle de qualité
   if(QLR.sN>0){if(MG.on)mgSt('qlSondeDebut');qlSondeDebut();if(MG.on)mgSt('b1 échelle QL');} // (2026-10-08) sonde armée : la puce chronomètre l'image (voir qlSonde)
@@ -104394,7 +105317,7 @@ function loop(now){
   // par `performance.now()` un peu plus tard (reprise d'onglet, pas-à-pas) — un dt < 0 rendait négatif le rayon
   // des taches de jus, et `arc()` lève alors une IndexSizeError qui cassait l'image entière (mesuré).
   let dt=Math.max(0,Math.min((now-last)/1000,.05));last=Math.max(last,now);
-  if(TCTL.on&&running&&!paused&&!gameOver)hudColonne(dt); // (2026-10-14) la colonne de droite se MESURE ici, avant toute écriture du HUD de l'image (voir hudColonne)
+  if(TCTL.on&&running&&!paused&&!gameOver&&!STU.on)hudColonne(dt); // (2026-10-14) la colonne de droite se MESURE ici, avant toute écriture du HUD de l'image (voir hudColonne)
   // qualité auto : si le GPU peine (<45 fps soutenus après l'échauffement), on allège la ouate une fois pour toutes
   if(PERF_MON)loop._brut=now-(loop._pn||now); // (OPTIMISATION, ?perf=1) l'intervalle VRAI, non plafonné : le relevé des à-coups (perfAcoup)
   const rawMs=Math.min(100,now-(loop._pn||now));
@@ -104413,13 +105336,13 @@ function loop(now){
   {const cad9=(loop._ms||16)>29.5&&(loop._ms||16)<37.5;if(cad9&&loop._jit<2)loop._r30T=now+2500; // tenu 2,5 s : une image sautée (66 ms) ne fait pas basculer
    loop._r30=cad9&&now<(loop._r30T||0)&&!(POSTE.auto&&CAD.w>12);} /* (2026-12-09, passe debug Vercel) l'ordinateur : 30 i/s réguliers avec plus de 12 ms de travail par image, c'est la synchro d'un processeur qui bute, pas un écran bridé (même seuil que posteCadOk) : l'échelle QL et le juge du poste peuvent alors descendre */
   loop._spk=(loop._spk||0)*.985+(ms9>(loop._r30?45:26)?1:0);
-  QLR.a[QLR.i]=ms9;QLR.i=(QLR.i+1)%QLR.a.length;if(QLR.n<QLR.a.length)QLR.n++; sondeFluide(now,ms9); // (tour 2) l'anneau des 60 dernières images, lu par les centiles
+  QLR.a[QLR.i]=ms9;QLR.i=(QLR.i+1)%QLR.a.length;if(QLR.n<QLR.a.length)QLR.n++; if(!STU.on)sondeFluide(now,ms9); // (tour 2) l'anneau des 60 dernières images, lu par les centiles
   /* ⚠ LENTEUR SOUTENUE, JAMAIS UN PIC (2026-09-24) — toujours vrai : on ne dégrade que « calme » (ni reconstruction de zone, ni retour
      d'onglet, ni cadence 30 Hz imposée). Mais les paliers ne sont plus DÉFINITIFS et la résolution n'est plus la PREMIÈRE sacrifiée :
      (2026-09-27, passe perf iPhone) paliers MOYEN/BAS et résolution adaptative ne font plus qu'UNE échelle, `QL` — voir « LA NETTETÉ EN
      DERNIER » près de qlPose. Même horloge (un pas toutes les 1,1 s), mêmes seuils (19 / 24 / 17,8 ms), même anti-yoyo (4 pas de marge
      pour remonter, mur mémorisé 45 s) — appliqués au cran de l'échelle au lieu du seul pixelRatio. */
-  const calme9=!document.hidden&&now-(loop._rebuildT||0)>(loop._rebuildD||2500)&&!loop._r30; // ni reconstruction de zone, ni départ de partie, ni retour d'onglet, ni cadence 30 Hz imposée
+  const calme9=!STU.on&&!document.hidden&&now-(loop._rebuildT||0)>(loop._rebuildD||2500)&&!loop._r30; // ni reconstruction de zone, ni départ de partie, ni retour d'onglet, ni cadence 30 Hz imposée
   if(CAD.ok)CAD.calme=calme9; // (2026-10-14, passe perf mobile) la cadence stable ne décide que « calme », elle aussi
   const qb9=qlBornes();
   // EFFONDREMENT : au plancher, encore > 24 ms (< 42 i/s) pendant 6 s D'AFFILÉE → on s'autorise sous le plancher (puis le bloom)
@@ -104518,8 +105441,8 @@ function loop(now){
   // (2026-09-26, user : « enlève tous les modes ralentis du jeu ») : plus de slow-mo (atterrissage, gros air, bullet-time, reprise de
   // pause, ultra-turbo, explosion) ni de HIT-STOP. Les déclencheurs posent encore slowT/hitT : on les vide ici, le temps ne ralentit JAMAIS.
   slowT=0;hitT=0;
-  dt=ralentiDt(dt); // (2026-09-29) …SAUF le ralenti de la FRÉNÉSIE, demandé par Sacha (voir RALENTI) — le dt RÉEL reste celui des mesures de perf ci-dessus
-  const t=now/1000;
+  dt=STU.on?stuDt(dt):ralentiDt(dt); /* (2026-12-30, LE STUDIO) son temps à lui : la pause, le ralenti (studio/rejoue.js) */ // (2026-09-29) …SAUF le ralenti de la FRÉNÉSIE, demandé par Sacha (voir RALENTI) — le dt RÉEL reste celui des mesures de perf ci-dessus
+  const t=STU.on?STU.tj:now/1000;
   let speedKmh=0;if(MG.on)mgSt('b1 sim (pouvoirs, nitro, volant)');
   try{ if(running&&!paused&&!gameOver&&!BANC_FIGE){loop._fr=(loop._fr|0)+1; // (banc ?banc=1) BANC_FIGE : la simulation s'arrête, le rendu continue
     // OVERDRIVE : passé le niveau 6, le jeu passe la surmultipliée — +8 %/niveau, jusqu'à +50 %
@@ -104535,6 +105458,7 @@ function loop(now){
     const up=AUTO_GAS||keys.KeyW||keys.KeyZ||keys.ArrowUp,dn=keys.KeyS||keys.ArrowDown;
     gasOn=up;
     const lf=keys.KeyA||keys.KeyQ||keys.ArrowLeft,rt=keys.KeyD||keys.ArrowRight;
+    if(STU.on)speedKmh=stuImage(dt,t);else{ /* (2026-12-30, LE STUDIO) LA PORTE : au Studio, la pose notée prend la place de la simulation — ni argent, ni missions, ni scores (se ferme dans boucle-3-physique.js) */
     // POUVOIRS : les minuteurs s'égrènent, l'airtime infini rend une jauge neuve en expirant
     {const pn9=pwrNitroT>0,ps9=pwrSpdT>0;
     pwrNitroT=Math.max(0,pwrNitroT-dt);
@@ -105448,6 +106372,7 @@ if(MG.on)mgTs(3); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 3
     // fondu près de l'objectif, se voyait depuis la caméra de poursuite comme un TAPIS orange sur toute la moitié basse de l'écran à
     // la nitro (mesuré en capture) — la « nappe lumineuse derrière la caisse » du verdict. Les deux rubans des tuyères (trailL/R)
     // et la plume font ce travail. (Elle allouait aussi deux tableaux par image.) `trailPush` reste défini, plus appelé.
+    } /* (2026-12-30, LE STUDIO) fin de la porte ouverte dans boucle-1.js */
     tmp3.set(0,0,1).applyQuaternion(carGroup.quaternion);
     tmp.set(1,0,0).applyQuaternion(carGroup.quaternion);
     tmp2.set(0,1,0).applyQuaternion(carGroup.quaternion);
@@ -105496,11 +106421,12 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
     // que rien n'apparaisse sous le nez, et en VOL on se recentre sur la portion de piste survolée
     // (`lastNearS`) — sinon le couloir resterait figé au point de décollage et la zone d'arrivée
     // se retrouverait vide pendant tout le saut.
+    stnImage(dt,speedKmh); /* (2026-12-30, LE STUDIO) la ligne de chiffres de cette image (studio/note.js) : la simulation est finie, rien n'est encore dessiné */
     if(MG.on)mgSt('b4 pièces (couloir, coinFlush)');
     {
       const cS=(mode==='fall'?lastNearS:s),lodR=620+Math.abs(vA)*1.1,pieceArr=C3_ON?PAL.b('pieceArr',1e9):1e9; /* (2026-11-05, perf mobile 2, C3) les pièces À PLUS DE 150 m DERRIÈRE la caisse (ancien) ne sont dans aucune vue : on ne les range plus (`?c3=0` = avant) */
       if(CALG.ok){const on9=CALG.on;CALG.entree=on9&&!CALG.was;CALG.sortie=CALG.was&&!on9;if(CALG.entree){CALG.id++;CALG.vus=0;CALG.neufs=0;CALG.perdus=0;}if(CALG.sortie)CALG.pres=CALG_PRES();CALG.was=on9;} /* (2026-11-15) LA GARDE DU CALME : voir CALG (cadence.js) — l'entrée photographie le couloir, la sortie décide de ce qui arrive pendant le calme */
-      JUM.n=0;
+      JUM.n=0;const st9=STU.on; /* (2026-12-30, LE STUDIO) un fruit qui passerait au ras de l'objectif s'efface : voir stuPres (studio/camera.js) */
       for(const pk of pickups){
         if(pk.taken)continue;
         // ⚠ LA FACE D'EN DESSOUS NE SE DESSINE PAS AU SOL (2026-09-25) : chaque pickup existe en miroir sous la
@@ -105510,11 +106436,11 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
           if(CALG.entree){pk.cok=CALG.id;if(c9)CALG.vus++;} // déjà là : reste, se ramasse
           else if(CALG.sortie&&pk.cok!==CALG.id&&!pk.cgo){if(pk.s-cS>CALG.pres){pk.cap=0;if(c9)CALG.neufs++;}else{pk.cgo=1;if(c9)CALG.perdus++;}}} // arrivé pendant le calme : il grandit ; seul le TRÈS proche (moins de 0,5 s de route, CALG_PRES) ne vient plus
         let vis=near9&&(mode==='fall'||pk.face===side)&&(!pk.ci||pk.s>=cS-pieceArr)&&!(CALG.ok?calmeCache(pk):HUD_CALME.on&&(pk.nitro||pk.pow||pk.cle)); /* (2026-11-13, Sacha) HUD calme : les fruits et pouvoirs de la route s'effacent, et reviennent dès qu'on reprend le nitro · (2026-11-14, Sacha : « en HUD calme réactive le ramassage de pièces ») LES PIÈCES, elles, restent à l'écran */ /* (LES SENTIERS DE LUCIOLES) le fil se voit de 800 m, quelle que soit la dalle la plus proche */
-        if(vis&&mode==='fall'&&!jumVu(pk)){vis=false;JUM.n++;} /* (2026-11-19, astuces-chauffe) en vol, le jumeau que la dalle cache ne part plus au dessin — voir jumVu (pouvoirs-grisants.js), ?sans=jumeaux */
+        if(vis&&st9&&!stuPres(pk))vis=false;if(vis&&mode==='fall'&&!jumVu(pk)){vis=false;JUM.n++;} /* (2026-11-19, astuces-chauffe) en vol, le jumeau que la dalle cache ne part plus au dessin — voir jumVu (pouvoirs-grisants.js), ?sans=jumeaux */
         if(pk.mesh.visible!==vis)pk.mesh.visible=vis;
         if(!vis)continue; // hors couloir : on ne l'anime même pas (une pièce instanciée n'est tout simplement pas rangée)
         pk.mesh.rotateOnWorldAxis(pk.ax,dt*(pk.pow?1.4:2.5)+(pk.ci?coinEveil(pk,cS,dt):0)); /* (2026-11-11) L'ÉVEIL des pièces devant la caisse (coinEveil) */
-        if(pk.nitro||pk.pow){if(pk.sc0==null)pk.sc0=pk.mesh.scale.x;pk.mesh.scale.setScalar(pk.sc0*(1+(pk.pow?.10:.08)*Math.sin(t*6+pk.s)));} // (2026-09-26) le battement RESPECTE l'échelle (il ramenait les fruits de ×1,9 à ×1)
+        if(pk.nitro||pk.pow){if(pk.sc0==null)pk.sc0=pk.mesh.scale.x;pk.mesh.scale.setScalar(pk.sc0*(1+(pk.pow?.10:.08)*Math.sin(t*6+pk.s)));if(st9)pk.mesh.scale.multiplyScalar(stuPres(pk));} // (2026-09-26) le battement RESPECTE l'échelle (il ramenait les fruits de ×1,9 à ×1)
         if(pk.cap!=null&&pk.cap<1){if(pk.sc0==null)pk.sc0=pk.mesh.scale.x;pk.cap=Math.min(1,pk.cap+dt/.4);const e9=1-(1-pk.cap)*(1-pk.cap);pk.mesh.scale.setScalar(((pk.nitro||pk.pow)?pk.mesh.scale.x:pk.sc0)*Math.max(.001,e9));} /* (2026-11-15, garde du calme) à la sortie du calme, l'objet lointain arrivé pendant le calme GRANDIT en 0,4 s au lieu de surgir */
         pk.mesh.updateMatrix(); // (perf) les objets sont GELÉS : on recalcule à la main ceux qui tournent (et ceux que l'aimant a tirés plus haut)
         if(pk.ci)coinPose(pk); // la pièce : sa matrice est rangée en tête de l'instance
@@ -105543,6 +106469,7 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
     if(SURV.last&&!gameOver){carLight.color.setHex(Math.sin(t*18)>0?0xff3030:0x7a1010);carLight.intensity=1.6+Math.sin(t*18)*.9;} // DERNIER : la caisse clignote rouge
     else if(fever>0){carLight.color.setHex(0xffd75e);carLight.intensity=.9+Math.sin(t*12)*(lampePartagee(dt)?.45*LAMPE9.k:.45);} /* (24/12/2026) voir lampePartagee, multi-suivi.js : ma lampe ne fait plus clignoter en doré la rivale d'à côté */
     else{carLight.color.setHex(0xfff2ea);carLight.intensity=1;}
+    if(STU.on)stuLampe(); /* (2026-12-30) LE STUDIO : la lampe passe du côté de la caméra (studio/camera.js) */
     // PHARES : le spot suit le nez de la caisse et pose sa flaque chaude 30 m devant (éteint quand la caisse explose)
     carGroup.getWorldDirection(hsF);
     if(PHS_ON){ /* (2026-11-09) le projecteur a la forme du faisceau (voir PHS_ANG) : il part des deux lampes, dans le repère des phares (à niveau en vol, PH_VOL) — son axe est l'horizon des lampes, comme le faisceau de la route */
@@ -105703,7 +106630,7 @@ if(MG.on)mgTs(4); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 4
     trailLight.color.setRGB(Math.min(1,tcr),Math.min(1,tcg),Math.min(1,tcb));
 if(MG.on)mgTs(5); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 5 — voir moteur/mouchard-gels.js */
     // sons continus
-    try{if(AC){ /* (2026-11-05, DEBUG-TOTAL) les sons continus dans LEUR try : une panne de son ne saute plus le HUD, la caméra ni la mort (voir sonPanne) */
+    try{if(AC&&!STU.on){ /* (2026-11-05, DEBUG-TOTAL) les sons continus dans LEUR try : une panne de son ne saute plus le HUD, la caméra ni la mort (voir sonPanne) */
       const spd3=speedKmh;
       if(duckT>0)duckT=Math.max(0,duckT-dt*2.6);else duckT=0; /* (2026-11-05, DEBUG-TOTAL) else : un NaN reçu par un Math.max(duckT,…) restait POUR TOUJOURS (NaN>0 est faux, rien ne le remettait à zéro, ni la mort ni REJOUER) et rendait non finis tous les gains de la boucle (dk) */ // les gros événements creusent le mix, puis il respire
       const dk=(1-.5*duckT);
@@ -105906,7 +106833,7 @@ if(MG.on)mgTs(5); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 5
     // portail qui pulse + pads RGB qui défilent
     if(PCUBE.on)pcubeTick(t,speedKmh,dt); // (2026-10-17) LE PORTAIL DE CUBES : l'onde, les flotteurs, l'aspiration
     // (console de son) LE PORTAIL APPROCHE : un bourdon qui monte, UNE fois par portail (portalMesh est neuf à chaque piste), ~2 s avant l'ovule — et près du BOUT de la piste (un ruban qui repasse sous l'ovule ne le déclenche pas)
-    if(SONV2&&portalMesh&&PORTAL.son!==portalMesh&&!PARK.on&&mode!=='boom'){const v9=Math.max(10,speedKmh/3.6),d9=carGroup.position.distanceTo(PORTAL.c)-PORTAL.R*.95;if(d9<v9*2&&L-(mode==='fall'?lastNearS:s)<v9*3+120){PORTAL.son=portalMesh;sfx('portail.proche');}}
+    if(!STU.on&&SONV2&&portalMesh&&PORTAL.son!==portalMesh&&!PARK.on&&mode!=='boom'){const v9=Math.max(10,speedKmh/3.6),d9=carGroup.position.distanceTo(PORTAL.c)-PORTAL.R*.95;if(d9<v9*2&&L-(mode==='fall'?lastNearS:s)<v9*3+120){PORTAL.son=portalMesh;sfx('portail.proche');}}
     updatePadTex(t); /* (2026-12-09, passe debug Vercel) pads turbo : la texture ne fait que glisser (offset, ni dessin ni envoi à la puce) ; la garde « un pad en vue » lisait s, figé en vol : les chevrons s'arrêtaient */
 if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6 — voir moteur/mouchard-gels.js */
     // HUD
@@ -105917,6 +106844,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
     // qu'elle avait disparu : « remets un peu de zoom ou de flou… puis encore plus au boost » décrit
     // EXACTEMENT ce que fait déjà `drawSpeedLines` (filés radiaux, cyan et deux fois plus denses sous
     // `nitroOn`) — il ne manquait qu'un appelant.
+    if(!STU.on){ /* (2026-12-30, LE STUDIO) ni HUD, ni missions, ni compteurs pendant qu'on rejoue */
     if(MG.on)mgSt('drawSpeedLines, nfxFiles');if(!REDUCED_MOTION){drawSpeedLines(speedKmh,nitroOn,dt);nfxFiles(dt);} // reduced-motion : speed lines coupées (la garde avait sauté au rétablissement du 2026-09-05) — (vague 3) + la gerbe de l'allumage
     if(speedKmh>runStats.vmax)runStats.vmax=speedKmh;
     if(MG.on)mgSt('b6 HUD (missions, aura, compteurs)');secTick(dt,speedKmh);m2Tick(dt,speedKmh); /* (2026-10-16) LES MISSIONS v2 */ // (2026-10-14) LES DÉFIS SECRETS : vitesse, bords, distances, maps traversées
@@ -106035,17 +106963,18 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
     if(comboT>0){comboT-=dt;if(comboT<=0)combo=0;}
     if(msgT>0){msgT-=dt;if(msgT<=0)elMsg.style.opacity=0;}
     /* (2026-11-08, sortie du jeu, GP-05) LA POSITION OU LA VITESSE DE VOL NON FINIE FINIT LA PARTIE : un NaN dans fallPos / fallVel / carGroup.position ne lève AUCUNE exception (le filet du catch ne le voit donc jamais) : la caméra et le quaternion de la caisse devenaient NaN et l'écran restait vide jusqu'à la mort par `airDepasse`, 6 s plus tard. Six additions par image, une seule comparaison. */
-    {const pN9=carGroup.position;if(!gameOver&&mode!=='boom'&&!Number.isFinite(pN9.x+pN9.y+pN9.z+(mode==='fall'?fallPos.x+fallPos.y+fallPos.z+fallVel.x+fallVel.y+fallVel.z:0))){try{window.__ccNote('boucle','position ou vitesse non finie : fin de partie');}catch(_){}endGame();}}
+    } /* fin du HUD (LE STUDIO) */
+    {const pN9=carGroup.position;if(!STU.on&&!gameOver&&mode!=='boom'&&!Number.isFinite(pN9.x+pN9.y+pN9.z+(mode==='fall'?fallPos.x+fallPos.y+fallPos.z+fallVel.x+fallVel.y+fallVel.z:0))){try{window.__ccNote('boucle','position ou vitesse non finie : fin de partie');}catch(_){}endGame();}}
   } }catch(err){window.__loopErr=err.message+' | '+(err.stack||'').split('\n').slice(0,3).join(' ¶ ');try{window.__ccNote('boucle',err.message,(err.stack||'').split('\n').slice(1,3).join(' ¶ '));}catch(_){} /* (2026-10-27) la BOÎTE NOIRE */if(!loop._warned){console.error('loop error',err);loop._warned=true;} /* (2026-11-03, audit p4) UN ÉTAT NON FINI NE DOIT PAS BLOQUER LA PARTIE : un NaN dans s/vA fait jeter frameAt (pts[NaN]) AVANT le test de bord, la caméra, le HUD et endGame — chaque image rejoue la même exception (muette après la 1re), la physique d'avant le point d'erreur continue et aucune mort ne vient. Vitesse, côté, cap non finis → remis à 0 ; position le long du ruban non finie (irrécupérable) → fin de partie normale (endGame, gardée par !gameOver donc jamais deux fois). Sans exception, rien de tout ça ne tourne. */try{if(started&&running&&!gameOver){if(!Number.isFinite(vA))vA=0;if(!Number.isFinite(vL))vL=0;if(!Number.isFinite(lat))lat=0;if(!Number.isFinite(psi))psi=0;if(!Number.isFinite(s)){try{window.__ccNote('boucle','état non fini (s) : fin de partie');}catch(_){}endGame();}
     /* (2026-11-08, sortie du jeu, GP-01 / GP-N02) UNE EXCEPTION QUI SE RÉPÈTE FINIT LA PARTIE. Un seul try couvre toute la simulation : une exception à chaque image (loop._fr compte les images de simulation) rejouait la même erreur sans que rien n'avance — pire en 'boom' : `endGame` (boucle-3-physique.js, `boomT>1.8`) n'était jamais atteint, l'explosion restait figée et la pause est refusée en 'boom' (init.js), il fallait recharger la page. 60 images de suite en erreur (1 s) : fin de partie normale (endGame est gardée contre le double appel et verse ce qui est gagné). Une erreur isolée, ou une image saine entre deux, ne compte pas. */
-    if(!gameOver){loop._errSuite=(loop._errFr===loop._fr-1)?(loop._errSuite|0)+1:1;loop._errFr=loop._fr;if(loop._errSuite===1)loop._errT0=performance.now();if(loop._errSuite>=60||(loop._errSuite>=20&&performance.now()-loop._errT0>1200)){ /* (2026-11-10, debug gameplay PG-04) en SECONDES aussi : 60 images = 1 s à 60 i/s mais 2 à 4 s sur un téléphone à 30-15 i/s */loop._errSuite=0;try{window.__ccNote('boucle','60 images de suite en erreur : fin de partie');}catch(_){}endGame();}}
+    if(STU.on)stuPanne(err);else if(!gameOver){loop._errSuite=(loop._errFr===loop._fr-1)?(loop._errSuite|0)+1:1;loop._errFr=loop._fr;if(loop._errSuite===1)loop._errT0=performance.now();if(loop._errSuite>=60||(loop._errSuite>=20&&performance.now()-loop._errT0>1200)){ /* (2026-11-10, debug gameplay PG-04) en SECONDES aussi : 60 images = 1 s à 60 i/s mais 2 à 4 s sur un téléphone à 30-15 i/s */loop._errSuite=0;try{window.__ccNote('boucle','60 images de suite en erreur : fin de partie');}catch(_){}endGame();}}
     }}catch(e2){console.error('loop secours',e2);}}
     /* (2026-11-08, GP-11) la PAUSE ne laisse pas la caisse éteinte : le clignotement du bouclier de la seconde chance (chanceTick, dans la porte de simulation) se figeait sur une image sans caisse */
     if(paused&&started&&!gameOver&&mode!=='boom'&&CHANCE.inv>0&&!RESU.actif&&!carGroup.visible)carGroup.visible=true;
     if(MULTI.on&&MULTI._tour){MULTI._imgLoop=performance.now();MULTI._nLoop=(MULTI._nLoop|0)+1;try{MULTI.image(now);}catch(e){loopWarnN('multi image',e);}} /* (2026-12-13, optimisation multi mobile) LES AUTRES AU RYTHME DES IMAGES DESSINÉES : MULTI.image (poses, traînées, chocs, sons) part ici, une fois par image calculée et AVANT la ligne de départ et le rendu — voir MULTI._rAF (multi/multi-coeur.js) */
     if(MULTI.on&&MULTI.D&&MULTI.D.actif)try{MULTI.D.image(dt,t);}catch(e){loopWarnN('multi depart',e);} /* (2026-12-12, LE MULTIJOUEUR) LA LIGNE DE DÉPART (multi/multi-depart.js) : la grille, les plans, les feux, en pause comme en course */
   if(MG.on)mgSt('b6 vitrine, garage, chat');// ciel : dôme, soleil « 1.61 », lueur d'horizon et rayons crépusculaires suivent la caméra
-  try{vhdBascule((!garageOn||(!!gEl&&!gEl.classList.contains('quiet')&&!GAR.go))&&(!started||(gameOver&&!!PAL.b('vhdMort',1)&&!PCM_ON)||MENUV.retour)&&!(typeof stallOn!=='undefined'&&stallOn));}catch(e){loopWarnN('vitrine HD',e);} // (2026-09-28) l'ACCUEIL en haute définition — tant que la vitrine tourne (voir VHD) — (2026-10-10, Léo : « assure-toi que la voiture soit de bonne qualité dans le menu ciel et tout ») depuis le 30/09 l'accueil EST le garage (mode menu, le ciel) : `!garageOn` éteignait la HD sur tout l'accueil et le garage — mesuré : DPR 1, ombre 1024, aniso 4, la qualité de course. Allumée désormais au menu et à l'atelier, hors course (ni le garage « quiet » du départ rapide, ni l'envol GAR.go)
+  try{vhdBascule(STU.on||(!garageOn||(!!gEl&&!gEl.classList.contains('quiet')&&!GAR.go))&&(!started||(gameOver&&!!PAL.b('vhdMort',1)&&!PCM_ON)||MENUV.retour)&&!(typeof stallOn!=='undefined'&&stallOn));}catch(e){loopWarnN('vitrine HD',e);} // (2026-09-28) l'ACCUEIL en haute définition — tant que la vitrine tourne (voir VHD) — (2026-10-10, Léo : « assure-toi que la voiture soit de bonne qualité dans le menu ciel et tout ») depuis le 30/09 l'accueil EST le garage (mode menu, le ciel) : `!garageOn` éteignait la HD sur tout l'accueil et le garage — mesuré : DPR 1, ombre 1024, aniso 4, la qualité de course. Allumée désormais au menu et à l'atelier, hors course (ni le garage « quiet » du départ rapide, ni l'envol GAR.go)
   if(garageOn)try{garageRender(dt);}catch(e){loopWarnN('garage',e);}
   else if(!started||MENUV.retour)try{menuVitrine(dt);}catch(e){loopWarnN('vitrine du menu',e);} else if(MENUV.bio)try{menuVitrineFin();}catch(e){loopWarnN('fin de vitrine',e);} // L'ACCUEIL (au couchant — rendu au niveau dès qu'on le quitte) : la caisse en vitrine sur la route de la ville // GARAGE : place la caisse + oriente la caméra AVANT que le ciel suive
   else if(stallOn)try{stallRender(dt);}catch(e){loopWarnN('étal',e);} // ÉTAL : même showroom, mais c'est un fruit qui tourne
@@ -106061,7 +106990,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   if(!garageOn&&!stallOn){sunSprite.visible=sunSprite.material.opacity>.02;horizonGlow.visible=horizonGlow.material.opacity>.02;for(const r9 of RAYS)r9.visible=r9.material.opacity>.002;}
   if(acesPass){ // EFFETS DE VITESSE (aberration + flou radial + tunnel) — SUR LE BOOST, pas sur le simple fait d'avancer
     const volK9=mode==='fall'?.5:mode==='boom'?0:1; // (2026-09-29, passe « jeu pro » — deux critiques : la moitié de l'image étalée en vol, la lune en copies à la mort) : EN VOL on VISE la réception, à la MORT on regarde
-    const sfxT=(running&&!gameOver&&!REDUCED_MOTION&&FLOU_OK)?Math.max(ORBFX.warp*.95,Math.min(1,(nitroOn?0.72:0)+Math.min(1,boost)*0.6+(CAM_HEROS.on&&mode==='drive'?CAM_HEROS.flou*THREE.MathUtils.clamp((speedKmh/Math.max(1,vCroisiere())-.7)/.8,0,1):0))*volK9):0; /* (CAM_HEROS) un voile de flou sur les BORDS en croisière rapide : la vitesse se lit sans ouvrir le champ */ // (2026-09-28) + le TUNNEL de l'orbite // rouler normalement = image nette ; booster = ça FUSE
+    const sfxT=(running&&!STU.on&&!gameOver&&!REDUCED_MOTION&&FLOU_OK)?Math.max(ORBFX.warp*.95,Math.min(1,(nitroOn?0.72:0)+Math.min(1,boost)*0.6+(CAM_HEROS.on&&mode==='drive'?CAM_HEROS.flou*THREE.MathUtils.clamp((speedKmh/Math.max(1,vCroisiere())-.7)/.8,0,1):0))*volK9):0; /* (CAM_HEROS) un voile de flou sur les BORDS en croisière rapide : la vitesse se lit sans ouvrir le champ */ // (2026-09-28) + le TUNNEL de l'orbite // rouler normalement = image nette ; booster = ça FUSE
     loop._sfx=(loop._sfx||0)+(sfxT-(loop._sfx||0))*Math.min(1,dt*(sfxT>(loop._sfx||0)?7:mode==='boom'?9:3)); // montée franche, retombée douce (sèche à l'explosion)
     if(VOILES_GL)acesPass.uniforms.uSfx.value=(started&&!garageOn&&!gameOver&&mode!=='boom'&&!REDUCED_MOTION&&!document.body.classList.contains('hudCalme'))?+(loop._sfO||0):0; /* HUD calme : #speedFx s'efface avec le HUD (ici d'un coup, pas en 0,45 s) */ /* (qualité · voiles, piste d, ?plus=voilesgl) la vignette de vitesse dessinée dans la sortie */
     acesPass.uniforms.uSpeed.value=loop._sfx;acesPass.uniforms.uJit.value=(acesPass.uniforms.uJit.value+.618034)%1;acesPass.uniforms.uTL.value.x=(acesPass.uniforms.uTL.value.x+dt)%300;
@@ -106107,7 +107036,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   else if(nitroOn)RIM_U.uRimC.value.setHex(nitroBlue?(0xb9c5dc):0xffb886); // (vague 3) la caisse prend le liseré de SA flamme (il était cyan : un néon, pas la nitro de la bible)
   else{RIM_U.uRimC.value.copy(RIM_C0);if(LVL.espace>.001)RIM_U.uRimC.value.lerp(ESP_RIM,LVL.espace);}
   }catch(e){loopWarnN('ombre et liseré',e);}
-  try{updateContactShadow();}catch(e){loopWarnN('ombre de contact',e);}
+  try{updateContactShadow();if(STU.on)stuOmbre();/* (2026-12-30, LE STUDIO) l'ombre épouse la route (studio/rejoue.js) */}catch(e){loopWarnN('ombre de contact',e);}
   try{carVit(dt);}catch(e){loopWarnN('roues et feux',e);} // (2026-09-26) roues, flou de jante, halos des phares et des feux (frein)
   // MUSIQUE + CRÉATURES : hors du try/catch gameplay → protégés à part pour ne jamais casser le rendu
   // mouvement 0..1 : le filtre suit la VITESSE en parallèle — on ralentit, le son se referme progressivement (plein vers ~65 % vmax)
@@ -106240,13 +107169,13 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   // quad ortho recollé par-dessus. Elle ne touche plus au viewport de la passe finale — c'était ça,
   // la déformation de l'image. ⚠ APRÈS le composer, jamais avant : il écrase le framebuffer.
   if(MG.on)mgSt('engVigRender');try{engVigRender(dt);}catch(e){if(!loop._vigWarn){console.warn('vignette moteur',e);loop._vigWarn=1;}}
-  if(MG.on)mgSt('prebTick');if(PREB.on||PREB.mu){ /* (2026-12-13) PREB.mu : la piste d'en face du Survivant (voir PREB.mu) */if(BV.on){const t9=performance.now();prebTick(now);PREB.imgMs=performance.now()-t9;}else prebTick(now);} // (2026-10-17) LE PRÉ-BÂTI : la piste d'en face, quelques ms par image (voir PREB) · (2026-11-13) sa part de l'image, pour la boîte de vol
+  if(MG.on)mgSt('prebTick');if(!STU.on&&(PREB.on||PREB.mu)){ /* (2026-12-13) PREB.mu : la piste d'en face du Survivant (voir PREB.mu) */if(BV.on){const t9=performance.now();prebTick(now);PREB.imgMs=performance.now()-t9;}else prebTick(now);} // (2026-10-17) LE PRÉ-BÂTI : la piste d'en face, quelques ms par image (voir PREB) · (2026-11-13) sa part de l'image, pour la boîte de vol
   if(MG.on)mgSt('mesure (bvImage)');tgImage();if(BV.on)bvImage(now,speedKmh); /* (2026-11-12, ios-ultime) LA BOÎTE DE VOL : chaque image calculée de course, par phase et par vitesse — voir BV (enregistreur-perf.js) ; éteinte : ce test, rien d'autre */
   if(MG.on)mgSt('HUD calme, endormi, couches');hudCalmeTick(now); /* (2026-11-12, Sacha) le HUD contemplatif et l'écriture allégée — voir cadence.js */
   hudDortTick(now); /* (2026-11-12, interface-opti) LE HUD ENDORMI : ses boucles CSS gelées tant qu'il est invisible — voir cadence.js */
   hudBruleTick(); /* (2026-11-23) LA BARRE DE NITRO FIGÉE à l'état thermique critique — voir cadence.js */
   hccTick(now); /* (2026-11-17, qualité · hudcouches) LE VOILE DES COUCHES : un élément du HUD à opacité 0 ne garde ni couche ni peinture — voir cadence.js */
-  if(MG.on)mgSt('cadFin, fin');if(CAD.ok)cadFin(now); // (2026-10-14, passe perf mobile) LA CADENCE STABLE : le travail de l'image et la décision 30/60 — voir CAD
+  if(MG.on)mgSt('cadFin, fin');if(CAD.ok&&!STU.on)cadFin(now); /* (LE STUDIO) ses images ne jugent pas la machine */ // (2026-10-14, passe perf mobile) LA CADENCE STABLE : le travail de l'image et la décision 30/60 — voir CAD
   if(COUT.on)coutFin(); // (banc perf-iphone7)
   if(BANC_CB)window.__bancSync(); // (banc ?banc=1) la puce finit l'image, on relève le chrono
   else if(QLR.sN>0){if(MG.on)mgSt('qlSonde');qlSonde();} // (tour 2) la règle de qualité veut le VRAI coût d'une image avant de baisser quoi que ce soit
@@ -106613,7 +107542,7 @@ const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
 /* ============ MOBILE / TACTILE / PAUSE / PWA — ajout non intrusif (rien de la physique n'est réécrit) ============ */
 // PAUSE commune : clavier P, bouton tactile ⏸ et pause auto passent tous par ici (gère aussi le son)
 function busPlein(){busPlein.n=(busPlein.n|0)+1;clearTimeout(togglePause._t); /* (2026-10-16) compté : LE CLIC DANS LA PAUSE (pauseSon) sait que la partie a repris la sortie */if(AC&&BUSOUT){const t9=AC.currentTime;BUSOUT.gain.cancelScheduledValues(t9);BUSOUT.gain.setValueAtTime(1,t9);}} // (2026-09-28) la sortie commune à plein (voir le fondu de la pause)
-function togglePause(){ if(!started||gameOver)return;
+function togglePause(){ if(!started||gameOver||(STU&&STU.on))return;
   if(mode==='boom'&&!paused)return; // (audit p12) PAS de pause pendant l'EXPLOSION (touche P au clavier) : elle figeait la boule de feu, coupait le son de mort et faisait refuser boomSkip — comme tous les chemins tactiles (visibilitychange, ⏸, P via __panBascule) ; la REPRISE (paused vrai) reste toujours possible
   paused=!paused; showMsg(paused?'PAUSE':'GO !');
   if(PORTV.ser)try{portSerpent();}catch(e){} /* (24/12/2026) le voile du serpent s'efface devant la feuille PAUSE et revient à la reprise si le passage n'est pas fini — voir portSerpent (gameplay/portail-passage.js) */
@@ -106676,7 +107605,7 @@ function rotaJoue(){const b=document.body;if(!b)return;ROTA.n++;
 function rotaPivot(){if(!ROTA.on||innerWidth<1||innerHeight<1)return;const p=innerWidth>innerHeight;if(p===ROTA.paysage)return;ROTA.paysage=p;rotaJoue();}
 addEventListener('resize',rotaPivot);addEventListener('orientationchange',function(){setTimeout(rotaPivot,60);});
 window.dbgPivot=function(v){if(v)rotaJoue();return {on:ROTA.on,paysage:ROTA.paysage,pivots:ROTA.n,gels:ROTA.gels,gele:ROTA.gel,classes:(document.body.className.match(/rot[AB]/g)||[]).join(' ')};};
-function applyDPR(){ try{ const W=innerWidth,H=innerHeight;
+function applyDPR(){ if(STU&&STU.on){stuTaille();return;}/* (2026-12-30) au Studio, la toile a la taille de la vue ou du film */ try{ const W=innerWidth,H=innerHeight;
   renderer.getSize(DPR_V9);const neuve=DPR_V9.x!==W||DPR_V9.y!==H;
   const prNeuf=!ROT_DOUX||Math.abs(renderer.getPixelRatio()-curDPR)>1e-4; /* (LA ROTATION SANS ÉCRAN NOIR) même ratio, même taille : rien à réallouer */
   if(prNeuf||neuve)try{pilRetaille(neuve);}catch(e){} /* (2026-11-17, LE PILOTE) chaque toile refaite est notée avec son moment */if(prNeuf)renderer.setPixelRatio(curDPR);if(neuve)renderer.setSize(W,H);if(PT_U)PT_U.uPxMax.value=26*curDPR; // le plafond des particules suit la résolution
@@ -108803,6 +109732,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
       else if(a==='mus')e.innerHTML=tpLbl('musique','MUSIQUE',SND.music?'ON':'OFF',SND.music);
       else if(a==='ctl')e.innerHTML=tpLbl(TCTL.pad?'fleches':'volant','COMMANDES',TCTL.pad?'FLECHES':'VOLANT',true);
       else if(a==='q'){if(Q2_ON){e.innerHTML=pxi('eclair')+'<span class="tpL">'+TR('IMAGE')+'</span><b class="choix2" role="radiogroup">'+qChoixHtml()+'</b>';const a9=document.getElementById('tpQAide');if(a9){a9.hidden=false;a9.textContent=qAideTxt();if(a9.parentNode)a9.parentNode.classList.add('q2');}} /* (2026-11-14) HAUTE / BASSE */else e.innerHTML=tpLbl('eclair','IMAGE',qLbl(),true);}
+      else if(a==='stu')stuGardeSync(e);
       else if(a==='surv')e.innerHTML=tpLbl('drapeau','SURVIVANT',SURV.armed?'ON':'OFF',SURV.armed); }
     const hd=pan.querySelector('.tpH'); if(hd)hd.textContent=run?'PAUSE':'CASH CAR'; }
   function panOpen(o,compte){ if(!pan)return;
@@ -108854,6 +109784,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
       SAVE.d.tctl=TCTL.pad?'pad':'stick'; SAVE.flush(); panSync(); }
     else if(a==='q'){ qRegle(qVers(e.target)); panSync(); } /* (2026-11-14, HAUTE / BASSE) la moitié touchée, ou l'autre position ; l'ordinateur : le cycle à trois */
     else if(a==='surv'){ clic(survBtnEl); panSync(); }
+    else if(a==='stu'){ stuGardeLigne(el); } /* (2026-12-30, LE STUDIO) garder ce moment (studio/bouton.js) */
     else if(a==='tous'){ setPauseOuvre(); } // (2026-10-14, charte 6) TOUS LES REGLAGES : l'écran complet par-dessus la pause
     else if(a==='resp'){ panOpen(false); if(started&&!gameOver&&mode==='drive')respawn(); }
     else if(a==='reset'||a==='quit'){ const q9=a==='quit'; // (2026-09-25) CONFIRMÉS : QUITTER tombait sous le pouce et terminait la partie d'un seul tap
