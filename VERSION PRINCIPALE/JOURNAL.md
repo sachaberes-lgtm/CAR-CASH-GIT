@@ -8,7 +8,7 @@
 ## LE MODE STUDIO (2026-12-30, v1816, session MODE STUDIO — Sacha : « il y aura un mode studio où les gens pourront filmer leur truc, il y a un bouton où ils peuvent enregistrer […] un truc complet sans bug et qui est esthétique, qui reprend l'esthétique du jeu avec un bouton sympa quelque part dans le garage »)
 - **Le parcours** : jouer normalement → bouton STUDIO du garage (sous le ⚙ et le trophée, avec le nombre de vols posés depuis la dernière visite) → choisir un vol → choisir une caméra → REC → un vrai
   fichier vidéo. Rien ne part sur un serveur. Le site seulement : invisible dans l'app (`STU_OK=!EN_APP`), au multijoueur, à l'auto-école, au parc. `?sans=studio` l'éteint partout.
-- **LES NOTES (`studio/note.js`)** : en solo, 38 nombres par image dans des blocs recyclés (≈ 20 minutes, 11 Mo au plus), aucune allocation en course, effacés avec la page. Chaque route est notée AU MOMENT OÙ ELLE SE
+- **LES NOTES (`studio/note.js`)** : en solo, 38 nombres par image dans des blocs recyclés (≈ 20 minutes, 11 Mo au plus), aucune allocation en course, effacés avec la page. La moindre panne coupe les notes, jamais la partie (`stnKo`). Chaque route est notée AU MOMENT OÙ ELLE SE
   BÂTIT (`stnRouteNote` : graine, palier, mémoire des routes, tirage) : celle d'après un portail se prépare d'avance, au palier de ce moment-là. `stuBatit` la refait et compare 7 points et la longueur (`stnSig`) :
   une route qui ne revient pas à l'identique est écartée, jamais montrée.
 - **LES MOMENTS (`moments.js`)** : chaque vol, de 2,5 s avant l'envol à 2,5 s après la pose, jamais au-delà d'une casse, d'un portail ou d'une remise en place ; les instants gardés par le joueur (touche M, ou GARDER

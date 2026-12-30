@@ -15,8 +15,10 @@ const STNO={on:STU_OK,NB:72,bl:[],i:0,t:0,tl:-1,ml:-1,rl:-1,r:null,att:null,rid:
    14-15 carrosserie x y · 16-17 carrosserie tangage, roulis · 18 boost · 19 élan · 20 km/h · 21-23 caméra · 24-27 son quaternion ·
    28 champ (celui d'un écran couché) · 29 route · 30 course · 31 volant · 32 roues · 33-34 écart à la route en vol · 35 son point · 36 caisse · 37 palier */
 const STN_D={NIT:1,BLEU:2,NINF:4,GAZ:8,DRIFT:16,FEVER:32,TRACE:64};
-function stnImage(dt,kmh){
-  if(!STNO.on||STU.on||!STNO.r||MULTI.on||PARK.on||TUTO.on||introD)return;
+/* LA PARTIE D'ABORD : la moindre panne coupe les notes, jamais la course (elles sont prises dans la boucle, au départ et à chaque route bâtie) */
+function stnKo(e){STNO.on=false;try{console.warn('studio, notes coupées',e);}catch(x){}}
+function stnImage(dt,kmh){if(STNO.on&&!STU.on&&STNO.r&&!MULTI.on&&!PARK.on&&!TUTO.on&&!introD)try{stnLigne(dt,kmh);}catch(e){stnKo(e);}}
+function stnLigne(dt,kmh){
   STNO.t+=dt;const m=mode==='fall'?1:mode==='boom'?2:0;
   if(m===STNO.ml&&STNO.r.id===STNO.rl&&STNO.t-STNO.tl<.0105)return; /* un écran à 120 ou 144 Hz : une image sur deux suffit au rejeu */
   if(m!==STNO.ml){if(m===1)STNO.td=STNO.t;else if(m===0&&STNO.ml===1&&STNO.t-STNO.td>1.2)STNO.nv++;}
@@ -44,16 +46,17 @@ function stnCherche(t){let a=stnDebut(),b=STNO.i-1;const g=STNO.lg;
   if(g>=a&&g<b&&stnT(g)<=t){if(stnT(g+1)>t)return g;if(g+2<=b&&stnT(g+2)>t)return STNO.lg=g+1;a=g;}
   while(a<b){const m=(a+b+1)>>1;if(stnT(m)<=t)a=m;else b=m-1;}return STNO.lg=a;}
 /* LA ROUTE : notée au moment où elle se bâtit (engTier est alors le palier de SA construction), posée quand la caisse y arrive */
-function stnRouteNote(sd){if(!STNO.on||STU.on)return;
-  const p=!!PREB.prend,zn=Math.max(0,(runStats.zones|0)-(LVL.tutoZ|0)),t=SF.tirage[zn];
+function stnRouteNote(sd){if(STNO.on&&!STU.on)try{stnAttend(sd);}catch(e){stnKo(e);}}
+function stnAttend(sd){const p=!!PREB.prend,zn=Math.max(0,(runStats.zones|0)-(LVL.tutoZ|0)),t=SF.tirage[zn];
   STNO.att={id:++STNO.rid,sd:sd,eng:engTier,mem:p?PREB.mem:rmPrend(),z:runStats.zones|0,tz:LVL.tutoZ|0,st:p?(PREB.dep?!!PREB.ctx:true):!!started,t:t?{carte:t.carte,meteo:t.meteo,teinte:t.teinte}:null,n:LVL.n};}
-function stnRouteVa(){const r=STNO.att;if(!r)return;STNO.att=null;r.engP=engTier;r.bio=BIO.name;r.sig=stnSig();r.nom=LVL.cur?(LVL.cur.carte||LVL.cur.id):'';r.meteo=LVL.cur?(LVL.cur.meteo||''):'';
+function stnRouteVa(){const r=STNO.att;STNO.att=null;if(r)try{stnArrive(r);}catch(e){stnKo(e);}}
+function stnArrive(r){r.engP=engTier;r.bio=BIO.name;r.sig=stnSig();r.nom=LVL.cur?(LVL.cur.carte||LVL.cur.id):'';r.meteo=LVL.cur?(LVL.cur.meteo||''):'';
   STNO.r=r;STNO.routes.push(r);if(STNO.routes.length>60&&STNO.i===0)STNO.routes.shift();}
 function stnSig(){const o=[NP,Math.round(L*100)/100];for(const u of [0,.13,.29,.5,.71,.88,1]){const p=pts[Math.round(u*(NP-1))];if(p)o.push(+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2));}return o;}
 /* LA COURSE : la caisse et son habillage au départ (pour la rejouer même si le garage a changé depuis) */
 function stnHabit(){const o={};for(const c of ['peinture','aile','trainee']){let i=0;try{i=Math.max(0,COSM[c].indexOf(cosm(c)));}catch(e){}o[c]=i;}return o;}
-function stnCourse(){if(!STNO.on||STU.on)return;STNO.run++;STNO.runs.push({id:STNO.run,car:level,hab:stnHabit(),t:STNO.t});if(STNO.runs.length>80)STNO.runs.shift();}
-function stnPrise(p){if(STNO.on&&!STU.on&&STNO.r&&!MULTI.on)STNO.ev.push([STNO.t,p.s,p.lat,p.face]);}
+function stnCourse(){if(STNO.on&&!STU.on)try{STNO.run++;STNO.runs.push({id:STNO.run,car:level,hab:stnHabit(),t:STNO.t});if(STNO.runs.length>80)STNO.runs.shift();}catch(e){stnKo(e);}}
+function stnPrise(p){if(STNO.on&&!STU.on&&STNO.r&&!MULTI.on)STNO.ev.push([STNO.t,p.s,p.lat,p.face]);} /* rien ici ne peut manquer */
 /* MARQUER : le joueur garde l'instant (bouton de la pause, touche M) — le moment choisi passe en tête au Studio */
 function stnMarque(){if(!STNO.on||STU.on||!STNO.i||!started||gameOver||MULTI.on||PARK.on||TUTO.on)return false;
   const n=STNO.marq.length;if(n&&STNO.t-STNO.marq[n-1]<.8)return true;STNO.marq.push(STNO.t);return true;}
