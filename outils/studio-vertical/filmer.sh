@@ -19,5 +19,5 @@ echo "$(date +%T) EXACT, plan pret : plans/$F.json $A"; [ -n "$PREPARER" ] && ex
 while pgrep -f "studio/tourner.js" >/dev/null 2>&1; do sleep 10; done; place
 nice -n 5 ./tourner.sh "$E/plans/$F.json" > "travail/film-$F.txt" 2>&1; [ -s "studio/films/$F/$F.mp4" ] || { echo "PAS DE FILM"; tail -4 "travail/film-$F.txt"; exit 1; }
 nice -n 5 ./son.sh "$F" 25 && nice -n 5 ./monter.sh "$F" && nice -n 8 ./controler.sh "$F" "$E/videos/$F.mp4" > "travail/controle-$F.txt" 2>&1
-grep -o "CADRE EN ECHEC.*" "travail/film-$F.txt" | head -1 | cut -c1-260 # la camera touche le decor : regarder ces secondes avant de garder le film
+grep -o "CADRE EN ECHEC.*" "travail/controle-$F.txt" | head -1 | cut -c1-260 # la camera touche le decor : regarder ces secondes avant de garder le film
 [ -s "videos/$F.mp4" ] && echo "$(date +%T) FILM PRET : $E/videos/$F.mp4" || { echo "montage rate"; exit 1; }
