@@ -106,6 +106,9 @@ function resume(L) {
   return { courses: o.courses, minutes: +minutes.toFixed(1), note: note(o), figures: +(o.figures / min).toFixed(2), vols: +(o.vols / min).toFixed(2), air: +o.air.toFixed(1), raccourcis: +(o.raccourcis / min).toFixed(2), pieces: Math.round(o.pieces / min), survie: Math.round(o.survie), kmh: Math.round(L.reduce((a, c) => a + c.kmh * c.duree, 0) / Math.max(1, S('duree'))), palier: +(S('palier') / L.length).toFixed(1) };
 }
 
+/* les boosts, lus sur la trace (10 releves par seconde) : combien de fois la nitro s'allume, et quelle part de la course elle reste allumee. Ils ne comptent pas dans la note. */
+function boosts(P) { let n = 0, on = 0; for (let i = 0; i < P.length; i++) if (P[i][13]) { on++; if (!i || !P[i - 1][13]) n++; } return { boosts: n, boost_pct: +(100 * on / Math.max(1, P.length)).toFixed(1) }; }
+
 const traces = new Map();                   /* id -> { route:[], poses:[], fini } : ce que la page rejoue */
 function garderTraces() {
   const vieux = [...traces.keys()].filter(id => !enCours.has(id)), MEIL = new Set(courses.slice().sort((a, b) => b.note - a.note).slice(0, 8).map(c => c.id));
@@ -132,6 +135,7 @@ function lancer(p) {
       const b = m.bilan;   /* le nom affiche reste celui du fichier : beaucoup de bots portent le meme nom interieur (« evolution ») */
       if (b.cause === 'panne') { p.v.etat = 'refuse'; p.v.raison = 'le bot met trop de temps a decider (boucle sans fin ?)'; dire('REFUSE ' + p.B.fichier + ' : ' + p.v.raison); suite(); return; }
       const c = { id, moteur: MOTEUR, fichier: p.B.fichier, version: p.v.sha, nom: p.v.nom, manche: p.m.n, graine: p.m.graine, voiture: V.nom, vi: V.i, duree: b.duree_s, cause: b.cause, figures: b.figures_payees, vols: b.vols, air: b.air_pct, raccourcis: b.raccourcis, pieces: b.pieces_ramassees, palier: b.palier, kmh: b.kmh_moyen, vmax: b.vmax, cartes: b.cartes, erreurs: b.erreurs, erreur: b.derniereErreur || undefined, calcul: m.calcul, chargement: m.chargement, cpu: m.cpu, memoire: m.memoire, fini: Date.now() };
+      Object.assign(c, boosts(tr.poses));
       c.note = note({ minutes: c.duree / 60, figures: c.figures, vols: c.vols, air: c.air, raccourcis: c.raccourcis, pieces: c.pieces, survie: c.duree });
       courses.push(c); tr.fini = { cause: c.cause, note: c.note, duree: c.duree }; faites++;
       if (libre() > LIBRE_MIN) {

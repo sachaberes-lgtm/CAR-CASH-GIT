@@ -31,4 +31,7 @@ Pas vérifié : les autres décors, d'autres graines. À relancer après tout ch
 
 ## Le rapport chiffré
 `node outils/rapport.js` : moyennes par bot, sur les seules courses que tous les bots ont faites (même graine, même voiture), puis la note course par course.
-Les boosts ne sont pas encore comptés.
+Les boosts sont comptés (combien par minute, et part du temps où ils sont allumés), mais ils n'entrent pas dans la note.
+
+## Filmer un bot déposé
+`outils/studio-vertical/filmer.sh <bot.js> [voiture] [graine] [secondes]` prend le même fichier et la même fiche que le simulateur. La course doit se rejouer à l'identique (EXACT), sinon rien n'est filmé. `PREPARER=1` s'arrête avant le tournage.

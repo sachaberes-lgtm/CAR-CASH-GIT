@@ -24,17 +24,24 @@
 - Main robot de l'expert : posee (decision 3, appui 2).
 
 ### Mesure : 30 courses de 180 s, les 6 memes departs pour les 5 bots, 0 erreur
-| bot | note | figures/min | vols/min | air % | raccourcis/min | pieces/min | km/h moyen |
-|---|---|---|---|---|---|---|---|
-| chevronne | 47,5 | 0,89 | 1,78 | 4,3 | 0,44 | 500 | 520 |
-| expert | 43,7 | 0,50 | 1,51 | 4,8 | 0,90 | 425 | 576 |
-| redoutable | 42,3 | 0,85 | 1,41 | 5,4 | 0,62 | 343 | 514 |
-| virtuose | 40,7 | 0,67 | 1,18 | 3,8 | 0,56 | 360 | 510 |
-| aguerri | 37,2 | 0,46 | 1,18 | 3,8 | 0,39 | 414 | 523 |
-| vrai joueur (20 parties) | 100 | 4,90 | 7,81 | 28,5 | 2,94 | 432 | non mesure |
+| bot | note | figures/min | vols/min | air % | raccourcis/min | pieces/min | boosts/min | boost allume % | km/h moyen |
+|---|---|---|---|---|---|---|---|---|---|
+| chevronne | 47,5 | 0,89 | 1,78 | 4,3 | 0,44 | 500 | 8,3 | 29 | 520 |
+| expert | 43,7 | 0,50 | 1,51 | 4,8 | 0,90 | 425 | 18,2 | 75 | 576 |
+| redoutable | 42,3 | 0,85 | 1,41 | 5,4 | 0,62 | 343 | 10,3 | 31 | 514 |
+| virtuose | 40,7 | 0,67 | 1,18 | 3,8 | 0,56 | 360 | 8,8 | 30 | 510 |
+| aguerri | 37,2 | 0,46 | 1,18 | 3,8 | 0,39 | 414 | 8,4 | 30 | 523 |
+| vrai joueur (20 parties) | 100 | 4,90 | 7,81 | 28,5 | 2,94 | 432 | non mesure | non mesure | non mesure |
 
+- Refaite une deuxieme fois : 30 courses sur 30 identiques. 17 minutes pour les 30, 3 a la fois, Mac calme.
+- Boosts : comptes sur la trace (10 releves par seconde), une coupure de moins de 0,1 s ne se voit pas. Ils ne comptent pas dans la note.
 - A retenir : les bots ramassent autant de pieces qu'un joueur, mais font 5 a 11 fois moins de figures et 4 a 7 fois moins de vols.
 - Prudence : 6 departs seulement. L'ecart avec le joueur est net ; l'ordre des bots entre eux ne l'est pas. La graine et la voiture sont les memes, mais les decors suivants dependent des sorties que chaque bot prend.
+
+### Filmer un bot depose (nuit du 30 au 31/12)
+- `outils/studio-vertical/filmer.sh` prend le meme fichier et la meme fiche que le simulateur, avec la meme main robot.
+- Essai complet : expert, KELLY CHERRY, graine 13200187. Course rejouee EXACT sans image (22 566 images), puis EXACT dans le navigateur (7 523 decisions). Film de 68 s, 1080 x 1920, 60 images par seconde, 38 min de tournage.
+- Defaut du film : la camera entre dans le decor vers 43,8 s (un quart de seconde presque noir), pendant un decollage par le bord. La commande signale maintenant ce cas.
 
 ### Ce qui a rate, corrige depuis
 - Bots refuses a tort quand la machine etait lente (arret apres 15 min au total) : maintenant 15 min sans nouvelles.
@@ -44,6 +51,5 @@
 
 ### Pas verifie, pas fait
 - Les vrais bots appris 3aa00e13db65 et d144c764663b : il faut leurs fichiers `.js` et `.json`, sur le Xeon (eteint). Donc pas encore de comparaison vrais bots contre pilotes.
-- Les boosts ne sont pas comptes.
-- Le studio de tournage ne sait pas encore filmer un bot depose ici.
+- `filmer.sh` essaye avec un seul bot (l'expert), pas encore sur Windows.
 - Jamais lance sous Windows (Ryzen).

@@ -2,6 +2,8 @@
 
 Il faut : Node, Python 3, ffmpeg, Google Chrome, bash (Git Bash sur Windows), 8 Go libres. Tout se lance depuis ce dossier.
 
+**Tout en une commande, avec n'importe quel bot du simulateur** : `./filmer.sh ../simulateur-bots/bots/<bot>.js 83` (voiture, puis graine et durée si besoin). Elle fait les étapes 1 à 6, 8 et 9, avec la main robot de la fiche du bot, et ne filme pas une course qui ne se rejoue pas à l'identique. « CADRE EN ECHEC » : regarder les secondes citées avant de garder le film. Sinon, étape par étape :
+
 1. **Courir** (sans image, 5 à 20 min) : `node courir.js pilotes/virtuose-2d912712.js virtuose 3,2 72 - - 7100001`
    Dans l'ordre : pilote, nom sans chiffre ni accent, main du robot, numéro de voiture, carte et météo (`-` = au hasard), graine.
    UNE graine par lancement : la deuxième course d'affilée garde l'argent de la première et ne se rejoue pas. Voitures : `node noms.js` (jamais une « retiree »).
