@@ -22,6 +22,8 @@
   en orbite, le soleil suit la face où roule la caisse (`stuFace`), pas celle où passe la caméra.
 - **LE FILM (`film.js`)** : image par image, 60 i/s pile, 1080p (720p sur un vieux téléphone), H.264 par WebCodecs, MP4 écrit ici (`stfMp4`), musique de course coupée à la longueur. Repli : MediaRecorder en direct ; sans rien
   des deux, un message clair. Pendant une image du film, `performance.now()` donne l'heure du film.
+  ⚠ SAFARI : son encodeur AAC livre un « esds » entier là où Chrome ne donne que la fiche du son (`stfFiche` prend la fiche au fond) ; sans ça, la piste son du fichier est illisible. En économie d'énergie, il refuse
+  toute lecture automatique, même muette : son bouton de lecture attend le joueur. Essayé dans le moteur de Safari de macOS 26 (WKWebView, taille iPhone et ordinateur), pas sur un vrai iPhone.
 - **Vérifier** : `dbgNotes()`, `dbgMoments()`, `dbgStudio()`, `dbgFilm()` ; `STF.force='direct'|'rien'|'trames'` (dans la fermeture) essaie les replis.
 
 ## L'AIDE QUI ACCOMPAGNE (2026-12-12, v1674 — committée v1670 sur la branche, renumérotée aux fusions —, session GAMEPLAY ENFANTS — Sacha, la v1669 sur son iPhone : « c'est pas mal, mais le magnétisme qui attire au-dessus de la route en airtime est trop fort […] il te ramène trop brutalement […] quand tu essayes de voler, ça te ramène directement au milieu, c'est pas agréable […] un léger magnétisme aussi quand tu roules sur la route, pour aider à prendre des virages, mais léger […] ça accompagne le mouvement du joueur, ça assiste ; s'il veut aller ailleurs, tu vas pas le forcer »)

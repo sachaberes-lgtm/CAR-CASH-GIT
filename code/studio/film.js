@@ -77,13 +77,14 @@ async function stfDirect(P){const cv=renderer.domElement,B9=[],son=STU.mus?await
 /* le contenu d'une boîte MP4, par son chemin : [début, fin] */
 function stfBoite(d,a,z,N){for(let i=a;i+8<=z;){let t=d.getUint32(i);const n=String.fromCharCode(d.getUint8(i+4),d.getUint8(i+5),d.getUint8(i+6),d.getUint8(i+7));if(t===1)t=d.getUint32(i+12);if(t<8)t=z-i;
     if(n===N[0])return N.length>1?stfBoite(d,i+8,i+t,N.slice(1)):[i+8,i+t];i+=t;}return null;}
-/* un .m4a → ses trames AAC, sa fiche (AudioSpecificConfig), sa cadence, les trames de chauffe à sauter */
+/* la fiche du son (AudioSpecificConfig), au fond des poupées d'un « esds » */
+function stfFiche(u,i,z){const long=function(){let l=0,b;do{b=u[i++];l=l<<7|b&127;}while(b&128);return l;};
+  while(i<z){const tag=u[i++],l=long();if(tag===3)i+=3;else if(tag===4)i+=13;else if(tag===5)return u.slice(i,i+l);else i+=l;}return null;}
+/* un .m4a → ses trames AAC, sa fiche, sa cadence, les trames de chauffe à sauter */
 function stfTrames(buf){const d=new DataView(buf),u=new Uint8Array(buf),S=function(n){return stfBoite(d,0,buf.byteLength,['moov','trak','mdia','minf','stbl',n]);},T9=[];
   const sz=S('stsz')[0],co=S('stco')[0],sc=S('stsc')[0],sd=S('stsd'),fixe=d.getUint32(sz+4),n=d.getUint32(sz+8),nc=d.getUint32(co+4),ns=d.getUint32(sc+4);
   let k=0,e=0;for(let c=1;c<=nc&&k<n;c++){while(e+1<ns&&d.getUint32(sc+8+(e+1)*12)<=c)e++;let o=d.getUint32(co+8+(c-1)*4);for(let j=d.getUint32(sc+8+e*12+4);j>0&&k<n;j--,k++){const t=fixe||d.getUint32(sz+12+k*4);T9.push(u.subarray(o,o+t));o+=t;}}
-  const m=sd[0]+8+8,ch=d.getUint16(m+16),hz=d.getUint32(m+24)>>>16,es=stfBoite(d,m+28,sd[1],['esds']);let i=es[0]+4,asc=null;
-  const long=function(){let l=0,b;do{b=u[i++];l=l<<7|b&127;}while(b&128);return l;};
-  while(i<es[1]){const tag=u[i++],l=long();if(tag===3)i+=3;else if(tag===4)i+=13;else if(tag===5){asc=u.slice(i,i+l);break;}else i+=l;}
+  const m=sd[0]+8+8,ch=d.getUint16(m+16),hz=d.getUint32(m+24)>>>16,es=stfBoite(d,m+28,sd[1],['esds']),asc=stfFiche(u,es[0]+4,es[1]);
   const el=stfBoite(d,0,buf.byteLength,['moov','trak','edts','elst']),saut=el?Math.round(d.getUint32(el[0]+12)/1024):0;
   return {T:T9,asc:asc,hz:hz,ch:ch,saut:saut>0&&saut<T9.length/2?saut:1};}
 async function stfSource(){if(STF.mus)return STF.mus;for(const a of [STF.MUS,MENU_MUS.tire.garage])try{const r=await fetch(a);if(!r.ok)continue;return STF.mus=stfTrames(await r.arrayBuffer());}catch(e){}return null;}
@@ -98,7 +99,7 @@ async function stfDecode(M,s){const F=stfCoupe(M,s,4),hz=[96e3,88200,64e3,48e3,4
 async function stfMusique(s){const M=await stfSource();if(!M)return null;
   try{if(STF.force!=='trames'&&typeof AudioEncoder==='function'&&typeof AudioData==='function'){const c={codec:'mp4a.40.2',sampleRate:M.hz,numberOfChannels:2,bitrate:160e3},r=await AudioEncoder.isConfigSupported(c);
       if(r&&r.supported){const b=await stfDecode(M,s),T9=[];let asc=null,err=null;
-        const E=new AudioEncoder({output:function(x,m){const d=new Uint8Array(x.byteLength);x.copyTo(d);T9.push(d);if(m&&m.decoderConfig&&m.decoderConfig.description&&!asc){const q=m.decoderConfig.description;asc=new Uint8Array(q.buffer?q.buffer.slice(q.byteOffset,q.byteOffset+q.byteLength):q.slice(0));}},error:function(e){err=e;}});
+        const E=new AudioEncoder({output:function(x,m){const d=new Uint8Array(x.byteLength);x.copyTo(d);T9.push(d);if(m&&m.decoderConfig&&m.decoderConfig.description&&!asc){const q=m.decoderConfig.description;asc=new Uint8Array(q.buffer?q.buffer.slice(q.byteOffset,q.byteOffset+q.byteLength):q.slice(0));if(asc[0]===3)asc=stfFiche(asc,0,asc.length);/* Safari donne les poupées entières, Chrome la fiche seule */}},error:function(e){err=e;}});
         E.configure(c);const g=b.getChannelData(0),d=b.numberOfChannels>1?b.getChannelData(1):g;
         for(let i=0;i<b.length;i+=4096){const n=Math.min(4096,b.length-i),x=new Float32Array(n*2);x.set(g.subarray(i,i+n),0);x.set(d.subarray(i,i+n),n);const a=new AudioData({format:'f32-planar',sampleRate:M.hz,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/M.hz*1e6),data:x});E.encode(a);a.close();}
         await E.flush();E.close();if(!err&&asc&&T9.length)return {T:T9,asc:asc,hz:M.hz,ch:2,via:'encodée'};}}}catch(e){console.warn('studio, musique',e);}
@@ -154,7 +155,9 @@ function stfFini(blob){STU.joue=false;stfOublie();const nom=stfNom(blob.type);ST
     '<div class="pbtn stRefait" role="button" tabindex="0">'+pxi('rejouer')+'<span data-fr="UN AUTRE">'+TR('UN AUTRE')+'</span></div></div>';
   const v=p.querySelector('video'),t=p.querySelector('.stTele');t.href=STF.url;t.download=nom;p.querySelector('small').textContent=stuVirg(blob.size/1048576,1)+(LANG==='fr'?' Mo':' MB')+' · '+(STF.dit?STF.dit.w+'×'+STF.dit.h:'');
   p.addEventListener('click',function(ev){if(ev.target.closest('.stTele'))uiClic('');else if(ev.target.closest('.stPart')){uiClic('');try{navigator.share({files:[STF.fich],title:'CASH CAR'}).catch(function(){});}catch(x){}}else if(ev.target.closest('.stRefait')){uiClic('retour');stfFerme();}});
-  v.muted=!SND.music||!STU.mus;v.src=STF.url;e.appendChild(p);e.classList.add('fini');STU.fini=true;stuPlace();v.volume=Math.max(0,Math.min(1,VOL.mus+.1));uiPop(p.querySelector('.stSuite'));const j=v.play();if(j&&j.catch)j.catch(function(){v.muted=true;v.play().catch(function(){});});}
+  v.muted=!SND.music||!STU.mus;v.src=STF.url;e.appendChild(p);e.classList.add('fini');STU.fini=true;stuPlace();v.volume=Math.max(0,Math.min(1,VOL.mus+.1));uiPop(p.querySelector('.stSuite'));
+  /* sans geste récent, le navigateur refuse le son : on repart muet. Il refuse tout (iPhone en économie d'énergie) ? son bouton de lecture attend le joueur, le son revenu */
+  const m9=v.muted,j=v.play();if(j&&j.catch)j.catch(function(){v.muted=true;v.play().catch(function(){v.muted=m9;});});}
 function stfFerme(){const p=stQ('.stFini');if(p){const v=p.querySelector('video');try{v.pause();v.removeAttribute('src');v.load();}catch(e){}p.remove();}if(STU.el)STU.el.classList.remove('fini');STU.fini=false;stfOublie();if(STU.on&&STU.M){stuPlace();STU.joue=true;stuVa(STU.a);stuLecture();}}
 function stfOublie(){if(STF.url)try{URL.revokeObjectURL(STF.url);}catch(e){}STF.url='';STF.fich=null;}
 /* Échap pendant le film : on annule ; devant le film prêt : on revient aux réglages */
