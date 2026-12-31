@@ -8,7 +8,7 @@
 ## LE MODE STUDIO (2026-12-30, v1816, session MODE STUDIO — Sacha : « il y aura un mode studio où les gens pourront filmer leur truc, il y a un bouton où ils peuvent enregistrer […] un truc complet sans bug et qui est esthétique, qui reprend l'esthétique du jeu avec un bouton sympa quelque part dans le garage »)
 - **Le parcours** : jouer normalement → bouton STUDIO du garage (sous le ⚙ et le trophée, avec le nombre de vols posés depuis la dernière visite) → choisir un vol → choisir une caméra → REC → un vrai
   fichier vidéo. Rien ne part sur un serveur. Le site seulement : invisible dans l'app (`STU_OK=!EN_APP`), au multijoueur, à l'auto-école, au parc. `?sans=studio` l'éteint partout.
-- **LES NOTES (`studio/note.js`)** : en solo, 38 nombres par image dans des blocs recyclés (≈ 20 minutes, 11 Mo au plus), aucune allocation en course, effacés avec la page. La moindre panne coupe les notes, jamais la partie (`stnKo`). Chaque route est notée AU MOMENT OÙ ELLE SE
+- **LES NOTES (`studio/note.js`)** : en solo, 39 nombres par image dans des blocs recyclés (≈ 20 minutes, 12 Mo au plus), aucune allocation en course, effacés avec la page. La moindre panne coupe les notes, jamais la partie (`stnKo`). Chaque route est notée AU MOMENT OÙ ELLE SE
   BÂTIT (`stnRouteNote` : graine, palier, mémoire des routes, tirage) : celle d'après un portail se prépare d'avance, au palier de ce moment-là. `stuBatit` la refait et compare 7 points et la longueur (`stnSig`) :
   une route qui ne revient pas à l'identique est écartée, jamais montrée.
 - **LES MOMENTS (`moments.js`)** : chaque vol, de 2,5 s avant l'envol à 2,5 s après la pose, jamais au-delà d'une casse, d'un portail ou d'une remise en place ; les instants gardés par le joueur (touche M, ou GARDER
@@ -24,6 +24,12 @@
   des deux, un message clair. Pendant une image du film, `performance.now()` donne l'heure du film.
   ⚠ SAFARI : son encodeur AAC livre un « esds » entier là où Chrome ne donne que la fiche du son (`stfFiche` prend la fiche au fond) ; sans ça, la piste son du fichier est illisible. En économie d'énergie, il refuse
   toute lecture automatique, même muette : son bouton de lecture attend le joueur. Essayé dans le moteur de Safari de macOS 26 (WKWebView, taille iPhone et ordinateur), pas sur un vrai iPhone.
+- **LA POSE (31/12, v1817 ; piège trouvé par la session PUB 60 SECONDES sur de vraies parties)** : à l'image du contact, `tryLand` a déjà rendu la caisse à la route, mais `carGroup` est encore là où la chute
+  l'a menée — jusqu'à plusieurs mètres DANS le bitume quand elle tombe vite et que l'image est lente. Le jeu la recale à l'image suivante : un clin d'œil en course, mais au ralenti la caisse et la caméra
+  passaient au travers. La ligne note donc la place que la ROUTE donne (`stnPlace`, la formule de la conduite, sans `levreY`). Ce que le jeu recale d'un coup se répartit sur le dernier tiers de seconde du
+  vol : le pas de côté d'une pose tout au bord (`stnRaccord`), le redressement — jusqu'à un demi-tour sous la route — autour du milieu de la caisse (`stnAssiette`). Une chute qui perce la route garde sa
+  descente franche. Une remise en place (`chanceProtege`) n'est pas sur le chemin de la chute (`stnChemin`) : la ligne est notée comme une casse et le moment s'arrête avant. Colonne 38 (`hopY`) : le jeu déclare la pose jusqu'à trois mètres trop haut ; la fin du vol et
+  la gerbe d'étincelles attendent que les roues touchent. Mesuré à 20 i/s sur des piqués jusqu'à 10 m par image : avant, 0,4 à 0,7 m dans la route au contact ; après, 0 partout, dessus comme dessous.
 - **Vérifier** : `dbgNotes()`, `dbgMoments()`, `dbgStudio()`, `dbgFilm()` ; `STF.force='direct'|'rien'|'trames'` (dans la fermeture) essaie les replis.
 
 ## L'AIDE QUI ACCOMPAGNE (2026-12-12, v1674 — committée v1670 sur la branche, renumérotée aux fusions —, session GAMEPLAY ENFANTS — Sacha, la v1669 sur son iPhone : « c'est pas mal, mais le magnétisme qui attire au-dessus de la route en airtime est trop fort […] il te ramène trop brutalement […] quand tu essayes de voler, ça te ramène directement au milieu, c'est pas agréable […] un léger magnétisme aussi quand tu roules sur la route, pour aider à prendre des virages, mais léger […] ça accompagne le mouvement du joueur, ça assiste ; s'il veut aller ailleurs, tu vas pas le forcer »)

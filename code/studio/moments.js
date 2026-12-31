@@ -15,7 +15,7 @@ function stuTroncons(){const L=[],n=STNO.i;let c=null,x=0,y=0,z=0,t=0;
 function stuVols(c){const V=[];let v=null;
   for(let i=c.i0;i<=c.i1;i++){const m=stnV(i,0);
     if(m===1){if(!v){const p=V[V.length-1];if(p&&stnT(i)-stnT(p.b)<STM.CONTACT){v=V.pop();}else v={a:i,b:i,pose:false};}v.b=i;v.pose=false;}
-    else if(v){v.b=i;v.pose=true;V.push(v);v=null;}}
+    else if(v){while(i<c.i1&&stnV(i,38)>.03&&stnV(i+1,0)===0)i++;v.b=i;v.pose=true;V.push(v);v=null;}} /* la pose se déclare jusqu'à trois mètres au-dessus de la route : le vol finit quand les roues touchent */
   if(v)V.push(v);
   /* une vraie pose est suivie de route : un tiers de seconde au moins. Sinon (remise en place, fin de course), le vol s'arrête à sa dernière ligne en l'air */
   const p=V[V.length-1];if(p&&p.pose&&stnT(c.i1)-stnT(p.b)<.33){p.pose=false;while(p.b>p.a&&stnV(p.b,0)!==1)p.b--;p.fin=stnT(p.b);}return V;}

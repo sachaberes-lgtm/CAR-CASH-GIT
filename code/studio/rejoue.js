@@ -49,14 +49,14 @@ function stuImage(dt,t){const M=STU.M;if(!STU.pret||!M)return 0;
   if(vol){curHOff=stuCl(33);curLatOff=stuCl(34);const b=stnV(i,35);if(b>=0&&b<NP){tryLand._bi=b;lastNearY=pts[b].y;const x=E.P.x-pts[b].x,z=E.P.z-pts[b].z;lastNearH2=x*x+z*z;}}
   /* la nitro s'allume, s'éteint : son feu, sans le son ni la vibration de la partie */
   if(nit!==nitroOn||(nit&&!!(dr&STN_D.BLEU)!==nitroBlue)){nitroBlue=nit&&!!(dr&STN_D.BLEU);if(nit&&!STU.saut)stuAllume(vol);else if(!nit)try{NFX.off=STU.saut?0:1;nfeuFin();}catch(e){}nitroOn=nit;}
-  if(dt>0||STU.saut){stuPieces(T);if(dt>0){stuFeux(dt,kmh,vol,nit);if(!vol&&m0===1&&!STU.saut)stuGerbe(T,M);}}
+  if(dt>0||STU.saut){stuPieces(T);if(dt>0){stuFeux(dt,kmh,vol,nit);if(vol)STU.choc=0;else if(m0===1&&!STU.saut)STU.choc=stuImpact(M);if(STU.choc>0&&stuCl(38)<.03){stuGerbe(STU.choc);STU.choc=0;}}}
   STU.saut=false;
   stuCamera(T);stuTete();stuAir();
   return kmh;}
 /* une coupe (choix d'un moment, retour au début, doigt sur la ligne de temps) : les traînées, les traces et les éclats d'avant s'effacent */
 function stuCoupe(){try{traceVide();for(const r of SILS)r.init=false;rainbowCoupe();nfeuCoupe();}catch(e){}
   try{for(const p of [flames,flameCore,embers,dust,sparkGold,spray,smokePool])if(p&&p.life)for(let k=0;k<p.n;k++)p.life[k]=Math.min(p.life[k],.0001);}catch(e){}
-  try{PT_CP.copy(STE.P);PT_U.uVc.value.copy(STE.V);JETS.k=0;trailK=0;NFX.ign=0;NFX.off=0;NFX.ringT=9;NFX.ring.visible=false;loop._arcK=0;}catch(e){}STU.eA=0;STU.face=null;
+  try{PT_CP.copy(STE.P);PT_U.uVc.value.copy(STE.V);JETS.k=0;trailK=0;NFX.ign=0;NFX.off=0;NFX.ringT=9;NFX.ring.visible=false;loop._arcK=0;}catch(e){}STU.eA=0;STU.choc=0;STU.face=null;
   stuOuate();wingT=STE.m===1?1:0;}
 function stuOuateDans(P){const I=COTON.I,n9=performance.now();NCB.ct.clear();if(!I||!COTON.S)return;for(let j=0;j<COTON.n;j++){const o=j*COTON_ST,r=I[o+3],S=COTON.S[I[o+5]];if(r<20||!S)continue;
     const rx=r*I[o+8]*1.02,ry=Math.max(8,(S.top-S.base)*r*I[o+9]*.5)*1.02,x=P.x-I[o],z=P.z-I[o+2],y=P.y-(I[o+1]+S.base*r*I[o+9]+I[o+7]*.5);if((x*x+z*z)/(rx*rx)+y*y/(ry*ry)<1)NCB.ct.set(j,n9);}}
@@ -87,9 +87,10 @@ function stuFeux(dt,kmh,vol,nit){const fw=STE.f.set(0,0,1).applyQuaternion(carGr
   carGroup.updateMatrixWorld();traceTick(!!((stnV(STE.i,5)|0)&STN_D.TRACE));
   if(glisse9>0&&v>14){const nD=1+(glisse9>.5?1:0);for(let k=0;k<nD;k++)for(let q=stuTire(n60);q>0;q--){const sd=k?1:-1;tmp2.copy(carGroup.position).addScaledVector(fw,-spec.l/2).addScaledVector(rt,sd*spec.w/2).addScaledVector(V,-dt*R());
       spawnP(dust,tmp2.x,tmp2.y,tmp2.z,V.x*.9-fw.x*3+rt.x*sd*2.5*glisse9+(R()-.5)*1.5,V.y*.9+up.y*1.2+R()*.8,V.z*.9-fw.z*3+rt.z*sd*2.5*glisse9+(R()-.5)*1.5,.3+R()*.25);}}}
-/* la pose : la gerbe d'étincelles du jeu, à la force de l'impact noté */
-function stuGerbe(T,M){try{const i=Math.max(M.i0,STE.i-2),j=Math.max(M.i0,STE.i-1),dt=Math.max(1e-3,stnT(j)-stnT(i)),F9=STE.F;frameAt(s,F9);const n=F9.n,
-    vN=((stnV(j,7)-stnV(i,7))*n.x+(stnV(j,8)-stnV(i,8))*n.y+(stnV(j,9)-stnV(i,9))*n.z)/dt/SPD;poseGerbe(carGroup.position,n,side,F9.t,STE.V.dot(F9.t),Math.min(16,Math.abs(vN)));STU.poses++;}catch(e){}}
+/* la pose : la force de l'impact se lit sur les deux dernières lignes du vol, la gerbe d'étincelles du jeu attend que les roues touchent */
+function stuImpact(M){try{let j=STE.i;while(j>M.i0&&stnV(j,0)!==1)j--;const i=Math.max(M.i0,j-1),dt=Math.max(1e-3,stnT(j)-stnT(i)),F9=STE.F;frameAt(s,F9);const n=F9.n;
+  return .01+Math.abs((stnV(j,7)-stnV(i,7))*n.x+(stnV(j,8)-stnV(i,8))*n.y+(stnV(j,9)-stnV(i,9))*n.z)/dt/SPD;}catch(e){return 0;}}
+function stuGerbe(vN){try{const F9=STE.F;frameAt(s,F9);poseGerbe(carGroup.position,F9.n,side,F9.t,STE.V.dot(F9.t),Math.min(16,vN));STU.poses++;}catch(e){}}
 /* les pièces et les fruits : ceux pris avant T ont disparu, ceux d'après sont là (on peut revenir en arrière) */
 function stuPieces(T){const P=STU.pr;if(!P)return;for(const q of P){const pris=q.t<=T;if(q.p.taken!==pris){q.p.taken=pris;if(pris)q.p.mesh.visible=false;}}}
 function stuPrises(M){STU.pr=[];const t1=stnT(M.i1);for(const e of STNO.ev){if(e[0]>t1)break;let b=null,bd=9;
